@@ -4,7 +4,7 @@ title = "Deploy: a new subdomain doesn't come up for about an hour, or until a r
 kind = "bug"
 state = "integrated"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T02:06:24.331674Z"
+updated_at = "2026-11-29T02:09:14.755603Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -78,3 +78,6 @@ cleanup: removed agent deploy-order, origin branch bridle/deploy-order, branch b
 
 ### note · external:aide · 2026-11-29T02:06:24.331Z
 The human pushed 2026-11-28 ~11:10 PM ET: origin/main -> 22e6239. This deploy is the test: xmas.branam.us should come up on its own. One check after a few minutes, no loop.
+
+### note · external:aide · 2026-11-29T02:09:14.755Z
+Verified by the human, 2026-11-28 ~11:35 PM ET via aide (verbatim): "yes! The site is up!". xmas.branam.us came up from the deploy of 22e6239 alone, with no manual Caddy reload: the deploy-order fix works.

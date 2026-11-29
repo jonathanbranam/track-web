@@ -2,11 +2,14 @@
 id = "tw-4xyq"
 title = "Xmas admin: filter the Gifts list by person and by text"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T02:01:57.801Z"
-updated_at = "2026-11-29T02:08:00.498968Z"
+updated_at = "2026-11-29T02:09:11.615032Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:gift-filter",
+]
 ticket = "4xyq"
 +++
 

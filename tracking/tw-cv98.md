@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T02:03:32.798627Z"
+updated_at = "2026-11-29T02:09:14.811239Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -123,3 +123,6 @@ Pushed to main 2026-11-28 at the human's instruction ("git push origin 8b0ae37:m
 
 ### note · external:orchestrator · 2026-11-29T02:03:32.798Z
 orchestrator: origin/dev 22e6239 verified in a clean detached worktree: npm ci exit 0; npm test 87 files / 990 tests passed; npm run build exit 0, all 12 builds exit 0. Contents since production 8b0ae37: tw-5vph (player pages), 49e3c0d (manager tools), tw-uup6, tw-v85s (deploy reorder: caddy reload before pm2 restart), tw-z74n (migration 0042). Asked the human for the push: git push origin 22e623944000147829d5e17de4628beafdab0c3b:main
+
+### note · external:aide · 2026-11-29T02:09:14.811Z
+The human, 2026-11-28 via aide: "yes! The site is up!" xmas.branam.us is live in production (deploy of 22e6239).
