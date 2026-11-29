@@ -49,8 +49,19 @@ The admin SHALL be able to list all gifts with box ID, public ID, recipient, not
 - **WHEN** the admin changes a gift's recipient
 - **THEN** the recipient changes and the note, paper, box ID and public ID do not
 
+### Requirement: The family
+The family SHALL be every member of the group named "Branams" (matched ignoring case; "Branam" is accepted too) except user 1, named by display name (or the start of the email when there is none). An admin-only API SHALL return it. If several groups match, one created by user 1 wins. A gift's recipient SHALL be stored as a name string, and existing ones SHALL keep showing whether or not they match a member.
+
+#### Scenario: Group members
+- **WHEN** the admin opens a gift form, the Gifts list person filter or the view-as picker
+- **THEN** it offers the group's members, not including the admin
+
+#### Scenario: No family group
+- **WHEN** no group has a matching name
+- **THEN** the admin screens say there is no group named "Branams" instead of showing an empty list
+
 ### Requirement: Admin Gifts list filter
-The admin's Gifts list SHALL offer a person filter and a text filter, both applied to the list already loaded (no server query). The person filter SHALL default to All and offer each family member (Tiffany, Judah, Sam, Zeal, Esther and Josiah), any other recipient already on a gift, and No recipient. The text filter SHALL be a case-insensitive substring match over a gift's box ID, public ID, note ("What it is"), paper and recipient, applied as the admin types. Both SHALL combine.
+The admin's Gifts list SHALL offer a person filter and a text filter, both applied to the list already loaded (no server query). The person filter SHALL default to All and offer each family member, any other recipient already on a gift, and No recipient. The text filter SHALL be a case-insensitive substring match over a gift's box ID, public ID, note ("What it is"), paper and recipient, applied as the admin types. Both SHALL combine.
 
 #### Scenario: Pick a person
 - **WHEN** the admin picks Judah in the person filter
@@ -73,7 +84,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan a blank tag
 - **WHEN** the admin opens `/g/<publicId>` for an unassigned tag and taps New present
-- **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (a drop-down of papers used before, or a new one typed), and an optional recipient button for each of Tiffany, Judah, Sam, Zeal, Esther and Josiah, saved together
+- **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (a drop-down of papers used before, or a new one typed), and an optional recipient button for each family member (and for the gift's current recipient if not one of them), saved together
 
 #### Scenario: New present from a typed tag
 - **WHEN** the admin taps New present on the Gifts page and types a tag ID, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed
@@ -130,7 +141,7 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 - **THEN** it is listed once, with the same number, its first scan time and its last scan time
 
 ### Requirement: Admin views as a player
-The admin (user 1, session cookie) SHALL be able to view the player screens as one player, chosen from the family: Tiffany, Judah, Sam, Zeal, Esther and Josiah. A player's account is the one whose display name matches, ignoring case and outer spaces; a name with no account SHALL be shown as unavailable. The choice is sent as `?viewAs=<userId>` on `/api/xmas/scans`, and the server SHALL honour it only for user 1, ignoring it from anyone else. While viewing as a player, no scan SHALL be recorded, the player's screens SHALL be shown as that player sees them, and a banner SHALL say who is being viewed, that scans are not recorded, and offer a one-tap return to admin. The choice SHALL last, across tabs opened by scanning tags, until the admin returns.
+The admin (user 1, session cookie) SHALL be able to view the player screens as one player, chosen from the family (see "The family"). The choice is sent as `?viewAs=<userId>` on `/api/xmas/scans`, and the server SHALL honour it only for user 1, ignoring it from anyone else. While viewing as a player, no scan SHALL be recorded, the player's screens SHALL be shown as that player sees them, and a banner SHALL say who is being viewed, that scans are not recorded, and offer a one-tap return to admin. The choice SHALL last, across tabs opened by scanning tags, until the admin returns.
 
 #### Scenario: Scan a tag while viewing as
 - **WHEN** the admin, viewing as a player, opens a gift's tag URL

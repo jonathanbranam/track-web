@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { adminApi, type Gift } from './api'
-import { FAMILY, giftChanges, pickedPaper } from './logic'
+import { familyNames, giftChanges, pickedPaper } from './logic'
+import { useFamily } from './useFamily'
 
 const field = 'w-full min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
 
@@ -16,6 +17,10 @@ export default function GiftForm({ gift, onSaved, onCancel }: {
   const [papers, setPapers] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const { family, problem } = useFamily()
+  // A recipient saved earlier stays offered even if they are not in the family.
+  const names = familyNames(family)
+  if (gift.recipient && !names.includes(gift.recipient)) names.push(gift.recipient)
 
   useEffect(() => {
     // Without the list a paper can still be typed.
@@ -83,8 +88,9 @@ export default function GiftForm({ gift, onSaved, onCancel }: {
       </div>
       <div className="flex flex-col gap-1">
         <span className="text-sm text-gray-400">Recipient (optional)</span>
+        {problem && <p role="alert" className="text-amber-300">{problem}</p>}
         <div className="grid grid-cols-2 gap-2">
-          {FAMILY.map((name) => choice(name, name))}
+          {names.map((name) => choice(name, name))}
           {choice('No one yet', null)}
         </div>
       </div>

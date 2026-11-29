@@ -4,6 +4,7 @@ import type {
   XmasCreateGiftResult,
   XmasGift,
   XmasGiftChanges,
+  XmasPlayer,
   XmasScan,
   XmasScannedGift,
   XmasTag,
@@ -106,6 +107,28 @@ export class SqliteXmasRepository implements IXmasRepository {
         id
       )
     return this.findGift('id = ?', id)
+  }
+
+  listFamily(): XmasPlayer[] | null {
+    // Group names are not unique: the admin's own group wins, then the oldest.
+    const groupId = this.db
+      .prepare(
+        `SELECT id FROM groups WHERE lower(trim(name)) IN ('branams', 'branam')
+          ORDER BY created_by_user_id = 1 DESC, lower(trim(name)) = 'branams' DESC, id LIMIT 1`
+      )
+      .pluck()
+      .get() as number | undefined
+    if (groupId === undefined) return null
+    // A member with no display name goes by the start of their email, as elsewhere.
+    const rows = this.db
+      .prepare(
+        `SELECT u.id, u.email, u.display_name FROM group_members gm JOIN users u ON u.id = gm.user_id
+          WHERE gm.group_id = ? AND u.id != 1`
+      )
+      .all(groupId) as { id: number; email: string; display_name: string | null }[]
+    return rows
+      .map((r) => ({ name: r.display_name?.trim() || r.email.split('@')[0], userId: r.id }))
+      .sort((a, b) => a.name.localeCompare(b.name))
   }
 
   listPapers(): string[] {

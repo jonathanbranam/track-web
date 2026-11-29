@@ -1,7 +1,16 @@
 // Pure helpers for the admin screens.
-import type { Gift, GiftChanges } from './api'
+import type { Family, Gift, GiftChanges } from './api'
 
-export const FAMILY = ['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther', 'Josiah'] as const
+/** What to tell the admin when there is nobody to offer, else null. */
+export function familyProblem(family: Family): string | null {
+  if (!family.groupFound) return 'There is no group named "Branams".'
+  return family.players.length === 0 ? 'The "Branams" group has no members besides you.' : null
+}
+
+/** The family's names, once each. */
+export function familyNames(family: Family | undefined): string[] {
+  return [...new Set(family?.players.map((p) => p.name))]
+}
 
 // The server enforces this too (403); the client only picks which screen to show.
 export function isAdmin(userId: number | null): boolean {
@@ -52,10 +61,9 @@ export const ALL_GIFTS = 'all'
 export const NO_RECIPIENT = ''
 
 /** The people the filter offers: the family, then any other recipient already on a gift. */
-export function personChoices(recipients: (string | null)[]): string[] {
-  const family: readonly string[] = FAMILY
+export function personChoices(family: string[], recipients: (string | null)[]): string[] {
   const others = [...new Set(recipients.filter((r): r is string => !!r && !family.includes(r)))].sort()
-  return [...FAMILY, ...others]
+  return [...family, ...others]
 }
 
 /** Gifts matching the person filter and a case-insensitive substring over every text field. */

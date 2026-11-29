@@ -37,7 +37,7 @@ describe('xmas IDs', () => {
 })
 
 describe('xmas routes', () => {
-  const { db, userRepo, sessionRepo } = setupTestDb()
+  const { db, userRepo, sessionRepo, socialRepo } = setupTestDb()
   let app: Hono<AppEnv>
   let admin: string
   let player: string
@@ -62,7 +62,7 @@ describe('xmas routes', () => {
 
     app = new Hono<AppEnv>()
     app.use('/*', createSessionMiddleware(sessionRepo))
-    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo, userRepo))
+    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo))
   })
 
   it('requires auth', async () => {
@@ -210,11 +210,42 @@ describe('xmas routes', () => {
     expect(await list.text()).not.toMatch(/paper|snowflakes|Lego|recipient/i)
   })
 
-  it('lists the family, matched to accounts by display name', async () => {
+  it('says when there is no family group', async () => {
+    socialRepo.createGroup('Neighbors', null, 1)
     const res = await send(admin, 'GET', '/admin/players')
-    const { players } = (await res.json()) as { players: { name: string; userId: number | null }[] }
-    expect(players.map((p) => p.name)).toEqual(['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther', 'Josiah'])
-    expect(players.filter((p) => p.userId !== null)).toEqual([{ name: 'Sam', userId: playerId }])
+    expect(await res.json()).toEqual({ groupFound: false, players: [] })
+    expect((await send(admin, 'GET', `/scans?viewAs=${playerId}`)).status).toBe(404)
+  })
+
+  it('lists the Branams group without the admin, whatever the case of its name', async () => {
+    const named = userRepo.createUser('zeal@example.com', 'x', ' Zeal ')
+    const unnamed = userRepo.createUser('esther@example.com', 'x', null)
+    const outsider = userRepo.createUser('outsider@example.com', 'x', 'Outsider')
+    const group = socialRepo.createGroup('bRaNaMs', null, 1)
+    for (const id of [1, playerId, named.id, unnamed.id]) socialRepo.addMember(group.id, id)
+    // A later group of the same name made by someone else does not take over.
+    const copy = socialRepo.createGroup('Branams', null, outsider.id)
+    socialRepo.addMember(copy.id, outsider.id)
+
+    const res = await send(admin, 'GET', '/admin/players')
+    expect(await res.json()).toEqual({
+      groupFound: true,
+      players: [
+        { name: 'esther', userId: unnamed.id },
+        { name: 'Sam', userId: playerId },
+        { name: 'Zeal', userId: named.id },
+      ],
+    })
+    expect((await send(admin, 'GET', `/scans?viewAs=${outsider.id}`)).status).toBe(404)
+  })
+
+  it('accepts a group named Branam', () => {
+    const repo = new SqliteXmasRepository(db)
+    db.prepare("DELETE FROM group_members").run()
+    db.prepare("DELETE FROM groups").run()
+    const group = socialRepo.createGroup('Branam', null, 1)
+    socialRepo.addMember(group.id, playerId)
+    expect(repo.listFamily()).toEqual([{ name: 'Sam', userId: playerId }])
   })
 
   it('shows the admin a player\'s pages without recording a scan', async () => {

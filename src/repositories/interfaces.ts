@@ -970,6 +970,11 @@ export type XmasCreateGiftResult =
   | { ok: true; gift: XmasGift }
   | { ok: false; error: 'unknown-tag' | 'tag-assigned' }
 
+export interface XmasPlayer {
+  name: string
+  userId: number
+}
+
 export interface IXmasRepository {
   /** Mint `count` new public IDs. */
   createTags(count: number): string[]
@@ -986,6 +991,8 @@ export interface IXmasRepository {
   getGiftByBoxId(boxId: string): XmasGift | null
   /** Null when no gift has that public ID. */
   recordScan(publicId: string, userId: number): XmasScannedGift | null
+  /** Members of the group named "Branams" (or "Branam", any case) except user 1, by name; null when there is no such group. */
+  listFamily(): XmasPlayer[] | null
   /** The user's scanned gifts, most recently scanned first. */
   listScanned(userId: number): XmasScannedGift[]
 }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { adminApi, ApiError, type Gift } from './api'
-import { ALL_GIFTS, cleanBoxId, filterGifts, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
+import { ALL_GIFTS, cleanBoxId, familyNames, filterGifts, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
+import { useFamily } from './useFamily'
 import GiftCard from './GiftCard'
 
 export default function GiftListPage() {
@@ -16,6 +17,7 @@ export default function GiftListPage() {
   const [person, setPerson] = useState(ALL_GIFTS)
   const [text, setText] = useState('')
   const navigate = useNavigate()
+  const { family, problem } = useFamily()
 
   useEffect(() => {
     adminApi.gifts().then((r) => setGifts(r.gifts), (e: Error) => setError(e.message))
@@ -118,7 +120,7 @@ export default function GiftListPage() {
             >
               <option value={ALL_GIFTS}>All</option>
               <option value={NO_RECIPIENT}>No recipient</option>
-              {personChoices(gifts.map((g) => g.recipient)).map((name) => (
+              {personChoices(familyNames(family), gifts.map((g) => g.recipient)).map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}
             </select>
@@ -135,6 +137,7 @@ export default function GiftListPage() {
           {filtering && shown && <p className="text-gray-400 text-sm">Showing {shown.length} of {gifts.length}</p>}
         </div>
       )}
+      {problem && <p role="alert" className="text-amber-300">{problem}</p>}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
       {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a blank tag to add one.</p>}

@@ -5232,25 +5232,26 @@ paths:
   /api/xmas/admin/players:
     get:
       tags: [Xmas]
-      summary: List the family players and their account IDs (admin)
+      summary: List the family (the Branams group without the admin) (admin)
       operationId: listXmasPlayers
       security:
         - cookieAuth: []
       responses:
         '200':
-          description: Players, matched to accounts by display name
+          description: Members of the group named "Branams" (or "Branam", any case) except user 1, sorted by name
           content:
             application/json:
               schema:
                 type: object
                 properties:
+                  groupFound: { type: boolean, description: False when there is no such group (players is then empty) }
                   players:
                     type: array
                     items:
                       type: object
                       properties:
-                        name: { type: string }
-                        userId: { type: integer, nullable: true }
+                        name: { type: string, description: Display name, else the start of the email }
+                        userId: { type: integer }
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
 

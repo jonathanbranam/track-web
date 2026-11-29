@@ -17,6 +17,7 @@
 
 ### Changed
 
+- Xmas: the family (recipient buttons, Gifts person filter, view-as picker) is now the members of the group named "Branams" except the admin, instead of a hardcoded name list; the admin screens say so when there is no such group (ticket tw-vg4z).
 - Talks: removed the placeholder "New talk" entry (`/talks/new-talk`) from `client-talks/src/talks.ts`; the RAFT SDK talk is on hold (ticket tw-wpam).
 
 ### Fixed

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ALL_GIFTS, cleanBoxId, FAMILY, filterGifts, formatScanTime, giftChanges, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, urlCsv, urlText } from './logic'
+import { ALL_GIFTS, cleanBoxId, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, urlCsv, urlText } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -14,8 +14,16 @@ describe('admin logic', () => {
     expect(isAdmin(null)).toBe(false)
   })
 
-  it('offers each family member', () => {
-    expect(FAMILY).toEqual(['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther', 'Josiah'])
+  it('names each family member once', () => {
+    const players = [{ name: 'Sam', userId: 2 }, { name: 'Judah', userId: 3 }, { name: 'Sam', userId: 4 }]
+    expect(familyNames({ groupFound: true, players })).toEqual(['Sam', 'Judah'])
+    expect(familyNames(undefined)).toEqual([])
+    expect(familyProblem({ groupFound: true, players })).toBeNull()
+  })
+
+  it('says why there is no family to offer', () => {
+    expect(familyProblem({ groupFound: false, players: [] })).toBe('There is no group named "Branams".')
+    expect(familyProblem({ groupFound: true, players: [] })).toMatch(/no members/)
   })
 
   it('lists one URL per line', () => {
@@ -68,7 +76,7 @@ describe('admin logic', () => {
   })
 
   it('offers the family, then any other recipient on a gift, once each', () => {
-    expect(personChoices(['Sam', null, 'Ada', 'Ada', 'Josiah'])).toEqual([...FAMILY, 'Ada'])
+    expect(personChoices(['Sam', 'Josiah'], ['Sam', null, 'Ada', 'Ada', 'Josiah'])).toEqual(['Sam', 'Josiah', 'Ada'])
   })
 
   describe('gift filter', () => {

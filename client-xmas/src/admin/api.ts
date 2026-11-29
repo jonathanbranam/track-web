@@ -23,7 +23,13 @@ export interface GiftChanges {
 
 export interface Player {
   name: string
-  userId: number | null
+  userId: number
+}
+
+/** The 'Branams' group without the admin; groupFound is false when there is no such group. */
+export interface Family {
+  groupFound: boolean
+  players: Player[]
 }
 
 export class ApiError extends Error {
@@ -47,7 +53,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const adminApi = {
-  players: () => request<{ players: Player[] }>('/players'),
+  players: () => request<Family>('/players'),
   tags: () => request<{ tags: Tag[] }>('/tags'),
   createTags: (count: number) => request<{ tags: Tag[] }>('/tags', 'POST', { count }),
   tag: (publicId: string) =>
