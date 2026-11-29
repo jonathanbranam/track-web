@@ -2,16 +2,16 @@
 id = "tw-4xyq"
 title = "Xmas admin: filter the Gifts list by person and by text"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-11-29T02:01:57.801Z"
-updated_at = "2026-11-29T02:10:24.438282Z"
+updated_at = "2026-11-29T02:10:41.602705Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:gift-filter",
 ]
 branch = "bridle/gift-filter"
-commit = "517bc646d96283021b8386bd50071f08eb714d31"
+commit = "6dee619c34bbf5926849876c6f3fccae9af3add7"
 summary = "Admin Gifts list (client-xmas/src/admin/GiftListPage.tsx) gets a Person dropdown (default All; No recipient; the FAMILY list from logic.ts plus any other recipient stored on a gift) and a case-insensitive text search over box ID, public ID, what it is (note), paper and recipient. Both filters combine, client-side over the loaded list, with no server change. The filter is filterGifts/personChoices in logic.ts, with tests in logic.test.ts; spec requirement 'Admin Gifts list filter' added to openspec/specs/xmas-gifts/spec.md. Person list follows FAMILY, so tw-vg4z's group change carries over. Check: build:xmas and bridle-check exit 0 on 517bc64, client-xmas 25 tests passed."
 ticket = "4xyq"
 +++
@@ -37,3 +37,12 @@ built: 517bc646d96283021b8386bd50071f08eb714d31 (branch bridle/gift-filter)
 
 ### note · agent:gift-filter · 2026-11-29T02:10:24.438Z
 done: Xmas admin Gifts list filter (person dropdown + text search, combined; logic.ts with tests; spec and CHANGELOG updated); 517bc646d96283021b8386bd50071f08eb714d31. Check exit 0 (scripts/bridle-check.sh; build:xmas ok); client-xmas 25 tests passed, 0 failed. last-full-test-count reads 0, so no band to compare. Not browser-verified (no-browser trial per dev-servers rule). Marked built on bridle/gift-filter.
+
+### note · agent:manager · 2026-11-29T02:10:31.445Z
+integrated: 6dee619c34bbf5926849876c6f3fccae9af3add7 (branch bridle/gift-filter)
+
+### note · agent:manager · 2026-11-29T02:10:31.675Z
+ticket file moved to docs/tickets/resolved/xmas-admin-4xyq.md
+
+### note · agent:manager · 2026-11-29T02:10:41.602Z
+cleanup: removed agent gift-filter, origin branch bridle/gift-filter, branch bridle/gift-filter
