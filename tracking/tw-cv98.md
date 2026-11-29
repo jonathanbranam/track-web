@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T01:29:19.963097Z"
+updated_at = "2026-11-29T02:03:32.798627Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -120,3 +120,6 @@ orchestrator: pre-push check PASSED on 8b0ae37 (dev head: xmas slices 1-3 tw-tw4
 
 ### note · external:aide · 2026-11-29T01:29:19.963Z
 Pushed to main 2026-11-28 at the human's instruction ("git push origin 8b0ae37:main", run by aide): 20f3e69..8b0ae37. Deploy triggered; the human generates the tag IDs on production next.
+
+### note · external:orchestrator · 2026-11-29T02:03:32.798Z
+orchestrator: origin/dev 22e6239 verified in a clean detached worktree: npm ci exit 0; npm test 87 files / 990 tests passed; npm run build exit 0, all 12 builds exit 0. Contents since production 8b0ae37: tw-5vph (player pages), 49e3c0d (manager tools), tw-uup6, tw-v85s (deploy reorder: caddy reload before pm2 restart), tw-z74n (migration 0042). Asked the human for the push: git push origin 22e623944000147829d5e17de4628beafdab0c3b:main
