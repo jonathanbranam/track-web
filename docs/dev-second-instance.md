@@ -61,10 +61,20 @@ recorded in `packages/config/preview-ports.json`: server 3100; clients 6110 time
 scripts/preview.sh start|stop|restart|status [app]   # app: server or a client name
 ```
 
-State lives in `.agent-instance/preview/`: `preview.db`, the logins
-`preview@example.com` / `preview` (user 1, admin) and `player@example.com` /
-`player` (not admin), both ensured on every server start, and `<app>.pid` /
-`<app>.log` per process. `stop` kills only the pid in the app's pidfile, and
+State lives in `.agent-instance/preview/`: `preview.db`, and `<app>.pid` /
+`<app>.log` per process. Every server start ensures these logins (each one
+created only if missing, so a re-run changes nothing else) and prints them:
+
+| Email | Password | Display name | Admin |
+|---|---|---|---|
+| `preview@example.com` | `preview` | Preview | yes (user 1) |
+| `player@example.com` | `player` | Player | no |
+| `alice@example.com` | `alice` | Alice | no |
+| `bob@example.com` | `bob` | Bob | no |
+
+The server start also makes a group named `Branams`, owned by user 1, with
+all four logins as members (adding any that are missing), so the xmas family
+list has people on the preview. Preview data only. `stop` kills only the pid in the app's pidfile, and
 only if that pid's command line is the preview process; it never looks up or
 kills whatever holds a port. Only the manager runs it (rule `dev-servers`).
 

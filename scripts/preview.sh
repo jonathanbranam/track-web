@@ -33,13 +33,52 @@ ensure_user() {
   fi
 }
 
+# Seeded logins, one per line: email password name. The first is user 1 (admin).
+PREVIEW_LOGINS="preview@example.com preview Preview
+player@example.com player Player
+alice@example.com alice Alice
+bob@example.com bob Bob"
+
+# Make sure the group "Branams" (owned by user 1) exists and holds every seeded login.
+# Adds what is missing; leaves other groups and members alone. Uses better-sqlite3 from the repo.
+ensure_branams() {
+  local emails
+  emails=$(echo "$PREVIEW_LOGINS" | awk '{print $1}' | paste -sd, -)
+  PREVIEW_DB=$DIR/preview.db PREVIEW_EMAILS=$emails node - <<'JS' || { echo "Branams group seeding failed"; return 1; }
+const Database = require("better-sqlite3");
+const db = new Database(process.env.PREVIEW_DB);
+const emails = process.env.PREVIEW_EMAILS.split(",");
+let group = db.prepare("SELECT id FROM groups WHERE name = 'Branams' AND created_by_user_id = 1 ORDER BY id LIMIT 1").get();
+if (!group) {
+  const id = Number(db.prepare("INSERT INTO groups (name, created_by_user_id) VALUES ('Branams', 1)").run().lastInsertRowid);
+  group = { id };
+  console.log("created group Branams");
+}
+const add = db.prepare("INSERT OR IGNORE INTO group_members (group_id, user_id) SELECT ?, id FROM users WHERE email = ?");
+for (const email of ["preview@example.com", ...emails]) {
+  if (add.run(group.id, email).changes) console.log(`added ${email} to group Branams`);
+}
+db.close();
+JS
+}
+
+print_logins() {
+  echo "preview logins (password in brackets):"
+  echo "$PREVIEW_LOGINS" | while read -r email password name; do
+    echo "  $email / $password  ($name)"
+  done
+}
+
 start_app() {
   local app=$1 port pid
   port=$(port_of "$app")
   pid=$(pid_of "$app")
   if [ "$app" = server ]; then
-    ensure_user preview@example.com preview Preview || return 1
-    ensure_user player@example.com player Player || return 1
+    while read -r email password name; do
+      ensure_user "$email" "$password" "$name" || return 1
+    done <<< "$PREVIEW_LOGINS"
+    ensure_branams || return 1
+    print_logins
   fi
   if alive "$pid" && is_ours "$pid" "$app"; then echo "$app: already running ($pid)"; return; fi
   if [ "$app" = server ]; then

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Preview: `scripts/preview.sh` seeds two more players, `alice@example.com` / `alice` (Alice) and `bob@example.com` / `bob` (Bob), and a group "Branams" owned by user 1 with every seeded login as a member (idempotent; adds only what is missing), prints all logins on server start, and lists them in `docs/dev-second-instance.md` (ticket tw-vhwf).
 - Xmas admin: the Gifts list has a person filter (default All, with No recipient and any other recipient on a gift) and a case-insensitive text search over box ID, public ID, what it is, paper and recipient, which combine (ticket tw-4xyq).
 - Xmas admin can view as a family player (picker and banner) to see their gift page and list; no scan is recorded (tw-6hwr).
 - Xmas: the admin records what each gift is and its wrapping paper (a drop-down of papers used before, or a new one), with an optional recipient that can be set later; an Edit button on every gift replaces the Reassign link, and gifts with no recipient are highlighted; migration `0042_xmas_gift_paper` (ticket tw-z74n).
