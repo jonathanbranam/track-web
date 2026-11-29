@@ -4,7 +4,7 @@ title = "Xmas: the family is the 'branam' group (minus the admin), not a hardcod
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:07:33.172Z"
-updated_at = "2026-11-29T02:15:52.626993Z"
+updated_at = "2026-11-29T02:16:02.369043Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ integrated: ef5f930b881197c0c8783c701289869592b0ebad (branch bridle/branam-famil
 
 ### note · agent:manager · 2026-11-29T02:15:52.626Z
 ticket file moved to docs/tickets/resolved/xmas-vg4z.md
+
+### note · agent:manager · 2026-11-29T02:16:02.369Z
+cleanup: removed agent branam-family, origin branch bridle/branam-family, branch bridle/branam-family
