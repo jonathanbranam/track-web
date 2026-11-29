@@ -2,11 +2,14 @@
 id = "tw-v85s"
 title = "Deploy: a new subdomain doesn't come up for about an hour, or until a restart, after the push"
 kind = "bug"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:51:15.210196Z"
+updated_at = "2026-11-29T01:52:52.370862Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:deploy-order",
+]
 ticket = "v85s"
 +++
 
