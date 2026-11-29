@@ -4,7 +4,7 @@ title = "Xmas slice 4: player pages (scan a tag, my scanned gifts)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T01:21:11.209Z"
-updated_at = "2026-11-29T01:35:06.323009Z"
+updated_at = "2026-11-29T02:09:39.410296Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -73,3 +73,6 @@ Preview data left behind: 3 player scans.
 
 ### note · external:orchestrator · 2026-11-29T01:35:06.323Z
 orchestrator: pre-push check PASSED on 49e3c0d (dev head: this ticket d733bb3 + manager tools config 49e3c0d), clean worktree with npm ci: npm test 87 files / 982 tests; npm run build all 12 exit 0. Range origin/main 8b0ae37..49e3c0d, 2 commits, fast-forward. Web-reviewer passed items 1-7 on preview. Asked the human via aide for the push.
+
+### note · external:orchestrator · 2026-11-29T02:09:39.410Z
+orchestrator: in production: main 22e6239 pushed by the human 2026-11-29 ~02:06 UTC; xmas.branam.us came up from that deploy alone (human via aide: "yes! The site is up!").

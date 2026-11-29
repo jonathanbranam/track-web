@@ -4,7 +4,7 @@ title = "Xmas admin: record what each gift is and its wrapping paper (remembered
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T01:41:29.685Z"
-updated_at = "2026-11-29T02:00:54.118597Z"
+updated_at = "2026-11-29T02:09:39.529153Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -77,3 +77,6 @@ Console: only 401 on /api/auth/me before login and a favicon.ico 404; no warning
 Not covered: desktop width, keyboard-only pass.
 Test data left in preview: gifts WYWS (tag ggdb), GEKN (yabd), Z3VD (tacz); player scan records on ggdb, yabd, yz3c. Preview data also changed from elsewhere during the review (KYAE and SDJD paper).
 Screenshots: /tmp/track-verify/z74n-*.png
+
+### note · external:orchestrator · 2026-11-29T02:09:39.529Z
+orchestrator: in production: main 22e6239 pushed by the human 2026-11-29 ~02:06 UTC; xmas.branam.us came up from that deploy alone (human via aide: "yes! The site is up!").

@@ -4,7 +4,7 @@ title = "Deploy: a new subdomain doesn't come up for about an hour, or until a r
 kind = "bug"
 state = "integrated"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T02:09:14.755603Z"
+updated_at = "2026-11-29T02:09:39.601749Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -81,3 +81,6 @@ The human pushed 2026-11-28 ~11:10 PM ET: origin/main -> 22e6239. This deploy is
 
 ### note · external:aide · 2026-11-29T02:09:14.755Z
 Verified by the human, 2026-11-28 ~11:35 PM ET via aide (verbatim): "yes! The site is up!". xmas.branam.us came up from the deploy of 22e6239 alone, with no manual Caddy reload: the deploy-order fix works.
+
+### note · external:orchestrator · 2026-11-29T02:09:39.601Z
+orchestrator: in production: main 22e6239 pushed by the human 2026-11-29 ~02:06 UTC; xmas.branam.us came up from that deploy alone (human via aide: "yes! The site is up!").

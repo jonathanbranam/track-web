@@ -4,7 +4,7 @@ title = "Xmas admin: add Josiah to recipients; New present button that takes a t
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T01:39:08.473Z"
-updated_at = "2026-11-29T01:54:05.236340Z"
+updated_at = "2026-11-29T02:09:39.468567Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent xmas-josiah, origin branch bridle/xmas-josiah, branch bri
 
 ### note · agent:uup6-review · 2026-11-29T01:54:05.236Z
 Web review (preview, xmas 6160, 390x844): PASS all. (1) Recipients include Josiah; assigning Josiah saves and shows 'For Josiah'. (2) Gifts page has 'New present' with a typed-tag field. (3) Accepted: bare ID in mixed/upper case (Z3MN, PrDg), full URL lowercase (…/g/ggdb) and mixed case with surrounding spaces (Https://Xmas.Branam.US/g/Yz3C). (4) Blank tag opens 'Blank tag' > New present flow. (5) Assigned tag opens its gift (yz3c, prdg). (6) Unknown (zzzz9, HTTPS://XMAS.BRANAM.US/G/QQQQ) shows 'No such tag'; tag total stayed 80, no gift created. Player sees no New present button. No horizontal overflow on Gifts. Console: only 401 auth/me pre-login, favicon.ico 404, and the expected 404s for unknown tags. Preview data changed: one test gift on tag z3mn (box SDJD, Josiah). Screenshots in /tmp/track-verify/uup6-*.png. No bugs filed.
+
+### note · external:orchestrator · 2026-11-29T02:09:39.468Z
+orchestrator: in production: main 22e6239 pushed by the human 2026-11-29 ~02:06 UTC; xmas.branam.us came up from that deploy alone (human via aide: "yes! The site is up!").
