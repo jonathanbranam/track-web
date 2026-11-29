@@ -82,3 +82,5 @@
 {"actor":"external:orchestrator","at":"2026-11-29T16:00:31.826918Z","from":"pending","task":"tw-cv98","to":"integrated"}
 {"actor":"human","at":"2026-11-29T16:01:51.473Z","from":"","task":"tw-du7x","to":"pending"}
 {"actor":"human","at":"2026-11-29T16:01:51.715Z","from":"","task":"tw-2uzh","to":"pending"}
+{"actor":"external:aide","at":"2026-11-29T16:01:56.042698Z","from":"pending","task":"tw-du7x","to":"open"}
+{"actor":"external:aide","at":"2026-11-29T16:01:56.250752Z","from":"pending","task":"tw-2uzh","to":"open"}
