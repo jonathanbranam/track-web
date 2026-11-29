@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T01:04:47.745879Z"
+updated_at = "2026-11-29T01:23:15.872246Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -114,3 +114,6 @@ orchestrator: scope exception APPROVED as proposed by the manager, for xmas tick
 
 ### note · external:aide · 2026-11-29T01:04:47.745Z
 The human, 2026-11-28 via aide, on the orchestrator's scope exception for the xmas tickets (new gift API in src/, openapi.yaml, Caddyfile and keep-in-sync files; packages/auth and ui stay out): "yes, that is good; approved".
+
+### note · external:orchestrator · 2026-11-29T01:23:15.872Z
+orchestrator: pre-push check PASSED on 8b0ae37 (dev head: xmas slices 1-3 tw-tw4f, tw-3qag, tw-cuv7), clean worktree with npm ci: npm test 86 files / 979 tests passed; npm run build all 12 builds exit 0 (incl. xmas). Range origin/main 20f3e69..8b0ae37, 7 commits, fast-forward. Deploy: build-deploy.sh reloads Caddy (new xmas.branam.us block); migration 0041 runs on start; xmas.branam.us already resolves to the production host. Web-reviewer on preview: slice 2 and 3 checks pass (only a favicon 404). Asked the human via aide for the go and the push. After the deploy, the 80 tag IDs must be generated on production (preview IDs don't carry over).
