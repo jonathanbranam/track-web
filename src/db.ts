@@ -1008,6 +1008,13 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE xmas_gifts ADD COLUMN paper TEXT')
     },
   },
+  {
+    // A retired tag ("Not using") keeps its row, so its ID is never issued again.
+    id: '0043_xmas_tag_retired',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_tags ADD COLUMN retired_at TEXT')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

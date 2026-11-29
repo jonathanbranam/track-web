@@ -5,6 +5,7 @@ import type {
   XmasGift,
   XmasGiftChanges,
   XmasPlayer,
+  XmasRetireResult,
   XmasScan,
   XmasScannedGift,
   XmasTag,
@@ -61,18 +62,54 @@ export class SqliteXmasRepository implements IXmasRepository {
   }
 
   listTags(): XmasTag[] {
-    const rows = this.db
-      .prepare(
-        `SELECT t.public_id AS publicId, g.id IS NOT NULL AS assigned
-           FROM xmas_tags t LEFT JOIN xmas_gifts g ON g.public_id = t.public_id
-          ORDER BY t.rowid`
-      )
-      .all() as { publicId: string; assigned: number }[]
-    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1 }))
+    return this.selectTags()
   }
 
-  hasTag(publicId: string): boolean {
-    return !!this.db.prepare('SELECT 1 FROM xmas_tags WHERE public_id = ?').get(publicId.toLowerCase())
+  getTag(publicId: string): XmasTag | null {
+    return this.selectTags(publicId.toLowerCase())[0] ?? null
+  }
+
+  private selectTags(publicId?: string): XmasTag[] {
+    const rows = this.db
+      .prepare(
+        `SELECT t.public_id AS publicId, g.id IS NOT NULL AS assigned, t.retired_at IS NOT NULL AS retired
+           FROM xmas_tags t LEFT JOIN xmas_gifts g ON g.public_id = t.public_id
+          ${publicId === undefined ? '' : 'WHERE t.public_id = ?'}
+          ORDER BY t.rowid`
+      )
+      .all(...(publicId === undefined ? [] : [publicId])) as { publicId: string; assigned: number; retired: number }[]
+    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1, retired: r.retired === 1 }))
+  }
+
+  deleteTag(publicId: string): boolean {
+    const tag = publicId.toLowerCase()
+    return this.db.transaction(() => {
+      // The gift's scans go with it (ON DELETE CASCADE).
+      this.db.prepare('DELETE FROM xmas_gifts WHERE public_id = ?').run(tag)
+      return this.db.prepare('DELETE FROM xmas_tags WHERE public_id = ?').run(tag).changes > 0
+    })()
+  }
+
+  deleteBlankTags(): number {
+    return this.db
+      .prepare(
+        `DELETE FROM xmas_tags
+          WHERE retired_at IS NULL AND public_id NOT IN (SELECT public_id FROM xmas_gifts)`
+      )
+      .run().changes
+  }
+
+  setRetired(publicId: string, retired: boolean): XmasRetireResult {
+    const tag = this.getTag(publicId)
+    if (!tag) return { ok: false, error: 'unknown-tag' }
+    if (tag.assigned) return { ok: false, error: 'tag-assigned' }
+    this.db
+      .prepare(
+        `UPDATE xmas_tags SET retired_at = ${retired ? "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')" : 'NULL'}
+          WHERE public_id = ?`
+      )
+      .run(tag.publicId)
+    return { ok: true }
   }
 
   createGift(
@@ -83,7 +120,9 @@ export class SqliteXmasRepository implements IXmasRepository {
   ): XmasCreateGiftResult {
     const tag = publicId.toLowerCase()
     return this.db.transaction((): XmasCreateGiftResult => {
-      if (!this.hasTag(tag)) return { ok: false, error: 'unknown-tag' }
+      const found = this.getTag(tag)
+      if (!found) return { ok: false, error: 'unknown-tag' }
+      if (found.retired) return { ok: false, error: 'tag-retired' }
       if (this.getGiftByPublicId(tag)) return { ok: false, error: 'tag-assigned' }
       this.db
         .prepare('INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper) VALUES (?, ?, ?, ?, ?)')

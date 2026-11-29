@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { adminApi, type Tag } from './api'
-import { urlCsv, urlText } from './logic'
+import { confirmDeleteTag } from './deleteTag'
+import { blankTags, deleteBlankWarning, urlCsv, urlText } from './logic'
+import TagList from './TagList'
 
 function download(name: string, type: string, content: string) {
   const href = URL.createObjectURL(new Blob([content], { type }))
@@ -14,7 +16,8 @@ function download(name: string, type: string, content: string) {
 
 export default function TagsPage() {
   const [tags, setTags] = useState<Tag[]>()
-  const [batch, setBatch] = useState<Tag[]>()
+  // IDs of the batch just generated, so a deleted or retired tag drops out of it.
+  const [batch, setBatch] = useState<string[]>()
   const [count, setCount] = useState('80')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -30,7 +33,7 @@ export default function TagsPage() {
     setBusy(true)
     setMessage('')
     try {
-      setBatch((await adminApi.createTags(Number(count))).tags)
+      setBatch((await adminApi.createTags(Number(count))).tags.map((t) => t.publicId))
       await load()
     } catch (err) {
       setMessage((err as Error).message)
@@ -39,8 +42,45 @@ export default function TagsPage() {
     }
   }
 
-  const blank = tags?.filter((t) => !t.assigned) ?? []
-  const shown = batch ?? blank
+  // One change at a time; the list is reloaded afterwards, also after a failure.
+  const change = async (action: () => Promise<unknown>) => {
+    setBusy(true)
+    setMessage('')
+    try {
+      await action()
+    } catch (err) {
+      setMessage((err as Error).message)
+    }
+    await load()
+    setBusy(false)
+  }
+
+  const blank = blankTags(tags ?? [])
+  const shown = batch ? blank.filter((t) => batch.includes(t.publicId)) : blank
+  const assigned = tags?.filter((t) => t.assigned) ?? []
+  const retired = tags?.filter((t) => t.retired) ?? []
+
+  const deleteButton = (tag: Tag) => (
+    <button
+      className="px-3 py-1 rounded-lg border border-red-500 text-red-400 disabled:opacity-50"
+      disabled={busy}
+      onClick={() => change(() => confirmDeleteTag(tag.publicId))}
+    >
+      Delete
+    </button>
+  )
+  const retireButton = (tag: Tag, retire: boolean) => (
+    <button
+      className="px-3 py-1 rounded-lg bg-gray-700 disabled:opacity-50"
+      disabled={busy}
+      onClick={() => change(() => adminApi.setRetired(tag.publicId, retire))}
+    >
+      {retire ? 'Not using' : 'Use again'}
+    </button>
+  )
+  const deleteAllBlank = () => {
+    if (window.confirm(deleteBlankWarning(blank.length))) change(() => adminApi.deleteBlankTags())
+  }
 
   const copy = async () => {
     try {
@@ -70,7 +110,11 @@ export default function TagsPage() {
           Generate tag IDs
         </button>
       </form>
-      {tags && <p className="text-gray-400">{tags.length} tags, {blank.length} blank</p>}
+      {tags && (
+        <p className="text-gray-400">
+          {tags.length} tags, {blank.length} blank{retired.length > 0 && `, ${retired.length} not in use`}
+        </p>
+      )}
       {message && <p role="status" className="text-amber-300">{message}</p>}
 
       {shown.length > 0 && (
@@ -97,6 +141,21 @@ export default function TagsPage() {
           />
         </>
       )}
+
+      <TagList title="Blank tags" tags={blank}>
+        {(tag) => <>{retireButton(tag, true)}{deleteButton(tag)}</>}
+      </TagList>
+      {blank.length > 0 && (
+        <button className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={deleteAllBlank}>
+          Delete all blank tags ({blank.length})
+        </button>
+      )}
+      <TagList title="Tags with a gift" tags={assigned}>
+        {deleteButton}
+      </TagList>
+      <TagList title="Not using" tags={retired}>
+        {(tag) => retireButton(tag, false)}
+      </TagList>
     </div>
   )
 }

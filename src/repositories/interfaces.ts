@@ -933,6 +933,8 @@ export interface IOrbitalLevelRepository {
 export interface XmasTag {
   publicId: string
   assigned: boolean
+  /** "Not using": a blank tag kept so its ID is never issued again. */
+  retired: boolean
 }
 
 export interface XmasScan {
@@ -968,7 +970,9 @@ export interface XmasGiftChanges {
 
 export type XmasCreateGiftResult =
   | { ok: true; gift: XmasGift }
-  | { ok: false; error: 'unknown-tag' | 'tag-assigned' }
+  | { ok: false; error: 'unknown-tag' | 'tag-assigned' | 'tag-retired' }
+
+export type XmasRetireResult = { ok: true } | { ok: false; error: 'unknown-tag' | 'tag-assigned' }
 
 export interface XmasPlayer {
   name: string
@@ -980,7 +984,13 @@ export interface IXmasRepository {
   createTags(count: number): string[]
   /** Every public ID, in creation order. */
   listTags(): XmasTag[]
-  hasTag(publicId: string): boolean
+  getTag(publicId: string): XmasTag | null
+  /** Remove a tag with its gift and the gift's scans; the ID is not reserved. False when unknown. */
+  deleteTag(publicId: string): boolean
+  /** Remove every tag that has no gift and is not retired; returns how many. */
+  deleteBlankTags(): number
+  /** Mark a blank tag as not in use, or (false) put it back. */
+  setRetired(publicId: string, retired: boolean): XmasRetireResult
   /** Bind an unassigned tag to a new gift with a freshly generated box ID. */
   createGift(publicId: string, recipient: string | null, note: string | null, paper?: string | null): XmasCreateGiftResult
   updateGift(id: number, changes: XmasGiftChanges): XmasGift | null

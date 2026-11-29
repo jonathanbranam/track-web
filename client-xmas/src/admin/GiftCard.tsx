@@ -4,7 +4,11 @@ import type { Gift } from './api'
 import GiftForm from './GiftForm'
 import { formatScanTime } from './logic'
 
-export default function GiftCard({ gift, onSaved }: { gift: Gift; onSaved: (gift: Gift) => void }) {
+export default function GiftCard({ gift, onSaved, onDeleted }: {
+  gift: Gift
+  onSaved: (gift: Gift) => void
+  onDeleted: (gift: Gift) => void
+}) {
   const [editing, setEditing] = useState(false)
 
   return (
@@ -39,6 +43,7 @@ export default function GiftCard({ gift, onSaved }: { gift: Gift; onSaved: (gift
               setEditing(false)
             }}
             onCancel={() => setEditing(false)}
+            onDeleted={() => onDeleted(gift)}
           />
         </div>
       )}

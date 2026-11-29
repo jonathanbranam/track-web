@@ -10,6 +10,7 @@ import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
 const tagUrl = (publicId: string) => `${TAG_URL_BASE}${publicId}`
+const NOT_IN_USE = "This tag isn't in use"
 
 const recipientSchema = z.string().trim().min(1).max(50).nullable().optional()
 const noteSchema = z.string().trim().max(200).nullable().optional()
@@ -64,9 +65,11 @@ export function createXmasRouter(
     // Viewing as a player answers like a scan but records nothing.
     if (viewed !== undefined) {
       if (viewed === null) return c.json({ error: 'No such player' }, 400)
+      if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
       if (!xmasRepo.getGiftByPublicId(publicId)) return c.json({ error: 'No such gift' }, 404)
       return c.json({ recorded: false })
     }
+    if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
     const gift = xmasRepo.recordScan(publicId, c.get('userId'))
     if (!gift) return c.json({ error: 'No such gift' }, 404)
     return c.json({ gift }, 201)
@@ -87,16 +90,35 @@ export function createXmasRouter(
 
   router.post('/admin/tags', validate(createTagsSchema), (c) => {
     const created = xmasRepo.createTags(c.req.valid('json').count)
-    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, url: tagUrl(publicId) })) }, 201)
+    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, retired: false, url: tagUrl(publicId) })) }, 201)
   })
 
   // What did the admin just scan? A blank tag has a null gift. Not a player scan.
   router.get('/admin/tags/:publicId', (c) => {
-    const publicId = c.req.param('publicId').toLowerCase()
-    if (!xmasRepo.hasTag(publicId)) return c.json({ error: 'No such tag' }, 404)
-    const gift = xmasRepo.getGiftByPublicId(publicId)
-    return c.json({ publicId, gift: gift && adminGift(gift) })
+    const tag = xmasRepo.getTag(c.req.param('publicId'))
+    if (!tag) return c.json({ error: 'No such tag' }, 404)
+    const gift = xmasRepo.getGiftByPublicId(tag.publicId)
+    return c.json({ publicId: tag.publicId, retired: tag.retired, gift: gift && adminGift(gift) })
   })
+
+  router.post('/admin/tags/delete-blank', (c) => c.json({ deleted: xmasRepo.deleteBlankTags() }))
+
+  // Deletes any tag, with its gift and the gift's scans.
+  router.delete('/admin/tags/:publicId', (c) =>
+    xmasRepo.deleteTag(c.req.param('publicId'))
+      ? c.json({ deleted: true })
+      : c.json({ error: 'No such tag' }, 404)
+  )
+
+  const setRetired = (c: Context<AppEnv>, retired: boolean) => {
+    const result = xmasRepo.setRetired(c.req.param('publicId')!, retired)
+    if (result.ok) return c.json({ retired })
+    return result.error === 'unknown-tag'
+      ? c.json({ error: 'No such tag' }, 404)
+      : c.json({ error: 'Tag has a gift' }, 409)
+  }
+  router.post('/admin/tags/:publicId/retire', (c) => setRetired(c, true))
+  router.post('/admin/tags/:publicId/unretire', (c) => setRetired(c, false))
 
   router.get('/admin/gifts', (c) => c.json({ gifts: xmasRepo.listGifts().map(adminGift) }))
 
@@ -108,7 +130,7 @@ export function createXmasRouter(
     if (!result.ok) {
       return result.error === 'unknown-tag'
         ? c.json({ error: 'No such tag' }, 404)
-        : c.json({ error: 'Tag already assigned' }, 409)
+        : c.json({ error: result.error === 'tag-retired' ? NOT_IN_USE : 'Tag already assigned' }, 409)
     }
     return c.json({ gift: adminGift(result.gift) }, 201)
   })

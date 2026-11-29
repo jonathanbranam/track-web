@@ -76,6 +76,10 @@ describe('xmas routes', () => {
       ['GET', '/admin/tags'],
       ['POST', '/admin/tags', {}],
       ['GET', '/admin/tags/abcd'],
+      ['DELETE', '/admin/tags/abcd'],
+      ['POST', '/admin/tags/delete-blank'],
+      ['POST', '/admin/tags/abcd/retire'],
+      ['POST', '/admin/tags/abcd/unretire'],
       ['GET', '/admin/gifts'],
       ['GET', '/admin/papers'],
       ['POST', '/admin/gifts', { publicId: 'abcd' }],
@@ -103,7 +107,7 @@ describe('xmas routes', () => {
 
   it('assigns a blank tag to a new gift once', async () => {
     const blank = await send(admin, 'GET', `/admin/tags/${publicIds[0].toUpperCase()}`)
-    expect(await blank.json()).toEqual({ publicId: publicIds[0], gift: null })
+    expect(await blank.json()).toEqual({ publicId: publicIds[0], retired: false, gift: null })
 
     const res = await send(admin, 'POST', '/admin/gifts', { publicId: publicIds[0], note: 'blue sweater' })
     expect(res.status).toBe(201)
@@ -281,6 +285,72 @@ describe('xmas routes', () => {
     const scan = await send(cookie, 'POST', `/scans?viewAs=${playerId}`, { publicId: publicIds[0] })
     expect(scan.status).toBe(201)
     expect(repo.listScanned(other.id)).toHaveLength(1)
+  })
+
+  const tags = async () =>
+    ((await (await send(admin, 'GET', '/admin/tags')).json()) as {
+      tags: { publicId: string; assigned: boolean; retired: boolean }[]
+    }).tags
+  const newTags = async (count: number) =>
+    ((await (await send(admin, 'POST', '/admin/tags', { count })).json()) as { tags: { publicId: string }[] })
+      .tags.map((t) => t.publicId)
+  const newGift = async (publicId: string) =>
+    ((await (await send(admin, 'POST', '/admin/gifts', { publicId })).json()) as { gift: AdminGift }).gift
+  const rows = (table: string, column: string, value: string | number) =>
+    db.prepare(`SELECT COUNT(*) FROM ${table} WHERE ${column} = ?`).pluck().get(value)
+
+  it('deletes a tag with its gift and scans, leaving the ID unknown', async () => {
+    const [id] = await newTags(1)
+    const doomed = await newGift(id)
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(201)
+
+    expect((await send(player, 'DELETE', `/admin/tags/${id}`)).status).toBe(403)
+    expect((await send(admin, 'DELETE', `/admin/tags/${id.toUpperCase()}`)).status).toBe(200)
+
+    expect(rows('xmas_tags', 'public_id', id)).toBe(0)
+    expect(rows('xmas_gifts', 'id', doomed.id)).toBe(0)
+    expect(rows('xmas_scans', 'gift_id', doomed.id)).toBe(0)
+    expect((await send(admin, 'GET', `/admin/tags/${id}`)).status).toBe(404)
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(404)
+    expect((await send(admin, 'DELETE', `/admin/tags/${id}`)).status).toBe(404)
+  })
+
+  it('retires only a blank tag, and un-retires it', async () => {
+    const [id, used] = await newTags(2)
+    await newGift(used)
+    expect((await send(admin, 'POST', `/admin/tags/${used}/retire`)).status).toBe(409)
+    expect((await send(admin, 'POST', '/admin/tags/nope/retire')).status).toBe(404)
+
+    expect((await send(admin, 'POST', `/admin/tags/${id.toUpperCase()}/retire`)).status).toBe(200)
+    expect((await tags()).find((t) => t.publicId === id)).toMatchObject({ assigned: false, retired: true })
+    expect(await (await send(admin, 'GET', `/admin/tags/${id}`)).json()).toMatchObject({ retired: true, gift: null })
+    expect((await send(admin, 'POST', '/admin/gifts', { publicId: id })).status).toBe(409)
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(410)
+
+    expect((await send(admin, 'POST', `/admin/tags/${id}/unretire`)).status).toBe(200)
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(404)
+    expect((await send(admin, 'POST', '/admin/gifts', { publicId: id })).status).toBe(201)
+  })
+
+  it('deletes all blank tags, keeping retired ones and tags with a gift', async () => {
+    const [kept] = await newTags(3)
+    await send(admin, 'POST', `/admin/tags/${kept}/retire`)
+    const before = await tags()
+    const blank = before.filter((t) => !t.assigned && !t.retired)
+
+    const res = await send(admin, 'POST', '/admin/tags/delete-blank')
+    expect(await res.json()).toEqual({ deleted: blank.length })
+    expect(await tags()).toEqual(before.filter((t) => t.assigned || t.retired))
+    expect((await tags()).map((t) => t.publicId)).toContain(kept)
+  })
+
+  it('never issues a retired ID, or one a character off, again', async () => {
+    const [id] = await newTags(1)
+    await send(admin, 'POST', `/admin/tags/${id}/retire`)
+    await send(admin, 'POST', '/admin/tags/delete-blank')
+
+    for (const fresh of await newTags(200)) expect(tooClose(fresh, id)).toBe(false)
+    expect(rows('xmas_tags', 'public_id', id)).toBe(1)
   })
 
   it('drops a deleted user\'s scans', () => {

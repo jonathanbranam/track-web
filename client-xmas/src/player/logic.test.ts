@@ -24,6 +24,10 @@ describe('scanOutcome', () => {
     expect(scanOutcome(422)).toBe('not-a-gift')
   })
 
+  it('knows a retired tag', () => {
+    expect(scanOutcome(410)).toBe('not-in-use')
+  })
+
   it('throws on a failure, so the scan can be retried', () => {
     expect(() => scanOutcome(401)).toThrow()
     expect(() => scanOutcome(500)).toThrow()

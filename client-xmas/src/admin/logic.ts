@@ -17,6 +17,26 @@ export function isAdmin(userId: number | null): boolean {
   return userId === 1
 }
 
+/** Tags free to write and put on a gift: no gift, and not retired. */
+export function blankTags<T extends { assigned: boolean; retired: boolean }>(tags: T[]): T[] {
+  return tags.filter((t) => !t.assigned && !t.retired)
+}
+
+/** The confirm before deleting a tag: it names everything that will be lost. */
+export function deleteWarning(publicId: string, gift: Pick<Gift, 'boxId' | 'note' | 'scans'> | null): string {
+  if (!gift) {
+    return `Delete tag ${publicId}?\n\nThis is for tags never written to a sticker. For a written one, use "Not using".`
+  }
+  const scans = gift.scans.length === 1 ? '1 scan' : `${gift.scans.length} scans`
+  return `Delete tag ${publicId} AND its gift?\n\nBox ID: ${gift.boxId}\nWhat it is: ${gift.note ?? '(not set)'}\n\n` +
+    `The gift and its ${scans} will be deleted. This cannot be undone.`
+}
+
+export function deleteBlankWarning(count: number): string {
+  const tags = count === 1 ? '1 blank tag' : `all ${count} blank tags`
+  return `Delete ${tags}?\n\nThis is for tags never written to a sticker.`
+}
+
 /** One URL per line, for pasting into an NFC writing app. */
 export function urlText(tags: { url: string }[]): string {
   return tags.map((t) => t.url).join('\n')

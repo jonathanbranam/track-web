@@ -6,6 +6,7 @@ import type { ScanOutcome } from './logic'
 const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
   saved: { title: 'You found a gift', detail: 'It is on your list.' },
   'not-a-gift': { title: 'Not a gift yet', detail: 'This tag has no gift on it.' },
+  'not-in-use': { title: "This tag isn't in use", detail: 'There is no gift on it.' },
   error: { title: 'Scan not saved', detail: 'Something went wrong.' },
 }
 

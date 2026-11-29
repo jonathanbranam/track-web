@@ -29,6 +29,11 @@ export default function GiftListPage() {
     setFound((f) => (f?.id === next.id ? next : f))
   }
 
+  const deleted = (gone: Gift) => {
+    setGifts((all) => all?.filter((g) => g.id !== gone.id))
+    setFound((f) => (f?.id === gone.id ? undefined : f))
+  }
+
   const unassigned = gifts?.filter((g) => !g.recipient).length ?? 0
   const shown = gifts && filterGifts(gifts, person, text)
   const filtering = person !== ALL_GIFTS || text.trim() !== ''
@@ -103,7 +108,7 @@ export default function GiftListPage() {
       {lookupError && <p role="alert" className="text-red-400">{lookupError}</p>}
       {found && (
         <div className="rounded-xl border-2 border-violet-500">
-          <GiftCard gift={found} onSaved={saved} />
+          <GiftCard gift={found} onSaved={saved} onDeleted={deleted} />
         </div>
       )}
 
@@ -142,7 +147,7 @@ export default function GiftListPage() {
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
       {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a blank tag to add one.</p>}
       {shown && gifts && gifts.length > 0 && shown.length === 0 && <p className="text-gray-400">No gifts match.</p>}
-      {shown?.map((gift) => <GiftCard key={gift.id} gift={gift} onSaved={saved} />)}
+      {shown?.map((gift) => <GiftCard key={gift.id} gift={gift} onSaved={saved} onDeleted={deleted} />)}
     </div>
   )
 }

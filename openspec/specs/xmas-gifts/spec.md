@@ -14,7 +14,7 @@ The system SHALL generate every ID at random and store it. A **public ID** goes 
 - **THEN** the server responds 404 and returns no other gift
 
 ### Requirement: Admin-only tag batches and tag URLs
-The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, at most 200) and list all of them with their tag URLs `https://xmas.branam.us/g/<publicId>` and whether each is assigned.
+The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, at most 200) and list all of them with their tag URLs `https://xmas.branam.us/g/<publicId>`, whether each is assigned and whether it is retired.
 
 #### Scenario: Generate a batch
 - **WHEN** the admin posts to `/api/xmas/admin/tags` with no count
@@ -23,6 +23,28 @@ The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, 
 #### Scenario: Non-admin is refused
 - **WHEN** a logged-in user other than user 1 calls any `/api/xmas/admin/*` endpoint
 - **THEN** the server responds 403, and 401 when not logged in
+
+### Requirement: Delete tags
+The admin SHALL be able to delete any tag. Deleting SHALL remove the tag, its gift (box ID, what it is, paper, recipient) and the gift's scans, and SHALL NOT reserve either ID. The admin SHALL also be able to delete all blank tags at once; that SHALL leave retired tags and tags with a gift.
+
+#### Scenario: Delete a tag with a gift
+- **WHEN** the admin deletes a tag that has a gift
+- **THEN** the tag, gift and scans are gone and the tag's URL behaves like an unknown ID
+
+#### Scenario: Delete all blank tags
+- **WHEN** the admin posts to `/api/xmas/admin/tags/delete-blank`
+- **THEN** every tag with no gift that is not retired is removed, and the response counts them
+
+### Requirement: Retire a blank tag
+The admin SHALL be able to retire ("Not using") a blank tag, and to un-retire it. A retired tag SHALL stay stored, SHALL NOT count or be exported as blank, SHALL NOT be assigned to a gift, and its ID SHALL stay in the collision check so it is never issued again.
+
+#### Scenario: Retire a tag with a gift
+- **WHEN** the admin retires a tag that has a gift
+- **THEN** the server responds 409 and nothing changes
+
+#### Scenario: Open a retired tag
+- **WHEN** anyone opens a retired tag's URL
+- **THEN** a page says the tag isn't in use, and no scan is recorded
 
 ### Requirement: Assign a blank tag to a new gift
 The admin SHALL be able to check whether a scanned tag is blank, and bind a blank tag to a new gift. The gift gets a generated box ID, and an optional recipient name, description ("What it is", stored as `note`) and wrapping paper, each of which may be set later.
@@ -80,7 +102,7 @@ The admin's Gifts list SHALL offer a person filter and a text filter, both appli
 - **THEN** only gifts meeting both are listed
 
 ### Requirement: Admin screens
-The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to record and edit what each gift is, its wrapping paper and its recipient, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
+The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to retire or delete tags, to record and edit what each gift is, its wrapping paper and its recipient, to delete a gift's tag from its page or edit form, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
 
 #### Scenario: Scan a blank tag
 - **WHEN** the admin opens `/g/<publicId>` for an unassigned tag and taps New present
@@ -106,6 +128,14 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **WHEN** the admin opens a gift's tag URL
 - **THEN** no scan is recorded
 
+#### Scenario: Tags page
+- **WHEN** the admin opens `/tags`
+- **THEN** blank tags (each with Not using and Delete, plus Delete all blank tags), tags with a gift (with Delete) and retired tags (with Use again) are listed in separate sections
+
+#### Scenario: Confirm a delete
+- **WHEN** the admin taps Delete
+- **THEN** a confirm is shown first: for a gift it names the box ID, what it is and the number of scans; for a blank tag it says this is for tags never written to a sticker; for all blank tags it states the count
+
 #### Scenario: Non-admin
 - **WHEN** any other user opens `/`, `/tags` or `/g/<publicId>`
 - **THEN** no admin screen is shown
@@ -119,7 +149,7 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 
 #### Scenario: Blank or unknown tag
 - **WHEN** a user posts a public ID that no gift has
-- **THEN** the server responds 404 and records nothing
+- **THEN** the server responds 404 (410 for a retired tag) and records nothing
 
 ### Requirement: Player screens
 The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient, note or paper, or any admin option. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
@@ -129,7 +159,7 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 - **THEN** the scan is recorded once for that visit and a placeholder gift page says the gift is on their list
 
 #### Scenario: Scan a tag with no gift
-- **WHEN** a player opens `/g/<publicId>` for an unassigned or unknown tag
+- **WHEN** a player opens `/g/<publicId>` for an unassigned, unknown or deleted tag
 - **THEN** a "Not a gift yet" page is shown and nothing is recorded
 
 #### Scenario: Scan before signing in

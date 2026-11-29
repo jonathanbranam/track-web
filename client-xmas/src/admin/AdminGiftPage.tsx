@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { adminApi, type Gift } from './api'
+import { confirmDeleteTag } from './deleteTag'
 import GiftForm from './GiftForm'
 
 // What the admin sees on scanning a tag: New present for a blank one, else the gift.
 export default function AdminGiftPage({ publicId }: { publicId: string }) {
   // undefined while loading, null for a blank tag
   const [gift, setGift] = useState<Gift | null>()
+  const [retired, setRetired] = useState(false)
   const [editing, setEditing] = useState(false)
+  const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -23,7 +26,17 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
     }
   }
 
-  const load = () => run(async () => setGift((await adminApi.tag(publicId)).gift))
+  const load = () =>
+    run(async () => {
+      const tag = await adminApi.tag(publicId)
+      setRetired(tag.retired)
+      setGift(tag.gift)
+    })
+
+  const remove = () =>
+    run(async () => {
+      if (await confirmDeleteTag(publicId)) navigate('/')
+    })
 
   useEffect(() => {
     load()
@@ -47,7 +60,16 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
 
       {gift === undefined && !error && <p className="text-gray-400">Loading...</p>}
 
-      {gift === null && (
+      {gift === null && retired && (
+        <div className="text-center">
+          <h1 className="text-xl font-bold">This tag isn't in use</h1>
+          <p className="mt-2 text-gray-400">
+            Marked "Not using". It can be put back on the <Link to="/tags" className="underline">Tags page</Link>.
+          </p>
+        </div>
+      )}
+
+      {gift === null && !retired && (
         <>
           <p className="text-gray-400 text-center">Blank tag</p>
           <button className="w-full py-8 rounded-xl bg-green-700 text-2xl font-bold disabled:opacity-50" disabled={busy} onClick={create}>
@@ -70,6 +92,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
                 setEditing(false)
               }}
               onCancel={() => setEditing(false)}
+              onDeleted={() => navigate('/')}
             />
           ) : (
             <>
@@ -83,6 +106,9 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
               </dl>
               <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold" onClick={() => setEditing(true)}>
                 Edit
+              </button>
+              <button className="w-full py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
+                Delete tag and gift
               </button>
             </>
           )}

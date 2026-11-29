@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ALL_GIFTS, cleanBoxId, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, urlCsv, urlText } from './logic'
+import { ALL_GIFTS, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, urlCsv, urlText } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -8,6 +8,28 @@ const tags = [
 ]
 
 describe('admin logic', () => {
+  it('counts as blank only tags with no gift that are not retired', () => {
+    const rows = [
+      { id: 1, assigned: false, retired: false },
+      { id: 2, assigned: true, retired: false },
+      { id: 3, assigned: false, retired: true },
+    ]
+    expect(blankTags(rows).map((t) => t.id)).toEqual([1])
+  })
+
+  it('names what a delete will lose', () => {
+    expect(deleteWarning('abcd', null)).toContain('never written to a sticker')
+    const warning = deleteWarning('abcd', {
+      boxId: 'WXYZ',
+      note: 'blue sweater',
+      scans: [{ userId: 2, userName: 'Sam', scannedAt: '2026-12-01T10:00:00.000Z' }],
+    })
+    expect(warning).toContain('Box ID: WXYZ')
+    expect(warning).toContain('What it is: blue sweater')
+    expect(warning).toContain('1 scan will be deleted')
+    expect(deleteBlankWarning(12)).toContain('all 12 blank tags')
+  })
+
   it('treats only user 1 as admin', () => {
     expect(isAdmin(1)).toBe(true)
     expect(isAdmin(2)).toBe(false)

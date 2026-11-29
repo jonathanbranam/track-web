@@ -31,8 +31,9 @@ components:
       properties:
         publicId: { type: string }
         assigned: { type: boolean }
+        retired: { type: boolean, description: Marked "Not using"; the ID is kept and never reissued }
         url: { type: string }
-      required: [publicId, assigned, url]
+      required: [publicId, assigned, retired, url]
 
     XmasGift:
       type: object
@@ -5227,6 +5228,7 @@ paths:
                   gift: { $ref: '#/components/schemas/XmasScannedGift' }
         '401': { description: Not authenticated }
         '404': { description: No gift has that public ID }
+        '410': { description: The tag is retired; nothing recorded }
         '422': { description: Invalid body }
 
   /api/xmas/admin/players:
@@ -5321,10 +5323,105 @@ paths:
                 type: object
                 properties:
                   publicId: { type: string }
+                  retired: { type: boolean }
                   gift: { allOf: [{ $ref: '#/components/schemas/XmasGift' }], nullable: true }
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
         '404': { description: No such tag }
+    delete:
+      tags: [Xmas]
+      summary: Delete a tag with its gift and the gift's scans; the ID is not reserved (admin)
+      operationId: deleteXmasTag
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted: { type: boolean }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such tag }
+
+  /api/xmas/admin/tags/delete-blank:
+    post:
+      tags: [Xmas]
+      summary: Delete every tag with no gift that is not retired (admin)
+      operationId: deleteBlankXmasTags
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted: { type: integer, description: How many were removed }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+
+  /api/xmas/admin/tags/{publicId}/retire:
+    post:
+      tags: [Xmas]
+      summary: Mark a blank tag "Not using"; its ID is never reissued (admin)
+      operationId: retireXmasTag
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  retired: { type: boolean }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such tag }
+        '409': { description: Tag has a gift }
+
+  /api/xmas/admin/tags/{publicId}/unretire:
+    post:
+      tags: [Xmas]
+      summary: Put a retired tag back among the blank ones (admin)
+      operationId: unretireXmasTag
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  retired: { type: boolean }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such tag }
+        '409': { description: Tag has a gift }
 
   /api/xmas/admin/gifts:
     get:
@@ -5374,7 +5471,7 @@ paths:
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
         '404': { description: No such tag }
-        '409': { description: Tag already assigned }
+        '409': { description: Tag already assigned or retired }
         '422': { description: Invalid body }
 
   /api/xmas/admin/papers:

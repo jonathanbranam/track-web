@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { adminApi, type Gift } from './api'
+import { confirmDeleteTag } from './deleteTag'
 import { familyNames, giftChanges, pickedPaper } from './logic'
 import { useFamily } from './useFamily'
 
 const field = 'w-full min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
 
 // The one form for a gift: what it is, wrapping paper and recipient, saved together.
-export default function GiftForm({ gift, onSaved, onCancel }: {
+export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
   gift: Gift
   onSaved: (gift: Gift) => void
   onCancel: () => void
+  onDeleted: () => void
 }) {
   const [note, setNote] = useState(gift.note ?? '')
   const [paper, setPaper] = useState(gift.paper ?? '')
@@ -37,6 +39,17 @@ export default function GiftForm({ gift, onSaved, onCancel }: {
       setError((err as Error).message)
       setBusy(false)
     }
+  }
+
+  const remove = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      if (await confirmDeleteTag(gift.publicId)) return onDeleted()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+    setBusy(false)
   }
 
   const choice = (label: string, value: string | null) => (
@@ -103,6 +116,9 @@ export default function GiftForm({ gift, onSaved, onCancel }: {
           Cancel
         </button>
       </div>
+      <button type="button" className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
+        Delete tag and gift
+      </button>
     </form>
   )
 }
