@@ -40,3 +40,7 @@ home-branam-us.duckdns.org:80 {
 talks-branam-us.duckdns.org:80 {
 	reverse_proxy localhost:6055
 }
+
+xmas-branam-us.duckdns.org:80 {
+	reverse_proxy localhost:6060
+}

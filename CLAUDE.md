@@ -15,14 +15,14 @@ npm run dev -w client-home
 
 # Build
 npm run build           # every client + server, in parallel (concurrently)
-npm run build:<app>     # one client (Vite): time, watch, proto, trips, play, games, admin, me, home, talks
+npm run build:<app>     # one client (Vite): time, watch, proto, trips, play, games, admin, me, home, talks, xmas
 npm run build:server    # server only (tsc)
 
 # Production
 npm start               # runs compiled server from out/src/index.js
 
 # Test
-npm test                    # vitest run — src/, packages/{config,dungeon-engine}, and client-{watch,games,trips,play,talks}
+npm test                    # vitest run — src/, packages/{config,dungeon-engine}, and client-{watch,games,trips,play,talks,xmas}
                               # (include list in vitest.config.mts; time/admin/me/home/proto have no tests yet —
                               #  a new test dir in one of those must be added to that list or it won't run)
 npm run test:dungeon-tactics # separate config; only needed when working on dungeon-tactics-solo
@@ -162,7 +162,7 @@ is outstanding rather than archiving any of it.
 
 ## Architecture
 
-A **self-hosted, multi-app PWA platform** — an npm-workspaces monorepo with one Hono (Node.js) backend, one SQLite file, and ten React 19 + Vite client apps, each on its own `*.branam.us` subdomain. Every app shares one login: the `sid` cookie is set on `.branam.us` in production. There are multiple users, with invites, social connections, and groups; most data belongs to the user who created it. Admin features (the `requireAdmin` middleware, the Admin app) are limited to **user 1**.
+A **self-hosted, multi-app PWA platform** — an npm-workspaces monorepo with one Hono (Node.js) backend, one SQLite file, and eleven React 19 + Vite client apps, each on its own `*.branam.us` subdomain. Every app shares one login: the `sid` cookie is set on `.branam.us` in production. There are multiple users, with invites, social connections, and groups; most data belongs to the user who created it. Admin features (the `requireAdmin` middleware, the Admin app) are limited to **user 1**.
 
 Full feature and API detail lives in `llm-context.md` (the agent guide, also served at `/api/llm-context.md`), `openapi.yaml`, and `docs/arch/track-web-architecture.md`. Specs are in `openspec/specs/`. This section is only a map.
 
@@ -224,6 +224,7 @@ Two rules about it:
 | `client-me` | 6045 | Account, password, people/connections, groups, invite claim |
 | `client-admin` | 6040 | User 1 only: deploy, backups, users, tokens, logs |
 | `client-talks` | 6055 | Public talks site — no auth, not a PWA; also uses Phaser |
+| `client-xmas` | 6060 | Christmas gift puzzle (`xmas.branam.us`): NFC-tagged gifts; not a PWA |
 | `client-proto` | 6020 | Prototype sandbox |
 
 **`client-time/src/`:**

@@ -60,6 +60,7 @@ describe('DirectoryPage', () => {
       'Games',
       'Me',
       'Talks',
+      'Xmas',
       'Food',
       'Admin',
       'Proto',

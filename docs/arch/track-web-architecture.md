@@ -199,7 +199,7 @@ DSL; every table is plain SQL.
   `scripts/build-deploy.sh`.
 - `scripts/build-deploy.sh`: writes `version.json` (git sha / commit time /
   build time) → `npm install --include=dev` → sequentially runs
-  `build:<each-client>` for all ten client workspaces → `build:server`
+  `build:<each-client>` for all eleven client workspaces → `build:server`
   (`tsc`) → `pm2 restart ecosystem.config.cjs --update-env` → `pm2 save` →
   `caddy reload`.
 - Triggered by push to `main` (via the GitHub webhook / admin deploy

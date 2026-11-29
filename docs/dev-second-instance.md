@@ -54,7 +54,8 @@ A long-lived variant of the same recipe, for trying merged work from another
 machine (Tailscale host dalek, 100.100.189.100). Ports are dev port + 100,
 recorded in `packages/config/preview-ports.json`: server 3100; clients 6110 time,
 6115 watch, 6120 proto, 6125 trips, 6130 play, 6135 games, 6140 admin, 6145 me,
-6150 home, 6155 talks. Clients listen with `--host`.
+6150 home, 6155 talks,
+6160 xmas. Clients listen with `--host`.
 
 ```bash
 scripts/preview.sh start|stop|restart|status [app]   # app: server or a client name
@@ -77,7 +78,7 @@ kills whatever holds a port. Only the manager runs it (rule `dev-servers`).
 
 ## Ports — never take the developer's
 
-`3100` and `6135` sit clear of `dev-ports.json` (6010-6055) and the default
+`3100` and `6135` sit clear of `dev-ports.json` (6010-6060) and the default
 server port **deliberately**. Never start an agent process on 3000, 6035, or any
 registered dev port: the developer must always be able to start their own server
 if it is not already running, and a process squatting a standard port silently

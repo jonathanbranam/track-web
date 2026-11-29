@@ -76,6 +76,10 @@ step "build:talks"
 npm run build:talks
 done_step "build:talks"
 
+step "build:xmas"
+npm run build:xmas
+done_step "build:xmas"
+
 step "build:server"
 npm run build:server
 done_step "build:server"

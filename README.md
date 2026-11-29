@@ -18,6 +18,7 @@ Multi-app PWA platform for personal and family tools, self-hosted on a single EC
 | Games | `games.branam.us` | `client-games` | Casual games (Phaser 3 + React) — Ball Merge, Orbital Dodger, Dungeon Tactics |
 | Me | `me.branam.us` | `client-me` | Account settings, people (connections), and groups |
 | Talks | `talks.branam.us` | `client-talks` | Public talks/presentations site — no login |
+| Xmas | `xmas.branam.us` | `client-xmas` | Christmas gift puzzle — NFC-tagged gifts (player and admin screens still to come) |
 | Admin | `admin.branam.us` | `client-admin` | Admin console (user 1 only): deploy, backups/restore, users, API tokens, server logs |
 | Proto | `proto.branam.us` | `client-proto` | Prototype / experimental sandbox (admin only in the directory) |
 
@@ -29,7 +30,7 @@ npm run dev -w client-time     # one client app's Vite dev server (ports in pack
 ./dev-local.sh                 # inside tmux: every client + Caddy (Caddyfile.local) in split panes
 
 npm run build                  # all clients + server in parallel
-npm run build:<app>            # one app: time, watch, proto, trips, play, games, admin, me, home, talks
+npm run build:<app>            # one app: time, watch, proto, trips, play, games, admin, me, home, talks, xmas
 npm run build:server           # backend only (tsc)
 npm start                      # run compiled server (out/src/index.js)
 

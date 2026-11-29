@@ -18,6 +18,7 @@ const APPS: AppEntry[] = [
   { name: 'Games', slug: 'games', description: 'Casual games and leaderboards', url: 'https://games.branam.us' },
   { name: 'Me', slug: 'me', description: 'Your account, people, and groups', url: 'https://me.branam.us' },
   { name: 'Talks', slug: 'talks', description: 'Presentations and talk content', url: 'https://talks.branam.us' },
+  { name: 'Xmas', slug: 'xmas', description: 'Christmas gift puzzle', url: 'https://xmas.branam.us' },
   { name: 'Food', slug: 'food', description: 'Food tracking', url: 'https://food.branam.us', comingSoon: true },
   { name: 'Admin', slug: 'admin', description: 'Admin console — deploys, backups, and user management', url: 'https://admin.branam.us', adminOnly: true },
   { name: 'Proto', slug: 'proto', description: 'Prototype workspace', url: 'https://proto.branam.us', adminOnly: true },

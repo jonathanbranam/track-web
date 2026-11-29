@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 DIR=.agent-instance/preview
 PORTS=packages/config/preview-ports.json
-APPS="server time watch proto trips play games admin me home talks"
+APPS="server time watch proto trips play games admin me home talks xmas"
 API=http://localhost:3100
 
 cmd=${1:-}

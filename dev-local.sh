@@ -51,6 +51,10 @@ tmux send-keys "npm run dev -w client-home" Enter
 tmux split-window -v -c "$DIR"
 tmux send-keys "npm run dev -w client-talks" Enter
 
+# Split for xmas frontend
+tmux split-window -v -c "$DIR"
+tmux send-keys "npm run dev -w client-xmas" Enter
+
 # Split for caddy
 tmux split-window -v -c "$DIR"
 tmux select-pane -T "caddy"
