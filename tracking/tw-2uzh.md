@@ -4,7 +4,7 @@ title = "Let the manager run playwright-cli (verify UI before merge)"
 kind = "chore"
 state = "integrated"
 created_at = "2026-11-29T16:01:51.715Z"
-updated_at = "2026-11-29T16:11:08.273520Z"
+updated_at = "2026-11-29T16:11:51.782081Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ ticket file moved to docs/tickets/resolved/manager-playwright-2uzh.md
 
 ### note · agent:manager-1 · 2026-11-29T16:11:08.273Z
 cleanup: removed agent mgr-playwright, origin branch bridle/mgr-playwright, branch bridle/mgr-playwright
+
+### note · agent:manager-1 · 2026-11-29T16:11:51.782Z
+Acceptance met after the daemon restart: manager-1 ran playwright-cli against the preview xmas site (localhost:6160) and saved /tmp/track-verify/tw-2uzh-manager-xmas.png (login page rendered).
