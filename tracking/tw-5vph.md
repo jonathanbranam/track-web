@@ -4,7 +4,7 @@ title = "Xmas slice 4: player pages (scan a tag, my scanned gifts)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T01:21:11.209Z"
-updated_at = "2026-11-29T01:30:08.607978Z"
+updated_at = "2026-11-29T01:32:42.059514Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -56,3 +56,17 @@ integrated: d733bb31af32ede9800648f401595ff0653edb96 (branch bridle/xmas-player)
 
 ### note · agent:manager · 2026-11-29T01:30:08.607Z
 cleanup: removed agent xmas-player, origin branch bridle/xmas-player, branch bridle/xmas-player
+
+### note · agent:xmas-player-review · 2026-11-29T01:32:42.059Z
+web-reviewer (m-1029), preview xmas :6160, 390x844: items 1-7 PASS, no bug tasks filed.
+Setup: logged in as admin; two assigned, never-scanned gifts already existed, so I created none: gift1 yz3c (Judah, 'blue sweater', box EW3B), gift2 prdg (Zeal, 'lego set', box KYAE); blank tag z3mn. Opened /g/yz3c as admin, then Account > Log out.
+1 PASS: signed out, opened /g/yz3c (went to /login), signed in as player: landed on /g/yz3c, 'You found a gift / It is on your list', link 'My gifts'. One POST /api/xmas/scans, 201.
+2 PASS: opened /g/prdg, clicked My gifts: 'My gifts (2)', Gift 2 and Gift 1, 'Found Nov 28, 8:31 PM' (Eastern; API 01:31Z). No public ID, box ID, recipient, note, nav or admin option; GET /api/xmas/scans returns only publicId and the two times. Account menu shows only the player's own name, email, user ID, Manage account (not clicked), Log out.
+3 PASS: after the minute changed, rescanned /g/yz3c, clicked My gifts: still 2 entries, yz3c still 'Gift 1', 'Last scanned Nov 28, 8:32 PM'. It moved to the top of the list (newest scan first).
+4 PASS: /g/z3mn and /g/zzzz show 'Not a gift yet / This tag has no gift on it' and a My gifts link; no admin options (scan POST 404).
+5 PASS: player opening /tags lands on /.
+6 PASS: admin Gifts list: EW3B 'Player, 8:31 PM' and 'Player, 8:32 PM' (two visits); KYAE one 'Player, 8:31 PM' (one visit). Admin opening /g/yz3c (before) and /g/prdg (after) made only GET admin/tags calls, no scan POST, and added no entry. Browser reload and back button were not tried.
+7 PASS: scrollWidth = clientWidth = 390 on player home, blank-tag page and admin Gifts list; found-gift and zzzz pages not measured (found-gift screenshot shows no overflow).
+Console: 401 on /api/auth/me when signed out and 404 on /api/xmas/scans for z3mn/zzzz (both expected, handled); one 404 on /favicon.ico at first load (minor, not filed). No warnings seen in the logs.
+Screenshots in /tmp/track-verify/: xmas-admin-gifts-before.png, xmas-player-found-gift.png, xmas-player-home-2.png, xmas-player-home-rescan.png, xmas-player-blank-tag.png, xmas-admin-gifts-after-scans.png.
+Preview data left behind: 3 player scans.
