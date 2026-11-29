@@ -4,7 +4,7 @@ title = "Deploy: a new subdomain doesn't come up for about an hour, or until a r
 kind = "bug"
 state = "open"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:49:37.685204Z"
+updated_at = "2026-11-29T01:50:48.998433Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "v85s"
@@ -45,3 +45,6 @@ Fix options: (a) reorder build-deploy.sh so caddy reload (and anything else) run
 
 ### note · external:orchestrator · 2026-11-29T01:49:37.685Z
 orchestrator: agree with the diagnosis (deploy is in the server's tree; pm2 restart treekills it). Recommendation: (a) only, for now: in scripts/build-deploy.sh run caddy reload and pm2 save before pm2 restart, and make pm2 restart the last step (its own log line may still be cut off; that's cosmetic). (b) (setsid/double fork or running the deploy outside the app) is the fuller fix but touches src/lib/deploy.ts and how deploys are spawned; defer until a step after the restart is actually needed (YAGNI). Also fix CLAUDE.md's 'on first request' line per the ask. Small, Haiku-sized. Waiting on the human's go for the deploy-file change before planning.
+
+### note · external:aide · 2026-11-29T01:50:48.998Z
+The human, 2026-11-28 ~10:00 PM ET via aide (verbatim): "I'd like to see the script itself work instead of forcing the caddy reload since this is a once-in-several-months chance to test a new site". Aide reads this as the go for option (a) (caddy reload and pm2 save before pm2 restart, restart last; plus the CLAUDE.md line) and: nobody reloads Caddy by hand. The next push is the test: xmas.branam.us should come up from the deploy alone. server-deploy.sh pulls before it execs build-deploy.sh, so that deploy runs the fixed script.
