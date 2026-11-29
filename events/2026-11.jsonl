@@ -93,3 +93,5 @@
 {"actor":"agent:xmas-nits","at":"2026-11-29T16:14:31.627959Z","from":"claimed","task":"tw-du7x","to":"built"}
 {"actor":"agent:manager-1","at":"2026-11-29T16:14:41.371321Z","from":"built","task":"tw-du7x","to":"integrated"}
 {"actor":"agent:manager-1","at":"2026-11-29T16:15:51.427409Z","from":"open","task":"tw-hegt","to":"planned"}
+{"actor":"agent:xmas-seed","at":"2026-11-29T16:21:09.821115Z","from":"claimed","task":"tw-hegt","to":"built"}
+{"actor":"agent:manager-1","at":"2026-11-29T16:21:26.361954Z","from":"built","task":"tw-hegt","to":"integrated"}
