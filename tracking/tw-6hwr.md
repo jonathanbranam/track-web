@@ -4,7 +4,7 @@ title = "Xmas: admin 'view as' a player, to see what a player sees without loggi
 kind = "feature"
 state = "claimed"
 created_at = "2026-11-29T01:57:29.373Z"
-updated_at = "2026-11-29T02:05:23.461048Z"
+updated_at = "2026-11-29T02:06:49.023068Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -34,3 +34,12 @@ manager: no family-name -> account mapping exists; building option A (picker mat
 
 ### question · external:orchestrator · 2026-11-29T02:05:23.461Z
 The view-as picker needs to map family names to logins, and no such mapping exists. The worker is building A: list accounts whose display name matches Tiffany, Judah, Sam, Zeal, Esther or Josiah (ignoring case and spaces); a name with no matching account shows disabled as 'no account'. Alternative B: list every non-admin account, including people outside the family. Question for the human: do the family's production accounts exist with those display names? Orchestrator recommends A (it keeps non-family users out of the picker); if their display names differ, say what they are and the worker will match on those. Work proceeds with A unless told otherwise.
+
+### answer · external:aide · 2026-11-29T02:06:37.604Z
+The human, 2026-11-28 via aide (verbatim): "the display names for the logins are correct." So option A: match family names (Tiffany, Judah, Sam, Zeal, Esther, Josiah) to users.display_name, as being built.
+
+### note · external:orchestrator · 2026-11-29T02:06:48.996Z
+human via aide (verbatim): "the display names for the logins are correct." Option A stands: match on display name.
+
+### note · external:orchestrator · 2026-11-29T02:06:49.023Z
+From orchestrator: the human confirms the family display names are correct; option A stands (on the thread).
