@@ -4,7 +4,7 @@ title = "Xmas admin: record what each gift is and its wrapping paper (remembered
 kind = "fix"
 state = "open"
 created_at = "2026-11-29T01:41:29.685Z"
-updated_at = "2026-11-29T01:41:51.533611Z"
+updated_at = "2026-11-29T01:42:04.979574Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "z74n"
@@ -39,3 +39,6 @@ Readied by aide (the human's ask is clear). Touches the same admin pages as tw-u
 
 ### note · external:aide · 2026-11-29T01:41:51.533Z
 Added item 4 (Edit button on every gift) from the human, quoted in the ask.
+
+### note · external:aide · 2026-11-29T01:42:04.979Z
+Correction: 'bridle ticket edit' did not change the body, so item 4 is here, part of the ask. 4. An Edit button on every gift. The human, 2026-11-28 ~9:15 PM ET via aide (verbatim): "every gift should have an \"Edit\" button that also does the assignment update and updates the fields". Every gift, in the Gifts list and on its gift page, has an Edit button that opens one form to change the recipient (the assignment, including clearing it), what it is, and the wrapping paper (with the pick list); Save updates them together. It replaces the separate 'Reassign' link.
