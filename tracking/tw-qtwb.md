@@ -2,11 +2,14 @@
 id = "tw-qtwb"
 title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:22:37.051876Z"
+updated_at = "2026-11-29T02:23:51.097969Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:tag-delete",
+]
 ticket = "qtwb"
 +++
 
