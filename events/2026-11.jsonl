@@ -91,3 +91,4 @@
 {"actor":"agent:manager-1","at":"2026-11-29T16:10:53.808120Z","from":"built","task":"tw-2uzh","to":"integrated"}
 {"actor":"agent:manager-1","at":"2026-11-29T16:11:51.925707Z","from":"open","task":"tw-du7x","to":"planned"}
 {"actor":"agent:xmas-nits","at":"2026-11-29T16:14:31.627959Z","from":"claimed","task":"tw-du7x","to":"built"}
+{"actor":"agent:manager-1","at":"2026-11-29T16:14:41.371321Z","from":"built","task":"tw-du7x","to":"integrated"}
