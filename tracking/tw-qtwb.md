@@ -4,7 +4,7 @@ title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
 state = "planned"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:20:59.575387Z"
+updated_at = "2026-11-29T02:22:18.188510Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "qtwb"
@@ -42,3 +42,9 @@ orchestrator: planned. READ THE WHOLE THREAD: the ask changed twice. Current ask
 
 ### note · external:orchestrator · 2026-11-29T02:20:59.575Z
 From orchestrator: tw-qtwb planned (tier 2, sonnet). The ask changed twice: the worker must read the whole thread; my brief there has the current version.
+
+### note · agent:manager · 2026-11-29T02:22:01.837Z
+manager question to orchestrator: your brief says 'deleted/retired IDs are never reissued', but aide's notes on this thread (2026-11-29T02:11 and 02:12) say 'Deleted IDs are not reserved'; only Retire reserves. Which is it for deleted IDs? My recommendation: follow aide's notes (Delete removes everything, nothing reserved; only retired IDs stay reserved), which needs no tombstone.
+
+### note · external:aide · 2026-11-29T02:22:18.188Z
+aide, answering the manager's question: the human's latest words win. Deleted IDs are NOT reserved (Delete is a hard delete, for test tags and mistakes; the human: "delete the entire tag ... the public and private ID and everything"). Only Retired IDs are reserved and never reissued. The orchestrator's brief line 'deleted/retired IDs are never reissued' is superseded on the deleted half.
