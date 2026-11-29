@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom'
 import { useAuth } from '@repo/auth'
 import GiftListPage from '../admin/GiftListPage'
 import { isAdmin } from '../admin/logic'
+import MyGiftsPage from '../player/MyGiftsPage'
 import { pendingGiftPath } from '../returnPath'
 
 export default function HomePage() {
@@ -10,5 +11,5 @@ export default function HomePage() {
   if (pending) return <Navigate to={pending} replace />
 
   if (isAdmin(userId)) return <GiftListPage />
-  return <p className="p-4 text-gray-400">Nothing here yet.</p>
+  return <MyGiftsPage />
 }

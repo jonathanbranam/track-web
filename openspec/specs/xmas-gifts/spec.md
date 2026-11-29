@@ -43,7 +43,7 @@ The admin SHALL be able to list all gifts with box ID, public ID, recipient, not
 - **THEN** the recipient changes and the note, box ID and public ID do not
 
 ### Requirement: Admin screens
-The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to assign or reassign the gift of a scanned tag, and to list all gifts and look one up by box ID. Any other user SHALL see only placeholders, with no recipient, note or box ID.
+The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to assign or reassign the gift of a scanned tag, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
 
 #### Scenario: Scan a blank tag
 - **WHEN** the admin opens `/g/<publicId>` for an unassigned tag and taps New present
@@ -71,3 +71,22 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 #### Scenario: Blank or unknown tag
 - **WHEN** a user posts a public ID that no gift has
 - **THEN** the server responds 404 and records nothing
+
+### Requirement: Player screens
+The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient or note, or any admin option. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
+
+#### Scenario: Scan a gift's tag
+- **WHEN** a player opens a gift's tag URL
+- **THEN** the scan is recorded once for that visit and a placeholder gift page says the gift is on their list
+
+#### Scenario: Scan a tag with no gift
+- **WHEN** a player opens `/g/<publicId>` for an unassigned or unknown tag
+- **THEN** a "Not a gift yet" page is shown and nothing is recorded
+
+#### Scenario: Scan before signing in
+- **WHEN** a logged-out user opens a tag URL and signs in
+- **THEN** they arrive at that tag's page
+
+#### Scenario: Scan again
+- **WHEN** a player scans a gift they found earlier
+- **THEN** it is listed once, with the same number, its first scan time and its last scan time

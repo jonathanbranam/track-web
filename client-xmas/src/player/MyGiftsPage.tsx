@@ -1,0 +1,31 @@
+import { useEffect, useState } from 'react'
+import { formatScanTime } from '../admin/logic'
+import { myScans } from './api'
+import { numberGifts, type MyGift } from './logic'
+
+export default function MyGiftsPage() {
+  const [gifts, setGifts] = useState<MyGift[]>()
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    myScans().then((r) => setGifts(numberGifts(r)), (e: Error) => setError(e.message))
+  }, [])
+
+  return (
+    <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <h1 className="font-semibold">My gifts{gifts ? ` (${gifts.length})` : ''}</h1>
+      {error && <p role="alert" className="text-red-400">{error}</p>}
+      {!gifts && !error && <p className="text-gray-400">Loading...</p>}
+      {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a gift's tag to add it.</p>}
+      {gifts?.map((gift) => (
+        <div key={gift.number} className="rounded-xl bg-gray-800 p-3">
+          <div className="text-xl font-bold">Gift {gift.number}</div>
+          <div className="text-sm text-gray-400">Found {formatScanTime(gift.firstScannedAt)}</div>
+          {gift.lastScannedAt !== gift.firstScannedAt && (
+            <div className="text-sm text-gray-400">Last scanned {formatScanTime(gift.lastScannedAt)}</div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -22,17 +22,27 @@ drop_pidfile() { rm -f "${DIR:?}/${1:?}.pid"; }
 marker_of() { if [ "$1" = server ]; then echo "src/index.ts"; else echo "client-$1/vite.config.ts"; fi; }
 is_ours() { ps -o command= -p "$1" 2>/dev/null | grep -qF -- "$(marker_of "$2")"; }
 
+# Create a preview login unless it exists. Order matters: the first is user 1 (admin).
+ensure_user() {
+  local email=$1 password=$2 name=$3
+  if SQLITE_PATH=$DIR/preview.db npx tsx scripts/admin.ts users:create "$email" "$password" --name "$name" \
+      > "$DIR/user.log" 2>&1; then
+    echo "created preview login $email / $password"
+  else
+    grep -q 'already exists' "$DIR/user.log" || { echo "user creation failed, see $DIR/user.log"; return 1; }
+  fi
+}
+
 start_app() {
   local app=$1 port pid
   port=$(port_of "$app")
   pid=$(pid_of "$app")
+  if [ "$app" = server ]; then
+    ensure_user preview@example.com preview Preview || return 1
+    ensure_user player@example.com player Player || return 1
+  fi
   if alive "$pid" && is_ours "$pid" "$app"; then echo "$app: already running ($pid)"; return; fi
   if [ "$app" = server ]; then
-    if [ ! -f "$DIR/preview.db" ]; then
-      SQLITE_PATH=$DIR/preview.db npx tsx scripts/admin.ts users:create preview@example.com 'preview' --name 'Preview' \
-        > "$DIR/user.log" 2>&1 || { echo "user creation failed, see $DIR/user.log"; return 1; }
-      echo "created preview login preview@example.com / preview"
-    fi
     PORT=$port SQLITE_PATH=$DIR/preview.db npx tsx src/index.ts > "$DIR/server.log" 2>&1 &
   else
     VITE_DEV_PORT=$port VITE_API_TARGET=$API \

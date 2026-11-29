@@ -61,8 +61,9 @@ recorded in `packages/config/preview-ports.json`: server 3100; clients 6110 time
 scripts/preview.sh start|stop|restart|status [app]   # app: server or a client name
 ```
 
-State lives in `.agent-instance/preview/`: `preview.db`, a login
-`preview@example.com` / `preview` (created on first start), and `<app>.pid` /
+State lives in `.agent-instance/preview/`: `preview.db`, the logins
+`preview@example.com` / `preview` (user 1, admin) and `player@example.com` /
+`player` (not admin), both ensured on every server start, and `<app>.pid` /
 `<app>.log` per process. `stop` kills only the pid in the app's pidfile, and
 only if that pid's command line is the preview process; it never looks up or
 kills whatever holds a port. Only the manager runs it (rule `dev-servers`).
