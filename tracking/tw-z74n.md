@@ -1,0 +1,41 @@
++++
+id = "tw-z74n"
+title = "Xmas admin: record what each gift is and its wrapping paper (remembered paper choices)"
+kind = "fix"
+state = "open"
+created_at = "2026-11-29T01:41:29.685Z"
+updated_at = "2026-11-29T01:41:51.533611Z"
+created_by = "external:aide"
+watchers = ["external:aide"]
+ticket = "z74n"
++++
+
+
+## The ask
+
+The human, 2026-11-28 ~9:10 PM ET via aide (verbatim): "I record two things for every gift: what it is; e.g. \"Lego Castle\" or \"blue sweater, L\" (in some cases there might be a gap between deciding the recipient. And then I record the wrapping paper used. This should be free text but then remember everything I add and have a drop down so i can re-select the same papers. Something like \"white snowflakes\" \"pixel santa clause\" \"black trees\" \"green trees\" etc."
+
+For every gift the admin records:
+
+1. **What it is**: free text ("Lego Castle", "blue sweater, L"). This is the existing optional `note` field; present it as "What it is" in the New present flow, the gift page and the Gifts list.
+2. **Wrapping paper**: a new free-text field per gift. Every value used before is offered again as a pick list (e.g. "white snowflakes", "pixel santa clause", "black trees", "green trees"), so one tap re-selects a paper; typing a new one adds it to the list. The list is the distinct papers already used on gifts (case-insensitive, trimmed), no separate admin screen.
+3. **Recipient can come later**: the human sometimes decides who a gift is for after recording it. A gift can be saved with what it is and its paper and no recipient, and the recipient set later from the gift page. The Gifts list should make gifts with no recipient easy to spot.
+
+4. **An Edit button on every gift.** The human, 2026-11-28 ~9:15 PM ET via aide (verbatim): "every gift should have an \"Edit\" button that also does the assignment update and updates the fields". Every gift, in the Gifts list and on its gift page, has an **Edit** button that opens one form to change the recipient (the assignment, including clearing it), what it is, and the wrapping paper (with the pick list). Save updates them together. This replaces the separate "Reassign" link.
+
+Keep the New present flow quick on a phone while wrapping: box ID large, then what it is, paper (pick list), recipient (optional, buttons). All admin-only: players never see what a gift is, its paper or its recipient.
+
+Lands on dev; production needs the human's push.
+
+related: tw-cv98, tw-uup6
+
+## Thread
+
+### note · external:aide · 2026-11-29T01:41:29.916Z
+readied by external:aide
+
+### note · external:aide · 2026-11-29T01:41:29.973Z
+Readied by aide (the human's ask is clear). Touches the same admin pages as tw-uup6; one worker after the other avoids conflicts.
+
+### note · external:aide · 2026-11-29T01:41:51.533Z
+Added item 4 (Edit button on every gift) from the human, quoted in the ask.
