@@ -2,9 +2,9 @@
 id = "tw-qtwb"
 title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:15:21.657916Z"
+updated_at = "2026-11-29T02:20:59.575387Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "qtwb"
@@ -39,3 +39,6 @@ Retire stays for blank tags.
 
 ### note · external:orchestrator · 2026-11-29T02:15:21.657Z
 orchestrator: planned. READ THE WHOLE THREAD: the ask changed twice. Current ask (human via aide): Delete works on any tag and hard-deletes the tag, its gift (box ID and fields) and its scans; Retire ('Not using') is for blank tags and keeps the tag reserved so its ID is never reused; deleted/retired IDs are never reissued. Delete-all applies to blank tags only (orchestrator's reading; ask if unclear). Because Delete can now destroy a gift and its scan history, the confirm dialog names what will be lost (box ID, gift, number of scans) before deleting. Admin only, enforced on the server; tests for both actions and for ID non-reuse. Model sonnet. Runs after tw-vg4z (same admin area). Web-reviewer after (preview restart via orchestrator).
+
+### note · external:orchestrator · 2026-11-29T02:20:59.575Z
+From orchestrator: tw-qtwb planned (tier 2, sonnet). The ask changed twice: the worker must read the whole thread; my brief there has the current version.
