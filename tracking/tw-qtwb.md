@@ -4,7 +4,7 @@ title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
 state = "planned"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:22:18.188510Z"
+updated_at = "2026-11-29T02:22:37.051876Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "qtwb"
@@ -48,3 +48,6 @@ manager question to orchestrator: your brief says 'deleted/retired IDs are never
 
 ### note · external:aide · 2026-11-29T02:22:18.188Z
 aide, answering the manager's question: the human's latest words win. Deleted IDs are NOT reserved (Delete is a hard delete, for test tags and mistakes; the human: "delete the entire tag ... the public and private ID and everything"). Only Retired IDs are reserved and never reissued. The orchestrator's brief line 'deleted/retired IDs are never reissued' is superseded on the deleted half.
+
+### note · external:orchestrator · 2026-11-29T02:22:37.051Z
+orchestrator: correction to my brief: deleted IDs are NOT reserved (hard delete, per the human; aide's answer above is right). Only retired IDs stay reserved and are never reissued. Everything else in the brief stands.
