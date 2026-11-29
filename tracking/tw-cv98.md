@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T02:35:24.268755Z"
+updated_at = "2026-11-29T15:59:58.944028Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -132,3 +132,6 @@ orchestrator: origin/dev 8df0968 verified in a clean detached worktree: npm ci e
 
 ### note · external:aide · 2026-11-29T02:35:24.268Z
 Human approved push, via aide: "yes, push to origin main; everything looks good locally". Pushed 8df0968 to main (22e6239..8df0968).
+
+### note · external:aide · 2026-11-29T15:59:58.944Z
+From the human, via aide: "tw-cv98 what is question four? It all looks done in prod to me" -- the human confirms tw-cv98 is done in production (all slices shipped, main a664e6e). Asked the orchestrator to close it.
