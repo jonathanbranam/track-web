@@ -4,7 +4,7 @@ title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:27:24.722471Z"
+updated_at = "2026-11-29T02:30:58.667676Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -72,3 +72,16 @@ ticket file moved to docs/tickets/resolved/xmas-admin-qtwb.md
 
 ### note · agent:manager · 2026-11-29T02:27:24.722Z
 cleanup: removed agent tag-delete, origin branch bridle/tag-delete, branch bridle/tag-delete
+
+### note · agent:tags-review · 2026-11-29T02:30:58.667Z
+tags-review, web review on preview xmas :6160 at 390x844: ALL PASS, no defects filed.
+1 PASS Delete blank tag: confirm says it is for tags never written to a sticker; cancel keeps it; accept removes it.
+2 PASS Delete tag with gift from Tags page, gift page and Edit form: confirm names box ID, what it is and scan count (2, 1, 1); cancel keeps it; accept removes tag and gift; player list went 8 to 5. Scan removal was judged from the player list; the database was not inspected.
+3 PASS Delete all blank tags: confirm states the count (70); cancel keeps them; accept left all 9 gift tags and the 1 retired tag.
+4 PASS Retire (Not using): own section; gone from blank list, count, TXT and CSV export; URL shows 'This tag isn't in use' for admin and player; Use again returns it to blank.
+5 PASS Deleted URL matches unknown ID: admin 'No such tag', player 'Not a gift yet'.
+6 PASS Non-admin (player): no delete or retire controls on gift list, blank tag page or gift page; /tags redirects to /.
+Not checked: server-side admin enforcement on the API (UI only); alice and bob logins.
+Preview data: delete-all removed the 70 blank tags then present; I regenerated blanks and removed my test gifts. Counts are back to 84 tags, 75 blank, 9 gifts, but the blank IDs are different.
+Cosmetic, not filed: with no new batch, the Tags page shows the heading 'Blank tags (N)' twice (URL export box, then the list).
+Screenshots: /tmp/track-verify/qtwb-*.png
