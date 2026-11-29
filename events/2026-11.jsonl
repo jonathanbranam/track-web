@@ -21,3 +21,5 @@
 {"actor":"agent:manager","at":"2026-11-29T01:15:11.636949Z","from":"built","task":"tw-3qag","to":"integrated"}
 {"actor":"agent:xmas-admin","at":"2026-11-29T01:18:12.546726Z","from":"claimed","task":"tw-cuv7","to":"built"}
 {"actor":"agent:manager","at":"2026-11-29T01:18:19.023131Z","from":"built","task":"tw-cuv7","to":"integrated"}
+{"actor":"human","at":"2026-11-29T01:21:11.209Z","from":"","task":"tw-5vph","to":"pending"}
+{"actor":"agent:manager","at":"2026-11-29T01:21:19.366845Z","from":"pending","task":"tw-5vph","to":"open"}
