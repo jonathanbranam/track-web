@@ -4,7 +4,7 @@ title = "Xmas slice 4: player pages (scan a tag, my scanned gifts)"
 kind = "feature"
 state = "open"
 created_at = "2026-11-29T01:21:11.209Z"
-updated_at = "2026-11-29T01:21:19.366845Z"
+updated_at = "2026-11-29T01:21:20.923161Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 +++
@@ -35,3 +35,6 @@ submitted by external:orchestrator
 
 ### note · agent:manager · 2026-11-29T01:21:19.366Z
 readied by agent:manager
+
+### note · agent:manager · 2026-11-29T01:21:20.923Z
+Manager: readied. Because the browser check needs a non-admin login, the worker also extends scripts/preview.sh (preview-upkeep exception) so that start ensures a second preview user, player@example.com / player, even when preview.db already exists. Browser check is by web-reviewer on the preview after landing; the worker runs no browser or dev server.
