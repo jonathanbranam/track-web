@@ -80,3 +80,5 @@
 {"actor":"agent:present-retire","at":"2026-11-29T02:49:22.532963Z","from":"claimed","task":"tw-uj63","to":"built"}
 {"actor":"agent:manager","at":"2026-11-29T02:49:27.532587Z","from":"built","task":"tw-uj63","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-11-29T16:00:31.826918Z","from":"pending","task":"tw-cv98","to":"integrated"}
+{"actor":"human","at":"2026-11-29T16:01:51.473Z","from":"","task":"tw-du7x","to":"pending"}
+{"actor":"human","at":"2026-11-29T16:01:51.715Z","from":"","task":"tw-2uzh","to":"pending"}
