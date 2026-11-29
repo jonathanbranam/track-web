@@ -19,6 +19,14 @@ export default function GiftListPage() {
     adminApi.gifts().then((r) => setGifts(r.gifts), (e: Error) => setError(e.message))
   }, [])
 
+  // The looked-up card and the list can show the same gift.
+  const saved = (next: Gift) => {
+    setGifts((all) => all?.map((g) => (g.id === next.id ? next : g)))
+    setFound((f) => (f?.id === next.id ? next : f))
+  }
+
+  const unassigned = gifts?.filter((g) => !g.recipient).length ?? 0
+
   const lookUp = async (e: React.FormEvent) => {
     e.preventDefault()
     const id = cleanBoxId(boxId)
@@ -89,15 +97,16 @@ export default function GiftListPage() {
       {lookupError && <p role="alert" className="text-red-400">{lookupError}</p>}
       {found && (
         <div className="rounded-xl border-2 border-violet-500">
-          <GiftCard gift={found} />
+          <GiftCard gift={found} onSaved={saved} />
         </div>
       )}
 
       <h2 className="font-semibold mt-2">All gifts{gifts ? ` (${gifts.length})` : ''}</h2>
+      {unassigned > 0 && <p className="text-amber-300">{unassigned} with no recipient</p>}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
       {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a blank tag to add one.</p>}
-      {gifts?.map((gift) => <GiftCard key={gift.id} gift={gift} />)}
+      {gifts?.map((gift) => <GiftCard key={gift.id} gift={gift} onSaved={saved} />)}
     </div>
   )
 }

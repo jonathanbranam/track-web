@@ -3,6 +3,7 @@ import type {
   IXmasRepository,
   XmasCreateGiftResult,
   XmasGift,
+  XmasGiftChanges,
   XmasScan,
   XmasScannedGift,
   XmasTag,
@@ -15,6 +16,7 @@ interface GiftRow {
   box_id: string
   recipient: string | null
   note: string | null
+  paper: string | null
   created_at: string
 }
 
@@ -72,32 +74,61 @@ export class SqliteXmasRepository implements IXmasRepository {
     return !!this.db.prepare('SELECT 1 FROM xmas_tags WHERE public_id = ?').get(publicId.toLowerCase())
   }
 
-  createGift(publicId: string, recipient: string | null, note: string | null): XmasCreateGiftResult {
+  createGift(
+    publicId: string,
+    recipient: string | null,
+    note: string | null,
+    paper: string | null = null
+  ): XmasCreateGiftResult {
     const tag = publicId.toLowerCase()
     return this.db.transaction((): XmasCreateGiftResult => {
       if (!this.hasTag(tag)) return { ok: false, error: 'unknown-tag' }
       if (this.getGiftByPublicId(tag)) return { ok: false, error: 'tag-assigned' }
       this.db
-        .prepare('INSERT INTO xmas_gifts (public_id, box_id, recipient, note) VALUES (?, ?, ?, ?)')
-        .run(tag, generateXmasId(this.allIds()), recipient, note)
+        .prepare('INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper) VALUES (?, ?, ?, ?, ?)')
+        .run(tag, generateXmasId(this.allIds()), recipient, note, paper && this.knownPaper(paper))
       return { ok: true, gift: this.getGiftByPublicId(tag)! }
     })()
   }
 
-  updateGift(id: number, changes: { recipient?: string | null; note?: string | null }): XmasGift | null {
+  updateGift(id: number, changes: XmasGiftChanges): XmasGift | null {
     const row = this.db.prepare('SELECT * FROM xmas_gifts WHERE id = ?').get(id) as GiftRow | undefined
     if (!row) return null
     this.db
       .prepare(
-        `UPDATE xmas_gifts SET recipient = ?, note = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           WHERE id = ?`
       )
       .run(
         changes.recipient === undefined ? row.recipient : changes.recipient,
         changes.note === undefined ? row.note : changes.note,
+        changes.paper === undefined ? row.paper : changes.paper && this.knownPaper(changes.paper, id),
         id
       )
     return this.findGift('id = ?', id)
+  }
+
+  listPapers(): string[] {
+    const byKey = new Map<string, string>()
+    for (const paper of this.usedPapers()) {
+      const key = paper.toLowerCase()
+      if (!byKey.has(key)) byKey.set(key, paper)
+    }
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b))
+  }
+
+  // Oldest gift first, so the first spelling of a paper is the one kept.
+  private usedPapers(exceptGiftId = 0): string[] {
+    return this.db
+      .prepare('SELECT paper FROM xmas_gifts WHERE paper IS NOT NULL AND id != ? ORDER BY id')
+      .pluck()
+      .all(exceptGiftId) as string[]
+  }
+
+  // A paper already on another gift keeps that spelling; one gift alone can be respelled.
+  private knownPaper(paper: string, giftId?: number): string {
+    const key = paper.toLowerCase()
+    return this.usedPapers(giftId).find((p) => p.toLowerCase() === key) ?? paper
   }
 
   listGifts(): XmasGift[] {
@@ -155,6 +186,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       boxId: r.box_id,
       recipient: r.recipient,
       note: r.note,
+      paper: r.paper,
       createdAt: r.created_at,
       scans: byGift.get(r.id) ?? [],
     }))

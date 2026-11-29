@@ -1001,6 +1001,13 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // The wrapping paper of each gift; the pick list is the values in use.
+    id: '0042_xmas_gift_paper',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_gifts ADD COLUMN paper TEXT')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

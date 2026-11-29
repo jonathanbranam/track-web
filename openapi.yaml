@@ -42,7 +42,8 @@ components:
         publicId: { type: string }
         boxId: { type: string, description: In capitals }
         recipient: { type: string, nullable: true }
-        note: { type: string, nullable: true }
+        note: { type: string, nullable: true, description: What the gift is }
+        paper: { type: string, nullable: true, description: Wrapping paper }
         createdAt: { type: string, format: date-time }
         url: { type: string }
         scans:
@@ -53,7 +54,7 @@ components:
               userId: { type: integer }
               userName: { type: string }
               scannedAt: { type: string, format: date-time }
-      required: [id, publicId, boxId, recipient, note, createdAt, url, scans]
+      required: [id, publicId, boxId, recipient, note, paper, createdAt, url, scans]
 
     XmasScannedGift:
       type: object
@@ -5308,6 +5309,7 @@ paths:
                 publicId: { type: string }
                 recipient: { type: string, nullable: true, maxLength: 50 }
                 note: { type: string, nullable: true, maxLength: 200 }
+                paper: { type: string, nullable: true, maxLength: 100 }
       responses:
         '201':
           description: The new gift
@@ -5322,6 +5324,25 @@ paths:
         '404': { description: No such tag }
         '409': { description: Tag already assigned }
         '422': { description: Invalid body }
+
+  /api/xmas/admin/papers:
+    get:
+      tags: [Xmas]
+      summary: Distinct wrapping papers on gifts, ignoring case, sorted (admin)
+      operationId: listXmasPapers
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: The papers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  papers: { type: array, items: { type: string } }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
 
   /api/xmas/admin/gifts/box/{boxId}:
     get:
@@ -5351,7 +5372,7 @@ paths:
   /api/xmas/admin/gifts/{id}:
     patch:
       tags: [Xmas]
-      summary: Change a gift's recipient or note; omitted fields are kept (admin)
+      summary: Change a gift's recipient, note or paper; omitted fields are kept, null clears (admin)
       operationId: updateXmasGift
       security:
         - cookieAuth: []
@@ -5369,6 +5390,7 @@ paths:
               properties:
                 recipient: { type: string, nullable: true, maxLength: 50 }
                 note: { type: string, nullable: true, maxLength: 200 }
+                paper: { type: string, nullable: true, maxLength: 100 }
       responses:
         '200':
           description: The updated gift

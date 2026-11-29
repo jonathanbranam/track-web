@@ -11,14 +11,16 @@ const tagUrl = (publicId: string) => `${TAG_URL_BASE}${publicId}`
 
 const recipientSchema = z.string().trim().min(1).max(50).nullable().optional()
 const noteSchema = z.string().trim().max(200).nullable().optional()
+const paperSchema = z.string().trim().max(100).nullable().optional()
 
 const createTagsSchema = z.object({ count: z.number().int().min(1).max(200).default(80) })
 const createGiftSchema = z.object({
   publicId: z.string().trim().min(1).max(20),
   recipient: recipientSchema,
   note: noteSchema,
+  paper: paperSchema,
 })
-const updateGiftSchema = z.object({ recipient: recipientSchema, note: noteSchema })
+const updateGiftSchema = z.object({ recipient: recipientSchema, note: noteSchema, paper: paperSchema })
 const scanSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
 
 // Box IDs are shown in capitals, to be copied by hand.
@@ -32,7 +34,7 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
 export function createXmasRouter(xmasRepo: IXmasRepository, sessionRepo: ISessionRepository) {
   const router = new Hono<AppEnv>()
 
-  // ── Player routes: responses never carry recipient, note or box ID ──
+  // ── Player routes: responses never carry recipient, note, paper or box ID ──
 
   router.get('/scans', (c) => c.json({ gifts: xmasRepo.listScanned(c.get('userId')) }))
 
@@ -65,9 +67,11 @@ export function createXmasRouter(xmasRepo: IXmasRepository, sessionRepo: ISessio
 
   router.get('/admin/gifts', (c) => c.json({ gifts: xmasRepo.listGifts().map(adminGift) }))
 
+  router.get('/admin/papers', (c) => c.json({ papers: xmasRepo.listPapers() }))
+
   router.post('/admin/gifts', validate(createGiftSchema), (c) => {
-    const { publicId, recipient, note } = c.req.valid('json')
-    const result = xmasRepo.createGift(publicId, recipient ?? null, note || null)
+    const { publicId, recipient, note, paper } = c.req.valid('json')
+    const result = xmasRepo.createGift(publicId, recipient ?? null, note || null, paper || null)
     if (!result.ok) {
       return result.error === 'unknown-tag'
         ? c.json({ error: 'No such tag' }, 404)
@@ -85,8 +89,12 @@ export function createXmasRouter(xmasRepo: IXmasRepository, sessionRepo: ISessio
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
-    const { recipient, note } = c.req.valid('json')
-    const gift = xmasRepo.updateGift(id, { recipient, note: note === '' ? null : note })
+    const { recipient, note, paper } = c.req.valid('json')
+    const gift = xmasRepo.updateGift(id, {
+      recipient,
+      note: note === '' ? null : note,
+      paper: paper === '' ? null : paper,
+    })
     if (!gift) return c.json({ error: 'No such gift' }, 404)
     return c.json({ gift: adminGift(gift) })
   })

@@ -25,7 +25,7 @@ The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, 
 - **THEN** the server responds 403, and 401 when not logged in
 
 ### Requirement: Assign a blank tag to a new gift
-The admin SHALL be able to check whether a scanned tag is blank, and bind a blank tag to a new gift. The gift gets a generated box ID, and an optional recipient name and note, either of which may be set later.
+The admin SHALL be able to check whether a scanned tag is blank, and bind a blank tag to a new gift. The gift gets a generated box ID, and an optional recipient name, description ("What it is", stored as `note`) and wrapping paper, each of which may be set later.
 
 #### Scenario: New present
 - **WHEN** the admin creates a gift for a blank tag
@@ -35,19 +35,26 @@ The admin SHALL be able to check whether a scanned tag is blank, and bind a blan
 - **WHEN** the admin creates a gift for a tag that has one
 - **THEN** the server responds 409 and nothing changes
 
+### Requirement: Remembered wrapping papers
+Wrapping paper SHALL be free text, trimmed, at most 100 characters. The admin SHALL be offered the distinct papers on existing gifts, compared ignoring case; a paper matching one on another gift SHALL be stored in that spelling.
+
+#### Scenario: Paper used before
+- **WHEN** the admin saves "WHITE SNOWFLAKES" and another gift has "white snowflakes"
+- **THEN** the gift gets "white snowflakes" and the list offers it once
+
 ### Requirement: Admin list, reassignment and lookup
-The admin SHALL be able to list all gifts with box ID, public ID, recipient, note and every scan (who and when), change a gift's recipient or note, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
+The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper and every scan (who and when), change or clear a gift's recipient, note or paper, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
 
 #### Scenario: Reassign
 - **WHEN** the admin changes a gift's recipient
-- **THEN** the recipient changes and the note, box ID and public ID do not
+- **THEN** the recipient changes and the note, paper, box ID and public ID do not
 
 ### Requirement: Admin screens
-The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to assign or reassign the gift of a scanned tag, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
+The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to record and edit what each gift is, its wrapping paper and its recipient, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
 
 #### Scenario: Scan a blank tag
 - **WHEN** the admin opens `/g/<publicId>` for an unassigned tag and taps New present
-- **THEN** the gift is created, its box ID is shown large, and there is a button for each of Tiffany, Judah, Sam, Zeal, Esther and Josiah and an optional note
+- **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (a drop-down of papers used before, or a new one typed), and an optional recipient button for each of Tiffany, Judah, Sam, Zeal, Esther and Josiah, saved together
 
 #### Scenario: New present from a typed tag
 - **WHEN** the admin taps New present on the Gifts page and types a tag ID, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed
@@ -55,7 +62,15 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
-- **THEN** its box ID, recipient and note are shown, and tapping a family member reassigns it
+- **THEN** its box ID, What it is, paper and recipient are shown, with an Edit button
+
+#### Scenario: Edit a gift
+- **WHEN** the admin taps Edit on a gift, on its page or in the Gifts list
+- **THEN** one form changes What it is, paper and recipient (or clears it), and Save updates them together
+
+#### Scenario: Gift with no recipient
+- **WHEN** the Gifts list holds a gift with no recipient
+- **THEN** that gift is highlighted and the list says how many have none
 
 #### Scenario: Admin scan
 - **WHEN** the admin opens a gift's tag URL
@@ -66,7 +81,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** no admin screen is shown
 
 ### Requirement: Player scans
-A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses SHALL NOT contain a recipient, note or box ID.
+A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses SHALL NOT contain a recipient, note, paper or box ID.
 
 #### Scenario: Scan a gift
 - **WHEN** a logged-in user posts a gift's public ID to `/api/xmas/scans`
@@ -77,7 +92,7 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 - **THEN** the server responds 404 and records nothing
 
 ### Requirement: Player screens
-The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient or note, or any admin option. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
+The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient, note or paper, or any admin option. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
 
 #### Scenario: Scan a gift's tag
 - **WHEN** a player opens a gift's tag URL

@@ -948,15 +948,22 @@ export interface XmasGift {
   boxId: string
   recipient: string | null
   note: string | null
+  paper: string | null
   createdAt: string
   scans: XmasScan[]
 }
 
-/** A player's view of a gift they scanned: no recipient, note or box ID. */
+/** A player's view of a gift they scanned: no recipient, note, paper or box ID. */
 export interface XmasScannedGift {
   publicId: string
   firstScannedAt: string
   lastScannedAt: string
+}
+
+export interface XmasGiftChanges {
+  recipient?: string | null
+  note?: string | null
+  paper?: string | null
 }
 
 export type XmasCreateGiftResult =
@@ -970,8 +977,10 @@ export interface IXmasRepository {
   listTags(): XmasTag[]
   hasTag(publicId: string): boolean
   /** Bind an unassigned tag to a new gift with a freshly generated box ID. */
-  createGift(publicId: string, recipient: string | null, note: string | null): XmasCreateGiftResult
-  updateGift(id: number, changes: { recipient?: string | null; note?: string | null }): XmasGift | null
+  createGift(publicId: string, recipient: string | null, note: string | null, paper?: string | null): XmasCreateGiftResult
+  updateGift(id: number, changes: XmasGiftChanges): XmasGift | null
+  /** Distinct papers on gifts, ignoring case, sorted. */
+  listPapers(): string[]
   listGifts(): XmasGift[]
   getGiftByPublicId(publicId: string): XmasGift | null
   getGiftByBoxId(boxId: string): XmasGift | null

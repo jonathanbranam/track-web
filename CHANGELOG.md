@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas: the admin records what each gift is and its wrapping paper (a drop-down of papers used before, or a new one), with an optional recipient that can be set later; an Edit button on every gift replaces the Reassign link, and gifts with no recipient are highlighted; migration `0042_xmas_gift_paper` (ticket tw-z74n).
 - Xmas: player screens. Scanning a tag records the scan once and shows a placeholder gift page ("Not a gift yet" for a blank or unknown tag); home lists the player's gifts, numbered by first scan, with Eastern times. `scripts/preview.sh start` now also ensures a non-admin login `player@example.com` / `player` (ticket tw-5vph).
 - Xmas: admin screens (user 1) for generating a batch of tag IDs and copying or downloading their URLs as text or CSV, assigning a scanned blank tag to a new gift (box ID shown large, family buttons, optional note), reassigning, and listing gifts with scans and box ID lookup (ticket tw-cuv7).
 - Xmas: new `client-xmas` app for `xmas.branam.us` (dev port 6060, preview 6160) with sign-in, an empty home and a placeholder `/g/<publicId>` gift page that a scanned URL reaches after login; Xmas card in the home directory (ticket tw-3qag).

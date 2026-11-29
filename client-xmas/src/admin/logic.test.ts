@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cleanBoxId, FAMILY, formatScanTime, isAdmin, parseTagInput, urlCsv, urlText } from './logic'
+import { cleanBoxId, FAMILY, formatScanTime, giftChanges, isAdmin, parseTagInput, pickedPaper, urlCsv, urlText } from './logic'
 
 const tags = [
   { publicId: 'abcd', url: 'https://xmas.branam.us/g/abcd' },
@@ -25,6 +25,20 @@ describe('admin logic', () => {
     expect(urlCsv(tags)).toBe(
       'publicId,url\nabcd,https://xmas.branam.us/g/abcd\nwxyz,https://xmas.branam.us/g/wxyz\n'
     )
+  })
+
+  it('saves trimmed fields and clears blank ones', () => {
+    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ' })).toEqual({
+      recipient: null,
+      note: 'Lego Castle',
+      paper: null,
+    })
+  })
+
+  it('matches a typed paper to the pick list, ignoring case', () => {
+    expect(pickedPaper(['black trees', 'green trees'], ' Green Trees ')).toBe('green trees')
+    expect(pickedPaper(['black trees'], 'black')).toBe('')
+    expect(pickedPaper(['black trees'], '')).toBe('')
   })
 
   it('cleans a typed box ID', () => {

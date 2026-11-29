@@ -13,6 +13,7 @@ interface AdminGift {
   boxId: string
   recipient: string | null
   note: string | null
+  paper: string | null
   url: string
   scans: { userId: number; userName: string; scannedAt: string }[]
 }
@@ -75,6 +76,7 @@ describe('xmas routes', () => {
       ['POST', '/admin/tags', {}],
       ['GET', '/admin/tags/abcd'],
       ['GET', '/admin/gifts'],
+      ['GET', '/admin/papers'],
       ['POST', '/admin/gifts', { publicId: 'abcd' }],
       ['GET', '/admin/gifts/box/abcd'],
       ['PATCH', '/admin/gifts/1', {}],
@@ -157,6 +159,54 @@ describe('xmas routes', () => {
   it('404s a scan of a blank or unknown tag', async () => {
     expect((await send(player, 'POST', '/scans', { publicId: publicIds[1] })).status).toBe(404)
     expect((await send(player, 'POST', '/scans', { publicId: gift.boxId })).status).toBe(404)
+  })
+
+  it('saves what a gift is and its paper with no recipient, and the recipient later', async () => {
+    const created = await send(admin, 'POST', '/admin/gifts', {
+      publicId: publicIds[2],
+      note: ' Lego Castle ',
+      paper: '  White snowflakes ',
+    })
+    expect(created.status).toBe(201)
+    const { gift: made } = (await created.json()) as { gift: AdminGift }
+    expect(made).toMatchObject({ recipient: null, note: 'Lego Castle', paper: 'White snowflakes' })
+
+    const later = await send(admin, 'PATCH', `/admin/gifts/${made.id}`, { recipient: 'Judah' })
+    expect(((await later.json()) as { gift: AdminGift }).gift).toMatchObject({
+      recipient: 'Judah',
+      note: 'Lego Castle',
+      paper: 'White snowflakes',
+    })
+
+    const cleared = await send(admin, 'PATCH', `/admin/gifts/${made.id}`, { recipient: null })
+    expect(((await cleared.json()) as { gift: AdminGift }).gift.recipient).toBeNull()
+  })
+
+  it('offers each paper once, ignoring case, in its first spelling', async () => {
+    const papers = async () => ((await (await send(admin, 'GET', '/admin/papers')).json()) as { papers: string[] }).papers
+    const patch = async (id: number, paper: string) =>
+      ((await (await send(admin, 'PATCH', `/admin/gifts/${id}`, { paper })).json()) as { gift: AdminGift }).gift
+
+    const second = await send(admin, 'POST', '/admin/gifts', { publicId: publicIds[3], paper: 'WHITE SNOWFLAKES' })
+    const { gift: other } = (await second.json()) as { gift: AdminGift }
+    expect(other.paper).toBe('White snowflakes')
+    expect(await papers()).toEqual(['White snowflakes'])
+
+    expect((await patch(other.id, 'black trees')).paper).toBe('black trees')
+    expect(await papers()).toEqual(['black trees', 'White snowflakes'])
+
+    // Only this gift uses it, so it can be respelled.
+    expect((await patch(other.id, 'Black trees')).paper).toBe('Black trees')
+    expect((await patch(other.id, '  ')).paper).toBeNull()
+    expect(await papers()).toEqual(['White snowflakes'])
+  })
+
+  it('never tells a player the paper', async () => {
+    const res = await send(player, 'POST', '/scans', { publicId: publicIds[2] })
+    expect(res.status).toBe(201)
+    const list = await send(player, 'GET', '/scans')
+    expect(await res.text()).not.toMatch(/paper|snowflakes|Lego|recipient/i)
+    expect(await list.text()).not.toMatch(/paper|snowflakes|Lego|recipient/i)
   })
 
   it('drops a deleted user\'s scans', () => {

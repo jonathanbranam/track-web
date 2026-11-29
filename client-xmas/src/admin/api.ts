@@ -10,8 +10,15 @@ export interface Gift {
   boxId: string
   recipient: string | null
   note: string | null
+  paper: string | null
   url: string
   scans: { userId: number; userName: string; scannedAt: string }[]
+}
+
+export interface GiftChanges {
+  recipient: string | null
+  note: string | null
+  paper: string | null
 }
 
 export class ApiError extends Error {
@@ -40,8 +47,9 @@ export const adminApi = {
   tag: (publicId: string) =>
     request<{ publicId: string; gift: Gift | null }>(`/tags/${encodeURIComponent(publicId)}`),
   gifts: () => request<{ gifts: Gift[] }>('/gifts'),
+  papers: () => request<{ papers: string[] }>('/papers'),
   createGift: (publicId: string) => request<{ gift: Gift }>('/gifts', 'POST', { publicId }),
-  updateGift: (id: number, changes: { recipient?: string; note?: string }) =>
+  updateGift: (id: number, changes: GiftChanges) =>
     request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', changes),
   giftByBoxId: (boxId: string) => request<{ gift: Gift }>(`/gifts/box/${encodeURIComponent(boxId)}`),
 }
