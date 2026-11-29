@@ -2,11 +2,14 @@
 id = "tw-vhwf"
 title = "Preview: seed at least two player logins in a Branams group for testing xmas"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T02:13:15.804Z"
-updated_at = "2026-11-29T02:18:51.474753Z"
+updated_at = "2026-11-29T02:19:59.843739Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:preview-seed",
+]
 ticket = "vhwf"
 +++
 
