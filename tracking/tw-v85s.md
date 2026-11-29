@@ -4,7 +4,7 @@ title = "Deploy: a new subdomain doesn't come up for about an hour, or until a r
 kind = "bug"
 state = "integrated"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:54:23.156209Z"
+updated_at = "2026-11-29T01:54:32.335232Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -72,3 +72,6 @@ integrated: 59ac12d2309f815ee7eb939314621ed1bf040f87 (branch bridle/deploy-order
 
 ### note · agent:manager · 2026-11-29T01:54:23.156Z
 ticket file moved to docs/tickets/resolved/deploy-v85s.md
+
+### note · agent:manager · 2026-11-29T01:54:32.335Z
+cleanup: removed agent deploy-order, origin branch bridle/deploy-order, branch bridle/deploy-order
