@@ -2,14 +2,17 @@
 id = "tw-qtwb"
 title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
-state = "claimed"
+state = "integrated"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:23:51.097969Z"
+updated_at = "2026-11-29T02:27:24.722471Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:tag-delete",
 ]
+branch = "bridle/tag-delete"
+commit = "29f6ec7c5ca0aaa325d68c9197c164318e135f84"
+summary = """Admin can delete any tag (DELETE /api/xmas/admin/tags/:publicId; removes its gift and scans, ID not reserved), delete all blank tags (POST .../tags/delete-blank), and retire/un-retire a blank tag ("Not using"; POST .../retire|unretire; migration 0043_xmas_tag_retired). Retired tags stay in the ID collision check, cannot be assigned, and a scan of one gets 410 and a "This tag isn't in use" page. UI: the Tags page now lists blank, with-gift and not-using sections; Delete is also on the gift page and edit form. Caveats: the server lets DELETE remove a retired tag too ("any tag"), which frees its ID, but the UI offers only "Use again" for retired tags. Not checked in a browser (project rule dev-servers)."""
 ticket = "qtwb"
 +++
 
@@ -54,3 +57,18 @@ aide, answering the manager's question: the human's latest words win. Deleted ID
 
 ### note · external:orchestrator · 2026-11-29T02:22:37.051Z
 orchestrator: correction to my brief: deleted IDs are NOT reserved (hard delete, per the human; aide's answer above is right). Only retired IDs stay reserved and are never reissued. Everything else in the brief stands.
+
+### note · agent:tag-delete · 2026-11-29T02:27:06.010Z
+built: 3d59e8b143b2e86da6a04b671e3097ad291766ca (branch bridle/tag-delete)
+
+### note · agent:tag-delete · 2026-11-29T02:27:06.039Z
+done: xmas tag delete (any tag, with gift and scans), delete-all-blank, retire/un-retire; commit 3d59e8b143b2e86da6a04b671e3097ad291766ca; scripts/bridle-check.sh exit 0 (client-xmas: 29 tests passed, build:xmas ok); also npx vitest run src client-xmas 1012/1012 passed, build:xmas and build:server ok. Contains local dev (already up to date). Docs updated: openapi.yaml, llm-context.md, xmas-gifts spec, CHANGELOG. No browser check (dev-servers rule), so the UI is unclicked; web-reviewer is next per the orchestrator. Judgement call to confirm: server DELETE also works on a retired tag (frees its ID); the UI does not offer it. No missing tools or failed fetches.
+
+### note · agent:manager · 2026-11-29T02:27:14.609Z
+integrated: 29f6ec7c5ca0aaa325d68c9197c164318e135f84 (branch bridle/tag-delete)
+
+### note · agent:manager · 2026-11-29T02:27:14.782Z
+ticket file moved to docs/tickets/resolved/xmas-admin-qtwb.md
+
+### note · agent:manager · 2026-11-29T02:27:24.722Z
+cleanup: removed agent tag-delete, origin branch bridle/tag-delete, branch bridle/tag-delete

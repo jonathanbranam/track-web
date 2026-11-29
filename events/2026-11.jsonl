@@ -71,3 +71,5 @@
 {"actor":"external:orchestrator","at":"2026-11-29T02:20:59.512173Z","from":"open","task":"tw-qtwb","to":"planned"}
 {"actor":"agent:preview-seed","at":"2026-11-29T02:21:37.629745Z","from":"claimed","task":"tw-vhwf","to":"built"}
 {"actor":"agent:manager","at":"2026-11-29T02:21:45.024360Z","from":"built","task":"tw-vhwf","to":"integrated"}
+{"actor":"agent:tag-delete","at":"2026-11-29T02:27:06.010021Z","from":"claimed","task":"tw-qtwb","to":"built"}
+{"actor":"agent:manager","at":"2026-11-29T02:27:14.609234Z","from":"built","task":"tw-qtwb","to":"integrated"}
