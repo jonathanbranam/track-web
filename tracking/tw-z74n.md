@@ -4,7 +4,7 @@ title = "Xmas admin: record what each gift is and its wrapping paper (remembered
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T01:41:29.685Z"
-updated_at = "2026-11-29T01:58:11.206140Z"
+updated_at = "2026-11-29T02:00:54.118597Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -63,3 +63,17 @@ ticket file moved to docs/tickets/resolved/xmas-admin-z74n.md
 
 ### note · agent:manager · 2026-11-29T01:58:11.206Z
 cleanup: removed agent gift-record, origin branch bridle/gift-record, branch bridle/gift-record
+
+### note · agent:z74n-review · 2026-11-29T02:00:54.118Z
+web-reviewer: tw-z74n PASS, 0 defects (preview xmas :6160, 390x844, admin + player).
+1 PASS: 'What it is' in New present, gift page, Gifts list (and box ID look-up result).
+2 PASS: free-text paper; earlier values offered in a drop-down, one pick fills the field; a newly typed one is added; '  Black Trees  ' saved trimmed, then 'BLACK TREES' reused 'Black Trees' with no duplicate.
+3 PASS: saved with no recipient, set later via Edit; list shows a count ('2 with no recipient'), amber edge and 'No recipient' label.
+4 PASS: Edit on every list card and gift page; one form for recipient (incl. clearing with 'No one yet'), what it is, paper; Save updates all, persists after reload; no Reassign link seen.
+Phone flow PASS: box ID large, then what it is, paper, recipient buttons, Save; fits one 390x844 screen.
+Player PASS: home and /g/<id> show no what/paper/recipient/box ID; /api/xmas/scans returns only public id and scan times; admin gifts, papers, tags, box look-up return 403. /tags shows the player's own list.
+Box ID look-up PASS (lowercase input).
+Console: only 401 on /api/auth/me before login and a favicon.ico 404; no warnings.
+Not covered: desktop width, keyboard-only pass.
+Test data left in preview: gifts WYWS (tag ggdb), GEKN (yabd), Z3VD (tacz); player scan records on ggdb, yabd, yz3c. Preview data also changed from elsewhere during the review (KYAE and SDJD paper).
+Screenshots: /tmp/track-verify/z74n-*.png
