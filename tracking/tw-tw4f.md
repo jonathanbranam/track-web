@@ -2,13 +2,14 @@
 id = "tw-tw4f"
 title = "Xmas slice 1: backend for gifts (schema, IDs, admin and scan API) plus scope rule"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T00:59:16.522Z"
-updated_at = "2026-11-29T01:04:57.989918Z"
+updated_at = "2026-11-29T01:06:11.279120Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
     "external:advisor/gift-puzzle@vesta",
+    "agent:xmas-backend",
 ]
 size = "M"
 priority = "high"
