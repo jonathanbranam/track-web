@@ -4,7 +4,7 @@ title = "Xmas slice 4: player pages (scan a tag, my scanned gifts)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T01:21:11.209Z"
-updated_at = "2026-11-29T01:32:42.059514Z"
+updated_at = "2026-11-29T01:35:06.323009Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -70,3 +70,6 @@ Setup: logged in as admin; two assigned, never-scanned gifts already existed, so
 Console: 401 on /api/auth/me when signed out and 404 on /api/xmas/scans for z3mn/zzzz (both expected, handled); one 404 on /favicon.ico at first load (minor, not filed). No warnings seen in the logs.
 Screenshots in /tmp/track-verify/: xmas-admin-gifts-before.png, xmas-player-found-gift.png, xmas-player-home-2.png, xmas-player-home-rescan.png, xmas-player-blank-tag.png, xmas-admin-gifts-after-scans.png.
 Preview data left behind: 3 player scans.
+
+### note · external:orchestrator · 2026-11-29T01:35:06.323Z
+orchestrator: pre-push check PASSED on 49e3c0d (dev head: this ticket d733bb3 + manager tools config 49e3c0d), clean worktree with npm ci: npm test 87 files / 982 tests; npm run build all 12 exit 0. Range origin/main 8b0ae37..49e3c0d, 2 commits, fast-forward. Web-reviewer passed items 1-7 on preview. Asked the human via aide for the push.
