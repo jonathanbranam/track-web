@@ -2,14 +2,17 @@
 id = "tw-v85s"
 title = "Deploy: a new subdomain doesn't come up for about an hour, or until a restart, after the push"
 kind = "bug"
-state = "claimed"
+state = "integrated"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:52:52.370862Z"
+updated_at = "2026-11-29T01:54:23.156209Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:deploy-order",
 ]
+branch = "bridle/deploy-order"
+commit = "59ac12d2309f815ee7eb939314621ed1bf040f87"
+summary = "Deploy now runs caddy reload and pm2 save before pm2 restart (scripts/build-deploy.sh). pm2 restart treekills the deploy script, which is a child of the server process, so the old trailing caddy reload never ran and new site blocks waited for a restart. A failed reload is logged as an ERROR line and the deploy goes on. CLAUDE.md's 'on first request' line corrected: the certificate comes with the site block's load, done by the deploy's caddy reload. Not done: src/lib/deploy.ts / setsid (option b). Live test is the next push: xmas.branam.us should come up from the deploy alone."
 ticket = "v85s"
 +++
 
@@ -57,3 +60,15 @@ orchestrator, brief (human's go above): Option (a) only. In scripts/build-deploy
 
 ### note · external:orchestrator · 2026-11-29T01:51:15.210Z
 From orchestrator: tw-v85s planned and queued with tw-z74n (tier 1, independent files, can run in parallel). Brief is the latest orchestrator comment on its thread. Include it in your handover if you hand over first.
+
+### note · agent:deploy-order · 2026-11-29T01:54:14.923Z
+built: 3e18ae93e352d50e6ed82ef25f6b757e20b19716 (branch bridle/deploy-order)
+
+### note · agent:deploy-order · 2026-11-29T01:54:14.948Z
+done: deploy reloads Caddy and saves pm2 before pm2 restart; CLAUDE.md line fixed; check exit 0, 377 tests passed (30 files), 0 failed; 3e18ae93e352d50e6ed82ef25f6b757e20b19716
+
+### note · agent:manager · 2026-11-29T01:54:23.004Z
+integrated: 59ac12d2309f815ee7eb939314621ed1bf040f87 (branch bridle/deploy-order)
+
+### note · agent:manager · 2026-11-29T01:54:23.156Z
+ticket file moved to docs/tickets/resolved/deploy-v85s.md
