@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- Deploy: `caddy reload` and `pm2 save` now run before `pm2 restart`, which kills the deploy script (it runs inside the server's process tree), so a new subdomain's site block is loaded by the deploy; a failed reload is logged and the deploy goes on (ticket tw-v85s).
 - Xmas: Josiah added to the admin's recipient buttons (`FAMILY`); the admin Gifts page has a New present button that takes a tag ID or `https://xmas.branam.us/g/<id>` typed by hand, opens a known tag, and says "No such tag" for an unknown one (ticket tw-uup6).
 
 ### Internal

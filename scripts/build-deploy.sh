@@ -84,16 +84,26 @@ step "build:server"
 npm run build:server
 done_step "build:server"
 
-step "pm2 restart"
-pm2 restart ecosystem.config.cjs --update-env || pm2 start ecosystem.config.cjs
-done_step "pm2 restart"
+# Caddy and pm2 save come before pm2 restart on purpose. `pm2 restart` treekills
+# the app's process tree, and this script is a child of the track-web server
+# process, so it dies there. Anything after `pm2 restart` may never run. A new
+# subdomain's site block is only loaded by `caddy reload`, so it must come first.
+# A failed reload is logged and the deploy goes on, so the app still restarts.
+step "caddy reload"
+if caddy reload --config "${APP_DIR}/Caddyfile" --adapter caddyfile; then
+  done_step "caddy reload"
+else
+  log "ERROR: caddy reload failed (exit $?); new site blocks are not loaded until it succeeds"
+fi
 
 step "pm2 save"
 pm2 save
 done_step "pm2 save"
 
-step "caddy reload"
-caddy reload --config "${APP_DIR}/Caddyfile" --adapter caddyfile
-done_step "caddy reload"
+# Last step. Its COMPLETED line and "Deploy complete" may be cut off, because
+# pm2 treekill kills this script along with the app. The lines above are the record.
+step "pm2 restart"
+pm2 restart ecosystem.config.cjs --update-env || pm2 start ecosystem.config.cjs
+done_step "pm2 restart"
 
 log "=== Deploy complete ==="

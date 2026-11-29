@@ -94,7 +94,7 @@ database self-migrates on first open.
 >
 > **Admin CLI docs:** `README.md` documents only the global `scripts/admin.ts` commands (users, invites, tokens, version, maintenance). App-specific commands are documented in `docs/<app>/admin-cli.md` (watch, trips, games, me). When adding or changing an admin command, update the matching file — every command should be documented in exactly one place.
 
-> **DNS:** `branam.us` has a wildcard DNS record (`*.branam.us`) pointing to the production server. No new DNS records are needed when adding a new client app subdomain — Caddy handles SSL via Let's Encrypt automatically on first request.
+> **DNS:** `branam.us` has a wildcard DNS record (`*.branam.us`) pointing to the production server. No new DNS records are needed when adding a new client app subdomain — Caddy gets the SSL certificate via Let's Encrypt when it loads the site block, not on the first request. A new site block is loaded by the `caddy reload` step of the deploy (`scripts/build-deploy.sh`), so the new subdomain comes up after the push's deploy reaches that step.
 
 > **Deployment:** Pushing to `main` triggers a deployment — the server pulls, rebuilds, and re-launches all apps. Pushing to `dev` does **not** trigger a rebuild or deploy; it only keeps the source code safely backed up on the remote.
 
