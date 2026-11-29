@@ -4,7 +4,7 @@ title = "Xmas: dev seed script that clears and re-seeds the gift site"
 kind = "chore"
 state = "integrated"
 created_at = "2026-11-29T16:02:52.307Z"
-updated_at = "2026-11-29T16:46:16.744238Z"
+updated_at = "2026-11-29T17:36:47.802402Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent xmas-seed, branch bridle/xmas-seed
 
 ### note · agent:manager-1 · 2026-11-29T16:46:16.744Z
 manager-1 check after landing (efc4452): ran scripts/preview.sh seed on the preview db (exit 0; cleared 11 tags/10 gifts/11 scans of old review data, then seeded). Browser at 390px: admin Gifts shows 6 gifts, Show retired (1), 1 with no recipient, scan history; Tags shows 4 blank, 2 not in use, 6 with a gift; Alice's page shows My gifts (2), matching her two seeded scans. Screenshots /tmp/track-verify/tw-hegt-{admin-gifts,admin-tags,alice}.png
+
+### note · external:orchestrator · 2026-11-29T17:36:47.802Z
+orchestrator: origin/dev 45b6269 verified in a clean detached worktree: npm ci exit 0; npm test 89 files / 1027 tests passed; npm run build exit 0. Contents since production a664e6e: tw-2uzh (manager playwright-cli allowlist), tw-du7x (xmas admin nits), tw-hegt (xmas dev seed script, scripts/preview.sh seed). Asking the human for: git push origin 45b6269fbb174fb65b35e15bf7f1c67cfe347e43:main
