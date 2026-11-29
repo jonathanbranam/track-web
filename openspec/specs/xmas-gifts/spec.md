@@ -39,12 +39,27 @@ The admin SHALL be able to delete any tag. Deleting SHALL remove the tag, its gi
 The admin SHALL be able to retire ("Not using") a blank tag, and to un-retire it. A retired tag SHALL stay stored, SHALL NOT count or be exported as blank, SHALL NOT be assigned to a gift, and its ID SHALL stay in the collision check so it is never issued again.
 
 #### Scenario: Retire a tag with a gift
-- **WHEN** the admin retires a tag that has a gift
+- **WHEN** the admin retires, through the tag endpoint, a tag that has a gift
 - **THEN** the server responds 409 and nothing changes
 
 #### Scenario: Open a retired tag
 - **WHEN** anyone opens a retired tag's URL
 - **THEN** a page says the tag isn't in use, and no scan is recorded
+
+### Requirement: Retire a present
+The admin SHALL be able to retire a gift and to un-retire it. Retiring SHALL retire the gift's tag (as for a blank tag: the public ID stays reserved and a player scan gets 410) and SHALL keep the gift, its box ID and its scans. A retired gift SHALL NOT be listed to players or in the admin's default Gifts list; the admin SHALL find it, marked retired, under Show retired and by box ID. Un-retiring SHALL restore the gift, its tag and its scans as before. Deleting a retired gift's tag removes everything, as for any tag.
+
+#### Scenario: Retire a gift a player has scanned
+- **WHEN** the admin retires it
+- **THEN** it leaves that player's list, and their other gifts are numbered as if it had not been scanned
+
+#### Scenario: Un-retire
+- **WHEN** the admin un-retires it
+- **THEN** it returns to players' lists with its scans, and the numbers are as before
+
+#### Scenario: Not the admin
+- **WHEN** another user posts to `/api/xmas/admin/gifts/<id>/retire` or `/unretire`
+- **THEN** the server responds 403 and nothing changes
 
 ### Requirement: Assign a blank tag to a new gift
 The admin SHALL be able to check whether a scanned tag is blank, and bind a blank tag to a new gift. The gift gets a generated box ID, and an optional recipient name, description ("What it is", stored as `note`) and wrapping paper, each of which may be set later.
@@ -130,7 +145,11 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Tags page
 - **WHEN** the admin opens `/tags`
-- **THEN** blank tags (each with Not using and Delete, plus Delete all blank tags), tags with a gift (with Delete) and retired tags (with Use again) are listed in separate sections
+- **THEN** blank tags (each with Not using and Delete, plus Delete all blank tags), tags with a gift (with Delete), retired blank tags (with Use again) and retired presents (with Delete; un-retired from the gift's page or card) are listed in separate sections
+
+#### Scenario: Retire from a gift
+- **WHEN** the admin taps Retire on a gift's card, page or edit form
+- **THEN** a confirm naming the box ID and what it is comes first, and a retired gift offers Un-retire in place of Edit
 
 #### Scenario: Confirm a delete
 - **WHEN** the admin taps Delete

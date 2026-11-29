@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { adminApi, type Gift } from './api'
 import { confirmDeleteTag } from './deleteTag'
 import GiftForm from './GiftForm'
+import { changeGiftRetired } from './retireGift'
 
 // What the admin sees on scanning a tag: New present for a blank one, else the gift.
 export default function AdminGiftPage({ publicId }: { publicId: string }) {
@@ -36,6 +37,15 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
   const remove = () =>
     run(async () => {
       if (await confirmDeleteTag(publicId)) navigate('/')
+    })
+
+  const setGiftRetired = (current: Gift, next: boolean) =>
+    run(async () => {
+      const changed = await changeGiftRetired(current, next)
+      if (!changed) return
+      setEditing(false)
+      setRetired(changed.retired)
+      setGift(changed)
     })
 
   useEffect(() => {
@@ -84,10 +94,14 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
             <div className="text-gray-400 text-sm">Box ID: write it on the box</div>
             <div className="text-7xl font-mono font-bold tracking-widest">{gift.boxId}</div>
           </div>
-          {editing ? (
+          {gift.retired && (
+            <p className="text-center text-amber-300">Retired: players don't see it and its tag isn't in use.</p>
+          )}
+          {editing && !gift.retired ? (
             <GiftForm
               gift={gift}
               onSaved={(next) => {
+                setRetired(next.retired)
                 setGift(next)
                 setEditing(false)
               }}
@@ -104,9 +118,20 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
                 <dt className="text-gray-400">Recipient</dt>
                 <dd className={gift.recipient ? '' : 'text-amber-300'}>{gift.recipient ?? 'No recipient yet'}</dd>
               </dl>
-              <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold" onClick={() => setEditing(true)}>
-                Edit
-              </button>
+              {gift.retired ? (
+                <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50" disabled={busy} onClick={() => setGiftRetired(gift, false)}>
+                  Un-retire
+                </button>
+              ) : (
+                <>
+                  <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold" onClick={() => setEditing(true)}>
+                    Edit
+                  </button>
+                  <button className="w-full py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={() => setGiftRetired(gift, true)}>
+                    Retire present
+                  </button>
+                </>
+              )}
               <button className="w-full py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
                 Delete tag and gift
               </button>

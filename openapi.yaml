@@ -31,7 +31,7 @@ components:
       properties:
         publicId: { type: string }
         assigned: { type: boolean }
-        retired: { type: boolean, description: Marked "Not using"; the ID is kept and never reissued }
+        retired: { type: boolean, description: "Not in use (a blank tag marked Not using, or a retired present); the ID is kept and never reissued" }
         url: { type: string }
       required: [publicId, assigned, retired, url]
 
@@ -47,6 +47,7 @@ components:
         paper: { type: string, nullable: true, description: Wrapping paper }
         createdAt: { type: string, format: date-time }
         url: { type: string }
+        retired: { type: boolean, description: "The present is retired: hidden from players until un-retired" }
         scans:
           type: array
           items:
@@ -55,7 +56,7 @@ components:
               userId: { type: integer }
               userName: { type: string }
               scannedAt: { type: string, format: date-time }
-      required: [id, publicId, boxId, recipient, note, paper, createdAt, url, scans]
+      required: [id, publicId, boxId, recipient, note, paper, createdAt, url, retired, scans]
 
     XmasScannedGift:
       type: object
@@ -5553,3 +5554,55 @@ paths:
         '403': { description: Not the admin }
         '404': { description: No such gift }
         '422': { description: Invalid ID or body }
+
+  /api/xmas/admin/gifts/{id}/retire:
+    post:
+      tags: [Xmas]
+      summary: Retire a present by retiring its tag; gift and scans are kept, players no longer see it (admin)
+      operationId: retireXmasGift
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '422': { description: Invalid ID }
+
+  /api/xmas/admin/gifts/{id}/unretire:
+    post:
+      tags: [Xmas]
+      summary: Put a retired present and its tag back as before (admin)
+      operationId: unretireXmasGift
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '422': { description: Invalid ID }

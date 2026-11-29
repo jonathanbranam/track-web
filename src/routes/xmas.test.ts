@@ -14,6 +14,7 @@ interface AdminGift {
   recipient: string | null
   note: string | null
   paper: string | null
+  retired: boolean
   url: string
   scans: { userId: number; userName: string; scannedAt: string }[]
 }
@@ -80,6 +81,8 @@ describe('xmas routes', () => {
       ['POST', '/admin/tags/delete-blank'],
       ['POST', '/admin/tags/abcd/retire'],
       ['POST', '/admin/tags/abcd/unretire'],
+      ['POST', '/admin/gifts/1/retire'],
+      ['POST', '/admin/gifts/1/unretire'],
       ['GET', '/admin/gifts'],
       ['GET', '/admin/papers'],
       ['POST', '/admin/gifts', { publicId: 'abcd' }],
@@ -330,6 +333,49 @@ describe('xmas routes', () => {
     expect((await send(admin, 'POST', `/admin/tags/${id}/unretire`)).status).toBe(200)
     expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(404)
     expect((await send(admin, 'POST', '/admin/gifts', { publicId: id })).status).toBe(201)
+  })
+
+  it('retires a present, keeping its record, and un-retires it exactly', async () => {
+    const [id] = await newTags(1)
+    const created = await newGift(id)
+    await send(admin, 'PATCH', `/admin/gifts/${created.id}`, { recipient: 'Sam', note: 'kite', paper: 'stars' })
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(201)
+
+    const gifts = async () =>
+      ((await (await send(admin, 'GET', '/admin/gifts')).json()) as { gifts: AdminGift[] }).gifts
+    const mine = async (): Promise<{ publicId: string }[]> =>
+      ((await (await send(player, 'GET', '/scans')).json()) as { gifts: { publicId: string }[] }).gifts
+    const before = (await gifts()).find((g) => g.id === created.id)!
+    const mineBefore = await mine()
+    expect(before.retired).toBe(false)
+
+    expect((await send(player, 'POST', `/admin/gifts/${created.id}/retire`)).status).toBe(403)
+    expect((await send(admin, 'POST', '/admin/gifts/999999/retire')).status).toBe(404)
+    const res = await send(admin, 'POST', `/admin/gifts/${created.id}/retire`)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ gift: { ...before, retired: true } })
+
+    expect((await gifts()).find((g) => g.id === created.id)).toEqual({ ...before, retired: true })
+    expect(rows('xmas_scans', 'gift_id', created.id)).toBe(1)
+    expect((await tags()).find((t) => t.publicId === id)).toMatchObject({ assigned: true, retired: true })
+    const box = await send(admin, 'GET', `/admin/gifts/box/${before.boxId}`)
+    expect(await box.json()).toMatchObject({ gift: { id: created.id, retired: true } })
+    expect(await mine()).toEqual(mineBefore.filter((g) => g.publicId !== id))
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(410)
+    expect(rows('xmas_scans', 'gift_id', created.id)).toBe(1)
+    expect((await send(admin, 'POST', '/admin/gifts', { publicId: id })).status).toBe(409)
+    // The tag's own buttons are for blank tags only.
+    expect((await send(admin, 'POST', `/admin/tags/${id}/unretire`)).status).toBe(409)
+    await send(admin, 'POST', '/admin/tags/delete-blank')
+    for (const fresh of await newTags(100)) {
+      expect(tooClose(fresh, id)).toBe(false)
+      expect(tooClose(fresh, before.boxId.toLowerCase())).toBe(false)
+    }
+
+    expect((await send(admin, 'POST', `/admin/gifts/${created.id}/unretire`)).status).toBe(200)
+    expect((await gifts()).find((g) => g.id === created.id)).toEqual(before)
+    expect(await mine()).toEqual(mineBefore)
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(201)
   })
 
   it('deletes all blank tags, keeping retired ones and tags with a gift', async () => {

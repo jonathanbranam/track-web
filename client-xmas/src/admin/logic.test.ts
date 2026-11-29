@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ALL_GIFTS, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, urlCsv, urlText } from './logic'
+import { ALL_GIFTS, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -15,6 +15,13 @@ describe('admin logic', () => {
       { id: 3, assigned: false, retired: true },
     ]
     expect(blankTags(rows).map((t) => t.id)).toEqual([1])
+  })
+
+  it('splits presents in use from retired ones', () => {
+    const rows = [{ id: 1, retired: false }, { id: 2, retired: true }]
+    expect(giftsByRetired(rows, false).map((g) => g.id)).toEqual([1])
+    expect(giftsByRetired(rows, true).map((g) => g.id)).toEqual([2])
+    expect(retireWarning({ boxId: 'WXYZ', note: null })).toContain('Box ID: WXYZ')
   })
 
   it('names what a delete will lose', () => {
@@ -104,7 +111,7 @@ describe('admin logic', () => {
   describe('gift filter', () => {
     const gift = (over: Partial<Gift>): Gift => ({
       id: 1, publicId: 'abc4', boxId: 'K7M2', recipient: null, note: null, paper: null,
-      url: 'https://xmas.branam.us/g/abc4', scans: [], ...over,
+      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], ...over,
     })
     const gifts = [
       gift({ id: 1, boxId: 'K7M2', publicId: 'abc4', recipient: 'Sam', note: 'Lego Castle', paper: 'Black Trees' }),

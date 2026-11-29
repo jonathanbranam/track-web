@@ -141,6 +141,16 @@ export function createXmasRouter(
     return c.json({ gift: adminGift(gift) })
   })
 
+  const setGiftRetired = (c: Context<AppEnv>, retired: boolean) => {
+    const id = Number(c.req.param('id'))
+    if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
+    const gift = xmasRepo.setGiftRetired(id, retired)
+    if (!gift) return c.json({ error: 'No such gift' }, 404)
+    return c.json({ gift: adminGift(gift) })
+  }
+  router.post('/admin/gifts/:id/retire', (c) => setGiftRetired(c, true))
+  router.post('/admin/gifts/:id/unretire', (c) => setGiftRetired(c, false))
+
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)

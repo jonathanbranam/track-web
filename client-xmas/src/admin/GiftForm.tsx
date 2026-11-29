@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { adminApi, type Gift } from './api'
 import { confirmDeleteTag } from './deleteTag'
 import { familyNames, giftChanges, pickedPaper } from './logic'
+import { changeGiftRetired } from './retireGift'
 import { useFamily } from './useFamily'
 
 const field = 'w-full min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
@@ -46,6 +47,19 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
     setError('')
     try {
       if (await confirmDeleteTag(gift.publicId)) return onDeleted()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+    setBusy(false)
+  }
+
+  const retire = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const next = await changeGiftRetired(gift, true)
+      // Both callers close the form on a saved gift; typed changes are not saved.
+      if (next) return onSaved(next)
     } catch (err) {
       setError((err as Error).message)
     }
@@ -116,6 +130,9 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
           Cancel
         </button>
       </div>
+      <button type="button" className="py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={retire}>
+        Retire present
+      </button>
       <button type="button" className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
         Delete tag and gift
       </button>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { adminApi, ApiError, type Gift } from './api'
-import { ALL_GIFTS, cleanBoxId, familyNames, filterGifts, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
+import { ALL_GIFTS, cleanBoxId, familyNames, filterGifts, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
 import { useFamily } from './useFamily'
 import GiftCard from './GiftCard'
 
@@ -16,6 +16,7 @@ export default function GiftListPage() {
   const [tagError, setTagError] = useState('')
   const [person, setPerson] = useState(ALL_GIFTS)
   const [text, setText] = useState('')
+  const [showRetired, setShowRetired] = useState(false)
   const navigate = useNavigate()
   const { family, problem } = useFamily()
 
@@ -34,8 +35,12 @@ export default function GiftListPage() {
     setFound((f) => (f?.id === gone.id ? undefined : f))
   }
 
-  const unassigned = gifts?.filter((g) => !g.recipient).length ?? 0
-  const shown = gifts && filterGifts(gifts, person, text)
+  const retiredCount = giftsByRetired(gifts ?? [], true).length
+  // With nothing left retired the toggle goes away, so fall back to the gifts in use.
+  const viewingRetired = showRetired && retiredCount > 0
+  const listed = gifts && giftsByRetired(gifts, viewingRetired)
+  const unassigned = viewingRetired ? 0 : listed?.filter((g) => !g.recipient).length ?? 0
+  const shown = listed && filterGifts(listed, person, text)
   const filtering = person !== ALL_GIFTS || text.trim() !== ''
 
   const lookUp = async (e: React.FormEvent) => {
@@ -112,7 +117,12 @@ export default function GiftListPage() {
         </div>
       )}
 
-      <h2 className="font-semibold mt-2">All gifts{gifts ? ` (${gifts.length})` : ''}</h2>
+      <h2 className="font-semibold mt-2">{viewingRetired ? 'Retired gifts' : 'All gifts'}{listed ? ` (${listed.length})` : ''}</h2>
+      {retiredCount > 0 && (
+        <button className="self-start text-violet-400 underline" onClick={() => setShowRetired(!viewingRetired)}>
+          {viewingRetired ? 'Back to all gifts' : `Show retired (${retiredCount})`}
+        </button>
+      )}
       {unassigned > 0 && <p className="text-amber-300">{unassigned} with no recipient</p>}
       {gifts && gifts.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -139,14 +149,15 @@ export default function GiftListPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          {filtering && shown && <p className="text-gray-400 text-sm">Showing {shown.length} of {gifts.length}</p>}
+          {filtering && shown && <p className="text-gray-400 text-sm">Showing {shown.length} of {listed?.length}</p>}
         </div>
       )}
       {problem && <p role="alert" className="text-amber-300">{problem}</p>}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
       {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a blank tag to add one.</p>}
-      {shown && gifts && gifts.length > 0 && shown.length === 0 && <p className="text-gray-400">No gifts match.</p>}
+      {gifts && gifts.length > 0 && listed?.length === 0 && <p className="text-gray-400">No gifts in use.</p>}
+      {shown && listed && listed.length > 0 && shown.length === 0 && <p className="text-gray-400">No gifts match.</p>}
       {shown?.map((gift) => <GiftCard key={gift.id} gift={gift} onSaved={saved} onDeleted={deleted} />)}
     </div>
   )

@@ -933,7 +933,7 @@ export interface IOrbitalLevelRepository {
 export interface XmasTag {
   publicId: string
   assigned: boolean
-  /** "Not using": a blank tag kept so its ID is never issued again. */
+  /** "Not using": a blank tag, or a retired present's tag, kept so its ID is never issued again. */
   retired: boolean
 }
 
@@ -952,6 +952,8 @@ export interface XmasGift {
   note: string | null
   paper: string | null
   createdAt: string
+  /** The gift's tag is retired: hidden from players until un-retired. */
+  retired: boolean
   scans: XmasScan[]
 }
 
@@ -994,15 +996,17 @@ export interface IXmasRepository {
   /** Bind an unassigned tag to a new gift with a freshly generated box ID. */
   createGift(publicId: string, recipient: string | null, note: string | null, paper?: string | null): XmasCreateGiftResult
   updateGift(id: number, changes: XmasGiftChanges): XmasGift | null
+  /** Retire a present by retiring its tag, or (false) put it back; the gift and scans are untouched. */
+  setGiftRetired(id: number, retired: boolean): XmasGift | null
   /** Distinct papers on gifts, ignoring case, sorted. */
   listPapers(): string[]
   listGifts(): XmasGift[]
   getGiftByPublicId(publicId: string): XmasGift | null
   getGiftByBoxId(boxId: string): XmasGift | null
-  /** Null when no gift has that public ID. */
+  /** Null when no gift has that public ID, or it is retired. */
   recordScan(publicId: string, userId: number): XmasScannedGift | null
   /** Members of the group named "Branams" (or "Branam", any case) except user 1, by name; null when there is no such group. */
   listFamily(): XmasPlayer[] | null
-  /** The user's scanned gifts, most recently scanned first. */
+  /** The user's scanned gifts that are not retired, most recently scanned first. */
   listScanned(userId: number): XmasScannedGift[]
 }

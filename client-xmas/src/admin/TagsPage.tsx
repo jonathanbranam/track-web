@@ -57,8 +57,11 @@ export default function TagsPage() {
 
   const blank = blankTags(tags ?? [])
   const shown = batch ? blank.filter((t) => batch.includes(t.publicId)) : blank
-  const assigned = tags?.filter((t) => t.assigned) ?? []
+  const assigned = tags?.filter((t) => t.assigned && !t.retired) ?? []
   const retired = tags?.filter((t) => t.retired) ?? []
+  const retiredBlank = retired.filter((t) => !t.assigned)
+  // Un-retired from the gift's own page, which has the present to show.
+  const retiredPresents = retired.filter((t) => t.assigned)
 
   const deleteButton = (tag: Tag) => (
     <button
@@ -153,8 +156,11 @@ export default function TagsPage() {
       <TagList title="Tags with a gift" tags={assigned}>
         {deleteButton}
       </TagList>
-      <TagList title="Not using" tags={retired}>
+      <TagList title="Not using" tags={retiredBlank}>
         {(tag) => retireButton(tag, false)}
+      </TagList>
+      <TagList title="Retired presents" tags={retiredPresents}>
+        {deleteButton}
       </TagList>
     </div>
   )

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas admin: retire a whole present, and un-retire it. The gift and its scans are kept, its tag is not in use, players no longer see it, and the Gifts list shows it only under Show retired (tw-uj63).
 - Xmas admin: delete any tag, with its gift and scans (Tags page, gift page and Edit; the confirm names what is lost), delete all blank tags, and retire a blank tag ("Not using": its ID is never reissued, with un-retire); migration `0043_xmas_tag_retired` (ticket tw-qtwb).
 - Preview: `scripts/preview.sh` seeds two more players, `alice@example.com` / `alice` (Alice) and `bob@example.com` / `bob` (Bob), and a group "Branams" owned by user 1 with every seeded login as a member (idempotent; adds only what is missing), prints all logins on server start, and lists them in `docs/dev-second-instance.md` (ticket tw-vhwf).
 - Xmas admin: the Gifts list has a person filter (default All, with No recipient and any other recipient on a gift) and a case-insensitive text search over box ID, public ID, what it is, paper and recipient, which combine (ticket tw-4xyq).

@@ -32,6 +32,12 @@ export function deleteWarning(publicId: string, gift: Pick<Gift, 'boxId' | 'note
     `The gift and its ${scans} will be deleted. This cannot be undone.`
 }
 
+/** The confirm before retiring a present. */
+export function retireWarning(gift: Pick<Gift, 'boxId' | 'note'>): string {
+  return `Retire this present?\n\nBox ID: ${gift.boxId}\nWhat it is: ${gift.note ?? '(not set)'}\n\n` +
+    'It is kept, but players no longer see it and its tag is not in use. You can un-retire it.'
+}
+
 export function deleteBlankWarning(count: number): string {
   const tags = count === 1 ? '1 blank tag' : `all ${count} blank tags`
   return `Delete ${tags}?\n\nThis is for tags never written to a sticker.`
@@ -84,6 +90,11 @@ export const NO_RECIPIENT = ''
 export function personChoices(family: string[], recipients: (string | null)[]): string[] {
   const others = [...new Set(recipients.filter((r): r is string => !!r && !family.includes(r)))].sort()
   return [...family, ...others]
+}
+
+/** The presents in use, or the retired ones: the Gifts list shows one set at a time. */
+export function giftsByRetired<T extends { retired: boolean }>(gifts: T[], retired: boolean): T[] {
+  return gifts.filter((g) => g.retired === retired)
 }
 
 /** Gifts matching the person filter and a case-insensitive substring over every text field. */

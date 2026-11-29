@@ -12,6 +12,7 @@ export interface Gift {
   recipient: string | null
   note: string | null
   paper: string | null
+  retired: boolean
   url: string
   scans: { userId: number; userName: string; scannedAt: string }[]
 }
@@ -69,5 +70,7 @@ export const adminApi = {
   createGift: (publicId: string) => request<{ gift: Gift }>('/gifts', 'POST', { publicId }),
   updateGift: (id: number, changes: GiftChanges) =>
     request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', changes),
+  setGiftRetired: (id: number, retired: boolean) =>
+    request<{ gift: Gift }>(`/gifts/${id}/${retired ? 'retire' : 'unretire'}`, 'POST'),
   giftByBoxId: (boxId: string) => request<{ gift: Gift }>(`/gifts/box/${encodeURIComponent(boxId)}`),
 }
