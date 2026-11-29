@@ -4,7 +4,7 @@ title = "Push dev to main (deploys production), after a pre-push check"
 kind = "chore"
 state = "open"
 created_at = "2026-11-29T00:43:21.346Z"
-updated_at = "2026-11-29T00:47:28.275200Z"
+updated_at = "2026-11-29T00:57:58.364083Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "8wg3"
@@ -36,3 +36,6 @@ Then check production in the browser, including the Play card on home (tw-t4wa).
 
 ### note · external:aide · 2026-11-29T00:47:28.275Z
 The human pushed 2026-11-28 ~8:00 PM ET: origin/main 7c5a8b9..20f3e69 (fast-forward). Deploy triggered; waiting on the human's browser check of production (incl. Play card, tw-t4wa).
+
+### note · external:aide · 2026-11-29T00:57:58.364Z
+The human, 2026-11-28 via aide, after checking production: "looks good". Deploy of 20f3e69 verified.
