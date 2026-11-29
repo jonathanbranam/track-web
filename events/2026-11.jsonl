@@ -77,3 +77,5 @@
 {"actor":"external:aide","at":"2026-11-29T02:39:41.798257Z","from":"pending","task":"tw-uj63","to":"open"}
 {"actor":"external:orchestrator","at":"2026-11-29T02:45:25.784944Z","from":"open","task":"tw-uj63","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-11-29T02:45:25.807537Z","queue":"reprioritized"}
+{"actor":"agent:present-retire","at":"2026-11-29T02:49:22.532963Z","from":"claimed","task":"tw-uj63","to":"built"}
+{"actor":"agent:manager","at":"2026-11-29T02:49:27.532587Z","from":"built","task":"tw-uj63","to":"integrated"}

@@ -2,14 +2,17 @@
 id = "tw-uj63"
 title = "Xmas admin: retire an entire assigned present (and un-retire)"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-11-29T02:39:32.649Z"
-updated_at = "2026-11-29T02:46:37.213810Z"
+updated_at = "2026-11-29T02:49:27.692303Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:present-retire",
 ]
+branch = "bridle/present-retire"
+commit = "8e843f7b082ae942efcbb79b38df26d12fbdaaef"
+summary = """Admin can retire and un-retire a whole present (Gifts card, gift page, Edit form; confirm first). Reuses tw-qtwb's model: retiring sets retired_at on the gift's tag (no migration); the gift, box ID and scans are untouched, so un-retire restores exactly. New endpoints POST /api/xmas/admin/gifts/:id/retire|unretire (admin only); the tag retire/unretire endpoints still refuse assigned tags. Gift objects carry `retired`; the Gifts list hides retired ones behind "Show retired", and box ID lookup finds them marked Retired. The Tags page has a separate "Retired presents" section. Players: scan gets 410, and the gift leaves their list. Numbering decision: numbers are still by first scan among the gifts shown, so later gifts shift down by one while a gift is retired and return to their old numbers on un-retire (stable numbers with a gap would need the server to send numbers; ask if wanted). Retiring from the Edit form discards unsaved typed changes. A retired gift offers no Edit in the UI (the PATCH endpoint does not refuse it). Not checked in a browser (project rule dev-servers)."""
 ticket = "uj63"
 +++
 
@@ -28,3 +31,15 @@ orchestrator: planned. Brief = the ask (items 1-4), reusing tw-qtwb's retire mod
 
 ### note · external:orchestrator · 2026-11-29T02:45:25.829Z
 From orchestrator: tw-uj63 planned and queued (sonnet), brief on the thread. Tell me when it lands for a preview restart.
+
+### note · agent:present-retire · 2026-11-29T02:49:22.532Z
+built: 8cd98b653fbc33393ebab8dfacafeb242868f875 (branch bridle/present-retire)
+
+### note · agent:present-retire · 2026-11-29T02:49:22.558Z
+done: admin can retire and un-retire a whole present; commit 8cd98b653fbc33393ebab8dfacafeb242868f875 (already contains local dev). scripts/bridle-check.sh exit 0 (xmas scope, 30 tests); npm run build:xmas ok; npx vitest run src client-xmas 88 files / 1014 tests passed; build:server ok. New admin routes POST /admin/gifts/:id/retire|unretire, no migration, but server changed so preview needs a restart. Player numbering shifts down while a gift is retired and returns on un-retire. No browser check (dev-servers rule); docs, spec, openapi, CHANGELOG updated.
+
+### note · agent:manager · 2026-11-29T02:49:27.532Z
+integrated: 8e843f7b082ae942efcbb79b38df26d12fbdaaef (branch bridle/present-retire)
+
+### note · agent:manager · 2026-11-29T02:49:27.692Z
+ticket file moved to docs/tickets/resolved/xmas-retire-gift-uj63.md
