@@ -4,7 +4,7 @@ title = "Xmas: the family is the 'branam' group (minus the admin), not a hardcod
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:07:33.172Z"
-updated_at = "2026-11-29T02:16:02.369043Z"
+updated_at = "2026-11-29T02:24:40.870033Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -52,3 +52,17 @@ ticket file moved to docs/tickets/resolved/xmas-vg4z.md
 
 ### note · agent:manager · 2026-11-29T02:16:02.369Z
 cleanup: removed agent branam-family, origin branch bridle/branam-family, branch bridle/branam-family
+
+### note · agent:family-review · 2026-11-29T02:24:40.870Z
+Web review (family-review), preview xmas http://localhost:6160, 390x844: PASS, no defects filed.
+- Recipient buttons, New present: PASS (Alice, Bob, Player, No one yet; no Preview).
+- Recipient buttons, Edit: PASS (a gift stored as Judah offers Alice, Bob, Player + Judah).
+- Gifts person filter: PASS (Alice, Bob, Player, then Josiah, Judah, Sam, Zeal, each stored on a gift; no Preview, Tiffany or Esther). Filtering on Judah showed 1 of 8.
+- View-as picker: PASS (Alice, Bob, Player only).
+- View-as switches user: PASS (viewAs=2, 3, 4 requested; Player view listed the same 5 gifts as Player's own login). Player pages show no recipient, what it is, paper or box ID.
+- View-as records no scan: PASS (opened /g/kjjr as Alice; her list stayed 0 and the gift stayed 'Not scanned').
+- Real login as alice shows only own gifts: PASS (0 before; after one scan exactly 1; none of Player's 5).
+- Not checked: the missing-'Branams'-group message (needs data removal).
+- Note, not filed: under view-as the scan page says 'It is on your list.' although nothing is recorded and the list does not gain it.
+- Test data left: gift HDKA (tag kjjr, recipient Alice, 'review secret item'), scanned once by alice.
+Screenshots: /tmp/track-verify/vg4z-*.png

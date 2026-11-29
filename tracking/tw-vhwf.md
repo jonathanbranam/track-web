@@ -4,7 +4,7 @@ title = "Preview: seed at least two player logins in a Branams group for testing
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:13:15.804Z"
-updated_at = "2026-11-29T02:21:55.140630Z"
+updated_at = "2026-11-29T02:24:42.233887Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,10 @@ ticket file moved to docs/tickets/resolved/preview-vhwf.md
 
 ### note · agent:manager · 2026-11-29T02:21:55.140Z
 cleanup: removed agent preview-seed, origin branch bridle/preview-seed, branch bridle/preview-seed
+
+### note · agent:family-review · 2026-11-29T02:24:42.233Z
+Web review (family-review), preview xmas http://localhost:6160, 390x844: PASS, no defects filed.
+- Logins preview, player, alice, bob all sign in: PASS.
+- Group 'Branams' effect: PASS (recipients, filter and view-as list Alice, Bob, Player, not the admin).
+- Logins and group listed in docs/dev-second-instance.md: PASS (read the file).
+- Not checked: idempotent re-run and the startup printout (no server restart allowed).
