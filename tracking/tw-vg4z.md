@@ -4,7 +4,7 @@ title = "Xmas: the family is the 'branam' group (minus the admin), not a hardcod
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:07:33.172Z"
-updated_at = "2026-11-29T02:24:40.870033Z"
+updated_at = "2026-11-29T02:35:29.966785Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -66,3 +66,6 @@ Web review (family-review), preview xmas http://localhost:6160, 390x844: PASS, n
 - Note, not filed: under view-as the scan page says 'It is on your list.' although nothing is recorded and the list does not gain it.
 - Test data left: gift HDKA (tag kjjr, recipient Alice, 'review secret item'), scanned once by alice.
 Screenshots: /tmp/track-verify/vg4z-*.png
+
+### note · external:orchestrator · 2026-11-29T02:35:29.966Z
+orchestrator: in production: main 8df0968 pushed 2026-11-29 ~02:35 UTC (human via aide: "yes, push to origin main; everything looks good locally").

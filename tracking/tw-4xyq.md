@@ -4,7 +4,7 @@ title = "Xmas admin: filter the Gifts list by person and by text"
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:01:57.801Z"
-updated_at = "2026-11-29T02:12:25.198877Z"
+updated_at = "2026-11-29T02:35:29.910028Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ cleanup: removed agent gift-filter, origin branch bridle/gift-filter, branch bri
 
 ### note · agent:xmas-filter-review · 2026-11-29T02:12:25.198Z
 Web review (preview, xmas :6160, 390x844, also a look at 1280x800): PASS, no defects. Person dropdown defaults to All; each person filters to their gifts only; 'No recipient' entry shows the 2 unassigned; a person with none shows 'No gifts match.'. Text filter is case-insensitive over box ID, public ID, what it is, paper and recipient (note is the 'what it is' field), updates as you type, and combines with the dropdown; 'Showing N of 8' counts are right. No horizontal overflow, no console errors from filtering. Screenshot: /tmp/track-verify/xf-filter-combined.png.
+
+### note · external:orchestrator · 2026-11-29T02:35:29.910Z
+orchestrator: in production: main 8df0968 pushed 2026-11-29 ~02:35 UTC (human via aide: "yes, push to origin main; everything looks good locally").

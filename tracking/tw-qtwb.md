@@ -4,7 +4,7 @@ title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:30:58.667676Z"
+updated_at = "2026-11-29T02:35:30.080784Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -85,3 +85,6 @@ Not checked: server-side admin enforcement on the API (UI only); alice and bob l
 Preview data: delete-all removed the 70 blank tags then present; I regenerated blanks and removed my test gifts. Counts are back to 84 tags, 75 blank, 9 gifts, but the blank IDs are different.
 Cosmetic, not filed: with no new batch, the Tags page shows the heading 'Blank tags (N)' twice (URL export box, then the list).
 Screenshots: /tmp/track-verify/qtwb-*.png
+
+### note · external:orchestrator · 2026-11-29T02:35:30.080Z
+orchestrator: in production: main 8df0968 pushed 2026-11-29 ~02:35 UTC (human via aide: "yes, push to origin main; everything looks good locally").

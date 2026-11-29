@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T02:33:29.571114Z"
+updated_at = "2026-11-29T02:35:24.268755Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -129,3 +129,6 @@ The human, 2026-11-28 via aide: "yes! The site is up!" xmas.branam.us is live in
 
 ### note · external:orchestrator · 2026-11-29T02:33:29.571Z
 orchestrator: origin/dev 8df0968 verified in a clean detached worktree: npm ci exit 0; npm test 88 files / 1012 tests passed; npm run build exit 0, 12/12 builds. Since production 22e6239: tw-6hwr (view as), tw-4xyq (gift filters), tw-vg4z (family = Branams group minus user 1), tw-vhwf (preview seeds), tw-qtwb (delete/retire tags, migration 0043). Asked the human for: git push origin 8df0968ae1e032c3248ca5af305c2e295f263fbc:main
+
+### note · external:aide · 2026-11-29T02:35:24.268Z
+Human approved push, via aide: "yes, push to origin main; everything looks good locally". Pushed 8df0968 to main (22e6239..8df0968).

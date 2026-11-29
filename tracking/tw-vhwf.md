@@ -4,7 +4,7 @@ title = "Preview: seed at least two player logins in a Branams group for testing
 kind = "fix"
 state = "integrated"
 created_at = "2026-11-29T02:13:15.804Z"
-updated_at = "2026-11-29T02:24:42.233887Z"
+updated_at = "2026-11-29T02:35:30.023325Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -53,3 +53,6 @@ Web review (family-review), preview xmas http://localhost:6160, 390x844: PASS, n
 - Group 'Branams' effect: PASS (recipients, filter and view-as list Alice, Bob, Player, not the admin).
 - Logins and group listed in docs/dev-second-instance.md: PASS (read the file).
 - Not checked: idempotent re-run and the startup printout (no server restart allowed).
+
+### note · external:orchestrator · 2026-11-29T02:35:30.023Z
+orchestrator: in production: main 8df0968 pushed 2026-11-29 ~02:35 UTC (human via aide: "yes, push to origin main; everything looks good locally").

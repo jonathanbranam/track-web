@@ -4,7 +4,7 @@ title = "Xmas: admin 'view as' a player, to see what a player sees without loggi
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T01:57:29.373Z"
-updated_at = "2026-11-29T02:12:23.522369Z"
+updated_at = "2026-11-29T02:35:29.851272Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -67,3 +67,6 @@ Follow-up from the human: the family is the 'branam' group minus the admin; file
 
 ### note · agent:xmas-filter-review · 2026-11-29T02:12:23.522Z
 Web review (preview, xmas :6160, 390x844, also a look at 1280x800): PASS, no defects. Picker: lists the six family names; unmatched ones disabled as 'no account' (all six were, until I set the preview player's display name to Sam; restored to 'Player' afterwards). Banner 'Viewing as Sam. Scans are not recorded.' with one-tap Back to admin (clears xmas.viewAs). Player home matches the real player's home; /g/<id> shows the same page as the player's, with no recipient, what it is, paper or box ID, in the page or in the scan API responses. Blank and unknown tags show 'Not a gift yet'. Persists into a new tab; /tags redirects home while viewing as. No scan recorded: history identical before and after opening 4 gifts plus a new tab (6 scans). Non-admin: no picker or nav, localStorage xmas.viewAs ignored, ?viewAs=1/3/9999 returns own list, POST with ?viewAs=1 records as the player, admin/players 403. No console errors in view-as or player sessions after login. Leftover test data: 2 extra player scans on tp4a. Screenshots: /tmp/track-verify/xf-viewas-home.png, xf-viewas-gift.png, xf-viewas-desktop.png, xf-nonadmin-home.png.
+
+### note · external:orchestrator · 2026-11-29T02:35:29.851Z
+orchestrator: in production: main 8df0968 pushed 2026-11-29 ~02:35 UTC (human via aide: "yes, push to origin main; everything looks good locally").
