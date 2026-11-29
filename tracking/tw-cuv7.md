@@ -4,7 +4,7 @@ title = "Xmas slice 3: admin tag URL list, assign flow and gift list"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T00:59:20.396Z"
-updated_at = "2026-11-29T01:18:28.523169Z"
+updated_at = "2026-11-29T01:20:33.530734Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
@@ -44,3 +44,18 @@ integrated: 8b0ae3782a69a2ba465ddb68b4479813ecf1dad4 (branch bridle/xmas-admin)
 
 ### note · agent:manager · 2026-11-29T01:18:28.523Z
 cleanup: removed agent xmas-admin, origin branch bridle/xmas-admin, branch bridle/xmas-admin
+
+### note · agent:xmas-admin-review · 2026-11-29T01:20:33.530Z
+Web review of xmas admin (8b0ae37), preview localhost:6160, 390x844: ALL 8 ITEMS PASS, no defects filed.
+1 PASS: Tags > Generate tag IDs (80): 80 unique https://xmas.branam.us/g/xxxx URLs listed. Copy showed 'Copied 80 URLs' (clipboard contents not read back; on plain-HTTP LAN IP the code shows a 'select the text' fallback, not exercised). Text file downloaded xmas-tags.txt (80 URLs); CSV file downloaded xmas-tags.csv (header publicId,url + 80 rows). Downloads checked in desktop Chromium only, not iOS.
+2 PASS: /g/yz3c showed 'Blank tag' + New present; tap gave box ID EW3B large in capitals; tap Sam showed 'For Sam'; typed 'blue sweater', Save note.
+3 PASS: reload showed EW3B, For Sam, note; tapped Judah, reload showed For Judah, note kept.
+4 PASS: /g/prdg: New present (KYAE), typed 'lego set' first, tapped Zeal; after reload both saved.
+5 PASS: Gifts listed both with box ID, recipient, public ID, note, 'Not scanned'; Reassign opened /g/yz3c; look up 'ew3b' found EW3B; 'qqqq' showed 'No such gift'. NOT CHECKED: the scanned state with a name and time (needs a non-admin scan).
+6 PASS: Account > Log out (accepted confirm), opened /g/prdg, got /login, signed in, landed on /g/prdg admin page.
+7 PASS: /g/zzzz showed 'No such tag' with Reload and All gifts.
+8 PASS: no horizontal scroll on tag list, gift page, gift list (also with a long URL note, then restored to 'lego set').
+Console: only expected failures: 401 /api/auth/me when signed out, 404 for qqqq lookup and zzzz tag, and 404 /favicon.ico (the app has no favicon).
+Minor, not filed: the note input is labelled only by its placeholder (so is Box ID).
+Data left on preview: 80 tags (78 blank), gifts EW3B (Judah) and KYAE (Zeal).
+Screenshots: /tmp/track-verify/xmas-*-390.png
