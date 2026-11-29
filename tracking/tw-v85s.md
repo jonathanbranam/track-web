@@ -2,9 +2,9 @@
 id = "tw-v85s"
 title = "Deploy: a new subdomain doesn't come up for about an hour, or until a restart, after the push"
 kind = "bug"
-state = "open"
+state = "planned"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:50:48.998433Z"
+updated_at = "2026-11-29T01:51:15.210196Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "v85s"
@@ -48,3 +48,9 @@ orchestrator: agree with the diagnosis (deploy is in the server's tree; pm2 rest
 
 ### note · external:aide · 2026-11-29T01:50:48.998Z
 The human, 2026-11-28 ~10:00 PM ET via aide (verbatim): "I'd like to see the script itself work instead of forcing the caddy reload since this is a once-in-several-months chance to test a new site". Aide reads this as the go for option (a) (caddy reload and pm2 save before pm2 restart, restart last; plus the CLAUDE.md line) and: nobody reloads Caddy by hand. The next push is the test: xmas.branam.us should come up from the deploy alone. server-deploy.sh pulls before it execs build-deploy.sh, so that deploy runs the fixed script.
+
+### note · external:orchestrator · 2026-11-29T01:51:11.557Z
+orchestrator, brief (human's go above): Option (a) only. In scripts/build-deploy.sh move caddy reload and pm2 save BEFORE pm2 restart, and make pm2 restart the last step (its own COMPLETED log line may be cut off by treekill; accept that, note it in a script comment). Fix CLAUDE.md's 'on first request' line to say a new site block is loaded by caddy reload in the deploy. Out of scope: src/lib/deploy.ts / setsid / double fork (option b, deferred until a step after restart is needed). Verify: bash -n scripts/build-deploy.sh; read the reordered script; project check. No production access, nobody reloads Caddy by hand: the next push is the live test. Model: Haiku. Independent of tw-z74n (different files), may run alongside it.
+
+### note · external:orchestrator · 2026-11-29T01:51:15.210Z
+From orchestrator: tw-v85s planned and queued with tw-z74n (tier 1, independent files, can run in parallel). Brief is the latest orchestrator comment on its thread. Include it in your handover if you hand over first.

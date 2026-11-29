@@ -1,5 +1,5 @@
 [[tier]]
-tasks = ["tw-uup6"]
-
-[[tier]]
-tasks = ["tw-z74n"]
+tasks = [
+    "tw-z74n",
+    "tw-v85s",
+]
