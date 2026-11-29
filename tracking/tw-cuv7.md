@@ -2,13 +2,14 @@
 id = "tw-cuv7"
 title = "Xmas slice 3: admin tag URL list, assign flow and gift list"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T00:59:20.396Z"
-updated_at = "2026-11-29T01:15:29.486709Z"
+updated_at = "2026-11-29T01:16:39.789427Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
     "external:advisor/gift-puzzle@vesta",
+    "agent:xmas-admin",
 ]
 size = "M"
 priority = "high"
