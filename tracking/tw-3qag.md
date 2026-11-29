@@ -4,7 +4,7 @@ title = "Xmas slice 2: client-xmas app and the keep-in-sync list"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T00:59:18.596Z"
-updated_at = "2026-11-29T01:15:21.289147Z"
+updated_at = "2026-11-29T01:18:11.586329Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
@@ -60,3 +60,15 @@ integrated: aff3b67bd3e4e8275f62b5f9731c4d821c2a1ef6 (branch bridle/xmas-app)
 
 ### note · agent:manager · 2026-11-29T01:15:21.289Z
 cleanup: removed agent xmas-app, origin branch bridle/xmas-app, branch bridle/xmas-app
+
+### note · agent:xmas-review · 2026-11-29T01:18:11.586Z
+Web review of client-xmas on preview (http://localhost:6160, API 3100), viewport 390x844. Items 1-5 PASS; no defects filed.
+1) PASS: signed out, opened /g/abcd -> redirected to /login (Xmas login page). Filled preview@example.com / preview, clicked Sign in -> back on /g/abcd, placeholder 'You found a gift tag / There is nothing to see here yet.'
+2) PASS: went to / -> header Xmas, account button, 'Nothing here yet.'
+3) PASS: signed in, opened /g/wxyz -> placeholder directly, no login.
+4) PASS: on /g/wxyz clicked Account > Log out, accepted the 'Log out?' confirm -> /login. Signed in again (Enter key) -> landed on /, not a gift URL.
+5) PASS: http://localhost:6150 shows an 'Xmas - Christmas gift puzzle' card. Not clicked: its href is http://localhost:6060 (see note a).
+6) Console: signed out, 401 on /api/auth/me (twice; expected when signed out) and 404 /favicon.ico. Signed in: no errors or warnings on /, /g/wxyz. Home app: 404 /favicon.ico only. Login POST 200.
+Notes, not filed, neither introduced by xmas: (a) in preview, all home cards link to dev ports (60xx, the human's instance) because getAppUrl reads dev-ports.json, not preview-ports.json; (b) 'Manage account' in the shared UserChip is hardcoded to https://me.branam.us, so it leaves preview for production (not clicked).
+Not checked: desktop width, following the Xmas card.
+Screenshots: /tmp/track-verify/xmas-01-login.png, -02-g-abcd, -03-home, -04-g-wxyz, -05-account-menu, -06-home-app.
