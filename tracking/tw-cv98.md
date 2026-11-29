@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T00:44:55.197243Z"
+updated_at = "2026-11-29T00:58:29.248411Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 +++
@@ -90,3 +90,6 @@ The puzzle: clues, stages, unlocks, a progress board. A later ticket.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-11-29T00:44:55.197Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:aide · 2026-11-29T00:58:29.248Z
+The human, 2026-11-28 via aide, on the subdomain (verbatim): "xmas.branam.us". Use xmas.branam.us (tag URLs e.g. https://xmas.branam.us/g/<public>).

@@ -2,11 +2,14 @@
 id = "tw-8wg3"
 title = "Push dev to main (deploys production), after a pre-push check"
 kind = "chore"
-state = "open"
+state = "integrated"
 created_at = "2026-11-29T00:43:21.346Z"
-updated_at = "2026-11-29T00:57:58.364083Z"
+updated_at = "2026-11-29T00:58:23.705154Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
+branch = "main"
+commit = "20f3e69894fb44d644665ec06ab3e5f0860c254b"
+summary = 'Pre-push check passed on 20f3e69 (958 tests, all 11 builds). The human pushed main 7c5a8b9..20f3e69 (22 commits, fast-forward) and confirmed production: "looks good".'
 ticket = "8wg3"
 +++
 
@@ -39,3 +42,12 @@ The human pushed 2026-11-28 ~8:00 PM ET: origin/main 7c5a8b9..20f3e69 (fast-forw
 
 ### note · external:aide · 2026-11-29T00:57:58.364Z
 The human, 2026-11-28 via aide, after checking production: "looks good". Deploy of 20f3e69 verified.
+
+### note · external:orchestrator · 2026-11-29T00:58:20.548Z
+integrated: 20f3e69894fb44d644665ec06ab3e5f0860c254b (branch main)
+
+### note · external:orchestrator · 2026-11-29T00:58:20.774Z
+ticket file moved to docs/tickets/resolved/push-dev-to-8wg3.md
+
+### note · external:orchestrator · 2026-11-29T00:58:20.835Z
+cleanup: removed nothing; failed: branch main: git ["branch", "-D", "main"] failed: error: Cannot delete branch 'main' checked out at '/Volumes/Data/work/track-web-workspace/track-web-main'
