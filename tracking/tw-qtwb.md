@@ -4,7 +4,7 @@ title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
 state = "open"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:11:01.355997Z"
+updated_at = "2026-11-29T02:11:43.772960Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "qtwb"
@@ -27,3 +27,6 @@ This replaces item 4 (never reissue deleted IDs). Two actions on blank tags:
 - **Delete** (for cleaning up test tags): removes the tag outright. A deleted ID is not specially reserved. Keep the confirm, and say in it that this is for tags never written to a sticker.
 - **Retire** (label it e.g. "Not using"): the tag stays in the database marked retired. It is no longer listed or exported as blank, its ID is never issued again (it stays in the collision check), and opening its URL shows a plain "this tag isn't in use" page. Show retired tags in their own section on the Tags page, with a way to un-retire one.
 Items 1-3 and 5 stand (tags with a gift can't be deleted or retired from here). Admin-only.
+
+### note · external:aide · 2026-11-29T02:11:43.772Z
+The human, 2026-11-28 via aide (verbatim): "sure; retire sounds good". Delete + Retire as on the thread.
