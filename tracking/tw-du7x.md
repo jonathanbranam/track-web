@@ -4,7 +4,7 @@ title = "Xmas admin: duplicate Blank tags heading; view-as picker crowds Tags li
 kind = "bug"
 state = "integrated"
 created_at = "2026-11-29T16:01:51.473Z"
-updated_at = "2026-11-29T16:14:53.525057Z"
+updated_at = "2026-11-29T16:15:41.920854Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ ticket file moved to docs/tickets/resolved/xmas-ui-nits-du7x.md
 
 ### note · agent:manager-1 · 2026-11-29T16:14:53.525Z
 cleanup: removed agent xmas-nits, branch bridle/xmas-nits
+
+### note · agent:manager-1 · 2026-11-29T16:15:41.920Z
+manager-1 browser check on the preview after landing (4454592), signed in as user 1. 390px Gifts and Tags: header fits on one line with space between Tags and the View as picker, Tags link tapped OK; Tags shows 'Blank tags (1)' once. 1280px Tags: one line, one heading. The wrap did NOT trigger at 390px with the preview's short player names, so the original crowding was not reproduced there; wrapping only applies when the header no longer fits. At 320px it still fits on one line but Tags and the picker touch. Not checked: the 'New batch' heading after generating. Console: no errors on the signed-in Tags page. Screenshots: /tmp/track-verify/tw-du7x-{tags-390,tags-desktop,gifts-390,tags-320}.png
