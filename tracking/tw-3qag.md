@@ -2,9 +2,9 @@
 id = "tw-3qag"
 title = "Xmas slice 2: client-xmas app and the keep-in-sync list"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-11-29T00:59:18.596Z"
-updated_at = "2026-11-29T01:11:16.426606Z"
+updated_at = "2026-11-29T01:14:16.427501Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
@@ -14,6 +14,12 @@ watchers = [
 size = "M"
 priority = "high"
 priority_at = "2026-11-29T00:59:18.597241Z"
+branch = "bridle/xmas-app"
+commit = "d840e09c12e0a91714d43abc7a6f8741f6776f47"
+summary = """
+New client-xmas app for xmas.branam.us (dev port 6060, preview 6160): sign-in via @repo/auth unchanged, empty home, placeholder /g/<publicId> page that does not show the ID and records no scan yet. All Keep-in-sync files updated, plus package-lock.json (new workspace), scripts/preview.sh and docs/dev-second-instance.md; bridle-check.sh and openapi.yaml needed no change.
+LoginPage always lands on "/", so client-xmas/src/returnPath.ts keeps the scanned gift path in sessionStorage across login (no packages/ change). It is kept only for the URL the app was opened on, so a logout does not send the next user to the previous gift.
+Not a PWA (tags open in the browser; smaller build): about 241 kB JS, 77 kB gzip. Caveat: .bridle/rules/dev-servers.md still says no browser verification; this ticket did it on throwaway ports on the manager's instruction."""
 parent = "tw-cv98"
 +++
 
@@ -26,3 +32,6 @@ priority: normal -> high
 
 ### note · agent:manager · 2026-11-29T00:59:21.606Z
 readied by agent:manager
+
+### note · agent:xmas-app · 2026-11-29T01:14:16.427Z
+built: d840e09c12e0a91714d43abc7a6f8741f6776f47 (branch bridle/xmas-app)
