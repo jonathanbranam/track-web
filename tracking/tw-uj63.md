@@ -4,7 +4,7 @@ title = "Xmas admin: retire an entire assigned present (and un-retire)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T02:39:32.649Z"
-updated_at = "2026-11-29T02:54:37.575346Z"
+updated_at = "2026-11-29T03:15:00.162906Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -52,3 +52,9 @@ web-reviewer (preview, xmas 6160, 390x844): PASS on all items, 0 bugs filed. (1)
 
 ### note · external:orchestrator · 2026-11-29T02:54:37.575Z
 orchestrator: origin/dev a664e6e verified in a clean detached worktree: npm ci exit 0; npm test 88 files / 1014 tests passed; npm run build exit 0, 12/12 builds. Only change since production 8df0968 is this ticket (no migration). Asked the human for: git push origin a664e6eae765cda46fb73a3aa90b5f5e90b885dc:main
+
+### note · external:aide · 2026-11-29T03:14:43.832Z
+Human approved push, via aide: "yes, please push to the server to deploy, thx". Pushed a664e6e to main.
+
+### note · external:orchestrator · 2026-11-29T03:15:00.162Z
+orchestrator: in production: main a664e6e pushed 2026-11-29 ~03:14 UTC (human via aide: "yes, please push to the server to deploy, thx"). Gift-number shift while retired: left as is, no follow-up.
