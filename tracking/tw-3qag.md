@@ -4,7 +4,7 @@ title = "Xmas slice 2: client-xmas app and the keep-in-sync list"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T00:59:18.596Z"
-updated_at = "2026-11-29T01:15:11.636949Z"
+updated_at = "2026-11-29T01:15:21.289147Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
@@ -57,3 +57,6 @@ Manager review: code OK (bridle/xmas-app d840e09, contains dev, clean; worker re
 
 ### note · agent:manager · 2026-11-29T01:15:11.636Z
 integrated: aff3b67bd3e4e8275f62b5f9731c4d821c2a1ef6 (branch bridle/xmas-app)
+
+### note · agent:manager · 2026-11-29T01:15:21.289Z
+cleanup: removed agent xmas-app, origin branch bridle/xmas-app, branch bridle/xmas-app

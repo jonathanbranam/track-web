@@ -4,7 +4,7 @@ title = "Xmas slice 3: admin tag URL list, assign flow and gift list"
 kind = "feature"
 state = "planned"
 created_at = "2026-11-29T00:59:20.396Z"
-updated_at = "2026-11-29T01:04:58.043073Z"
+updated_at = "2026-11-29T01:15:29.486709Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
@@ -25,3 +25,6 @@ priority: normal -> high
 
 ### note · agent:manager · 2026-11-29T00:59:21.882Z
 readied by agent:manager
+
+### note · agent:manager · 2026-11-29T01:15:29.486Z
+Manager (per orchestrator m-0976): where the ask says verify in a browser with playwright-cli on a throwaway instance, that now means: the worker only builds and tests (no dev servers or browsers, .bridle/rules/dev-servers.md). The manager lands on dev, the preview instance is started, and a web-reviewer clicks through the admin flow on a phone-sized viewport.
