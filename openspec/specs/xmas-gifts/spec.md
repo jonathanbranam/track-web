@@ -109,3 +109,19 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 #### Scenario: Scan again
 - **WHEN** a player scans a gift they found earlier
 - **THEN** it is listed once, with the same number, its first scan time and its last scan time
+
+### Requirement: Admin views as a player
+The admin (user 1, session cookie) SHALL be able to view the player screens as one player, chosen from the family: Tiffany, Judah, Sam, Zeal, Esther and Josiah. A player's account is the one whose display name matches, ignoring case and outer spaces; a name with no account SHALL be shown as unavailable. The choice is sent as `?viewAs=<userId>` on `/api/xmas/scans`, and the server SHALL honour it only for user 1, ignoring it from anyone else. While viewing as a player, no scan SHALL be recorded, the player's screens SHALL be shown as that player sees them, and a banner SHALL say who is being viewed, that scans are not recorded, and offer a one-tap return to admin. The choice SHALL last, across tabs opened by scanning tags, until the admin returns.
+
+#### Scenario: Scan a tag while viewing as
+- **WHEN** the admin, viewing as a player, opens a gift's tag URL
+- **THEN** the player's gift page is shown and no scan is recorded
+
+#### Scenario: My gifts while viewing as
+- **WHEN** the admin, viewing as a player, opens the home page
+- **THEN** that player's scanned gifts are listed
+
+#### Scenario: Non-admin sends viewAs
+- **WHEN** a user other than user 1 sends `viewAs` with a request
+- **THEN** it is ignored: they see their own gifts and their own scan is recorded
+

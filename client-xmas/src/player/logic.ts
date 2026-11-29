@@ -28,9 +28,9 @@ export function numberGifts(gifts: ScannedGift[]): MyGift[] {
 
 export type ScanOutcome = 'saved' | 'not-a-gift'
 
-/** 404 is a blank or unknown tag, 422 a URL too long to be one. Anything else failed. */
+/** 200 is the admin viewing as a player (nothing recorded). 404 is a blank or unknown tag, 422 a URL too long to be one. Anything else failed. */
 export function scanOutcome(status: number): ScanOutcome {
-  if (status === 201) return 'saved'
+  if (status === 200 || status === 201) return 'saved'
   if (status === 404 || status === 422) return 'not-a-gift'
   throw new Error(`Request failed (${status})`)
 }

@@ -19,6 +19,7 @@ describe('numberGifts', () => {
 describe('scanOutcome', () => {
   it('tells a saved scan from a tag with no gift', () => {
     expect(scanOutcome(201)).toBe('saved')
+    expect(scanOutcome(200)).toBe('saved')
     expect(scanOutcome(404)).toBe('not-a-gift')
     expect(scanOutcome(422)).toBe('not-a-gift')
   })

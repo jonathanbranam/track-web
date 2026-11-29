@@ -5161,6 +5161,14 @@ paths:
       tags: [Xmas]
       summary: List the gifts the caller has scanned, most recent first
       operationId: listXmasScans
+      parameters:
+        - name: viewAs
+          in: query
+          required: false
+          schema: { type: integer }
+          description: >-
+            A player's user ID. Honoured only for user 1 with a session cookie, and ignored from anyone else.
+            Lists that player's gifts.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -5174,10 +5182,19 @@ paths:
                 properties:
                   gifts: { type: array, items: { $ref: '#/components/schemas/XmasScannedGift' } }
         '401': { description: Not authenticated }
+        '404': { description: viewAs is not a player (admin only) }
     post:
       tags: [Xmas]
       summary: Record a scan of a gift's tag
       operationId: recordXmasScan
+      parameters:
+        - name: viewAs
+          in: query
+          required: false
+          schema: { type: integer }
+          description: >-
+            A player's user ID. Honoured only for user 1 with a session cookie, and ignored from anyone else.
+            Records nothing.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -5191,6 +5208,15 @@ paths:
               properties:
                 publicId: { type: string, description: Case-insensitive }
       responses:
+        '200':
+          description: Admin viewing as a player; nothing recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recorded: { type: boolean, enum: [false] }
+        '400': { description: viewAs is not a player (admin only) }
         '201':
           description: Scan recorded
           content:
@@ -5202,6 +5228,31 @@ paths:
         '401': { description: Not authenticated }
         '404': { description: No gift has that public ID }
         '422': { description: Invalid body }
+
+  /api/xmas/admin/players:
+    get:
+      tags: [Xmas]
+      summary: List the family players and their account IDs (admin)
+      operationId: listXmasPlayers
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Players, matched to accounts by display name
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  players:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        userId: { type: integer, nullable: true }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
 
   /api/xmas/admin/tags:
     get:

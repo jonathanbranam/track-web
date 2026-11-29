@@ -9,8 +9,8 @@ const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
   error: { title: 'Scan not saved', detail: 'Something went wrong.' },
 }
 
-// What a player sees on scanning a tag. Mounting records the scan.
-export default function ScanPage({ publicId }: { publicId: string }) {
+// What a player sees on scanning a tag. Mounting records the scan, unless the admin is viewing as.
+export default function ScanPage({ publicId, viewAs }: { publicId: string; viewAs?: number }) {
   // One request per visit: the ref outlives StrictMode's second effect run.
   const request = useRef<Promise<ScanOutcome>>(undefined)
   const [outcome, setOutcome] = useState<ScanOutcome | 'error'>()
@@ -18,7 +18,7 @@ export default function ScanPage({ publicId }: { publicId: string }) {
 
   useEffect(() => {
     let live = true
-    request.current ??= recordScan(publicId)
+    request.current ??= recordScan(publicId, viewAs)
     request.current.then(
       (result) => live && setOutcome(result),
       () => live && setOutcome('error')

@@ -6,6 +6,8 @@ import GiftPage from './pages/GiftPage'
 import TagsPage from './admin/TagsPage'
 import { isAdmin } from './admin/logic'
 import { rememberGiftPath } from './returnPath'
+import ViewAsPicker from './admin/ViewAsPicker'
+import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
   <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -15,7 +17,13 @@ const giftIcon = (
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-white underline' : 'text-gray-400')
 
-function Page({ children }: { children: React.ReactNode }) {
+interface PageProps {
+  viewAs: ViewAs | null
+  onViewAs: (viewAs: ViewAs | null) => void
+  children: React.ReactNode
+}
+
+function Page({ viewAs, onViewAs, children }: PageProps) {
   const { userId } = useAuth()
 
   return (
@@ -23,13 +31,24 @@ function Page({ children }: { children: React.ReactNode }) {
       <>
         <header className="flex items-center px-4 py-3 border-b border-gray-700" style={{ paddingTop: 'max(0.75rem, var(--sat))' }}>
           <span className="text-white font-semibold">Xmas</span>
-          {isAdmin(userId) && (
+          {isAdmin(userId) && !viewAs && (
             <nav className="flex gap-4 ml-6">
               <NavLink to="/" end className={navClass}>Gifts</NavLink>
               <NavLink to="/tags" className={navClass}>Tags</NavLink>
             </nav>
           )}
+          {isAdmin(userId) && !viewAs && <ViewAsPicker onPick={onViewAs} />}
         </header>
+        {viewAs && (
+          <div role="status" className="flex items-center justify-between gap-3 px-4 py-2 bg-amber-400 text-gray-900">
+            <span className="text-sm">
+              <strong>Viewing as {viewAs.name}.</strong> Scans are not recorded.
+            </span>
+            <button className="shrink-0 rounded-lg bg-gray-900 text-white text-sm px-3 py-2" onClick={() => onViewAs(null)}>
+              Back to admin
+            </button>
+          </div>
+        )}
         <div className="flex-1 min-h-0 overflow-auto">{children}</div>
       </>
     </AuthGuard>
@@ -43,6 +62,16 @@ function AppShell() {
 
   // Only for the URL the app was opened on: a later logout must not hand the
   // gift to whoever signs in next.
+  const [storedViewAs, setStoredViewAs] = useState(() => loadViewAs())
+  const viewAs = isAdmin(userId) ? storedViewAs : null
+  const onViewAs = (next: ViewAs | null) => {
+    saveViewAs(next)
+    setStoredViewAs(next)
+  }
+  const page = (children: React.ReactNode) => (
+    <Page viewAs={viewAs} onViewAs={onViewAs}>{children}</Page>
+  )
+
   useEffect(() => {
     if (!loading && !userId) rememberGiftPath(entryPath)
   }, [loading])
@@ -56,9 +85,9 @@ function AppShell() {
           element={userId ? <Navigate to="/" replace /> : <LoginPage appName="Xmas" appIcon={giftIcon} />}
         />
         <Route path="/beta" element={<BetaPage />} />
-        <Route path="/" element={<Page><HomePage /></Page>} />
-        {isAdmin(userId) && <Route path="/tags" element={<Page><TagsPage /></Page>} />}
-        <Route path="/g/:publicId" element={<Page><GiftPage /></Page>} />
+        <Route path="/" element={page(<HomePage viewAs={viewAs} />)} />
+        {isAdmin(userId) && !viewAs && <Route path="/tags" element={page(<TagsPage />)} />}
+        <Route path="/g/:publicId" element={page(<GiftPage viewAs={viewAs} />)} />
         <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>
     </div>

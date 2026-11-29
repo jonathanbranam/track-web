@@ -21,6 +21,11 @@ export interface GiftChanges {
   paper: string | null
 }
 
+export interface Player {
+  name: string
+  userId: number | null
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -42,6 +47,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const adminApi = {
+  players: () => request<{ players: Player[] }>('/players'),
   tags: () => request<{ tags: Tag[] }>('/tags'),
   createTags: (count: number) => request<{ tags: Tag[] }>('/tags', 'POST', { count }),
   tag: (publicId: string) =>

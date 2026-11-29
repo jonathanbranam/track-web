@@ -3,12 +3,12 @@ import { formatScanTime } from '../admin/logic'
 import { myScans } from './api'
 import { numberGifts, type MyGift } from './logic'
 
-export default function MyGiftsPage() {
+export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   const [gifts, setGifts] = useState<MyGift[]>()
   const [error, setError] = useState('')
 
   useEffect(() => {
-    myScans().then((r) => setGifts(numberGifts(r)), (e: Error) => setError(e.message))
+    myScans(viewAs).then((r) => setGifts(numberGifts(r)), (e: Error) => setError(e.message))
   }, [])
 
   return (

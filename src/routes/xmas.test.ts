@@ -62,7 +62,7 @@ describe('xmas routes', () => {
 
     app = new Hono<AppEnv>()
     app.use('/*', createSessionMiddleware(sessionRepo))
-    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo))
+    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo, userRepo))
   })
 
   it('requires auth', async () => {
@@ -72,6 +72,7 @@ describe('xmas routes', () => {
 
   it('keeps players out of every admin route', async () => {
     const calls: [string, string, unknown?][] = [
+      ['GET', '/admin/players'],
       ['GET', '/admin/tags'],
       ['POST', '/admin/tags', {}],
       ['GET', '/admin/tags/abcd'],
@@ -209,8 +210,51 @@ describe('xmas routes', () => {
     expect(await list.text()).not.toMatch(/paper|snowflakes|Lego|recipient/i)
   })
 
+  it('lists the family, matched to accounts by display name', async () => {
+    const res = await send(admin, 'GET', '/admin/players')
+    const { players } = (await res.json()) as { players: { name: string; userId: number | null }[] }
+    expect(players.map((p) => p.name)).toEqual(['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther', 'Josiah'])
+    expect(players.filter((p) => p.userId !== null)).toEqual([{ name: 'Sam', userId: playerId }])
+  })
+
+  it('shows the admin a player\'s pages without recording a scan', async () => {
+    const repo = new SqliteXmasRepository(db)
+    const scanCount = () => repo.listGifts().flatMap((g) => g.scans).length
+    const before = scanCount()
+
+    const list = await send(admin, 'GET', `/scans?viewAs=${playerId}`)
+    expect(await list.json()).toEqual({ gifts: repo.listScanned(playerId) })
+    expect(repo.listScanned(playerId).length).toBeGreaterThan(0)
+
+    const scan = await send(admin, 'POST', `/scans?viewAs=${playerId}`, { publicId: publicIds[0] })
+    expect(scan.status).toBe(200)
+    expect(await scan.json()).toEqual({ recorded: false })
+    const blank = await send(admin, 'POST', `/scans?viewAs=${playerId}`, { publicId: publicIds[1] })
+    expect(blank.status).toBe(404)
+
+    for (const viewAs of ['1', '9999', 'Sam', '']) {
+      expect((await send(admin, 'GET', `/scans?viewAs=${viewAs}`)).status).toBe(404)
+      expect((await send(admin, 'POST', `/scans?viewAs=${viewAs}`, { publicId: publicIds[0] })).status).toBe(400)
+    }
+    expect(scanCount()).toBe(before)
+  })
+
+  it('ignores viewAs from anyone but the admin', async () => {
+    const other = userRepo.createUser('judah@example.com', 'x', ' judah ')
+    const cookie = `sid=${createTestSession(sessionRepo, other.id)}`
+    const repo = new SqliteXmasRepository(db)
+
+    const list = await send(cookie, 'GET', `/scans?viewAs=${playerId}`)
+    expect(await list.json()).toEqual({ gifts: [] })
+
+    const scan = await send(cookie, 'POST', `/scans?viewAs=${playerId}`, { publicId: publicIds[0] })
+    expect(scan.status).toBe(201)
+    expect(repo.listScanned(other.id)).toHaveLength(1)
+  })
+
   it('drops a deleted user\'s scans', () => {
     expect(userRepo.deleteUser(playerId)).toBe(true)
-    expect(new SqliteXmasRepository(db).listGifts()[0].scans).toEqual([])
+    const scans = new SqliteXmasRepository(db).listGifts()[0].scans
+    expect(scans.filter((s) => s.userId === playerId)).toEqual([])
   })
 })

@@ -146,7 +146,7 @@ export function createApp(
 
   // Christmas gift puzzle — admin routes additionally require user 1
   app.use('/api/xmas/*', authMiddleware)
-  app.route('/api/xmas', createXmasRouter(xmasRepo, sessionRepo))
+  app.route('/api/xmas', createXmasRouter(xmasRepo, sessionRepo, userRepo))
 
   // Watch app routes
   app.use('/api/watch/*', authMiddleware)

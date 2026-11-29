@@ -1,9 +1,12 @@
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
+import { getCookie } from 'hono/cookie'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { ISessionRepository, IXmasRepository, XmasGift } from '../repositories/interfaces'
+import type { ISessionRepository, IUserRepository, IXmasRepository, XmasGift } from '../repositories/interfaces'
 import { createRequireAdminMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
+import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
+import { xmasPlayers } from '../utils/xmasPlayers'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -31,15 +34,44 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
     if (!result.success) return c.json({ error: result.error.flatten() }, 422)
   })
 
-export function createXmasRouter(xmasRepo: IXmasRepository, sessionRepo: ISessionRepository) {
+export function createXmasRouter(
+  xmasRepo: IXmasRepository,
+  sessionRepo: ISessionRepository,
+  userRepo: IUserRepository
+) {
   const router = new Hono<AppEnv>()
+
+  const players = () => xmasPlayers(userRepo.listAll())
+
+  // `?viewAs=<userId>` lets the admin see a player's pages. Only user 1 with a
+  // session cookie gets it; from anyone else it is ignored. Returns undefined when
+  // not viewing as, null when the admin asked for someone who is not a player.
+  const viewedPlayer = (c: Context<AppEnv>): number | null | undefined => {
+    const viewAs = c.req.query('viewAs')
+    if (viewAs === undefined || c.get('userId') !== 1 || c.req.header('Authorization')) return undefined
+    const token = getCookie(c, SESSION_COOKIE)
+    if (!token || sessionRepo.findByHash(hashSessionToken(token))?.userId !== 1) return undefined
+    return players().find((p) => String(p.userId) === viewAs)?.userId ?? null
+  }
 
   // ── Player routes: responses never carry recipient, note, paper or box ID ──
 
-  router.get('/scans', (c) => c.json({ gifts: xmasRepo.listScanned(c.get('userId')) }))
+  router.get('/scans', (c) => {
+    const viewed = viewedPlayer(c)
+    if (viewed === null) return c.json({ error: 'No such player' }, 404)
+    return c.json({ gifts: xmasRepo.listScanned(viewed ?? c.get('userId')) })
+  })
 
   router.post('/scans', validate(scanSchema), (c) => {
-    const gift = xmasRepo.recordScan(c.req.valid('json').publicId, c.get('userId'))
+    const { publicId } = c.req.valid('json')
+    const viewed = viewedPlayer(c)
+    // Viewing as a player answers like a scan but records nothing.
+    if (viewed !== undefined) {
+      if (viewed === null) return c.json({ error: 'No such player' }, 400)
+      if (!xmasRepo.getGiftByPublicId(publicId)) return c.json({ error: 'No such gift' }, 404)
+      return c.json({ recorded: false })
+    }
+    const gift = xmasRepo.recordScan(publicId, c.get('userId'))
     if (!gift) return c.json({ error: 'No such gift' }, 404)
     return c.json({ gift }, 201)
   })
@@ -47,6 +79,8 @@ export function createXmasRouter(xmasRepo: IXmasRepository, sessionRepo: ISessio
   // ── Admin routes (user 1, session cookie) ──
 
   router.use('/admin/*', createRequireAdminMiddleware(sessionRepo))
+
+  router.get('/admin/players', (c) => c.json({ players: players() }))
 
   router.get('/admin/tags', (c) =>
     c.json({ tags: xmasRepo.listTags().map((t) => ({ ...t, url: tagUrl(t.publicId) })) })
