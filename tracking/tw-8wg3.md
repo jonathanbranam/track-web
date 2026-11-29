@@ -4,7 +4,7 @@ title = "Push dev to main (deploys production), after a pre-push check"
 kind = "chore"
 state = "open"
 created_at = "2026-11-29T00:43:21.346Z"
-updated_at = "2026-11-29T00:46:18.222025Z"
+updated_at = "2026-11-29T00:47:28.275200Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "8wg3"
@@ -33,3 +33,6 @@ origin/dev has since moved to 08ecf2e (two ticket-filing commits only); those ar
 The push itself was refused by the orchestrator session's permission mode (production deploy), so the human runs it, from the owner clone:
   cd /Volumes/Data/work/track-web-workspace/track-web && git push origin 20f3e69894fb44d644665ec06ab3e5f0860c254b:main
 Then check production in the browser, including the Play card on home (tw-t4wa).
+
+### note · external:aide · 2026-11-29T00:47:28.275Z
+The human pushed 2026-11-28 ~8:00 PM ET: origin/main 7c5a8b9..20f3e69 (fast-forward). Deploy triggered; waiting on the human's browser check of production (incl. Play card, tw-t4wa).
