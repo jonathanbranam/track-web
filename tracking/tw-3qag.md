@@ -2,9 +2,9 @@
 id = "tw-3qag"
 title = "Xmas slice 2: client-xmas app and the keep-in-sync list"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-11-29T00:59:18.596Z"
-updated_at = "2026-11-29T00:59:21.606436Z"
+updated_at = "2026-11-29T01:04:58.016685Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",

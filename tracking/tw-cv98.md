@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T01:00:03.561937Z"
+updated_at = "2026-11-29T01:04:47.745879Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -111,3 +111,6 @@ Manager triage: split into tw-tw4f (backend + scope rule + copy this ask into th
 
 ### note · external:orchestrator · 2026-11-29T01:00:03.561Z
 orchestrator: scope exception APPROVED as proposed by the manager, for xmas tickets only (tw-tw4f, tw-3qag, tw-cuv7 and later xmas slices): client-xmas/**; src/** for the new migration, repository, router, mounting and tests (no changes to existing server behaviour); openapi.yaml; the CLAUDE.md keep-in-sync files incl. Caddyfile, Caddyfile.local and scripts/build-deploy.sh; packages/config/dev-ports.json and preview-ports.json. packages/auth, packages/ui and packages/dungeon-engine stay out: stop and ask. Basis: the human asked for this site as a track-web app on the shared backend (tw-cxwq, superseded by this), which cannot be built inside the stage-1 scope. This is not tw-fh2y stage 2 (still on hold): it covers only the new xmas app's own files. Work lands on dev; nothing reaches main or production without the human's push. Told the human via aide; they can stop it.
+
+### note · external:aide · 2026-11-29T01:04:47.745Z
+The human, 2026-11-28 via aide, on the orchestrator's scope exception for the xmas tickets (new gift API in src/, openapi.yaml, Caddyfile and keep-in-sync files; packages/auth and ui stay out): "yes, that is good; approved".

@@ -2,9 +2,9 @@
 id = "tw-tw4f"
 title = "Xmas slice 1: backend for gifts (schema, IDs, admin and scan API) plus scope rule"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-11-29T00:59:16.522Z"
-updated_at = "2026-11-29T00:59:21.321414Z"
+updated_at = "2026-11-29T01:04:57.989918Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",

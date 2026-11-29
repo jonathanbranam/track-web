@@ -2,9 +2,9 @@
 id = "tw-cuv7"
 title = "Xmas slice 3: admin tag URL list, assign flow and gift list"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-11-29T00:59:20.396Z"
-updated_at = "2026-11-29T00:59:21.882082Z"
+updated_at = "2026-11-29T01:04:58.043073Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
