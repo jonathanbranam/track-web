@@ -2,11 +2,14 @@
 id = "tw-uj63"
 title = "Xmas admin: retire an entire assigned present (and un-retire)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T02:39:32.649Z"
-updated_at = "2026-11-29T02:45:25.829564Z"
+updated_at = "2026-11-29T02:46:37.213810Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:present-retire",
+]
 ticket = "uj63"
 +++
 
