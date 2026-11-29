@@ -1,0 +1,47 @@
+export interface Tag {
+  publicId: string
+  assigned: boolean
+  url: string
+}
+
+export interface Gift {
+  id: number
+  publicId: string
+  boxId: string
+  recipient: string | null
+  note: string | null
+  url: string
+  scans: { userId: number; userName: string; scannedAt: string }[]
+}
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message)
+  }
+}
+
+async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const res = await fetch(`/api/xmas/admin${path}`, {
+    method,
+    credentials: 'include',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new ApiError(res.status, typeof data.error === 'string' ? data.error : `Request failed (${res.status})`)
+  }
+  return data as T
+}
+
+export const adminApi = {
+  tags: () => request<{ tags: Tag[] }>('/tags'),
+  createTags: (count: number) => request<{ tags: Tag[] }>('/tags', 'POST', { count }),
+  tag: (publicId: string) =>
+    request<{ publicId: string; gift: Gift | null }>(`/tags/${encodeURIComponent(publicId)}`),
+  gifts: () => request<{ gifts: Gift[] }>('/gifts'),
+  createGift: (publicId: string) => request<{ gift: Gift }>('/gifts', 'POST', { publicId }),
+  updateGift: (id: number, changes: { recipient?: string; note?: string }) =>
+    request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', changes),
+  giftByBoxId: (boxId: string) => request<{ gift: Gift }>(`/gifts/box/${encodeURIComponent(boxId)}`),
+}

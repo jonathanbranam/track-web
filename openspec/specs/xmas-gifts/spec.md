@@ -42,6 +42,25 @@ The admin SHALL be able to list all gifts with box ID, public ID, recipient, not
 - **WHEN** the admin changes a gift's recipient
 - **THEN** the recipient changes and the note, box ID and public ID do not
 
+### Requirement: Admin screens
+The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to assign or reassign the gift of a scanned tag, and to list all gifts and look one up by box ID. Any other user SHALL see only placeholders, with no recipient, note or box ID.
+
+#### Scenario: Scan a blank tag
+- **WHEN** the admin opens `/g/<publicId>` for an unassigned tag and taps New present
+- **THEN** the gift is created, its box ID is shown large, and there is a button for each of Tiffany, Judah, Sam, Zeal and Esther and an optional note
+
+#### Scenario: Scan an assigned tag
+- **WHEN** the admin opens `/g/<publicId>` for an assigned tag
+- **THEN** its box ID, recipient and note are shown, and tapping a family member reassigns it
+
+#### Scenario: Admin scan
+- **WHEN** the admin opens a gift's tag URL
+- **THEN** no scan is recorded
+
+#### Scenario: Non-admin
+- **WHEN** any other user opens `/`, `/tags` or `/g/<publicId>`
+- **THEN** no admin screen is shown
+
 ### Requirement: Player scans
 A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses SHALL NOT contain a recipient, note or box ID.
 

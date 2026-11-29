@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas: admin screens (user 1) for generating a batch of tag IDs and copying or downloading their URLs as text or CSV, assigning a scanned blank tag to a new gift (box ID shown large, family buttons, optional note), reassigning, and listing gifts with scans and box ID lookup (ticket tw-cuv7).
 - Xmas: new `client-xmas` app for `xmas.branam.us` (dev port 6060, preview 6160) with sign-in, an empty home and a placeholder `/g/<publicId>` gift page that a scanned URL reaches after login; Xmas card in the home directory (ticket tw-3qag).
 - Xmas gift puzzle backend: `/api/xmas` for tag batches and tag URLs, gift assignment, reassignment and box ID lookup (admin), and recording and listing scans (players); migration `0041_xmas_gifts`, spec `xmas-gifts`, and a scope exception for the xmas tickets (ticket tw-tw4f).
 - Internal check script `scripts/bridle-check.sh` (tests and builds only the changed clients; games when none) and vitest globs for client-time, home, proto, me and admin (ticket tw-d4kv).

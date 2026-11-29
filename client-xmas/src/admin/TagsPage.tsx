@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { adminApi, type Tag } from './api'
+import { urlCsv, urlText } from './logic'
+
+function download(name: string, type: string, content: string) {
+  const href = URL.createObjectURL(new Blob([content], { type }))
+  const a = document.createElement('a')
+  a.href = href
+  a.download = name
+  a.click()
+  // Revoking at once can cancel the download on iOS.
+  setTimeout(() => URL.revokeObjectURL(href), 10_000)
+}
+
+export default function TagsPage() {
+  const [tags, setTags] = useState<Tag[]>()
+  const [batch, setBatch] = useState<Tag[]>()
+  const [count, setCount] = useState('80')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const load = () => adminApi.tags().then((r) => setTags(r.tags), (e: Error) => setMessage(e.message))
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const generate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setMessage('')
+    try {
+      setBatch((await adminApi.createTags(Number(count))).tags)
+      await load()
+    } catch (err) {
+      setMessage((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const blank = tags?.filter((t) => !t.assigned) ?? []
+  const shown = batch ?? blank
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(urlText(shown))
+      setMessage(`Copied ${shown.length} URLs`)
+    } catch {
+      // No clipboard outside a secure context.
+      setMessage('Could not copy: select the text below instead')
+    }
+  }
+
+  return (
+    <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <form className="flex gap-2" onSubmit={generate}>
+        <input
+          className="w-24 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={200}
+          required
+          aria-label="Number of tags"
+          value={count}
+          onChange={(e) => setCount(e.target.value)}
+        />
+        <button className="flex-1 py-2 rounded-lg bg-green-700 font-semibold disabled:opacity-50" disabled={busy}>
+          Generate tag IDs
+        </button>
+      </form>
+      {tags && <p className="text-gray-400">{tags.length} tags, {blank.length} blank</p>}
+      {message && <p role="status" className="text-amber-300">{message}</p>}
+
+      {shown.length > 0 && (
+        <>
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">{batch ? 'New batch' : 'Blank tags'} ({shown.length})</h2>
+            {batch && <button className="text-violet-400 underline" onClick={() => setBatch(undefined)}>Show all blank</button>}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <button className="py-2 rounded-lg bg-violet-600" onClick={copy}>Copy</button>
+            <button className="py-2 rounded-lg bg-gray-700" onClick={() => download('xmas-tags.txt', 'text/plain', urlText(shown) + '\n')}>
+              Text file
+            </button>
+            <button className="py-2 rounded-lg bg-gray-700" onClick={() => download('xmas-tags.csv', 'text/csv', urlCsv(shown))}>
+              CSV file
+            </button>
+          </div>
+          <textarea
+            readOnly
+            aria-label="Tag URLs"
+            rows={14}
+            className="w-full rounded-lg bg-gray-800 border border-gray-600 p-2 font-mono text-xs"
+            value={urlText(shown)}
+          />
+        </>
+      )}
+    </div>
+  )
+}

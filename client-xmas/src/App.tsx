@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
+import TagsPage from './admin/TagsPage'
+import { isAdmin } from './admin/logic'
 import { rememberGiftPath } from './returnPath'
 
 const giftIcon = (
@@ -11,12 +13,22 @@ const giftIcon = (
   </svg>
 )
 
+const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-white underline' : 'text-gray-400')
+
 function Page({ children }: { children: React.ReactNode }) {
+  const { userId } = useAuth()
+
   return (
     <AuthGuard>
       <>
         <header className="flex items-center px-4 py-3 border-b border-gray-700" style={{ paddingTop: 'max(0.75rem, var(--sat))' }}>
           <span className="text-white font-semibold">Xmas</span>
+          {isAdmin(userId) && (
+            <nav className="flex gap-4 ml-6">
+              <NavLink to="/" end className={navClass}>Gifts</NavLink>
+              <NavLink to="/tags" className={navClass}>Tags</NavLink>
+            </nav>
+          )}
         </header>
         <div className="flex-1 min-h-0 overflow-auto">{children}</div>
       </>
@@ -45,8 +57,9 @@ function AppShell() {
         />
         <Route path="/beta" element={<BetaPage />} />
         <Route path="/" element={<Page><HomePage /></Page>} />
+        {isAdmin(userId) && <Route path="/tags" element={<Page><TagsPage /></Page>} />}
         <Route path="/g/:publicId" element={<Page><GiftPage /></Page>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>
     </div>
   )
