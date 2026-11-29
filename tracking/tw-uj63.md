@@ -4,7 +4,7 @@ title = "Xmas admin: retire an entire assigned present (and un-retire)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T02:39:32.649Z"
-updated_at = "2026-11-29T02:52:22.624373Z"
+updated_at = "2026-11-29T02:54:37.575346Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ cleanup: removed agent present-retire, origin branch bridle/present-retire, bran
 
 ### note · agent:retire-review · 2026-11-29T02:52:22.624Z
 web-reviewer (preview, xmas 6160, 390x844): PASS on all items, 0 bugs filed. (1) Retire from Gifts card, gift page and Edit form: each confirm names the box ID and what it is; dismiss changed nothing; accept retired (all three). (2) Leaves default Gifts list, shows under Show retired: pass. (3) Box ID lookup shows it marked Retired: pass. (4) Player's list drops it; scanning its URL shows 'This tag isn't in use' (POST /api/xmas/scans 410), no scan recorded: pass. (5) Tags page lists it under Retired presents: pass. (6) Un-retire (gift page and retired card) restores same box ID, fields and scan history, and it returns to the player: pass. (7) Non-admin (player) sees no retire controls, /tags redirects home, admin retire/unretire API 403: pass. Not a defect: Edit-form retire discards unsaved typed changes without saying so in the confirm. Test data left: present E4KF (tag fw4v, recipient Player, active, 2 scans) and blank tag vn4d.
+
+### note · external:orchestrator · 2026-11-29T02:54:37.575Z
+orchestrator: origin/dev a664e6e verified in a clean detached worktree: npm ci exit 0; npm test 88 files / 1014 tests passed; npm run build exit 0, 12/12 builds. Only change since production 8df0968 is this ticket (no migration). Asked the human for: git push origin a664e6eae765cda46fb73a3aa90b5f5e90b885dc:main
