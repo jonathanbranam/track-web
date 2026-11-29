@@ -2,11 +2,14 @@
 id = "tw-hegt"
 title = "Xmas: dev seed script that clears and re-seeds the gift site"
 kind = "chore"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T16:02:52.307Z"
-updated_at = "2026-11-29T16:15:51.427409Z"
+updated_at = "2026-11-29T16:17:48.971419Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-seed",
+]
 ticket = "hegt"
 +++
 
