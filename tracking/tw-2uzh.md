@@ -4,7 +4,7 @@ title = "Let the manager run playwright-cli (verify UI before merge)"
 kind = "chore"
 state = "integrated"
 created_at = "2026-11-29T16:01:51.715Z"
-updated_at = "2026-11-29T16:10:54.033460Z"
+updated_at = "2026-11-29T16:11:08.273520Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ integrated: 5d5340d3921c50ddc61f7976de4b77d791c78a0e (branch bridle/mgr-playwrig
 
 ### note · agent:manager-1 · 2026-11-29T16:10:54.033Z
 ticket file moved to docs/tickets/resolved/manager-playwright-2uzh.md
+
+### note · agent:manager-1 · 2026-11-29T16:11:08.273Z
+cleanup: removed agent mgr-playwright, origin branch bridle/mgr-playwright, branch bridle/mgr-playwright
