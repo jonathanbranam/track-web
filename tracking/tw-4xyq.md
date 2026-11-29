@@ -2,14 +2,17 @@
 id = "tw-4xyq"
 title = "Xmas admin: filter the Gifts list by person and by text"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-11-29T02:01:57.801Z"
-updated_at = "2026-11-29T02:09:11.615032Z"
+updated_at = "2026-11-29T02:10:24.438282Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:gift-filter",
 ]
+branch = "bridle/gift-filter"
+commit = "517bc646d96283021b8386bd50071f08eb714d31"
+summary = "Admin Gifts list (client-xmas/src/admin/GiftListPage.tsx) gets a Person dropdown (default All; No recipient; the FAMILY list from logic.ts plus any other recipient stored on a gift) and a case-insensitive text search over box ID, public ID, what it is (note), paper and recipient. Both filters combine, client-side over the loaded list, with no server change. The filter is filterGifts/personChoices in logic.ts, with tests in logic.test.ts; spec requirement 'Admin Gifts list filter' added to openspec/specs/xmas-gifts/spec.md. Person list follows FAMILY, so tw-vg4z's group change carries over. Check: build:xmas and bridle-check exit 0 on 517bc64, client-xmas 25 tests passed."
 ticket = "4xyq"
 +++
 
@@ -28,3 +31,9 @@ orchestrator: planned. Haiku-sized (client-only filter over the loaded list). Ru
 
 ### note · external:orchestrator · 2026-11-29T02:08:00.498Z
 From orchestrator: tw-4xyq planned and queued (Haiku). tw-vg4z follows it at ~9:13 PM (same files, sequential).
+
+### note · agent:gift-filter · 2026-11-29T02:10:20.226Z
+built: 517bc646d96283021b8386bd50071f08eb714d31 (branch bridle/gift-filter)
+
+### note · agent:gift-filter · 2026-11-29T02:10:24.438Z
+done: Xmas admin Gifts list filter (person dropdown + text search, combined; logic.ts with tests; spec and CHANGELOG updated); 517bc646d96283021b8386bd50071f08eb714d31. Check exit 0 (scripts/bridle-check.sh; build:xmas ok); client-xmas 25 tests passed, 0 failed. last-full-test-count reads 0, so no band to compare. Not browser-verified (no-browser trial per dev-servers rule). Marked built on bridle/gift-filter.
