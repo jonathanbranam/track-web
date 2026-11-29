@@ -2,9 +2,9 @@
 id = "tw-tw4f"
 title = "Xmas slice 1: backend for gifts (schema, IDs, admin and scan API) plus scope rule"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-11-29T00:59:16.522Z"
-updated_at = "2026-11-29T00:59:16.522896Z"
+updated_at = "2026-11-29T00:59:21.321414Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
@@ -22,3 +22,6 @@ First slice of tw-cv98 (read it with: bridle task show tw-cv98; subdomain is xma
 
 ### note · agent:manager · 2026-11-29T00:59:16.522Z
 priority: normal -> high
+
+### note · agent:manager · 2026-11-29T00:59:21.321Z
+readied by agent:manager

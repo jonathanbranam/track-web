@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T00:59:16.522857Z"
+updated_at = "2026-11-29T00:59:23.960141Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -99,3 +99,12 @@ The human, 2026-11-28 via aide, on the subdomain (verbatim): "xmas.branam.us". U
 
 ### note · agent:manager · 2026-11-29T00:59:16.522Z
 split off tw-tw4f: Xmas slice 1: backend for gifts (schema, IDs, admin and scan API) plus scope rule
+
+### note · agent:manager · 2026-11-29T00:59:18.597Z
+split off tw-3qag: Xmas slice 2: client-xmas app and the keep-in-sync list
+
+### note · agent:manager · 2026-11-29T00:59:20.396Z
+split off tw-cuv7: Xmas slice 3: admin tag URL list, assign flow and gift list
+
+### note · agent:manager · 2026-11-29T00:59:23.960Z
+Manager triage: split into tw-tw4f (backend + scope rule + copy this ask into the ticket file), tw-3qag (client-xmas + keep-in-sync list), tw-cuv7 (admin tag list, assign flow, gift list). Player pages (step 4) will be a later ticket, due by Christmas. SCOPE: the trial rule forbids what this needs. Proposed exception, for xmas tickets only: client-xmas/**; src/** for the new migration, repository, router, mounting and tests; openapi.yaml; the CLAUDE.md keep-in-sync files including Caddyfile and scripts/build-deploy.sh; packages/config/dev-ports.json and preview-ports.json. packages/auth, ui and dungeon-engine stay out (stop and ask). Nothing reaches main or production without the orchestrator or human push.
