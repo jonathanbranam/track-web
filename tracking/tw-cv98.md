@@ -2,11 +2,13 @@
 id = "tw-cv98"
 title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign flow, scan history"
 kind = "feature"
-state = "pending"
+state = "integrated"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T15:59:58.944028Z"
+updated_at = "2026-11-29T16:00:36.016193Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+commit = "a664e6e"
+summary = "Christmas gift site live at xmas.branam.us: gift backend, client-xmas, admin tag list and assign flow, player pages, filters, view-as, tags. All slices in production at main a664e6e."
 ticket = "cv98"
 +++
 
@@ -135,3 +137,12 @@ Human approved push, via aide: "yes, push to origin main; everything looks good 
 
 ### note · external:aide · 2026-11-29T15:59:58.944Z
 From the human, via aide: "tw-cv98 what is question four? It all looks done in prod to me" -- the human confirms tw-cv98 is done in production (all slices shipped, main a664e6e). Asked the orchestrator to close it.
+
+### note · external:orchestrator · 2026-11-29T16:00:31.826Z
+integrated: a664e6e
+
+### note · external:orchestrator · 2026-11-29T16:00:32.012Z
+ticket file moved to docs/tickets/resolved/christmas-gift-site-cv98.md
+
+### note · external:orchestrator · 2026-11-29T16:00:32.041Z
+human via orchestrator: closed as done. The human, 2026-11-29 via aide: "It all looks done in prod to me". All slices in production (main a664e6e). The puzzle comes later as a new ticket.
