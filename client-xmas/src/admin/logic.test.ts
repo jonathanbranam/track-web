@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cleanBoxId, FAMILY, formatScanTime, isAdmin, urlCsv, urlText } from './logic'
+import { cleanBoxId, FAMILY, formatScanTime, isAdmin, parseTagInput, urlCsv, urlText } from './logic'
 
 const tags = [
   { publicId: 'abcd', url: 'https://xmas.branam.us/g/abcd' },
@@ -14,7 +14,7 @@ describe('admin logic', () => {
   })
 
   it('offers each family member', () => {
-    expect(FAMILY).toEqual(['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther'])
+    expect(FAMILY).toEqual(['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther', 'Josiah'])
   })
 
   it('lists one URL per line', () => {
@@ -30,6 +30,26 @@ describe('admin logic', () => {
   it('cleans a typed box ID', () => {
     expect(cleanBoxId(' ab c d ')).toBe('ABCD')
     expect(cleanBoxId('  ')).toBe('')
+  })
+
+  it('reads a bare tag ID, trimmed and lower-cased', () => {
+    expect(parseTagInput('  AbC4 ')).toBe('abc4')
+    expect(parseTagInput('wxyz')).toBe('wxyz')
+  })
+
+  it('reads a full tag URL, whatever its case or a trailing slash', () => {
+    expect(parseTagInput('https://xmas.branam.us/g/abc4')).toBe('abc4')
+    expect(parseTagInput(' HTTPS://XMAS.BRANAM.US/G/ABC4/ ')).toBe('abc4')
+  })
+
+  it('rejects anything that is neither an ID nor a tag URL', () => {
+    expect(parseTagInput('')).toBeNull()
+    expect(parseTagInput('   ')).toBeNull()
+    expect(parseTagInput('ab cd')).toBeNull()
+    expect(parseTagInput('http://xmas.branam.us/g/abc4')).toBeNull()
+    expect(parseTagInput('https://example.com/g/abc4')).toBeNull()
+    expect(parseTagInput('https://xmas.branam.us/g/abc4/extra')).toBeNull()
+    expect(parseTagInput('https://xmas.branam.us/tags')).toBeNull()
   })
 
   it('shows scan times in Eastern', () => {

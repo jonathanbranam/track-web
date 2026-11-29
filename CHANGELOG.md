@@ -16,6 +16,10 @@
 
 - Talks: removed the placeholder "New talk" entry (`/talks/new-talk`) from `client-talks/src/talks.ts`; the RAFT SDK talk is on hold (ticket tw-wpam).
 
+### Fixed
+
+- Xmas: Josiah added to the admin's recipient buttons (`FAMILY`); the admin Gifts page has a New present button that takes a tag ID or `https://xmas.branam.us/g/<id>` typed by hand, opens a known tag, and says "No such tag" for an unknown one (ticket tw-uup6).
+
 ### Internal
 
 - Specs: time app tagged `**App**: time` consistently (tags spec added to it, tag format normalized) and a new `time-app-shell` spec for routes, nav and PWA wiring; the entry, log, tag and edit specs already described client-time (ticket tw-qh7r).

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { adminApi, type Gift } from './api'
-import { cleanBoxId } from './logic'
+import { useNavigate } from 'react-router-dom'
+import { adminApi, ApiError, type Gift } from './api'
+import { cleanBoxId, parseTagInput } from './logic'
 import GiftCard from './GiftCard'
 
 export default function GiftListPage() {
@@ -9,6 +10,10 @@ export default function GiftListPage() {
   const [found, setFound] = useState<Gift>()
   const [lookupError, setLookupError] = useState('')
   const [error, setError] = useState('')
+  const [typingTag, setTypingTag] = useState(false)
+  const [tagInput, setTagInput] = useState('')
+  const [tagError, setTagError] = useState('')
+  const navigate = useNavigate()
 
   useEffect(() => {
     adminApi.gifts().then((r) => setGifts(r.gifts), (e: Error) => setError(e.message))
@@ -27,8 +32,48 @@ export default function GiftListPage() {
     }
   }
 
+  // A tag typed by hand (read off a phone): a known tag opens its page, where a blank one offers New present.
+  const openTag = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const publicId = parseTagInput(tagInput)
+    if (!publicId) {
+      setTagError('Type a tag ID or its https://xmas.branam.us/g/ link')
+      return
+    }
+    setTagError('')
+    try {
+      await adminApi.tag(publicId)
+    } catch (err) {
+      setTagError(err instanceof ApiError && err.status === 404 ? 'No such tag' : (err as Error).message)
+      return
+    }
+    setTagInput('')
+    setTypingTag(false)
+    navigate(`/g/${publicId}`)
+  }
+
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <button className="w-full py-3 rounded-xl bg-green-700 font-semibold" onClick={() => setTypingTag((on) => !on)}>
+        New present
+      </button>
+      {typingTag && (
+        <form className="flex flex-col gap-2" onSubmit={openTag}>
+          <div className="flex gap-2">
+            <input
+              className="flex-1 min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 font-mono"
+              placeholder="Tag ID or link"
+              aria-label="Tag ID or link"
+              autoCapitalize="none"
+              autoCorrect="off"
+              value={tagInput}
+              onChange={(e) => setTagInput(e.target.value)}
+            />
+            <button className="px-4 rounded-lg bg-violet-600">Open</button>
+          </div>
+          {tagError && <p role="alert" className="text-red-400">{tagError}</p>}
+        </form>
+      )}
       <form className="flex gap-2" onSubmit={lookUp}>
         <input
           className="flex-1 min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 uppercase font-mono"

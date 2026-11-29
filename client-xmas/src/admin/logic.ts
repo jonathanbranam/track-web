@@ -1,6 +1,6 @@
 // Pure helpers for the admin screens.
 
-export const FAMILY = ['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther'] as const
+export const FAMILY = ['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther', 'Josiah'] as const
 
 // The server enforces this too (403); the client only picks which screen to show.
 export function isAdmin(userId: number | null): boolean {
@@ -14,6 +14,20 @@ export function urlText(tags: { url: string }[]): string {
 
 export function urlCsv(tags: { publicId: string; url: string }[]): string {
   return ['publicId,url', ...tags.map((t) => `${t.publicId},${t.url}`)].join('\n') + '\n'
+}
+
+const TAG_LINK = /^https:\/\/xmas\.branam\.us\/g\/([a-z0-9]+)\/?$/
+const BARE_TAG_ID = /^[a-z0-9]+$/
+
+/**
+ * The public ID of a tag typed by hand: a bare ID or a full https://xmas.branam.us/g/<id>
+ * link, trimmed and lower-cased. Null when the input is neither.
+ */
+export function parseTagInput(input: string): string | null {
+  const text = input.trim().toLowerCase()
+  const fromLink = TAG_LINK.exec(text)
+  if (fromLink) return fromLink[1]
+  return BARE_TAG_ID.test(text) ? text : null
 }
 
 /** A typed box ID, ready to look up; spaces from copying handwriting are dropped. */

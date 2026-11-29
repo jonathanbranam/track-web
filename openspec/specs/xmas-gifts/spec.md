@@ -47,7 +47,11 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan a blank tag
 - **WHEN** the admin opens `/g/<publicId>` for an unassigned tag and taps New present
-- **THEN** the gift is created, its box ID is shown large, and there is a button for each of Tiffany, Judah, Sam, Zeal and Esther and an optional note
+- **THEN** the gift is created, its box ID is shown large, and there is a button for each of Tiffany, Judah, Sam, Zeal, Esther and Josiah and an optional note
+
+#### Scenario: New present from a typed tag
+- **WHEN** the admin taps New present on the Gifts page and types a tag ID, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed
+- **THEN** a known tag opens `/g/<id>` (lower-case), where a blank tag offers New present and an assigned tag shows its gift; an unknown ID shows "No such tag" and creates nothing
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
