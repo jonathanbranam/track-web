@@ -59,6 +59,7 @@ recorded in `packages/config/preview-ports.json`: server 3100; clients 6110 time
 
 ```bash
 scripts/preview.sh start|stop|restart|status [app]   # app: server or a client name
+scripts/preview.sh seed                              # reset xmas data (README, "Xmas dev data")
 ```
 
 State lives in `.agent-instance/preview/`: `preview.db`, and `<app>.pid` /
