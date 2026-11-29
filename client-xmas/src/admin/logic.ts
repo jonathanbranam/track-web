@@ -1,5 +1,5 @@
 // Pure helpers for the admin screens.
-import type { GiftChanges } from './api'
+import type { Gift, GiftChanges } from './api'
 
 export const FAMILY = ['Tiffany', 'Judah', 'Sam', 'Zeal', 'Esther', 'Josiah'] as const
 
@@ -45,6 +45,27 @@ export function parseTagInput(input: string): string | null {
 /** A typed box ID, ready to look up; spaces from copying handwriting are dropped. */
 export function cleanBoxId(input: string): string {
   return input.replace(/\s+/g, '').toUpperCase()
+}
+
+/** The Gifts list's person filter: 'all' shows every gift, '' only gifts with no recipient (a blank recipient is stored as null, so '' never names a person). */
+export const ALL_GIFTS = 'all'
+export const NO_RECIPIENT = ''
+
+/** The people the filter offers: the family, then any other recipient already on a gift. */
+export function personChoices(recipients: (string | null)[]): string[] {
+  const family: readonly string[] = FAMILY
+  const others = [...new Set(recipients.filter((r): r is string => !!r && !family.includes(r)))].sort()
+  return [...FAMILY, ...others]
+}
+
+/** Gifts matching the person filter and a case-insensitive substring over every text field. */
+export function filterGifts(gifts: Gift[], person: string, text: string): Gift[] {
+  const query = text.trim().toLowerCase()
+  return gifts.filter((g) => {
+    if (person === NO_RECIPIENT ? g.recipient !== null : person !== ALL_GIFTS && g.recipient !== person) return false
+    if (!query) return true
+    return [g.boxId, g.publicId, g.note, g.paper, g.recipient].some((f) => (f ?? '').toLowerCase().includes(query))
+  })
 }
 
 const eastern = new Intl.DateTimeFormat('en-US', {

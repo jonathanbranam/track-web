@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { adminApi, ApiError, type Gift } from './api'
-import { cleanBoxId, parseTagInput } from './logic'
+import { ALL_GIFTS, cleanBoxId, filterGifts, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
 import GiftCard from './GiftCard'
 
 export default function GiftListPage() {
@@ -13,6 +13,8 @@ export default function GiftListPage() {
   const [typingTag, setTypingTag] = useState(false)
   const [tagInput, setTagInput] = useState('')
   const [tagError, setTagError] = useState('')
+  const [person, setPerson] = useState(ALL_GIFTS)
+  const [text, setText] = useState('')
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -26,6 +28,8 @@ export default function GiftListPage() {
   }
 
   const unassigned = gifts?.filter((g) => !g.recipient).length ?? 0
+  const shown = gifts && filterGifts(gifts, person, text)
+  const filtering = person !== ALL_GIFTS || text.trim() !== ''
 
   const lookUp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -103,10 +107,39 @@ export default function GiftListPage() {
 
       <h2 className="font-semibold mt-2">All gifts{gifts ? ` (${gifts.length})` : ''}</h2>
       {unassigned > 0 && <p className="text-amber-300">{unassigned} with no recipient</p>}
+      {gifts && gifts.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <label className="flex items-center gap-2">
+            <span className="w-20 shrink-0 text-gray-300">Person</span>
+            <select
+              className="flex-1 min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
+              value={person}
+              onChange={(e) => setPerson(e.target.value)}
+            >
+              <option value={ALL_GIFTS}>All</option>
+              <option value={NO_RECIPIENT}>No recipient</option>
+              {personChoices(gifts.map((g) => g.recipient)).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <input
+            className="w-full min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
+            placeholder="Search box ID, gift, paper, recipient..."
+            aria-label="Search gifts"
+            autoCapitalize="none"
+            autoCorrect="off"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          {filtering && shown && <p className="text-gray-400 text-sm">Showing {shown.length} of {gifts.length}</p>}
+        </div>
+      )}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
       {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a blank tag to add one.</p>}
-      {gifts?.map((gift) => <GiftCard key={gift.id} gift={gift} onSaved={saved} />)}
+      {shown && gifts && gifts.length > 0 && shown.length === 0 && <p className="text-gray-400">No gifts match.</p>}
+      {shown?.map((gift) => <GiftCard key={gift.id} gift={gift} onSaved={saved} />)}
     </div>
   )
 }

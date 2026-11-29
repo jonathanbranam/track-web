@@ -49,6 +49,25 @@ The admin SHALL be able to list all gifts with box ID, public ID, recipient, not
 - **WHEN** the admin changes a gift's recipient
 - **THEN** the recipient changes and the note, paper, box ID and public ID do not
 
+### Requirement: Admin Gifts list filter
+The admin's Gifts list SHALL offer a person filter and a text filter, both applied to the list already loaded (no server query). The person filter SHALL default to All and offer each family member (Tiffany, Judah, Sam, Zeal, Esther and Josiah), any other recipient already on a gift, and No recipient. The text filter SHALL be a case-insensitive substring match over a gift's box ID, public ID, note ("What it is"), paper and recipient, applied as the admin types. Both SHALL combine.
+
+#### Scenario: Pick a person
+- **WHEN** the admin picks Judah in the person filter
+- **THEN** only gifts for Judah are listed, and picking All lists every gift again
+
+#### Scenario: Gifts with no recipient
+- **WHEN** the admin picks No recipient
+- **THEN** only gifts with no recipient are listed
+
+#### Scenario: Text search
+- **WHEN** the admin types part of a box ID, public ID, what it is, paper or recipient, in any case
+- **THEN** only gifts containing that text are listed, and a search matching none says "No gifts match."
+
+#### Scenario: Both filters
+- **WHEN** a person and text are both chosen
+- **THEN** only gifts meeting both are listed
+
 ### Requirement: Admin screens
 The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to record and edit what each gift is, its wrapping paper and its recipient, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
 

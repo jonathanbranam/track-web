@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { cleanBoxId, FAMILY, formatScanTime, giftChanges, isAdmin, parseTagInput, pickedPaper, urlCsv, urlText } from './logic'
+import { ALL_GIFTS, cleanBoxId, FAMILY, filterGifts, formatScanTime, giftChanges, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, urlCsv, urlText } from './logic'
+import type { Gift } from './api'
 
 const tags = [
   { publicId: 'abcd', url: 'https://xmas.branam.us/g/abcd' },
@@ -64,6 +65,52 @@ describe('admin logic', () => {
     expect(parseTagInput('https://example.com/g/abc4')).toBeNull()
     expect(parseTagInput('https://xmas.branam.us/g/abc4/extra')).toBeNull()
     expect(parseTagInput('https://xmas.branam.us/tags')).toBeNull()
+  })
+
+  it('offers the family, then any other recipient on a gift, once each', () => {
+    expect(personChoices(['Sam', null, 'Ada', 'Ada', 'Josiah'])).toEqual([...FAMILY, 'Ada'])
+  })
+
+  describe('gift filter', () => {
+    const gift = (over: Partial<Gift>): Gift => ({
+      id: 1, publicId: 'abc4', boxId: 'K7M2', recipient: null, note: null, paper: null,
+      url: 'https://xmas.branam.us/g/abc4', scans: [], ...over,
+    })
+    const gifts = [
+      gift({ id: 1, boxId: 'K7M2', publicId: 'abc4', recipient: 'Sam', note: 'Lego Castle', paper: 'Black Trees' }),
+      gift({ id: 2, boxId: 'P3QR', publicId: 'wxyz', recipient: 'Judah', note: 'Socks', paper: 'Green Trees' }),
+      gift({ id: 3, boxId: 'T9VB', publicId: 'mnpk', recipient: null, note: 'Train set', paper: null }),
+    ]
+    const ids = (list: Gift[]) => list.map((g) => g.id)
+
+    it('shows every gift for All and only unassigned ones for No recipient', () => {
+      expect(ids(filterGifts(gifts, ALL_GIFTS, ''))).toEqual([1, 2, 3])
+      expect(ids(filterGifts(gifts, NO_RECIPIENT, ''))).toEqual([3])
+    })
+
+    it('shows only the chosen person', () => {
+      expect(ids(filterGifts(gifts, 'Judah', ''))).toEqual([2])
+      expect(ids(filterGifts(gifts, 'Tiffany', ''))).toEqual([])
+    })
+
+    it('searches box ID, public ID, note, paper and recipient, ignoring case', () => {
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'k7m'))).toEqual([1])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'WXY'))).toEqual([2])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'castle'))).toEqual([1])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'green'))).toEqual([2])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'SAM'))).toEqual([1])
+    })
+
+    it('ignores surrounding spaces in the search and matches an empty one to all', () => {
+      expect(ids(filterGifts(gifts, ALL_GIFTS, '  socks  '))).toEqual([2])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, '   '))).toEqual([1, 2, 3])
+    })
+
+    it('combines the person and the text', () => {
+      expect(ids(filterGifts(gifts, 'Sam', 'train'))).toEqual([])
+      expect(ids(filterGifts(gifts, NO_RECIPIENT, 'train'))).toEqual([3])
+      expect(ids(filterGifts(gifts, 'Judah', 'trees'))).toEqual([2])
+    })
   })
 
   it('shows scan times in Eastern', () => {
