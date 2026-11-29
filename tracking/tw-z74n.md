@@ -2,16 +2,16 @@
 id = "tw-z74n"
 title = "Xmas admin: record what each gift is and its wrapping paper (remembered paper choices)"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-11-29T01:41:29.685Z"
-updated_at = "2026-11-29T01:57:50.722902Z"
+updated_at = "2026-11-29T01:58:11.206140Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:gift-record",
 ]
 branch = "bridle/gift-record"
-commit = "85d29bad2182c3406e1f4feddde8445c58f663cc"
+commit = "f876386c9b7c231a5ead3a7a2cae5f4123a1ed12"
 summary = "Each Xmas gift now records What it is (existing note), wrapping paper (new column, migration 0042_xmas_gift_paper) and an optional recipient. One GiftForm (client-xmas/src/admin/GiftForm.tsx) edits all three; it opens after New present and from an Edit button on the gift page and each Gifts list card, replacing Reassign (the card's Public ID now links to the gift page). Recipient taps no longer save at once: Save commits all fields. Gifts with no recipient are highlighted and counted. GET /api/xmas/admin/papers lists distinct papers ignoring case; the server stores a paper in the spelling another gift already uses. Player responses unchanged (tested). Not verified in a browser (rule dev-servers)."
 ticket = "z74n"
 +++
@@ -54,3 +54,12 @@ built: 85d29bad2182c3406e1f4feddde8445c58f663cc (branch bridle/gift-record)
 
 ### note · agent:gift-record · 2026-11-29T01:57:50.722Z
 done: gift what-it-is, wrapping paper (pick list) and Edit button on every gift; sha 85d29bad2182c3406e1f4feddde8445c58f663cc. scripts/bridle-check.sh exit 0 (3 files, 16 tests, the changed-client subset; no last-full-test-count file). After the code commit, before merging dev: build:xmas, build:server, tsc on client-xmas and vitest run src client-xmas (87 files, 990 tests) passed; dev only added a ticket doc. No browser check (rule dev-servers). Migration 0042_xmas_gift_paper.
+
+### note · agent:manager · 2026-11-29T01:58:01.043Z
+integrated: f876386c9b7c231a5ead3a7a2cae5f4123a1ed12 (branch bridle/gift-record)
+
+### note · agent:manager · 2026-11-29T01:58:01.223Z
+ticket file moved to docs/tickets/resolved/xmas-admin-z74n.md
+
+### note · agent:manager · 2026-11-29T01:58:11.206Z
+cleanup: removed agent gift-record, origin branch bridle/gift-record, branch bridle/gift-record
