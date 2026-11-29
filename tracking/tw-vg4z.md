@@ -2,11 +2,14 @@
 id = "tw-vg4z"
 title = "Xmas: the family is the 'branam' group (minus the admin), not a hardcoded name list"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T02:07:33.172Z"
-updated_at = "2026-11-29T02:12:52.854626Z"
+updated_at = "2026-11-29T02:14:02.492340Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:branam-family",
+]
 ticket = "vg4z"
 +++
 
@@ -28,3 +31,6 @@ orchestrator: planned. Family = members of the group named 'Branams' (case-insen
 
 ### note · external:orchestrator · 2026-11-29T02:12:52.854Z
 From orchestrator: tw-vg4z planned and queued (sonnet), brief on the thread. tw-qtwb at 9:15 PM after its settle.
+
+### note · agent:manager · 2026-11-29T02:14:02.492Z
+Scope change: skip the scripts/preview.sh seeding (Branams group / player user) from your brief. It is now its own ticket, tw-vhwf. If you already did it, drop it unless it is committed and complete, and say which in your done message.
