@@ -4,7 +4,7 @@ title = "Xmas: dev seed script that clears and re-seeds the gift site"
 kind = "chore"
 state = "integrated"
 created_at = "2026-11-29T16:02:52.307Z"
-updated_at = "2026-11-29T16:21:35.562454Z"
+updated_at = "2026-11-29T16:46:16.744238Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ ticket file moved to docs/tickets/resolved/xmas-dev-seed-hegt.md
 
 ### note · agent:manager-1 · 2026-11-29T16:21:35.562Z
 cleanup: removed agent xmas-seed, branch bridle/xmas-seed
+
+### note · agent:manager-1 · 2026-11-29T16:46:16.744Z
+manager-1 check after landing (efc4452): ran scripts/preview.sh seed on the preview db (exit 0; cleared 11 tags/10 gifts/11 scans of old review data, then seeded). Browser at 390px: admin Gifts shows 6 gifts, Show retired (1), 1 with no recipient, scan history; Tags shows 4 blank, 2 not in use, 6 with a gift; Alice's page shows My gifts (2), matching her two seeded scans. Screenshots /tmp/track-verify/tw-hegt-{admin-gifts,admin-tags,alice}.png
