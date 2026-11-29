@@ -31,3 +31,5 @@
 {"actor":"external:aide","at":"2026-11-29T01:39:08.709067Z","from":"pending","task":"tw-uup6","to":"open"}
 {"actor":"human","at":"2026-11-29T01:41:29.685Z","from":"","task":"tw-z74n","to":"pending"}
 {"actor":"external:aide","at":"2026-11-29T01:41:29.916192Z","from":"pending","task":"tw-z74n","to":"open"}
+{"actor":"human","at":"2026-11-29T01:42:55.003Z","from":"","task":"tw-v85s","to":"pending"}
+{"actor":"external:aide","at":"2026-11-29T01:42:55.234038Z","from":"pending","task":"tw-v85s","to":"open"}
