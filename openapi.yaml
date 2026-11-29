@@ -26,6 +26,43 @@ components:
       scheme: bearer
 
   schemas:
+    XmasTag:
+      type: object
+      properties:
+        publicId: { type: string }
+        assigned: { type: boolean }
+        url: { type: string }
+      required: [publicId, assigned, url]
+
+    XmasGift:
+      type: object
+      description: Admin view of a gift; never returned to players.
+      properties:
+        id: { type: integer }
+        publicId: { type: string }
+        boxId: { type: string, description: In capitals }
+        recipient: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        url: { type: string }
+        scans:
+          type: array
+          items:
+            type: object
+            properties:
+              userId: { type: integer }
+              userName: { type: string }
+              scannedAt: { type: string, format: date-time }
+      required: [id, publicId, boxId, recipient, note, createdAt, url, scans]
+
+    XmasScannedGift:
+      type: object
+      properties:
+        publicId: { type: string }
+        firstScannedAt: { type: string, format: date-time }
+        lastScannedAt: { type: string, format: date-time }
+      required: [publicId, firstScannedAt, lastScannedAt]
+
     Error:
       type: object
       properties:
@@ -5117,3 +5154,231 @@ paths:
                   game: { $ref: '#/components/schemas/ScoreGame' }
         '401': { description: Not authenticated }
         '404': { description: Not found or not owned by caller }
+
+  /api/xmas/scans:
+    get:
+      tags: [Xmas]
+      summary: List the gifts the caller has scanned, most recent first
+      operationId: listXmasScans
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Scanned gifts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gifts: { type: array, items: { $ref: '#/components/schemas/XmasScannedGift' } }
+        '401': { description: Not authenticated }
+    post:
+      tags: [Xmas]
+      summary: Record a scan of a gift's tag
+      operationId: recordXmasScan
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [publicId]
+              properties:
+                publicId: { type: string, description: Case-insensitive }
+      responses:
+        '201':
+          description: Scan recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasScannedGift' }
+        '401': { description: Not authenticated }
+        '404': { description: No gift has that public ID }
+        '422': { description: Invalid body }
+
+  /api/xmas/admin/tags:
+    get:
+      tags: [Xmas]
+      summary: List every tag with its URL (admin)
+      operationId: listXmasTags
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: All tags
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tags: { type: array, items: { $ref: '#/components/schemas/XmasTag' } }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+    post:
+      tags: [Xmas]
+      summary: Generate a batch of public IDs (admin)
+      operationId: createXmasTags
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count: { type: integer, minimum: 1, maximum: 200, default: 80 }
+      responses:
+        '201':
+          description: The new tags only
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tags: { type: array, items: { $ref: '#/components/schemas/XmasTag' } }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '422': { description: Invalid body }
+
+  /api/xmas/admin/tags/{publicId}:
+    get:
+      tags: [Xmas]
+      summary: Check a scanned tag; gift is null when blank. Records no scan (admin)
+      operationId: getXmasTag
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The tag
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  publicId: { type: string }
+                  gift: { allOf: [{ $ref: '#/components/schemas/XmasGift' }], nullable: true }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such tag }
+
+  /api/xmas/admin/gifts:
+    get:
+      tags: [Xmas]
+      summary: List all gifts with their scans (admin)
+      operationId: listXmasGifts
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: All gifts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gifts: { type: array, items: { $ref: '#/components/schemas/XmasGift' } }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+    post:
+      tags: [Xmas]
+      summary: Assign a blank tag to a new gift; the box ID is generated (admin)
+      operationId: createXmasGift
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [publicId]
+              properties:
+                publicId: { type: string }
+                recipient: { type: string, nullable: true, maxLength: 50 }
+                note: { type: string, nullable: true, maxLength: 200 }
+      responses:
+        '201':
+          description: The new gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such tag }
+        '409': { description: Tag already assigned }
+        '422': { description: Invalid body }
+
+  /api/xmas/admin/gifts/box/{boxId}:
+    get:
+      tags: [Xmas]
+      summary: Look a gift up by box ID, case-insensitive (admin)
+      operationId: getXmasGiftByBoxId
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: boxId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+
+  /api/xmas/admin/gifts/{id}:
+    patch:
+      tags: [Xmas]
+      summary: Change a gift's recipient or note; omitted fields are kept (admin)
+      operationId: updateXmasGift
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipient: { type: string, nullable: true, maxLength: 50 }
+                note: { type: string, nullable: true, maxLength: 200 }
+      responses:
+        '200':
+          description: The updated gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '422': { description: Invalid ID or body }

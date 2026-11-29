@@ -13,3 +13,85 @@ related: []
 
 ## The ask
 
+A new track-web site for the human's Christmas 2026 gift puzzle. This ticket covers the
+mechanics only: gifts, IDs, tags, logins and scan history. The puzzle itself (the clues and
+how to solve them) is designed later and will come as a separate ticket.
+
+Every year the human makes an elaborate puzzle so the family can work out which gifts are
+whose. This year each gift (60-70, 10+ per person, a different number for each person) gets an
+NFC sticker (NTAG213, 120 ordered) under the wrapping paper. The sticker holds a URL on this
+site. Players are the family (Tiffany, Judah, Sam, Zeal, Esther); the human is the admin and
+makes the puzzle alone. Everyone already has a track-web login.
+
+Source and full context: the human's notes,
+`area/family/gifts/Christmas 2026 Gift Puzzle.md` (notes repo, sections "Mechanics" and
+"Requirements").
+
+### What the human asked for (2026-11-28, from conversation via advisor gift-puzzle)
+
+- **Its own subdomain** of branam.us, like the other track-web sites: `christmas.branam.us` or
+  `gifts.branam.us`. Maybe something for visitors who aren't logged in, but solving needs a
+  login. The admin login sees a different interface from the players.
+- **Two IDs per gift, unrelated to each other:**
+  - a **public ID**, in the tag's URL (for example `https://christmas.branam.us/g/<public>`);
+  - a **box ID**, which the human writes on the box by hand. It is the human's reference only
+    (to find a gift after a mistake while wrapping), never shown to players and never part of a
+    clue.
+- **Not sequential.** Short, random IDs like bridle's four-character IDs, with an alphabet that
+  is easy to read in handwriting (see below).
+- **The app owns every ID** and checks for collisions on both sides: no public ID equals a box
+  ID, and no ID repeats. On a collision it picks another.
+- **Players** log in; the site records every gift each player has scanned (who, which gift,
+  when). The puzzle will build on those scans.
+- **A failed tag:** the player asks the human, who looks the gift up by its box ID. No public ID
+  is shown anywhere for players to type.
+
+### Workflow (decided)
+
+1. **Before wrapping:** the admin generates a batch of public IDs (about 80) and gets them as a
+   list of URLs, to write to all the tags in one sitting with an iPhone NFC app. (iPhone Safari
+   can't write NFC tags, so the site doesn't write them itself.) A plain-text or CSV list of the
+   URLs is enough; the human will pick the app.
+2. **While wrapping:** the admin, logged in on their phone, scans a blank (unassigned) tag. The
+   page offers **New present**: it creates the gift, shows its new box ID large (to copy onto the
+   box), and offers a button per family member plus an optional short note ("blue sweater").
+   One or two taps per gift; the human wraps in a hurry.
+3. **Fixing mistakes:** an admin list of every gift: box ID, public ID, recipient, note, and who
+   has scanned it. The admin can reassign a gift or look one up by box ID. The tag never needs
+   rewriting, because it only holds the URL.
+4. **A player scans a tag:** after logging in, they see that gift's page (for now a
+   placeholder: the clue comes with the puzzle ticket), and the scan is recorded. A player's page
+   lists the gifts they have scanned. A player never sees who a gift is for.
+
+### ID design (the advisor's recommendation; the human liked the direction)
+
+- **Alphabet:** bridle's ticket IDs use 4 characters from `abcdefghjkmnpqrstuvwxyz23456789`
+  (no 0/o, 1/i/l). For handwriting, also drop one of each look-alike pair: 2/Z, 5/S, 6/B,
+  9/G/Q, U/V, 7/T. Show box IDs in capitals. About 20 characters remain; 4 of them give about
+  160,000 IDs.
+- **One wrong character never finds another gift:** every new ID (box or public) must differ
+  from every existing ID in at least 2 positions. A box ID miswritten by one character then
+  looks up as "no such gift" rather than the wrong gift. Matching should be case-insensitive.
+- **Random and stored, not computed:** the human floated deriving one ID from the other (multiply
+  by a prime, mod). The advisor recommended plain random IDs stored together: the app has the
+  mapping anyway, and a formula a family member could reverse would turn a visible box ID into
+  its tag's URL.
+
+### Timing
+
+Gifts start going under the tree in December; the tag writing and assignment flow (steps 1-3)
+is needed before wrapping starts, the player side (step 4) by Christmas.
+
+### Out of scope here
+
+The puzzle: clues, stages, unlocks, a progress board. A later ticket.
+
+## Decisions
+
+- Subdomain: `xmas.branam.us` (the human, 2026-11-28 via aide), so tag URLs are
+  `https://xmas.branam.us/g/<public>`.
+- Backend (tw-tw4f, `openspec/specs/xmas-gifts/spec.md`): the ID alphabet is
+  `abcdefghjkmnprstvwxyz348` (24 characters). Recipient is a free-text name, not
+  a user ID, and may be set after the gift is created, so the box ID can show
+  before a family button is tapped. "Reassign" changes recipient or note only;
+  a gift never moves to another tag.

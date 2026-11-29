@@ -3,7 +3,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import yaml from 'js-yaml'
-import type { IUserRepository, IEntryRepository, ISocialRepository, IMovieRepository, ITvRepository, IWatchEventRepository, ICastRepository, ITripRepository, ITripDayRepository, IPackingItemRepository, IPackingStateRepository, IApiTokenRepository, ISessionRepository, IPuttRepository, IGameScoreRepository, IScoreGameRepository, IGameRoomRepository, IGameScenarioRepository, IGameUnitDefRepository, IGameContentRepository, IOrbitalConfigRepository, IOrbitalLevelRepository } from './repositories/interfaces'
+import type { IUserRepository, IEntryRepository, ISocialRepository, IMovieRepository, ITvRepository, IWatchEventRepository, ICastRepository, ITripRepository, ITripDayRepository, IPackingItemRepository, IPackingStateRepository, IApiTokenRepository, ISessionRepository, IPuttRepository, IGameScoreRepository, IScoreGameRepository, IGameRoomRepository, IGameScenarioRepository, IGameUnitDefRepository, IGameContentRepository, IOrbitalConfigRepository, IOrbitalLevelRepository, IXmasRepository } from './repositories/interfaces'
 import { createVersionRouter } from './routes/version'
 import { createAuthRouter } from './routes/auth'
 import { createDeployRouter } from './routes/deploy'
@@ -19,6 +19,7 @@ import { createScoreGamesRouter } from './routes/scoreGames'
 import { createOrbitalConfigsRouter } from './routes/orbitalConfigs'
 import { createOrbitalLevelsRouter } from './routes/orbitalLevels'
 import { createGamesRouter } from './routes/games'
+import { createXmasRouter } from './routes/xmas'
 import { createUsersRouter } from './routes/users'
 import { createInvitesRouter } from './routes/invites'
 import { createTagsRouter } from './routes/watch/tags'
@@ -69,7 +70,8 @@ export function createApp(
   contentRepo: IGameContentRepository,
   scoreGameRepo: IScoreGameRepository,
   orbitalConfigRepo: IOrbitalConfigRepository,
-  orbitalLevelRepo: IOrbitalLevelRepository
+  orbitalLevelRepo: IOrbitalLevelRepository,
+  xmasRepo: IXmasRepository
 ): Hono<AppEnv> {
   const app = new Hono<AppEnv>()
   const sessionMw = createSessionMiddleware(sessionRepo)
@@ -141,6 +143,10 @@ export function createApp(
   app.route('/api/games', createGamesRouter(gameRoomRepo, scenarioRepo, unitDefRepo, contentRepo))
   app.route('/api/games/orbital-dodger', createOrbitalConfigsRouter(orbitalConfigRepo))
   app.route('/api/games/orbital-dodger', createOrbitalLevelsRouter(orbitalLevelRepo))
+
+  // Christmas gift puzzle — admin routes additionally require user 1
+  app.use('/api/xmas/*', authMiddleware)
+  app.route('/api/xmas', createXmasRouter(xmasRepo, sessionRepo))
 
   // Watch app routes
   app.use('/api/watch/*', authMiddleware)

@@ -87,6 +87,9 @@ A trip has a name, optional destination, departure/return notes, night/day count
 - **External search/import** — `GET /api/watch/external/search?type=movie|tv&q=...` searches TMDB; `POST /api/watch/external/import` imports a result into the local database (requires `TMDB_API_KEY` env var).
 - **Watch events** — collaborative watch sessions. Create an event with a title and scheduled date, invite connections (users or groups), nominate candidates (movies/TV), vote, select a winner, and complete the event. Completing triggers watchlist and rating updates for attendees.
 
+### Christmas gifts (`/api/xmas/*`)
+Mechanics of the Christmas gift puzzle (`xmas.branam.us`; the client app is not built yet). Each gift has an NFC tag holding `https://xmas.branam.us/g/<publicId>` and a hand-written box ID; both are random, app-generated, case-insensitive. Players: `POST /api/xmas/scans { publicId }` records a scan, `GET /api/xmas/scans` lists the caller's scanned gifts; neither returns recipient, note or box ID. Admin (user 1, session cookie) under `/api/xmas/admin/*`: generate and list tags, check a tag, create/reassign gifts, list gifts with scans, look up by box ID. Tables: `xmas_tags`, `xmas_gifts`, `xmas_scans`.
+
 ### Game Lobby (`/api/games/rooms`)
 
 Generic multiplayer lobby infrastructure shared by all multiplayer games. Rooms are identified by a 6-character alphanumeric code (uppercase A–Z excluding O/I, digits 2–9).

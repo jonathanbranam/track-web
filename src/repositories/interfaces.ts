@@ -926,3 +926,57 @@ export interface IOrbitalLevelRepository {
   ): OrbitalLevelResult
   delete(id: number): { ok: true } | { ok: false; error: 'not-found' }
 }
+
+// Christmas gift puzzle (openspec/specs/xmas-gifts). IDs are lowercase here;
+// callers may pass any case.
+
+export interface XmasTag {
+  publicId: string
+  assigned: boolean
+}
+
+export interface XmasScan {
+  userId: number
+  userName: string
+  scannedAt: string
+}
+
+/** The admin's view of a gift. Never send this to a player. */
+export interface XmasGift {
+  id: number
+  publicId: string
+  boxId: string
+  recipient: string | null
+  note: string | null
+  createdAt: string
+  scans: XmasScan[]
+}
+
+/** A player's view of a gift they scanned: no recipient, note or box ID. */
+export interface XmasScannedGift {
+  publicId: string
+  firstScannedAt: string
+  lastScannedAt: string
+}
+
+export type XmasCreateGiftResult =
+  | { ok: true; gift: XmasGift }
+  | { ok: false; error: 'unknown-tag' | 'tag-assigned' }
+
+export interface IXmasRepository {
+  /** Mint `count` new public IDs. */
+  createTags(count: number): string[]
+  /** Every public ID, in creation order. */
+  listTags(): XmasTag[]
+  hasTag(publicId: string): boolean
+  /** Bind an unassigned tag to a new gift with a freshly generated box ID. */
+  createGift(publicId: string, recipient: string | null, note: string | null): XmasCreateGiftResult
+  updateGift(id: number, changes: { recipient?: string | null; note?: string | null }): XmasGift | null
+  listGifts(): XmasGift[]
+  getGiftByPublicId(publicId: string): XmasGift | null
+  getGiftByBoxId(boxId: string): XmasGift | null
+  /** Null when no gift has that public ID. */
+  recordScan(publicId: string, userId: number): XmasScannedGift | null
+  /** The user's scanned gifts, most recently scanned first. */
+  listScanned(userId: number): XmasScannedGift[]
+}

@@ -1,0 +1,54 @@
+**App**: xmas
+
+## Purpose
+
+The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The puzzle itself (clues, stages, progress) is not part of this capability.
+
+## Requirements
+
+### Requirement: App-owned public and box IDs
+The system SHALL generate every ID at random and store it. A **public ID** goes in a tag's URL; a **box ID** is written on the gift by hand. IDs SHALL be 4 characters from `abcdefghjkmnprstvwxyz348`, and every new ID SHALL differ from every existing public and box ID in at least 2 positions. Matching SHALL be case-insensitive, and box IDs SHALL be presented in capitals.
+
+#### Scenario: One wrong character finds nothing
+- **WHEN** the admin looks up a box ID with one character wrong
+- **THEN** the server responds 404 and returns no other gift
+
+### Requirement: Admin-only tag batches and tag URLs
+The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, at most 200) and list all of them with their tag URLs `https://xmas.branam.us/g/<publicId>` and whether each is assigned.
+
+#### Scenario: Generate a batch
+- **WHEN** the admin posts to `/api/xmas/admin/tags` with no count
+- **THEN** 80 new public IDs are stored and returned with their URLs
+
+#### Scenario: Non-admin is refused
+- **WHEN** a logged-in user other than user 1 calls any `/api/xmas/admin/*` endpoint
+- **THEN** the server responds 403, and 401 when not logged in
+
+### Requirement: Assign a blank tag to a new gift
+The admin SHALL be able to check whether a scanned tag is blank, and bind a blank tag to a new gift. The gift gets a generated box ID, and an optional recipient name and note, either of which may be set later.
+
+#### Scenario: New present
+- **WHEN** the admin creates a gift for a blank tag
+- **THEN** the response contains the new box ID in capitals
+
+#### Scenario: Tag already used
+- **WHEN** the admin creates a gift for a tag that has one
+- **THEN** the server responds 409 and nothing changes
+
+### Requirement: Admin list, reassignment and lookup
+The admin SHALL be able to list all gifts with box ID, public ID, recipient, note and every scan (who and when), change a gift's recipient or note, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
+
+#### Scenario: Reassign
+- **WHEN** the admin changes a gift's recipient
+- **THEN** the recipient changes and the note, box ID and public ID do not
+
+### Requirement: Player scans
+A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses SHALL NOT contain a recipient, note or box ID.
+
+#### Scenario: Scan a gift
+- **WHEN** a logged-in user posts a gift's public ID to `/api/xmas/scans`
+- **THEN** the scan is recorded and the gift appears in that user's list only
+
+#### Scenario: Blank or unknown tag
+- **WHEN** a user posts a public ID that no gift has
+- **THEN** the server responds 404 and records nothing

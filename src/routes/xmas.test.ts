@@ -1,0 +1,166 @@
+import { describe, it, expect, beforeAll } from 'vitest'
+import { Hono } from 'hono'
+import { setupTestDb, createTestSession } from '../test-utils/db'
+import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { createXmasRouter } from './xmas'
+import { createSessionMiddleware } from '../middleware/auth'
+import { generateXmasId, tooClose, XMAS_ID_ALPHABET } from '../utils/xmasIds'
+import type { AppEnv } from '../types'
+
+interface AdminGift {
+  id: number
+  publicId: string
+  boxId: string
+  recipient: string | null
+  note: string | null
+  url: string
+  scans: { userId: number; userName: string; scannedAt: string }[]
+}
+
+describe('xmas IDs', () => {
+  it('uses no look-alike characters', () => {
+    expect(XMAS_ID_ALPHABET).not.toMatch(/[01ilo25679qu]/)
+  })
+
+  it('treats one differing position as too close', () => {
+    expect(tooClose('abcd', 'abcd')).toBe(true)
+    expect(tooClose('abcd', 'abce')).toBe(true)
+    expect(tooClose('abcd', 'abee')).toBe(false)
+  })
+
+  it('picks again until the ID differs from all others in two positions', () => {
+    // Draws "aaaa" (equal), "aaab" (one off), then "aabb".
+    const draws = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1]
+    expect(generateXmasId(['aaaa'], () => draws.shift()!)).toBe('aabb')
+  })
+})
+
+describe('xmas routes', () => {
+  const { db, userRepo, sessionRepo } = setupTestDb()
+  let app: Hono<AppEnv>
+  let admin: string
+  let player: string
+  let playerId: number
+  let publicIds: string[]
+  let gift: AdminGift
+
+  const send = (cookie: string, method: string, path: string, body?: unknown) =>
+    app.request(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+
+  beforeAll(() => {
+    const owner = userRepo.upsert('owner@example.com', 'x')
+    const user = userRepo.createUser('player@example.com', 'x', 'Sam')
+    expect(owner.id).toBe(1)
+    playerId = user.id
+    admin = `sid=${createTestSession(sessionRepo, owner.id)}`
+    player = `sid=${createTestSession(sessionRepo, user.id)}`
+
+    app = new Hono<AppEnv>()
+    app.use('/*', createSessionMiddleware(sessionRepo))
+    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo))
+  })
+
+  it('requires auth', async () => {
+    expect((await app.request('/scans')).status).toBe(401)
+    expect((await app.request('/admin/gifts')).status).toBe(401)
+  })
+
+  it('keeps players out of every admin route', async () => {
+    const calls: [string, string, unknown?][] = [
+      ['GET', '/admin/tags'],
+      ['POST', '/admin/tags', {}],
+      ['GET', '/admin/tags/abcd'],
+      ['GET', '/admin/gifts'],
+      ['POST', '/admin/gifts', { publicId: 'abcd' }],
+      ['GET', '/admin/gifts/box/abcd'],
+      ['PATCH', '/admin/gifts/1', {}],
+    ]
+    for (const [method, path, body] of calls) {
+      expect((await send(player, method, path, body)).status, `${method} ${path}`).toBe(403)
+    }
+  })
+
+  it('generates a batch of 80 well-separated public IDs with tag URLs', async () => {
+    const res = await send(admin, 'POST', '/admin/tags', {})
+    expect(res.status).toBe(201)
+    const { tags } = (await res.json()) as { tags: { publicId: string; url: string }[] }
+    expect(tags).toHaveLength(80)
+    publicIds = tags.map((t) => t.publicId)
+    for (const t of tags) expect(t.url).toBe(`https://xmas.branam.us/g/${t.publicId}`)
+    publicIds.forEach((a, i) => {
+      for (const b of publicIds.slice(i + 1)) expect(tooClose(a, b)).toBe(false)
+    })
+    const listed = (await (await send(admin, 'GET', '/admin/tags')).json()) as { tags: unknown[] }
+    expect(listed.tags).toHaveLength(80)
+  })
+
+  it('assigns a blank tag to a new gift once', async () => {
+    const blank = await send(admin, 'GET', `/admin/tags/${publicIds[0].toUpperCase()}`)
+    expect(await blank.json()).toEqual({ publicId: publicIds[0], gift: null })
+
+    const res = await send(admin, 'POST', '/admin/gifts', { publicId: publicIds[0], note: 'blue sweater' })
+    expect(res.status).toBe(201)
+    gift = ((await res.json()) as { gift: AdminGift }).gift
+    expect(gift.boxId).toMatch(/^[A-Z348]{4}$/)
+    expect(gift.recipient).toBeNull()
+    expect(gift.note).toBe('blue sweater')
+    for (const id of publicIds) expect(tooClose(gift.boxId.toLowerCase(), id)).toBe(false)
+
+    expect((await send(admin, 'POST', '/admin/gifts', { publicId: publicIds[0] })).status).toBe(409)
+    expect((await send(admin, 'POST', '/admin/gifts', { publicId: 'nope!' })).status).toBe(404)
+  })
+
+  it('reassigns without touching what was not sent', async () => {
+    const res = await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { recipient: 'Zeal' })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { gift: AdminGift }
+    expect(body.gift).toMatchObject({ recipient: 'Zeal', note: 'blue sweater', boxId: gift.boxId })
+    expect((await send(admin, 'PATCH', '/admin/gifts/9999', { recipient: 'Sam' })).status).toBe(404)
+  })
+
+  it('looks up by box ID in any case, and not by a public ID', async () => {
+    for (const boxId of [gift.boxId, gift.boxId.toLowerCase()]) {
+      const res = await send(admin, 'GET', `/admin/gifts/box/${boxId}`)
+      expect(((await res.json()) as { gift: AdminGift }).gift.id).toBe(gift.id)
+    }
+    expect((await send(admin, 'GET', `/admin/gifts/box/${publicIds[0]}`)).status).toBe(404)
+  })
+
+  it('records scans and never tells a player recipient, note or box ID', async () => {
+    const first = await send(player, 'POST', '/scans', { publicId: publicIds[0].toUpperCase() })
+    expect(first.status).toBe(201)
+    await send(player, 'POST', '/scans', { publicId: publicIds[0] })
+
+    const list = await send(player, 'GET', '/scans')
+    for (const body of [await first.json(), await list.json()] as { gift?: object; gifts?: object[] }[]) {
+      const entry = body.gift ?? body.gifts![0]
+      expect(Object.keys(entry).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'publicId'])
+    }
+
+    const all = (await (await send(admin, 'GET', '/admin/gifts')).json()) as { gifts: AdminGift[] }
+    expect(all.gifts).toHaveLength(1)
+    expect(all.gifts[0].scans.map((s) => [s.userId, s.userName])).toEqual([
+      [playerId, 'Sam'],
+      [playerId, 'Sam'],
+    ])
+  })
+
+  it("lists only the caller's own scans", async () => {
+    const mine = (await (await send(admin, 'GET', '/scans')).json()) as { gifts: unknown[] }
+    expect(mine.gifts).toEqual([])
+  })
+
+  it('404s a scan of a blank or unknown tag', async () => {
+    expect((await send(player, 'POST', '/scans', { publicId: publicIds[1] })).status).toBe(404)
+    expect((await send(player, 'POST', '/scans', { publicId: gift.boxId })).status).toBe(404)
+  })
+
+  it('drops a deleted user\'s scans', () => {
+    expect(userRepo.deleteUser(playerId)).toBe(true)
+    expect(new SqliteXmasRepository(db).listGifts()[0].scans).toEqual([])
+  })
+})

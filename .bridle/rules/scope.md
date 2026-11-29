@@ -45,3 +45,18 @@ Exception, preview upkeep (tw-da8e): `scripts/preview.sh`,
 `packages/config/preview-ports.json`, `docs/dev-second-instance.md`,
 `.bridle/rules/dev-servers.md`, and the `VITE_DEV_PORT`/`VITE_API_TARGET` lines
 in each client's `vite.config.ts` may be changed for preview upkeep.
+
+Exception, xmas site (tw-cv98; approved by the orchestrator and the human,
+2026-11-28), for xmas tickets only (tw-tw4f, tw-3qag, tw-cuv7 and later xmas
+slices):
+- `client-xmas/**`;
+- `src/**` for the new migration, repository, router, mounting and tests (no
+  changes to existing server behaviour);
+- `openapi.yaml`;
+- the CLAUDE.md keep-in-sync files, including `Caddyfile`, `Caddyfile.local`
+  and `scripts/build-deploy.sh`;
+- `packages/config/dev-ports.json` and `packages/config/preview-ports.json`.
+
+`packages/auth`, `packages/ui` and `packages/dungeon-engine` stay out: stop and
+ask. Work lands on dev; nothing reaches main or production without the human's
+push.

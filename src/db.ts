@@ -67,6 +67,9 @@ export const TABLE_NAMES = [
   'score_game_names',
   'game_od_configs',
   'game_od_levels',
+  'xmas_tags',
+  'xmas_gifts',
+  'xmas_scans',
 ] as const
 
 type Migration = {
@@ -961,6 +964,40 @@ export const MIGRATIONS: Migration[] = [
 
         CREATE UNIQUE INDEX IF NOT EXISTS idx_game_od_levels_name
           ON game_od_levels(name COLLATE NOCASE);
+      `)
+    },
+  },
+  {
+    // Christmas gift puzzle: `xmas_tags` are the public IDs written to NFC
+    // tags, `xmas_gifts` binds a tag to a hand-written box ID, `xmas_scans`
+    // records every player scan. IDs are stored lowercase.
+    id: '0041_xmas_gifts',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS xmas_tags (
+          public_id  TEXT NOT NULL PRIMARY KEY,
+          created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+
+        CREATE TABLE IF NOT EXISTS xmas_gifts (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          public_id  TEXT    NOT NULL UNIQUE REFERENCES xmas_tags(public_id),
+          box_id     TEXT    NOT NULL UNIQUE,
+          recipient  TEXT,
+          note       TEXT,
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          updated_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+
+        CREATE TABLE IF NOT EXISTS xmas_scans (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          gift_id    INTEGER NOT NULL REFERENCES xmas_gifts(id) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          scanned_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_xmas_scans_user ON xmas_scans(user_id);
+        CREATE INDEX IF NOT EXISTS idx_xmas_scans_gift ON xmas_scans(gift_id);
       `)
     },
   },

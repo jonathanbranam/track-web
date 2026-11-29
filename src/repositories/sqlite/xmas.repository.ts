@@ -1,0 +1,162 @@
+import type Database from 'better-sqlite3'
+import type {
+  IXmasRepository,
+  XmasCreateGiftResult,
+  XmasGift,
+  XmasScan,
+  XmasScannedGift,
+  XmasTag,
+} from '../interfaces'
+import { generateXmasId } from '../../utils/xmasIds'
+
+interface GiftRow {
+  id: number
+  public_id: string
+  box_id: string
+  recipient: string | null
+  note: string | null
+  created_at: string
+}
+
+interface ScanRow {
+  gift_id: number
+  user_id: number
+  user_name: string
+  scanned_at: string
+}
+
+const SCANNED_SELECT = `
+  SELECT g.public_id AS publicId,
+         MIN(s.scanned_at) AS firstScannedAt,
+         MAX(s.scanned_at) AS lastScannedAt
+    FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id`
+
+export class SqliteXmasRepository implements IXmasRepository {
+  constructor(private db: Database.Database) {}
+
+  // Public and box IDs share one space: no ID may be close to any other.
+  private allIds(): string[] {
+    return this.db
+      .prepare('SELECT public_id AS id FROM xmas_tags UNION ALL SELECT box_id FROM xmas_gifts')
+      .pluck()
+      .all() as string[]
+  }
+
+  createTags(count: number): string[] {
+    return this.db.transaction(() => {
+      const taken = this.allIds()
+      const insert = this.db.prepare('INSERT INTO xmas_tags (public_id) VALUES (?)')
+      const created: string[] = []
+      for (let i = 0; i < count; i++) {
+        const id = generateXmasId(taken)
+        insert.run(id)
+        taken.push(id)
+        created.push(id)
+      }
+      return created
+    })()
+  }
+
+  listTags(): XmasTag[] {
+    const rows = this.db
+      .prepare(
+        `SELECT t.public_id AS publicId, g.id IS NOT NULL AS assigned
+           FROM xmas_tags t LEFT JOIN xmas_gifts g ON g.public_id = t.public_id
+          ORDER BY t.rowid`
+      )
+      .all() as { publicId: string; assigned: number }[]
+    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1 }))
+  }
+
+  hasTag(publicId: string): boolean {
+    return !!this.db.prepare('SELECT 1 FROM xmas_tags WHERE public_id = ?').get(publicId.toLowerCase())
+  }
+
+  createGift(publicId: string, recipient: string | null, note: string | null): XmasCreateGiftResult {
+    const tag = publicId.toLowerCase()
+    return this.db.transaction((): XmasCreateGiftResult => {
+      if (!this.hasTag(tag)) return { ok: false, error: 'unknown-tag' }
+      if (this.getGiftByPublicId(tag)) return { ok: false, error: 'tag-assigned' }
+      this.db
+        .prepare('INSERT INTO xmas_gifts (public_id, box_id, recipient, note) VALUES (?, ?, ?, ?)')
+        .run(tag, generateXmasId(this.allIds()), recipient, note)
+      return { ok: true, gift: this.getGiftByPublicId(tag)! }
+    })()
+  }
+
+  updateGift(id: number, changes: { recipient?: string | null; note?: string | null }): XmasGift | null {
+    const row = this.db.prepare('SELECT * FROM xmas_gifts WHERE id = ?').get(id) as GiftRow | undefined
+    if (!row) return null
+    this.db
+      .prepare(
+        `UPDATE xmas_gifts SET recipient = ?, note = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+          WHERE id = ?`
+      )
+      .run(
+        changes.recipient === undefined ? row.recipient : changes.recipient,
+        changes.note === undefined ? row.note : changes.note,
+        id
+      )
+    return this.findGift('id = ?', id)
+  }
+
+  listGifts(): XmasGift[] {
+    const rows = this.db.prepare('SELECT * FROM xmas_gifts ORDER BY id').all() as GiftRow[]
+    return this.withScans(rows)
+  }
+
+  getGiftByPublicId(publicId: string): XmasGift | null {
+    return this.findGift('public_id = ?', publicId.toLowerCase())
+  }
+
+  getGiftByBoxId(boxId: string): XmasGift | null {
+    return this.findGift('box_id = ?', boxId.toLowerCase())
+  }
+
+  recordScan(publicId: string, userId: number): XmasScannedGift | null {
+    const gift = this.getGiftByPublicId(publicId)
+    if (!gift) return null
+    this.db.prepare('INSERT INTO xmas_scans (gift_id, user_id) VALUES (?, ?)').run(gift.id, userId)
+    return this.db
+      .prepare(`${SCANNED_SELECT} WHERE s.user_id = ? AND g.id = ? GROUP BY g.id`)
+      .get(userId, gift.id) as XmasScannedGift
+  }
+
+  listScanned(userId: number): XmasScannedGift[] {
+    return this.db
+      .prepare(
+        `${SCANNED_SELECT} WHERE s.user_id = ? GROUP BY g.id ORDER BY lastScannedAt DESC, MAX(s.id) DESC`
+      )
+      .all(userId) as XmasScannedGift[]
+  }
+
+  private findGift(where: 'id = ?' | 'public_id = ?' | 'box_id = ?', value: number | string): XmasGift | null {
+    const row = this.db.prepare(`SELECT * FROM xmas_gifts WHERE ${where}`).get(value) as GiftRow | undefined
+    return row ? this.withScans([row])[0] : null
+  }
+
+  private withScans(rows: GiftRow[]): XmasGift[] {
+    const scans = this.db
+      .prepare(
+        `SELECT s.gift_id, s.user_id, COALESCE(u.display_name, u.email) AS user_name, s.scanned_at
+           FROM xmas_scans s JOIN users u ON u.id = s.user_id
+          ORDER BY s.id`
+      )
+      .all() as ScanRow[]
+    const byGift = new Map<number, XmasScan[]>()
+    for (const s of scans) {
+      const list = byGift.get(s.gift_id) ?? []
+      list.push({ userId: s.user_id, userName: s.user_name, scannedAt: s.scanned_at })
+      byGift.set(s.gift_id, list)
+    }
+    return rows.map((r) => ({
+      id: r.id,
+      publicId: r.public_id,
+      boxId: r.box_id,
+      recipient: r.recipient,
+      note: r.note,
+      createdAt: r.created_at,
+      scans: byGift.get(r.id) ?? [],
+    }))
+  }
+}
