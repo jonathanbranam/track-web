@@ -2,9 +2,9 @@
 id = "tw-z74n"
 title = "Xmas admin: record what each gift is and its wrapping paper (remembered paper choices)"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-11-29T01:41:29.685Z"
-updated_at = "2026-11-29T01:42:04.979574Z"
+updated_at = "2026-11-29T01:47:49.217236Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "z74n"
