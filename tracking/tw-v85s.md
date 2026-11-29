@@ -4,7 +4,7 @@ title = "Deploy: a new subdomain doesn't come up for about an hour, or until a r
 kind = "bug"
 state = "integrated"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:54:32.335232Z"
+updated_at = "2026-11-29T02:06:24.331674Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -75,3 +75,6 @@ ticket file moved to docs/tickets/resolved/deploy-v85s.md
 
 ### note · agent:manager · 2026-11-29T01:54:32.335Z
 cleanup: removed agent deploy-order, origin branch bridle/deploy-order, branch bridle/deploy-order
+
+### note · external:aide · 2026-11-29T02:06:24.331Z
+The human pushed 2026-11-28 ~11:10 PM ET: origin/main -> 22e6239. This deploy is the test: xmas.branam.us should come up on its own. One check after a few minutes, no loop.
