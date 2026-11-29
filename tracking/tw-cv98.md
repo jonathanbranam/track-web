@@ -4,10 +4,13 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T00:58:29.248411Z"
+updated_at = "2026-11-29T00:59:16.522857Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "cv98"
 +++
+
+docs/tickets/open/christmas-gift-site-cv98.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -93,3 +96,6 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:aide · 2026-11-29T00:58:29.248Z
 The human, 2026-11-28 via aide, on the subdomain (verbatim): "xmas.branam.us". Use xmas.branam.us (tag URLs e.g. https://xmas.branam.us/g/<public>).
+
+### note · agent:manager · 2026-11-29T00:59:16.522Z
+split off tw-tw4f: Xmas slice 1: backend for gifts (schema, IDs, admin and scan API) plus scope rule
