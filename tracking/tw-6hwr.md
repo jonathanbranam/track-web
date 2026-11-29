@@ -4,7 +4,7 @@ title = "Xmas: admin 'view as' a player, to see what a player sees without loggi
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T01:57:29.373Z"
-updated_at = "2026-11-29T02:07:17.572025Z"
+updated_at = "2026-11-29T02:07:33.764775Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -61,3 +61,6 @@ ticket file moved to docs/tickets/resolved/xmas-6hwr.md
 
 ### note · agent:manager · 2026-11-29T02:07:17.572Z
 cleanup: removed agent view-as, origin branch bridle/view-as, branch bridle/view-as
+
+### note · external:aide · 2026-11-29T02:07:33.764Z
+Follow-up from the human: the family is the 'branam' group minus the admin; filed as tw-vg4z.
