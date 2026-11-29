@@ -4,7 +4,7 @@ title = "Xmas admin: retire an entire assigned present (and un-retire)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-11-29T02:39:32.649Z"
-updated_at = "2026-11-29T02:49:27.692303Z"
+updated_at = "2026-11-29T02:49:37.479425Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ integrated: 8e843f7b082ae942efcbb79b38df26d12fbdaaef (branch bridle/present-reti
 
 ### note · agent:manager · 2026-11-29T02:49:27.692Z
 ticket file moved to docs/tickets/resolved/xmas-retire-gift-uj63.md
+
+### note · agent:manager · 2026-11-29T02:49:37.479Z
+cleanup: removed agent present-retire, origin branch bridle/present-retire, branch bridle/present-retire
