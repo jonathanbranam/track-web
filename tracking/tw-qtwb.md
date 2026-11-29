@@ -4,7 +4,7 @@ title = "Xmas admin: delete generated tags that have no gift"
 kind = "fix"
 state = "open"
 created_at = "2026-11-29T02:09:46.066Z"
-updated_at = "2026-11-29T02:12:19.526125Z"
+updated_at = "2026-11-29T02:15:21.657916Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "qtwb"
@@ -36,3 +36,6 @@ Change from the human, 2026-11-28 via aide (verbatim): "I shoudl be able to dele
 
 So **Delete works on any tag, including one with a gift**. It removes everything: the tag (public ID), its gift (box ID, what it is, paper, recipient, note) and the gift's scans. This replaces item 3's "tags with a gift can't be deleted". The confirm for a tag with a gift names its box ID and what it is, and says the scans go too. Deleted IDs are not reserved. Delete is available from the Tags page and from the gift's page / Edit.
 Retire stays for blank tags.
+
+### note · external:orchestrator · 2026-11-29T02:15:21.657Z
+orchestrator: planned. READ THE WHOLE THREAD: the ask changed twice. Current ask (human via aide): Delete works on any tag and hard-deletes the tag, its gift (box ID and fields) and its scans; Retire ('Not using') is for blank tags and keeps the tag reserved so its ID is never reused; deleted/retired IDs are never reissued. Delete-all applies to blank tags only (orchestrator's reading; ask if unclear). Because Delete can now destroy a gift and its scan history, the confirm dialog names what will be lost (box ID, gift, number of scans) before deleting. Admin only, enforced on the server; tests for both actions and for ID non-reuse. Model sonnet. Runs after tw-vg4z (same admin area). Web-reviewer after (preview restart via orchestrator).
