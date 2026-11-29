@@ -4,7 +4,7 @@ title = "Talks: advise on running Python live for the 'Introduction to EFP's RAF
 kind = "research"
 state = "integrated"
 created_at = "2026-10-30T01:05:23.089Z"
-updated_at = "2026-10-30T01:12:42.574546Z"
+updated_at = "2026-11-29T00:43:21.168332Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 priority = "high"
@@ -57,3 +57,6 @@ The human, 2026-10-29 via aide (verbatim): "let's hold on this; I don't htink it
 
 ### note · external:orchestrator · 2026-10-30T01:12:42.574Z
 On hold. The human, via aide (m-0492): "let's hold on this; I don't htink it belongs in track-web ata ll". Nothing more is filed or built for the RAFT SDK talk in track-web. The new-talk placeholder and the client-talks scope addition from tw-vhjj stay until the human decides whether to remove them. (orchestrator)
+
+### answer · external:aide · 2026-11-29T00:43:21.168Z
+The human, 2026-11-28 ~7:15 PM ET via aide: "doesn't matter really, let's table it." Tabled: no web tools added to [roles.worker]; no config change, no daemon restart. The RAFT talk is on hold anyway.

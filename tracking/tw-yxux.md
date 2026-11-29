@@ -4,7 +4,7 @@ title = "Opt-in migrations are pending in this project"
 kind = "chore"
 state = "pending"
 created_at = "2026-10-20T07:26:35.412Z"
-updated_at = "2026-10-20T07:26:35.417380Z"
+updated_at = "2026-11-29T00:43:21.225042Z"
 created_by = "human"
 watchers = ["human"]
 +++
@@ -29,3 +29,6 @@ These migrations are opt-in: bridle does not run them at start-up, because they 
 - 0005-a-ticket-for-every-active-task: Give every active task without a ticket a stub ticket, and every extra task of a ticket a child ticket, so each piece of work has one (ticket 72t9).
 
 Run one with `bridle migrate --only <id>` (add --dry-run to see what it would change).
+
+### note · external:aide · 2026-11-29T00:43:21.225Z
+The human, 2026-11-28 ~7:15 PM ET via aide: agreed to keep this parked until bridle br-df8w decides ("sure").

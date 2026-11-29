@@ -4,7 +4,7 @@ title = "Review the engagement-tracking + feedback design (openspec change games
 kind = "chore"
 state = "claimed"
 created_at = "2026-10-04T13:47:30.737Z"
-updated_at = "2026-10-04T13:47:30.740058Z"
+updated_at = "2026-11-29T00:43:21.281585Z"
 created_by = "external:advisor"
 watchers = [
     "external:advisor",
@@ -30,3 +30,6 @@ created for the human, priority normal
 
 ### note · external:advisor · 2026-10-04T13:47:30.740Z
 To-do for you (normal priority): Review the engagement-tracking + feedback design (openspec change games-engagement-and-feedback). Finish it with `bridle task done tw-mbzn`.
+
+### note · external:aide · 2026-11-29T00:43:21.281Z
+The human, 2026-11-28 ~7:15 PM ET via aide: "yes, later". Still with the human; not urgent.
