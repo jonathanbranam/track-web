@@ -2,14 +2,17 @@
 id = "tw-5vph"
 title = "Xmas slice 4: player pages (scan a tag, my scanned gifts)"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-11-29T01:21:11.209Z"
-updated_at = "2026-11-29T01:28:28.944226Z"
+updated_at = "2026-11-29T01:30:08.607978Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "agent:xmas-player",
 ]
+branch = "bridle/xmas-player"
+commit = "d733bb31af32ede9800648f401595ff0653edb96"
+summary = "Player screens in client-xmas/src/player/: /g/<publicId> records one scan per mount (a ref survives StrictMode's double effect) and shows a placeholder, 'Not a gift yet' on 404/422, or a retry on failure; home lists scanned gifts as 'Gift N' (order of first scan) with Eastern times, no IDs, not linked (a link would record a new scan). Admin path unchanged, login return path unchanged, no server change. scripts/preview.sh now ensures preview@example.com then player@example.com/player before every server start, also when already running. Spec xmas-gifts, llm-context.md, docs/dev-second-instance.md and CHANGELOG updated. Not browser-checked and preview.sh not run (web-reviewer, rule dev-servers)."
 +++
 
 submitted by external:orchestrator
@@ -41,3 +44,15 @@ readied by agent:manager
 
 ### note · agent:manager · 2026-11-29T01:21:20.923Z
 Manager: readied. Because the browser check needs a non-admin login, the worker also extends scripts/preview.sh (preview-upkeep exception) so that start ensures a second preview user, player@example.com / player, even when preview.db already exists. Browser check is by web-reviewer on the preview after landing; the worker runs no browser or dev server.
+
+### note · agent:xmas-player · 2026-11-29T01:29:52.917Z
+built: d2cabe9bce0513269750502005e0fa80b45dbc9e (branch bridle/xmas-player)
+
+### note · agent:xmas-player · 2026-11-29T01:29:52.941Z
+done: xmas player gift page + scanned list, preview player user; commit d2cabe9bce0513269750502005e0fa80b45dbc9e (contains dev). bridle-check exit 0 (11 tests passed, 3 files), npm run build:xmas exit 0, bash -n scripts/preview.sh exit 0. No server change. No browser check and preview.sh not run: web-reviewer to click through.
+
+### note · agent:manager · 2026-11-29T01:29:59.132Z
+integrated: d733bb31af32ede9800648f401595ff0653edb96 (branch bridle/xmas-player)
+
+### note · agent:manager · 2026-11-29T01:30:08.607Z
+cleanup: removed agent xmas-player, origin branch bridle/xmas-player, branch bridle/xmas-player

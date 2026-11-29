@@ -25,3 +25,5 @@
 {"actor":"agent:manager","at":"2026-11-29T01:21:19.366845Z","from":"pending","task":"tw-5vph","to":"open"}
 {"actor":"external:orchestrator","at":"2026-11-29T01:27:17.731976Z","from":"open","task":"tw-5vph","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-11-29T01:27:17.753352Z","queue":"reprioritized"}
+{"actor":"agent:xmas-player","at":"2026-11-29T01:29:52.917477Z","from":"claimed","task":"tw-5vph","to":"built"}
+{"actor":"agent:manager","at":"2026-11-29T01:29:59.132679Z","from":"built","task":"tw-5vph","to":"integrated"}
