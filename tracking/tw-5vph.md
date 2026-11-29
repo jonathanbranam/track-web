@@ -2,11 +2,14 @@
 id = "tw-5vph"
 title = "Xmas slice 4: player pages (scan a tag, my scanned gifts)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T01:21:11.209Z"
-updated_at = "2026-11-29T01:27:17.731976Z"
+updated_at = "2026-11-29T01:28:28.944226Z"
 created_by = "external:orchestrator"
-watchers = ["external:orchestrator"]
+watchers = [
+    "external:orchestrator",
+    "agent:xmas-player",
+]
 +++
 
 submitted by external:orchestrator
