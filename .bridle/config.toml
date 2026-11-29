@@ -51,7 +51,9 @@ model             = "sonnet"
 workdir           = "repo"
 permission_mode   = "dontAsk"
 # Merges into dev and pushes only that branch (the human, 2026-10-04).
-allowed_tools     = ["Bash(bridle *)", "Bash(git log*)", "Bash(git diff*)", "Bash(git show*)", "Bash(git status*)", "Bash(git branch*)", "Bash(git grep*)", "Bash(git merge-base *)", "Bash(git merge --no-ff *)", "Bash(git push origin dev)", "Bash(git -C * status*)", "Read", "Glob", "Grep"]
+# Runs npm install and the preview instance (the human, 2026-11-28 via aide:
+# "Yes manager should be able to run [npm] install and previews script").
+allowed_tools     = ["Bash(bridle *)", "Bash(npm install*)", "Bash(scripts/preview.sh *)", "Bash(git log*)", "Bash(git diff*)", "Bash(git show*)", "Bash(git status*)", "Bash(git branch*)", "Bash(git grep*)", "Bash(git merge-base *)", "Bash(git merge --no-ff *)", "Bash(git push origin dev)", "Bash(git -C * status*)", "Read", "Glob", "Grep"]
 # The manager must never push main (a push to main deploys).
 disallowed_tools  = ["Bash(git push)", "Bash(git push origin main*)", "Bash(./deploy.sh*)"]
 system_prompt     = "/Volumes/Data/work/bridle/bridle/workflow/base/roles/manager.md"
