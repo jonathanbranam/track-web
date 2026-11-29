@@ -2,13 +2,14 @@
 id = "tw-3qag"
 title = "Xmas slice 2: client-xmas app and the keep-in-sync list"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-11-29T00:59:18.596Z"
-updated_at = "2026-11-29T01:04:58.016685Z"
+updated_at = "2026-11-29T01:11:16.426606Z"
 created_by = "agent:manager"
 watchers = [
     "agent:manager",
     "external:advisor/gift-puzzle@vesta",
+    "agent:xmas-app",
 ]
 size = "M"
 priority = "high"
