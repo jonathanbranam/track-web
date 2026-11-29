@@ -4,7 +4,7 @@ title = "Deploy: a new subdomain doesn't come up for about an hour, or until a r
 kind = "bug"
 state = "open"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:46:08.958268Z"
+updated_at = "2026-11-29T01:49:18.066037Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "v85s"
@@ -31,3 +31,14 @@ Code-side reading, no logs yet (scripts/build-deploy.sh, set -euo pipefail): cad
 
 ### note · external:aide · 2026-11-29T01:46:08.958Z
 The human, 2026-11-28 ~9:35 PM ET via aide: the browser shows for xmas.branam.us: "This site can't provide a secure connection. xmas.branam.us sent an invalid response. ERR_SSL_PROTOCOL_ERROR". Aide's reading: port 443 answers but Caddy has no certificate for that name, so the TLS handshake fails. That fits both Caddy never loading the new site block and Caddy loading it but failing to get the certificate. The deploy log and caddy journal are still needed to tell which.
+
+### note · external:aide · 2026-11-29T01:49:18.066Z
+Logs from the human, 2026-11-28 ~9:45 PM ET via aide (deploy.log tail; the caddy journal grep printed nothing for the last 2 hours): the run ends at
+  [2026-11-29T01:44:48Z] COMPLETED: build:server
+  [2026-11-29T01:44:48Z] RUNNING: pm2 restart
+  [PM2] Applying action restartProcessId on app [track-web](ids: [ 0 ])
+and nothing after: no 'COMPLETED: pm2 restart', no pm2 save, no caddy reload, no 'Deploy complete'. build:xmas completed at 01:44:39Z.
+
+Aide's reading: the deploy kills itself. src/lib/deploy.ts spawns server-deploy.sh from the track-web server process (detached: true, unref), but it is still that process's child by PPID, and pm2 restart kills the app's whole process tree (pm2 treekill, on by default), deploy script included. So every deploy dies at 'pm2 restart'; existing sites don't notice (their files are already built, the server restarts), but a new site block waits for something else to reload Caddy. Explains 'an hour or another restart' across past new subdomains, and the empty caddy journal (no reload happened).
+
+Fix options: (a) reorder build-deploy.sh so caddy reload (and anything else) runs before pm2 restart, with pm2 restart last; (b) take the deploy out of the server's process tree (e.g. setsid + double fork, or have pm2/systemd run it), so later steps survive the restart. Aide suggests both: (a) is a two-line move, (b) stops the log from always ending mid-step. Unblock xmas now: on the box, caddy reload --config ~/track-web/Caddyfile --adapter caddyfile, then pm2 save.
