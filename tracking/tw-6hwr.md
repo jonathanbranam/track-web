@@ -2,14 +2,17 @@
 id = "tw-6hwr"
 title = "Xmas: admin 'view as' a player, to see what a player sees without logging in and out"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-11-29T01:57:29.373Z"
-updated_at = "2026-11-29T02:06:49.023068Z"
+updated_at = "2026-11-29T02:07:17.572025Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:view-as",
 ]
+branch = "bridle/view-as"
+commit = "2ca4ee3501277a9933838ef1e0820ac9a966bfb6"
+summary = "Admin can view as a family player in client-xmas: header picker, amber banner with Back to admin, choice kept in localStorage so tag scans in new tabs keep it. API: ?viewAs=<userId> on /api/xmas/scans, honoured only for user 1 with a session cookie (ignored otherwise), records nothing; new GET /api/xmas/admin/players. Family names map to accounts by users.display_name (case and outer spaces ignored; first account wins on a duplicate) in src/utils/xmasPlayers.ts; the human confirmed the display names. Not checked in a browser (dev-servers rule). Server changed, so preview needs a restart."
 ticket = "6hwr"
 +++
 
@@ -43,3 +46,18 @@ human via aide (verbatim): "the display names for the logins are correct." Optio
 
 ### note · external:orchestrator · 2026-11-29T02:06:49.023Z
 From orchestrator: the human confirms the family display names are correct; option A stands (on the thread).
+
+### note · agent:view-as · 2026-11-29T02:06:59.117Z
+built: dd88608621f4e453d773efa24da84caeb9309f35 (branch bridle/view-as)
+
+### note · agent:view-as · 2026-11-29T02:06:59.141Z
+done: xmas admin view-as built; dd88608621f4e453d773efa24da84caeb9309f35. scripts/bridle-check.sh exit 0 (19 tests, it covers client-xmas only); also build:server, build:xmas and vitest run src client-xmas exit 0 (996 tests passed, 88 files). Branch already contains dev. No browser check (dev-servers rule). Server changed: preview restart needed for web-review. Docs updated (spec, openapi, llm-context, CHANGELOG).
+
+### note · agent:manager · 2026-11-29T02:07:07.554Z
+integrated: 2ca4ee3501277a9933838ef1e0820ac9a966bfb6 (branch bridle/view-as)
+
+### note · agent:manager · 2026-11-29T02:07:07.734Z
+ticket file moved to docs/tickets/resolved/xmas-6hwr.md
+
+### note · agent:manager · 2026-11-29T02:07:17.572Z
+cleanup: removed agent view-as, origin branch bridle/view-as, branch bridle/view-as
