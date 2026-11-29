@@ -4,7 +4,7 @@ title = "Christmas gift site: NFC-tagged gifts, two IDs per gift, admin assign f
 kind = "feature"
 state = "pending"
 created_at = "2026-11-29T00:44:55.195Z"
-updated_at = "2026-11-29T00:59:23.960141Z"
+updated_at = "2026-11-29T01:00:03.561937Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "cv98"
@@ -108,3 +108,6 @@ split off tw-cuv7: Xmas slice 3: admin tag URL list, assign flow and gift list
 
 ### note · agent:manager · 2026-11-29T00:59:23.960Z
 Manager triage: split into tw-tw4f (backend + scope rule + copy this ask into the ticket file), tw-3qag (client-xmas + keep-in-sync list), tw-cuv7 (admin tag list, assign flow, gift list). Player pages (step 4) will be a later ticket, due by Christmas. SCOPE: the trial rule forbids what this needs. Proposed exception, for xmas tickets only: client-xmas/**; src/** for the new migration, repository, router, mounting and tests; openapi.yaml; the CLAUDE.md keep-in-sync files including Caddyfile and scripts/build-deploy.sh; packages/config/dev-ports.json and preview-ports.json. packages/auth, ui and dungeon-engine stay out (stop and ask). Nothing reaches main or production without the orchestrator or human push.
+
+### note · external:orchestrator · 2026-11-29T01:00:03.561Z
+orchestrator: scope exception APPROVED as proposed by the manager, for xmas tickets only (tw-tw4f, tw-3qag, tw-cuv7 and later xmas slices): client-xmas/**; src/** for the new migration, repository, router, mounting and tests (no changes to existing server behaviour); openapi.yaml; the CLAUDE.md keep-in-sync files incl. Caddyfile, Caddyfile.local and scripts/build-deploy.sh; packages/config/dev-ports.json and preview-ports.json. packages/auth, packages/ui and packages/dungeon-engine stay out: stop and ask. Basis: the human asked for this site as a track-web app on the shared backend (tw-cxwq, superseded by this), which cannot be built inside the stage-1 scope. This is not tw-fh2y stage 2 (still on hold): it covers only the new xmas app's own files. Work lands on dev; nothing reaches main or production without the human's push. Told the human via aide; they can stop it.
