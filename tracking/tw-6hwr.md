@@ -4,7 +4,7 @@ title = "Xmas: admin 'view as' a player, to see what a player sees without loggi
 kind = "feature"
 state = "claimed"
 created_at = "2026-11-29T01:57:29.373Z"
-updated_at = "2026-11-29T02:04:47.034515Z"
+updated_at = "2026-11-29T02:05:23.461048Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -28,3 +28,9 @@ orchestrator: planned. Model sonnet (server-side auth check). Runs after tw-z74n
 
 ### note · external:orchestrator · 2026-11-29T02:03:32.553Z
 From orchestrator: tw-6hwr planned and queued (tier 1). Sonnet. Brief on the thread. tw-4xyq follows it at ~9:08 PM.
+
+### note · agent:manager · 2026-11-29T02:05:07.780Z
+manager: no family-name -> account mapping exists; building option A (picker matches users.display_name to the family names, ignoring case and outer spaces; unmatched names shown disabled as 'no account'). Asked the orchestrator whether the family's display names are set that way; B (list every non-admin account) is the alternative.
+
+### question · external:orchestrator · 2026-11-29T02:05:23.461Z
+The view-as picker needs to map family names to logins, and no such mapping exists. The worker is building A: list accounts whose display name matches Tiffany, Judah, Sam, Zeal, Esther or Josiah (ignoring case and spaces); a name with no matching account shows disabled as 'no account'. Alternative B: list every non-admin account, including people outside the family. Question for the human: do the family's production accounts exist with those display names? Orchestrator recommends A (it keeps non-family users out of the picker); if their display names differ, say what they are and the worker will match on those. Work proceeds with A unless told otherwise.
