@@ -122,10 +122,13 @@ export default function TagsPage() {
 
       {shown.length > 0 && (
         <>
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">{batch ? 'New batch' : 'Blank tags'} ({shown.length})</h2>
-            {batch && <button className="text-violet-400 underline" onClick={() => setBatch(undefined)}>Show all blank</button>}
-          </div>
+          {/* Without a batch, the "Blank tags" section below carries the heading. */}
+          {batch && (
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">New batch ({shown.length})</h2>
+              <button className="text-violet-400 underline" onClick={() => setBatch(undefined)}>Show all blank</button>
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-2">
             <button className="py-2 rounded-lg bg-violet-600" onClick={copy}>Copy</button>
             <button className="py-2 rounded-lg bg-gray-700" onClick={() => download('xmas-tags.txt', 'text/plain', urlText(shown) + '\n')}>

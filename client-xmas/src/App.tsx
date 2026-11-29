@@ -29,7 +29,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
   return (
     <AuthGuard>
       <>
-        <header className="flex items-center px-4 py-3 border-b border-gray-700" style={{ paddingTop: 'max(0.75rem, var(--sat))' }}>
+        <header className="flex flex-wrap items-center gap-y-2 px-4 py-3 border-b border-gray-700" style={{ paddingTop: 'max(0.75rem, var(--sat))' }}>
           <span className="text-white font-semibold">Xmas</span>
           {isAdmin(userId) && !viewAs && (
             <nav className="flex gap-4 ml-6">
