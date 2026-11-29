@@ -4,7 +4,7 @@ title = "Deploy: a new subdomain doesn't come up for about an hour, or until a r
 kind = "bug"
 state = "open"
 created_at = "2026-11-29T01:42:55.003Z"
-updated_at = "2026-11-29T01:49:18.066037Z"
+updated_at = "2026-11-29T01:49:37.685204Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "v85s"
@@ -42,3 +42,6 @@ and nothing after: no 'COMPLETED: pm2 restart', no pm2 save, no caddy reload, no
 Aide's reading: the deploy kills itself. src/lib/deploy.ts spawns server-deploy.sh from the track-web server process (detached: true, unref), but it is still that process's child by PPID, and pm2 restart kills the app's whole process tree (pm2 treekill, on by default), deploy script included. So every deploy dies at 'pm2 restart'; existing sites don't notice (their files are already built, the server restarts), but a new site block waits for something else to reload Caddy. Explains 'an hour or another restart' across past new subdomains, and the empty caddy journal (no reload happened).
 
 Fix options: (a) reorder build-deploy.sh so caddy reload (and anything else) runs before pm2 restart, with pm2 restart last; (b) take the deploy out of the server's process tree (e.g. setsid + double fork, or have pm2/systemd run it), so later steps survive the restart. Aide suggests both: (a) is a two-line move, (b) stops the log from always ending mid-step. Unblock xmas now: on the box, caddy reload --config ~/track-web/Caddyfile --adapter caddyfile, then pm2 save.
+
+### note · external:orchestrator · 2026-11-29T01:49:37.685Z
+orchestrator: agree with the diagnosis (deploy is in the server's tree; pm2 restart treekills it). Recommendation: (a) only, for now: in scripts/build-deploy.sh run caddy reload and pm2 save before pm2 restart, and make pm2 restart the last step (its own log line may still be cut off; that's cosmetic). (b) (setsid/double fork or running the deploy outside the app) is the fuller fix but touches src/lib/deploy.ts and how deploys are spawned; defer until a step after the restart is actually needed (YAGNI). Also fix CLAUDE.md's 'on first request' line per the ask. Small, Haiku-sized. Waiting on the human's go for the deploy-file change before planning.
