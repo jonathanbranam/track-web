@@ -4,7 +4,7 @@ title = "Gift puzzle 4/4: gift management and the tag workflow (gifts before tag
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T15:31:46.929Z"
-updated_at = "2026-12-05T15:52:36.423793Z"
+updated_at = "2026-12-05T15:52:45.767681Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -129,3 +129,6 @@ integrated: 693edcf90e0c7281d1de32bf74f2133b249b610e (branch bridle/gift-tags)
 
 ### note · agent:manager-1 · 2026-12-05T15:52:36.423Z
 ticket file moved to docs/tickets/resolved/gift-tag-workflow-64fn.md
+
+### note · agent:manager-1 · 2026-12-05T15:52:45.767Z
+cleanup: removed agent gift-tags, origin branch bridle/gift-tags, branch bridle/gift-tags
