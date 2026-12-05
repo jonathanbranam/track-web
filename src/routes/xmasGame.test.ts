@@ -1,0 +1,170 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
+import { Hono } from 'hono'
+import { setupTestDb, createTestSession } from '../test-utils/db'
+import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { createXmasRouter } from './xmas'
+import { createSessionMiddleware } from '../middleware/auth'
+import { isReleased, isShared, normalizeAnswer, XMAS_GAME_DEFAULTS } from '../utils/xmasGame'
+import type { AppEnv } from '../types'
+
+describe('game rules', () => {
+  it('compares answers loosely, keeping sharps', () => {
+    expect(normalizeAnswer(' E, D-d C# ')).toBe('eddc#')
+  })
+
+  it('reads release times as Eastern', () => {
+    expect(isReleased('2026-12-20T09:00', new Date('2026-12-20T13:59:00Z'))).toBe(false)
+    expect(isReleased('2026-12-20T09:00', new Date('2026-12-20T14:00:00Z'))).toBe(true)
+  })
+
+  it('shares from the share date, after the delay', () => {
+    const at = (now: string, solved: string) => isShared([solved], XMAS_GAME_DEFAULTS, new Date(now))
+    expect(at('2026-12-22T20:00:00Z', '2026-12-20T00:00:00Z')).toBe(false)
+    expect(at('2026-12-23T05:06:00Z', '2026-12-20T00:00:00Z')).toBe(false)
+    expect(at('2026-12-23T05:07:00Z', '2026-12-20T00:00:00Z')).toBe(true)
+    expect(at('2026-12-24T12:06:00Z', '2026-12-24T12:00:00Z')).toBe(false)
+  })
+})
+
+describe('game routes', () => {
+  const { db, userRepo, sessionRepo, socialRepo } = setupTestDb()
+  const repo = () => new SqliteXmasRepository(db)
+  let app: Hono<AppEnv>
+  let admin: string
+  let sam: string
+  let kim: string
+  let samId: number
+  let kimId: number
+  const gifts: { publicId: string; boxId: string }[] = []
+  let placeTag: string
+
+  const send = async (cookie: string, method: string, path: string, body?: unknown) => {
+    const res = await app.request(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    return { status: res.status, body: (await res.json()) as any }
+  }
+  const cookie = (userId: number) => `sid=${createTestSession(sessionRepo, userId)}`
+  const scan = (who: string, publicId: string) => send(who, 'POST', '/scans', { publicId })
+  const game = async (who: string) => (await send(who, 'GET', '/game')).body
+  const texts = async (who: string) => (await game(who)).clues.map((q: any) => q.text)
+  const addClue = async (body: object) => {
+    const res = await send(admin, 'POST', '/admin/game/clues', body)
+    expect(res.status).toBe(200)
+    return res.body.clues.at(-1).id as number
+  }
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+    const owner = userRepo.upsert('owner@example.com', 'x')
+    samId = userRepo.createUser('sam@example.com', 'x', 'Sam').id
+    kimId = userRepo.createUser('kim@example.com', 'x', 'Kim').id
+    const group = socialRepo.createGroup('Branams', null, owner.id)
+    for (const id of [samId, kimId]) {
+      db.prepare('INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)').run(group.id, id)
+    }
+    ;[admin, sam, kim] = [owner.id, samId, kimId].map(cookie)
+
+    app = new Hono<AppEnv>()
+    app.use('/*', createSessionMiddleware(sessionRepo))
+    app.route('/', createXmasRouter(repo(), sessionRepo))
+
+    for (const [i, publicId] of repo().createTags(2).entries()) {
+      const made = repo().createGift(publicId, 'Kim', 'SECRET robot', ['gold stars', 'red stripes'][i])
+      if (made.ok) gifts.push({ publicId, boxId: made.gift.boxId })
+    }
+    placeTag = repo().createTags(1)[0]
+  })
+
+  afterAll(() => {
+    vi.useRealTimers()
+  })
+
+  it('keeps players out of the admin routes', async () => {
+    expect((await send(sam, 'GET', '/admin/game')).status).toBe(403)
+    expect((await send(sam, 'POST', '/admin/game/failsafe', { boxId: gifts[0].boxId })).status).toBe(403)
+  })
+
+  it('gives each scanner their own clue, with no gift details', async () => {
+    await addClue({
+      kind: 'gift',
+      label: 'first',
+      text: 'common',
+      boxId: gifts[0].boxId,
+      opensBoxId: gifts[1].boxId,
+      texts: [{ userId: samId, text: 'for sam' }],
+    })
+    expect(await texts(sam)).toEqual([])
+    expect((await scan(sam, gifts[0].publicId)).body.unlocked).toBe(true)
+    expect(await texts(sam)).toEqual(['for sam'])
+    expect(await texts(kim)).toEqual([])
+
+    const seen = await game(sam)
+    expect(seen.progress).toMatchObject({ found: 1, total: 2, started: false })
+    expect(seen.clues[0].openBox).toBe('red stripes')
+    const json = JSON.stringify(seen)
+    for (const secret of ['SECRET', 'gold stars', ...gifts.flatMap((g) => [g.publicId, g.boxId])]) {
+      expect(json.toLowerCase()).not.toContain(secret.toLowerCase())
+    }
+    expect(seen.leaderboard.players[0]).toEqual({ name: 'Sam', scans: 1, firsts: 1 })
+  })
+
+  it('records a place tag, which is no gift and not a blank tag', async () => {
+    await addClue({ kind: 'place', label: 'stocking', text: 'in the stocking', tagId: placeTag, releaseAt: '2026-12-16T09:00' })
+    expect(repo().createGift(placeTag, null, null).ok).toBe(false)
+    expect((await scan(kim, placeTag)).body).toEqual({ place: true, unlocked: false })
+    expect(await texts(kim)).toEqual([])
+    vi.setSystemTime(new Date('2026-12-16T14:00:00Z'))
+    expect(await texts(kim)).toEqual(['in the stocking'])
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+  })
+
+  it('opens a typed step once the puzzle starts, and counts attempts', async () => {
+    const id = await addClue({ kind: 'step', label: 'piano', answer: 'E D C#', text: 'played', needsStart: true })
+    const answer = (value: string) => send(sam, 'POST', `/game/clues/${id}/answer`, { answer: value })
+    expect((await answer('edc#')).status).toBe(404)
+    await scan(sam, gifts[1].publicId)
+    expect((await game(sam)).progress.started).toBe(true)
+    expect((await answer('edc')).body.correct).toBe(false)
+    expect((await answer('edc#')).body.correct).toBe(true)
+    expect(await texts(sam)).toContain('played')
+    expect(await texts(kim)).not.toContain('played')
+    const status = (await send(admin, 'GET', '/admin/game')).body.clues.at(-1).status
+    expect(status.find((s: any) => s.userId === samId)).toMatchObject({ unlocked: true, attempts: 2 })
+  })
+
+  it('shares solves with the family from the share date', async () => {
+    vi.setSystemTime(new Date('2026-12-23T12:00:00Z'))
+    // Kim gets Sam's finds, each in Kim's own words.
+    const late = cookie(kimId)
+    expect(await texts(late)).toEqual(['common', 'in the stocking', 'played'])
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+  })
+
+  it('shares a password clue from the share date', async () => {
+    await send(admin, 'PUT', '/admin/words/2020-12-10', { word: 'snowy', unlock: 'look up' })
+    await send(sam, 'POST', '/words/2020-12-10/guesses', { guess: 'snowy' })
+    const clue = async () => (await send(cookie(kimId), 'GET', '/words/2020-12-10')).body.puzzle.clue
+    expect(await clue()).toBe(null)
+    vi.setSystemTime(new Date('2026-12-23T12:00:00Z'))
+    expect(await clue()).toBe('look up')
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+  })
+
+  it('unlocks a present by box ID when its tag fails', async () => {
+    await send(admin, 'PUT', '/admin/game/settings', XMAS_GAME_DEFAULTS)
+    const res = await send(admin, 'POST', '/admin/game/failsafe', { boxId: gifts[0].boxId.toUpperCase() })
+    expect(res.body.unlockedClue).toBe('first')
+    expect(await texts(kim)).toContain('common')
+  })
+
+  it('refuses steps that require each other', async () => {
+    const one = await addClue({ kind: 'step', label: 'one', answer: 'a' })
+    const two = await addClue({ kind: 'step', label: 'two', answer: 'b', requiresId: one })
+    const res = await send(admin, 'PUT', `/admin/game/clues/${one}`, { kind: 'step', label: 'one', answer: 'a', requiresId: two })
+    expect(res.status).toBe(422)
+  })
+})

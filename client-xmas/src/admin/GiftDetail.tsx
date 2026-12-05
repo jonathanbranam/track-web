@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Gift } from './api'
 import { confirmDeleteGift } from './deleteTag'
 import GiftForm from './GiftForm'
@@ -88,6 +89,9 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
               <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold" onClick={() => setEditing(true)}>
                 Edit
               </button>
+              <Link to={`/clues?box=${gift.boxId}`} className="w-full py-2 rounded-xl bg-gray-700 text-center">
+                Clue in this present
+              </Link>
               <button className="w-full py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={() => setRetired(true)}>
                 Retire present
               </button>

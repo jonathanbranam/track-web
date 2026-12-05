@@ -5225,6 +5225,8 @@ paths:
                 type: object
                 properties:
                   recorded: { type: boolean, enum: [false] }
+                  place: { type: boolean, description: The tag is a place tag }
+                  unlocked: { type: boolean, description: Present when a clue is visible }
         '400': { description: viewAs is not a player (admin only) }
         '201':
           description: Scan recorded
@@ -5234,8 +5236,10 @@ paths:
                 type: object
                 properties:
                   gift: { $ref: '#/components/schemas/XmasScannedGift' }
+                  place: { type: boolean, description: A place tag was scanned (no gift field) }
+                  unlocked: { type: boolean, description: Present when a clue is visible }
         '401': { description: Not authenticated }
-        '404': { description: No gift has that public ID }
+        '404': { description: No gift or place clue has that public ID }
         '410': { description: The tag is retired; nothing recorded }
         '422': { description: Invalid body }
 
@@ -5487,6 +5491,140 @@ paths:
         "200": { description: "players: userId, name, days" }
         "401": { description: "Not logged in" }
         "403": { description: "Not the admin" }
+
+  /api/xmas/game:
+    get:
+      tags: [Xmas]
+      summary: 'Family progress, own clues and open steps, leaderboard (no gift details)'
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+  /api/xmas/game/seen:
+    post:
+      tags: [Xmas]
+      summary: 'Mark current clues and steps as seen'
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+  /api/xmas/game/clues/{id}/answer:
+    post:
+      tags: [Xmas]
+      summary: 'Answer a typed step; returns correct and the game'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [answer], properties: { answer: { type: string } } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+        '422': { description: Invalid input }
+  /api/xmas/admin/game:
+    get:
+      tags: [Xmas]
+      summary: 'Clues with each player status and attempts, progress, settings'
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+  /api/xmas/admin/game/settings:
+    put:
+      tags: [Xmas]
+      summary: 'Save game settings (also resets puzzle-started)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [startPercent, shareFrom, shareDelayMinutes], properties: { startPercent: { type: integer }, shareFrom: { type: string, format: date }, shareDelayMinutes: { type: integer } } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+        '422': { description: Invalid input }
+  /api/xmas/admin/game/clues:
+    post:
+      tags: [Xmas]
+      summary: 'Create a clue'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [kind, label], properties: { kind: { type: string, enum: [gift, place, step, timed] }, label: { type: string }, text: { type: string }, prompt: { type: string }, answer: { type: string }, releaseAt: { type: string, nullable: true, description: 'Eastern YYYY-MM-DDTHH:mm' }, needsStart: { type: boolean }, requiresId: { type: integer, nullable: true }, boxId: { type: string }, tagId: { type: string }, opensBoxId: { type: string }, texts: { type: array, items: { type: object, properties: { userId: { type: integer }, text: { type: string } } } } } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+        '422': { description: Invalid input }
+  /api/xmas/admin/game/clues/{id}:
+    put:
+      tags: [Xmas]
+      summary: 'Replace a clue'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [kind, label], properties: { kind: { type: string, enum: [gift, place, step, timed] }, label: { type: string }, text: { type: string }, prompt: { type: string }, answer: { type: string }, releaseAt: { type: string, nullable: true, description: 'Eastern YYYY-MM-DDTHH:mm' }, needsStart: { type: boolean }, requiresId: { type: integer, nullable: true }, boxId: { type: string }, tagId: { type: string }, opensBoxId: { type: string }, texts: { type: array, items: { type: object, properties: { userId: { type: integer }, text: { type: string } } } } } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+        '422': { description: Invalid input }
+    delete:
+      tags: [Xmas]
+      summary: 'Delete a clue with its finds and attempts'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+  /api/xmas/admin/game/clues/{id}/tag:
+    post:
+      tags: [Xmas]
+      summary: 'Put a blank tag on a place clue'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [publicId], properties: { publicId: { type: string } } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+        '422': { description: Invalid input }
+  /api/xmas/admin/game/clues/{id}/unlock:
+    post:
+      tags: [Xmas]
+      summary: 'Unlock a clue for one player or the family'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [userId], properties: { userId: { description: 'A user id, or "family"' } } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+        '422': { description: Invalid input }
+  /api/xmas/admin/game/failsafe:
+    post:
+      tags: [Xmas]
+      summary: 'Failed tag: count the present as found and give everyone its clue'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [boxId], properties: { boxId: { type: string } } }
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
+        '422': { description: Invalid input }
 
   /api/xmas/admin/players:
     get:

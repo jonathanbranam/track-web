@@ -3,6 +3,8 @@ import type { Status } from './logic'
 export interface Tag {
   publicId: string
   assigned: boolean
+  /** On a clue, not a gift. */
+  place: boolean
   written: boolean
   retired: boolean
   url: string
@@ -94,6 +96,52 @@ export interface PlayerActivity {
   days: { date: string; visits: number; views: number; games: number; guesses: number; solves: number }[]
 }
 
+export interface GameSettings {
+  startPercent: number
+  shareFrom: string
+  shareDelayMinutes: number
+}
+
+export interface ClueInput {
+  kind: 'gift' | 'place' | 'step' | 'timed'
+  label: string
+  text: string
+  prompt: string
+  answer: string
+  releaseAt: string | null
+  needsStart: boolean
+  requiresId: number | null
+  boxId: string
+  tagId: string
+  opensBoxId: string
+  texts: { userId: number; text: string }[]
+}
+
+export interface AdminClue {
+  id: number
+  kind: ClueInput['kind']
+  label: string
+  text: string | null
+  prompt: string | null
+  answer: string | null
+  releaseAt: string | null
+  needsStart: boolean
+  requiresId: number | null
+  boxId: string | null
+  publicId: string | null
+  opensBoxId: string | null
+  opensPaper: string | null
+  texts: { userId: number; text: string }[]
+  status: { userId: number; name: string; unlocked: boolean; attempts: number }[]
+}
+
+export interface AdminGame {
+  settings: GameSettings
+  progress: { found: number; total: number; percent: number; started: boolean }
+  players: Player[]
+  clues: AdminClue[]
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -115,6 +163,14 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const adminApi = {
+  game: () => request<AdminGame>('/game'),
+  saveGameSettings: (settings: GameSettings) => request<AdminGame>('/game/settings', 'PUT', settings),
+  saveClue: (id: number | null, clue: ClueInput) =>
+    id === null ? request<AdminGame>('/game/clues', 'POST', clue) : request<AdminGame>(`/game/clues/${id}`, 'PUT', clue),
+  deleteClue: (id: number) => request<AdminGame>(`/game/clues/${id}`, 'DELETE'),
+  unlockClue: (id: number, userId: number | 'family') => request<AdminGame>(`/game/clues/${id}/unlock`, 'POST', { userId }),
+  clueTag: (id: number, publicId: string) => request<AdminGame>(`/game/clues/${id}/tag`, 'POST', { publicId }),
+  failsafe: (boxId: string) => request<AdminGame & { unlockedClue: string | null }>('/game/failsafe', 'POST', { boxId }),
   words: () => request<AdminWords>('/words'),
   saveWord: (date: string, body: { word: string; unlock: string; rudyLies: boolean }) =>
     request<AdminWords>(`/words/${date}`, 'PUT', body),
@@ -131,7 +187,7 @@ export const adminApi = {
   tags: () => request<{ tags: Tag[] }>('/tags'),
   createTags: (count: number) => request<{ tags: Tag[] }>('/tags', 'POST', { count }),
   tag: (publicId: string) =>
-    request<{ publicId: string; retired: boolean; gift: Gift | null }>(`/tags/${encodeURIComponent(publicId)}`),
+    request<{ publicId: string; retired: boolean; gift: Gift | null; place?: { clueId: number; label: string } }>(`/tags/${encodeURIComponent(publicId)}`),
   deleteTag: (publicId: string) =>
     request<{ deleted: boolean }>(`/tags/${encodeURIComponent(publicId)}`, 'DELETE'),
   nextUnwrittenTag: () => request<{ publicId: string; url: string }>('/tags/next-unwritten', 'POST'),

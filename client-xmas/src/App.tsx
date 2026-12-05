@@ -17,6 +17,8 @@ import NewBanner from './words/NewBanner'
 import { recordVisit } from './words/api'
 import PuzzlesPage from './admin/PuzzlesPage'
 import ActivityPage from './admin/ActivityPage'
+import CluesPage from './admin/CluesPage'
+import GamePage from './game/GamePage'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
@@ -48,6 +50,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/write" className={navClass}>Write</NavLink>
               <NavLink to="/system" className={navClass}>System</NavLink>
               <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
+              <NavLink to="/clues" className={navClass}>Clues</NavLink>
               <NavLink to="/activity" className={navClass}>Activity</NavLink>
             </nav>
           )}
@@ -118,6 +121,8 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
+        <Route path="/hunt" element={page(<GamePage viewAs={viewAs?.userId} />)} />
         <Route path="/words" element={page(<WordListPage viewAs={viewAs?.userId} />)} />
         <Route path="/words/:date" element={page(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/g/:publicId" element={page(<GiftPage viewAs={viewAs} />)} />

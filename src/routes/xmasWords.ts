@@ -15,6 +15,7 @@ import {
   MIN_LENGTH,
   scoreGuess,
 } from '../utils/xmasWordGuess'
+import { isShared } from '../utils/xmasGame'
 
 const letters = (min: number, max: number) =>
   z
@@ -67,7 +68,14 @@ export function addXmasWordRoutes(
     const grants = repo.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
     const released = word.date <= easternDate()
     const playable = released || grants.some((g) => g.kind === 'puzzle')
-    const granted = grants.some((g) => g.kind === 'clue')
+    // Down to the wire, one family member's solve gives everyone the clue.
+    const solves = guesses.filter(
+      (g) => g.wordId === word.id && g.guess === word.word && family().some((p) => p.userId === g.userId)
+    )
+    const shared =
+      word.unlock !== null &&
+      isShared(solves.map((g) => g.createdAt), xmasRepo.game.getSettings(), new Date())
+    const granted = shared || grants.some((g) => g.kind === 'clue')
     return {
       mine,
       solved,

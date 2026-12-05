@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). Shared progress and the finale reveal are not.
+The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). So is the game engine: shared family progress, clues, place tags, typed steps, time locks and the leaderboard (tables `xmas_clues`, `xmas_clue_texts`, `xmas_clue_finds`, `xmas_clue_attempts`, `xmas_clue_seen`, `xmas_gift_failsafes`, `xmas_game_settings`). The finale reveal is not.
 
 ## Requirements
 
@@ -321,7 +321,7 @@ On a day the admin turns it on, one tile in one of a player's first three guesse
 - **THEN** the tile shows its true mark and is ringed
 
 ### Requirement: Clue unlocks and admin override
-A word MAY carry an unlock text. Solving SHALL show it to the solver only. The admin SHALL be able to give any word's clue, or open any puzzle before its date, to one family member or all current ones, solved or not. A grant is not taken back.
+A word MAY carry an unlock text. Solving SHALL show it to the solver only, until it is shared (see "Sharing near the end"). The admin SHALL be able to give any word's clue, or open any puzzle before its date, to one family member or all current ones, solved or not. A grant is not taken back.
 
 #### Scenario: Share a clue
 - **WHEN** the admin gives a clue to the whole family
@@ -347,3 +347,65 @@ The system SHALL count, per family member and Eastern date, visits (app opened),
 #### Scenario: Admin looks
 - **WHEN** the admin opens Activity
 - **THEN** each family member's days are listed, newest first
+
+### Requirement: Shared family progress
+Players SHALL see one progress figure for the family: presents any family member has scanned (or unlocked by box ID) out of presents that are not retired and are tagged or found. The puzzle SHALL start when the found share reaches the admin's percentage (default 80; 0 means at once) and SHALL stay started until the settings are saved again.
+
+#### Scenario: Most presents found
+- **WHEN** the found share reaches the percentage
+- **THEN** clues that wait for the puzzle to start can unlock
+
+### Requirement: Clues
+The admin SHALL have a Clues screen (`/clues`) to create, edit and delete clues of four kinds: a clue present (by box ID), a place tag, a typed step and a time unlock. Each has the admin's private name for it, a default text and optional per-player texts, an optional not-before date and time (Eastern), an optional wait for the puzzle to start, and an optional box it says may be opened. A present or tag SHALL hold at most one clue. Ordinary presents have none. An unlocked clue with no text shows a placeholder.
+
+A player SHALL see a clue once its time and start locks are past and they have: scanned the present (a scan before the date counts), scanned the place tag, typed the step's answer, or, for a time unlock, nothing more. Each player sees their own text. Nothing SHALL depend on whose gift a present is.
+
+#### Scenario: Another player's scan, early on
+- **WHEN** one player scans a clue present before the share date
+- **THEN** the others see no clue until they scan it themselves
+
+#### Scenario: Scanned before the date
+- **WHEN** a player scans a clue present before its date
+- **THEN** the scan counts toward progress and the clue appears when the date comes
+
+### Requirement: No gift details for players
+No game response to a player SHALL contain a gift's public ID, box ID, recipient, what it is, notes or status, or the admin's name for a clue. A wrapping paper SHALL appear only in the notice that a box may be opened ("the box in the gold star paper"), shown with an unlocked clue; a box with no paper set gets no notice.
+
+#### Scenario: Box notice
+- **WHEN** a player unlocks a clue that opens a box
+- **THEN** the page names that box by its paper only
+
+### Requirement: Place tags
+A place tag SHALL be an xmas tag on a place clue instead of a gift. It SHALL NOT count as a blank tag or a present. The admin SHALL link one by its ID or URL on the clue, or by opening a blank tag and choosing the clue.
+
+#### Scenario: Player scans a place tag
+- **WHEN** a player opens its URL
+- **THEN** the find is recorded and the page says it is a clue tag, and whether it unlocked something
+
+### Requirement: Typed steps
+A typed step SHALL have a question and an answer, and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Every attempt SHALL be recorded and counted per player on the Clues screen. Answers are never sent to players.
+
+#### Scenario: Wrong answer
+- **WHEN** a player types a wrong answer
+- **THEN** they are told so and may try again
+
+### Requirement: Sharing near the end
+From the admin's share date (default 2026-12-23, midnight Eastern), anything one family member has solved (present scan, place tag, step, password) SHALL unlock for the whole family after the admin's delay (default 7 minutes). A solve made earlier is shared the delay after that date begins. Locks by date, time and puzzle start still apply.
+
+#### Scenario: A solve on the 24th
+- **WHEN** one player solves something and the delay passes
+- **THEN** every family member sees their own text for it
+
+### Requirement: Admin unlock and box-ID failsafe
+The admin SHALL be able to unlock any clue for one family member or the family, overriding every lock; it is not taken back. For a failed tag the admin SHALL enter the present's box ID: the present counts as found and its clue, if any, is unlocked for all current family members.
+
+#### Scenario: Tag will not scan
+- **WHEN** the admin enters the box ID on the Clues screen
+- **THEN** progress counts the present and everybody has its clue
+
+### Requirement: Hunt page and leaderboard
+Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked clues and open steps, and a leaderboard: presents scanned and found first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked clues and newly open steps SHALL be announced by the banner until the player visits the page.
+
+#### Scenario: A time unlock passes
+- **WHEN** the player next loads a page after the time
+- **THEN** the banner announces it

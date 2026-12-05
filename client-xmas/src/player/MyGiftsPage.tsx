@@ -1,19 +1,30 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatScanTime } from '../admin/logic'
+import { getGame, type Game } from '../game/api'
+import ProgressBar from '../game/ProgressBar'
 import { myScans } from './api'
 import { numberGifts, type MyGift } from './logic'
 
 export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   const [gifts, setGifts] = useState<MyGift[]>()
   const [error, setError] = useState('')
+  const [game, setGame] = useState<Game>()
 
   useEffect(() => {
+    // A non-family login is refused: no progress bar.
+    getGame(viewAs).then(setGame, () => {})
     myScans(viewAs).then((r) => setGifts(numberGifts(r)), (e: Error) => setError(e.message))
   }, [])
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      {game && (
+        <Link to="/hunt" className="block rounded-xl bg-gray-800 p-3">
+          <ProgressBar progress={game.progress} />
+          <div className="mt-2 underline">Clues and leaderboard</div>
+        </Link>
+      )}
       <Link to="/words" className="rounded-xl border border-green-700 bg-gray-800 p-3 font-mono text-green-300">
         &gt; Crack Rudy's password
       </Link>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { adminApi, type Armed, type Gift } from './api'
 import GiftDetail from './GiftDetail'
+import PlaceTag from './PlaceTag'
 import PickGift from './PickGift'
 
 // What the admin sees on scanning a tag: New present for a blank one, else the gift.
@@ -13,6 +14,8 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
   // "Scan tag now" from a gift's page, waiting for this scan.
   const [armed, setArmed] = useState<Armed | null>(null)
   const [picking, setPicking] = useState(false)
+  // Set when the tag is a hidden clue tag.
+  const [place, setPlace] = useState<{ clueId: number; label: string }>()
   const navigate = useNavigate()
   // Anything but an in-app link is the phone opening a tag.
   const scanned = !useLocation().state?.inApp
@@ -39,6 +42,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
       // A retired tag does nothing, armed or not.
       setArmed(tag.retired ? null : (await adminApi.armed()).armed)
       setRetired(tag.retired)
+      setPlace(tag.place)
       setGift(tag.gift)
     })
 
@@ -89,7 +93,16 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
         </div>
       )}
 
-      {gift === null && !retired && armed && (
+      {gift === null && place && (
+        <div className="text-center">
+          <h1 className="text-xl font-bold">Clue tag: {place.label}</h1>
+          <p className="mt-2 text-gray-400">
+            It is on a place clue, not a present. See <Link to="/clues" className="underline">Clues</Link>.
+          </p>
+        </div>
+      )}
+
+      {gift === null && !place && !retired && armed && (
         <div className="flex flex-col gap-3 text-center">
           <h1 className="text-xl font-bold">Link this tag to this gift?</h1>
           <div className="text-6xl font-mono font-bold tracking-widest">{armed.gift.boxId}</div>
@@ -106,7 +119,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
         </div>
       )}
 
-      {gift === null && !retired && !armed && !picking && (
+      {gift === null && !place && !retired && !armed && !picking && (
         <>
           <p className="text-gray-400 text-center">Blank tag. Pick a gift or create a new gift?</p>
           <button className="w-full py-8 rounded-xl bg-violet-600 text-2xl font-bold" onClick={() => setPicking(true)}>
@@ -115,10 +128,11 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
           <button className="w-full py-8 rounded-xl bg-green-700 text-2xl font-bold disabled:opacity-50" disabled={busy} onClick={create}>
             New present
           </button>
+          <PlaceTag publicId={publicId} onLinked={load} />
         </>
       )}
 
-      {gift === null && !retired && !armed && picking && (
+      {gift === null && !place && !retired && !armed && picking && (
         <PickGift publicId={publicId} onLinked={setGift} onCancel={() => setPicking(false)} />
       )}
 

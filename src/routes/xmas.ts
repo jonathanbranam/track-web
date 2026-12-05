@@ -10,6 +10,7 @@ import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
 import { XMAS_STAGES, xmasStage, type XmasStage } from '../utils/xmasSystem'
 import { getTodayDateString } from '../utils/date'
 import { addXmasWordRoutes } from './xmasWords'
+import { createXmasGame } from './xmasGame'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -92,6 +93,7 @@ export function createXmasRouter(
   sessionRepo: ISessionRepository
 ) {
   const router = new Hono<AppEnv>()
+  const game = createXmasGame(xmasRepo)
 
   // `?viewAs=<userId>` lets the admin see a player's pages. Only user 1 with a
   // session cookie gets it; from anyone else it is ignored. Returns undefined when
@@ -135,13 +137,21 @@ export function createXmasRouter(
     if (viewed !== undefined) {
       if (viewed === null) return c.json({ error: 'No such player' }, 400)
       if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
-      if (!xmasRepo.getGiftByPublicId(publicId)) return c.json({ error: 'No such gift' }, 404)
-      return c.json({ recorded: false })
+      const gift = xmasRepo.getGiftByPublicId(publicId)
+      if (gift) return c.json({ recorded: false, ...(game.giftUnlocked(gift.id, viewed) && { unlocked: true }) })
+      const place = game.scanPlace(publicId, viewed, false)
+      return place ? c.json({ recorded: false, place: true, ...place }) : c.json({ error: 'No such gift' }, 404)
     }
     if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
-    const gift = xmasRepo.recordScan(publicId, c.get('userId'))
-    if (!gift) return c.json({ error: 'No such gift' }, 404)
-    return c.json({ gift }, 201)
+    const userId = c.get('userId')
+    const gift = xmasRepo.recordScan(publicId, userId)
+    if (gift) {
+      const { id } = xmasRepo.getGiftByPublicId(publicId)!
+      return c.json({ gift, ...(game.giftUnlocked(id, userId) && { unlocked: true }) }, 201)
+    }
+    // Not on a gift: it may be a tag hidden somewhere.
+    const place = game.scanPlace(publicId, userId, true)
+    return place ? c.json({ place: true, ...place }, 201) : c.json({ error: 'No such gift' }, 404)
   })
 
   // ── Admin routes (user 1, session cookie) ──
@@ -149,6 +159,7 @@ export function createXmasRouter(
   router.use('/admin/*', createRequireAdminMiddleware(sessionRepo))
 
   addXmasWordRoutes(router, xmasRepo, viewedPlayer)
+  game.addRoutes(router, viewedPlayer)
 
   router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
 
@@ -174,7 +185,7 @@ export function createXmasRouter(
 
   router.post('/admin/tags', validate(createTagsSchema), (c) => {
     const created = xmasRepo.createTags(c.req.valid('json').count)
-    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, written: false, retired: false, url: tagUrl(publicId) })) }, 201)
+    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, place: false, written: false, retired: false, url: tagUrl(publicId) })) }, 201)
   })
 
   // For the Write tags page: stays the same tag until it is marked written.
@@ -195,7 +206,13 @@ export function createXmasRouter(
     const tag = xmasRepo.getTag(c.req.param('publicId'))
     if (!tag) return c.json({ error: 'No such tag' }, 404)
     const gift = xmasRepo.getGiftByPublicId(tag.publicId)
-    return c.json({ publicId: tag.publicId, retired: tag.retired, gift: gift && adminGift(gift) })
+    const clue = tag.place ? xmasRepo.game.listClues().find((q) => q.publicId === tag.publicId) : undefined
+    return c.json({
+      publicId: tag.publicId,
+      retired: tag.retired,
+      gift: gift && adminGift(gift),
+      ...(clue && { place: { clueId: clue.id, label: clue.label } }),
+    })
   })
 
   router.post('/admin/tags/delete-blank', (c) => c.json({ deleted: xmasRepo.deleteBlankTags() }))

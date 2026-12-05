@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas: game engine. Shared family progress, clue presents with per-player clues and dates, hidden place tags, typed steps and time unlocks, may-open-this-box notices, family-wide sharing from the 23rd after a delay, box-ID failsafe and a leaderboard (`/hunt`; admin `/clues`); migration `0049_xmas_game` (tw-3g92).
 - Xmas: daily Word Guess (crack Rudy's password) for the family, with clue unlocks and admin override, an optional once-per-game lie, a "NEW" banner, admin Puzzles and Activity screens; new server dependency `an-array-of-english-words` 2.0.0; migration `0048_xmas_words` (tw-87tf). On a phone the game keyboard stays on screen.
 - Xmas: a scanned gift now shows the player a broken gift tracking system (glitches that worsen through four stages by date, rogue AI lines; the same page whatever the gift), with an admin System screen for the names, stage dates and lines and a preview of each stage; migration `0047_xmas_settings` (tw-uxrg).
 - Xmas: link a tag to a gift either way round (Scan tag now on a gift, held on the server for 30 seconds; or scan a blank tag and Pick a gift), retire a tag on its own, and replace a gift's tag, retiring (default) or freeing the old one; migration `0046_xmas_armed` (tw-64fn).

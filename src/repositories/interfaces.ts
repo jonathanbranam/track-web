@@ -936,7 +936,10 @@ export type { XmasStatus }
 
 export interface XmasTag {
   publicId: string
+  /** On a gift, or a place tag. */
   assigned: boolean
+  /** A place tag: on a clue, not a gift. */
+  place: boolean
   /** Its URL is on a physical tag. */
   written: boolean
   /** "Not using": a blank tag, or a retired present's tag, kept so its ID is never issued again. */
@@ -1066,7 +1069,98 @@ export interface IXmasWordRepository {
   listVisits(): XmasVisit[]
 }
 
+export type XmasClueKind = 'gift' | 'place' | 'step' | 'timed'
+
+/** Something that can be unlocked. The admin's view: never send to a player as it is. */
+export interface XmasClue {
+  id: number
+  kind: XmasClueKind
+  /** The admin's own name for it. */
+  label: string
+  /** Shown once unlocked, to anyone with no text of their own. */
+  text: string | null
+  /** The question of a typed step. */
+  prompt: string | null
+  answer: string | null
+  /** Eastern 'YYYY-MM-DDTHH:mm' before which only the admin can unlock it. */
+  releaseAt: string | null
+  /** Waits until enough presents are found. */
+  needsStart: boolean
+  /** Another clue the player must have unlocked first. */
+  requiresId: number | null
+  /** Of a clue gift. */
+  giftId: number | null
+  /** Of a place tag. */
+  publicId: string | null
+  /** The box that may be opened once this is unlocked. */
+  opensGiftId: number | null
+  /** Per-player texts. */
+  texts: { userId: number; text: string }[]
+}
+
+export type XmasClueInput = Omit<XmasClue, 'id'>
+
+export type XmasFindSource = 'scan' | 'answer' | 'admin'
+
+export interface XmasFind {
+  clueId: number
+  userId: number
+  source: XmasFindSource
+  createdAt: string
+}
+
+export interface XmasAttempt {
+  clueId: number
+  userId: number
+  createdAt: string
+}
+
+export type XmasSeenState = 'answer' | 'unlocked'
+
+export interface XmasGameSettings {
+  /** Share of presents found at which the puzzle starts. */
+  startPercent: number
+  /** Eastern date from which a solve is shared with the whole family. */
+  shareFrom: string
+  shareDelayMinutes: number
+}
+
+/** A present that is not retired. */
+export interface XmasPresent {
+  giftId: number
+  paper: string | null
+  failsafe: boolean
+  tagged: boolean
+  /** Oldest first. */
+  scans: { userId: number; scannedAt: string }[]
+}
+
+export interface IXmasGameRepository {
+  getSettings(): XmasGameSettings
+  /** Also forgets that the puzzle had started. */
+  saveSettings(settings: XmasGameSettings): void
+  /** Once started the puzzle stays started, though more presents are tagged later. */
+  isStarted(): boolean
+  markStarted(): void
+  listClues(): XmasClue[]
+  getClue(id: number): XmasClue | null
+  /** Create (id null) or replace a clue. False when its gift or tag is on another clue. */
+  saveClue(id: number | null, clue: XmasClueInput): number | false
+  deleteClue(id: number): boolean
+  /** Oldest first. */
+  listFinds(): XmasFind[]
+  addFinds(clueId: number, userIds: number[], source: XmasFindSource): void
+  listAttempts(): XmasAttempt[]
+  addAttempt(clueId: number, userId: number, answer: string): void
+  listSeen(userId: number): { clueId: number; state: XmasSeenState }[]
+  markSeen(userId: number, marks: { clueId: number; state: XmasSeenState }[]): void
+  listPresents(): XmasPresent[]
+  addFailsafe(giftId: number): void
+}
+
 export interface IXmasRepository {
+  /** The game engine: shared progress and clues. */
+  readonly game: IXmasGameRepository
   /** The daily Word Guess and visit tracking. */
   readonly words: IXmasWordRepository
   /** The broken-system page settings; defaults until saved. */

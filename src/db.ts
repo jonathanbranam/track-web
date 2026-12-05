@@ -78,6 +78,13 @@ export const TABLE_NAMES = [
   'xmas_word_grants',
   'xmas_word_seen',
   'xmas_visits',
+  'xmas_clues',
+  'xmas_clue_texts',
+  'xmas_clue_finds',
+  'xmas_clue_attempts',
+  'xmas_clue_seen',
+  'xmas_gift_failsafes',
+  'xmas_game_settings',
 ] as const
 
 type Migration = {
@@ -1143,6 +1150,65 @@ export const MIGRATIONS: Migration[] = [
           user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
           opened     INTEGER NOT NULL,
           created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        )
+      `)
+    },
+  },
+  {
+    // Game engine: clues (on a gift, a place tag, a typed answer or a time),
+    // per-player texts, who found what, answer attempts, box-ID failsafes.
+    id: '0049_xmas_game',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_clues (
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          kind          TEXT    NOT NULL CHECK (kind IN ('gift', 'place', 'step', 'timed')),
+          label         TEXT    NOT NULL,
+          text          TEXT,
+          prompt        TEXT,
+          answer        TEXT,
+          release_at    TEXT,
+          needs_start   INTEGER NOT NULL DEFAULT 0,
+          requires_id   INTEGER REFERENCES xmas_clues(id) ON DELETE SET NULL,
+          gift_id       INTEGER UNIQUE REFERENCES xmas_gifts(id) ON DELETE CASCADE,
+          public_id     TEXT    UNIQUE REFERENCES xmas_tags(public_id) ON DELETE SET NULL,
+          opens_gift_id INTEGER REFERENCES xmas_gifts(id) ON DELETE SET NULL
+        );
+        CREATE TABLE xmas_clue_texts (
+          clue_id INTEGER NOT NULL REFERENCES xmas_clues(id) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          text    TEXT    NOT NULL,
+          PRIMARY KEY (clue_id, user_id)
+        );
+        CREATE TABLE xmas_clue_finds (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          clue_id    INTEGER NOT NULL REFERENCES xmas_clues(id) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          source     TEXT    NOT NULL CHECK (source IN ('scan', 'answer', 'admin')),
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          UNIQUE (clue_id, user_id, source)
+        );
+        CREATE TABLE xmas_clue_attempts (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          clue_id    INTEGER NOT NULL REFERENCES xmas_clues(id) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          answer     TEXT    NOT NULL,
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE TABLE xmas_clue_seen (
+          clue_id INTEGER NOT NULL REFERENCES xmas_clues(id) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          state   TEXT    NOT NULL CHECK (state IN ('answer', 'unlocked')),
+          PRIMARY KEY (clue_id, user_id, state)
+        );
+        CREATE TABLE xmas_gift_failsafes (
+          gift_id    INTEGER PRIMARY KEY REFERENCES xmas_gifts(id) ON DELETE CASCADE,
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE TABLE xmas_game_settings (
+          id         INTEGER PRIMARY KEY CHECK (id = 1),
+          data       TEXT NOT NULL,
+          started_at TEXT
         )
       `)
     },

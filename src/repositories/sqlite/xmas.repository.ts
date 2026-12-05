@@ -15,6 +15,7 @@ import type {
   XmasTag,
 } from '../interfaces'
 import { SqliteXmasWordRepository } from './xmasWords.repository'
+import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, type XmasStatus } from '../../utils/xmasStatus'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
@@ -50,9 +51,11 @@ const retiredValue = (retired: boolean) => (retired ? "strftime('%Y-%m-%dT%H:%M:
 
 export class SqliteXmasRepository implements IXmasRepository {
   readonly words: SqliteXmasWordRepository
+  readonly game: SqliteXmasGameRepository
 
   constructor(private db: Database.Database) {
     this.words = new SqliteXmasWordRepository(db)
+    this.game = new SqliteXmasGameRepository(db)
   }
 
   getSystemSettings(): XmasSystemSettings {
@@ -100,13 +103,15 @@ export class SqliteXmasRepository implements IXmasRepository {
   private selectTags(publicId?: string): XmasTag[] {
     const rows = this.db
       .prepare(
-        `SELECT t.public_id AS publicId, g.id IS NOT NULL AS assigned, t.written_at IS NOT NULL AS written, t.retired_at IS NOT NULL AS retired
+        `SELECT t.public_id AS publicId, g.id IS NOT NULL OR q.id IS NOT NULL AS assigned, q.id IS NOT NULL AS place,
+                t.written_at IS NOT NULL AS written, t.retired_at IS NOT NULL AS retired
            FROM xmas_tags t LEFT JOIN xmas_gifts g ON g.public_id = t.public_id
+           LEFT JOIN xmas_clues q ON q.public_id = t.public_id
           ${publicId === undefined ? '' : 'WHERE t.public_id = ?'}
           ORDER BY t.rowid`
       )
-      .all(...(publicId === undefined ? [] : [publicId])) as { publicId: string; assigned: number; written: number; retired: number }[]
-    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1, written: r.written === 1, retired: r.retired === 1 }))
+      .all(...(publicId === undefined ? [] : [publicId])) as { publicId: string; assigned: number; place: number; written: number; retired: number }[]
+    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1, place: r.place === 1, written: r.written === 1, retired: r.retired === 1 }))
   }
 
   deleteTag(publicId: string): boolean {
@@ -122,7 +127,8 @@ export class SqliteXmasRepository implements IXmasRepository {
     return this.db
       .prepare(
         `DELETE FROM xmas_tags
-          WHERE retired_at IS NULL AND written_at IS NULL AND public_id NOT IN (SELECT public_id FROM xmas_gifts WHERE public_id IS NOT NULL)`
+          WHERE retired_at IS NULL AND written_at IS NULL AND public_id NOT IN (SELECT public_id FROM xmas_gifts WHERE public_id IS NOT NULL)
+            AND public_id NOT IN (SELECT public_id FROM xmas_clues WHERE public_id IS NOT NULL)`
       )
       .run().changes
   }
@@ -152,9 +158,10 @@ export class SqliteXmasRepository implements IXmasRepository {
     const tag = this.getTag(publicId)
     if (!tag) return { ok: false, error: 'unknown-tag' }
     // A retired present's tag comes back with the present, not on its own.
-    if (tag.assigned && !retired) return { ok: false, error: 'tag-assigned' }
+    if (tag.assigned && !tag.place && !retired) return { ok: false, error: 'tag-assigned' }
     this.db.transaction(() => {
       this.db.prepare('UPDATE xmas_gifts SET public_id = NULL WHERE public_id = ?').run(tag.publicId)
+      this.db.prepare('UPDATE xmas_clues SET public_id = NULL WHERE public_id = ?').run(tag.publicId)
       this.markTag(tag.publicId, retired)
     })()
     return { ok: true }
@@ -233,7 +240,7 @@ export class SqliteXmasRepository implements IXmasRepository {
         const found = this.getTag(tag)
         if (!found) return { ok: false, error: 'unknown-tag' }
         if (found.retired) return { ok: false, error: 'tag-retired' }
-        if (this.getGiftByPublicId(tag)) return { ok: false, error: 'tag-assigned' }
+        if (found.assigned) return { ok: false, error: 'tag-assigned' }
       }
       const id = this.insertGift(
         tag,

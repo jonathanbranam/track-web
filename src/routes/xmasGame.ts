@@ -1,0 +1,305 @@
+// The game engine (openspec/specs/xmas-gifts): shared progress, clues, place
+// tags, typed steps, time locks and the leaderboard. Mounted on the xmas router,
+// whose admin middleware covers the /admin routes here.
+import type { Context, Hono } from 'hono'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
+import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
+import type { AppEnv } from '../types'
+import { clueState, normalizeAnswer, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
+
+const optional = (max: number) => z.string().trim().max(max).nullish()
+const clueSchema = z.object({
+  kind: z.enum(['gift', 'place', 'step', 'timed']),
+  label: z.string().trim().min(1).max(100),
+  text: optional(1000),
+  prompt: optional(500),
+  answer: optional(100),
+  releaseAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullish(),
+  needsStart: z.boolean().default(false),
+  requiresId: z.number().int().nullish(),
+  boxId: optional(10),
+  tagId: optional(100),
+  opensBoxId: optional(10),
+  texts: z.array(z.object({ userId: z.number().int(), text: z.string().trim().max(1000) })).max(50).default([]),
+})
+const settingsSchema = z.object({
+  startPercent: z.number().int().min(0).max(100),
+  shareFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  shareDelayMinutes: z.number().int().min(0).max(1440),
+})
+const unlockSchema = z.object({ userId: z.union([z.number().int(), z.literal('family')]) })
+const failsafeSchema = z.object({ boxId: z.string().trim().min(1).max(10) })
+const answerSchema = z.object({ answer: z.string().trim().min(1).max(100) })
+const tagSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
+
+const validate = <T extends z.ZodTypeAny>(schema: T) =>
+  zValidator('json', schema, (result, c) => {
+    if (!result.success) {
+      const issue = result.error.issues[0]
+      return c.json({ error: `${issue.path.join('.')}: ${issue.message}` }, 422)
+    }
+  })
+
+export function createXmasGame(xmasRepo: IXmasRepository) {
+  const repo = xmasRepo.game
+  const family = (): XmasPlayer[] => xmasRepo.listFamily() ?? []
+
+  const world = (): ClueWorld => {
+    const presents = repo.listPresents()
+    const settings = repo.getSettings()
+    const ids = family().map((p) => p.userId)
+    let started = repo.isStarted()
+    const so = progress(presents, ids)
+    if (!started && (settings.startPercent === 0 || (so.found > 0 && so.percent >= settings.startPercent))) {
+      repo.markStarted()
+      started = true
+    }
+    return { clues: repo.listClues(), finds: repo.listFinds(), presents, settings, family: ids, started, now: new Date() }
+  }
+
+  const unlockedFor = (clue: XmasClue | undefined, userId: number) =>
+    !!clue && clueState(world(), clue, userId) === 'unlocked'
+
+  return {
+    /** Whether the player now has the clue of a gift they scanned. */
+    giftUnlocked(giftId: number, userId: number): boolean {
+      return unlockedFor(repo.listClues().find((c) => c.giftId === giftId), userId)
+    },
+
+    /** A scan of a place tag (recorded unless `record` is false). Null when the tag is not one. */
+    scanPlace(publicId: string, userId: number, record: boolean): { unlocked: boolean } | null {
+      const clue = repo.listClues().find((c) => c.publicId === publicId.toLowerCase())
+      if (!clue) return null
+      if (record) repo.addFinds(clue.id, [userId], 'scan')
+      return { unlocked: unlockedFor(clue, userId) }
+    },
+
+    addRoutes(router: Hono<AppEnv>, viewedPlayer: (c: Context<AppEnv>) => number | null | undefined) {
+      // The player a request is about; only the family plays.
+      const player = (c: Context<AppEnv>) => {
+        const viewed = viewedPlayer(c)
+        const userId = viewed === undefined ? c.get('userId') : viewed
+        if (!family().some((p) => p.userId === userId)) return null
+        return { userId: userId as number, viewing: viewed !== undefined }
+      }
+      const notPlayer = (c: Context<AppEnv>) => c.json({ error: 'Only the family can play' }, 403)
+
+      // Everything a player sees. No gift IDs, contents or recipients; a paper
+      // only in the notice that a box may be opened.
+      const gameFor = (userId: number) => {
+        const w = world()
+        const seen = repo.listSeen(userId)
+        const clues = w.clues.flatMap((clue) => {
+          const state = clueState(w, clue, userId)
+          if (!state) return []
+          const open = state === 'unlocked'
+          const box = open ? w.presents.find((p) => p.giftId === clue.opensGiftId) : undefined
+          return {
+            id: clue.id,
+            kind: clue.kind,
+            state,
+            prompt: clue.kind === 'step' ? (clue.prompt ?? PLACEHOLDER_TEXT) : null,
+            text: open ? (clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT) : null,
+            openBox: box?.paper ?? null,
+            isNew: !seen.some((s) => s.clueId === clue.id && s.state === state),
+          }
+        })
+
+        // Presents in the order the family first found them.
+        const people = family()
+        const found = w.presents
+          .flatMap((p) => {
+            const first = p.scans.find((s) => w.family.includes(s.userId))
+            return first ? [{ present: p, first }] : []
+          })
+          .sort((a, b) => a.first.scannedAt.localeCompare(b.first.scannedAt))
+        const players = people
+          .map(({ userId: id, name }) => ({
+            name,
+            scans: found.filter((f) => f.present.scans.some((s) => s.userId === id)).length,
+            firsts: found.filter((f) => f.first.userId === id).length,
+          }))
+          .sort((a, b) => b.scans - a.scans || b.firsts - a.firsts || a.name.localeCompare(b.name))
+        return {
+          progress: { ...progress(w.presents, w.family), startPercent: w.settings.startPercent, started: w.started },
+          clues,
+          leaderboard: {
+            players,
+            familyScans: players.reduce((sum, p) => sum + p.scans, 0),
+            firsts: found.map((f, i) => ({
+              number: i + 1,
+              name: people.find((p) => p.userId === f.first.userId)!.name,
+              at: f.first.scannedAt,
+            })),
+          },
+        }
+      }
+
+      router.get('/game', (c) => {
+        const who = player(c)
+        return who ? c.json(gameFor(who.userId)) : notPlayer(c)
+      })
+
+      router.post('/game/seen', (c) => {
+        const who = player(c)
+        if (!who) return notPlayer(c)
+        if (!who.viewing) {
+          repo.markSeen(who.userId, gameFor(who.userId).clues.map((q) => ({ clueId: q.id, state: q.state })))
+        }
+        return c.json({ ok: true })
+      })
+
+      router.post('/game/clues/:id/answer', validate(answerSchema), (c) => {
+        const who = player(c)
+        if (!who) return notPlayer(c)
+        if (who.viewing) return c.json({ error: 'Viewing as a player: answers are not recorded' }, 403)
+        const w = world()
+        const clue = w.clues.find((q) => String(q.id) === c.req.param('id'))
+        if (!clue || clue.kind !== 'step' || !clueState(w, clue, who.userId)) return c.json({ error: 'No such step' }, 404)
+        if (clueState(w, clue, who.userId) === 'unlocked') return c.json({ correct: true, game: gameFor(who.userId) })
+        const { answer } = c.req.valid('json')
+        repo.addAttempt(clue.id, who.userId, answer)
+        const correct = !!clue.answer && normalizeAnswer(answer) === normalizeAnswer(clue.answer)
+        if (correct) repo.addFinds(clue.id, [who.userId], 'answer')
+        return c.json({ correct, game: gameFor(who.userId) })
+      })
+
+      // ── Admin ──
+
+      const boxOf = (giftId: number | null) => (giftId === null ? null : (xmasRepo.getGift(giftId)?.boxId.toUpperCase() ?? null))
+
+      const adminGame = () => {
+        const w = world()
+        const attempts = repo.listAttempts()
+        return {
+          settings: w.settings,
+          progress: { ...progress(w.presents, w.family), started: w.started },
+          players: family(),
+          clues: w.clues.map((clue) => {
+            const opens = w.presents.find((p) => p.giftId === clue.opensGiftId)
+            return {
+              ...clue,
+              boxId: boxOf(clue.giftId),
+              opensBoxId: boxOf(clue.opensGiftId),
+              // The notice names the box by its paper, so it needs one.
+              opensPaper: opens?.paper ?? null,
+              status: family().map((p) => ({
+                ...p,
+                unlocked: clueState(w, clue, p.userId) === 'unlocked',
+                attempts: attempts.filter((a) => a.clueId === clue.id && a.userId === p.userId).length,
+              })),
+            }
+          }),
+        }
+      }
+
+      router.get('/admin/game', (c) => c.json(adminGame()))
+
+      router.put('/admin/game/settings', validate(settingsSchema), (c) => {
+        repo.saveSettings(c.req.valid('json'))
+        return c.json(adminGame())
+      })
+
+      // The input as stored, or why it can't be.
+      const toClue = (input: z.infer<typeof clueSchema>, id: number | null): XmasClueInput | string => {
+        const { kind } = input
+        let giftId: number | null = null
+        if (kind === 'gift') {
+          const gift = input.boxId ? xmasRepo.getGiftByBoxId(input.boxId) : null
+          if (!gift) return 'No present with that box ID'
+          giftId = gift.id
+        }
+        let opensGiftId: number | null = null
+        if (input.opensBoxId) {
+          const gift = xmasRepo.getGiftByBoxId(input.opensBoxId)
+          if (!gift) return 'No box with that ID to open'
+          opensGiftId = gift.id
+        }
+        let publicId: string | null = null
+        if (kind === 'place' && input.tagId) {
+          // The whole tag URL may be pasted.
+          const tag = xmasRepo.getTag(input.tagId.replace(/\/+$/, '').split('/').pop()!)
+          if (!tag) return 'No such tag'
+          if (tag.retired) return "This tag isn't in use"
+          const current = id === null ? null : repo.getClue(id)?.publicId
+          if (tag.assigned && tag.publicId !== current) return 'Tag already assigned'
+          publicId = tag.publicId
+        }
+        const requiresId = kind === 'step' ? (input.requiresId ?? null) : null
+        for (let next = requiresId; next !== null; next = repo.getClue(next)!.requiresId) {
+          if (next === id) return 'Steps can not require each other'
+          if (!repo.getClue(next)) return 'No such required clue'
+        }
+        if (kind === 'step' && !(input.answer && normalizeAnswer(input.answer))) return 'A step needs an answer'
+        if (kind === 'timed' && !input.releaseAt) return 'A timed unlock needs a time'
+        return {
+          kind,
+          label: input.label,
+          text: input.text || null,
+          prompt: kind === 'step' ? input.prompt || null : null,
+          answer: kind === 'step' ? input.answer! : null,
+          releaseAt: input.releaseAt ?? null,
+          needsStart: input.needsStart,
+          requiresId,
+          giftId,
+          publicId,
+          opensGiftId,
+          texts: input.texts.filter((t) => t.text && family().some((p) => p.userId === t.userId)),
+        }
+      }
+
+      const save = (c: Context<AppEnv>, id: number | null, input: z.infer<typeof clueSchema>) => {
+        const clue = toClue(input, id)
+        if (typeof clue === 'string') return c.json({ error: clue }, 422)
+        if (repo.saveClue(id, clue) === false) return c.json({ error: 'That present or tag already has a clue' }, 409)
+        // A tag on a clue has been, or is about to be, written and hidden.
+        if (clue.publicId) xmasRepo.markWritten(clue.publicId)
+        return c.json(adminGame())
+      }
+      const noClue = (c: Context<AppEnv>) => c.json({ error: 'No such clue' }, 404)
+      const found = (c: Context<AppEnv>) => repo.getClue(Number(c.req.param('id')))
+
+      router.post('/admin/game/clues', validate(clueSchema), (c) => save(c, null, c.req.valid('json')))
+      router.put('/admin/game/clues/:id', validate(clueSchema), (c) => {
+        const clue = found(c)
+        return clue ? save(c, clue.id, c.req.valid('json')) : noClue(c)
+      })
+      router.delete('/admin/game/clues/:id', (c) =>
+        repo.deleteClue(Number(c.req.param('id'))) ? c.json(adminGame()) : noClue(c)
+      )
+
+      // Hide a scanned blank tag for a place clue.
+      router.post('/admin/game/clues/:id/tag', validate(tagSchema), (c) => {
+        const clue = found(c)
+        if (!clue || clue.kind !== 'place') return noClue(c)
+        const tag = xmasRepo.getTag(c.req.valid('json').publicId)
+        if (!tag) return c.json({ error: 'No such tag' }, 404)
+        if (tag.retired || tag.assigned) return c.json({ error: 'Tag already used' }, 409)
+        repo.saveClue(clue.id, { ...clue, publicId: tag.publicId })
+        xmasRepo.markWritten(tag.publicId)
+        return c.json(adminGame())
+      })
+
+      router.post('/admin/game/clues/:id/unlock', validate(unlockSchema), (c) => {
+        const clue = found(c)
+        if (!clue) return noClue(c)
+        const { userId } = c.req.valid('json')
+        const ids = family().map((p) => p.userId).filter((id) => userId === 'family' || id === userId)
+        if (ids.length === 0) return c.json({ error: 'No such player' }, 404)
+        repo.addFinds(clue.id, ids, 'admin')
+        return c.json(adminGame())
+      })
+
+      // A tag that will not scan: the present counts as found, and its clue is everyone's.
+      router.post('/admin/game/failsafe', validate(failsafeSchema), (c) => {
+        const gift = xmasRepo.getGiftByBoxId(c.req.valid('json').boxId)
+        if (!gift || gift.retired) return c.json({ error: 'No present with that box ID' }, 404)
+        repo.addFailsafe(gift.id)
+        const clue = repo.listClues().find((q) => q.giftId === gift.id)
+        if (clue) repo.addFinds(clue.id, family().map((p) => p.userId), 'admin')
+        return c.json({ ...adminGame(), unlockedClue: clue?.label ?? null })
+      })
+    },
+  }
+}

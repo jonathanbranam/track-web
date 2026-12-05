@@ -1,0 +1,72 @@
+// Rules of the game engine: when a clue is unlocked, and for whom.
+import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
+import type { XmasClue, XmasFind, XmasGameSettings, XmasPresent } from '../repositories/interfaces'
+
+const ZONE = 'America/New_York'
+
+export const XMAS_GAME_DEFAULTS: XmasGameSettings = {
+  startPercent: 80,
+  shareFrom: '2026-12-23',
+  shareDelayMinutes: 7,
+}
+
+/** Shown where the admin has not entered a text yet. */
+export const PLACEHOLDER_TEXT = '[Clue to come]'
+
+/** Case, spaces and punctuation don't count; '#' does, for note letters. */
+export const normalizeAnswer = (answer: string) => answer.toLowerCase().replace(/[^\p{L}\p{N}#]/gu, '')
+
+export function isReleased(releaseAt: string | null, now: Date): boolean {
+  return releaseAt === null || releaseAt <= formatInTimeZone(now, ZONE, "yyyy-MM-dd'T'HH:mm")
+}
+
+/**
+ * Whether something solved at these times is by now shared with the whole family:
+ * from the share date on, a delay after the solve (or after the date began).
+ */
+export function isShared(solvedAt: string[], settings: XmasGameSettings, now: Date): boolean {
+  const from = fromZonedTime(`${settings.shareFrom}T00:00:00`, ZONE).getTime()
+  const delay = settings.shareDelayMinutes * 60_000
+  return solvedAt.some((at) => Math.max(Date.parse(at), from) + delay <= now.getTime())
+}
+
+export function progress(presents: XmasPresent[], family: number[]) {
+  const found = (p: XmasPresent) => p.failsafe || p.scans.some((s) => family.includes(s.userId))
+  // An untagged present can't be scanned, so it only counts once found.
+  const inPlay = presents.filter((p) => p.tagged || found(p))
+  const count = inPlay.filter(found).length
+  return { found: count, total: inPlay.length, percent: inPlay.length ? Math.floor((100 * count) / inPlay.length) : 0 }
+}
+
+export interface ClueWorld {
+  clues: XmasClue[]
+  finds: XmasFind[]
+  presents: XmasPresent[]
+  settings: XmasGameSettings
+  family: number[]
+  started: boolean
+  now: Date
+}
+
+/** 'unlocked': the player sees it. 'answer': a step open to answer. null: nothing to show. */
+export function clueState(world: ClueWorld, clue: XmasClue, userId: number): 'unlocked' | 'answer' | null {
+  const finds = world.finds.filter((f) => f.clueId === clue.id)
+  // The admin's unlock beats every lock.
+  if (finds.some((f) => f.userId === userId && f.source === 'admin')) return 'unlocked'
+  if (!isReleased(clue.releaseAt, world.now)) return null
+  if (clue.needsStart && !world.started) return null
+  if (clue.kind === 'timed') return 'unlocked'
+
+  const solves =
+    clue.kind === 'gift'
+      ? (world.presents.find((p) => p.giftId === clue.giftId)?.scans ?? []).map((s) => ({ userId: s.userId, at: s.scannedAt }))
+      : finds.filter((f) => f.source !== 'admin').map((f) => ({ userId: f.userId, at: f.createdAt }))
+  const family = solves.filter((s) => world.family.includes(s.userId))
+  if (solves.some((s) => s.userId === userId) || isShared(family.map((s) => s.at), world.settings, world.now)) {
+    return 'unlocked'
+  }
+  if (clue.kind !== 'step') return null
+  const required = world.clues.find((c) => c.id === clue.requiresId)
+  // Requirements can't loop: saving refuses one.
+  return !required || clueState(world, required, userId) === 'unlocked' ? 'answer' : null
+}
