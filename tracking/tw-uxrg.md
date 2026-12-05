@@ -2,14 +2,28 @@
 id = "tw-uxrg"
 title = "Xmas puzzle 2/3: the broken-system gift page (glitching, rogue AI messages)"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-05T14:13:46.722Z"
-updated_at = "2026-12-05T15:55:43.682050Z"
+updated_at = "2026-12-05T16:01:05.755817Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "agent:broken-page",
 ]
+branch = "bridle/broken-page"
+commit = "79ed0a4012d35b7d428c493025bbc6397f21ba7d"
+summary = """
+A saved tag scan now shows players the broken-system page (client-xmas/src/player/BrokenSystem.tsx, broken.css), fed by GET /api/xmas/system, which takes no gift. Admin System screen (/system) edits the software name, good AI name, stage dates and rogue AI lines; /system/preview/1-4 shows any stage. Migration 0047_xmas_settings (table in the backup). CSS/React only, no new dependencies. Spec, openapi.yaml, llm-context.md, CHANGELOG updated. Not browser-verified (dev-servers rule). Commit 198c681.
+
+Assumptions to review:
+- Four stages; stage 1 runs until the 2026-12-13 (failing) date; 12-20 takeover, 12-25 restored. A stage starts at 4 AM Eastern.
+- Defaults: software GIFTNET, good AI ELF. Stage 1 has no rogue lines. {ai} and {system} in lines are replaced by the names.
+- Flickering recipient names are all recipients (family, admin, Beckett, Lola) or noise, whatever the gift.
+- Stage 4 is a clean "System restored" page; no owner reveal (later ticket).
+- The page appears after a scan (including view-as); "My gifts" is unchanged; "Not a gift yet" and retired-tag pages are unchanged.
+- Preview uses saved settings, so save before previewing.
+- The reset of xmas dev data (seed) leaves the settings alone.
+- No component render test (no DOM test setup); the client tests cover the request taking no tag and the name picker, the server test that the response is independent of the gift."""
 ticket = "uxrg"
 +++
 
@@ -96,3 +110,21 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-05T15:33:29.915Z
 readied by external:orchestrator
+
+### note · agent:broken-page · 2026-12-05T16:00:57.842Z
+built: 198c68160a64cfc2f40c8cef2a511049be34d2d5 (branch bridle/broken-page)
+
+### note · agent:broken-page · 2026-12-05T16:00:57.875Z
+done: tw-uxrg broken gift page; 198c68160a64cfc2f40c8cef2a511049be34d2d5 (dev already merged). On that tree: bridle-check exit 0 (5 files, 40 tests), vitest src client-xmas exit 0 (90 files, 1052 tests), build:server 0, build:xmas 0. Summary and assumptions on the ticket (summary exit 0). Branch pushed, not dev. No browser check done.
+Click on preview:
+1. As admin (user 1): header > System. Defaults GIFTNET / ELF / dates 12-13, 12-20, 12-25; "Players see today: 1. Glitching".
+2. Preview 1: title jitters and swaps letters, scan lines, tear, flickering recipient, error code. Preview 2: more of it, failed panel, REBOOTING for 3s every 20s, typed rogue lines. Preview 3: red eye, hijacked, rogue lines. Preview 4: clean "System restored".
+3. Change names/lines, Save, preview again; set takeover before failing, Save: "Not saved".
+4. As a player (or view-as), open an assigned tag /g/<id>: "It is on your list." + broken page; no recipient/box ID/contents; My gifts link works. As admin without view-as, the same URL still shows the admin gift screen; blank tag still offers link/new.
+5. Phone width (header now has a 4th link, check it wraps well); with Reduce Motion on, nothing moves and rogue lines show whole.
+
+### note · agent:manager-1 · 2026-12-05T16:01:05.582Z
+integrated: 79ed0a4012d35b7d428c493025bbc6397f21ba7d (branch bridle/broken-page)
+
+### note · agent:manager-1 · 2026-12-05T16:01:05.755Z
+ticket file moved to docs/tickets/resolved/broken-gift-page-uxrg.md
