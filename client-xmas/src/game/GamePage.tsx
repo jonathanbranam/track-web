@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatScanTime } from '../admin/logic'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue } from './api'
@@ -65,8 +65,12 @@ function Clue({ clue, viewAs, onGame }: { clue: GameClue; viewAs?: number; onGam
 export default function GamePage({ viewAs }: { viewAs?: number }) {
   const [game, setGame] = useState<Game>()
   const [error, setError] = useState('')
+  // One load per visit: a second one (StrictMode) could answer after /seen and drop the NEW marks.
+  const loaded = useRef(false)
 
   useEffect(() => {
+    if (loaded.current) return
+    loaded.current = true
     getGame(viewAs).then(
       (r) => {
         setGame(r)
