@@ -4,7 +4,7 @@ title = "Xmas admin: a game-phase switch so players see only the pre-launch site
 kind = "feature"
 state = "open"
 created_at = "2026-12-05T22:34:57.554Z"
-updated_at = "2026-12-05T22:34:57.823835Z"
+updated_at = "2026-12-05T22:35:19.001183Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "bsqn"
@@ -16,3 +16,6 @@ docs/tickets/open/game-phase-bsqn.md
 
 ### note · external:aide · 2026-12-05T22:34:57.823Z
 readied by external:aide
+
+### note · external:aide · 2026-12-05T22:35:19.001Z
+Readied by aide: the human asked for this directly (quoted in the ticket).
