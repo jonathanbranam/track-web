@@ -85,6 +85,10 @@ export const TABLE_NAMES = [
   'xmas_clue_seen',
   'xmas_gift_failsafes',
   'xmas_game_settings',
+  'xmas_conn_puzzles',
+  'xmas_conn_guesses',
+  'xmas_conn_grants',
+  'xmas_conn_seen',
 ] as const
 
 type Migration = {
@@ -1209,6 +1213,44 @@ export const MIGRATIONS: Migration[] = [
           id         INTEGER PRIMARY KEY CHECK (id = 1),
           data       TEXT NOT NULL,
           started_at TEXT
+        )
+      `)
+    },
+  },
+  {
+    // Connections mini game: puzzles (four named groups of four words, as JSON),
+    // each player's guesses and retries, the admin's unlocks and what was seen.
+    id: '0050_xmas_connections',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_conn_puzzles (
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          release_date  TEXT    NOT NULL,
+          needs_start   INTEGER NOT NULL DEFAULT 0,
+          unlock        TEXT,
+          retry_minutes INTEGER NOT NULL DEFAULT 0,
+          word_groups   TEXT    NOT NULL
+        );
+        CREATE TABLE xmas_conn_guesses (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          puzzle_id  INTEGER NOT NULL REFERENCES xmas_conn_puzzles(id) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          words      TEXT,
+          level      INTEGER,
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE INDEX idx_xmas_conn_guesses ON xmas_conn_guesses(puzzle_id, user_id);
+        CREATE TABLE xmas_conn_grants (
+          puzzle_id INTEGER NOT NULL REFERENCES xmas_conn_puzzles(id) ON DELETE CASCADE,
+          user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          kind      TEXT    NOT NULL CHECK (kind IN ('puzzle', 'clue')),
+          PRIMARY KEY (puzzle_id, user_id, kind)
+        );
+        CREATE TABLE xmas_conn_seen (
+          puzzle_id INTEGER NOT NULL REFERENCES xmas_conn_puzzles(id) ON DELETE CASCADE,
+          user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          kind      TEXT    NOT NULL CHECK (kind IN ('puzzle', 'clue')),
+          PRIMARY KEY (puzzle_id, user_id, kind)
         )
       `)
     },

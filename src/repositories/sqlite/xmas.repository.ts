@@ -16,6 +16,7 @@ import type {
 } from '../interfaces'
 import { SqliteXmasWordRepository } from './xmasWords.repository'
 import { SqliteXmasGameRepository } from './xmasGame.repository'
+import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, type XmasStatus } from '../../utils/xmasStatus'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
@@ -52,10 +53,12 @@ const retiredValue = (retired: boolean) => (retired ? "strftime('%Y-%m-%dT%H:%M:
 export class SqliteXmasRepository implements IXmasRepository {
   readonly words: SqliteXmasWordRepository
   readonly game: SqliteXmasGameRepository
+  readonly connections: SqliteXmasConnectionsRepository
 
   constructor(private db: Database.Database) {
     this.words = new SqliteXmasWordRepository(db)
     this.game = new SqliteXmasGameRepository(db)
+    this.connections = new SqliteXmasConnectionsRepository(db)
   }
 
   getSystemSettings(): XmasSystemSettings {

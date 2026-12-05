@@ -19,6 +19,9 @@ import PuzzlesPage from './admin/PuzzlesPage'
 import ActivityPage from './admin/ActivityPage'
 import CluesPage from './admin/CluesPage'
 import GamePage from './game/GamePage'
+import ConnListPage from './connections/ConnListPage'
+import ConnGamePage from './connections/ConnGamePage'
+import ConnAdminPage from './admin/ConnectionsPage'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
@@ -51,6 +54,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/system" className={navClass}>System</NavLink>
               <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
               <NavLink to="/clues" className={navClass}>Clues</NavLink>
+              <NavLink to="/groups" className={navClass}>Connections</NavLink>
               <NavLink to="/activity" className={navClass}>Activity</NavLink>
             </nav>
           )}
@@ -122,6 +126,9 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/groups" element={page(<ConnAdminPage />)} />}
+        <Route path="/connections" element={page(<ConnListPage viewAs={viewAs?.userId} />)} />
+        <Route path="/connections/:id" element={page(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/hunt" element={page(<GamePage viewAs={viewAs?.userId} />)} />
         <Route path="/words" element={page(<WordListPage viewAs={viewAs?.userId} />)} />
         <Route path="/words/:date" element={page(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />

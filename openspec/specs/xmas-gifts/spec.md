@@ -327,6 +327,19 @@ A word MAY carry an unlock text. Solving SHALL show it to the solver only, until
 - **WHEN** the admin gives a clue to the whole family
 - **THEN** each of them sees it without solving
 
+### Requirement: Connections mini game
+The family SHALL each play their own Connections puzzles: 16 words in a 4x4 grid, in four named groups of four, easiest to hardest by color. A player picks four and submits; a right group locks in as a colored row with its name, a wrong one costs one of four mistakes, and "one away" is said when three are right. Shuffle and deselect SHALL be offered. After four mistakes the player may try again from a full board, after the puzzle's wait (default none). The page shows who in the family solved it. No response to a player SHALL contain a group they have not found (also after failing, or when its unlock is shared). Glitches are cosmetic: a tile garbles briefly, a wrong guess shudders the grid with a Rudy comment, a shuffle sometimes scatters and returns, and now and then one tile shows static until tapped; with reduced motion preferred, the animated and random effects are off.
+
+A puzzle SHALL open at midnight Eastern on its release date and, if so marked, once the puzzle has started. It MAY carry an unlock, shown to its solver, shared per "Sharing near the end", and given by the admin like a word's (see "Clue unlocks and admin override"). The admin SHALL enter, edit and delete puzzles on `/groups`, see attempts, guesses, mistakes and solves per person, and open a puzzle early or give its unlock to one or all. Groups with guesses SHALL NOT be changed. Players list them on `/connections`; the new-since-last-visit banner and activity counts include them. Nothing is recorded while viewing as a player.
+
+#### Scenario: One away
+- **WHEN** a player submits three words of one group and one of another
+- **THEN** they are told one away and lose a mistake
+
+#### Scenario: Four mistakes
+- **WHEN** a player makes a fourth mistake
+- **THEN** the remaining groups are not revealed and they may try again
+
 ### Requirement: New since last visit
 Every player page except a puzzle's own game screen (where it would push the keyboard off a phone) SHALL show a prominent banner for each puzzle that is playable, not guessed at and never opened by that player, and for each unlocked clue they have not been shown, linking to it.
 

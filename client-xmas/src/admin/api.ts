@@ -142,6 +142,24 @@ export interface AdminGame {
   clues: AdminClue[]
 }
 
+export interface ConnInput {
+  releaseDate: string
+  needsStart: boolean
+  unlock: string
+  retryMinutes: number
+  groups: { name: string; words: string[] }[]
+}
+
+export interface AdminConnPuzzle extends Omit<ConnInput, 'unlock'> {
+  id: number
+  unlock: string | null
+  players: { userId: number; name: string; tries: number; guesses: number; mistakes: number; solved: boolean; canPlay: boolean; hasClue: boolean }[]
+}
+
+export interface AdminConnections {
+  puzzles: AdminConnPuzzle[]
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -163,6 +181,14 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const adminApi = {
+  connections: () => request<AdminConnections>('/connections'),
+  saveConnection: (id: number | null, body: ConnInput) =>
+    id === null
+      ? request<AdminConnections>('/connections', 'POST', body)
+      : request<AdminConnections>(`/connections/${id}`, 'PUT', body),
+  deleteConnection: (id: number) => request<AdminConnections>(`/connections/${id}`, 'DELETE'),
+  unlockConnection: (id: number, userId: number | 'family', what: 'puzzle' | 'clue') =>
+    request<AdminConnections>(`/connections/${id}/unlock`, 'POST', { userId, what }),
   game: () => request<AdminGame>('/game'),
   saveGameSettings: (settings: GameSettings) => request<AdminGame>('/game/settings', 'PUT', settings),
   saveClue: (id: number | null, clue: ClueInput) =>

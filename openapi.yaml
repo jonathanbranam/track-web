@@ -5492,6 +5492,148 @@ paths:
         "401": { description: "Not logged in" }
         "403": { description: "Not the admin" }
 
+  /api/xmas/connections:
+    get:
+      tags: [Xmas]
+      summary: 'Connections puzzles the player may see'
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "200": { description: "puzzles: id, guesses, solved, failed, playable, hasClue, newPuzzle, newClue, solvedBy" }
+        "403": { description: "Not in the family" }
+
+  /api/xmas/connections/{id}:
+    get:
+      tags: [Xmas]
+      summary: 'One puzzle for the player; marks it seen'
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "200": { description: "The player view: tiles, found groups only, mistakes, solved, failed, retryAt, clue, solvedBy" }
+        "403": { description: "Not in the family" }
+        "404": { description: "No such puzzle for this player" }
+
+  /api/xmas/connections/{id}/guesses:
+    post:
+      tags: [Xmas]
+      summary: 'Submit four words'
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [words], properties: { words: { type: array, minItems: 4, maxItems: 4, items: { type: string } } } }
+      responses:
+        "201": { description: "result right|one-away|wrong and puzzle" }
+        "403": { description: "Not family, or viewing as" }
+        "404": { description: "No such playable puzzle" }
+        "409": { description: "Over, or already tried" }
+        "422": { description: "Not four words on the board" }
+
+  /api/xmas/connections/{id}/retry:
+    post:
+      tags: [Xmas]
+      summary: 'Start over after four mistakes'
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "201": { description: "puzzle" }
+        "403": { description: "Not family, or viewing as" }
+        "404": { description: "No such playable puzzle" }
+        "409": { description: "Not failed, or still waiting" }
+
+  /api/xmas/admin/connections:
+    get:
+      tags: [Xmas]
+      summary: 'All Connections puzzles (admin)'
+      security:
+        - cookieAuth: []
+      responses:
+        "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+    post:
+      tags: [Xmas]
+      summary: 'Create a puzzle (admin)'
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [releaseDate, groups], properties: { releaseDate: { type: string, format: date }, needsStart: { type: boolean }, unlock: { type: string, nullable: true }, retryMinutes: { type: integer }, groups: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { name: { type: string }, words: { type: array, items: { type: string } } } } } } }
+      responses:
+        "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle" }
+        "409": { description: "Guessed groups cannot change" }
+        "422": { description: "Invalid" }
+
+  /api/xmas/admin/connections/{id}:
+    put:
+      tags: [Xmas]
+      summary: 'Update a puzzle (admin)'
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [releaseDate, groups], properties: { releaseDate: { type: string, format: date }, needsStart: { type: boolean }, unlock: { type: string, nullable: true }, retryMinutes: { type: integer }, groups: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { name: { type: string }, words: { type: array, items: { type: string } } } } } } }
+      responses:
+        "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle" }
+        "409": { description: "Guessed groups cannot change" }
+        "422": { description: "Invalid" }
+    delete:
+      tags: [Xmas]
+      summary: 'Delete a puzzle (admin)'
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle" }
+
+  /api/xmas/admin/connections/{id}/unlock:
+    post:
+      tags: [Xmas]
+      summary: 'Open a puzzle or give its unlock (admin)'
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [userId, what], properties: { userId: { description: 'A family user ID, or the string family' }, what: { type: string, enum: [puzzle, clue] } } }
+      responses:
+        "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle" }
+
   /api/xmas/game:
     get:
       tags: [Xmas]

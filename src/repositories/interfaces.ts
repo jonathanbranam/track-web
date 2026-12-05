@@ -1069,6 +1069,58 @@ export interface IXmasWordRepository {
   listVisits(): XmasVisit[]
 }
 
+export interface XmasConnGroup {
+  name: string
+  words: string[]
+}
+
+/** The admin's view: never send the groups to a player. */
+export interface XmasConnPuzzle {
+  id: number
+  /** Eastern YYYY-MM-DD from which it is open. */
+  releaseDate: string
+  /** Also waits until enough presents are found. */
+  needsStart: boolean
+  unlock: string | null
+  /** Wait after the fourth mistake before another try. */
+  retryMinutes: number
+  /** Easiest first. */
+  groups: XmasConnGroup[]
+}
+
+export interface XmasConnGuess {
+  puzzleId: number
+  userId: number
+  /** Null marks a retry: the board starts over. */
+  words: string[] | null
+  /** The group it matched; null when wrong. */
+  level: number | null
+  createdAt: string
+}
+
+export interface XmasConnMark {
+  puzzleId: number
+  userId: number
+  kind: XmasGrantKind
+}
+
+export interface IXmasConnectionsRepository {
+  /** In release order. */
+  listPuzzles(): XmasConnPuzzle[]
+  getPuzzle(id: number): XmasConnPuzzle | null
+  /** Create (id null) or replace. False when it would change groups already guessed at. */
+  savePuzzle(id: number | null, puzzle: Omit<XmasConnPuzzle, 'id'>): boolean
+  /** With its guesses and unlocks. */
+  deletePuzzle(id: number): boolean
+  /** Oldest first. */
+  listGuesses(): XmasConnGuess[]
+  addGuess(puzzleId: number, userId: number, words: string[] | null, level: number | null): void
+  listGrants(): XmasConnMark[]
+  grant(puzzleId: number, userIds: number[], kind: XmasGrantKind): void
+  listSeen(userId: number): XmasConnMark[]
+  markSeen(puzzleId: number, userId: number, kind: XmasGrantKind): void
+}
+
 export type XmasClueKind = 'gift' | 'place' | 'step' | 'timed'
 
 /** Something that can be unlocked. The admin's view: never send to a player as it is. */
@@ -1161,6 +1213,8 @@ export interface IXmasGameRepository {
 export interface IXmasRepository {
   /** The game engine: shared progress and clues. */
   readonly game: IXmasGameRepository
+  /** The Connections mini game. */
+  readonly connections: IXmasConnectionsRepository
   /** The daily Word Guess and visit tracking. */
   readonly words: IXmasWordRepository
   /** The broken-system page settings; defaults until saved. */

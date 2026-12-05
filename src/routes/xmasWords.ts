@@ -269,6 +269,19 @@ export function addXmasWordRoutes(
         started.add(g.wordId)
         if (words.get(g.wordId) === g.guess) d.solves++
       }
+      // A Connections board counts as a game too, once per puzzle.
+      const boards = new Set<number>()
+      const solvedGroups = new Map<number, Set<number>>()
+      for (const g of xmasRepo.connections.listGuesses().filter((g) => g.userId === userId && g.words)) {
+        const d = day(g.createdAt)
+        d.guesses++
+        if (!boards.has(g.puzzleId)) d.games++
+        boards.add(g.puzzleId)
+        if (g.level === null) continue
+        const found = solvedGroups.get(g.puzzleId) ?? new Set<number>()
+        solvedGroups.set(g.puzzleId, found)
+        if (!found.has(g.level) && found.add(g.level).size === 4) d.solves++
+      }
       return { userId, name, days: [...days.values()].sort((a, b) => b.date.localeCompare(a.date)) }
     })
     return c.json({ players })

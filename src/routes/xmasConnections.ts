@@ -1,0 +1,240 @@
+// The Connections mini game (openspec/specs/xmas-gifts). Mounted on the xmas
+// router, whose admin middleware covers the /admin routes here.
+import type { Context, Hono } from 'hono'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
+import type { IXmasRepository, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
+import type { AppEnv } from '../types'
+import { board, judge, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
+import { isShared } from '../utils/xmasGame'
+import { easternDate } from '../utils/xmasWordGuess'
+
+const word = z.string().trim().min(1).max(20)
+const puzzleSchema = z.object({
+  releaseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  needsStart: z.boolean().default(false),
+  unlock: z.string().trim().max(1000).nullish(),
+  retryMinutes: z.number().int().min(0).max(1440).default(0),
+  groups: z
+    .array(z.object({ name: z.string().trim().min(1).max(60), words: z.array(word).length(4) }))
+    .length(4)
+    .refine((groups) => new Set(groups.flatMap((g) => g.words.map(wordKey))).size === 16, 'All 16 words must differ'),
+})
+const unlockSchema = z.object({
+  userId: z.union([z.number().int(), z.literal('family')]),
+  what: z.enum(['puzzle', 'clue']),
+})
+const guessSchema = z.object({ words: z.array(word).length(4) })
+
+const validate = <T extends z.ZodTypeAny>(schema: T) =>
+  zValidator('json', schema, (result, c) => {
+    if (!result.success) {
+      const issue = result.error.issues[0]
+      return c.json({ error: `${issue.path.join('.')}: ${issue.message}` }, 422)
+    }
+  })
+
+export function addXmasConnectionsRoutes(
+  router: Hono<AppEnv>,
+  xmasRepo: IXmasRepository,
+  viewedPlayer: (c: Context<AppEnv>) => number | null | undefined,
+  isStarted: () => boolean
+) {
+  const repo = xmasRepo.connections
+  const family = (): XmasPlayer[] => xmasRepo.listFamily() ?? []
+
+  // The player a request is about; only the family plays.
+  const player = (c: Context<AppEnv>) => {
+    const viewed = viewedPlayer(c)
+    const userId = viewed === undefined ? c.get('userId') : viewed
+    if (!family().some((p) => p.userId === userId)) return null
+    return { userId: userId as number, viewing: viewed !== undefined }
+  }
+  const notPlayer = (c: Context<AppEnv>) => c.json({ error: 'Only the family can play' }, 403)
+  const noPuzzle = (c: Context<AppEnv>) => c.json({ error: 'No such puzzle' }, 404)
+
+  const boardsOf = (puzzleId: number) => {
+    const all = repo.listGuesses().filter((g) => g.puzzleId === puzzleId)
+    return (userId: number) => board(all.filter((g) => g.userId === userId))
+  }
+
+  // One player's standing on one puzzle.
+  const standing = (puzzle: XmasConnPuzzle, userId: number) => {
+    const boardOf = boardsOf(puzzle.id)
+    const mine = boardOf(userId)
+    const solves = family().flatMap((p) => {
+      const at = boardOf(p.userId).solvedAt
+      return at ? [{ name: p.name, at }] : []
+    })
+    const grants = repo.listGrants().filter((g) => g.puzzleId === puzzle.id && g.userId === userId)
+    const released = puzzle.releaseDate <= easternDate() && (!puzzle.needsStart || isStarted())
+    const playable = released || grants.some((g) => g.kind === 'puzzle')
+    // Down to the wire, one family member's solve gives everyone the clue.
+    const shared =
+      puzzle.unlock !== null && isShared(solves.map((s) => s.at), xmasRepo.game.getSettings(), new Date())
+    const granted = shared || grants.some((g) => g.kind === 'clue')
+    return {
+      ...mine,
+      playable,
+      visible: playable || granted,
+      clue: mine.solvedAt || granted ? puzzle.unlock : null,
+      solvedBy: solves.map((s) => s.name),
+    }
+  }
+
+  // What a player sees. A group is included only once they have found it.
+  const view = (puzzle: XmasConnPuzzle, userId: number) => {
+    const s = standing(puzzle, userId)
+    const found = s.round.flatMap((g) =>
+      g.level === null ? [] : [{ level: g.level, name: puzzle.groups[g.level].name, words: puzzle.groups[g.level].words }]
+    )
+    const done = new Set(found.flatMap((g) => g.words.map(wordKey)))
+    const left = puzzle.groups.flatMap((g) => g.words).filter((w) => !done.has(wordKey(w)))
+    const last = s.round.at(-1)
+    return {
+      id: puzzle.id,
+      // Shuffled differently for each player and each try.
+      tiles: s.playable ? shuffled(left, `${puzzle.id}:${userId}:${s.tries}`) : [],
+      found,
+      mistakes: s.mistakes,
+      maxMistakes: MAX_MISTAKES,
+      solved: s.solvedAt !== null,
+      failed: s.failed,
+      retryAt:
+        s.failed && last ? new Date(Date.parse(last.createdAt) + puzzle.retryMinutes * 60_000).toISOString() : null,
+      playable: s.playable,
+      clue: s.clue,
+      solvedBy: s.solvedBy,
+    }
+  }
+
+  const markSeen = (puzzle: XmasConnPuzzle, userId: number) => {
+    repo.markSeen(puzzle.id, userId, 'puzzle')
+    if (standing(puzzle, userId).clue !== null) repo.markSeen(puzzle.id, userId, 'clue')
+  }
+
+  router.get('/connections', (c) => {
+    const who = player(c)
+    if (!who) return notPlayer(c)
+    const seen = repo.listSeen(who.userId)
+    const unseen = (id: number, kind: XmasGrantKind) => !seen.some((m) => m.puzzleId === id && m.kind === kind)
+    const puzzles = repo.listPuzzles().flatMap((puzzle) => {
+      const s = standing(puzzle, who.userId)
+      if (!s.visible) return []
+      return {
+        id: puzzle.id,
+        guesses: s.guesses,
+        solved: s.solvedAt !== null,
+        failed: s.failed,
+        playable: s.playable,
+        hasClue: s.clue !== null,
+        newPuzzle: s.playable && s.guesses === 0 && unseen(puzzle.id, 'puzzle'),
+        newClue: s.clue !== null && unseen(puzzle.id, 'clue'),
+        solvedBy: s.solvedBy,
+      }
+    })
+    return c.json({ puzzles: puzzles.reverse() })
+  })
+
+  // The puzzle in the path, if this player may see it.
+  const find = (c: Context<AppEnv>, userId: number) => {
+    const puzzle = repo.getPuzzle(Number(c.req.param('id')))
+    return puzzle && standing(puzzle, userId).visible ? puzzle : null
+  }
+
+  router.get('/connections/:id', (c) => {
+    const who = player(c)
+    if (!who) return notPlayer(c)
+    const puzzle = find(c, who.userId)
+    if (!puzzle) return noPuzzle(c)
+    if (!who.viewing) markSeen(puzzle, who.userId)
+    return c.json({ puzzle: view(puzzle, who.userId) })
+  })
+
+  // A playable puzzle the caller may act on, or the refusal.
+  const acting = (c: Context<AppEnv>) => {
+    const who = player(c)
+    if (!who) return { refusal: notPlayer(c) }
+    if (who.viewing) return { refusal: c.json({ error: 'Viewing as a player: guesses are not recorded' }, 403) }
+    const puzzle = find(c, who.userId)
+    if (!puzzle) return { refusal: noPuzzle(c) }
+    const s = standing(puzzle, who.userId)
+    return s.playable ? { puzzle, s, userId: who.userId } : { refusal: noPuzzle(c) }
+  }
+
+  router.post('/connections/:id/guesses', validate(guessSchema), (c) => {
+    const { refusal, puzzle, s, userId } = acting(c)
+    if (refusal) return refusal
+    if (s.solvedAt || s.failed) return c.json({ error: 'This game is over' }, 409)
+    const keys = c.req.valid('json').words.map(wordKey)
+    const done = new Set(s.round.flatMap((g) => (g.level === null ? [] : puzzle.groups[g.level].words.map(wordKey))))
+    const all = puzzle.groups.flatMap((g) => g.words.map(wordKey))
+    if (new Set(keys).size !== 4 || !keys.every((k) => all.includes(k) && !done.has(k))) {
+      return c.json({ error: 'Pick four of the words on the board' }, 422)
+    }
+    if (s.round.some((g) => g.words!.every((w) => keys.includes(wordKey(w))))) {
+      return c.json({ error: 'You already tried those four' }, 409)
+    }
+    const { level, oneAway } = judge(puzzle, keys)
+    repo.addGuess(puzzle.id, userId, keys, level)
+    markSeen(puzzle, userId)
+    const result = level !== null ? 'right' : oneAway ? 'one-away' : 'wrong'
+    return c.json({ result, puzzle: view(puzzle, userId) }, 201)
+  })
+
+  router.post('/connections/:id/retry', (c) => {
+    const { refusal, puzzle, userId } = acting(c)
+    if (refusal) return refusal
+    const { retryAt } = view(puzzle, userId)
+    if (!retryAt) return c.json({ error: 'There is nothing to retry' }, 409)
+    if (Date.parse(retryAt) > Date.now()) return c.json({ error: 'Not yet: Rudy is still locking you out' }, 409)
+    repo.addGuess(puzzle.id, userId, null, null)
+    return c.json({ puzzle: view(puzzle, userId) }, 201)
+  })
+
+  // ── Admin ──
+
+  const adminPuzzles = () => ({
+    puzzles: repo.listPuzzles().map((puzzle) => ({
+      ...puzzle,
+      players: family().map((p) => {
+        const s = standing(puzzle, p.userId)
+        return {
+          ...p,
+          tries: s.tries,
+          guesses: s.guesses,
+          mistakes: s.allMistakes,
+          solved: s.solvedAt !== null,
+          canPlay: s.playable,
+          hasClue: s.clue !== null,
+        }
+      }),
+    })),
+  })
+
+  const save = (c: Context<AppEnv>, id: number | null, input: z.infer<typeof puzzleSchema>) =>
+    repo.savePuzzle(id, { ...input, unlock: input.unlock || null })
+      ? c.json(adminPuzzles())
+      : c.json({ error: 'Players have guessed at these groups: delete the puzzle to change them' }, 409)
+
+  router.get('/admin/connections', (c) => c.json(adminPuzzles()))
+  router.post('/admin/connections', validate(puzzleSchema), (c) => save(c, null, c.req.valid('json')))
+  router.put('/admin/connections/:id', validate(puzzleSchema), (c) => {
+    const puzzle = repo.getPuzzle(Number(c.req.param('id')))
+    return puzzle ? save(c, puzzle.id, c.req.valid('json')) : noPuzzle(c)
+  })
+  router.delete('/admin/connections/:id', (c) =>
+    repo.deletePuzzle(Number(c.req.param('id'))) ? c.json(adminPuzzles()) : noPuzzle(c)
+  )
+
+  // Open a puzzle early, or hand out its clue, whether or not it is solved.
+  router.post('/admin/connections/:id/unlock', validate(unlockSchema), (c) => {
+    const puzzle = repo.getPuzzle(Number(c.req.param('id')))
+    if (!puzzle) return noPuzzle(c)
+    const { userId, what } = c.req.valid('json')
+    const ids = family().map((p) => p.userId).filter((id) => userId === 'family' || id === userId)
+    if (ids.length === 0) return c.json({ error: 'No such player' }, 404)
+    repo.grant(puzzle.id, ids, what)
+    return c.json(adminPuzzles())
+  })
+}
