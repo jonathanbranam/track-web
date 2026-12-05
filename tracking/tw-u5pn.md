@@ -2,11 +2,14 @@
 id = "tw-u5pn"
 title = "Xmas player theme: build a few color themes the admin can switch between, CRT green + muted red first"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-05T22:35:13.397Z"
-updated_at = "2026-12-05T22:41:19.902234Z"
+updated_at = "2026-12-05T22:54:15.644949Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:player-theme",
+]
 ticket = "u5pn"
 +++
 
