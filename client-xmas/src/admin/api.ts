@@ -61,6 +61,7 @@ export interface Family {
 }
 
 export interface SystemSettings {
+  decoyNames: string[]
   systemName: string
   goodAiName: string
   stageDates: { failing: string; takeover: string; restored: string }

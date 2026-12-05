@@ -234,7 +234,7 @@ describe('xmas routes', () => {
   it('says when there is no family group', async () => {
     socialRepo.createGroup('Neighbors', null, 1)
     const res = await send(admin, 'GET', '/admin/players')
-    expect(await res.json()).toEqual({ groupFound: false, players: [], recipients: ['owner', 'Beckett', 'Lola'] })
+    expect(await res.json()).toEqual({ groupFound: false, players: [], recipients: ['Dad', 'Beckett', 'Lola'] })
     expect((await send(admin, 'GET', `/scans?viewAs=${playerId}`)).status).toBe(404)
   })
 
@@ -461,7 +461,7 @@ describe('xmas routes', () => {
 
   it('offers the admin and the dogs as recipients', async () => {
     const body = (await (await send(admin, 'GET', '/admin/players')).json()) as { recipients: string[] }
-    expect(body.recipients).toEqual(expect.arrayContaining(['owner', 'Beckett', 'Lola']))
+    expect(body.recipients).toEqual(expect.arrayContaining(['Dad', 'Beckett', 'Lola']))
   })
 
   it('hands out one unwritten tag until it is marked written, then another', async () => {
@@ -630,6 +630,29 @@ describe('xmas broken-system page', () => {
     }
     repo.updateGift(made.gift.id, { recipient: 'Beckett' })
     expect(await system()).toEqual(before)
+  })
+
+  it('shows Dad and Mom for stored names, and flickers editable decoys that are never recipients', async () => {
+    const stored = ['owner', 'Jonathan', 'Tiffany', 'mom', 'Lola'].map((name) => {
+      const made = repo.createGift(null, name, null)
+      if (!made.ok) throw new Error(made.error)
+      return made.gift.recipient
+    })
+    expect(stored).toEqual(['Dad', 'Dad', 'Mom', 'Mom', 'Lola'])
+
+    const { settings } = await (await send(admin, 'GET', '/admin/system')).json()
+    expect((await system()).names).toEqual(expect.arrayContaining(['Dad', 'Hal', 'Mrs. Claus', '???']))
+    const { recipients } = await (await send(admin, 'GET', '/admin/players')).json()
+    expect(recipients).not.toContain('Hal')
+
+    expect((await send(admin, 'PUT', '/admin/system', { ...settings, decoyNames: [] })).status).toBe(200)
+    expect((await system()).names).toEqual(recipients)
+
+    // Settings saved before decoys existed take the default list.
+    const { decoyNames, ...old } = settings
+    repo.saveSystemSettings(old)
+    expect(repo.getSystemSettings().decoyNames).toEqual(decoyNames)
+    repo.saveSystemSettings(settings)
   })
 
   it('picks the stage by date, from 4 AM Eastern, and sends only its lines', async () => {

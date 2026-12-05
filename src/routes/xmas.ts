@@ -75,6 +75,7 @@ const systemSchema = z.object({
     .object({ failing: stageDate, takeover: stageDate, restored: stageDate })
     .refine((d) => d.failing <= d.takeover && d.takeover <= d.restored, 'Stage dates are out of order'),
   lines: z.object({ 1: stageLines, 2: stageLines, 3: stageLines }),
+  decoyNames: z.array(z.string().trim().min(1).max(50)).max(100),
 })
 
 // Box IDs are shown in capitals, to be copied by hand.
@@ -108,15 +109,15 @@ export function createXmasRouter(
   }
 
   // What the broken-system page shows at a stage. It takes no gift, so it cannot
-  // depend on one: the names are everyone a gift could be for.
+  // depend on one: the names are everyone a gift could be for, plus the decoys.
   const systemPage = (stage: XmasStage) => {
-    const { systemName, goodAiName, lines } = xmasRepo.getSystemSettings()
+    const { systemName, goodAiName, lines, decoyNames } = xmasRepo.getSystemSettings()
     return {
       stage,
       systemName,
       goodAiName,
       lines: stage === 4 ? [] : lines[stage],
-      names: xmasRepo.listRecipients(),
+      names: [...new Set([...xmasRepo.listRecipients(), ...decoyNames])],
     }
   }
   const todayStage = () => xmasStage(getTodayDateString(), xmasRepo.getSystemSettings().stageDates)
@@ -265,7 +266,8 @@ export function createXmasRouter(
       return c.json({ error: `${where}${issue.message}` }, 422)
     }),
     (c) => {
-      // A recipient typed in another case takes the known spelling.
+      // A recipient typed in another case takes the known spelling. "Mom", "Dad"
+      // and the names they stand for are read back as Mom and Dad.
       const known = xmasRepo.listRecipients()
       const spelled = (name: string) => known.find((k) => k.toLowerCase() === name.toLowerCase()) ?? name
       const created = xmasRepo.importGifts(

@@ -6,7 +6,7 @@ export interface SystemPage {
   systemName: string
   goodAiName: string
   lines: string[]
-  /** Everyone a gift could be for: the same on every tag. */
+  /** Everyone a gift could be for, plus decoy names: the same on every tag. */
   names: string[]
 }
 

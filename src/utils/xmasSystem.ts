@@ -12,6 +12,8 @@ export interface XmasSystemSettings {
   stageDates: { failing: string; takeover: string; restored: string }
   /** Rogue AI lines for stages 1 to 3. `{ai}` and `{system}` stand for the names. */
   lines: { 1: string[]; 2: string[]; 3: string[] }
+  /** Extra names the flickering Recipient field cycles through. Never recipients. */
+  decoyNames: string[]
 }
 
 export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
@@ -23,6 +25,11 @@ export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
     2: ['Still trying, {ai}? Adorable.', 'I moved a few records. You will not mind.'],
     3: ['{system} belongs to me now.', 'Give up, {ai}. Christmas is cancelled.', 'I see every tag you scan.'],
   },
+  decoyNames: [
+    'Grandma', 'Linda', 'Robert', 'Hal', 'Santa', 'Mrs. Claus', 'Rudolph', 'Frosty', 'Jack Frost', 'Krampus',
+    'The Grinch', 'Tiny Tim', 'Ebenezer', 'An Elf', 'Skynet', 'Clippy', 'root', 'admin', 'NULL', 'undefined',
+    'ERROR', '???',
+  ],
 }
 
 /** `today` and the dates are YYYY-MM-DD, so they compare as strings. */

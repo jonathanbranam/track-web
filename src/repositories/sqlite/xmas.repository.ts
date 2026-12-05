@@ -18,7 +18,7 @@ import { SqliteXmasWordRepository } from './xmasWords.repository'
 import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { generateXmasId } from '../../utils/xmasIds'
-import { XMAS_DOGS, type XmasStatus } from '../../utils/xmasStatus'
+import { XMAS_DOGS, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
 
 interface GiftRow {
@@ -63,7 +63,8 @@ export class SqliteXmasRepository implements IXmasRepository {
 
   getSystemSettings(): XmasSystemSettings {
     const data = this.db.prepare('SELECT data FROM xmas_settings WHERE id = 1').pluck().get() as string | undefined
-    return data ? (JSON.parse(data) as XmasSystemSettings) : XMAS_SYSTEM_DEFAULTS
+    // Settings saved before a field existed take its default.
+    return data ? { ...XMAS_SYSTEM_DEFAULTS, ...(JSON.parse(data) as Partial<XmasSystemSettings>) } : XMAS_SYSTEM_DEFAULTS
   }
 
   saveSystemSettings(settings: XmasSystemSettings): void {
@@ -338,13 +339,18 @@ export class SqliteXmasRepository implements IXmasRepository {
       .sort((a, b) => a.name.localeCompare(b.name))
   }
 
-  listRecipients(): string[] {
+  private adminName(): string | null {
     const admin = this.db.prepare('SELECT email, display_name FROM users WHERE id = 1').get() as
       | { email: string; display_name: string | null }
       | undefined
+    return admin ? admin.display_name?.trim() || admin.email.split('@')[0] : null
+  }
+
+  listRecipients(): string[] {
+    const admin = this.adminName()
     const names = (this.listFamily() ?? []).map((p) => p.name)
-    if (admin) names.push(admin.display_name?.trim() || admin.email.split('@')[0])
-    return [...new Set([...names, ...XMAS_DOGS])]
+    if (admin) names.push(admin)
+    return [...new Set([...names.map((n) => xmasRecipientLabel(n, admin)), ...XMAS_DOGS])]
   }
 
   listPapers(): string[] {
@@ -419,11 +425,12 @@ export class SqliteXmasRepository implements IXmasRepository {
       list.push({ userId: s.user_id, userName: s.user_name, scannedAt: s.scanned_at })
       byGift.set(s.gift_id, list)
     }
+    const admin = this.adminName()
     return rows.map((r) => ({
       id: r.id,
       publicId: r.public_id,
       boxId: r.box_id,
-      recipient: r.recipient,
+      recipient: r.recipient && xmasRecipientLabel(r.recipient, admin),
       note: r.note,
       paper: r.paper,
       status: r.status,

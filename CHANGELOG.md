@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Xmas: as gift recipients, Jonathan shows as Dad and Tiffany as Mom; the broken-system page's flickering Recipient field also cycles an admin-editable list of extra themed names (System screen) (tw-dajm).
+
 ### Added
 
 - Xmas: Connections mini game (`/connections`): 16 words, four groups, four mistakes then try again, on-theme glitches, unlocks shared and overridable like the other puzzles; admin screen `/groups`; migration `0050_xmas_connections` (tw-hkws).

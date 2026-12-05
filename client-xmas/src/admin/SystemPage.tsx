@@ -21,6 +21,7 @@ export default function SystemSettingsPage() {
   const [settings, setSettings] = useState<SystemSettings>()
   // Edited as text, so a new line can be typed.
   const [lines, setLines] = useState<Lines>({ 1: '', 2: '', 3: '' })
+  const [decoys, setDecoys] = useState('')
   const [stage, setStage] = useState(1)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -28,6 +29,7 @@ export default function SystemSettingsPage() {
   const show = (r: { settings: SystemSettings; stage: number }) => {
     setSettings(r.settings)
     setStage(r.stage)
+    setDecoys(r.settings.decoyNames.join('\n'))
     const { lines } = r.settings
     setLines({ 1: lines[1].join('\n'), 2: lines[2].join('\n'), 3: lines[3].join('\n') })
   }
@@ -52,12 +54,13 @@ export default function SystemSettingsPage() {
         await adminApi.saveSystem({
           ...settings,
           lines: { 1: nonBlank(lines[1]), 2: nonBlank(lines[2]), 3: nonBlank(lines[3]) },
+          decoyNames: nonBlank(decoys),
         })
       )
       setMessage('Saved')
     } catch (err) {
       setMessage(
-        `Not saved: ${(err as Error).message}. Dates must be in order; at most 30 lines per stage, 200 characters each.`
+        `Not saved: ${(err as Error).message}. Dates must be in order; at most 30 lines per stage, 200 characters each; at most 100 extra names, 50 characters each.`
       )
     } finally {
       setBusy(false)
@@ -115,6 +118,21 @@ export default function SystemSettingsPage() {
             />
           </label>
         ))}
+        <label>
+          Extra names in the flickering Recipient field
+          <textarea
+            className={input}
+            rows={8}
+            value={decoys}
+            onChange={(e) => {
+              setDecoys(e.target.value)
+              setMessage('')
+            }}
+          />
+        </label>
+        <p className="text-sm text-gray-400">
+          One per line. They flash by with the real recipients and are never offered as one.
+        </p>
         <button className="py-2 rounded-lg bg-green-700 font-semibold disabled:opacity-50" disabled={busy}>
           Save
         </button>

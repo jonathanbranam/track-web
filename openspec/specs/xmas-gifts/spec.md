@@ -158,7 +158,7 @@ The admin SHALL be able to list all gifts with box ID, public ID, recipient, not
 - **THEN** the recipient changes and the note, paper, box ID and public ID do not
 
 ### Requirement: The family
-The family SHALL be every member of the group named "Branams" (matched ignoring case; "Branam" is accepted too) except user 1, named by display name (or the start of the email when there is none). An admin-only API SHALL return it. If several groups match, one created by user 1 wins. The recipients offered for a gift SHALL be the family, the admin (user 1) and the dogs Beckett and Lola, who are not users and never log in. A gift's recipient SHALL be stored as a name string, and existing ones SHALL keep showing whether or not they match a member.
+The family SHALL be every member of the group named "Branams" (matched ignoring case; "Branam" is accepted too) except user 1, named by display name (or the start of the email when there is none). An admin-only API SHALL return it. If several groups match, one created by user 1 wins. The recipients offered for a gift SHALL be the family, the admin (user 1) and the dogs Beckett and Lola, who are not users and never log in. A gift's recipient SHALL be stored as a name string, and existing ones SHALL keep showing whether or not they match a member. As a recipient, the admin SHALL be shown as Dad and Tiffany (first name) as Mom, whether stored under their own name or as Dad or Mom; account display names SHALL NOT change, and player names (view-as, leaderboard) are unaffected.
 
 #### Scenario: Group members
 - **WHEN** the admin opens the view-as picker
@@ -166,7 +166,11 @@ The family SHALL be every member of the group named "Branams" (matched ignoring 
 
 #### Scenario: Recipients
 - **WHEN** the admin opens a gift form or the Gifts list person filter
-- **THEN** it offers the group's members, the admin, Beckett and Lola
+- **THEN** it offers the group's members, the admin as Dad, Beckett and Lola
+
+#### Scenario: Mom and Dad
+- **WHEN** a gift is stored for the admin's name or for Tiffany
+- **THEN** admin screens show and filter it as Dad or Mom
 
 #### Scenario: No family group
 - **WHEN** no group has a matching name
@@ -285,7 +289,7 @@ The admin (user 1, session cookie) SHALL be able to view the player screens as o
 
 
 ### Requirement: Broken-system page
-After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the recipient names (see "The family"). It SHALL NOT depend on the scanned gift: a flickering recipient field shows any recipient name or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list.
+After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the names: the recipients (see "The family") and the admin's extra decoy names. It SHALL NOT depend on the scanned gift: a flickering recipient field shows any of those names or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list.
 
 #### Scenario: Same page for any recipient
 - **WHEN** a gift's recipient changes
@@ -299,7 +303,7 @@ There SHALL be four stages: 1 glitching (jitter, swapped letters, scan lines, an
 - **THEN** players see stage 3 with its lines only
 
 ### Requirement: Broken-system settings and preview
-The admin SHALL have a System screen (`/system`) to edit the software name (default GIFTNET), the good AI name (default ELF), the three stage dates (in order) and the rogue AI lines by stage, and SHALL be able to preview any stage (`/system/preview/<stage>`) with the saved settings without changing dates.
+The admin SHALL have a System screen (`/system`) to edit the software name (default GIFTNET), the good AI name (default ELF), the three stage dates (in order), the rogue AI lines by stage and the extra decoy names (a default Christmas-and-computer themed list, all removable; decoys are never offered as recipients), and SHALL be able to preview any stage (`/system/preview/<stage>`) with the saved settings without changing dates.
 
 #### Scenario: Preview
 - **WHEN** the admin previews stage 3 in early December

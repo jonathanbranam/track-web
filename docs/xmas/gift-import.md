@@ -14,7 +14,7 @@ pick a `.json` file. Each entry becomes a new gift with no tag and its own box I
 | Key | Required | Meaning |
 |---|---|---|
 | `name` | yes | What the gift is, 1 to 200 characters |
-| `recipient` | no | Who it is for, up to 50 characters. A family member, the admin, `Beckett` or `Lola` in any case takes that spelling; any other name is kept as typed |
+| `recipient` | no | Who it is for, up to 50 characters. A family member, `Mom`, `Dad`, `Beckett` or `Lola` in any case takes that spelling (the admin's name or `Jonathan` shows as `Dad`, `Tiffany` as `Mom`); any other name is kept as typed |
 | `status` | no | `Not purchased` (default), `Ordered`, `Delivered`, `In hand`, `Wrapped` or `Under the tree`, any case; the codes `not_purchased` ... `under_tree` also work |
 | `notes` | no | Free text, up to 2000 characters |
 

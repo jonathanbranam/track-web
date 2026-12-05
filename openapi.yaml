@@ -5262,7 +5262,7 @@ paths:
                   systemName: { type: string }
                   goodAiName: { type: string }
                   lines: { type: array, items: { type: string } }
-                  names: { type: array, items: { type: string }, description: Everyone a gift could be for, independent of any gift }
+                  names: { type: array, items: { type: string }, description: "Everyone a gift could be for (the admin as Dad, Tiffany as Mom) plus the decoy names, independent of any gift" }
         "401": { description: Not logged in }
 
   /api/xmas/admin/system:
@@ -5286,8 +5286,9 @@ paths:
           application/json:
             schema:
               type: object
-              required: [systemName, goodAiName, stageDates, lines]
+              required: [systemName, goodAiName, stageDates, lines, decoyNames]
               properties:
+                decoyNames: { type: array, maxItems: 100, items: { type: string, maxLength: 50 }, description: Extra names for the flickering Recipient field; never recipients }
                 systemName: { type: string, maxLength: 40 }
                 goodAiName: { type: string, maxLength: 40 }
                 stageDates:
@@ -5330,7 +5331,7 @@ paths:
                   systemName: { type: string }
                   goodAiName: { type: string }
                   lines: { type: array, items: { type: string } }
-                  names: { type: array, items: { type: string }, description: Everyone a gift could be for, independent of any gift }
+                  names: { type: array, items: { type: string }, description: "Everyone a gift could be for (the admin as Dad, Tiffany as Mom) plus the decoy names, independent of any gift" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
         "404": { description: No such stage }

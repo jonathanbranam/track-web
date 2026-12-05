@@ -6,6 +6,19 @@ export type XmasStatus = (typeof XMAS_STATUSES)[number]
 /** Recipients who are not users and never log in. */
 export const XMAS_DOGS = ['Beckett', 'Lola']
 
+/**
+ * The name a recipient goes by in xmas: the admin is Dad and Tiffany is Mom.
+ * Applied when read, so gifts stored under their own names keep working and
+ * account display names are untouched.
+ */
+export function xmasRecipientLabel(name: string, adminName: string | null): string {
+  const key = name.trim().toLowerCase()
+  if (key === 'dad' || key === 'jonathan' || key === adminName?.toLowerCase()) return 'Dad'
+  const first = key.split(/[\s.]+/)[0]
+  if (key === 'mom' || first === 'tiffany') return 'Mom'
+  return name
+}
+
 const LABELS: Record<XmasStatus, string> = {
   not_purchased: 'Not purchased',
   ordered: 'Ordered',
