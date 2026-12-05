@@ -22,3 +22,4 @@
 {"actor":"external:orchestrator","at":"2026-12-05T16:19:49.096307Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-05T16:25:19.935214Z","from":"open","task":"tw-hkws","to":"planned"}
 {"actor":"agent:xmas-engine","at":"2026-12-05T16:25:38.754728Z","from":"claimed","task":"tw-3g92","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-05T16:25:47.746038Z","from":"built","task":"tw-3g92","to":"integrated"}
