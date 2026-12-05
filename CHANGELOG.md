@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas: a scanned gift now shows the player a broken gift tracking system (glitches that worsen through four stages by date, rogue AI lines; the same page whatever the gift), with an admin System screen for the names, stage dates and lines and a preview of each stage; migration `0047_xmas_settings` (tw-uxrg).
 - Xmas: link a tag to a gift either way round (Scan tag now on a gift, held on the server for 30 seconds; or scan a blank tag and Pick a gift), retire a tag on its own, and replace a gift's tag, retiring (default) or freeing the old one; migration `0046_xmas_armed` (tw-64fn).
 - Xmas: Write tags page (`/write`) for NFC Tools: the next unwritten tag's URL without `https://`, Copy and Written; tags are tracked as written (an admin scan marks one too), and Delete all blank tags now keeps written ones; migration `0045_xmas_tag_written` (tw-64fn).
 - Xmas: gifts can exist before their tags (New gift (no tag), or a JSON list import, `docs/xmas/gift-import.md`), each with a status and notes; Jonathan and the dogs Beckett and Lola are recipients; the box ID on the Gifts list opens the gift; players are sent only scan times; migration `0044_xmas_gift_untagged` (ticket tw-64fn).

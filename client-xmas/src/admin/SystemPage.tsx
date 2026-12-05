@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { adminApi, type SystemSettings } from './api'
+
+export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
+
+const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
+const DATES = [
+  ['failing', 'Stage 2 (failing) starts'],
+  ['takeover', 'Stage 3 (takeover) starts'],
+  ['restored', 'Stage 4 (restored) starts'],
+] as const
+const LINE_STAGES = [1, 2, 3] as const
+
+type Lines = Record<(typeof LINE_STAGES)[number], string>
+
+const nonBlank = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
+
+/** Settings for the broken-system page players see, and a preview of each stage. */
+export default function SystemSettingsPage() {
+  const [settings, setSettings] = useState<SystemSettings>()
+  // Edited as text, so a new line can be typed.
+  const [lines, setLines] = useState<Lines>({ 1: '', 2: '', 3: '' })
+  const [stage, setStage] = useState(1)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const show = (r: { settings: SystemSettings; stage: number }) => {
+    setSettings(r.settings)
+    setStage(r.stage)
+    const { lines } = r.settings
+    setLines({ 1: lines[1].join('\n'), 2: lines[2].join('\n'), 3: lines[3].join('\n') })
+  }
+
+  useEffect(() => {
+    adminApi.system().then(show, (e: Error) => setMessage(e.message))
+  }, [])
+
+  if (!settings) return <p className="p-4 text-gray-400">{message || 'Loading...'}</p>
+
+  const change = (changes: Partial<SystemSettings>) => {
+    setSettings({ ...settings, ...changes })
+    setMessage('')
+  }
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setMessage('')
+    try {
+      show(
+        await adminApi.saveSystem({
+          ...settings,
+          lines: { 1: nonBlank(lines[1]), 2: nonBlank(lines[2]), 3: nonBlank(lines[3]) },
+        })
+      )
+      setMessage('Saved')
+    } catch (err) {
+      setMessage(
+        `Not saved: ${(err as Error).message}. Dates must be in order; at most 30 lines per stage, 200 characters each.`
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <h1 className="font-semibold">Broken system page</h1>
+      <p className="text-gray-400">Players see today: {STAGE_NAMES[stage - 1]}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {STAGE_NAMES.map((name, i) => (
+          <Link key={name} to={`/system/preview/${i + 1}`} className="py-2 rounded-lg bg-violet-600 text-center">
+            Preview {name}
+          </Link>
+        ))}
+      </div>
+      <p className="text-sm text-gray-400">Previews use the saved settings.</p>
+
+      <form className="flex flex-col gap-3" onSubmit={save}>
+        <label>
+          Software name
+          <input className={input} required maxLength={40} value={settings.systemName} onChange={(e) => change({ systemName: e.target.value })} />
+        </label>
+        <label>
+          Good AI name
+          <input className={input} required maxLength={40} value={settings.goodAiName} onChange={(e) => change({ goodAiName: e.target.value })} />
+        </label>
+        {DATES.map(([key, label]) => (
+          <label key={key}>
+            {label}
+            <input
+              className={input}
+              type="date"
+              required
+              value={settings.stageDates[key]}
+              onChange={(e) => change({ stageDates: { ...settings.stageDates, [key]: e.target.value } })}
+            />
+          </label>
+        ))}
+        <p className="text-sm text-gray-400">
+          A stage begins at 4 AM Eastern. Rogue AI lines: one per line; {'{ai}'} is the good AI, {'{system}'} the software.
+        </p>
+        {LINE_STAGES.map((n) => (
+          <label key={n}>
+            Rogue AI lines, stage {STAGE_NAMES[n - 1]}
+            <textarea
+              className={input}
+              rows={4}
+              value={lines[n]}
+              onChange={(e) => {
+                setLines({ ...lines, [n]: e.target.value })
+                setMessage('')
+              }}
+            />
+          </label>
+        ))}
+        <button className="py-2 rounded-lg bg-green-700 font-semibold disabled:opacity-50" disabled={busy}>
+          Save
+        </button>
+        {message && <p role="status" className="text-amber-300">{message}</p>}
+      </form>
+    </div>
+  )
+}

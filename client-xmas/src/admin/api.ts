@@ -8,6 +8,8 @@ export interface Tag {
   url: string
 }
 
+import type { SystemPage } from '../player/system'
+
 export type { Status }
 
 export interface Gift {
@@ -56,6 +58,13 @@ export interface Family {
   recipients: string[]
 }
 
+export interface SystemSettings {
+  systemName: string
+  goodAiName: string
+  stageDates: { failing: string; takeover: string; restored: string }
+  lines: { 1: string[]; 2: string[]; 3: string[] }
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -77,6 +86,10 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const adminApi = {
+  system: () => request<{ settings: SystemSettings; stage: number }>('/system'),
+  saveSystem: (settings: SystemSettings) =>
+    request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
+  previewSystem: (stage: string) => request<SystemPage>(`/system/preview/${encodeURIComponent(stage)}`),
   players: () => request<Family>('/players'),
   tags: () => request<{ tags: Tag[] }>('/tags'),
   createTags: (count: number) => request<{ tags: Tag[] }>('/tags', 'POST', { count }),

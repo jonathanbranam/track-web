@@ -16,6 +16,7 @@ import type {
 } from '../interfaces'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, type XmasStatus } from '../../utils/xmasStatus'
+import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
 
 interface GiftRow {
   id: number
@@ -48,6 +49,17 @@ const retiredValue = (retired: boolean) => (retired ? "strftime('%Y-%m-%dT%H:%M:
 
 export class SqliteXmasRepository implements IXmasRepository {
   constructor(private db: Database.Database) {}
+
+  getSystemSettings(): XmasSystemSettings {
+    const data = this.db.prepare('SELECT data FROM xmas_settings WHERE id = 1').pluck().get() as string | undefined
+    return data ? (JSON.parse(data) as XmasSystemSettings) : XMAS_SYSTEM_DEFAULTS
+  }
+
+  saveSystemSettings(settings: XmasSystemSettings): void {
+    this.db
+      .prepare('INSERT INTO xmas_settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data')
+      .run(JSON.stringify(settings))
+  }
 
   // Public and box IDs share one space: no ID may be close to any other.
   private allIds(): string[] {

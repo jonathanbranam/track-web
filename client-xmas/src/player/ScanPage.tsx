@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { recordScan } from './api'
+import BrokenSystem from './BrokenSystem'
+import { getSystem, type SystemPage } from './system'
 import type { ScanOutcome } from './logic'
 
 const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
@@ -16,6 +18,7 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
   const request = useRef<Promise<ScanOutcome>>(undefined)
   const [outcome, setOutcome] = useState<ScanOutcome | 'error'>()
   const [attempt, setAttempt] = useState(0)
+  const [system, setSystem] = useState<SystemPage>()
 
   useEffect(() => {
     let live = true
@@ -29,6 +32,11 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
     }
   }, [attempt])
 
+  // A saved scan shows the broken system. Without it, the plain text stands.
+  useEffect(() => {
+    if (outcome === 'saved') getSystem().then(setSystem, () => {})
+  }, [outcome])
+
   const retry = () => {
     request.current = undefined
     setOutcome(undefined)
@@ -39,6 +47,11 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
     <div className="p-4 text-center flex flex-col gap-4 items-center">
       {outcome === undefined ? (
         <p className="text-gray-400">Loading...</p>
+      ) : outcome === 'saved' && system ? (
+        <>
+          <p className="font-semibold">{TEXT.saved.detail}</p>
+          <BrokenSystem page={system} />
+        </>
       ) : (
         <div role={outcome === 'error' ? 'alert' : undefined}>
           <h1 className="text-xl font-bold">{TEXT[outcome].title}</h1>

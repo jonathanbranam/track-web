@@ -9,6 +9,8 @@ import WriteTagsPage from './admin/WriteTagsPage'
 import { isAdmin } from './admin/logic'
 import { rememberGiftPath } from './returnPath'
 import ViewAsPicker from './admin/ViewAsPicker'
+import SystemSettingsPage from './admin/SystemPage'
+import SystemPreviewPage from './admin/SystemPreviewPage'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
@@ -38,6 +40,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/" end className={navClass}>Gifts</NavLink>
               <NavLink to="/tags" className={navClass}>Tags</NavLink>
               <NavLink to="/write" className={navClass}>Write</NavLink>
+              <NavLink to="/system" className={navClass}>System</NavLink>
             </nav>
           )}
           {isAdmin(userId) && !viewAs && <ViewAsPicker onPick={onViewAs} />}
@@ -92,6 +95,8 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/tags" element={page(<TagsPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/gifts/:id" element={page(<GiftByIdPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
         <Route path="/g/:publicId" element={page(<GiftPage viewAs={viewAs} />)} />
         <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>

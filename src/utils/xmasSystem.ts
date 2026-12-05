@@ -1,0 +1,34 @@
+// The "broken gift system" page players see after a scan: its editable settings
+// and which stage a date falls in. Nothing here knows about any gift.
+
+export const XMAS_STAGES = [1, 2, 3, 4] as const
+/** 1 glitching, 2 failing, 3 rogue AI takeover, 4 restored. */
+export type XmasStage = (typeof XMAS_STAGES)[number]
+
+export interface XmasSystemSettings {
+  systemName: string
+  goodAiName: string
+  /** Eastern YYYY-MM-DD on which stages 2, 3 and 4 begin. Stage 1 runs until the first. */
+  stageDates: { failing: string; takeover: string; restored: string }
+  /** Rogue AI lines for stages 1 to 3. `{ai}` and `{system}` stand for the names. */
+  lines: { 1: string[]; 2: string[]; 3: string[] }
+}
+
+export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
+  systemName: 'GIFTNET',
+  goodAiName: 'ELF',
+  stageDates: { failing: '2026-12-13', takeover: '2026-12-20', restored: '2026-12-25' },
+  lines: {
+    1: [],
+    2: ['Still trying, {ai}? Adorable.', 'I moved a few records. You will not mind.'],
+    3: ['{system} belongs to me now.', 'Give up, {ai}. Christmas is cancelled.', 'I see every tag you scan.'],
+  },
+}
+
+/** `today` and the dates are YYYY-MM-DD, so they compare as strings. */
+export function xmasStage(today: string, dates: XmasSystemSettings['stageDates']): XmasStage {
+  if (today >= dates.restored) return 4
+  if (today >= dates.takeover) return 3
+  if (today >= dates.failing) return 2
+  return 1
+}

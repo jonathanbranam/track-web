@@ -71,6 +71,7 @@ export const TABLE_NAMES = [
   'xmas_gifts',
   'xmas_scans',
   'xmas_armed',
+  'xmas_settings',
 ] as const
 
 type Migration = {
@@ -1079,6 +1080,18 @@ export const MIGRATIONS: Migration[] = [
           gift_id  INTEGER NOT NULL REFERENCES xmas_gifts(id) ON DELETE CASCADE,
           old_tag  TEXT    NOT NULL,
           armed_at TEXT    NOT NULL
+        )
+      `)
+    },
+  },
+  {
+    // At most one row: the admin's settings for the broken-system page, as JSON.
+    id: '0047_xmas_settings',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_settings (
+          id   INTEGER PRIMARY KEY CHECK (id = 1),
+          data TEXT NOT NULL
         )
       `)
     },

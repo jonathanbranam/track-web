@@ -76,6 +76,9 @@ describe('xmas routes', () => {
   it('keeps players out of every admin route', async () => {
     const calls: [string, string, unknown?][] = [
       ['GET', '/admin/players'],
+      ['GET', '/admin/system'],
+      ['PUT', '/admin/system', {}],
+      ['GET', '/admin/system/preview/3'],
       ['GET', '/admin/tags'],
       ['POST', '/admin/tags', {}],
       ['GET', '/admin/tags/abcd'],
@@ -575,5 +578,94 @@ describe('xmas routes', () => {
     expect(userRepo.deleteUser(playerId)).toBe(true)
     const scans = new SqliteXmasRepository(db).listGifts()[0].scans
     expect(scans.filter((s) => s.userId === playerId)).toEqual([])
+  })
+})
+
+describe('xmas broken-system page', () => {
+  const { db, userRepo, sessionRepo } = setupTestDb()
+  const repo = new SqliteXmasRepository(db)
+  let app: Hono<AppEnv>
+  let admin: string
+  let player: string
+  let playerId: number
+
+  const send = (cookie: string, method: string, path: string, body?: unknown) =>
+    app.request(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  const system = async () => (await send(player, 'GET', '/system')).json()
+
+  beforeAll(() => {
+    const owner = userRepo.upsert('owner@example.com', 'x')
+    const user = userRepo.createUser('player@example.com', 'x', 'Sam')
+    playerId = user.id
+    admin = `sid=${createTestSession(sessionRepo, owner.id)}`
+    player = `sid=${createTestSession(sessionRepo, user.id)}`
+    app = new Hono<AppEnv>()
+    app.use('/*', createSessionMiddleware(sessionRepo))
+    app.route('/', createXmasRouter(repo, sessionRepo))
+  })
+
+  it('requires auth', async () => {
+    expect((await app.request('/system')).status).toBe(401)
+  })
+
+  it('sends nothing about any gift, and is the same whoever the gift is for', async () => {
+    const [publicId] = repo.createTags(1)
+    const before = await system()
+    expect(Object.keys(before).sort()).toEqual(['goodAiName', 'lines', 'names', 'stage', 'systemName'])
+
+    const made = repo.createGift(publicId, 'Zelda Hidden', 'a hidden kite', 'tartan stripes', {
+      notes: 'under the stairs',
+    })
+    if (!made.ok) throw new Error(made.error)
+    await send(player, 'POST', '/scans', { publicId })
+    const after = await system()
+    expect(after).toEqual(before)
+    const text = JSON.stringify(after).toLowerCase()
+    for (const secret of ['zelda', 'kite', 'stripes', 'stairs', made.gift.boxId, 'wrapped']) {
+      expect(text).not.toContain(secret.toLowerCase())
+    }
+    repo.updateGift(made.gift.id, { recipient: 'Beckett' })
+    expect(await system()).toEqual(before)
+  })
+
+  it('picks the stage by date, from 4 AM Eastern, and sends only its lines', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const at = async (iso: string) => {
+        vi.setSystemTime(new Date(iso))
+        // A session made at the faked time, so it has not expired.
+        return (await send(`sid=${createTestSession(sessionRepo, playerId)}`, 'GET', '/system')).json()
+      }
+      expect((await at('2026-12-13T08:59:00Z')).stage).toBe(1)
+      const failing = await at('2026-12-13T09:00:00Z')
+      expect(failing.stage).toBe(2)
+      expect(failing.lines).toContain('Still trying, {ai}? Adorable.')
+      expect(failing.lines).not.toContain('{system} belongs to me now.')
+      expect((await at('2026-12-21T12:00:00Z')).stage).toBe(3)
+      expect(await at('2026-12-26T12:00:00Z')).toMatchObject({ stage: 4, lines: [] })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('lets the admin edit the settings and preview any stage', async () => {
+    const { settings } = await (await send(admin, 'GET', '/admin/system')).json()
+    expect(settings.systemName).toBe('GIFTNET')
+    const changed = { ...settings, systemName: 'SLEIGHWARE', lines: { 1: [], 2: [], 3: ['Mine now.'] } }
+    expect((await send(admin, 'PUT', '/admin/system', changed)).status).toBe(200)
+    expect((await system()).systemName).toBe('SLEIGHWARE')
+    expect(await (await send(admin, 'GET', '/admin/system/preview/3')).json()).toMatchObject({
+      stage: 3,
+      lines: ['Mine now.'],
+    })
+    expect((await send(admin, 'GET', '/admin/system/preview/5')).status).toBe(404)
+
+    const backwards = { ...changed, stageDates: { failing: '2026-12-20', takeover: '2026-12-13', restored: '2026-12-25' } }
+    expect((await send(admin, 'PUT', '/admin/system', backwards)).status).toBe(422)
+    expect((await send(admin, 'PUT', '/admin/system', { ...changed, goodAiName: ' ' })).status).toBe(422)
   })
 })

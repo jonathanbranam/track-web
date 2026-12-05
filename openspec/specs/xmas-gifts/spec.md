@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The puzzle itself (clues, stages, progress) is not part of this capability.
+The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. The puzzle itself (clues, progress, the finale reveal) is not.
 
 ## Requirements
 
@@ -243,7 +243,7 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 
 #### Scenario: Scan a gift's tag
 - **WHEN** a player opens a gift's tag URL
-- **THEN** the scan is recorded once for that visit and a placeholder gift page says the gift is on their list
+- **THEN** the scan is recorded once for that visit and the page says the gift is on their list and shows the broken system (see "Broken-system page")
 
 #### Scenario: Scan a tag with no gift
 - **WHEN** a player opens `/g/<publicId>` for an unassigned, unknown or deleted tag
@@ -272,3 +272,28 @@ The admin (user 1, session cookie) SHALL be able to view the player screens as o
 - **WHEN** a user other than user 1 sends `viewAs` with a request
 - **THEN** it is ignored: they see their own gifts and their own scan is recorded
 
+
+### Requirement: Broken-system page
+After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the recipient names (see "The family"). It SHALL NOT depend on the scanned gift: a flickering recipient field shows any recipient name or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list.
+
+#### Scenario: Same page for any recipient
+- **WHEN** a gift's recipient changes
+- **THEN** `GET /api/xmas/system` returns the same response
+
+### Requirement: Stages by date
+There SHALL be four stages: 1 glitching (jitter, swapped letters, scan lines, an error code), 2 failing (more of it, a failed panel and periodic reboots), 3 takeover (a red eye, the rogue AI in control) and 4 restored (a clean page; the owner reveal is not part of it). Stages 2, 3 and 4 SHALL begin on admin-set dates (defaults 2026-12-13, 12-20, 12-25) at 4 AM Eastern. Rogue AI lines for stages 1 to 3 type out on the page (stage 1 has none by default); `{ai}` and `{system}` stand for the names.
+
+#### Scenario: A stage begins
+- **WHEN** it is 4 AM Eastern on the takeover date
+- **THEN** players see stage 3 with its lines only
+
+### Requirement: Broken-system settings and preview
+The admin SHALL have a System screen (`/system`) to edit the software name (default GIFTNET), the good AI name (default ELF), the three stage dates (in order) and the rogue AI lines by stage, and SHALL be able to preview any stage (`/system/preview/<stage>`) with the saved settings without changing dates.
+
+#### Scenario: Preview
+- **WHEN** the admin previews stage 3 in early December
+- **THEN** stage 3 is shown to the admin and players still see stage 1
+
+#### Scenario: Dates out of order
+- **WHEN** the admin saves a takeover date before the failing date
+- **THEN** the server responds 422 and nothing changes

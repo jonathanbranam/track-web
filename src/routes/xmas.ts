@@ -7,6 +7,8 @@ import { createRequireAdminMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
+import { XMAS_STAGES, xmasStage, type XmasStage } from '../utils/xmasSystem'
+import { getTodayDateString } from '../utils/date'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -60,6 +62,18 @@ const armSchema = z.object({ oldTag: oldTagSchema })
 const linkSchema = z.object({ publicId: z.string().trim().min(1).max(20), oldTag: oldTagSchema })
 const scanSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
 
+const systemName = z.string().trim().min(1).max(40)
+const stageDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const stageLines = z.array(z.string().trim().min(1).max(200)).max(30)
+const systemSchema = z.object({
+  systemName,
+  goodAiName: systemName,
+  stageDates: z
+    .object({ failing: stageDate, takeover: stageDate, restored: stageDate })
+    .refine((d) => d.failing <= d.takeover && d.takeover <= d.restored, 'Stage dates are out of order'),
+  lines: z.object({ 1: stageLines, 2: stageLines, 3: stageLines }),
+})
+
 // Box IDs are shown in capitals, to be copied by hand.
 const adminGift = (gift: XmasGift) => ({
   ...gift,
@@ -89,7 +103,23 @@ export function createXmasRouter(
     return xmasRepo.listFamily()?.find((p) => String(p.userId) === viewAs)?.userId ?? null
   }
 
-  // ── Player routes: responses carry only scan times, nothing about the gift ──
+  // What the broken-system page shows at a stage. It takes no gift, so it cannot
+  // depend on one: the names are everyone a gift could be for.
+  const systemPage = (stage: XmasStage) => {
+    const { systemName, goodAiName, lines } = xmasRepo.getSystemSettings()
+    return {
+      stage,
+      systemName,
+      goodAiName,
+      lines: stage === 4 ? [] : lines[stage],
+      names: xmasRepo.listRecipients(),
+    }
+  }
+  const todayStage = () => xmasStage(getTodayDateString(), xmasRepo.getSystemSettings().stageDates)
+
+  // ── Player routes: responses carry nothing about any gift ──
+
+  router.get('/system', (c) => c.json(systemPage(todayStage())))
 
   router.get('/scans', (c) => {
     const viewed = viewedPlayer(c)
@@ -116,6 +146,19 @@ export function createXmasRouter(
   // ── Admin routes (user 1, session cookie) ──
 
   router.use('/admin/*', createRequireAdminMiddleware(sessionRepo))
+
+  router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
+
+  router.put('/admin/system', validate(systemSchema), (c) => {
+    xmasRepo.saveSystemSettings(c.req.valid('json'))
+    return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
+  })
+
+  // Any stage as players would see it, whatever the date.
+  router.get('/admin/system/preview/:stage', (c) => {
+    const stage = XMAS_STAGES.find((s) => String(s) === c.req.param('stage'))
+    return stage ? c.json(systemPage(stage)) : c.json({ error: 'No such stage' }, 404)
+  })
 
   router.get('/admin/players', (c) => {
     const family = xmasRepo.listFamily()

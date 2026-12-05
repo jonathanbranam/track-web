@@ -1,4 +1,5 @@
 import type { XmasStatus } from '../utils/xmasStatus'
+import type { XmasSystemSettings } from '../utils/xmasSystem'
 export interface User {
   id: number
   email: string
@@ -1013,6 +1014,9 @@ export interface XmasPlayer {
 }
 
 export interface IXmasRepository {
+  /** The broken-system page settings; defaults until saved. */
+  getSystemSettings(): XmasSystemSettings
+  saveSystemSettings(settings: XmasSystemSettings): void
   /** Mint `count` new public IDs. */
   createTags(count: number): string[]
   /** Every public ID, in creation order. */
