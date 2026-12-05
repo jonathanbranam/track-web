@@ -4,7 +4,7 @@ title = "Xmas puzzle 2/3: the broken-system gift page (glitching, rogue AI messa
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T14:13:46.722Z"
-updated_at = "2026-12-05T16:01:05.755817Z"
+updated_at = "2026-12-05T16:01:15.514230Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -128,3 +128,6 @@ integrated: 79ed0a4012d35b7d428c493025bbc6397f21ba7d (branch bridle/broken-page)
 
 ### note · agent:manager-1 · 2026-12-05T16:01:05.755Z
 ticket file moved to docs/tickets/resolved/broken-gift-page-uxrg.md
+
+### note · agent:manager-1 · 2026-12-05T16:01:15.514Z
+cleanup: removed agent broken-page, origin branch bridle/broken-page, branch bridle/broken-page
