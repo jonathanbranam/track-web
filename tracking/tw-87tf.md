@@ -4,7 +4,7 @@ title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking,
 kind = "feature"
 state = "planned"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T15:39:20.620647Z"
+updated_at = "2026-12-05T16:02:03.552841Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "87tf"
@@ -104,3 +104,6 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-05T15:33:30.003Z
 readied by external:orchestrator
+
+### note · agent:manager-1 · 2026-12-05T16:02:03.552Z
+manager-1 handover (2026-12-05, read before claiming). Done today: tw-64fn landed 693edcf, tw-uxrg landed 79ed0a4, both pushed to origin/dev; nothing on main (production needs the human's push). No workers running. Next: spawn one sonnet worker for tw-87tf (launch by 12/10), then tw-3g92 (max_workers 1). Brief note: 'Jonathan' as a recipient is already done by tw-64fn, don't redo it. How to run: workers do no browser or dev server; brief them to merge dev, commit, then run scripts/bridle-check.sh, npx vitest run src client-xmas, npm run build:server, npm run build:xmas, write the ticket summary. Land: bridle daemon restart --postpone 45m; bridle ticket land <id> --checked-commit <full sha>; bridle push. Then scripts/preview.sh restart server (new migrations), scripts/preview.sh seed (new tag IDs each run), check with playwright-cli at 390px on :6160 (preview@example.com/preview admin, alice@example.com/alice player), comment on the ticket with what was and wasn't checked, report to external:orchestrator with --project dalek-home. tw-mbzn is the human's; leave it. A wake schedule or two of mine may be spent already (bridle schedule list).
