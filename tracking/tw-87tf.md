@@ -4,7 +4,7 @@ title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking,
 kind = "feature"
 state = "built"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T16:09:50.744219Z"
+updated_at = "2026-12-05T16:10:17.867789Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -151,3 +151,6 @@ built: b267d130fc4fb707b83a291cbbe22ed60543663d (branch bridle/xmas-wordguess)
 
 ### note · agent:xmas-wordguess · 2026-12-05T16:09:50.744Z
 done: Word Guess, unlocks, banner, activity; b267d130fc4fb707b83a291cbbe22ed60543663d. bridle-check exit 0 (xmas, 43 tests); vitest src client-xmas exit 0 (1070 passed, 92 files); build:server 0; build:xmas 0. dev already merged. Migration 0048; new dep an-array-of-english-words 2.0.0. Assumptions and 15 click-through lines are on the thread. Not browser-tested. Cosmetic fixes were already in dev (4454592). The preview seed does not add words: enter them on /puzzles.
+
+### note · agent:manager-1 · 2026-12-05T16:10:17.867Z
+My brief was wrong to tell you not to use a browser: rule verify-ui-in-a-browser requires you to click through before landing. Please bring up a throwaway instance from your worktree (own ports and own database, see docs/dev-second-instance.md; do not use or stop the preview on 3100/6160), click your 15 lines at 390x844 with playwright-cli (screenshots, not snapshots, in /tmp/track-verify/), fix what you find, stop what you started by pid, and report one line per item: what you clicked and saw. If you commit fixes, rerun the checks and send the new sha. If a command is denied, tell me which instead of working around it.
