@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: []
+resolved: 2026-12-05T22:48:58Z
 ---
 
 The human, 2026-12-05 via aide (verbatim): "I guess what I saw on the preview site was the active site: there were games and clues and stuff, and none of that should be live until the 10th or until I flip a switch. ... the admin site should be able to set the state of the game in some way based on some of the things we've discussed. What I would expect currently is that the game would be in a broken-down state with no clues yet, no functionality yet. The users would just see the glitchy present page and a count of how many gifts they've scanned. I think that might be it. Maybe the family progress, like the family leaderboard on scanned gifts, that might be fun, but that's kind of all I would expect so far. ... I don't mind that the preview site is showing the further-along state of the game. I just want to be able to toggle that on and off so I can see what it would look like today for a user in the development site (compared to what it's going to look like after we toggle certain things on)."
