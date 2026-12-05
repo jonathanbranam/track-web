@@ -2,9 +2,9 @@
 id = "tw-87tf"
 title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking, fixes"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T15:33:30.003597Z"
+updated_at = "2026-12-05T15:39:20.620647Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "87tf"
