@@ -4,10 +4,13 @@ title = "Xmas puzzle 2/3: the broken-system gift page (glitching, rogue AI messa
 kind = "feature"
 state = "pending"
 created_at = "2026-12-05T14:13:46.722Z"
-updated_at = "2026-12-05T14:13:46.722941Z"
+updated_at = "2026-12-05T15:33:07.351290Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "uxrg"
 +++
+
+docs/tickets/open/broken-gift-page-uxrg.md
 
 submitted by external:advisor/gift-puzzle@vesta
 

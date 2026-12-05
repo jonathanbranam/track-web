@@ -4,10 +4,13 @@ title = "Gift puzzle 4/4: gift management and the tag workflow (gifts before tag
 kind = "feature"
 state = "pending"
 created_at = "2026-12-05T15:31:46.929Z"
-updated_at = "2026-12-05T15:31:46.929789Z"
+updated_at = "2026-12-05T15:32:41.535551Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "64fn"
 +++
+
+docs/tickets/open/gift-tag-workflow-64fn.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
