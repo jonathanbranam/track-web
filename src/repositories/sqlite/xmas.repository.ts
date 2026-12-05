@@ -14,6 +14,7 @@ import type {
   XmasScannedGift,
   XmasTag,
 } from '../interfaces'
+import { SqliteXmasWordRepository } from './xmasWords.repository'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, type XmasStatus } from '../../utils/xmasStatus'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
@@ -48,7 +49,11 @@ const ARMED_MS = 30_000
 const retiredValue = (retired: boolean) => (retired ? "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')" : 'NULL')
 
 export class SqliteXmasRepository implements IXmasRepository {
-  constructor(private db: Database.Database) {}
+  readonly words: SqliteXmasWordRepository
+
+  constructor(private db: Database.Database) {
+    this.words = new SqliteXmasWordRepository(db)
+  }
 
   getSystemSettings(): XmasSystemSettings {
     const data = this.db.prepare('SELECT data FROM xmas_settings WHERE id = 1').pluck().get() as string | undefined

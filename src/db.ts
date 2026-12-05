@@ -72,6 +72,12 @@ export const TABLE_NAMES = [
   'xmas_scans',
   'xmas_armed',
   'xmas_settings',
+  'xmas_words',
+  'xmas_custom_words',
+  'xmas_word_guesses',
+  'xmas_word_grants',
+  'xmas_word_seen',
+  'xmas_visits',
 ] as const
 
 type Migration = {
@@ -1092,6 +1098,51 @@ export const MIGRATIONS: Migration[] = [
         CREATE TABLE xmas_settings (
           id   INTEGER PRIMARY KEY CHECK (id = 1),
           data TEXT NOT NULL
+        )
+      `)
+    },
+  },
+  {
+    // Daily Word Guess: one word per Eastern date, the family's guesses, the
+    // admin's unlocks, what each player has seen, and page-view tracking.
+    id: '0048_xmas_words',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_words (
+          id        INTEGER PRIMARY KEY AUTOINCREMENT,
+          date      TEXT    NOT NULL UNIQUE,
+          word      TEXT    NOT NULL,
+          unlock    TEXT,
+          rudy_lies INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE xmas_custom_words (
+          word TEXT PRIMARY KEY
+        );
+        CREATE TABLE xmas_word_guesses (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          word_id    INTEGER NOT NULL REFERENCES xmas_words(id) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          guess      TEXT    NOT NULL,
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE INDEX idx_xmas_word_guesses ON xmas_word_guesses(word_id, user_id);
+        CREATE TABLE xmas_word_grants (
+          word_id INTEGER NOT NULL REFERENCES xmas_words(id) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          kind    TEXT    NOT NULL CHECK (kind IN ('puzzle', 'clue')),
+          PRIMARY KEY (word_id, user_id, kind)
+        );
+        CREATE TABLE xmas_word_seen (
+          word_id INTEGER NOT NULL REFERENCES xmas_words(id) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          kind    TEXT    NOT NULL CHECK (kind IN ('puzzle', 'clue')),
+          PRIMARY KEY (word_id, user_id, kind)
+        );
+        CREATE TABLE xmas_visits (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          opened     INTEGER NOT NULL,
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
         )
       `)
     },

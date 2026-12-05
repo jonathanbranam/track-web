@@ -1013,7 +1013,62 @@ export interface XmasPlayer {
   userId: number
 }
 
+export interface XmasWord {
+  id: number
+  /** Eastern YYYY-MM-DD on which the puzzle opens. */
+  date: string
+  /** Lowercase. Never send to a player. */
+  word: string
+  /** The message, clue or code a solve unlocks. */
+  unlock: string | null
+  rudyLies: boolean
+}
+
+export type XmasGrantKind = 'puzzle' | 'clue'
+
+export interface XmasGuess {
+  wordId: number
+  userId: number
+  guess: string
+  createdAt: string
+}
+
+export interface XmasWordMark {
+  wordId: number
+  userId: number
+  kind: XmasGrantKind
+}
+
+export interface XmasVisit {
+  userId: number
+  opened: boolean
+  createdAt: string
+}
+
+export interface IXmasWordRepository {
+  /** In date order. */
+  listWords(): XmasWord[]
+  getWord(date: string): XmasWord | null
+  /** Create or update the word for a date. False when it would change a word already guessed at. */
+  saveWord(word: Omit<XmasWord, 'id'>): boolean
+  /** With its guesses and unlocks. */
+  deleteWord(date: string): boolean
+  listCustomWords(): string[]
+  setCustomWords(words: string[]): void
+  /** Oldest first. */
+  listGuesses(): XmasGuess[]
+  addGuess(wordId: number, userId: number, guess: string): void
+  listGrants(): XmasWordMark[]
+  grant(wordId: number, userIds: number[], kind: XmasGrantKind): void
+  listSeen(userId: number): XmasWordMark[]
+  markSeen(wordId: number, userId: number, kind: XmasGrantKind): void
+  addVisit(userId: number, opened: boolean): void
+  listVisits(): XmasVisit[]
+}
+
 export interface IXmasRepository {
+  /** The daily Word Guess and visit tracking. */
+  readonly words: IXmasWordRepository
   /** The broken-system page settings; defaults until saved. */
   getSystemSettings(): XmasSystemSettings
   saveSystemSettings(settings: XmasSystemSettings): void

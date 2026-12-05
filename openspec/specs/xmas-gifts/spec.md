@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. The puzzle itself (clues, progress, the finale reveal) is not.
+The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). Shared progress and the finale reveal are not.
 
 ## Requirements
 
@@ -297,3 +297,53 @@ The admin SHALL have a System screen (`/system`) to edit the software name (defa
 #### Scenario: Dates out of order
 - **WHEN** the admin saves a takeover date before the failing date
 - **THEN** the server responds 422 and nothing changes
+
+### Requirement: Daily Word Guess
+The family SHALL each play their own game of guessing a hidden word in 6 tries, one word per date, opening at midnight US Eastern; past days stay playable. Each letter of a guess SHALL be marked right place, wrong place or not in the word, a repeated letter only as often as the word holds it. Words are 3 to 8 letters (usually 5). A guess SHALL be accepted when it is the word, a dictionary word (`an-array-of-english-words`, server only) or one of the admin's extra words. No response to a player SHALL contain the word, also after a failed game. The page has the broken-system look with a taunt from Rudy, an on-screen keyboard coloured by used letters, and the names of the family who solved it. Nothing here refers to any gift.
+
+#### Scenario: A new day
+- **WHEN** it becomes midnight Eastern on a puzzle's date
+- **THEN** the family can play it
+
+#### Scenario: Out of tries
+- **WHEN** a player's sixth guess is wrong
+- **THEN** the game is over for them and the word is not shown
+
+#### Scenario: Not family
+- **WHEN** a user outside the family asks for the puzzles
+- **THEN** the server responds 403
+
+### Requirement: Rudy lies
+On a day the admin turns it on, one tile in one of a player's first three guesses SHALL show a false mark (never a false "right place", never on a solving guess), the same on every load. The player SHALL be told Rudy may lie that day, and when the game ends SHALL see the true mark with the lied tile pointed out.
+
+#### Scenario: Game over
+- **WHEN** the player solves after being lied to
+- **THEN** the tile shows its true mark and is ringed
+
+### Requirement: Clue unlocks and admin override
+A word MAY carry an unlock text. Solving SHALL show it to the solver only. The admin SHALL be able to give any word's clue, or open any puzzle before its date, to one family member or all current ones, solved or not. A grant is not taken back.
+
+#### Scenario: Share a clue
+- **WHEN** the admin gives a clue to the whole family
+- **THEN** each of them sees it without solving
+
+### Requirement: New since last visit
+Every player page except a puzzle's own game screen (where it would push the keyboard off a phone) SHALL show a prominent banner for each puzzle that is playable, not guessed at and never opened by that player, and for each unlocked clue they have not been shown, linking to it.
+
+#### Scenario: Clue given by the admin
+- **WHEN** the player next loads a page
+- **THEN** the banner announces it until they open that puzzle
+
+### Requirement: Word admin
+The admin SHALL have a Puzzles screen (`/puzzles`) to enter, edit and delete words by date, with each word's unlock and Rudy lies toggle, to edit the extra accepted words, to see each player's standing and to unlock. A word with guesses SHALL NOT be changed (its unlock and toggle may); deleting the puzzle removes its guesses and unlocks.
+
+#### Scenario: Change a guessed word
+- **WHEN** the admin saves another word on a date with guesses
+- **THEN** the server responds 409
+
+### Requirement: Activity tracking
+The system SHALL count, per family member and Eastern date, visits (app opened), page views, games started, guesses and solves, shown to the admin on `/activity`. No page path is stored. Nothing SHALL be recorded while the admin views as a player.
+
+#### Scenario: Admin looks
+- **WHEN** the admin opens Activity
+- **THEN** each family member's days are listed, newest first

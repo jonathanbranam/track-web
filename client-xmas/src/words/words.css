@@ -1,0 +1,47 @@
+/* Rudy's password screen: the broken-system look, kept readable. */
+.wg {
+  font-family: ui-monospace, Menlo, monospace;
+  color: #bbf7d0;
+  background: repeating-linear-gradient(to bottom, #04110a 0 3px, #020a06 3px 4px);
+}
+.wg-title { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; animation: wg-split 6s steps(1) infinite; }
+.wg-rudy { border: 1px solid #dc2626; border-radius: 0.5rem; background: #1c0303; color: #fca5a5; padding: 0.5rem 0.75rem; }
+.wg-row { display: flex; justify-content: center; gap: 0.25rem; }
+.wg-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 1px solid #334155;
+  border-radius: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #fff;
+}
+/* Stays on screen when the page is taller than the phone. */
+.wg-keys { position: sticky; bottom: 0; background: #020a06; padding: 0.25rem 0 max(0.25rem, env(safe-area-inset-bottom)); }
+.wg-key {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  border-radius: 0.25rem;
+  border: 1px solid transparent;
+  background: #475569;
+  color: #fff;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.wg-hit { background: #15803d; border-color: #4ade80; }
+/* A dashed or faded edge too, so color is not the only cue. */
+.wg-near { background: #a16207; border-color: #fde047; border-style: dashed; }
+.wg-miss { background: #1f2937; border-color: #1f2937; color: #6b7280; }
+.wg-lied { outline: 2px solid #ef4444; outline-offset: 1px; }
+@keyframes wg-split {
+  0%, 100% { text-shadow: none; transform: none; }
+  90% { text-shadow: -3px 0 #f0f, 3px 0 #0ff; transform: translateX(2px); }
+  94% { text-shadow: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-title { animation: none; }
+}

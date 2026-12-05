@@ -5331,6 +5331,163 @@ paths:
         "403": { description: Not the admin }
         "404": { description: No such stage }
 
+  /api/xmas/words:
+    get:
+      tags: [Xmas]
+      summary: The Word Guess puzzles the player may see, newest first (never the words)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "200": { description: "today (Eastern) and puzzles: date, length, tries, solved, over, playable, hasClue, newPuzzle, newClue, solvedBy" }
+        "403": { description: "Not in the family" }
+
+  /api/xmas/words/{date}:
+    get:
+      tags: [Xmas]
+      summary: One puzzle for the player; marks it seen
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "200": { description: "puzzle: date, length, maxGuesses, guesses (guess, marks hit|near|miss, lied), solved, over, playable, rudyMayLie, clue, solvedBy" }
+        "403": { description: "Not in the family" }
+        "404": { description: "No such puzzle for this player" }
+
+  /api/xmas/words/{date}/guesses:
+    post:
+      tags: [Xmas]
+      summary: Guess the word
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [guess], properties: { guess: { type: string } } }
+      responses:
+        "201": { description: "The puzzle, as for GET" }
+        "403": { description: "Not in the family, or the admin viewing as a player" }
+        "404": { description: "No such playable puzzle" }
+        "409": { description: "The game is over" }
+        "422": { description: "Wrong length or not a word" }
+
+  /api/xmas/visits:
+    post:
+      tags: [Xmas]
+      summary: Count a family member's page view; opened marks the app being opened
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [opened], properties: { opened: { type: boolean } } }
+      responses:
+        "200": { description: "ok (ignored for non-family and view-as)" }
+
+  /api/xmas/admin/words:
+    get:
+      tags: [Xmas]
+      summary: All puzzles with each player standing (admin)
+      security:
+        - cookieAuth: []
+      responses:
+        "200": { description: "puzzles (date, word, unlock, rudyLies, players) and customWords" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+
+  /api/xmas/admin/words/{date}:
+    put:
+      tags: [Xmas]
+      summary: Create or update the puzzle for a date (admin)
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [word], properties: { word: { type: string, description: "3 to 8 letters" }, unlock: { type: string, nullable: true, maxLength: 1000 }, rudyLies: { type: boolean, default: false } } }
+      responses:
+        "200": { description: "puzzles (date, word, unlock, rudyLies, players) and customWords" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "409": { description: "The word has guesses and cannot change" }
+        "422": { description: "Invalid" }
+    delete:
+      tags: [Xmas]
+      summary: Delete a puzzle with its guesses and unlocks (admin)
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      responses:
+        "200": { description: "puzzles (date, word, unlock, rudyLies, players) and customWords" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle" }
+
+  /api/xmas/admin/words/{date}/unlock:
+    post:
+      tags: [Xmas]
+      summary: Open a puzzle or give its clue, solved or not (admin)
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [userId, what], properties: { userId: { description: "A family user ID, or the string family" }, what: { type: string, enum: [puzzle, clue] } } }
+      responses:
+        "200": { description: "puzzles (date, word, unlock, rudyLies, players) and customWords" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle or player" }
+
+  /api/xmas/admin/custom-words:
+    put:
+      tags: [Xmas]
+      summary: Replace the extra words accepted as guesses (admin)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [words], properties: { words: { type: array, maxItems: 500, items: { type: string } } } }
+      responses:
+        "200": { description: "puzzles (date, word, unlock, rudyLies, players) and customWords" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "422": { description: "Invalid" }
+
+  /api/xmas/admin/activity:
+    get:
+      tags: [Xmas]
+      summary: Visits, views, games, guesses and solves per family member and Eastern day (admin)
+      security:
+        - cookieAuth: []
+      responses:
+        "200": { description: "players: userId, name, days" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+
   /api/xmas/admin/players:
     get:
       tags: [Xmas]

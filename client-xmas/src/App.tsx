@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import HomePage from './pages/HomePage'
@@ -11,6 +11,12 @@ import { rememberGiftPath } from './returnPath'
 import ViewAsPicker from './admin/ViewAsPicker'
 import SystemSettingsPage from './admin/SystemPage'
 import SystemPreviewPage from './admin/SystemPreviewPage'
+import WordListPage from './words/WordListPage'
+import WordGamePage from './words/WordGamePage'
+import NewBanner from './words/NewBanner'
+import { recordVisit } from './words/api'
+import PuzzlesPage from './admin/PuzzlesPage'
+import ActivityPage from './admin/ActivityPage'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
@@ -36,11 +42,13 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
         <header className="flex flex-wrap items-center gap-y-2 px-4 py-3 border-b border-gray-700" style={{ paddingTop: 'max(0.75rem, var(--sat))' }}>
           <span className="text-white font-semibold">Xmas</span>
           {isAdmin(userId) && !viewAs && (
-            <nav className="flex gap-4 ml-6">
+            <nav className="flex flex-wrap gap-x-3 gap-y-1 ml-4">
               <NavLink to="/" end className={navClass}>Gifts</NavLink>
               <NavLink to="/tags" className={navClass}>Tags</NavLink>
               <NavLink to="/write" className={navClass}>Write</NavLink>
               <NavLink to="/system" className={navClass}>System</NavLink>
+              <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
+              <NavLink to="/activity" className={navClass}>Activity</NavLink>
             </nav>
           )}
           {isAdmin(userId) && !viewAs && <ViewAsPicker onPick={onViewAs} />}
@@ -55,7 +63,10 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
             </button>
           </div>
         )}
-        <div className="flex-1 min-h-0 overflow-auto">{children}</div>
+        <div className="flex-1 min-h-0 overflow-auto">
+          {userId !== null && (!isAdmin(userId) || viewAs) && <NewBanner viewAs={viewAs?.userId} />}
+          {children}
+        </div>
       </>
     </AuthGuard>
   )
@@ -74,6 +85,14 @@ function AppShell() {
     saveViewAs(next)
     setStoredViewAs(next)
   }
+  // Visit tracking for the family. No path is sent.
+  const visited = useRef<string | null>(null)
+  useEffect(() => {
+    if (!userId || isAdmin(userId) || visited.current === pathname) return
+    recordVisit(visited.current === null)
+    visited.current = pathname
+  }, [userId, pathname])
+
   const page = (children: React.ReactNode) => (
     <Page viewAs={viewAs} onViewAs={onViewAs}>{children}</Page>
   )
@@ -97,6 +116,10 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
+        <Route path="/words" element={page(<WordListPage viewAs={viewAs?.userId} />)} />
+        <Route path="/words/:date" element={page(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/g/:publicId" element={page(<GiftPage viewAs={viewAs} />)} />
         <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>

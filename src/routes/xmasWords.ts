@@ -1,0 +1,268 @@
+// The daily Word Guess (openspec/specs/xmas-gifts). Mounted on the xmas router,
+// whose admin middleware covers the /admin routes here.
+import type { Context, Hono } from 'hono'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
+import type { IXmasRepository, XmasGrantKind, XmasGuess, XmasPlayer, XmasWord } from '../repositories/interfaces'
+import type { AppEnv } from '../types'
+import {
+  easternDate,
+  isDictionaryWord,
+  lieAbout,
+  liePosition,
+  MAX_GUESSES,
+  MAX_LENGTH,
+  MIN_LENGTH,
+  scoreGuess,
+} from '../utils/xmasWordGuess'
+
+const letters = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(new RegExp(`^[a-z]{${min},${max}}$`), `Letters only, ${min} to ${max}`)
+
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const wordSchema = z.object({
+  word: letters(MIN_LENGTH, MAX_LENGTH),
+  unlock: z.string().trim().max(1000).nullish(),
+  rudyLies: z.boolean().default(false),
+})
+const customSchema = z.object({ words: z.array(letters(MIN_LENGTH, MAX_LENGTH)).max(500) })
+const unlockSchema = z.object({
+  userId: z.union([z.number().int(), z.literal('family')]),
+  what: z.enum(['puzzle', 'clue']),
+})
+const guessSchema = z.object({ guess: z.string().trim().toLowerCase().max(20) })
+const visitSchema = z.object({ opened: z.boolean() })
+
+const validate = <T extends z.ZodTypeAny>(schema: T) =>
+  zValidator('json', schema, (result, c) => {
+    if (!result.success) return c.json({ error: result.error.issues[0].message }, 422)
+  })
+
+export function addXmasWordRoutes(
+  router: Hono<AppEnv>,
+  xmasRepo: IXmasRepository,
+  viewedPlayer: (c: Context<AppEnv>) => number | null | undefined
+) {
+  const repo = xmasRepo.words
+  const family = (): XmasPlayer[] => xmasRepo.listFamily() ?? []
+
+  // The player a request is about: the caller, or whom the admin is viewing as.
+  // Only the family plays.
+  const player = (c: Context<AppEnv>) => {
+    const viewed = viewedPlayer(c)
+    const userId = viewed === undefined ? c.get('userId') : viewed
+    if (!family().some((p) => p.userId === userId)) return null
+    return { userId: userId as number, viewing: viewed !== undefined }
+  }
+  const notPlayer = (c: Context<AppEnv>) => c.json({ error: 'Only the family can play' }, 403)
+
+  // One player's standing on one word.
+  const standing = (word: XmasWord, userId: number, guesses: XmasGuess[]) => {
+    const mine = guesses.filter((g) => g.wordId === word.id && g.userId === userId)
+    const solved = mine.some((g) => g.guess === word.word)
+    const grants = repo.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
+    const released = word.date <= easternDate()
+    const playable = released || grants.some((g) => g.kind === 'puzzle')
+    const granted = grants.some((g) => g.kind === 'clue')
+    return {
+      mine,
+      solved,
+      over: solved || mine.length >= MAX_GUESSES,
+      playable,
+      visible: playable || granted,
+      clue: solved || granted ? word.unlock : null,
+    }
+  }
+
+  const solvedBy = (word: XmasWord, guesses: XmasGuess[]) =>
+    family()
+      .filter((p) => guesses.some((g) => g.wordId === word.id && g.userId === p.userId && g.guess === word.word))
+      .map((p) => p.name)
+
+  // What a player sees of a puzzle. The word itself is never included.
+  const puzzle = (word: XmasWord, userId: number) => {
+    const guesses = repo.listGuesses()
+    const s = standing(word, userId, guesses)
+    const lie = word.rudyLies ? liePosition(word.id, userId, word.word.length) : null
+    const rows = s.mine.map((g, i) => {
+      const marks = scoreGuess(g.guess, word.word)
+      let lied: number | null = null
+      if (lie?.guess === i && g.guess !== word.word) {
+        // While the game runs the tile is false; afterwards it is true, and pointed out.
+        if (s.over) lied = lie.letter
+        else marks[lie.letter] = lieAbout(marks[lie.letter])
+      }
+      return { guess: g.guess, marks, lied }
+    })
+    return {
+      date: word.date,
+      length: word.word.length,
+      maxGuesses: MAX_GUESSES,
+      guesses: rows,
+      solved: s.solved,
+      over: s.over,
+      playable: s.playable,
+      rudyMayLie: word.rudyLies,
+      clue: s.clue,
+      solvedBy: solvedBy(word, guesses),
+    }
+  }
+
+  const markSeen = (word: XmasWord, userId: number) => {
+    repo.markSeen(word.id, userId, 'puzzle')
+    if (standing(word, userId, repo.listGuesses()).clue !== null) repo.markSeen(word.id, userId, 'clue')
+  }
+
+  router.get('/words', (c) => {
+    const who = player(c)
+    if (!who) return notPlayer(c)
+    const guesses = repo.listGuesses()
+    const seen = repo.listSeen(who.userId)
+    const unseen = (wordId: number, kind: XmasGrantKind) => !seen.some((m) => m.wordId === wordId && m.kind === kind)
+    const puzzles = repo.listWords().flatMap((word) => {
+      const s = standing(word, who.userId, guesses)
+      if (!s.visible) return []
+      return {
+        date: word.date,
+        length: word.word.length,
+        tries: s.mine.length,
+        solved: s.solved,
+        over: s.over,
+        playable: s.playable,
+        hasClue: s.clue !== null,
+        newPuzzle: s.playable && s.mine.length === 0 && unseen(word.id, 'puzzle'),
+        newClue: s.clue !== null && unseen(word.id, 'clue'),
+        solvedBy: solvedBy(word, guesses),
+      }
+    })
+    return c.json({ today: easternDate(), puzzles: puzzles.reverse() })
+  })
+
+  // The word for a date, if this player may see it.
+  const find = (c: Context<AppEnv>, userId: number) => {
+    const word = repo.getWord(c.req.param('date')!)
+    return word && standing(word, userId, repo.listGuesses()).visible ? word : null
+  }
+  const noPuzzle = (c: Context<AppEnv>) => c.json({ error: 'No such puzzle' }, 404)
+
+  router.get('/words/:date', (c) => {
+    const who = player(c)
+    if (!who) return notPlayer(c)
+    const word = find(c, who.userId)
+    if (!word) return noPuzzle(c)
+    if (!who.viewing) markSeen(word, who.userId)
+    return c.json({ puzzle: puzzle(word, who.userId) })
+  })
+
+  router.post('/words/:date/guesses', validate(guessSchema), (c) => {
+    const who = player(c)
+    if (!who) return notPlayer(c)
+    if (who.viewing) return c.json({ error: 'Viewing as a player: guesses are not recorded' }, 403)
+    const word = find(c, who.userId)
+    if (!word) return noPuzzle(c)
+    const s = standing(word, who.userId, repo.listGuesses())
+    if (!s.playable) return noPuzzle(c)
+    if (s.over) return c.json({ error: 'This game is over' }, 409)
+    const { guess } = c.req.valid('json')
+    if (guess.length !== word.word.length || !/^[a-z]+$/.test(guess)) {
+      return c.json({ error: `Enter ${word.word.length} letters` }, 422)
+    }
+    if (guess !== word.word && !repo.listCustomWords().includes(guess) && !isDictionaryWord(guess)) {
+      return c.json({ error: 'Not a word I know' }, 422)
+    }
+    repo.addGuess(word.id, who.userId, guess)
+    markSeen(word, who.userId)
+    return c.json({ puzzle: puzzle(word, who.userId) }, 201)
+  })
+
+  // Counts only: no path is sent, as tag pages' paths hold gift IDs.
+  router.post('/visits', validate(visitSchema), (c) => {
+    const who = player(c)
+    if (who && !who.viewing) repo.addVisit(who.userId, c.req.valid('json').opened)
+    return c.json({ ok: true })
+  })
+
+  // ── Admin ──
+
+  const adminWords = () => {
+    const guesses = repo.listGuesses()
+    return {
+      words: repo.listWords().map((word) => ({
+        ...word,
+        players: family().map((p) => {
+          const s = standing(word, p.userId, guesses)
+          return { ...p, guesses: s.mine.length, solved: s.solved, canPlay: s.playable, hasClue: s.clue !== null }
+        }),
+      })),
+      customWords: repo.listCustomWords(),
+    }
+  }
+
+  router.get('/admin/words', (c) => c.json(adminWords()))
+
+  router.put('/admin/words/:date', validate(wordSchema), (c) => {
+    const date = dateSchema.safeParse(c.req.param('date'))
+    if (!date.success) return c.json({ error: 'Invalid date' }, 422)
+    const { word, unlock, rudyLies } = c.req.valid('json')
+    if (!repo.saveWord({ date: date.data, word, unlock: unlock || null, rudyLies })) {
+      return c.json({ error: 'Players have guessed at this word: delete the puzzle to change it' }, 409)
+    }
+    return c.json(adminWords())
+  })
+
+  router.delete('/admin/words/:date', (c) =>
+    repo.deleteWord(c.req.param('date')) ? c.json(adminWords()) : noPuzzle(c)
+  )
+
+  // Open a puzzle early, or hand out its clue, whether or not it is solved.
+  router.post('/admin/words/:date/unlock', validate(unlockSchema), (c) => {
+    const word = repo.getWord(c.req.param('date'))
+    if (!word) return noPuzzle(c)
+    const { userId, what } = c.req.valid('json')
+    const ids = family().map((p) => p.userId).filter((id) => userId === 'family' || id === userId)
+    if (ids.length === 0) return c.json({ error: 'No such player' }, 404)
+    repo.grant(word.id, ids, what)
+    return c.json(adminWords())
+  })
+
+  router.put('/admin/custom-words', validate(customSchema), (c) => {
+    repo.setCustomWords(c.req.valid('json').words)
+    return c.json(adminWords())
+  })
+
+  // Per family member and Eastern date, newest first.
+  router.get('/admin/activity', (c) => {
+    const visits = repo.listVisits()
+    const guesses = repo.listGuesses()
+    const words = new Map(repo.listWords().map((w) => [w.id, w.word]))
+    const players = family().map(({ userId, name }) => {
+      const days = new Map<string, { date: string; visits: number; views: number; games: number; guesses: number; solves: number }>()
+      const day = (at: string) => {
+        const date = easternDate(new Date(at))
+        let found = days.get(date)
+        if (!found) days.set(date, (found = { date, visits: 0, views: 0, games: 0, guesses: 0, solves: 0 }))
+        return found
+      }
+      for (const v of visits.filter((v) => v.userId === userId)) {
+        const d = day(v.createdAt)
+        d.views++
+        if (v.opened) d.visits++
+      }
+      const started = new Set<number>()
+      for (const g of guesses.filter((g) => g.userId === userId)) {
+        const d = day(g.createdAt)
+        d.guesses++
+        // A game counts on the day of its first guess.
+        if (!started.has(g.wordId)) d.games++
+        started.add(g.wordId)
+        if (words.get(g.wordId) === g.guess) d.solves++
+      }
+      return { userId, name, days: [...days.values()].sort((a, b) => b.date.localeCompare(a.date)) }
+    })
+    return c.json({ players })
+  })
+}

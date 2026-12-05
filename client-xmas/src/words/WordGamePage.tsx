@@ -1,0 +1,151 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { getPuzzle, sendGuess, type Puzzle } from './api'
+import { letterMarks, puzzleDay, taunt, type Mark } from './logic'
+import './words.css'
+
+const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
+const MARK_WORDS: Record<Mark, string> = { hit: 'right place', near: 'wrong place', miss: 'not in the word' }
+
+export default function WordGamePage({ viewAs }: { viewAs?: number }) {
+  const { date = '' } = useParams()
+  const [puzzle, setPuzzle] = useState<Puzzle>()
+  const [typed, setTyped] = useState('')
+  const [message, setMessage] = useState('')
+  const busy = useRef(false)
+
+  useEffect(() => {
+    getPuzzle(date, viewAs).then(setPuzzle, (e: Error) => setMessage(e.message))
+  }, [])
+
+  const playing = puzzle !== undefined && puzzle.playable && !puzzle.over
+
+  const press = async (key: string) => {
+    if (!playing || busy.current) return
+    if (key === 'Backspace') {
+      setTyped((t) => t.slice(0, -1))
+      setMessage('')
+    } else if (key === 'Enter') {
+      if (typed.length !== puzzle.length) return setMessage(`Enter ${puzzle.length} letters`)
+      busy.current = true
+      try {
+        setPuzzle(await sendGuess(date, typed, viewAs))
+        setTyped('')
+        setMessage('')
+      } catch (err) {
+        setMessage((err as Error).message)
+      }
+      busy.current = false
+    } else if (/^[a-z]$/i.test(key)) {
+      setTyped((t) => (t.length < puzzle.length ? t + key.toLowerCase() : t))
+      setMessage('')
+    }
+  }
+
+  // A hardware keyboard works too.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      // Otherwise Enter would also press whichever button has focus.
+      if (e.key === 'Enter') e.preventDefault()
+      press(e.key)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  if (!puzzle) {
+    return (
+      <div className="p-4 text-center">
+        <p className="text-gray-400">{message || 'Loading...'}</p>
+        <Link to="/words" className="underline">All passwords</Link>
+      </div>
+    )
+  }
+
+  const used = letterMarks(puzzle.guesses)
+  const empty = Math.max(0, puzzle.maxGuesses - puzzle.guesses.length - (playing ? 1 : 0))
+  const rowStyle = { maxWidth: `calc(${puzzle.length} * min(3.25rem, 5.8dvh))`, margin: '0 auto', width: '100%' }
+  const tile = (key: number, letter = '', extra = '', label?: string) => (
+    <div key={key} className={`wg-tile flex-1 ${extra}`} aria-label={label}>
+      {letter}
+    </div>
+  )
+
+  return (
+    <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
+      <div className="flex items-baseline justify-between gap-2">
+        <h1 className="wg-title">PASSWORD CRACKER</h1>
+        <Link to="/words" className="text-sm underline shrink-0">All days</Link>
+      </div>
+      <p className="text-sm text-gray-400">
+        {puzzleDay(puzzle.date)}: {puzzle.length} letters, {puzzle.maxGuesses} tries.
+        {puzzle.rudyMayLie && !puzzle.over && ' Warning: Rudy may lie about one letter today.'}
+      </p>
+      <p className="wg-rudy" aria-live="polite">RUDY: {taunt(puzzle.guesses.length, puzzle.solved, puzzle.over)}</p>
+
+      {puzzle.clue && (
+        <div className="rounded-lg border border-green-500 p-3">
+          <div className="text-sm text-gray-400">UNLOCKED</div>
+          <div className="whitespace-pre-wrap break-words">{puzzle.clue}</div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1" aria-label="Guesses">
+        {puzzle.guesses.map((row, r) => (
+          <div key={r} className="wg-row" style={rowStyle}>
+            {row.marks.map((mark, i) =>
+              tile(
+                i,
+                row.guess[i],
+                `wg-${mark}${row.lied === i ? ' wg-lied' : ''}`,
+                `${row.guess[i]}: ${MARK_WORDS[mark]}${row.lied === i ? ', Rudy lied here' : ''}`
+              )
+            )}
+          </div>
+        ))}
+        {playing && (
+          <div className="wg-row" style={rowStyle}>
+            {Array.from({ length: puzzle.length }, (_, i) => tile(i, typed[i]))}
+          </div>
+        )}
+        {Array.from({ length: empty }, (_, r) => (
+          <div key={`empty-${r}`} className="wg-row" style={rowStyle}>
+            {Array.from({ length: puzzle.length }, (_, i) => tile(i))}
+          </div>
+        ))}
+      </div>
+
+      {puzzle.guesses.some((g) => g.lied !== null) && (
+        <p className="text-sm text-red-300">The red-ringed letter is where Rudy lied. It shows its true color now.</p>
+      )}
+      {puzzle.solvedBy.length > 0 && <p className="text-sm">Cracked by: {puzzle.solvedBy.join(', ')}</p>}
+
+      {playing && (
+        <div className="wg-keys flex flex-col gap-1.5" aria-label="Keyboard">
+          {message && <p role="alert" className="text-center text-amber-300">{message}</p>}
+          {KEY_ROWS.map((letters, r) => (
+            <div key={letters} className="flex gap-1">
+              {r === 2 && (
+                <button className="wg-key" style={{ flex: 1.8 }} onClick={() => press('Enter')}>Enter</button>
+              )}
+              {[...letters].map((letter) => (
+                <button
+                  key={letter}
+                  className={`wg-key ${used[letter] ? `wg-${used[letter]}` : ''}`}
+                  aria-label={used[letter] ? `${letter}, ${MARK_WORDS[used[letter]]}` : letter}
+                  onClick={() => press(letter)}
+                >
+                  {letter}
+                </button>
+              ))}
+              {r === 2 && (
+                <button className="wg-key" style={{ flex: 1.8 }} onClick={() => press('Backspace')}>Del</button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

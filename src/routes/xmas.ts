@@ -9,6 +9,7 @@ import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
 import { XMAS_STAGES, xmasStage, type XmasStage } from '../utils/xmasSystem'
 import { getTodayDateString } from '../utils/date'
+import { addXmasWordRoutes } from './xmasWords'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -146,6 +147,8 @@ export function createXmasRouter(
   // ── Admin routes (user 1, session cookie) ──
 
   router.use('/admin/*', createRequireAdminMiddleware(sessionRepo))
+
+  addXmasWordRoutes(router, xmasRepo, viewedPlayer)
 
   router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
 

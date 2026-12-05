@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { formatScanTime } from '../admin/logic'
 import { myScans } from './api'
 import { numberGifts, type MyGift } from './logic'
@@ -13,6 +14,9 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <Link to="/words" className="rounded-xl border border-green-700 bg-gray-800 p-3 font-mono text-green-300">
+        &gt; Crack Rudy's password
+      </Link>
       <h1 className="font-semibold">My gifts{gifts ? ` (${gifts.length})` : ''}</h1>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}

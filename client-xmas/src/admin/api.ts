@@ -65,6 +65,35 @@ export interface SystemSettings {
   lines: { 1: string[]; 2: string[]; 3: string[] }
 }
 
+export interface WordPlayer {
+  userId: number
+  name: string
+  guesses: number
+  solved: boolean
+  canPlay: boolean
+  hasClue: boolean
+}
+
+export interface AdminWord {
+  id: number
+  date: string
+  word: string
+  unlock: string | null
+  rudyLies: boolean
+  players: WordPlayer[]
+}
+
+export interface AdminWords {
+  words: AdminWord[]
+  customWords: string[]
+}
+
+export interface PlayerActivity {
+  userId: number
+  name: string
+  days: { date: string; visits: number; views: number; games: number; guesses: number; solves: number }[]
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -86,6 +115,14 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 
 export const adminApi = {
+  words: () => request<AdminWords>('/words'),
+  saveWord: (date: string, body: { word: string; unlock: string; rudyLies: boolean }) =>
+    request<AdminWords>(`/words/${date}`, 'PUT', body),
+  deleteWord: (date: string) => request<AdminWords>(`/words/${date}`, 'DELETE'),
+  unlockWord: (date: string, userId: number | 'family', what: 'puzzle' | 'clue') =>
+    request<AdminWords>(`/words/${date}/unlock`, 'POST', { userId, what }),
+  saveCustomWords: (words: string[]) => request<AdminWords>('/custom-words', 'PUT', { words }),
+  activity: () => request<{ players: PlayerActivity[] }>('/activity'),
   system: () => request<{ settings: SystemSettings; stage: number }>('/system'),
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
