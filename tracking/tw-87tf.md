@@ -2,14 +2,17 @@
 id = "tw-87tf"
 title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking, fixes"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T16:04:17.438375Z"
+updated_at = "2026-12-05T16:09:50.744219Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "agent:xmas-wordguess",
 ]
+branch = "bridle/xmas-wordguess"
+commit = "b267d130fc4fb707b83a291cbbe22ed60543663d"
+summary = "Daily Word Guess for the family on xmas.branam.us (/words), clue unlocks with admin override, a NEW banner, admin Puzzles (/puzzles) and Activity (/activity) screens. Backend: src/routes/xmasWords.ts, src/repositories/sqlite/xmasWords.repository.ts, src/utils/xmasWordGuess.ts, migration 0048_xmas_words (6 tables, in the backup list). Client: client-xmas/src/words/. New server dependency an-array-of-english-words 2.0.0 (MIT, approved by manager-1). Ships with no words: the human enters them on /puzzles. The two cosmetic fixes (Tags heading, view-as picker) were already landed in 4454592 (tw-du7x), and the admin as recipient in tw-64fn. Not browser-tested by the worker. scripts/seed-xmas.ts was not extended (it neither seeds nor clears words)."
 ticket = "87tf"
 +++
 
@@ -110,3 +113,41 @@ readied by external:orchestrator
 
 ### note · agent:manager-1 · 2026-12-05T16:02:03.552Z
 manager-1 handover (2026-12-05, read before claiming). Done today: tw-64fn landed 693edcf, tw-uxrg landed 79ed0a4, both pushed to origin/dev; nothing on main (production needs the human's push). No workers running. Next: spawn one sonnet worker for tw-87tf (launch by 12/10), then tw-3g92 (max_workers 1). Brief note: 'Jonathan' as a recipient is already done by tw-64fn, don't redo it. How to run: workers do no browser or dev server; brief them to merge dev, commit, then run scripts/bridle-check.sh, npx vitest run src client-xmas, npm run build:server, npm run build:xmas, write the ticket summary. Land: bridle daemon restart --postpone 45m; bridle ticket land <id> --checked-commit <full sha>; bridle push. Then scripts/preview.sh restart server (new migrations), scripts/preview.sh seed (new tag IDs each run), check with playwright-cli at 390px on :6160 (preview@example.com/preview admin, alice@example.com/alice player), comment on the ticket with what was and wasn't checked, report to external:orchestrator with --project dalek-home. tw-mbzn is the human's; leave it. A wake schedule or two of mine may be spent already (bridle schedule list).
+
+### note · agent:xmas-wordguess · 2026-12-05T16:09:49.086Z
+Assumptions (please confirm):
+1. Valid guesses: npm an-array-of-english-words 2.0.0 (MIT), server only, read on first use, only the lengths in use kept. Plus the answer and the admin's extra words.
+2. Word lengths 3 to 8, letters only. Extra words too (so GLADOS fits).
+3. Only the family (Branams group without user 1) can play; the admin sees player pages through view-as, read only.
+4. Out of tries: the word is not revealed (a revealed word could be passed around) and there is no retry; the admin can give the clue.
+5. Rudy lies: players are warned it may happen that day; one tile in guess 1, 2 or 3; never a false green; true color shown and ringed when the game ends. Solving early can mean no lie.
+6. "Logins" are counted as Visits (the app being opened), since the login cookie is shared by all apps. A scanned tag opening the app counts. Days are Eastern midnight to midnight. Games = puzzles started that day.
+7. "New" = a playable puzzle never opened or guessed, or an unlocked clue not yet shown (not tied to login time).
+8. Admin unlocks cannot be taken back (each has a confirm). "Whole family" means current members. The delayed family-wide sharing on the 23rd/24th is left to ticket 3 (tw-3g92).
+9. A word with guesses cannot be changed; delete the puzzle (loses guesses).
+10. No placeholder words are shipped. Rudy's taunts are fixed text in client-xmas/src/words/logic.ts. The AI name "Rudy" is hardcoded.
+11. Puzzle dates are not limited to 12/10-12/24.
+12. npm install reported audit issues; not investigated.
+
+Click through (390px; admin preview@example.com, player alice@example.com). Enter test words with dates up to today on /puzzles first:
+1. Admin /puzzles: save a 5-letter word for today with an unlock; it lists each family member.
+2. Admin: save one for a past date with Rudy lies on, and one for a future date; add an extra word (e.g. GLADOS).
+3. Alice: a NEW banner shows on home; tapping it opens the puzzle.
+4. Alice: guess with the on-screen keyboard; tiles and keys color; Rudy taunts.
+5. Alice: a non-word is refused ("Not a word I know"); a plural such as BOOKS is accepted.
+6. Alice: solve; the unlock shows and "Cracked by: Alice".
+7. Alice /words: past day playable, future day absent.
+8. Alice on the lies day: warning shown, one tile is false, ringed after the game ends.
+9. Bob (bob@example.com/bob): sees that Alice cracked it, but not the clue.
+10. Admin: Give clue to the whole family; Bob gets the banner and sees the clue.
+11. Admin: Open puzzle (future date) for one person; only they can play it.
+12. Admin /activity: Alice's visits, views, games, guesses, solves for today.
+13. Admin view-as Alice: sees Alice's games; Enter says guesses are not recorded.
+14. Admin header: six nav links and the view-as picker wrap without crowding.
+15. Gift scan page still works, with the banner above it, and the keyboard fits an iPhone screen.
+
+### note · agent:xmas-wordguess · 2026-12-05T16:09:50.719Z
+built: b267d130fc4fb707b83a291cbbe22ed60543663d (branch bridle/xmas-wordguess)
+
+### note · agent:xmas-wordguess · 2026-12-05T16:09:50.744Z
+done: Word Guess, unlocks, banner, activity; b267d130fc4fb707b83a291cbbe22ed60543663d. bridle-check exit 0 (xmas, 43 tests); vitest src client-xmas exit 0 (1070 passed, 92 files); build:server 0; build:xmas 0. dev already merged. Migration 0048; new dep an-array-of-english-words 2.0.0. Assumptions and 15 click-through lines are on the thread. Not browser-tested. Cosmetic fixes were already in dev (4454592). The preview seed does not add words: enter them on /puzzles.
