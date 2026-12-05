@@ -2,11 +2,14 @@
 id = "tw-dajm"
 title = "Xmas: Mom/Dad as recipient names everywhere; extra themed names in the broken-page flicker"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-05T21:45:52.669Z"
-updated_at = "2026-12-05T21:51:16.685288Z"
+updated_at = "2026-12-05T21:52:22.778629Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:mom-dad-names",
+]
 ticket = "dajm"
 +++
 
