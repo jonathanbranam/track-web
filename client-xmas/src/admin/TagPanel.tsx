@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react'
 import { adminApi, type Gift, type OldTag } from './api'
 import { retireTagWarning } from './logic'
 import OldTagChoice from './OldTagChoice'
-import PaperField from './PaperField'
 
-// A gift's tag: pick the paper and scan one (or a replacement), or retire it.
+// A gift's tag: scan one (or a replacement), or retire it.
 export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gift: Gift) => void }) {
-  const [paper, setPaper] = useState(gift.paper ?? '')
   const [oldTag, setOldTag] = useState<OldTag>('retire')
   const [seconds, setSeconds] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -42,8 +40,6 @@ export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gi
 
   const scanNow = () =>
     run(async () => {
-      // The paper is saved first: the other tab shows what was saved.
-      onChange((await adminApi.setPaper(gift.id, paper.trim() || null)).gift)
       setSeconds((await adminApi.arm(gift.id, oldTag)).armed.secondsLeft)
     })
 
@@ -70,7 +66,6 @@ export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gi
         </>
       ) : (
         <>
-          <PaperField paper={paper} onChange={setPaper} />
           {gift.publicId && <OldTagChoice publicId={gift.publicId} value={oldTag} onChange={setOldTag} />}
           <button className="py-4 rounded-xl bg-green-700 text-xl font-bold disabled:opacity-50" disabled={busy} onClick={scanNow}>
             Scan tag now

@@ -46,7 +46,7 @@ Gift first: "Scan tag now" on a gift SHALL store on the server one system-wide r
 
 Tag first: a blank tag opened with nothing armed SHALL ask to pick a gift or create a new one. Picking SHALL list every gift that is not retired, of any status, filterable by recipient: untagged first in the order In hand, Delivered, Ordered, Not purchased, Wrapped, Under the tree; gifts with a tag last.
 
-Either way the admin can choose the wrapping paper, and the box ID is shown large afterwards. Scans stay with the gift whatever its tag.
+Tag first, the admin can choose the wrapping paper when picking a gift; gift first, linking or replacing keeps the gift's paper, which is changed on the edit form. Either way the box ID is shown large afterwards. Scans stay with the gift whatever its tag.
 
 #### Scenario: Gift first
 - **WHEN** the admin taps Scan tag now and within 30 seconds opens a blank tag and taps Link
@@ -132,6 +132,10 @@ Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered
 - **WHEN** the admin changes a gift from Under the tree to Ordered
 - **THEN** it is saved
 
+#### Scenario: Change status from the gift's page
+- **WHEN** the admin picks another status in the drop-down on a gift's page (not retired)
+- **THEN** it is saved at once, with no Save button, and "Saved" is shown; if saving fails, an error is shown and the drop-down goes back to the stored status
+
 ### Requirement: Remembered wrapping papers
 Wrapping paper SHALL be free text, trimmed, at most 100 characters. The admin SHALL be offered the distinct papers on existing gifts, compared ignoring case; a paper matching one on another gift SHALL be stored in that spelling.
 
@@ -140,7 +144,7 @@ Wrapping paper SHALL be free text, trimmed, at most 100 characters. The admin SH
 - **THEN** the gift gets "white snowflakes" and the list offers it once
 
 ### Requirement: Wrapping paper field
-Wherever the admin chooses a wrapping paper (the gift form, linking a tag to a picked gift, and a gift's tag panel), the field SHALL show only a drop-down of the papers used before, plus the current paper if it is not among them, and an "Add a new paper" (+) button. The button SHALL replace the drop-down with a focused text input, and Cancel SHALL go back to the drop-down and the earlier paper. With no papers yet, or when the list fails to load, the text input SHALL be shown directly.
+Wherever the admin chooses a wrapping paper (the gift form and linking a tag to a picked gift), the field SHALL show only a drop-down of the papers used before, plus the current paper if it is not among them, and an "Add a new paper" (+) button. The button SHALL replace the drop-down with a focused text input, and Cancel SHALL go back to the drop-down and the earlier paper. With no papers yet, or when the list fails to load, the text input SHALL be shown directly.
 
 #### Scenario: Add a new paper
 - **WHEN** the admin taps +, types a paper and saves
@@ -212,7 +216,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
-- **THEN** its box ID, What it is, paper and recipient are shown, with an Edit button
+- **THEN** its box ID, What it is, paper, status (a drop-down) and recipient are shown, with an Edit button; the tag box has no wrapping paper field
 
 #### Scenario: Edit a gift
 - **WHEN** the admin taps Edit on a gift, on its page or in the Gifts list

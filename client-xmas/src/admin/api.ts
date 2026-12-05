@@ -237,6 +237,7 @@ export const adminApi = {
   linkTag: (id: number, publicId: string, oldTag: OldTag) =>
     request<{ gift: Gift }>(`/gifts/${id}/tag`, 'POST', { publicId, oldTag }),
   setPaper: (id: number, paper: string | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { paper }),
+  setStatus: (id: number, status: Status) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { status }),
   deleteGift: (id: number) => request<{ deleted: boolean }>(`/gifts/${id}`, 'DELETE'),
   importGifts: (gifts: unknown) => request<{ gifts: Gift[] }>('/gifts/import', 'POST', { gifts }),
   updateGift: (id: number, changes: GiftChanges) =>

@@ -38,6 +38,7 @@
 
 ### Fixed
 
+- Xmas admin gift page: status is a drop-down that saves at once; the wrapping paper field is gone from the tag box (set it on Edit; linking or replacing a tag keeps it) (tw-75gq).
 - Xmas admin: the wrapping paper field is a drop-down alone, with a + button to type a new paper (tw-zqqm).
 - Xmas: the banner says a puzzle step is waiting, not that something was unlocked, when a step has only appeared; `/hunt` keeps its NEW marks on the dev and preview servers too (tw-hkmk).
 - Xmas admin: the Tags page shows the "Blank tags" heading once, and the header wraps so the "View as" picker drops to its own line at phone width instead of crowding the Tags link (ticket tw-du7x).

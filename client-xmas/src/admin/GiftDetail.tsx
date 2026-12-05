@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Gift } from './api'
+import { adminApi, type Gift } from './api'
 import { confirmDeleteGift } from './deleteTag'
 import GiftForm from './GiftForm'
-import { formatScanTime, statusLabel } from './logic'
+import { formatScanTime, statusLabel, STATUSES, type Status } from './logic'
+import { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
 import TagPanel from './TagPanel'
 
@@ -17,6 +18,23 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
   const [editing, setEditing] = useState(startEditing ?? false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // The status being autosaved, then how it went.
+  const [saving, setSaving] = useState<Status>()
+  const [saved, setSaved] = useState(false)
+  const [statusError, setStatusError] = useState('')
+
+  const saveStatus = async (status: Status) => {
+    setSaving(status)
+    setSaved(false)
+    setStatusError('')
+    try {
+      onChange((await adminApi.setStatus(gift.id, status)).gift)
+      setSaved(true)
+    } catch (e) {
+      setStatusError(`Not saved: ${(e as Error).message}`)
+    }
+    setSaving(undefined)
+  }
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true)
@@ -64,7 +82,17 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
             <dt className="text-gray-400">What it is</dt>
             <dd>{gift.note ?? '-'}</dd>
             <dt className="text-gray-400">Status</dt>
-            <dd>{statusLabel(gift.status)}</dd>
+            <dd>
+              {gift.retired ? statusLabel(gift.status) : (
+                <>
+                  <select className={field} aria-label="Status" disabled={!!saving} value={saving ?? gift.status} onChange={(e) => saveStatus(e.target.value as Status)}>
+                    {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                  </select>
+                  <span role="status" className="text-sm text-green-400">{saving ? 'Saving...' : saved ? 'Saved' : ''}</span>
+                  {statusError && <p role="alert" className="text-sm text-red-400">{statusError}</p>}
+                </>
+              )}
+            </dd>
             <dt className="text-gray-400">Paper</dt>
             <dd>{gift.paper ?? '-'}</dd>
             <dt className="text-gray-400">Recipient</dt>
@@ -86,7 +114,15 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
             </button>
           ) : (
             <>
-              <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold" onClick={() => setEditing(true)}>
+              <button
+                className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50"
+                disabled={!!saving}
+                onClick={() => {
+                  setSaved(false)
+                  setStatusError('')
+                  setEditing(true)
+                }}
+              >
                 Edit
               </button>
               <Link to={`/clues?box=${gift.boxId}`} className="w-full py-2 rounded-xl bg-gray-700 text-center">
