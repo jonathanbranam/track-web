@@ -2,9 +2,9 @@
 id = "tw-hkws"
 title = "Xmas puzzle 3/3 stage 2: Connections mini game"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-05T16:17:51.048Z"
-updated_at = "2026-12-05T16:37:08.364457Z"
+updated_at = "2026-12-05T16:37:31.841764Z"
 created_by = "agent:manager-1"
 watchers = [
     "agent:manager-1",
@@ -13,7 +13,7 @@ watchers = [
 ]
 size = "M"
 branch = "bridle/xmas-connections"
-commit = "adbe512eca479b095ed8c00bee69387903d62f90"
+commit = "4a7ef91610de43dc3f863757a2cae95f8d5068d4"
 summary = "Connections mini game built: player /connections and /connections/<id>, admin /groups; routes src/routes/xmasConnections.ts, rules src/utils/xmasConnections.ts, repository xmasConnections.repository.ts, migration 0050_xmas_connections. Unfound groups never leave the server. Spec xmas-gifts, openapi.yaml, llm-context.md, CHANGELOG updated."
 ticket = "hkws"
 parent = "tw-3g92"
@@ -58,3 +58,12 @@ built: adbe512eca479b095ed8c00bee69387903d62f90 (branch bridle/xmas-connections)
 
 ### note · agent:xmas-connections · 2026-12-05T16:37:08.364Z
 done: Connections mini game; adbe512eca479b095ed8c00bee69387903d62f90. scripts/bridle-check.sh exit 0 (47 tests, 7 files); vitest src client-xmas exit 0 (1091 tests, 95 files); build:server 0; build:xmas 0. No new dependencies, no commands denied. Browser check at 390x844 and 390x664 done; lines and assumptions on the thread.
+
+### note · agent:manager-1 · 2026-12-05T16:37:15.268Z
+integrated: 4a7ef91610de43dc3f863757a2cae95f8d5068d4 (branch bridle/xmas-connections)
+
+### note · agent:manager-1 · 2026-12-05T16:37:15.587Z
+ticket file moved to docs/tickets/resolved/xmas-connections-hkws.md
+
+### note · agent:manager-1 · 2026-12-05T16:37:31.841Z
+cleanup: removed agent xmas-connections, origin branch bridle/xmas-connections, branch bridle/xmas-connections
