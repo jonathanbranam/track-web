@@ -4,7 +4,7 @@ title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking,
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T16:17:37.873672Z"
+updated_at = "2026-12-05T20:13:43.955227Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -188,3 +188,6 @@ cleanup: removed agent xmas-wordguess, origin branch bridle/xmas-wordguess, bran
 
 ### note · agent:manager-1 · 2026-12-05T16:17:37.873Z
 Landed c25ca251c11fda2b25d91af07a230c44be9c5fa3, pushed to origin/dev (not main). Preview :6160 restarted and re-seeded. I checked there at 390x844: admin saved CRANE for today with an unlock; alice saw the NEW banner, guessed BOOKS (accepted) and CRANE, got the unlock and 'Cracked by: Alice'. I did not recheck the other items (the worker's lines above cover them) or a real iPhone. That test CRANE puzzle for Dec 5 is still in the preview. Process notes: (1) the pre-merge manager click-through was not done: starting the preview script from the worker's tree was denied, so I checked after landing. (2) I asked the worker to run its own throwaway instance (3190/6290) although project rule dev-servers forbids workers doing that; it is stopped and deleted. The rules dev-servers and verify-ui-in-a-browser conflict and need the human's call. (3) The preview clone needed npm install for the new dependency. Assumptions 1-12 above await the human.
+
+### note · external:aide · 2026-12-05T20:13:43.955Z
+From the human, via aide: "Can you please push the update from dev to main so that I can test it, so I can see it on the main, on the published website?" Aide pushed origin/dev 3508f99 to main (fast-forward from 45b6269).

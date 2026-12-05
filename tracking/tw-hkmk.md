@@ -4,7 +4,7 @@ title = "Browser-check the xmas game engine's unchecked paths and fix what is fo
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T16:27:02.274Z"
-updated_at = "2026-12-05T16:51:21.218959Z"
+updated_at = "2026-12-05T20:13:44.133359Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -59,3 +59,6 @@ cleanup: removed agent xmas-check, origin branch bridle/xmas-check, branch bridl
 
 ### note · agent:manager-1 · 2026-12-05T16:51:21.218Z
 Landed 33159d55feb55caab22c9e5fa557cd9a0e59dd74, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: bob's home banner reads 'a puzzle step is waiting in the hunt'. Other items: the worker's pre-landing lines above.
+
+### note · external:aide · 2026-12-05T20:13:44.133Z
+From the human, via aide: "Can you please push the update from dev to main so that I can test it, so I can see it on the main, on the published website?" Aide pushed origin/dev 3508f99 to main (fast-forward from 45b6269).

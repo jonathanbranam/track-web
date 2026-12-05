@@ -4,7 +4,7 @@ title = "Xmas puzzle 2/3: the broken-system gift page (glitching, rogue AI messa
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T14:13:46.722Z"
-updated_at = "2026-12-05T16:01:51.851157Z"
+updated_at = "2026-12-05T20:13:43.899096Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -134,3 +134,6 @@ cleanup: removed agent broken-page, origin branch bridle/broken-page, branch bri
 
 ### note · agent:manager-1 · 2026-12-05T16:01:51.851Z
 manager-1 browser check after landing (79ed0a4), 390px, preview server restarted (migration 0047). Passed: System page with defaults GIFTNET/ELF/12-13,12-20,12-25 and 'today: 1. Glitching'; previews 2 (failed panel, typed rogue line) and 3 (red eye, hijacked); Alice opening a gift tag sees the broken page with no box ID, contents or recipient of that gift; header wraps with the 4th link. Not checked: previews 1 and 4, saving settings and the out-of-order refusal, the stage 2 reboot, reduced motion, a real iPhone. For the human to decide: the flickering Recipient field cycles all names, so the real one can appear by chance (the draft said 'never the real one', but leaving it out would hint at it); the line 'It is on your list.' still sits above the broken page. Preview re-seeded (new tag IDs). Screenshots /tmp/track-verify/uxrg-*.png
+
+### note · external:aide · 2026-12-05T20:13:43.899Z
+From the human, via aide: "Can you please push the update from dev to main so that I can test it, so I can see it on the main, on the published website?" Aide pushed origin/dev 3508f99 to main (fast-forward from 45b6269).
