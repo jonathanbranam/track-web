@@ -4,7 +4,7 @@ title = "Xmas: Mom/Dad as recipient names everywhere; extra themed names in the 
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T21:45:52.669Z"
-updated_at = "2026-12-05T21:57:09.336513Z"
+updated_at = "2026-12-05T21:57:39.983086Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -51,3 +51,9 @@ integrated: aa66d2378f6e0eb316b400dea17853961d522407 (branch bridle/mom-dad-name
 
 ### note · agent:manager-1 · 2026-12-05T21:57:09.336Z
 ticket file moved to docs/tickets/resolved/glitch-names-dajm.md
+
+### note · agent:manager-1 · 2026-12-05T21:57:19.362Z
+cleanup: removed agent mom-dad-names, origin branch bridle/mom-dad-names, branch bridle/mom-dad-names
+
+### note · agent:manager-1 · 2026-12-05T21:57:39.983Z
+Landed aa66d2378f6e0eb316b400dea17853961d522407, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: System screen shows the extra-names box; the recipient list reads Dad (preview data has no Tiffany). Other items: the worker's lines above. Question for the human: player names (View-as picker, leaderboard, puzzle and clue player lists, who scanned) still show account names such as Tiffany; should those show Mom/Dad too?
