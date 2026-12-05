@@ -23,3 +23,6 @@
 {"actor":"external:orchestrator","at":"2026-12-05T16:25:19.935214Z","from":"open","task":"tw-hkws","to":"planned"}
 {"actor":"agent:xmas-engine","at":"2026-12-05T16:25:38.754728Z","from":"claimed","task":"tw-3g92","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-05T16:25:47.746038Z","from":"built","task":"tw-3g92","to":"integrated"}
+{"actor":"human","at":"2026-12-05T16:27:02.274Z","from":"","task":"tw-hkmk","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-05T16:27:08.706898Z","from":"pending","task":"tw-hkmk","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-05T16:27:08.731600Z","queue":"reprioritized"}
