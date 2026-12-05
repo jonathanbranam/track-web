@@ -4,7 +4,7 @@ title = "Xmas puzzle 3/3 stage 2: Connections mini game"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T16:17:51.048Z"
-updated_at = "2026-12-05T16:37:31.841764Z"
+updated_at = "2026-12-05T16:38:10.440899Z"
 created_by = "agent:manager-1"
 watchers = [
     "agent:manager-1",
@@ -67,3 +67,6 @@ ticket file moved to docs/tickets/resolved/xmas-connections-hkws.md
 
 ### note · agent:manager-1 · 2026-12-05T16:37:31.841Z
 cleanup: removed agent xmas-connections, origin branch bridle/xmas-connections, branch bridle/xmas-connections
+
+### note · agent:manager-1 · 2026-12-05T16:38:10.440Z
+Landed 4a7ef91610de43dc3f863757a2cae95f8d5068d4, pushed to origin/dev (not main). Preview :6160 restarted; checked after landing at 390x844: a test grid (created via the API) opened for alice and a right group locked as a colored row; the static tile showed. Other items: the worker's pre-landing lines above. That test grid (Grid 1) stays in the preview. Assumptions await the human.
