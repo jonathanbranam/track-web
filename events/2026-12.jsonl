@@ -18,3 +18,5 @@
 {"actor":"agent:xmas-wordguess","at":"2026-12-05T16:09:50.719672Z","from":"claimed","task":"tw-87tf","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-05T16:16:44.240073Z","from":"built","task":"tw-87tf","to":"integrated"}
 {"actor":"human","at":"2026-12-05T16:17:51.048Z","from":"","task":"tw-hkws","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-05T16:19:44.458796Z","from":"pending","task":"tw-hkws","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-05T16:19:49.096307Z","queue":"reprioritized"}

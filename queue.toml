@@ -9,3 +9,6 @@ tasks = ["tw-87tf"]
 
 [[tier]]
 tasks = ["tw-3g92"]
+
+[[tier]]
+tasks = ["tw-hkws"]
