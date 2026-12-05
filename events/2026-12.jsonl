@@ -47,3 +47,5 @@
 {"actor":"agent:manager-1","at":"2026-12-05T21:45:53.817334Z","from":"built","task":"tw-zqqm","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-12-05T21:46:18.124895Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-05T21:51:16.685288Z","from":"open","task":"tw-dajm","to":"planned"}
+{"actor":"agent:mom-dad-names","at":"2026-12-05T21:57:02.748564Z","from":"claimed","task":"tw-dajm","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-05T21:57:09.189589Z","from":"built","task":"tw-dajm","to":"integrated"}

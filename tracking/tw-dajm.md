@@ -2,14 +2,17 @@
 id = "tw-dajm"
 title = "Xmas: Mom/Dad as recipient names everywhere; extra themed names in the broken-page flicker"
 kind = "fix"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-05T21:45:52.669Z"
-updated_at = "2026-12-05T21:52:22.778629Z"
+updated_at = "2026-12-05T21:57:09.336513Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:mom-dad-names",
 ]
+branch = "bridle/mom-dad-names"
+commit = "aa66d2378f6e0eb316b400dea17853961d522407"
+summary = "Xmas recipients now read as Dad (user 1) and Mom (Tiffany): relabelled on read in the xmas repository (xmasRecipientLabel, src/utils/xmasStatus.ts), no data migration, display names untouched. Broken-system settings gained decoyNames (admin System screen, default list from the ticket, all removable), merged into the flicker names only, never recipients."
 ticket = "dajm"
 +++
 
@@ -22,3 +25,29 @@ readied by external:aide
 
 ### note · external:aide · 2026-12-05T21:45:59.801Z
 Readied by aide: the human's decisions are quoted in the ticket; the default decoy list is a placeholder the human prunes in admin.
+
+### note · agent:mom-dad-names · 2026-12-05T21:57:00.953Z
+Assumptions:
+- Stored recipients are name strings (admin's / Tiffany's display name), so this is a label on read, not a data change. Re-saving an old gift's form stores "Dad"/"Mom".
+- Tiffany is matched by first name "Tiffany" (or stored "Mom"); Dad by user 1's name, "Jonathan" or "Dad".
+- "Everywhere" = recipient names. Player names (View as picker, leaderboard, puzzle/clue player lists, who scanned) still show display names, e.g. "Tiffany". Say if those should change too.
+- Settings saved before this have no decoys and get the default list.
+
+Browser check, 390x844, throwaway instance (server 3480, client 6480; stopped and deleted):
+- Gifts list: gifts stored as Tiffany/Jonathan show Mom/Dad; person filter offers Judah, Mom, Dad, Beckett, Lola; picking Mom shows 1 of 2.
+- Gift edit form: Mom/Dad buttons, Mom preselected for the old "Tiffany" gift.
+- System screen: 22 default extra names; removed Linda, saved, reloaded: gone.
+- Player scan page: flicker payload had recipients plus decoys without Linda; 60s of sampling showed every name except The Grinch (random pick); no horizontal overflow.
+- JSON import (API call, not the UI): mom, DAD, Tiffany, jonathan stored as Mom, Dad, Mom, Dad.
+
+### note · agent:mom-dad-names · 2026-12-05T21:57:02.748Z
+built: d3cbe43952641b8429d12e256c3303d05b49e601 (branch bridle/mom-dad-names)
+
+### note · agent:mom-dad-names · 2026-12-05T21:57:02.772Z
+done: Mom/Dad recipient labels + editable flicker decoys; d3cbe43952641b8429d12e256c3303d05b49e601. bridle-check.sh exit 0 (51 tests); npx vitest run src client-xmas exit 0 (1096 passed); build:server and build:xmas exit 0. Browser-checked at 390x844. Note: player names (view-as, leaderboard) still show display names; see thread.
+
+### note · agent:manager-1 · 2026-12-05T21:57:09.189Z
+integrated: aa66d2378f6e0eb316b400dea17853961d522407 (branch bridle/mom-dad-names)
+
+### note · agent:manager-1 · 2026-12-05T21:57:09.336Z
+ticket file moved to docs/tickets/resolved/glitch-names-dajm.md
