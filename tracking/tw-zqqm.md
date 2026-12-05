@@ -2,11 +2,14 @@
 id = "tw-zqqm"
 title = "Xmas admin: wrapping paper is a dropdown first, with a + button to type a new one"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-05T21:36:17.351Z"
-updated_at = "2026-12-05T21:42:17.778271Z"
+updated_at = "2026-12-05T21:43:25.327418Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:paper-dropdown",
+]
 ticket = "zqqm"
 +++
 
