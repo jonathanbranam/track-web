@@ -49,3 +49,11 @@
 {"actor":"external:orchestrator","at":"2026-12-05T21:51:16.685288Z","from":"open","task":"tw-dajm","to":"planned"}
 {"actor":"agent:mom-dad-names","at":"2026-12-05T21:57:02.748564Z","from":"claimed","task":"tw-dajm","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-05T21:57:09.189589Z","from":"built","task":"tw-dajm","to":"integrated"}
+{"actor":"human","at":"2026-12-05T22:34:57.554Z","from":"","task":"tw-bsqn","to":"pending"}
+{"actor":"external:aide","at":"2026-12-05T22:34:57.823835Z","from":"pending","task":"tw-bsqn","to":"open"}
+{"actor":"human","at":"2026-12-05T22:34:57.888Z","from":"","task":"tw-75gq","to":"pending"}
+{"actor":"external:aide","at":"2026-12-05T22:34:58.118102Z","from":"pending","task":"tw-75gq","to":"open"}
+{"actor":"human","at":"2026-12-05T22:35:13.397Z","from":"","task":"tw-u5pn","to":"pending"}
+{"actor":"external:aide","at":"2026-12-05T22:35:13.634515Z","from":"pending","task":"tw-u5pn","to":"open"}
+{"actor":"human","at":"2026-12-05T22:35:13.694Z","from":"","task":"tw-4p73","to":"pending"}
+{"actor":"external:aide","at":"2026-12-05T22:35:13.922455Z","from":"pending","task":"tw-4p73","to":"open"}
