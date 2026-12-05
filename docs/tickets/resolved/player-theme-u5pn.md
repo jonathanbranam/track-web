@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: []
+resolved: 2026-12-05T22:58:55Z
 ---
 
 The human, 2026-12-05 via aide (verbatim): "I actually do want to change the theme. I don't know how hard that's going to be, but I don't like the color theme currently. I'd be happy with a few options on the color theme. We could do a Christmas kind of theme. I would probably also think about an old-fashioned green letters kind of theme. I'm partial to that, but maybe we could mix that old CRT green letters theme with some red for Christmas, but not a very bright red. We should just work out the theme for all the elements on this site. I don't care so much what the admin view looks like. That doesn't matter, but for the users, that's the side that should be themed."
