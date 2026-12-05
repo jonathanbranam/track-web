@@ -40,6 +40,7 @@
 
 ### Internal
 
+- Dev-servers rule: workers may run a throwaway instance on their own ports and SQLite file to verify UI in a browser, and must stop it and delete its database; the human's servers and preview stay off limits (ticket tw-8xbz).
 - Manager role may run `playwright-cli` (added to its `allowed_tools`), so it can check UI before merging (ticket tw-2uzh).
 - Specs: time app tagged `**App**: time` consistently (tags spec added to it, tag format normalized) and a new `time-app-shell` spec for routes, nav and PWA wiring; the entry, log, tag and edit specs already described client-time (ticket tw-qh7r).
 - Proto: vitest smoke coverage for the prototype registry (unique names, components) and the picker's links, rendered to static markup (ticket tw-7eb6).
