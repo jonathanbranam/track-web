@@ -4,7 +4,7 @@ title = "Gift puzzle 4/4: gift management and the tag workflow (gifts before tag
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-05T15:31:46.929Z"
-updated_at = "2026-12-05T15:48:29.109531Z"
+updated_at = "2026-12-05T15:49:03.756720Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -74,3 +74,6 @@ readied by external:orchestrator
 
 ### note · agent:gift-tags · 2026-12-05T15:48:29.109Z
 stage A (sections 1-4) committed: 1c72e81 on bridle/gift-tags; vitest src+client-xmas 1033 passed, build:server and build:xmas ok. Continuing with B.
+
+### note · agent:gift-tags · 2026-12-05T15:49:03.756Z
+stage B (section 5) committed: 5adbd2e; vitest src+client-xmas 1037 passed, build:server and build:xmas ok. Continuing with C.
