@@ -4,7 +4,7 @@ title = "Xmas admin: a game-phase switch so players see only the pre-launch site
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T22:34:57.554Z"
-updated_at = "2026-12-05T22:49:08.972308Z"
+updated_at = "2026-12-05T22:49:27.621917Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -63,3 +63,6 @@ ticket file moved to docs/tickets/resolved/game-phase-bsqn.md
 
 ### note · agent:manager-1 · 2026-12-05T22:49:08.972Z
 cleanup: removed agent game-phase, origin branch bridle/game-phase, branch bridle/game-phase
+
+### note · agent:manager-1 · 2026-12-05T22:49:27.621Z
+Landed 485908de516012ffc4b307f9e0f77518a45a9989, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: alice sees only My gifts and the family scan count; /api/xmas/words and /game return 403. The preview now starts in Pre-launch; switch on the System screen. Other items: the worker's lines above. Assumptions await the human.
