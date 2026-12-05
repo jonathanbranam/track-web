@@ -19,7 +19,7 @@ import { createScoreGamesRouter } from './routes/scoreGames'
 import { createOrbitalConfigsRouter } from './routes/orbitalConfigs'
 import { createOrbitalLevelsRouter } from './routes/orbitalLevels'
 import { createGamesRouter } from './routes/games'
-import { createXmasRouter } from './routes/xmas'
+import { createXmasRouter, createXmasThemeRouter } from './routes/xmas'
 import { createUsersRouter } from './routes/users'
 import { createInvitesRouter } from './routes/invites'
 import { createTagsRouter } from './routes/watch/tags'
@@ -145,6 +145,8 @@ export function createApp(
   app.route('/api/games/orbital-dodger', createOrbitalLevelsRouter(orbitalLevelRepo))
 
   // Christmas gift puzzle — admin routes additionally require user 1
+  // The theme is public (the login screen uses it), so it is mounted before auth.
+  app.route('/api/xmas', createXmasThemeRouter(xmasRepo))
   app.use('/api/xmas/*', authMiddleware)
   app.route('/api/xmas', createXmasRouter(xmasRepo, sessionRepo))
 

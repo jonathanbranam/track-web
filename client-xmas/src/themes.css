@@ -1,0 +1,214 @@
+/* Player themes. Each is a set of values: Tailwind's color variables (so the
+   utility classes, the shared login included, follow) and a few of our own for
+   broken.css, words.css and connections.css. */
+
+/* Defaults for the hand-written CSS where no theme is set (the admin). */
+:root {
+  --term-bg: #04110a;
+  --term-bg-alt: #020a06;
+  --term-fg: #bbf7d0;
+  --term-muted: #94a3b8;
+  --term-ok: #4ade80;
+  --term-warn: #fbbf24;
+  --term-bad: #f87171;
+  --xb-border: #166534;
+  --rogue-bg: #1c0303;
+  --rogue-fg: #fca5a5;
+  --rogue-border: #dc2626;
+  --takeover-bg: #150505;
+  --takeover-fg: #fecaca;
+  --eye: #ef4444;
+  --glitch-a: #f0f;
+  --glitch-b: #0ff;
+  --tile-border: #334155;
+  --key-bg: #475569;
+  --hit-bg: #15803d;
+  --hit-fg: #fff;
+  --hit-border: #4ade80;
+  --near-bg: #a16207;
+  --near-fg: #fff;
+  --near-border: #fde047;
+  --miss-bg: #1f2937;
+  --miss-fg: #6b7280;
+  --lied: #ef4444;
+  --group-fg: #111827;
+  --group-0: #fde047;
+  --group-1: #4ade80;
+  --group-2: #60a5fa;
+  --group-3: #c084fc;
+}
+
+[data-theme] {
+  color-scheme: dark;
+  background-color: var(--color-gray-900);
+  color: var(--color-white);
+}
+
+/* The two terminal themes: monospace everywhere. */
+[data-theme='crt-red'],
+[data-theme='crt'] {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+
+  --color-white: #8dffab;
+  --color-gray-200: #b6ffca;
+  --color-gray-300: #7ee89a;
+  --color-gray-400: #5fc47c;
+  --color-gray-500: #3d8a55;
+  --color-gray-600: #2a6a3e;
+  --color-gray-700: #153d23;
+  --color-gray-800: #0a1c10;
+  --color-gray-900: #030a05;
+  --color-green-300: #b6ffca;
+  --color-green-400: #4dff88;
+  --color-green-500: #2fbf5f;
+  --color-green-700: #14532d;
+  --color-green-900: #0f3d20;
+
+  --term-bg: #040f08;
+  --term-bg-alt: #020a05;
+  --term-fg: #8dffab;
+  --term-muted: #5fc47c;
+  --term-ok: #4dff88;
+  --xb-border: #2a6a3e;
+  --tile-border: #2a6a3e;
+  --key-bg: #17442a;
+  --miss-bg: #0b130d;
+  --miss-fg: #5d8567;
+  --group-fg: #031006;
+}
+
+/* Muted red: dark Christmas red behind green text, soft red for links and alerts. */
+[data-theme='crt-red'] {
+  --color-violet-400: #d98a86;
+  --color-violet-600: #6e1f23;
+  --color-indigo-400: #d98a86;
+  --color-indigo-500: #8c2f33;
+  --color-indigo-600: #6e1f23;
+  --color-red-300: #e5a09c;
+  --color-red-400: #dd7f7b;
+  --color-red-700: #5f1a1e;
+  --color-amber-300: #e0a39a;
+  --color-amber-400: #d99a90;
+  --color-yellow-300: #c8615e;
+
+  --term-warn: #e0a39a;
+  --term-bad: #dd7f7b;
+  --rogue-bg: #1a0708;
+  --rogue-fg: #e5a09c;
+  --rogue-border: #8c2f33;
+  --takeover-bg: #120506;
+  --takeover-fg: #e8b4b0;
+  --eye: #b13c40;
+  --glitch-a: #b13c40;
+  --glitch-b: #4dff88;
+  --hit-bg: #1d6b37;
+  --hit-fg: #e4ffeb;
+  --hit-border: #4dff88;
+  --near-bg: #6e2a2c;
+  --near-fg: #ffe3e0;
+  --near-border: #e5a09c;
+  --lied: #ff8a85;
+  --group-0: #8dffab;
+  --group-1: #4cc772;
+  --group-2: #e5a09c;
+  --group-3: #cc7370;
+}
+
+/* Green on black and nothing else: states differ by brightness and border. */
+[data-theme='crt'] {
+  --color-violet-400: #4dff88;
+  --color-violet-600: #14532d;
+  --color-indigo-400: #4dff88;
+  --color-indigo-500: #1f7a42;
+  --color-indigo-600: #14532d;
+  --color-red-300: #c4ffd4;
+  --color-red-400: #c4ffd4;
+  --color-red-700: #0f3d20;
+  --color-amber-300: #c4ffd4;
+  --color-amber-400: #8dffab;
+  --color-yellow-300: #4dff88;
+
+  --term-warn: #c4ffd4;
+  --term-bad: #c4ffd4;
+  --rogue-bg: #06170b;
+  --rogue-fg: #c4ffd4;
+  --rogue-border: #4dff88;
+  --takeover-bg: #020a05;
+  --takeover-fg: #c4ffd4;
+  --eye: #2fdf68;
+  --glitch-a: #1f7a42;
+  --glitch-b: #c4ffd4;
+  --hit-bg: #5fe887;
+  --hit-fg: #021006;
+  --hit-border: #c4ffd4;
+  --near-bg: #14532d;
+  --near-fg: #c4ffd4;
+  --near-border: #8dffab;
+  --lied: #f0fff3;
+  --group-0: #d4ffe0;
+  --group-1: #8dffab;
+  --group-2: #4cc772;
+  --group-3: #339c56;
+}
+
+/* Deep green, dark red, warm off-white and gold. */
+[data-theme='christmas'] {
+  --color-white: #f8f1de;
+  --color-gray-200: #ede6d2;
+  --color-gray-300: #dcd8c4;
+  --color-gray-400: #bcc6b0;
+  --color-gray-500: #6f9079;
+  --color-gray-600: #4a7159;
+  --color-gray-700: #2c5540;
+  --color-gray-800: #153d2a;
+  --color-gray-900: #0b2619;
+  --color-violet-400: #ebc973;
+  --color-violet-600: #8b2230;
+  --color-indigo-400: #ebc973;
+  --color-indigo-500: #a52c3b;
+  --color-indigo-600: #8b2230;
+  --color-green-300: #c3e6bd;
+  --color-green-400: #9ed69a;
+  --color-green-500: #d9ae4a;
+  --color-green-700: #2a6b45;
+  --color-green-900: #1d4d33;
+  --color-red-300: #f2b8b0;
+  --color-red-400: #f0a39b;
+  --color-red-700: #7d1d29;
+  --color-amber-300: #ebc973;
+  --color-amber-400: #e2b955;
+  --color-yellow-300: #ebc973;
+
+  --term-bg: #10331f;
+  --term-bg-alt: #0e2e1c;
+  --term-fg: #f8f1de;
+  --term-muted: #bcc6b0;
+  --term-ok: #9ed69a;
+  --term-warn: #ebc973;
+  --term-bad: #f0a39b;
+  --xb-border: #b8943f;
+  --rogue-bg: #431017;
+  --rogue-fg: #f8dcd4;
+  --rogue-border: #b23a46;
+  --takeover-bg: #2c0b10;
+  --takeover-fg: #f8e3da;
+  --eye: #c0303f;
+  --glitch-a: #c0303f;
+  --glitch-b: #d9ae4a;
+  --tile-border: #4a7159;
+  --key-bg: #3a6149;
+  --hit-bg: #2f7d4a;
+  --hit-fg: #fff9e8;
+  --hit-border: #b6e3ae;
+  --near-bg: #80601a;
+  --near-fg: #fff9e8;
+  --near-border: #f2d584;
+  --miss-bg: #1b3326;
+  --miss-fg: #85a08d;
+  --lied: #ff8d85;
+  --group-fg: #10231a;
+  --group-0: #ebc973;
+  --group-1: #a8d8a4;
+  --group-2: #eda49c;
+  --group-3: #f4ecd8;
+}

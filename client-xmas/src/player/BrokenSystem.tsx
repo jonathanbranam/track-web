@@ -99,7 +99,7 @@ export default function BrokenSystem({ page }: { page: SystemPage }) {
 
   return (
     <section className={`xb xb-stage${stage}${moving ? ' xb-moving' : ''}`}>
-      {stage === 3 && <div className="xb-eye" role="img" aria-label="A red eye is watching" />}
+      {stage === 3 && <div className="xb-eye" role="img" aria-label="A glowing eye is watching" />}
       <Title text={systemName} moving={moving} />
       <p className="xb-sub">Gift Assignment Service v2.4</p>
       <p className={restored ? 'xb-alert xb-ok' : 'xb-alert'}>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { THEMES, type Theme } from '../theme'
 import { adminApi, type Phase, type SystemSettings } from './api'
 
 export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
@@ -48,6 +49,19 @@ export default function SystemSettingsPage() {
   const change = (changes: Partial<SystemSettings>) => {
     setSettings({ ...settings, ...changes })
     setMessage('')
+  }
+
+  const setTheme = async (theme: Theme) => {
+    setBusy(true)
+    try {
+      const r = await adminApi.setTheme(theme)
+      setSettings({ ...settings, theme: r.settings.theme })
+      setMessage('')
+    } catch (err) {
+      setMessage(`Not saved: ${(err as Error).message}`)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const save = async (e: React.FormEvent) => {
@@ -106,6 +120,22 @@ export default function SystemSettingsPage() {
           <span className="block text-sm text-gray-300">{detail}</span>
         </button>
       ))}
+      <h1 className="font-semibold">Player theme</h1>
+      <div className="flex flex-col gap-2">
+        {THEMES.map(({ theme, name }) => (
+          <button
+            key={theme}
+            type="button"
+            aria-pressed={settings.theme === theme}
+            disabled={busy || settings.theme === theme}
+            onClick={() => setTheme(theme)}
+            className={`rounded-lg border-2 p-3 text-left font-semibold ${settings.theme === theme ? 'border-green-400 bg-green-900' : 'border-gray-600 bg-gray-800'}`}
+          >
+            {name}
+            {settings.theme === theme && ' (now)'}
+          </button>
+        ))}
+      </div>
       <h1 className="font-semibold">Broken system page</h1>
       <p className="text-gray-400">Players see today: {STAGE_NAMES[stage - 1]}</p>
       <div className="grid grid-cols-2 gap-2">

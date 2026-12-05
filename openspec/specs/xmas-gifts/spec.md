@@ -300,7 +300,7 @@ After a saved scan, the player's gift page SHALL show the gift tracking system a
 - **THEN** `GET /api/xmas/system` returns the same response
 
 ### Requirement: Stages by date
-There SHALL be four stages: 1 glitching (jitter, swapped letters, scan lines, an error code), 2 failing (more of it, a failed panel and periodic reboots), 3 takeover (a red eye, the rogue AI in control) and 4 restored (a clean page; the owner reveal is not part of it). Stages 2, 3 and 4 SHALL begin on admin-set dates (defaults 2026-12-13, 12-20, 12-25) at 4 AM Eastern. Rogue AI lines for stages 1 to 3 type out on the page (stage 1 has none by default); `{ai}` and `{system}` stand for the names.
+There SHALL be four stages: 1 glitching (jitter, swapped letters, scan lines, an error code), 2 failing (more of it, a failed panel and periodic reboots), 3 takeover (a watching eye, the rogue AI in control) and 4 restored (a clean page; the owner reveal is not part of it). Stages 2, 3 and 4 SHALL begin on admin-set dates (defaults 2026-12-13, 12-20, 12-25) at 4 AM Eastern. Rogue AI lines for stages 1 to 3 type out on the page (stage 1 has none by default); `{ai}` and `{system}` stand for the names.
 
 #### Scenario: A stage begins
 - **WHEN** it is 4 AM Eastern on the takeover date
@@ -329,6 +329,17 @@ In Pre-launch a player has only the broken-system page after a scan, My gifts, a
 #### Scenario: Scans carry over
 - **WHEN** a player scanned a clue present in Pre-launch and the admin turns the games on
 - **THEN** the clue unlocks as for any earlier scan
+
+### Requirement: Player theme
+The player screens (login, My gifts, scan and broken-system page, Word Guess, Connections, hunt, banners, account sheet) SHALL be shown in one of three color themes: **CRT green and muted red** (`crt-red`, the default, also for settings saved before themes existed), **Pure CRT green** (`crt`) or **Christmas** (`christmas`). The admin SHALL pick it on the System screen; saving the other System settings or switching the game phase SHALL NOT change it. `GET /api/xmas/theme` SHALL answer it without sign-in, so the login screen is themed. The admin screens SHALL NOT be themed, except the broken-system preview and View As, which show what players get. Themes use system fonts only, and keep the reduced-motion behaviour.
+
+#### Scenario: Switch theme
+- **WHEN** the admin picks Christmas
+- **THEN** a signed-out request for `/api/xmas/theme` answers `christmas` and players see that theme
+
+#### Scenario: Not the admin
+- **WHEN** a player sends `PUT /api/xmas/admin/theme`
+- **THEN** the server responds 403
 
 ### Requirement: Family scan counts
 `GET /api/xmas/leaderboard` SHALL give the family, in either phase, each member's name and number of presents scanned, and nothing else: nothing about any present or whose it is. In Pre-launch My gifts SHALL show it.

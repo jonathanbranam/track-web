@@ -5336,6 +5336,35 @@ paths:
         "403": { description: Not the admin }
         "404": { description: No such stage }
 
+  /api/xmas/theme:
+    get:
+      summary: The player color theme (no sign-in needed)
+      tags: [Xmas]
+      security: []
+      responses:
+        "200": { description: "{ theme: crt-red | crt | christmas }" }
+
+  /api/xmas/admin/theme:
+    put:
+      summary: Set the player color theme (admin)
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [theme]
+              properties:
+                theme: { type: string, enum: [crt-red, crt, christmas] }
+      responses:
+        "200": { description: "settings (with theme) and stage" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+        "422": { description: Unknown theme }
+
   /api/xmas/phase:
     get:
       summary: Whether the games and clues are on

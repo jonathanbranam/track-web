@@ -62,8 +62,11 @@ export interface Family {
 
 export type Phase = 'prelaunch' | 'live'
 
+import type { Theme } from '../theme'
+
 export interface SystemSettings {
   phase: Phase
+  theme: Theme
   decoyNames: string[]
   systemName: string
   goodAiName: string
@@ -213,6 +216,7 @@ export const adminApi = {
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
   setPhase: (phase: Phase) => request<{ settings: SystemSettings; stage: number }>('/phase', 'PUT', { phase }),
+  setTheme: (theme: Theme) => request<{ settings: SystemSettings; stage: number }>('/theme', 'PUT', { theme }),
   previewSystem: (stage: string) => request<SystemPage>(`/system/preview/${encodeURIComponent(stage)}`),
   players: () => request<Family>('/players'),
   tags: () => request<{ tags: Tag[] }>('/tags'),

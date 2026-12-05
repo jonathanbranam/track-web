@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useTheme } from '../theme'
 import BrokenSystem from '../player/BrokenSystem'
 import type { SystemPage } from '../player/system'
 import { adminApi } from './api'
@@ -9,6 +10,7 @@ export default function SystemPreviewPage() {
   const { stage = '1' } = useParams()
   const [page, setPage] = useState<SystemPage>()
   const [error, setError] = useState('')
+  const theme = useTheme()
 
   useEffect(() => {
     let live = true
@@ -39,7 +41,11 @@ export default function SystemPreviewPage() {
         ))}
       </nav>
       {error && <p role="alert" className="text-red-400">{error}</p>}
-      {page && <BrokenSystem key={page.stage} page={page} />}
+      {page && (
+        <div data-theme={theme} className="w-full flex justify-center bg-gray-900 text-white">
+          <BrokenSystem key={page.stage} page={page} />
+        </div>
+      )}
     </div>
   )
 }

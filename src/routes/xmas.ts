@@ -7,7 +7,7 @@ import { createRequireAdminMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
-import { XMAS_PHASES, XMAS_STAGES, xmasStage, type XmasStage } from '../utils/xmasSystem'
+import { XMAS_PHASES, XMAS_STAGES, XMAS_THEMES, xmasStage, type XmasStage } from '../utils/xmasSystem'
 import { getTodayDateString } from '../utils/date'
 import { addXmasWordRoutes } from './xmasWords'
 import { createXmasGame } from './xmasGame'
@@ -67,6 +67,8 @@ const scanSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
 
 const phaseSchema = z.object({ phase: z.enum(XMAS_PHASES) })
 
+const themeSchema = z.object({ theme: z.enum(XMAS_THEMES) })
+
 const systemName = z.string().trim().min(1).max(40)
 const stageDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const stageLines = z.array(z.string().trim().min(1).max(200)).max(30)
@@ -91,6 +93,13 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
   zValidator('json', schema, (result, c) => {
     if (!result.success) return c.json({ error: result.error.flatten() }, 422)
   })
+
+/** The player theme, readable signed out: the login screen is themed too. Mount before auth. */
+export function createXmasThemeRouter(xmasRepo: IXmasRepository) {
+  const router = new Hono<AppEnv>()
+  router.get('/theme', (c) => c.json({ theme: xmasRepo.getSystemSettings().theme }))
+  return router
+}
 
 export function createXmasRouter(
   xmasRepo: IXmasRepository,
@@ -184,8 +193,9 @@ export function createXmasRouter(
   router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
 
   router.put('/admin/system', validate(systemSchema), (c) => {
-    // The phase has its own switch; saving the form leaves it alone.
-    xmasRepo.saveSystemSettings({ ...c.req.valid('json'), phase: xmasRepo.getSystemSettings().phase })
+    // The phase and theme have their own switches; saving the form leaves them alone.
+    const { phase, theme } = xmasRepo.getSystemSettings()
+    xmasRepo.saveSystemSettings({ ...c.req.valid('json'), phase, theme })
     return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
   })
 
@@ -195,6 +205,11 @@ export function createXmasRouter(
   })
 
   // Any stage as players would see it, whatever the date.
+  router.put('/admin/theme', validate(themeSchema), (c) => {
+    xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), ...c.req.valid('json') })
+    return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
+  })
+
   router.get('/admin/system/preview/:stage', (c) => {
     const stage = XMAS_STAGES.find((s) => String(s) === c.req.param('stage'))
     return stage ? c.json(systemPage(stage)) : c.json({ error: 'No such stage' }, 404)

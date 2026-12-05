@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
-import { createXmasRouter } from './xmas'
+import { createXmasRouter, createXmasThemeRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import type { AppEnv } from '../types'
@@ -100,5 +100,21 @@ describe('game phase', () => {
 
     await setPhase('prelaunch')
     expect((await send(sam, 'GET', '/game')).status).toBe(403)
+  })
+
+  it('has a theme only the admin can change, readable signed out', async () => {
+    const pub = createXmasThemeRouter(repo())
+    const theme = async () => (await pub.request('/theme')).json()
+    expect(await theme()).toEqual({ theme: 'crt-red' })
+    expect((await send(sam, 'PUT', '/admin/theme', { theme: 'crt' })).status).toBe(403)
+    expect((await send(admin, 'PUT', '/admin/theme', { theme: 'pink' })).status).toBe(422)
+    expect((await send(admin, 'PUT', '/admin/theme', { theme: 'christmas' })).status).toBe(200)
+    expect(await theme()).toEqual({ theme: 'christmas' })
+
+    // Neither the other settings nor the phase switch touch it.
+    const { settings } = (await send(admin, 'GET', '/admin/system')).body
+    await send(admin, 'PUT', '/admin/system', { ...settings, theme: 'crt' })
+    await setPhase('prelaunch')
+    expect(await theme()).toEqual({ theme: 'christmas' })
   })
 })

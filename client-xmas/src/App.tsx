@@ -23,6 +23,7 @@ import ConnListPage from './connections/ConnListPage'
 import ConnGamePage from './connections/ConnGamePage'
 import ConnAdminPage from './admin/ConnectionsPage'
 import { useLive } from './player/usePhase'
+import { useTheme } from './theme'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
@@ -107,6 +108,13 @@ function AppShell() {
     saveViewAs(next)
     setStoredViewAs(next)
   }
+  // Only the player screens are themed; the admin's keep the plain look.
+  const theme = useTheme()
+  const themed = !isAdmin(userId) || viewAs !== null
+  useEffect(() => {
+    if (themed) document.documentElement.dataset.theme = theme
+    else delete document.documentElement.dataset.theme
+  }, [themed, theme])
   // Visit tracking for the family. No path is sent.
   const visited = useRef<string | null>(null)
   useEffect(() => {

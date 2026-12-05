@@ -9,8 +9,13 @@ export type XmasStage = (typeof XMAS_STAGES)[number]
 export const XMAS_PHASES = ['prelaunch', 'live'] as const
 export type XmasPhase = (typeof XMAS_PHASES)[number]
 
+/** Color themes of the player screens. */
+export const XMAS_THEMES = ['crt-red', 'crt', 'christmas'] as const
+export type XmasTheme = (typeof XMAS_THEMES)[number]
+
 export interface XmasSystemSettings {
   phase: XmasPhase
+  theme: XmasTheme
   systemName: string
   goodAiName: string
   /** Eastern YYYY-MM-DD on which stages 2, 3 and 4 begin. Stage 1 runs until the first. */
@@ -23,6 +28,7 @@ export interface XmasSystemSettings {
 
 export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
   phase: 'prelaunch',
+  theme: 'crt-red',
   systemName: 'GIFTNET',
   goodAiName: 'ELF',
   stageDates: { failing: '2026-12-13', takeover: '2026-12-20', restored: '2026-12-25' },
