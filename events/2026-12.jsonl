@@ -26,3 +26,4 @@
 {"actor":"human","at":"2026-12-05T16:27:02.274Z","from":"","task":"tw-hkmk","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-05T16:27:08.706898Z","from":"pending","task":"tw-hkmk","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-05T16:27:08.731600Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-05T16:33:21.430619Z","from":"open","task":"tw-hkmk","to":"planned"}
