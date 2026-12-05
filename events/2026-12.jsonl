@@ -41,3 +41,7 @@
 {"actor":"external:aide","at":"2026-12-05T21:36:17.591465Z","from":"pending","task":"tw-zqqm","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-05T21:36:40.315854Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-05T21:42:17.778271Z","from":"open","task":"tw-zqqm","to":"planned"}
+{"actor":"agent:paper-dropdown","at":"2026-12-05T21:45:48.597779Z","from":"claimed","task":"tw-zqqm","to":"built"}
+{"actor":"human","at":"2026-12-05T21:45:52.669Z","from":"","task":"tw-dajm","to":"pending"}
+{"actor":"external:aide","at":"2026-12-05T21:45:52.903740Z","from":"pending","task":"tw-dajm","to":"open"}
+{"actor":"agent:manager-1","at":"2026-12-05T21:45:53.817334Z","from":"built","task":"tw-zqqm","to":"integrated"}
