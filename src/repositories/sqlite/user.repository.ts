@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3'
 import type { IUserRepository, User, UserSummary } from '../interfaces'
+import { normalizedEmailSql } from '../../utils/email'
 
 interface UserRow {
   id: number
@@ -15,13 +16,26 @@ function toUser(row: UserRow): User {
 export class SqliteUserRepository implements IUserRepository {
   constructor(private db: Database.Database) {}
 
+  // An exact match wins; otherwise the one account whose normalized address
+  // matches. If several do (possible only while migration 0051 is unapplied),
+  // none is picked.
   findByEmail(email: string): User | null {
-    const row = this.db
-      .prepare('SELECT id, email, password_hash, display_name FROM users WHERE email = ?')
-      .get(email) as UserRow | undefined
+    const rows = this.matchEmail(email)
+    const row = rows.find(r => r.email === email) ?? (rows.length === 1 ? rows[0] : undefined)
+    return row ? toUser(row) : null
+  }
 
-    if (!row) return null
-    return toUser(row)
+  emailTaken(email: string): boolean {
+    return this.matchEmail(email).length > 0
+  }
+
+  private matchEmail(email: string): UserRow[] {
+    return this.db
+      .prepare(
+        `SELECT id, email, password_hash, display_name FROM users
+         WHERE ${normalizedEmailSql('email')} = ${normalizedEmailSql('@email')}`
+      )
+      .all({ email }) as UserRow[]
   }
 
   findById(id: number): User | null {

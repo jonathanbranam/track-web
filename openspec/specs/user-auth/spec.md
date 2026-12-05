@@ -31,6 +31,25 @@ The system SHALL authenticate users whose credentials are stored in the `users` 
 - **WHEN** an administrator who logged in as another user posts to `/api/auth/logout`
 - **THEN** only the administrator's impersonation session row is deleted, and the impersonated user's own sessions remain valid
 
+### Requirement: Email address matching
+Wherever a user or pending invite is looked up by email in the server (login, admin user creation, invites, admin game rooms), addresses SHALL be compared ignoring letter case. For `gmail.com` and `googlemail.com` only, dots and anything from `+` in the local part SHALL also be ignored; the two domains are not treated as the same. Addresses are stored as entered. The database SHALL allow only one user per normalized address. The admin CLI's lookups of an existing user still match exactly.
+
+#### Scenario: Different capitals log in
+- **WHEN** the user stored as `preview@example.com` logs in as `Preview@example.com` with the right password
+- **THEN** the login succeeds
+
+#### Scenario: Gmail dots and plus
+- **WHEN** the user stored as `jane.doe@gmail.com` logs in as `JaneDoe+tv@gmail.com`
+- **THEN** the login succeeds
+
+#### Scenario: Other domains keep dots and plus
+- **WHEN** only `preview@example.com` exists and a login uses `pre.view@example.com`
+- **THEN** the server returns 401
+
+#### Scenario: Existing accounts collide at migration
+- **WHEN** two existing users have the same normalized address as the migration runs
+- **THEN** the server logs both, changes no row, starts anyway, and retries the migration at the next startup; meanwhile an exact address still logs in, and an inexact one matching both is refused
+
 ### Requirement: Rate limiting on login endpoint
 The system SHALL enforce a rate limit of 5 failed login attempts per IP address within any 15-minute window.
 

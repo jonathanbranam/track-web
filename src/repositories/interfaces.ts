@@ -35,6 +35,7 @@ export interface UserSummary {
 
 export interface IUserRepository {
   findByEmail(email: string): User | null
+  emailTaken(email: string): boolean
   findById(id: number): User | null
   upsert(email: string, passwordHash: string): User
   listAll(): UserSummary[]

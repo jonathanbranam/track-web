@@ -547,6 +547,7 @@ paths:
   /api/auth/login:
     post:
       summary: Login
+      description: The email is matched ignoring case; for gmail.com and googlemail.com, also ignoring dots and any +suffix in the local part.
       operationId: login
       security: []
       requestBody:
@@ -3912,7 +3913,7 @@ paths:
                 displayName: { type: string }
       responses:
         '201': { description: User created }
-        '409': { description: Email already exists }
+        '409': { description: Email already exists (matched as at login) }
         '401': { description: Not authenticated }
         '403': { description: Not an admin }
 
@@ -3987,7 +3988,7 @@ paths:
                 expiresIn: { type: integer, minimum: 1, maximum: 365, description: 'Days until expiry (default: 7)' }
       responses:
         '201': { description: Invite created, returns url/token/expiresAt }
-        '409': { description: A pending invite already exists for that email }
+        '409': { description: A pending invite already exists for that email (matched as at login) }
         '401': { description: Not authenticated }
         '403': { description: Not an admin }
 
@@ -4052,6 +4053,7 @@ paths:
       responses:
         '200': { description: Account activated, session cookie set }
         '404': { description: Invite not found, expired, or already used }
+        '409': { description: More than one account matches the invite email and none exactly }
         '400': { description: Validation error }
 
   /api/admin/logs:

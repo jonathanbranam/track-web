@@ -42,6 +42,11 @@ export function createInvitesRouter(userRepo: IUserRepository, sessionRepo: ISes
 
     if (!invite) return c.json({ error: 'Invite not found or expired' }, 404)
 
+    // Several accounts match and none exactly: don't guess, and don't add another.
+    if (!userRepo.findByEmail(invite.email) && userRepo.emailTaken(invite.email)) {
+      return c.json({ error: 'More than one account matches this email address' }, 409)
+    }
+
     const passwordHash = await bcrypt.hash(password, 12)
     const now = new Date().toISOString()
 
@@ -49,7 +54,7 @@ export function createInvitesRouter(userRepo: IUserRepository, sessionRepo: ISes
     if (user) {
       userRepo.updatePassword(user.id, passwordHash)
       if (displayName) userRepo.updateDisplayName(user.id, displayName)
-      user = userRepo.findByEmail(invite.email)!
+      user = userRepo.findById(user.id)!
     } else {
       userRepo.createUser(invite.email, passwordHash, displayName ?? null)
       user = userRepo.findByEmail(invite.email)!

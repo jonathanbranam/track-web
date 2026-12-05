@@ -22,7 +22,7 @@ export function createAdminUsersRouter(userRepo: IUserRepository) {
 
   router.post('/', zValidator('json', createSchema), (c) => {
     const { email, password, displayName } = c.req.valid('json')
-    if (userRepo.findByEmail(email)) {
+    if (userRepo.emailTaken(email)) {
       return c.json({ error: 'A user with that email already exists' }, 409)
     }
     const passwordHash = bcrypt.hashSync(password, 12)

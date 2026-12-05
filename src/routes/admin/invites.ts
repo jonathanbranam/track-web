@@ -3,6 +3,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { randomBytes } from 'crypto'
 import type { AppEnv } from '../../types'
+import { normalizedEmailSql } from '../../utils/email'
 
 const createSchema = z.object({
   email: z.string().email(),
@@ -25,8 +26,9 @@ export function createAdminInvitesRouter() {
     const userId = c.get('userId')
 
     const existing = db.prepare(
-      `SELECT id FROM invites WHERE email = ? AND used_at IS NULL AND expires_at > datetime('now')`
-    ).get(email)
+      `SELECT id FROM invites WHERE ${normalizedEmailSql('email')} = ${normalizedEmailSql('@email')}
+       AND used_at IS NULL AND expires_at > datetime('now')`
+    ).get({ email })
     if (existing) return c.json({ error: 'A pending invite already exists for that email' }, 409)
 
     const token = randomBytes(32).toString('base64url')

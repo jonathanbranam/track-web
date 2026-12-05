@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3'
 import { env } from './env'
+import { normalizedEmailSql } from './utils/email'
 
 let _db: Database.Database | null = null
 
@@ -93,7 +94,9 @@ export const TABLE_NAMES = [
 
 type Migration = {
   id: string
-  up: (db: Database.Database) => void
+  // Returning false means the migration could not be applied and changed nothing:
+  // it is not recorded, and runs again on the next startup.
+  up: (db: Database.Database) => void | false
 }
 
 export const MIGRATIONS: Migration[] = [
@@ -1255,6 +1258,31 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // One account per email address, ignoring case (and Gmail's dot/plus rules).
+    // Adds an index only; no row is rewritten. If existing accounts already
+    // collide, report them and leave the index off: never merge, and don't stop
+    // the server (PM2 would restart it forever, taking every app down).
+    id: '0051_users_email_unique_normalized',
+    up: (db) => {
+      const normalized = normalizedEmailSql('email')
+      const collisions = db
+        .prepare(
+          `SELECT group_concat('id=' || id || ' ' || email, ', ') AS accounts
+           FROM users GROUP BY ${normalized} HAVING COUNT(*) > 1`
+        )
+        .all() as { accounts: string }[]
+      if (collisions.length > 0) {
+        console.error(
+          '[migration 0051_users_email_unique_normalized] NOT APPLIED: these accounts have the same email address ' +
+            'once normalized. Change or delete all but one in each line, then restart. Nothing was merged or changed.\n' +
+            collisions.map((c) => `  ${c.accounts}`).join('\n')
+        )
+        return false
+      }
+      db.exec(`CREATE UNIQUE INDEX idx_users_email_normalized ON users (${normalized})`)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {
@@ -1272,8 +1300,7 @@ function runMigrations(db: Database.Database): void {
 
   for (const migration of MIGRATIONS) {
     if (!applied.has(migration.id)) {
-      migration.up(db)
-      record.run(migration.id)
+      if (migration.up(db) !== false) record.run(migration.id)
     }
   }
 }

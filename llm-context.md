@@ -28,6 +28,8 @@ Two auth methods are accepted by most protected endpoints:
 
 **Session-only endpoints** — token management (`/api/auth/tokens`) and the manual deploy trigger (`/api/deploy/trigger`) accept session cookies only; bearer tokens are rejected.
 
+**Email matching** — users and invites are matched by email ignoring case; for `gmail.com`/`googlemail.com` only, dots and `+suffix` in the local part are ignored too (the two domains stay distinct). Stored as entered; one user per normalized address (unique index, migration `0051`, which logs and stays unapplied if existing accounts collide). Admin CLI lookups of existing users still match exactly.
+
 **Unauthenticated endpoints** — `POST /api/auth/login`, `POST /api/auth/forgot`, `GET /api/openapi.json`, `GET /api/llm-context.md`, `GET /api/version`, the GitHub deploy webhook (`POST /api/deploy`), and the invite claim endpoints (`GET /api/invites/:token`, `POST /api/invites/:token/claim`).
 
 To authenticate as an agent: call `GET /api/auth/me` to check if you have a valid session or token. If 401, you need credentials. On success it returns `{ userId, displayName, email }`.
