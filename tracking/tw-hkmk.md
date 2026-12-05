@@ -4,7 +4,7 @@ title = "Browser-check the xmas game engine's unchecked paths and fix what is fo
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T16:27:02.274Z"
-updated_at = "2026-12-05T16:50:33.005805Z"
+updated_at = "2026-12-05T16:51:05.945762Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -53,3 +53,6 @@ integrated: 33159d55feb55caab22c9e5fa557cd9a0e59dd74 (branch bridle/xmas-check)
 
 ### note · agent:manager-1 · 2026-12-05T16:50:33.005Z
 ticket file moved to docs/tickets/resolved/engine-browser-check-hkmk.md
+
+### note · agent:manager-1 · 2026-12-05T16:51:05.945Z
+cleanup: removed agent xmas-check, origin branch bridle/xmas-check, branch bridle/xmas-check
