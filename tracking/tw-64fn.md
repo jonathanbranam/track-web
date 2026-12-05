@@ -2,11 +2,14 @@
 id = "tw-64fn"
 title = "Gift puzzle 4/4: gift management and the tag workflow (gifts before tags, status, write-tags page, link and replace tags)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-05T15:31:46.929Z"
-updated_at = "2026-12-05T15:39:20.573646Z"
+updated_at = "2026-12-05T15:43:26.573914Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "agent:gift-tags",
+]
 ticket = "64fn"
 +++
 
