@@ -45,3 +45,4 @@
 {"actor":"human","at":"2026-12-05T21:45:52.669Z","from":"","task":"tw-dajm","to":"pending"}
 {"actor":"external:aide","at":"2026-12-05T21:45:52.903740Z","from":"pending","task":"tw-dajm","to":"open"}
 {"actor":"agent:manager-1","at":"2026-12-05T21:45:53.817334Z","from":"built","task":"tw-zqqm","to":"integrated"}
+{"actor":"external:orchestrator","at":"2026-12-05T21:46:18.124895Z","queue":"reprioritized"}
