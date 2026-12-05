@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: []
+resolved: 2026-12-05T23:03:34Z
 ---
 
 The human, 2026-12-05 via aide (verbatim): "I feel like email addresses should probably be matched following. I tend to follow the Gmail rules for matching email addresses to normalize them to ignore periods and capitalization. I don't really care, though. That's a system-wide change that would affect everything on track-web. I'm fine with doing it, but it's just not that important."
