@@ -1,9 +1,13 @@
 import type Database from 'better-sqlite3'
 import type {
   IXmasRepository,
+  XmasArmed,
   XmasCreateGiftResult,
+  XmasLinkResult,
+  XmasOldTag,
   XmasGift,
   XmasGiftChanges,
+  XmasGiftImport,
   XmasPlayer,
   XmasRetireResult,
   XmasScan,
@@ -11,16 +15,19 @@ import type {
   XmasTag,
 } from '../interfaces'
 import { generateXmasId } from '../../utils/xmasIds'
+import { XMAS_DOGS, type XmasStatus } from '../../utils/xmasStatus'
 
 interface GiftRow {
   id: number
-  public_id: string
+  public_id: string | null
   box_id: string
   recipient: string | null
   note: string | null
   paper: string | null
+  status: XmasStatus
+  notes: string | null
   created_at: string
-  retired: number
+  retired_at: string | null
 }
 
 interface ScanRow {
@@ -31,17 +38,13 @@ interface ScanRow {
 }
 
 const SCANNED_SELECT = `
-  SELECT g.public_id AS publicId,
-         MIN(s.scanned_at) AS firstScannedAt,
+  SELECT MIN(s.scanned_at) AS firstScannedAt,
          MAX(s.scanned_at) AS lastScannedAt
-    FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id
-    JOIN xmas_tags t ON t.public_id = g.public_id`
+    FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id`
 
-// A gift is retired when its tag is (xmas_tags.retired_at).
-const GIFT_SELECT = `
-  SELECT *, EXISTS (SELECT 1 FROM xmas_tags t
-                     WHERE t.public_id = xmas_gifts.public_id AND t.retired_at IS NOT NULL) AS retired
-    FROM xmas_gifts`
+const ARMED_MS = 30_000
+
+const retiredValue = (retired: boolean) => (retired ? "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')" : 'NULL')
 
 export class SqliteXmasRepository implements IXmasRepository {
   constructor(private db: Database.Database) {}
@@ -80,13 +83,13 @@ export class SqliteXmasRepository implements IXmasRepository {
   private selectTags(publicId?: string): XmasTag[] {
     const rows = this.db
       .prepare(
-        `SELECT t.public_id AS publicId, g.id IS NOT NULL AS assigned, t.retired_at IS NOT NULL AS retired
+        `SELECT t.public_id AS publicId, g.id IS NOT NULL AS assigned, t.written_at IS NOT NULL AS written, t.retired_at IS NOT NULL AS retired
            FROM xmas_tags t LEFT JOIN xmas_gifts g ON g.public_id = t.public_id
           ${publicId === undefined ? '' : 'WHERE t.public_id = ?'}
           ORDER BY t.rowid`
       )
-      .all(...(publicId === undefined ? [] : [publicId])) as { publicId: string; assigned: number; retired: number }[]
-    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1, retired: r.retired === 1 }))
+      .all(...(publicId === undefined ? [] : [publicId])) as { publicId: string; assigned: number; written: number; retired: number }[]
+    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1, written: r.written === 1, retired: r.retired === 1 }))
   }
 
   deleteTag(publicId: string): boolean {
@@ -102,52 +105,169 @@ export class SqliteXmasRepository implements IXmasRepository {
     return this.db
       .prepare(
         `DELETE FROM xmas_tags
-          WHERE retired_at IS NULL AND public_id NOT IN (SELECT public_id FROM xmas_gifts)`
+          WHERE retired_at IS NULL AND written_at IS NULL AND public_id NOT IN (SELECT public_id FROM xmas_gifts WHERE public_id IS NOT NULL)`
       )
       .run().changes
+  }
+
+  nextUnwrittenTag(): string {
+    return this.db.transaction(() => {
+      const next = this.listTags().find((t) => !t.written && !t.assigned && !t.retired)
+      return next?.publicId ?? this.createTags(1)[0]
+    })()
+  }
+
+  markWritten(publicId: string): boolean {
+    const tag = this.getTag(publicId)
+    if (!tag) return false
+    if (!tag.retired) {
+      this.db
+        .prepare(
+          `UPDATE xmas_tags SET written_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            WHERE public_id = ? AND written_at IS NULL`
+        )
+        .run(tag.publicId)
+    }
+    return true
   }
 
   setRetired(publicId: string, retired: boolean): XmasRetireResult {
     const tag = this.getTag(publicId)
     if (!tag) return { ok: false, error: 'unknown-tag' }
-    if (tag.assigned) return { ok: false, error: 'tag-assigned' }
-    this.markTag(tag.publicId, retired)
+    // A retired present's tag comes back with the present, not on its own.
+    if (tag.assigned && !retired) return { ok: false, error: 'tag-assigned' }
+    this.db.transaction(() => {
+      this.db.prepare('UPDATE xmas_gifts SET public_id = NULL WHERE public_id = ?').run(tag.publicId)
+      this.markTag(tag.publicId, retired)
+    })()
     return { ok: true }
   }
 
+  linkTag(giftId: number, publicId: string, oldTag: XmasOldTag): XmasLinkResult {
+    return this.db.transaction((): XmasLinkResult => {
+      const gift = this.getGift(giftId)
+      if (!gift) return { ok: false, error: 'unknown-gift' }
+      if (gift.retired) return { ok: false, error: 'gift-retired' }
+      const tag = this.getTag(publicId)
+      if (!tag) return { ok: false, error: 'unknown-tag' }
+      if (tag.retired) return { ok: false, error: 'tag-retired' }
+      if (gift.publicId !== tag.publicId) {
+        if (tag.assigned) return { ok: false, error: 'tag-assigned' }
+        this.db
+          .prepare(
+            `UPDATE xmas_gifts SET public_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
+          )
+          .run(tag.publicId, giftId)
+        if (gift.publicId && oldTag === 'retire') this.markTag(gift.publicId, true)
+        this.markWritten(tag.publicId)
+      }
+      this.disarm()
+      return { ok: true, gift: this.getGift(giftId)! }
+    })()
+  }
+
+  arm(giftId: number, oldTag: XmasOldTag): XmasArmed {
+    this.db
+      .prepare('INSERT OR REPLACE INTO xmas_armed (id, gift_id, old_tag, armed_at) VALUES (1, ?, ?, ?)')
+      .run(giftId, oldTag, new Date().toISOString())
+    return this.getArmed()!
+  }
+
+  getArmed(): XmasArmed | null {
+    const row = this.db.prepare('SELECT gift_id, old_tag, armed_at FROM xmas_armed').get() as
+      | { gift_id: number; old_tag: XmasOldTag; armed_at: string }
+      | undefined
+    if (!row) return null
+    const expires = Date.parse(row.armed_at) + ARMED_MS
+    if (expires <= Date.now()) return null
+    return { giftId: row.gift_id, oldTag: row.old_tag, expiresAt: new Date(expires).toISOString() }
+  }
+
+  disarm(): void {
+    this.db.prepare('DELETE FROM xmas_armed').run()
+  }
+
   setGiftRetired(id: number, retired: boolean): XmasGift | null {
-    const gift = this.findGift('id = ?', id)
+    const gift = this.getGift(id)
     if (!gift) return null
-    this.markTag(gift.publicId, retired)
-    return this.findGift('id = ?', id)
+    this.db.transaction(() => {
+      this.db.prepare(`UPDATE xmas_gifts SET retired_at = ${retiredValue(retired)} WHERE id = ?`).run(id)
+      if (gift.publicId) this.markTag(gift.publicId, retired)
+    })()
+    return this.getGift(id)
   }
 
   private markTag(publicId: string, retired: boolean): void {
     this.db
-      .prepare(
-        `UPDATE xmas_tags SET retired_at = ${retired ? "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')" : 'NULL'}
-          WHERE public_id = ?`
-      )
+      .prepare(`UPDATE xmas_tags SET retired_at = ${retiredValue(retired)} WHERE public_id = ?`)
       .run(publicId)
   }
 
   createGift(
-    publicId: string,
+    publicId: string | null,
     recipient: string | null,
     note: string | null,
-    paper: string | null = null
+    paper: string | null = null,
+    extra: { status?: XmasStatus; notes?: string | null } = {}
   ): XmasCreateGiftResult {
-    const tag = publicId.toLowerCase()
+    const tag = publicId?.toLowerCase() ?? null
     return this.db.transaction((): XmasCreateGiftResult => {
-      const found = this.getTag(tag)
-      if (!found) return { ok: false, error: 'unknown-tag' }
-      if (found.retired) return { ok: false, error: 'tag-retired' }
-      if (this.getGiftByPublicId(tag)) return { ok: false, error: 'tag-assigned' }
-      this.db
-        .prepare('INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper) VALUES (?, ?, ?, ?, ?)')
-        .run(tag, generateXmasId(this.allIds()), recipient, note, paper && this.knownPaper(paper))
-      return { ok: true, gift: this.getGiftByPublicId(tag)! }
+      if (tag !== null) {
+        const found = this.getTag(tag)
+        if (!found) return { ok: false, error: 'unknown-tag' }
+        if (found.retired) return { ok: false, error: 'tag-retired' }
+        if (this.getGiftByPublicId(tag)) return { ok: false, error: 'tag-assigned' }
+      }
+      const id = this.insertGift(
+        tag,
+        recipient,
+        note,
+        paper && this.knownPaper(paper),
+        // A gift made on a tag is being wrapped.
+        extra.status ?? (tag === null ? 'not_purchased' : 'wrapped'),
+        extra.notes ?? null
+      )
+      // A tag on a gift has been written.
+      if (tag !== null) this.markWritten(tag)
+      return { ok: true, gift: this.getGift(id)! }
     })()
+  }
+
+  private insertGift(
+    publicId: string | null,
+    recipient: string | null,
+    note: string | null,
+    paper: string | null,
+    status: XmasStatus,
+    notes: string | null
+  ): number {
+    return Number(
+      this.db
+        .prepare(
+          'INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper, status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)'
+        )
+        .run(publicId, generateXmasId(this.allIds()), recipient, note, paper, status, notes).lastInsertRowid
+    )
+  }
+
+  importGifts(gifts: XmasGiftImport[]): XmasGift[] {
+    return this.db.transaction(() =>
+      gifts
+        .map((g) => this.insertGift(null, g.recipient, g.note, null, g.status, g.notes))
+        .map((id) => this.getGift(id)!)
+    )()
+  }
+
+  getGift(id: number): XmasGift | null {
+    return this.findGift('id = ?', id)
+  }
+
+  deleteGift(id: number): boolean {
+    const gift = this.getGift(id)
+    if (!gift) return false
+    // The scans go with it (ON DELETE CASCADE).
+    if (gift.publicId) return this.deleteTag(gift.publicId)
+    return this.db.prepare('DELETE FROM xmas_gifts WHERE id = ?').run(id).changes > 0
   }
 
   updateGift(id: number, changes: XmasGiftChanges): XmasGift | null {
@@ -155,13 +275,15 @@ export class SqliteXmasRepository implements IXmasRepository {
     if (!row) return null
     this.db
       .prepare(
-        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           WHERE id = ?`
       )
       .run(
         changes.recipient === undefined ? row.recipient : changes.recipient,
         changes.note === undefined ? row.note : changes.note,
         changes.paper === undefined ? row.paper : changes.paper && this.knownPaper(changes.paper, id),
+        changes.status ?? row.status,
+        changes.notes === undefined ? row.notes : changes.notes,
         id
       )
     return this.findGift('id = ?', id)
@@ -189,6 +311,15 @@ export class SqliteXmasRepository implements IXmasRepository {
       .sort((a, b) => a.name.localeCompare(b.name))
   }
 
+  listRecipients(): string[] {
+    const admin = this.db.prepare('SELECT email, display_name FROM users WHERE id = 1').get() as
+      | { email: string; display_name: string | null }
+      | undefined
+    const names = (this.listFamily() ?? []).map((p) => p.name)
+    if (admin) names.push(admin.display_name?.trim() || admin.email.split('@')[0])
+    return [...new Set([...names, ...XMAS_DOGS])]
+  }
+
   listPapers(): string[] {
     const byKey = new Map<string, string>()
     for (const paper of this.usedPapers()) {
@@ -213,7 +344,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   }
 
   listGifts(): XmasGift[] {
-    const rows = this.db.prepare(`${GIFT_SELECT} ORDER BY id`).all() as GiftRow[]
+    const rows = this.db.prepare('SELECT * FROM xmas_gifts ORDER BY id').all() as GiftRow[]
     return this.withScans(rows)
   }
 
@@ -237,13 +368,13 @@ export class SqliteXmasRepository implements IXmasRepository {
   listScanned(userId: number): XmasScannedGift[] {
     return this.db
       .prepare(
-        `${SCANNED_SELECT} WHERE s.user_id = ? AND t.retired_at IS NULL GROUP BY g.id ORDER BY lastScannedAt DESC, MAX(s.id) DESC`
+        `${SCANNED_SELECT} WHERE s.user_id = ? AND g.retired_at IS NULL GROUP BY g.id ORDER BY lastScannedAt DESC, MAX(s.id) DESC`
       )
       .all(userId) as XmasScannedGift[]
   }
 
   private findGift(where: 'id = ?' | 'public_id = ?' | 'box_id = ?', value: number | string): XmasGift | null {
-    const row = this.db.prepare(`${GIFT_SELECT} WHERE ${where}`).get(value) as GiftRow | undefined
+    const row = this.db.prepare(`SELECT * FROM xmas_gifts WHERE ${where}`).get(value) as GiftRow | undefined
     return row ? this.withScans([row])[0] : null
   }
 
@@ -268,8 +399,10 @@ export class SqliteXmasRepository implements IXmasRepository {
       recipient: r.recipient,
       note: r.note,
       paper: r.paper,
+      status: r.status,
+      notes: r.notes,
       createdAt: r.created_at,
-      retired: r.retired === 1,
+      retired: r.retired_at !== null,
       scans: byGift.get(r.id) ?? [],
     }))
   }

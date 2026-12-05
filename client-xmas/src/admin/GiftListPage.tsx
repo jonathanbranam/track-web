@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { adminApi, ApiError, type Gift } from './api'
-import { ALL_GIFTS, cleanBoxId, familyNames, filterGifts, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
+import { ALL_GIFTS, cleanBoxId, familyNames, filterByStatus, filterGifts, IN_APP, STATUSES, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
 import { useFamily } from './useFamily'
 import GiftCard from './GiftCard'
+import GiftForm from './GiftForm'
+import ImportGifts from './ImportGifts'
 
 export default function GiftListPage() {
   const [gifts, setGifts] = useState<Gift[]>()
@@ -17,6 +19,8 @@ export default function GiftListPage() {
   const [person, setPerson] = useState(ALL_GIFTS)
   const [text, setText] = useState('')
   const [showRetired, setShowRetired] = useState(false)
+  const [status, setStatus] = useState(ALL_GIFTS)
+  const [adding, setAdding] = useState<'gift' | 'import'>()
   const navigate = useNavigate()
   const { family, problem } = useFamily()
 
@@ -40,8 +44,8 @@ export default function GiftListPage() {
   const viewingRetired = showRetired && retiredCount > 0
   const listed = gifts && giftsByRetired(gifts, viewingRetired)
   const unassigned = viewingRetired ? 0 : listed?.filter((g) => !g.recipient).length ?? 0
-  const shown = listed && filterGifts(listed, person, text)
-  const filtering = person !== ALL_GIFTS || text.trim() !== ''
+  const shown = listed && filterByStatus(filterGifts(listed, person, text), status)
+  const filtering = person !== ALL_GIFTS || status !== ALL_GIFTS || text.trim() !== ''
 
   const lookUp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -73,7 +77,7 @@ export default function GiftListPage() {
     }
     setTagInput('')
     setTypingTag(false)
-    navigate(`/g/${publicId}`)
+    navigate(`/g/${publicId}`, { state: IN_APP })
   }
 
   return (
@@ -98,6 +102,25 @@ export default function GiftListPage() {
           {tagError && <p role="alert" className="text-red-400">{tagError}</p>}
         </form>
       )}
+      <div className="grid grid-cols-2 gap-2">
+        <button className="py-2 rounded-xl bg-gray-700" onClick={() => setAdding(adding === 'gift' ? undefined : 'gift')}>
+          New gift (no tag)
+        </button>
+        <button className="py-2 rounded-xl bg-gray-700" onClick={() => setAdding(adding === 'import' ? undefined : 'import')}>
+          Import JSON
+        </button>
+      </div>
+      {adding === 'gift' && (
+        <GiftForm
+          onSaved={(gift) => {
+            setGifts((all) => [...(all ?? []), gift])
+            setAdding(undefined)
+            navigate(`/gifts/${gift.id}`)
+          }}
+          onCancel={() => setAdding(undefined)}
+        />
+      )}
+      {adding === 'import' && <ImportGifts onImported={(made) => setGifts((all) => [...(all ?? []), ...made])} />}
       <form className="flex gap-2" onSubmit={lookUp}>
         <input
           className="flex-1 min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 uppercase font-mono"
@@ -135,9 +158,20 @@ export default function GiftListPage() {
             >
               <option value={ALL_GIFTS}>All</option>
               <option value={NO_RECIPIENT}>No recipient</option>
-              {personChoices(familyNames(family), gifts.map((g) => g.recipient)).map((name) => (
+              {personChoices(family?.recipients ?? familyNames(family), gifts.map((g) => g.recipient)).map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2">
+            <span className="w-20 shrink-0 text-gray-300">Status</span>
+            <select
+              className="flex-1 min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value={ALL_GIFTS}>All</option>
+              {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
           </label>
           <input
@@ -155,7 +189,7 @@ export default function GiftListPage() {
       {problem && <p role="alert" className="text-amber-300">{problem}</p>}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
-      {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a blank tag to add one.</p>}
+      {gifts?.length === 0 && <p className="text-gray-400">No gifts yet.</p>}
       {gifts && gifts.length > 0 && listed?.length === 0 && <p className="text-gray-400">No gifts in use.</p>}
       {shown && listed && listed.length > 0 && shown.length === 0 && <p className="text-gray-400">No gifts match.</p>}
       {shown?.map((gift) => <GiftCard key={gift.id} gift={gift} onSaved={saved} onDeleted={deleted} />)}

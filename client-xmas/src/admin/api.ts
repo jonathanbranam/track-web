@@ -1,19 +1,27 @@
+import type { Status } from './logic'
+
 export interface Tag {
   publicId: string
   assigned: boolean
+  written: boolean
   retired: boolean
   url: string
 }
 
+export type { Status }
+
 export interface Gift {
   id: number
-  publicId: string
+  /** Null while the gift has no tag. */
+  publicId: string | null
   boxId: string
   recipient: string | null
   note: string | null
   paper: string | null
+  status: Status
+  notes: string | null
   retired: boolean
-  url: string
+  url: string | null
   scans: { userId: number; userName: string; scannedAt: string }[]
 }
 
@@ -21,6 +29,18 @@ export interface GiftChanges {
   recipient: string | null
   note: string | null
   paper: string | null
+  status: Status
+  notes: string | null
+}
+
+/** What happens to the tag a gift had when it gets another. */
+export type OldTag = 'retire' | 'free'
+
+/** The server's "the next tag scanned is for this gift". */
+export interface Armed {
+  gift: Gift
+  oldTag: OldTag
+  secondsLeft: number
 }
 
 export interface Player {
@@ -32,6 +52,8 @@ export interface Player {
 export interface Family {
   groupFound: boolean
   players: Player[]
+  /** Names a gift can be for. */
+  recipients: string[]
 }
 
 export class ApiError extends Error {
@@ -62,12 +84,24 @@ export const adminApi = {
     request<{ publicId: string; retired: boolean; gift: Gift | null }>(`/tags/${encodeURIComponent(publicId)}`),
   deleteTag: (publicId: string) =>
     request<{ deleted: boolean }>(`/tags/${encodeURIComponent(publicId)}`, 'DELETE'),
+  nextUnwrittenTag: () => request<{ publicId: string; url: string }>('/tags/next-unwritten', 'POST'),
+  markWritten: (publicId: string) => request<{ ok: boolean }>(`/tags/${encodeURIComponent(publicId)}/written`, 'POST'),
   deleteBlankTags: () => request<{ deleted: number }>('/tags/delete-blank', 'POST'),
   setRetired: (publicId: string, retired: boolean) =>
     request<{ retired: boolean }>(`/tags/${encodeURIComponent(publicId)}/${retired ? 'retire' : 'unretire'}`, 'POST'),
   gifts: () => request<{ gifts: Gift[] }>('/gifts'),
   papers: () => request<{ papers: string[] }>('/papers'),
   createGift: (publicId: string) => request<{ gift: Gift }>('/gifts', 'POST', { publicId }),
+  createUntaggedGift: (changes: GiftChanges) => request<{ gift: Gift }>('/gifts', 'POST', changes),
+  gift: (id: number) => request<{ gift: Gift }>(`/gifts/${id}`),
+  armed: () => request<{ armed: Armed | null }>('/arm'),
+  arm: (id: number, oldTag: OldTag) => request<{ armed: Armed }>(`/gifts/${id}/arm`, 'POST', { oldTag }),
+  disarm: () => request<{ armed: null }>('/arm', 'DELETE'),
+  linkTag: (id: number, publicId: string, oldTag: OldTag) =>
+    request<{ gift: Gift }>(`/gifts/${id}/tag`, 'POST', { publicId, oldTag }),
+  setPaper: (id: number, paper: string | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { paper }),
+  deleteGift: (id: number) => request<{ deleted: boolean }>(`/gifts/${id}`, 'DELETE'),
+  importGifts: (gifts: unknown) => request<{ gifts: Gift[] }>('/gifts/import', 'POST', { gifts }),
   updateGift: (id: number, changes: GiftChanges) =>
     request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', changes),
   setGiftRetired: (id: number, retired: boolean) =>

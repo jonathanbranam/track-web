@@ -1,6 +1,55 @@
 // Pure helpers for the admin screens.
 import type { Family, Gift, GiftChanges } from './api'
 
+/** Router state on in-app links to /g/<id>, so they are not taken for a tag scan. */
+export const IN_APP = { inApp: true }
+
+export const STATUSES = [
+  { value: 'not_purchased', label: 'Not purchased' },
+  { value: 'ordered', label: 'Ordered' },
+  { value: 'delivered', label: 'Delivered' },
+  { value: 'in_hand', label: 'In hand' },
+  { value: 'wrapped', label: 'Wrapped' },
+  { value: 'under_tree', label: 'Under the tree' },
+] as const
+
+export type Status = (typeof STATUSES)[number]['value']
+
+export function statusLabel(status: Status): string {
+  return STATUSES.find((s) => s.value === status)?.label ?? status
+}
+
+/** The Gifts list's status filter; ALL_GIFTS shows every status. */
+export function filterByStatus<T extends { status: Status }>(gifts: T[], status: string): T[] {
+  return status === ALL_GIFTS ? gifts : gifts.filter((g) => g.status === status)
+}
+
+// Untagged gifts to pick from: those nearest to being wrapped first.
+const PICK_ORDER: Status[] = ['in_hand', 'delivered', 'ordered', 'not_purchased', 'wrapped', 'under_tree']
+
+/** The gifts a scanned tag can go on: untagged first, by status; tagged ones last. Retired ones are left out. */
+export function pickOrder<T extends { status: Status; publicId: string | null; retired: boolean }>(gifts: T[]): T[] {
+  const rank = (g: T) => (g.publicId ? PICK_ORDER.length : 0) + PICK_ORDER.indexOf(g.status)
+  return gifts.filter((g) => !g.retired).sort((a, b) => rank(a) - rank(b))
+}
+
+/** The confirm before retiring a tag by itself. */
+export function retireTagWarning(publicId: string): string {
+  return `Retire tag ${publicId}?\n\nIt will never work or be used again. The gift is kept, with no tag.`
+}
+
+/** The gifts in a pasted or loaded JSON file: a list of objects. Throws with what is wrong. */
+export function parseImport(text: string): unknown[] {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw new Error('Not valid JSON. Check for curly quotes or a missing comma.')
+  }
+  if (!Array.isArray(data) || data.length === 0) throw new Error('Expected a list of gifts: [ { "name": "..." } ]')
+  return data
+}
+
 /** What to tell the admin when there is nobody to offer, else null. */
 export function familyProblem(family: Family): string | null {
   if (!family.groupFound) return 'There is no group named "Branams".'
@@ -22,7 +71,17 @@ export function blankTags<T extends { assigned: boolean; retired: boolean }>(tag
   return tags.filter((t) => !t.assigned && !t.retired)
 }
 
+/** What NFC Tools takes: the URL without its protocol (it adds https:// itself). */
+export function tagCopyText(url: string): string {
+  return url.replace(/^https?:\/\//, '')
+}
+
 /** The confirm before deleting a tag: it names everything that will be lost. */
+export function deleteGiftWarning(gift: Pick<Gift, 'boxId' | 'note' | 'scans' | 'publicId'>): string {
+  if (gift.publicId) return deleteWarning(gift.publicId, gift)
+  return `Delete this gift?\n\nBox ID: ${gift.boxId}\nWhat it is: ${gift.note ?? '(not set)'}\n\nThis cannot be undone.`
+}
+
 export function deleteWarning(publicId: string, gift: Pick<Gift, 'boxId' | 'note' | 'scans'> | null): string {
   if (!gift) {
     return `Delete tag ${publicId}?\n\nThis is for tags never written to a sticker. For a written one, use "Not using".`
@@ -39,7 +98,7 @@ export function retireWarning(gift: Pick<Gift, 'boxId' | 'note'>): string {
 }
 
 export function deleteBlankWarning(count: number): string {
-  const tags = count === 1 ? '1 blank tag' : `all ${count} blank tags`
+  const tags = count === 1 ? '1 unwritten tag' : `all ${count} unwritten tags`
   return `Delete ${tags}?\n\nThis is for tags never written to a sticker.`
 }
 
@@ -53,8 +112,14 @@ export function urlCsv(tags: { publicId: string; url: string }[]): string {
 }
 
 /** What the gift form saves: trimmed, with blank fields cleared. */
-export function giftChanges(form: { recipient: string | null; note: string; paper: string }): GiftChanges {
-  return { recipient: form.recipient, note: form.note.trim() || null, paper: form.paper.trim() || null }
+export function giftChanges(form: { recipient: string | null; note: string; paper: string; status: Status; notes: string }): GiftChanges {
+  return {
+    recipient: form.recipient,
+    note: form.note.trim() || null,
+    paper: form.paper.trim() || null,
+    status: form.status,
+    notes: form.notes.trim() || null,
+  }
 }
 
 /** The pick-list entry matching a typed paper, or '' for a new one. */
@@ -103,7 +168,7 @@ export function filterGifts(gifts: Gift[], person: string, text: string): Gift[]
   return gifts.filter((g) => {
     if (person === NO_RECIPIENT ? g.recipient !== null : person !== ALL_GIFTS && g.recipient !== person) return false
     if (!query) return true
-    return [g.boxId, g.publicId, g.note, g.paper, g.recipient].some((f) => (f ?? '').toLowerCase().includes(query))
+    return [g.boxId, g.publicId, g.note, g.paper, g.recipient, g.notes].some((f) => (f ?? '').toLowerCase().includes(query))
   })
 }
 

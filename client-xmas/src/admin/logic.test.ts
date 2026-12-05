@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ALL_GIFTS, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText } from './logic'
+import { ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -34,7 +34,7 @@ describe('admin logic', () => {
     expect(warning).toContain('Box ID: WXYZ')
     expect(warning).toContain('What it is: blue sweater')
     expect(warning).toContain('1 scan will be deleted')
-    expect(deleteBlankWarning(12)).toContain('all 12 blank tags')
+    expect(deleteBlankWarning(12)).toContain('all 12 unwritten tags')
   })
 
   it('treats only user 1 as admin', () => {
@@ -45,14 +45,14 @@ describe('admin logic', () => {
 
   it('names each family member once', () => {
     const players = [{ name: 'Sam', userId: 2 }, { name: 'Judah', userId: 3 }, { name: 'Sam', userId: 4 }]
-    expect(familyNames({ groupFound: true, players })).toEqual(['Sam', 'Judah'])
+    expect(familyNames({ groupFound: true, players, recipients: [] })).toEqual(['Sam', 'Judah'])
     expect(familyNames(undefined)).toEqual([])
-    expect(familyProblem({ groupFound: true, players })).toBeNull()
+    expect(familyProblem({ groupFound: true, players, recipients: [] })).toBeNull()
   })
 
   it('says why there is no family to offer', () => {
-    expect(familyProblem({ groupFound: false, players: [] })).toBe('There is no group named "Branams".')
-    expect(familyProblem({ groupFound: true, players: [] })).toMatch(/no members/)
+    expect(familyProblem({ groupFound: false, players: [], recipients: [] })).toBe('There is no group named "Branams".')
+    expect(familyProblem({ groupFound: true, players: [], recipients: [] })).toMatch(/no members/)
   })
 
   it('lists one URL per line', () => {
@@ -66,10 +66,12 @@ describe('admin logic', () => {
   })
 
   it('saves trimmed fields and clears blank ones', () => {
-    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ' })).toEqual({
+    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ', status: 'ordered', notes: ' ' })).toEqual({
       recipient: null,
       note: 'Lego Castle',
       paper: null,
+      status: 'ordered',
+      notes: null,
     })
   })
 
@@ -111,7 +113,7 @@ describe('admin logic', () => {
   describe('gift filter', () => {
     const gift = (over: Partial<Gift>): Gift => ({
       id: 1, publicId: 'abc4', boxId: 'K7M2', recipient: null, note: null, paper: null,
-      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], ...over,
+      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, ...over,
     })
     const gifts = [
       gift({ id: 1, boxId: 'K7M2', publicId: 'abc4', recipient: 'Sam', note: 'Lego Castle', paper: 'Black Trees' }),
@@ -148,6 +150,32 @@ describe('admin logic', () => {
       expect(ids(filterGifts(gifts, NO_RECIPIENT, 'train'))).toEqual([3])
       expect(ids(filterGifts(gifts, 'Judah', 'trees'))).toEqual([2])
     })
+  })
+
+  it('sorts gifts to pick: untagged by status, then tagged, never retired', () => {
+    const g = (id: number, status: Gift['status'], publicId: string | null, retired = false) => ({ id, status, publicId, retired })
+    const rows = [
+      g(1, 'in_hand', 'abcd'), g(2, 'not_purchased', null), g(3, 'ordered', null), g(4, 'in_hand', null),
+      g(5, 'delivered', null), g(6, 'in_hand', null, true), g(7, 'under_tree', null),
+    ]
+    expect(pickOrder(rows).map((r) => r.id)).toEqual([4, 5, 3, 2, 7, 1])
+  })
+
+  it('drops the protocol for NFC Tools', () => {
+    expect(tagCopyText('https://xmas.branam.us/g/abcd')).toBe('xmas.branam.us/g/abcd')
+  })
+
+  it('filters by status', () => {
+    const rows = [{ status: 'ordered' as const }, { status: 'in_hand' as const }]
+    expect(filterByStatus(rows, ALL_GIFTS)).toHaveLength(2)
+    expect(filterByStatus(rows, 'in_hand')).toEqual([rows[1]])
+    expect(statusLabel('under_tree')).toBe('Under the tree')
+  })
+
+  it('reads an import file as a list', () => {
+    expect(parseImport('[{"name":"Socks"}]')).toEqual([{ name: 'Socks' }])
+    expect(() => parseImport('nope')).toThrow('Not valid JSON')
+    expect(() => parseImport('{"name":"Socks"}')).toThrow('list of gifts')
   })
 
   it('shows scan times in Eastern', () => {

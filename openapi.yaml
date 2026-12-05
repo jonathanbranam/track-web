@@ -31,22 +31,25 @@ components:
       properties:
         publicId: { type: string }
         assigned: { type: boolean }
+        written: { type: boolean, description: Its URL is on a physical tag }
         retired: { type: boolean, description: "Not in use (a blank tag marked Not using, or a retired present); the ID is kept and never reissued" }
         url: { type: string }
-      required: [publicId, assigned, retired, url]
+      required: [publicId, assigned, written, retired, url]
 
     XmasGift:
       type: object
       description: Admin view of a gift; never returned to players.
       properties:
         id: { type: integer }
-        publicId: { type: string }
+        publicId: { type: string, nullable: true, description: Null while the gift has no tag }
         boxId: { type: string, description: In capitals }
         recipient: { type: string, nullable: true }
         note: { type: string, nullable: true, description: What the gift is }
         paper: { type: string, nullable: true, description: Wrapping paper }
         createdAt: { type: string, format: date-time }
-        url: { type: string }
+        status: { $ref: '#/components/schemas/XmasStatus' }
+        notes: { type: string, nullable: true }
+        url: { type: string, nullable: true }
         retired: { type: boolean, description: "The present is retired: hidden from players until un-retired" }
         scans:
           type: array
@@ -56,15 +59,19 @@ components:
               userId: { type: integer }
               userName: { type: string }
               scannedAt: { type: string, format: date-time }
-      required: [id, publicId, boxId, recipient, note, paper, createdAt, url, retired, scans]
+      required: [id, publicId, boxId, recipient, note, paper, status, notes, createdAt, url, retired, scans]
+
+    XmasStatus:
+      type: string
+      enum: [not_purchased, ordered, delivered, in_hand, wrapped, under_tree]
 
     XmasScannedGift:
       type: object
+      description: Scan times only; players are told nothing else about a gift.
       properties:
-        publicId: { type: string }
         firstScannedAt: { type: string, format: date-time }
         lastScannedAt: { type: string, format: date-time }
-      required: [publicId, firstScannedAt, lastScannedAt]
+      required: [firstScannedAt, lastScannedAt]
 
     Error:
       type: object
@@ -5353,6 +5360,41 @@ paths:
         '403': { description: Not the admin }
         '404': { description: No such tag }
 
+  /api/xmas/admin/tags/next-unwritten:
+    post:
+      tags: [Xmas]
+      summary: The oldest unwritten free tag, minted if there is none (admin)
+      operationId: nextUnwrittenXmasTag
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: The tag to write
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  publicId: { type: string }
+                  url: { type: string }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+
+  /api/xmas/admin/tags/{publicId}/written:
+    post:
+      tags: [Xmas]
+      summary: Mark a tag written; a retired tag is left alone (admin)
+      operationId: markXmasTagWritten
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Done }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such tag }
+
   /api/xmas/admin/tags/delete-blank:
     post:
       tags: [Xmas]
@@ -5375,7 +5417,7 @@ paths:
   /api/xmas/admin/tags/{publicId}/retire:
     post:
       tags: [Xmas]
-      summary: Mark a blank tag "Not using"; its ID is never reissued (admin)
+      summary: Retire a tag; a gift on it is kept with no tag (admin)
       operationId: retireXmasTag
       security:
         - cookieAuth: []
@@ -5396,7 +5438,6 @@ paths:
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
         '404': { description: No such tag }
-        '409': { description: Tag has a gift }
 
   /api/xmas/admin/tags/{publicId}/unretire:
     post:
@@ -5444,7 +5485,7 @@ paths:
         '403': { description: Not the admin }
     post:
       tags: [Xmas]
-      summary: Assign a blank tag to a new gift; the box ID is generated (admin)
+      summary: New gift, on a blank tag or with no tag; the box ID is generated (admin)
       operationId: createXmasGift
       security:
         - cookieAuth: []
@@ -5454,9 +5495,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [publicId]
               properties:
-                publicId: { type: string }
+                publicId: { type: string, nullable: true, description: Omit for a gift with no tag }
+                status: { $ref: '#/components/schemas/XmasStatus' }
+                notes: { type: string, nullable: true, maxLength: 2000 }
                 recipient: { type: string, nullable: true, maxLength: 50 }
                 note: { type: string, nullable: true, maxLength: 200 }
                 paper: { type: string, nullable: true, maxLength: 100 }
@@ -5474,6 +5516,127 @@ paths:
         '404': { description: No such tag }
         '409': { description: Tag already assigned or retired }
         '422': { description: Invalid body }
+
+  /api/xmas/admin/gifts/{id}/tag:
+    post:
+      tags: [Xmas]
+      summary: Put a tag on a gift, replacing any it had; clears the armed record (admin)
+      operationId: linkXmasTag
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [publicId]
+              properties:
+                publicId: { type: string }
+                oldTag: { type: string, enum: [retire, free], default: retire }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift or tag }
+        '409': { description: Gift retired, or tag retired or on another gift }
+        '422': { description: Invalid ID or body }
+
+  /api/xmas/admin/gifts/{id}/arm:
+    post:
+      tags: [Xmas]
+      summary: The next tag scanned is for this gift, for 30 seconds; one record system-wide (admin)
+      operationId: armXmasGift
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                oldTag: { type: string, enum: [retire, free], default: retire }
+      responses:
+        '200': { description: 'armed: the gift, oldTag and secondsLeft' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '409': { description: Gift retired }
+
+  /api/xmas/admin/arm:
+    get:
+      tags: [Xmas]
+      summary: The armed record, or null when none or expired (admin)
+      operationId: getXmasArmed
+      security:
+        - cookieAuth: []
+      responses:
+        '200': { description: 'armed: { gift, oldTag, secondsLeft } or null' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+    delete:
+      tags: [Xmas]
+      summary: Cancel the armed record (admin)
+      operationId: disarmXmas
+      security:
+        - cookieAuth: []
+      responses:
+        '200': { description: Cancelled }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+
+  /api/xmas/admin/gifts/import:
+    post:
+      tags: [Xmas]
+      summary: Create untagged gifts from a list, all or none (admin; docs/xmas/gift-import.md)
+      operationId: importXmasGifts
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [gifts]
+              properties:
+                gifts:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items:
+                    type: object
+                    required: [name]
+                    additionalProperties: false
+                    properties:
+                      name: { type: string, maxLength: 200 }
+                      recipient: { type: string, nullable: true, maxLength: 50 }
+                      status: { type: string, nullable: true, description: A status code or label, any case }
+                      notes: { type: string, nullable: true, maxLength: 2000 }
+      responses:
+        '201':
+          description: The new gifts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gifts: { type: array, items: { $ref: '#/components/schemas/XmasGift' } }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '422': { description: A bad entry; the message names it }
 
   /api/xmas/admin/papers:
     get:
@@ -5520,9 +5683,42 @@ paths:
         '404': { description: No such gift }
 
   /api/xmas/admin/gifts/{id}:
+    get:
+      tags: [Xmas]
+      summary: One gift (admin)
+      operationId: getXmasGift
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+    delete:
+      tags: [Xmas]
+      summary: Delete a gift with its scans, and its tag if it has one (admin)
+      operationId: deleteXmasGift
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Deleted }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
     patch:
       tags: [Xmas]
-      summary: Change a gift's recipient, note or paper; omitted fields are kept, null clears (admin)
+      summary: Change a gift's recipient, note, paper, status or notes; omitted fields are kept, null clears (admin)
       operationId: updateXmasGift
       security:
         - cookieAuth: []
@@ -5541,6 +5737,8 @@ paths:
                 recipient: { type: string, nullable: true, maxLength: 50 }
                 note: { type: string, nullable: true, maxLength: 200 }
                 paper: { type: string, nullable: true, maxLength: 100 }
+                status: { $ref: '#/components/schemas/XmasStatus' }
+                notes: { type: string, nullable: true, maxLength: 2000 }
       responses:
         '200':
           description: The updated gift

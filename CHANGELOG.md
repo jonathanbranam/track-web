@@ -4,6 +4,9 @@
 
 ### Added
 
+- Xmas: link a tag to a gift either way round (Scan tag now on a gift, held on the server for 30 seconds; or scan a blank tag and Pick a gift), retire a tag on its own, and replace a gift's tag, retiring (default) or freeing the old one; migration `0046_xmas_armed` (tw-64fn).
+- Xmas: Write tags page (`/write`) for NFC Tools: the next unwritten tag's URL without `https://`, Copy and Written; tags are tracked as written (an admin scan marks one too), and Delete all blank tags now keeps written ones; migration `0045_xmas_tag_written` (tw-64fn).
+- Xmas: gifts can exist before their tags (New gift (no tag), or a JSON list import, `docs/xmas/gift-import.md`), each with a status and notes; Jonathan and the dogs Beckett and Lola are recipients; the box ID on the Gifts list opens the gift; players are sent only scan times; migration `0044_xmas_gift_untagged` (ticket tw-64fn).
 - Xmas: `npm run seed:xmas` clears and re-seeds the xmas tables of a dev database named by `SQLITE_PATH` (refuses production and `data.db`), and `scripts/preview.sh seed` does it for the preview (ticket tw-hegt).
 - Xmas admin: retire a whole present, and un-retire it. The gift and its scans are kept, its tag is not in use, players no longer see it, and the Gifts list shows it only under Show retired (tw-uj63).
 - Xmas admin: delete any tag, with its gift and scans (Tags page, gift page and Edit; the confirm names what is lost), delete all blank tags, and retire a blank tag ("Not using": its ID is never reissued, with un-retire); migration `0043_xmas_tag_retired` (ticket tw-qtwb).

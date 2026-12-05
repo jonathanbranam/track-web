@@ -18,7 +18,7 @@ Multi-app PWA platform for personal and family tools, self-hosted on a single EC
 | Games | `games.branam.us` | `client-games` | Casual games (Phaser 3 + React) — Ball Merge, Orbital Dodger, Dungeon Tactics |
 | Me | `me.branam.us` | `client-me` | Account settings, people (connections), and groups |
 | Talks | `talks.branam.us` | `client-talks` | Public talks/presentations site — no login |
-| Xmas | `xmas.branam.us` | `client-xmas` | Christmas gift puzzle — NFC-tagged gifts (player and admin screens still to come) |
+| Xmas | `xmas.branam.us` | `client-xmas` | Christmas gift puzzle — NFC-tagged gifts; gift import format in `docs/xmas/gift-import.md` |
 | Admin | `admin.branam.us` | `client-admin` | Admin console (user 1 only): deploy, backups/restore, users, API tokens, server logs |
 | Proto | `proto.branam.us` | `client-proto` | Prototype / experimental sandbox (admin only in the directory) |
 
@@ -125,7 +125,7 @@ SQLITE_PATH=/path/to/dev.db npm run seed:xmas   # clear and re-seed the xmas tab
 scripts/preview.sh seed                         # the same, on the preview database
 ```
 
-For development only. It deletes all xmas tags, gifts and scans (no other table's rows are touched; opening the database applies any pending migrations), then creates 12 tags: six gifts (for Alice, Bob, Player and one with no recipient), one retired present, one retired tag, four blank tags, and some scans. Each run gives the same set with new tag and box IDs, so earlier tag URLs stop working. The users `alice@example.com`, `bob@example.com` and `player@example.com` must exist (`scripts/preview.sh start server` creates them). It refuses to run unless `SQLITE_PATH` is set in the environment (a `.env` value does not count) and names an existing file, and refuses when `NODE_ENV=production` or the file is named `data.db`.
+For development only. It deletes all xmas tags, gifts and scans (no other table's rows are touched; opening the database applies any pending migrations), then creates 12 tags: six gifts (for Alice, Bob, Player and one with no recipient), one retired present, one retired tag, four blank tags, and some scans, plus three gifts with no tag. Each run gives the same set with new tag and box IDs, so earlier tag URLs stop working. The users `alice@example.com`, `bob@example.com` and `player@example.com` must exist (`scripts/preview.sh start server` creates them). It refuses to run unless `SQLITE_PATH` is set in the environment (a `.env` value does not count) and names an existing file, and refuses when `NODE_ENV=production` or the file is named `data.db`.
 
 ## Database backup
 

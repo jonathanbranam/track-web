@@ -70,6 +70,7 @@ export const TABLE_NAMES = [
   'xmas_tags',
   'xmas_gifts',
   'xmas_scans',
+  'xmas_armed',
 ] as const
 
 type Migration = {
@@ -1013,6 +1014,73 @@ export const MIGRATIONS: Migration[] = [
     id: '0043_xmas_tag_retired',
     up: (db) => {
       db.exec('ALTER TABLE xmas_tags ADD COLUMN retired_at TEXT')
+    },
+  },
+  {
+    // Gifts exist before tags: public_id becomes nullable, and a gift gets a
+    // status, free-text notes and its own retired_at. SQLite can't drop NOT NULL,
+    // so the table is rebuilt. Foreign keys must be off meanwhile, or dropping
+    // the old table would cascade into xmas_scans.
+    id: '0044_xmas_gift_untagged',
+    up: (db) => {
+      const foreignKeys = db.pragma('foreign_keys', { simple: true })
+      db.pragma('foreign_keys = OFF')
+      try {
+        db.transaction(() => {
+          db.exec(`
+            CREATE TABLE xmas_gifts_new (
+              id         INTEGER PRIMARY KEY AUTOINCREMENT,
+              public_id  TEXT    UNIQUE REFERENCES xmas_tags(public_id),
+              box_id     TEXT    NOT NULL UNIQUE,
+              recipient  TEXT,
+              note       TEXT,
+              paper      TEXT,
+              status     TEXT    NOT NULL DEFAULT 'not_purchased',
+              notes      TEXT,
+              retired_at TEXT,
+              created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+              updated_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            );
+
+            -- Existing gifts were made while wrapping, so they are 'wrapped'.
+            INSERT INTO xmas_gifts_new
+              (id, public_id, box_id, recipient, note, paper, status, retired_at, created_at, updated_at)
+            SELECT g.id, g.public_id, g.box_id, g.recipient, g.note, g.paper, 'wrapped', t.retired_at,
+                   g.created_at, g.updated_at
+              FROM xmas_gifts g LEFT JOIN xmas_tags t ON t.public_id = g.public_id;
+
+            DROP TABLE xmas_gifts;
+            ALTER TABLE xmas_gifts_new RENAME TO xmas_gifts;
+          `)
+        })()
+      } finally {
+        db.pragma(`foreign_keys = ${foreignKeys}`)
+      }
+    },
+  },
+  {
+    // Which tags have their URL written onto them. A tag on a gift has been.
+    id: '0045_xmas_tag_written',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_tags ADD COLUMN written_at TEXT;
+        UPDATE xmas_tags SET written_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE public_id IN (SELECT public_id FROM xmas_gifts WHERE public_id IS NOT NULL);
+      `)
+    },
+  },
+  {
+    // At most one row: "the admin is about to scan a tag for this gift".
+    id: '0046_xmas_armed',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_armed (
+          id       INTEGER PRIMARY KEY CHECK (id = 1),
+          gift_id  INTEGER NOT NULL REFERENCES xmas_gifts(id) ON DELETE CASCADE,
+          old_tag  TEXT    NOT NULL,
+          armed_at TEXT    NOT NULL
+        )
+      `)
     },
   },
 ]

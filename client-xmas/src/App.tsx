@@ -4,6 +4,8 @@ import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from 
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
 import TagsPage from './admin/TagsPage'
+import GiftByIdPage from './admin/GiftByIdPage'
+import WriteTagsPage from './admin/WriteTagsPage'
 import { isAdmin } from './admin/logic'
 import { rememberGiftPath } from './returnPath'
 import ViewAsPicker from './admin/ViewAsPicker'
@@ -35,6 +37,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
             <nav className="flex gap-4 ml-6">
               <NavLink to="/" end className={navClass}>Gifts</NavLink>
               <NavLink to="/tags" className={navClass}>Tags</NavLink>
+              <NavLink to="/write" className={navClass}>Write</NavLink>
             </nav>
           )}
           {isAdmin(userId) && !viewAs && <ViewAsPicker onPick={onViewAs} />}
@@ -87,6 +90,8 @@ function AppShell() {
         <Route path="/beta" element={<BetaPage />} />
         <Route path="/" element={page(<HomePage viewAs={viewAs} />)} />
         {isAdmin(userId) && !viewAs && <Route path="/tags" element={page(<TagsPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/gifts/:id" element={page(<GiftByIdPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
         <Route path="/g/:publicId" element={page(<GiftPage viewAs={viewAs} />)} />
         <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>

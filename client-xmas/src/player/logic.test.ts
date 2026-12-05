@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest'
 import { numberGifts, scanOutcome } from './logic'
 
 describe('numberGifts', () => {
-  it('numbers by first scan, keeps the given order and drops the public ID', () => {
+  it('numbers by first scan, keeps the given order', () => {
     const gifts = [
       // Found first, scanned again last.
-      { publicId: 'aaaa', firstScannedAt: '2026-12-01T10:00:00.000Z', lastScannedAt: '2026-12-03T10:00:00.000Z' },
-      { publicId: 'bbbb', firstScannedAt: '2026-12-02T10:00:00.000Z', lastScannedAt: '2026-12-02T10:00:00.000Z' },
+      { firstScannedAt: '2026-12-01T10:00:00.000Z', lastScannedAt: '2026-12-03T10:00:00.000Z' },
+      { firstScannedAt: '2026-12-02T10:00:00.000Z', lastScannedAt: '2026-12-02T10:00:00.000Z' },
     ]
     expect(numberGifts(gifts)).toEqual([
       { number: 1, firstScannedAt: gifts[0].firstScannedAt, lastScannedAt: gifts[0].lastScannedAt },

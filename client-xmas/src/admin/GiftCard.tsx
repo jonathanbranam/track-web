@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Gift } from './api'
 import GiftForm from './GiftForm'
-import { formatScanTime } from './logic'
+import { formatScanTime, IN_APP, statusLabel } from './logic'
 import { changeGiftRetired } from './retireGift'
 
 export default function GiftCard({ gift, onSaved, onDeleted }: {
@@ -32,16 +32,22 @@ export default function GiftCard({ gift, onSaved, onDeleted }: {
   return (
     <div className={`rounded-xl bg-gray-800 p-3 ${gift.recipient ? '' : 'border-l-4 border-amber-400'}`}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-2xl font-mono font-bold tracking-wider">{gift.boxId}</span>
+        <Link to={`/gifts/${gift.id}`} className="text-2xl font-mono font-bold tracking-wider underline">{gift.boxId}</Link>
         <span className={`font-semibold ${gift.recipient ? '' : 'text-amber-300'}`}>{gift.recipient ?? 'No recipient'}</span>
       </div>
       {gift.retired && <div className="font-semibold text-amber-300">Retired</div>}
       <div className="text-gray-300">What it is: {gift.note ?? '-'}</div>
+      <div className="text-gray-300">Status: {statusLabel(gift.status)}</div>
+      {gift.notes && <div className="text-gray-400 whitespace-pre-wrap">{gift.notes}</div>}
       <div className="text-gray-300">Paper: {gift.paper ?? '-'}</div>
       <div className="flex items-center justify-between text-sm text-gray-400">
-        <Link to={`/g/${gift.publicId}`} className="underline py-1">
-          Public ID <span className="font-mono">{gift.publicId}</span>
-        </Link>
+        {gift.publicId ? (
+          <Link to={`/g/${gift.publicId}`} state={IN_APP} className="underline py-1">
+            Public ID <span className="font-mono">{gift.publicId}</span>
+          </Link>
+        ) : (
+          <span className="py-1">No tag</span>
+        )}
         {gift.retired ? (
           <button className="px-4 py-1 rounded-lg bg-gray-700 text-white disabled:opacity-50" disabled={busy} onClick={() => setRetired(false)}>
             Un-retire

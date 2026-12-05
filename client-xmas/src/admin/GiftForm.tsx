@@ -1,41 +1,38 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { adminApi, type Gift } from './api'
-import { confirmDeleteTag } from './deleteTag'
-import { familyNames, giftChanges, pickedPaper } from './logic'
+import { confirmDeleteGift } from './deleteTag'
+import { familyNames, giftChanges, STATUSES, type Status } from './logic'
+import PaperField, { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
 import { useFamily } from './useFamily'
 
-const field = 'w-full min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
-
-// The one form for a gift: what it is, wrapping paper and recipient, saved together.
+// The one form for a gift, saved together. With no gift it creates one with no tag
+// (wrapping paper is set later).
 export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
-  gift: Gift
+  gift?: Gift
   onSaved: (gift: Gift) => void
   onCancel: () => void
-  onDeleted: () => void
+  onDeleted?: () => void
 }) {
-  const [note, setNote] = useState(gift.note ?? '')
-  const [paper, setPaper] = useState(gift.paper ?? '')
-  const [recipient, setRecipient] = useState(gift.recipient)
-  const [papers, setPapers] = useState<string[]>([])
+  const [note, setNote] = useState(gift?.note ?? '')
+  const [paper, setPaper] = useState(gift?.paper ?? '')
+  const [recipient, setRecipient] = useState(gift?.recipient ?? null)
+  const [status, setStatus] = useState<Status>(gift?.status ?? 'not_purchased')
+  const [notes, setNotes] = useState(gift?.notes ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { family, problem } = useFamily()
-  // A recipient saved earlier stays offered even if they are not in the family.
-  const names = familyNames(family)
-  if (gift.recipient && !names.includes(gift.recipient)) names.push(gift.recipient)
-
-  useEffect(() => {
-    // Without the list a paper can still be typed.
-    adminApi.papers().then((r) => setPapers(r.papers), (e: Error) => setError(e.message))
-  }, [])
+  // A recipient saved earlier stays offered even if they are no longer listed.
+  const names = [...(family?.recipients ?? familyNames(family))]
+  if (gift?.recipient && !names.includes(gift.recipient)) names.push(gift.recipient)
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      onSaved((await adminApi.updateGift(gift.id, giftChanges({ recipient, note, paper }))).gift)
+      const changes = giftChanges({ recipient, note, paper, status, notes })
+      onSaved((await (gift ? adminApi.updateGift(gift.id, changes) : adminApi.createUntaggedGift(changes))).gift)
     } catch (err) {
       setError((err as Error).message)
       setBusy(false)
@@ -46,7 +43,7 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
     setBusy(true)
     setError('')
     try {
-      if (await confirmDeleteTag(gift.publicId)) return onDeleted()
+      if (gift && (await confirmDeleteGift(gift))) return onDeleted?.()
     } catch (err) {
       setError((err as Error).message)
     }
@@ -54,6 +51,7 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
   }
 
   const retire = async () => {
+    if (!gift) return
     setBusy(true)
     setError('')
     try {
@@ -90,29 +88,13 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
           onChange={(e) => setNote(e.target.value)}
         />
       </label>
-      <div className="flex flex-col gap-1">
-        <span className="text-sm text-gray-400">Wrapping paper</span>
-        {papers.length > 0 && (
-          <select
-            className={field}
-            aria-label="Papers used before"
-            value={pickedPaper(papers, paper)}
-            onChange={(e) => setPaper(e.target.value)}
-          >
-            <option value="">Pick a paper used before</option>
-            {papers.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
-        )}
-        <input
-          className={field}
-          placeholder="Or type a new one, e.g. black trees"
-          aria-label="Wrapping paper"
-          autoCapitalize="none"
-          maxLength={100}
-          value={paper}
-          onChange={(e) => setPaper(e.target.value)}
-        />
-      </div>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-gray-400">Status</span>
+        <select className={field} value={status} onChange={(e) => setStatus(e.target.value as Status)}>
+          {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </select>
+      </label>
+      {gift && <PaperField paper={paper} onChange={setPaper} />}
       <div className="flex flex-col gap-1">
         <span className="text-sm text-gray-400">Recipient (optional)</span>
         {problem && <p role="alert" className="text-amber-300">{problem}</p>}
@@ -121,6 +103,10 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
           {choice('No one yet', null)}
         </div>
       </div>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-gray-400">Notes</span>
+        <textarea className={field} rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </label>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       <div className="flex gap-2">
         <button className="flex-1 py-3 rounded-xl bg-green-700 font-semibold disabled:opacity-50" disabled={busy}>
@@ -130,12 +116,16 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
           Cancel
         </button>
       </div>
-      <button type="button" className="py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={retire}>
-        Retire present
-      </button>
-      <button type="button" className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
-        Delete tag and gift
-      </button>
+      {gift && (
+        <>
+          <button type="button" className="py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={retire}>
+            Retire present
+          </button>
+          <button type="button" className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
+            {gift.publicId ? 'Delete tag and gift' : 'Delete gift'}
+          </button>
+        </>
+      )}
     </form>
   )
 }

@@ -114,3 +114,70 @@ describe('0037 sessions migration + SqliteSessionRepository', () => {
     db.close()
   })
 })
+
+describe('0044 xmas gifts without a tag', () => {
+  it('keeps existing tags, gifts and scans, and allows gifts with no tag', () => {
+    const db = new Database(':memory:')
+    db.pragma('foreign_keys = ON')
+    runThrough(db, '0043_xmas_tag_retired')
+    db.exec(`
+      INSERT INTO users (email, password_hash) VALUES ('a@example.com', 'x');
+      INSERT INTO xmas_tags (public_id, retired_at) VALUES ('aaaa', NULL), ('bbbb', '2026-12-01T00:00:00.000Z'), ('cccc', NULL);
+      INSERT INTO xmas_gifts (id, public_id, box_id, recipient, note, paper)
+        VALUES (3, 'aaaa', 'dddd', 'Sam', 'kite', 'stars'), (7, 'bbbb', 'eeee', NULL, NULL, NULL);
+      INSERT INTO xmas_scans (gift_id, user_id) VALUES (3, 1), (7, 1);
+    `)
+    const tags = db.prepare('SELECT * FROM xmas_tags ORDER BY public_id').all()
+    const scans = db.prepare('SELECT * FROM xmas_scans ORDER BY id').all()
+
+    runOnly(db, '0044_xmas_gift_untagged')
+
+    expect(db.pragma('foreign_keys', { simple: true })).toBe(1)
+    expect(db.pragma('foreign_key_check')).toEqual([])
+    expect(db.prepare('SELECT * FROM xmas_tags ORDER BY public_id').all()).toEqual(tags)
+    expect(db.prepare('SELECT * FROM xmas_scans ORDER BY id').all()).toEqual(scans)
+    expect(
+      db.prepare('SELECT id, public_id, box_id, recipient, note, paper, status, retired_at FROM xmas_gifts ORDER BY id').all()
+    ).toEqual([
+      { id: 3, public_id: 'aaaa', box_id: 'dddd', recipient: 'Sam', note: 'kite', paper: 'stars', status: 'wrapped', retired_at: null },
+      { id: 7, public_id: 'bbbb', box_id: 'eeee', recipient: null, note: null, paper: null, status: 'wrapped', retired_at: '2026-12-01T00:00:00.000Z' },
+    ])
+    db.exec("INSERT INTO xmas_gifts (box_id) VALUES ('ffff'), ('gggg')")
+    // Scans still cascade from the rebuilt table.
+    db.exec('DELETE FROM xmas_gifts WHERE id = 3')
+    expect(db.prepare('SELECT gift_id FROM xmas_scans').pluck().all()).toEqual([7])
+    db.close()
+  })
+})
+
+describe('0045 xmas written tags', () => {
+  it('marks only the tags that carry a gift as written', () => {
+    const db = new Database(':memory:')
+    db.pragma('foreign_keys = ON')
+    runThrough(db, '0044_xmas_gift_untagged')
+    db.exec(`
+      INSERT INTO xmas_tags (public_id) VALUES ('aaaa'), ('bbbb');
+      INSERT INTO xmas_gifts (public_id, box_id) VALUES ('aaaa', 'cccc'), (NULL, 'dddd');
+    `)
+    runOnly(db, '0045_xmas_tag_written')
+    expect(
+      db.prepare('SELECT public_id, written_at IS NOT NULL AS written FROM xmas_tags ORDER BY public_id').all()
+    ).toEqual([{ public_id: 'aaaa', written: 1 }, { public_id: 'bbbb', written: 0 }])
+    db.close()
+  })
+})
+
+describe('0046 xmas armed record', () => {
+  it('adds one record at most, gone with its gift', () => {
+    const db = new Database(':memory:')
+    db.pragma('foreign_keys = ON')
+    runThrough(db, '0046_xmas_armed')
+    db.exec("INSERT INTO xmas_gifts (id, box_id) VALUES (1, 'cccc')")
+    const insert = db.prepare("INSERT INTO xmas_armed (id, gift_id, old_tag, armed_at) VALUES (?, 1, 'retire', '')")
+    insert.run(1)
+    expect(() => insert.run(2)).toThrow()
+    db.exec('DELETE FROM xmas_gifts')
+    expect(db.prepare('SELECT COUNT(*) FROM xmas_armed').pluck().get()).toBe(0)
+    db.close()
+  })
+})

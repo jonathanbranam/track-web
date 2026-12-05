@@ -36,6 +36,9 @@ function shape(db: Database.Database) {
       recipient: g.recipient,
       note: g.note,
       paper: g.paper,
+      status: g.status,
+      notes: g.notes,
+      tagged: g.publicId !== null,
       retired: g.retired,
       scans: g.scans.map((s) => s.userName),
     })),
@@ -59,9 +62,10 @@ describe('seedXmas', () => {
     expect(first.tags).toHaveLength(12)
     expect(first.tags.filter((t) => !t.assigned && !t.retired)).toHaveLength(4)
     expect(first.tags.filter((t) => !t.assigned && t.retired)).toHaveLength(1)
-    expect(first.gifts).toHaveLength(7)
+    expect(first.gifts).toHaveLength(10)
     expect(first.gifts.filter((g) => g.retired)).toHaveLength(1)
-    expect(new Set(first.gifts.map((g) => g.recipient))).toEqual(new Set(['Alice', 'Bob', 'Player', null]))
+    expect(new Set(first.gifts.map((g) => g.recipient))).toEqual(new Set(['Alice', 'Bob', 'Player', 'Beckett', null]))
+    expect(first.gifts.filter((g) => !g.tagged)).toHaveLength(3)
     expect(first.gifts.flatMap((g) => g.scans)).toHaveLength(6)
   })
 

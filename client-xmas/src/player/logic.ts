@@ -2,7 +2,6 @@
 // box ID, recipient or note.
 
 export interface ScannedGift {
-  publicId: string
   firstScannedAt: string
   lastScannedAt: string
 }
@@ -15,7 +14,7 @@ export interface MyGift {
 
 /**
  * Number the gifts in the order the player first found them, so a gift keeps its
- * number when scanned again. The given order is kept, and the public ID dropped.
+ * number when scanned again. The given order is kept.
  */
 export function numberGifts(gifts: ScannedGift[]): MyGift[] {
   const found = [...gifts].sort((a, b) => a.firstScannedAt.localeCompare(b.firstScannedAt))

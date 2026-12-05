@@ -58,6 +58,8 @@ export default function TagsPage() {
   const blank = blankTags(tags ?? [])
   const shown = batch ? blank.filter((t) => batch.includes(t.publicId)) : blank
   const assigned = tags?.filter((t) => t.assigned && !t.retired) ?? []
+  // Written tags are on stickers: Delete all blank tags leaves them.
+  const unwritten = blank.filter((t) => !t.written)
   const retired = tags?.filter((t) => t.retired) ?? []
   const retiredBlank = retired.filter((t) => !t.assigned)
   // Un-retired from the gift's own page, which has the present to show.
@@ -82,7 +84,7 @@ export default function TagsPage() {
     </button>
   )
   const deleteAllBlank = () => {
-    if (window.confirm(deleteBlankWarning(blank.length))) change(() => adminApi.deleteBlankTags())
+    if (window.confirm(deleteBlankWarning(unwritten.length))) change(() => adminApi.deleteBlankTags())
   }
 
   const copy = async () => {
@@ -149,11 +151,17 @@ export default function TagsPage() {
       )}
 
       <TagList title="Blank tags" tags={blank}>
-        {(tag) => <>{retireButton(tag, true)}{deleteButton(tag)}</>}
+        {(tag) => (
+          <>
+            {tag.written && <span className="text-sm text-gray-400">Written</span>}
+            {retireButton(tag, true)}
+            {deleteButton(tag)}
+          </>
+        )}
       </TagList>
-      {blank.length > 0 && (
+      {unwritten.length > 0 && (
         <button className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={deleteAllBlank}>
-          Delete all blank tags ({blank.length})
+          Delete all unwritten tags ({unwritten.length})
         </button>
       )}
       <TagList title="Tags with a gift" tags={assigned}>

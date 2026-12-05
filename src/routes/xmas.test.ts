@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
@@ -9,6 +9,8 @@ import type { AppEnv } from '../types'
 
 interface AdminGift {
   id: number
+  status: string
+  notes: string | null
   publicId: string
   boxId: string
   recipient: string | null
@@ -79,6 +81,12 @@ describe('xmas routes', () => {
       ['GET', '/admin/tags/abcd'],
       ['DELETE', '/admin/tags/abcd'],
       ['POST', '/admin/tags/delete-blank'],
+      ['POST', '/admin/tags/next-unwritten'],
+      ['POST', '/admin/tags/abcd/written'],
+      ['GET', '/admin/arm'],
+      ['DELETE', '/admin/arm'],
+      ['POST', '/admin/gifts/1/arm', {}],
+      ['POST', '/admin/gifts/1/tag', { publicId: 'abcd' }],
       ['POST', '/admin/tags/abcd/retire'],
       ['POST', '/admin/tags/abcd/unretire'],
       ['POST', '/admin/gifts/1/retire'],
@@ -87,6 +95,9 @@ describe('xmas routes', () => {
       ['GET', '/admin/papers'],
       ['POST', '/admin/gifts', { publicId: 'abcd' }],
       ['GET', '/admin/gifts/box/abcd'],
+      ['GET', '/admin/gifts/1'],
+      ['DELETE', '/admin/gifts/1'],
+      ['POST', '/admin/gifts/import', { gifts: [{ name: 'x' }] }],
       ['PATCH', '/admin/gifts/1', {}],
     ]
     for (const [method, path, body] of calls) {
@@ -148,7 +159,7 @@ describe('xmas routes', () => {
     const list = await send(player, 'GET', '/scans')
     for (const body of [await first.json(), await list.json()] as { gift?: object; gifts?: object[] }[]) {
       const entry = body.gift ?? body.gifts![0]
-      expect(Object.keys(entry).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'publicId'])
+      expect(Object.keys(entry).sort()).toEqual(['firstScannedAt', 'lastScannedAt'])
     }
 
     const all = (await (await send(admin, 'GET', '/admin/gifts')).json()) as { gifts: AdminGift[] }
@@ -220,7 +231,7 @@ describe('xmas routes', () => {
   it('says when there is no family group', async () => {
     socialRepo.createGroup('Neighbors', null, 1)
     const res = await send(admin, 'GET', '/admin/players')
-    expect(await res.json()).toEqual({ groupFound: false, players: [] })
+    expect(await res.json()).toEqual({ groupFound: false, players: [], recipients: ['owner', 'Beckett', 'Lola'] })
     expect((await send(admin, 'GET', `/scans?viewAs=${playerId}`)).status).toBe(404)
   })
 
@@ -237,6 +248,7 @@ describe('xmas routes', () => {
     const res = await send(admin, 'GET', '/admin/players')
     expect(await res.json()).toEqual({
       groupFound: true,
+      recipients: expect.any(Array),
       players: [
         { name: 'esther', userId: unnamed.id },
         { name: 'Sam', userId: playerId },
@@ -318,10 +330,8 @@ describe('xmas routes', () => {
     expect((await send(admin, 'DELETE', `/admin/tags/${id}`)).status).toBe(404)
   })
 
-  it('retires only a blank tag, and un-retires it', async () => {
-    const [id, used] = await newTags(2)
-    await newGift(used)
-    expect((await send(admin, 'POST', `/admin/tags/${used}/retire`)).status).toBe(409)
+  it('retires a blank tag, and un-retires it', async () => {
+    const [id] = await newTags(1)
     expect((await send(admin, 'POST', '/admin/tags/nope/retire')).status).toBe(404)
 
     expect((await send(admin, 'POST', `/admin/tags/${id.toUpperCase()}/retire`)).status).toBe(200)
@@ -343,8 +353,8 @@ describe('xmas routes', () => {
 
     const gifts = async () =>
       ((await (await send(admin, 'GET', '/admin/gifts')).json()) as { gifts: AdminGift[] }).gifts
-    const mine = async (): Promise<{ publicId: string }[]> =>
-      ((await (await send(player, 'GET', '/scans')).json()) as { gifts: { publicId: string }[] }).gifts
+    const mine = async (): Promise<{ firstScannedAt: string }[]> =>
+      ((await (await send(player, 'GET', '/scans')).json()) as { gifts: { firstScannedAt: string }[] }).gifts
     const before = (await gifts()).find((g) => g.id === created.id)!
     const mineBefore = await mine()
     expect(before.retired).toBe(false)
@@ -360,7 +370,8 @@ describe('xmas routes', () => {
     expect((await tags()).find((t) => t.publicId === id)).toMatchObject({ assigned: true, retired: true })
     const box = await send(admin, 'GET', `/admin/gifts/box/${before.boxId}`)
     expect(await box.json()).toMatchObject({ gift: { id: created.id, retired: true } })
-    expect(await mine()).toEqual(mineBefore.filter((g) => g.publicId !== id))
+    // The one just scanned is the most recent, so listed first.
+    expect(await mine()).toEqual(mineBefore.slice(1))
     expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(410)
     expect(rows('xmas_scans', 'gift_id', created.id)).toBe(1)
     expect((await send(admin, 'POST', '/admin/gifts', { publicId: id })).status).toBe(409)
@@ -397,6 +408,167 @@ describe('xmas routes', () => {
 
     for (const fresh of await newTags(200)) expect(tooClose(fresh, id)).toBe(false)
     expect(rows('xmas_tags', 'public_id', id)).toBe(1)
+  })
+
+  it('creates a gift with no tag, with a status and notes, and edits both', async () => {
+    const res = await send(admin, 'POST', '/admin/gifts', { note: 'Kite', recipient: 'Lola', notes: ' size L ' })
+    expect(res.status).toBe(201)
+    const { gift: made } = (await res.json()) as { gift: AdminGift }
+    expect(made).toMatchObject({ publicId: null, url: null, status: 'not_purchased', notes: 'size L', retired: false })
+    expect(made.boxId).toMatch(/^[A-Z348]{4}$/)
+
+    // Any status to any other.
+    for (const status of ['under_tree', 'ordered', 'in_hand']) {
+      const patched = await send(admin, 'PATCH', `/admin/gifts/${made.id}`, { status })
+      expect(await patched.json()).toMatchObject({ gift: { status, notes: 'size L', boxId: made.boxId } })
+    }
+    expect((await send(admin, 'PATCH', `/admin/gifts/${made.id}`, { status: 'lost' })).status).toBe(422)
+
+    const retired = await send(admin, 'POST', `/admin/gifts/${made.id}/retire`)
+    expect(await retired.json()).toMatchObject({ gift: { retired: true } })
+    expect(await (await send(admin, 'GET', `/admin/gifts/${made.id}`)).json()).toMatchObject({ gift: { retired: true } })
+
+    await send(admin, 'POST', '/admin/tags/delete-blank')
+    expect((await send(admin, 'DELETE', `/admin/gifts/${made.id}`)).status).toBe(200)
+    expect((await send(admin, 'GET', `/admin/gifts/${made.id}`)).status).toBe(404)
+  })
+
+  it('imports a list of gifts, all or none', async () => {
+    const count = () => db.prepare('SELECT COUNT(*) FROM xmas_gifts').pluck().get() as number
+    const before = count()
+    const bad = await send(admin, 'POST', '/admin/gifts/import', {
+      gifts: [{ name: 'Socks' }, { name: 'Hat', status: 'lost' }],
+    })
+    expect(bad.status).toBe(422)
+    expect(await bad.json()).toEqual({ error: 'gift 2, status: unknown status "lost"' })
+    expect((await send(admin, 'POST', '/admin/gifts/import', { gifts: [{ name: 'Socks', recipent: 'x' }] })).status).toBe(422)
+    expect(count()).toBe(before)
+
+    const res = await send(admin, 'POST', '/admin/gifts/import', {
+      gifts: [{ name: 'Socks', recipient: 'beckett', status: 'In hand', notes: 'blue' }, { name: 'Hat' }],
+    })
+    expect(res.status).toBe(201)
+    const { gifts } = (await res.json()) as { gifts: AdminGift[] }
+    expect(gifts).toMatchObject([
+      { publicId: null, note: 'Socks', recipient: 'Beckett', status: 'in_hand', notes: 'blue' },
+      { publicId: null, note: 'Hat', recipient: null, status: 'not_purchased', notes: null },
+    ])
+    expect(tooClose(gifts[0].boxId.toLowerCase(), gifts[1].boxId.toLowerCase())).toBe(false)
+  })
+
+  it('offers the admin and the dogs as recipients', async () => {
+    const body = (await (await send(admin, 'GET', '/admin/players')).json()) as { recipients: string[] }
+    expect(body.recipients).toEqual(expect.arrayContaining(['owner', 'Beckett', 'Lola']))
+  })
+
+  it('hands out one unwritten tag until it is marked written, then another', async () => {
+    const next = async () =>
+      (await (await send(admin, 'POST', '/admin/tags/next-unwritten')).json()) as { publicId: string; url: string }
+    const written = (id: string) => send(admin, 'POST', `/admin/tags/${id}/written`)
+    for (const t of await tags()) if (!t.assigned && !t.retired) await written(t.publicId)
+    const count = (await tags()).length
+
+    const first = await next()
+    expect(first.url).toBe(`https://xmas.branam.us/g/${first.publicId}`)
+    expect(await next()).toEqual(first)
+    expect(await tags()).toHaveLength(count + 1)
+
+    expect((await written(first.publicId.toUpperCase())).status).toBe(200)
+    expect((await next()).publicId).not.toBe(first.publicId)
+    expect((await written('nope')).status).toBe(404)
+    expect((await tags()).find((t) => t.publicId === first.publicId)).toMatchObject({ written: true, assigned: false })
+
+    // A written blank tag is on a sticker: Delete all blank tags keeps it.
+    await send(admin, 'POST', '/admin/tags/delete-blank')
+    expect((await tags()).map((t) => t.publicId)).toContain(first.publicId)
+  })
+
+  it('never offers a retired or assigned tag to write, and marks an assigned one written', async () => {
+    const [retiredId, used] = await newTags(2)
+    await send(admin, 'POST', `/admin/tags/${retiredId}/retire`)
+    await newGift(used)
+    await send(admin, 'POST', `/admin/tags/${retiredId}/written`)
+    const all = await tags()
+    expect(all.find((t) => t.publicId === used)).toMatchObject({ written: true })
+    expect(all.find((t) => t.publicId === retiredId)).toMatchObject({ written: false })
+    const res = await send(admin, 'POST', '/admin/tags/next-unwritten')
+    const { publicId } = (await res.json()) as { publicId: string }
+    expect([retiredId, used]).not.toContain(publicId)
+  })
+
+  const makeGift = async () =>
+    ((await (await send(admin, 'POST', '/admin/gifts', { note: 'untagged' })).json()) as { gift: AdminGift }).gift
+  const link = (giftId: number, publicId: string, oldTag?: string) =>
+    send(admin, 'POST', `/admin/gifts/${giftId}/tag`, { publicId, oldTag })
+  const getArmed = async () =>
+    ((await (await send(admin, 'GET', '/admin/arm')).json()) as {
+      armed: { gift: AdminGift; oldTag: string; secondsLeft: number } | null
+    }).armed
+
+  it('arms one gift at a time, for 30 seconds', async () => {
+    const a = await makeGift()
+    const b = await makeGift()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      await send(admin, 'POST', `/admin/gifts/${a.id}/arm`, {})
+      await send(admin, 'POST', `/admin/gifts/${b.id}/arm`, { oldTag: 'free' })
+      expect(await getArmed()).toMatchObject({ gift: { id: b.id }, oldTag: 'free', secondsLeft: 30 })
+      vi.advanceTimersByTime(29_000)
+      expect(await getArmed()).toMatchObject({ secondsLeft: 1 })
+      vi.advanceTimersByTime(2_000)
+      expect(await getArmed()).toBeNull()
+
+      await send(admin, 'POST', `/admin/gifts/${a.id}/arm`, {})
+      expect(await getArmed()).toMatchObject({ oldTag: 'retire' })
+      await send(admin, 'DELETE', '/admin/arm')
+      expect(await getArmed()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+    await send(admin, 'POST', `/admin/gifts/${a.id}/retire`)
+    expect((await send(admin, 'POST', `/admin/gifts/${a.id}/arm`, {})).status).toBe(409)
+    expect((await send(admin, 'POST', '/admin/gifts/999999/arm', {})).status).toBe(404)
+  })
+
+  it('links a tag to a gift, and replaces it, retiring or freeing the old one', async () => {
+    const [first, second, third, taken] = await newTags(4)
+    await newGift(taken)
+    const made = await makeGift()
+    await send(admin, 'POST', `/admin/gifts/${made.id}/arm`, {})
+
+    expect(await (await link(made.id, first.toUpperCase())).json()).toMatchObject({ gift: { publicId: first } })
+    expect(await getArmed()).toBeNull()
+    expect((await link(made.id, taken)).status).toBe(409)
+    expect((await link(made.id, 'nope')).status).toBe(404)
+    expect((await link(999999, second)).status).toBe(404)
+    expect((await send(player, 'POST', '/scans', { publicId: first })).status).toBe(201)
+
+    // The default retires the old tag: it does nothing from then on.
+    expect((await link(made.id, second)).status).toBe(200)
+    expect((await send(player, 'POST', '/scans', { publicId: first })).status).toBe(410)
+    expect((await link(made.id, first)).status).toBe(409)
+    expect((await send(admin, 'POST', '/admin/gifts', { publicId: first })).status).toBe(409)
+    // Scans stay with the gift.
+    expect(rows('xmas_scans', 'gift_id', made.id)).toBe(1)
+
+    expect((await link(made.id, third, 'free')).status).toBe(200)
+    expect((await tags()).find((t) => t.publicId === second)).toMatchObject({ assigned: false, retired: false })
+    expect((await send(player, 'POST', '/scans', { publicId: second })).status).toBe(404)
+  })
+
+  it('retires a tag on its own, keeping its gift', async () => {
+    const [id] = await newTags(1)
+    const made = await newGift(id)
+    await send(player, 'POST', '/scans', { publicId: id })
+    expect((await send(admin, 'POST', `/admin/tags/${id}/retire`)).status).toBe(200)
+
+    const after = await (await send(admin, 'GET', `/admin/gifts/${made.id}`)).json()
+    expect(after).toMatchObject({ gift: { publicId: null, url: null, retired: false, boxId: made.boxId } })
+    expect((await send(player, 'POST', '/scans', { publicId: id })).status).toBe(410)
+    expect(await (await send(admin, 'GET', `/admin/tags/${id}`)).json()).toMatchObject({ retired: true, gift: null })
+    expect(rows('xmas_scans', 'gift_id', made.id)).toBe(1)
+    const mine = await (await send(player, 'GET', '/scans')).json() as { gifts: object[] }
+    for (const g of mine.gifts) expect(Object.keys(g).sort()).toEqual(['firstScannedAt', 'lastScannedAt'])
   })
 
   it('drops a deleted user\'s scans', () => {

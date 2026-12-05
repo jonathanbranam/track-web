@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { adminApi, type Gift } from './api'
-import { confirmDeleteTag } from './deleteTag'
-import GiftForm from './GiftForm'
-import { changeGiftRetired } from './retireGift'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { adminApi, type Armed, type Gift } from './api'
+import GiftDetail from './GiftDetail'
+import PickGift from './PickGift'
 
 // What the admin sees on scanning a tag: New present for a blank one, else the gift.
 export default function AdminGiftPage({ publicId }: { publicId: string }) {
@@ -11,7 +10,12 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
   const [gift, setGift] = useState<Gift | null>()
   const [retired, setRetired] = useState(false)
   const [editing, setEditing] = useState(false)
+  // "Scan tag now" from a gift's page, waiting for this scan.
+  const [armed, setArmed] = useState<Armed | null>(null)
+  const [picking, setPicking] = useState(false)
   const navigate = useNavigate()
+  // Anything but an in-app link is the phone opening a tag.
+  const scanned = !useLocation().state?.inApp
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -30,22 +34,12 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
   const load = () =>
     run(async () => {
       const tag = await adminApi.tag(publicId)
+      // A tag that opens has been written (the check read after writing).
+      if (scanned) await adminApi.markWritten(publicId)
+      // A retired tag does nothing, armed or not.
+      setArmed(tag.retired ? null : (await adminApi.armed()).armed)
       setRetired(tag.retired)
       setGift(tag.gift)
-    })
-
-  const remove = () =>
-    run(async () => {
-      if (await confirmDeleteTag(publicId)) navigate('/')
-    })
-
-  const setGiftRetired = (current: Gift, next: boolean) =>
-    run(async () => {
-      const changed = await changeGiftRetired(current, next)
-      if (!changed) return
-      setEditing(false)
-      setRetired(changed.retired)
-      setGift(changed)
     })
 
   useEffect(() => {
@@ -58,6 +52,22 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
       setGift((await adminApi.createGift(publicId)).gift)
       setEditing(true)
     })
+
+  const linkArmed = (record: Armed) =>
+    run(async () => {
+      const linked = (await adminApi.linkTag(record.gift.id, publicId, record.oldTag)).gift
+      setArmed(null)
+      setGift(linked)
+    })
+
+  const cancelArmed = () =>
+    run(async () => {
+      await adminApi.disarm()
+      setArmed(null)
+    })
+
+  // A tag already on another gift is never moved by a scan.
+  const elsewhere = armed && gift && armed.gift.id !== gift.id ? armed : null
 
   return (
     <div className="p-4 flex flex-col gap-4 max-w-md mx-auto">
@@ -79,65 +89,59 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
         </div>
       )}
 
-      {gift === null && !retired && (
+      {gift === null && !retired && armed && (
+        <div className="flex flex-col gap-3 text-center">
+          <h1 className="text-xl font-bold">Link this tag to this gift?</h1>
+          <div className="text-6xl font-mono font-bold tracking-widest">{armed.gift.boxId}</div>
+          <p>{armed.gift.note ?? '-'} {armed.gift.recipient && `for ${armed.gift.recipient}`}</p>
+          {armed.gift.publicId && (
+            <p className="text-amber-300">
+              Replaces tag {armed.gift.publicId}, which {armed.oldTag === 'retire' ? 'is retired' : 'goes back to the free pool'}.
+            </p>
+          )}
+          <button className="py-6 rounded-xl bg-green-700 text-2xl font-bold disabled:opacity-50" disabled={busy} onClick={() => linkArmed(armed)}>
+            Link
+          </button>
+          <button className="py-2 rounded-xl bg-gray-700" disabled={busy} onClick={cancelArmed}>Cancel</button>
+        </div>
+      )}
+
+      {gift === null && !retired && !armed && !picking && (
         <>
-          <p className="text-gray-400 text-center">Blank tag</p>
+          <p className="text-gray-400 text-center">Blank tag. Pick a gift or create a new gift?</p>
+          <button className="w-full py-8 rounded-xl bg-violet-600 text-2xl font-bold" onClick={() => setPicking(true)}>
+            Pick a gift
+          </button>
           <button className="w-full py-8 rounded-xl bg-green-700 text-2xl font-bold disabled:opacity-50" disabled={busy} onClick={create}>
             New present
           </button>
         </>
       )}
 
+      {gift === null && !retired && !armed && picking && (
+        <PickGift publicId={publicId} onLinked={setGift} onCancel={() => setPicking(false)} />
+      )}
+
+      {elsewhere && (
+        <p role="alert" className="rounded-lg bg-red-900 p-3">
+          Not linked to box {elsewhere.gift.boxId}: this tag is already on the gift below.
+        </p>
+      )}
+
       {gift && (
-        <>
-          <div className="text-center">
-            <div className="text-gray-400 text-sm">Box ID: write it on the box</div>
-            <div className="text-7xl font-mono font-bold tracking-widest">{gift.boxId}</div>
-          </div>
-          {gift.retired && (
-            <p className="text-center text-amber-300">Retired: players don't see it and its tag isn't in use.</p>
-          )}
-          {editing && !gift.retired ? (
-            <GiftForm
-              gift={gift}
-              onSaved={(next) => {
-                setRetired(next.retired)
-                setGift(next)
-                setEditing(false)
-              }}
-              onCancel={() => setEditing(false)}
-              onDeleted={() => navigate('/')}
-            />
-          ) : (
-            <>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-lg">
-                <dt className="text-gray-400">What it is</dt>
-                <dd>{gift.note ?? '-'}</dd>
-                <dt className="text-gray-400">Paper</dt>
-                <dd>{gift.paper ?? '-'}</dd>
-                <dt className="text-gray-400">Recipient</dt>
-                <dd className={gift.recipient ? '' : 'text-amber-300'}>{gift.recipient ?? 'No recipient yet'}</dd>
-              </dl>
-              {gift.retired ? (
-                <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50" disabled={busy} onClick={() => setGiftRetired(gift, false)}>
-                  Un-retire
-                </button>
-              ) : (
-                <>
-                  <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold" onClick={() => setEditing(true)}>
-                    Edit
-                  </button>
-                  <button className="w-full py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={() => setGiftRetired(gift, true)}>
-                    Retire present
-                  </button>
-                </>
-              )}
-              <button className="w-full py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
-                Delete tag and gift
-              </button>
-            </>
-          )}
-        </>
+        <GiftDetail
+          key={gift.id}
+          gift={gift}
+          startEditing={editing}
+          onChange={(next) => {
+            setEditing(false)
+            // Its tag was replaced or retired: show what this tag is now.
+            if (next.publicId !== publicId) return void load()
+            setRetired(next.retired)
+            setGift(next)
+          }}
+          onDeleted={() => navigate('/')}
+        />
       )}
 
       <Link to="/" className="text-violet-400 underline text-center">All gifts</Link>

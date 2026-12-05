@@ -24,8 +24,47 @@ The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, 
 - **WHEN** a logged-in user other than user 1 calls any `/api/xmas/admin/*` endpoint
 - **THEN** the server responds 403, and 401 when not logged in
 
+### Requirement: Writing tags
+Each tag SHALL be tracked as written or not written. The admin SHALL have a Write tags page (`/write`) showing only the next unwritten tag's URL without its protocol, a Copy button and a Written button. The server SHALL mint a new tag when no unwritten, free tag is left, and SHALL never offer a retired or assigned one. A tag SHALL be marked written by the Written button, by the admin opening its URL from a scan, and by putting it on a gift. Tags that carried a gift before this was tracked are written.
+
+#### Scenario: Copy for NFC Tools
+- **WHEN** the admin taps Copy
+- **THEN** the clipboard holds `xmas.branam.us/g/<publicId>`
+
+#### Scenario: Written
+- **WHEN** the admin taps Written
+- **THEN** the tag is marked written and the next unwritten one is shown
+
+#### Scenario: Check read
+- **WHEN** the admin scans a written tag that has no gift
+- **THEN** it is marked written
+
+### Requirement: Link a tag to a gift, either way round
+The admin SHALL be able to put a tag on an existing gift both gift first and tag first.
+
+Gift first: "Scan tag now" on a gift SHALL store on the server one system-wide record of the gift being scanned for, with a time, good for 30 seconds; a newer one replaces it. A blank tag opened while it holds SHALL offer to link it to that gift, after a confirm. A tag already on another gift SHALL NOT be moved.
+
+Tag first: a blank tag opened with nothing armed SHALL ask to pick a gift or create a new one. Picking SHALL list every gift that is not retired, of any status, filterable by recipient: untagged first in the order In hand, Delivered, Ordered, Not purchased, Wrapped, Under the tree; gifts with a tag last.
+
+Either way the admin can choose the wrapping paper, and the box ID is shown large afterwards. Scans stay with the gift whatever its tag.
+
+#### Scenario: Gift first
+- **WHEN** the admin taps Scan tag now and within 30 seconds opens a blank tag and taps Link
+- **THEN** the tag is on that gift and nothing is armed
+
+#### Scenario: Too late
+- **WHEN** a blank tag is opened more than 30 seconds after Scan tag now
+- **THEN** the admin is asked to pick a gift or create a new one
+
+### Requirement: Replace and retire tags
+Linking a tag to a gift that has one SHALL replace it, and the admin SHALL choose what happens to the old tag: retire (default) or back to the free pool. The admin SHALL be able to retire a tag on its own; its gift is kept, with no tag. A retired tag SHALL never be offered for writing or linked while retired, and a scan of it does nothing.
+
+#### Scenario: Replace
+- **WHEN** a gift's tag is replaced and the old one retired
+- **THEN** a player scanning the old tag gets 410 and nothing is recorded
+
 ### Requirement: Delete tags
-The admin SHALL be able to delete any tag. Deleting SHALL remove the tag, its gift (box ID, what it is, paper, recipient) and the gift's scans, and SHALL NOT reserve either ID. The admin SHALL also be able to delete all blank tags at once; that SHALL leave retired tags and tags with a gift.
+The admin SHALL be able to delete any tag. Deleting SHALL remove the tag, its gift (all its fields) and the gift's scans, and SHALL NOT reserve either ID. The admin SHALL also be able to delete all unwritten blank tags at once; that SHALL leave written tags, retired tags and tags with a gift.
 
 #### Scenario: Delete a tag with a gift
 - **WHEN** the admin deletes a tag that has a gift
@@ -33,21 +72,21 @@ The admin SHALL be able to delete any tag. Deleting SHALL remove the tag, its gi
 
 #### Scenario: Delete all blank tags
 - **WHEN** the admin posts to `/api/xmas/admin/tags/delete-blank`
-- **THEN** every tag with no gift that is not retired is removed, and the response counts them
+- **THEN** every unwritten tag with no gift that is not retired is removed, and the response counts them
 
 ### Requirement: Retire a blank tag
-The admin SHALL be able to retire ("Not using") a blank tag, and to un-retire it. A retired tag SHALL stay stored, SHALL NOT count or be exported as blank, SHALL NOT be assigned to a gift, and its ID SHALL stay in the collision check so it is never issued again.
+The admin SHALL be able to retire ("Not using") a blank tag, and to un-retire it (the admin's explicit undo). A retired tag SHALL stay stored, SHALL NOT count or be exported as blank, SHALL NOT be assigned to a gift, and its ID SHALL stay in the collision check so it is never issued again.
 
 #### Scenario: Retire a tag with a gift
 - **WHEN** the admin retires, through the tag endpoint, a tag that has a gift
-- **THEN** the server responds 409 and nothing changes
+- **THEN** the tag is retired and the gift is kept with no tag
 
 #### Scenario: Open a retired tag
 - **WHEN** anyone opens a retired tag's URL
 - **THEN** a page says the tag isn't in use, and no scan is recorded
 
 ### Requirement: Retire a present
-The admin SHALL be able to retire a gift and to un-retire it. Retiring SHALL retire the gift's tag (as for a blank tag: the public ID stays reserved and a player scan gets 410) and SHALL keep the gift, its box ID and its scans. A retired gift SHALL NOT be listed to players or in the admin's default Gifts list; the admin SHALL find it, marked retired, under Show retired and by box ID. Un-retiring SHALL restore the gift, its tag and its scans as before. Deleting a retired gift's tag removes everything, as for any tag.
+The admin SHALL be able to retire a gift and to un-retire it, with or without a tag. Retiring SHALL retire the gift's tag, if any (as for a blank tag: the public ID stays reserved and a player scan gets 410) and SHALL keep the gift, its box ID and its scans. A retired gift SHALL NOT be listed to players or in the admin's default Gifts list; the admin SHALL find it, marked retired, under Show retired and by box ID. Un-retiring SHALL restore the gift, its tag and its scans as before. Deleting a retired gift's tag removes everything, as for any tag.
 
 #### Scenario: Retire a gift a player has scanned
 - **WHEN** the admin retires it
@@ -72,6 +111,27 @@ The admin SHALL be able to check whether a scanned tag is blank, and bind a blan
 - **WHEN** the admin creates a gift for a tag that has one
 - **THEN** the server responds 409 and nothing changes
 
+### Requirement: Gifts without a tag
+The admin SHALL be able to create a gift with no tag: what it is, an optional recipient, a status and notes. Every gift SHALL get its box ID when created and SHALL keep it. A gift with no tag SHALL have no public ID or URL. The admin SHALL be able to delete a gift, with its scans and its tag if it has one.
+
+#### Scenario: New gift from the list
+- **WHEN** the admin taps New gift (no tag) on the Gifts page and saves
+- **THEN** the gift is created and its page shows the box ID large; wrapping paper can be set there later
+
+### Requirement: Import gifts
+The admin SHALL be able to import a JSON list of gifts (`name`, optional `recipient`, `status`, `notes`; format in `docs/xmas/gift-import.md`). The import SHALL create untagged gifts, all or none.
+
+#### Scenario: Bad entry
+- **WHEN** the second entry has an unknown status
+- **THEN** the server responds 422 naming gift 2, and nothing is added
+
+### Requirement: Gift status and notes
+Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered, In hand, Wrapped, Under the tree. Any status SHALL be changeable to any other. Every gift SHALL have free-text notes (at most 2000 characters). A gift created without a tag SHALL default to Not purchased, one created on a tag to Wrapped; gifts that existed before statuses are Wrapped.
+
+#### Scenario: Skip back
+- **WHEN** the admin changes a gift from Under the tree to Ordered
+- **THEN** it is saved
+
 ### Requirement: Remembered wrapping papers
 Wrapping paper SHALL be free text, trimmed, at most 100 characters. The admin SHALL be offered the distinct papers on existing gifts, compared ignoring case; a paper matching one on another gift SHALL be stored in that spelling.
 
@@ -80,25 +140,29 @@ Wrapping paper SHALL be free text, trimmed, at most 100 characters. The admin SH
 - **THEN** the gift gets "white snowflakes" and the list offers it once
 
 ### Requirement: Admin list, reassignment and lookup
-The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper and every scan (who and when), change or clear a gift's recipient, note or paper, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
+The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper, status, notes and every scan (who and when), change or clear a gift's recipient, note, paper or notes, change its status, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
 
 #### Scenario: Reassign
 - **WHEN** the admin changes a gift's recipient
 - **THEN** the recipient changes and the note, paper, box ID and public ID do not
 
 ### Requirement: The family
-The family SHALL be every member of the group named "Branams" (matched ignoring case; "Branam" is accepted too) except user 1, named by display name (or the start of the email when there is none). An admin-only API SHALL return it. If several groups match, one created by user 1 wins. A gift's recipient SHALL be stored as a name string, and existing ones SHALL keep showing whether or not they match a member.
+The family SHALL be every member of the group named "Branams" (matched ignoring case; "Branam" is accepted too) except user 1, named by display name (or the start of the email when there is none). An admin-only API SHALL return it. If several groups match, one created by user 1 wins. The recipients offered for a gift SHALL be the family, the admin (user 1) and the dogs Beckett and Lola, who are not users and never log in. A gift's recipient SHALL be stored as a name string, and existing ones SHALL keep showing whether or not they match a member.
 
 #### Scenario: Group members
-- **WHEN** the admin opens a gift form, the Gifts list person filter or the view-as picker
+- **WHEN** the admin opens the view-as picker
 - **THEN** it offers the group's members, not including the admin
+
+#### Scenario: Recipients
+- **WHEN** the admin opens a gift form or the Gifts list person filter
+- **THEN** it offers the group's members, the admin, Beckett and Lola
 
 #### Scenario: No family group
 - **WHEN** no group has a matching name
 - **THEN** the admin screens say there is no group named "Branams" instead of showing an empty list
 
 ### Requirement: Admin Gifts list filter
-The admin's Gifts list SHALL offer a person filter and a text filter, both applied to the list already loaded (no server query). The person filter SHALL default to All and offer each family member, any other recipient already on a gift, and No recipient. The text filter SHALL be a case-insensitive substring match over a gift's box ID, public ID, note ("What it is"), paper and recipient, applied as the admin types. Both SHALL combine.
+The admin's Gifts list SHALL show each gift's status and offer a person filter, a status filter (default All) and a text filter, both applied to the list already loaded (no server query). The person filter SHALL default to All and offer each recipient (see "The family"), any other recipient already on a gift, and No recipient. The text filter SHALL be a case-insensitive substring match over a gift's box ID, public ID, note ("What it is"), paper, recipient and notes, applied as the admin types. All SHALL combine.
 
 #### Scenario: Pick a person
 - **WHEN** the admin picks Judah in the person filter
@@ -119,13 +183,17 @@ The admin's Gifts list SHALL offer a person filter and a text filter, both appli
 ### Requirement: Admin screens
 The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to retire or delete tags, to record and edit what each gift is, its wrapping paper and its recipient, to delete a gift's tag from its page or edit form, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
 
+#### Scenario: Open a gift by box ID
+- **WHEN** the admin taps the box ID on a Gifts list row
+- **THEN** that gift's page (`/gifts/<id>`) opens
+
 #### Scenario: Scan a blank tag
-- **WHEN** the admin opens `/g/<publicId>` for an unassigned tag and taps New present
+- **WHEN** the admin opens `/g/<publicId>` for an unassigned tag, nothing armed, and taps New present
 - **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (a drop-down of papers used before, or a new one typed), and an optional recipient button for each family member (and for the gift's current recipient if not one of them), saved together
 
 #### Scenario: New present from a typed tag
 - **WHEN** the admin taps New present on the Gifts page and types a tag ID, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed
-- **THEN** a known tag opens `/g/<id>` (lower-case), where a blank tag offers New present and an assigned tag shows its gift; an unknown ID shows "No such tag" and creates nothing
+- **THEN** a known tag opens `/g/<id>` (lower-case), where a blank tag offers Pick a gift and New present and an assigned tag shows its gift; an unknown ID shows "No such tag" and creates nothing
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
@@ -160,7 +228,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** no admin screen is shown
 
 ### Requirement: Player scans
-A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses SHALL NOT contain a recipient, note, paper or box ID.
+A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses SHALL contain only scan times: no public ID, box ID, recipient, what it is, paper, status or notes.
 
 #### Scenario: Scan a gift
 - **WHEN** a logged-in user posts a gift's public ID to `/api/xmas/scans`
@@ -171,7 +239,7 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 - **THEN** the server responds 404 (410 for a retired tag) and records nothing
 
 ### Requirement: Player screens
-The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient, note or paper, or any admin option. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
+The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient, note, paper, status or notes, or any admin option. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
 
 #### Scenario: Scan a gift's tag
 - **WHEN** a player opens a gift's tag URL

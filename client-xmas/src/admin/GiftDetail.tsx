@@ -1,0 +1,103 @@
+import { useState } from 'react'
+import type { Gift } from './api'
+import { confirmDeleteGift } from './deleteTag'
+import GiftForm from './GiftForm'
+import { formatScanTime, statusLabel } from './logic'
+import { changeGiftRetired } from './retireGift'
+import TagPanel from './TagPanel'
+
+// One gift: its box ID shown large, its fields, and what can be done with it.
+export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: {
+  gift: Gift
+  startEditing?: boolean
+  onChange: (gift: Gift) => void
+  onDeleted: () => void
+}) {
+  const [editing, setEditing] = useState(startEditing ?? false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true)
+    setError('')
+    try {
+      await action()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  const setRetired = (next: boolean) =>
+    run(async () => {
+      const changed = await changeGiftRetired(gift, next)
+      if (changed) onChange(changed)
+    })
+
+  const remove = () =>
+    run(async () => {
+      if (await confirmDeleteGift(gift)) onDeleted()
+    })
+
+  return (
+    <>
+      <div className="text-center">
+        <div className="text-gray-400 text-sm">Box ID: write it on the box</div>
+        <div className="text-7xl font-mono font-bold tracking-widest">{gift.boxId}</div>
+      </div>
+      {error && <p role="alert" className="text-red-400">{error}</p>}
+      {gift.retired && <p className="text-center text-amber-300">Retired: players don't see it and its tag isn't in use.</p>}
+      {editing && !gift.retired ? (
+        <GiftForm
+          gift={gift}
+          onSaved={(next) => {
+            onChange(next)
+            setEditing(false)
+          }}
+          onCancel={() => setEditing(false)}
+          onDeleted={onDeleted}
+        />
+      ) : (
+        <>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-lg">
+            <dt className="text-gray-400">What it is</dt>
+            <dd>{gift.note ?? '-'}</dd>
+            <dt className="text-gray-400">Status</dt>
+            <dd>{statusLabel(gift.status)}</dd>
+            <dt className="text-gray-400">Paper</dt>
+            <dd>{gift.paper ?? '-'}</dd>
+            <dt className="text-gray-400">Recipient</dt>
+            <dd className={gift.recipient ? '' : 'text-amber-300'}>{gift.recipient ?? 'No recipient yet'}</dd>
+            <dt className="text-gray-400">Notes</dt>
+            <dd className="whitespace-pre-wrap">{gift.notes ?? '-'}</dd>
+            <dt className="text-gray-400">Tag</dt>
+            <dd className="font-mono">{gift.publicId ?? 'No tag'}</dd>
+          </dl>
+          {gift.scans.length > 0 && (
+            <ul className="text-sm text-gray-400">
+              {gift.scans.map((s, i) => <li key={i}>Scanned by {s.userName}, {formatScanTime(s.scannedAt)}</li>)}
+            </ul>
+          )}
+          {!gift.retired && <TagPanel key={gift.publicId ?? 'none'} gift={gift} onChange={onChange} />}
+          {gift.retired ? (
+            <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50" disabled={busy} onClick={() => setRetired(false)}>
+              Un-retire
+            </button>
+          ) : (
+            <>
+              <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold" onClick={() => setEditing(true)}>
+                Edit
+              </button>
+              <button className="w-full py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={() => setRetired(true)}>
+                Retire present
+              </button>
+            </>
+          )}
+          <button className="w-full py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
+            {gift.publicId ? 'Delete tag and gift' : 'Delete gift'}
+          </button>
+        </>
+      )}
+    </>
+  )
+}

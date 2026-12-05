@@ -6,6 +6,7 @@ import type { ISessionRepository, IXmasRepository, XmasGift } from '../repositor
 import { createRequireAdminMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
+import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -17,17 +18,54 @@ const noteSchema = z.string().trim().max(200).nullable().optional()
 const paperSchema = z.string().trim().max(100).nullable().optional()
 
 const createTagsSchema = z.object({ count: z.number().int().min(1).max(200).default(80) })
-const createGiftSchema = z.object({
-  publicId: z.string().trim().min(1).max(20),
+const notesSchema = z.string().trim().max(2000).nullable().optional()
+const statusSchema = z.enum(XMAS_STATUSES).optional()
+const giftFields = {
   recipient: recipientSchema,
   note: noteSchema,
   paper: paperSchema,
+  status: statusSchema,
+  notes: notesSchema,
+}
+
+const createGiftSchema = z.object({ publicId: z.string().trim().min(1).max(20).nullish(), ...giftFields })
+const updateGiftSchema = z.object(giftFields)
+// Strict, so a misspelled key in a hand-made file is reported rather than dropped.
+const importSchema = z.object({
+  gifts: z
+    .array(
+      z
+        .object({
+          name: z.string().trim().min(1).max(200),
+          recipient: z.string().trim().max(50).nullish(),
+          status: z
+            .string()
+            .nullish()
+            .transform((text, ctx) => {
+              if (!text?.trim()) return 'not_purchased' as const
+              const status = parseXmasStatus(text)
+              if (status) return status
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: `unknown status "${text}"` })
+              return z.NEVER
+            }),
+          notes: z.string().trim().max(2000).nullish(),
+        })
+        .strict()
+    )
+    .min(1)
+    .max(500),
 })
-const updateGiftSchema = z.object({ recipient: recipientSchema, note: noteSchema, paper: paperSchema })
+const oldTagSchema = z.enum(['retire', 'free']).default('retire')
+const armSchema = z.object({ oldTag: oldTagSchema })
+const linkSchema = z.object({ publicId: z.string().trim().min(1).max(20), oldTag: oldTagSchema })
 const scanSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
 
 // Box IDs are shown in capitals, to be copied by hand.
-const adminGift = (gift: XmasGift) => ({ ...gift, boxId: gift.boxId.toUpperCase(), url: tagUrl(gift.publicId) })
+const adminGift = (gift: XmasGift) => ({
+  ...gift,
+  boxId: gift.boxId.toUpperCase(),
+  url: gift.publicId && tagUrl(gift.publicId),
+})
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
   zValidator('json', schema, (result, c) => {
@@ -51,7 +89,7 @@ export function createXmasRouter(
     return xmasRepo.listFamily()?.find((p) => String(p.userId) === viewAs)?.userId ?? null
   }
 
-  // ── Player routes: responses never carry recipient, note, paper or box ID ──
+  // ── Player routes: responses carry only scan times, nothing about the gift ──
 
   router.get('/scans', (c) => {
     const viewed = viewedPlayer(c)
@@ -81,7 +119,7 @@ export function createXmasRouter(
 
   router.get('/admin/players', (c) => {
     const family = xmasRepo.listFamily()
-    return c.json({ groupFound: family !== null, players: family ?? [] })
+    return c.json({ groupFound: family !== null, players: family ?? [], recipients: xmasRepo.listRecipients() })
   })
 
   router.get('/admin/tags', (c) =>
@@ -90,8 +128,21 @@ export function createXmasRouter(
 
   router.post('/admin/tags', validate(createTagsSchema), (c) => {
     const created = xmasRepo.createTags(c.req.valid('json').count)
-    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, retired: false, url: tagUrl(publicId) })) }, 201)
+    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, written: false, retired: false, url: tagUrl(publicId) })) }, 201)
   })
+
+  // For the Write tags page: stays the same tag until it is marked written.
+  router.post('/admin/tags/next-unwritten', (c) => {
+    const publicId = xmasRepo.nextUnwrittenTag()
+    return c.json({ publicId, url: tagUrl(publicId) })
+  })
+
+  // The Written button, and the admin scanning a tag (it opened, so it is written).
+  router.post('/admin/tags/:publicId/written', (c) =>
+    xmasRepo.markWritten(c.req.param('publicId'))
+      ? c.json({ ok: true })
+      : c.json({ error: 'No such tag' }, 404)
+  )
 
   // What did the admin just scan? A blank tag has a null gift. Not a player scan.
   router.get('/admin/tags/:publicId', (c) => {
@@ -125,14 +176,105 @@ export function createXmasRouter(
   router.get('/admin/papers', (c) => c.json({ papers: xmasRepo.listPapers() }))
 
   router.post('/admin/gifts', validate(createGiftSchema), (c) => {
-    const { publicId, recipient, note, paper } = c.req.valid('json')
-    const result = xmasRepo.createGift(publicId, recipient ?? null, note || null, paper || null)
+    const { publicId, recipient, note, paper, status, notes } = c.req.valid('json')
+    const result = xmasRepo.createGift(publicId ?? null, recipient ?? null, note || null, paper || null, {
+      status,
+      notes: notes || null,
+    })
     if (!result.ok) {
       return result.error === 'unknown-tag'
         ? c.json({ error: 'No such tag' }, 404)
         : c.json({ error: result.error === 'tag-retired' ? NOT_IN_USE : 'Tag already assigned' }, 409)
     }
     return c.json({ gift: adminGift(result.gift) }, 201)
+  })
+
+  router.post(
+    '/admin/gifts/import',
+    zValidator('json', importSchema, (result, c) => {
+      if (result.success) return
+      // "gift 3, status: ..." (counting from 1), so the file can be fixed.
+      const issue = result.error.issues[0]
+      const [, index, ...rest] = issue.path
+      const where = typeof index === 'number' ? `gift ${index + 1}${rest.length ? `, ${rest.join('.')}` : ''}: ` : ''
+      return c.json({ error: `${where}${issue.message}` }, 422)
+    }),
+    (c) => {
+      // A recipient typed in another case takes the known spelling.
+      const known = xmasRepo.listRecipients()
+      const spelled = (name: string) => known.find((k) => k.toLowerCase() === name.toLowerCase()) ?? name
+      const created = xmasRepo.importGifts(
+        c.req.valid('json').gifts.map((g) => ({
+          note: g.name,
+          recipient: g.recipient ? spelled(g.recipient) : null,
+          status: g.status,
+          notes: g.notes || null,
+        }))
+      )
+      return c.json({ gifts: created.map(adminGift) }, 201)
+    }
+  )
+
+  const giftId = (c: Context<AppEnv>) => {
+    const id = Number(c.req.param('id'))
+    return Number.isInteger(id) ? id : null
+  }
+
+  router.post('/admin/gifts/:id/tag', validate(linkSchema), (c) => {
+    const id = giftId(c)
+    if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
+    const { publicId, oldTag } = c.req.valid('json')
+    const result = xmasRepo.linkTag(id, publicId, oldTag)
+    if (result.ok) return c.json({ gift: adminGift(result.gift) })
+    if (result.error === 'unknown-gift') return c.json({ error: 'No such gift' }, 404)
+    if (result.error === 'unknown-tag') return c.json({ error: 'No such tag' }, 404)
+    const reason = {
+      'gift-retired': 'This present is retired',
+      'tag-retired': NOT_IN_USE,
+      'tag-assigned': 'Tag already assigned',
+    }[result.error]
+    return c.json({ error: reason }, 409)
+  })
+
+  // "Scan tag now": kept on the server, as the scan opens in another tab.
+  const armed = () => {
+    const record = xmasRepo.getArmed()
+    const gift = record && xmasRepo.getGift(record.giftId)
+    if (!record || !gift) return null
+    return {
+      gift: adminGift(gift),
+      oldTag: record.oldTag,
+      // Counted here, so a phone with a wrong clock still counts down right.
+      secondsLeft: Math.ceil((Date.parse(record.expiresAt) - Date.now()) / 1000),
+    }
+  }
+  router.get('/admin/arm', (c) => c.json({ armed: armed() }))
+  router.delete('/admin/arm', (c) => {
+    xmasRepo.disarm()
+    return c.json({ armed: null })
+  })
+  router.post('/admin/gifts/:id/arm', validate(armSchema), (c) => {
+    const id = giftId(c)
+    if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
+    const gift = xmasRepo.getGift(id)
+    if (!gift) return c.json({ error: 'No such gift' }, 404)
+    if (gift.retired) return c.json({ error: 'This present is retired' }, 409)
+    xmasRepo.arm(id, c.req.valid('json').oldTag)
+    return c.json({ armed: armed() })
+  })
+
+  router.get('/admin/gifts/:id', (c) => {
+    const id = giftId(c)
+    if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
+    const gift = xmasRepo.getGift(id)
+    if (!gift) return c.json({ error: 'No such gift' }, 404)
+    return c.json({ gift: adminGift(gift) })
+  })
+
+  router.delete('/admin/gifts/:id', (c) => {
+    const id = giftId(c)
+    if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
+    return xmasRepo.deleteGift(id) ? c.json({ deleted: true }) : c.json({ error: 'No such gift' }, 404)
   })
 
   router.get('/admin/gifts/box/:boxId', (c) => {
@@ -154,9 +296,11 @@ export function createXmasRouter(
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
-    const { recipient, note, paper } = c.req.valid('json')
+    const { recipient, note, paper, status, notes } = c.req.valid('json')
     const gift = xmasRepo.updateGift(id, {
       recipient,
+      status,
+      notes: notes === '' ? null : notes,
       note: note === '' ? null : note,
       paper: paper === '' ? null : paper,
     })

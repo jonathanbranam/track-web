@@ -1,3 +1,4 @@
+import type { XmasStatus } from '../utils/xmasStatus'
 export interface User {
   id: number
   email: string
@@ -930,9 +931,13 @@ export interface IOrbitalLevelRepository {
 // Christmas gift puzzle (openspec/specs/xmas-gifts). IDs are lowercase here;
 // callers may pass any case.
 
+export type { XmasStatus }
+
 export interface XmasTag {
   publicId: string
   assigned: boolean
+  /** Its URL is on a physical tag. */
+  written: boolean
   /** "Not using": a blank tag, or a retired present's tag, kept so its ID is never issued again. */
   retired: boolean
 }
@@ -946,20 +951,23 @@ export interface XmasScan {
 /** The admin's view of a gift. Never send this to a player. */
 export interface XmasGift {
   id: number
-  publicId: string
+  /** Null while the gift has no tag. */
+  publicId: string | null
   boxId: string
   recipient: string | null
   note: string | null
   paper: string | null
+  status: XmasStatus
+  /** Free text, the admin's own comments. */
+  notes: string | null
   createdAt: string
-  /** The gift's tag is retired: hidden from players until un-retired. */
+  /** Hidden from players until un-retired. */
   retired: boolean
   scans: XmasScan[]
 }
 
-/** A player's view of a gift they scanned: no recipient, note, paper or box ID. */
+/** A player's view of a gift they scanned: no IDs, recipient, note, notes, status or paper. */
 export interface XmasScannedGift {
-  publicId: string
   firstScannedAt: string
   lastScannedAt: string
 }
@@ -968,6 +976,16 @@ export interface XmasGiftChanges {
   recipient?: string | null
   note?: string | null
   paper?: string | null
+  status?: XmasStatus
+  notes?: string | null
+}
+
+/** One gift to import; a gift made this way has no tag. */
+export interface XmasGiftImport {
+  note: string
+  recipient: string | null
+  status: XmasStatus
+  notes: string | null
 }
 
 export type XmasCreateGiftResult =
@@ -975,6 +993,19 @@ export type XmasCreateGiftResult =
   | { ok: false; error: 'unknown-tag' | 'tag-assigned' | 'tag-retired' }
 
 export type XmasRetireResult = { ok: true } | { ok: false; error: 'unknown-tag' | 'tag-assigned' }
+
+/** What happens to the tag a gift had when it gets another. */
+export type XmasOldTag = 'retire' | 'free'
+
+export interface XmasArmed {
+  giftId: number
+  oldTag: XmasOldTag
+  expiresAt: string
+}
+
+export type XmasLinkResult =
+  | { ok: true; gift: XmasGift }
+  | { ok: false; error: 'unknown-gift' | 'gift-retired' | 'unknown-tag' | 'tag-retired' | 'tag-assigned' }
 
 export interface XmasPlayer {
   name: string
@@ -989,14 +1020,44 @@ export interface IXmasRepository {
   getTag(publicId: string): XmasTag | null
   /** Remove a tag with its gift and the gift's scans; the ID is not reserved. False when unknown. */
   deleteTag(publicId: string): boolean
-  /** Remove every tag that has no gift and is not retired; returns how many. */
+  /** Remove every tag that was never written, has no gift and is not retired; returns how many. */
   deleteBlankTags(): number
-  /** Mark a blank tag as not in use, or (false) put it back. */
+  /** The oldest unwritten tag that is free to use, minting one when there is none. */
+  nextUnwrittenTag(): string
+  /** Record that a tag has been written. A retired tag is left alone. False when unknown. */
+  markWritten(publicId: string): boolean
+  /**
+   * Put a tag on a gift, replacing any it had; scans stay with the gift. Clears the armed record.
+   */
+  linkTag(giftId: number, publicId: string, oldTag: XmasOldTag): XmasLinkResult
+  /** Record that the next tag scanned is for this gift, replacing any earlier record. */
+  arm(giftId: number, oldTag: XmasOldTag): XmasArmed
+  /** Null when nothing is armed or the record is older than 30 seconds. */
+  getArmed(): XmasArmed | null
+  disarm(): void
+  /**
+   * Mark a tag as not in use, taking it off its gift if it has one (the gift is kept),
+   * or (false) put a blank one back.
+   */
   setRetired(publicId: string, retired: boolean): XmasRetireResult
-  /** Bind an unassigned tag to a new gift with a freshly generated box ID. */
-  createGift(publicId: string, recipient: string | null, note: string | null, paper?: string | null): XmasCreateGiftResult
+  /**
+   * A new gift with a freshly generated box ID, on an unassigned tag or (null) with no tag.
+   * Status defaults to 'wrapped' for a tagged gift and 'not_purchased' otherwise.
+   */
+  createGift(
+    publicId: string | null,
+    recipient: string | null,
+    note: string | null,
+    paper?: string | null,
+    extra?: { status?: XmasStatus; notes?: string | null }
+  ): XmasCreateGiftResult
+  /** Create untagged gifts, all or none, in order. */
+  importGifts(gifts: XmasGiftImport[]): XmasGift[]
+  getGift(id: number): XmasGift | null
+  /** Remove a gift with its scans, and its tag if it has one. */
+  deleteGift(id: number): boolean
   updateGift(id: number, changes: XmasGiftChanges): XmasGift | null
-  /** Retire a present by retiring its tag, or (false) put it back; the gift and scans are untouched. */
+  /** Retire a present (and its tag, if it has one), or (false) put it back; the gift and scans are kept. */
   setGiftRetired(id: number, retired: boolean): XmasGift | null
   /** Distinct papers on gifts, ignoring case, sorted. */
   listPapers(): string[]
@@ -1007,6 +1068,8 @@ export interface IXmasRepository {
   recordScan(publicId: string, userId: number): XmasScannedGift | null
   /** Members of the group named "Branams" (or "Branam", any case) except user 1, by name; null when there is no such group. */
   listFamily(): XmasPlayer[] | null
+  /** Names a gift can be for: the family, the admin (user 1) and the dogs. */
+  listRecipients(): string[]
   /** The user's scanned gifts that are not retired, most recently scanned first. */
   listScanned(userId: number): XmasScannedGift[]
 }

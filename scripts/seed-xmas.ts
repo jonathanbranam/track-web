@@ -7,6 +7,8 @@ import fs from 'fs'
 import path from 'path'
 import type Database from 'better-sqlite3'
 import { SqliteXmasRepository } from '../src/repositories/sqlite/xmas.repository'
+import type { XmasGiftImport } from '../src/repositories/interfaces'
+import type { XmasStatus } from '../src/utils/xmasStatus'
 
 const TAG_COUNT = 12
 
@@ -20,6 +22,8 @@ interface SeedGift {
   /** Scans in order; a repeat is a second scan. */
   scans: Player[]
   retired?: boolean
+  status?: XmasStatus
+  notes?: string
 }
 
 const GIFTS: SeedGift[] = [
@@ -28,8 +32,15 @@ const GIFTS: SeedGift[] = [
   { recipient: 'bob@example.com', note: 'Board game', paper: 'Green trees', scans: ['bob@example.com', 'alice@example.com'] },
   { recipient: 'bob@example.com', note: 'Headlamp', paper: 'Red snowflakes', scans: [] },
   { recipient: 'player@example.com', note: 'Coffee beans', paper: 'Brown kraft', scans: ['player@example.com'] },
-  { recipient: null, note: 'Chocolate box', paper: 'Gold stars', scans: [] },
+  { recipient: null, note: 'Chocolate box', paper: 'Gold stars', scans: [], status: 'under_tree', notes: 'Keep cool' },
   { recipient: 'player@example.com', note: 'Returned sweater', paper: 'Green trees', scans: ['player@example.com'], retired: true },
+]
+
+/** Gifts still to be wrapped and tagged. */
+const UNTAGGED: XmasGiftImport[] = [
+  { note: 'Kite', recipient: 'Alice', status: 'in_hand', notes: null },
+  { note: 'Dog chew', recipient: 'Beckett', status: 'ordered', notes: 'Arrives next week' },
+  { note: 'Scarf', recipient: null, status: 'not_purchased', notes: null },
 ]
 
 /** Real path of `file`, following symlinks even when the final target is missing. */
@@ -92,7 +103,7 @@ export function seedXmas(db: Database.Database): string[] {
 
     GIFTS.forEach((seed, i) => {
       const recipient = seed.recipient && users.get(seed.recipient)!.name
-      const result = repo.createGift(tags[i], recipient, seed.note, seed.paper)
+      const result = repo.createGift(tags[i], recipient, seed.note, seed.paper, { status: seed.status, notes: seed.notes })
       if (!result.ok) throw new Error(`could not create a gift: ${result.error}`)
       for (const scanner of seed.scans) repo.recordScan(tags[i], users.get(scanner)!.id)
       if (seed.retired) repo.setGiftRetired(result.gift.id, true)
@@ -101,6 +112,10 @@ export function seedXmas(db: Database.Database): string[] {
           `${seed.scans.length} scan(s)${seed.retired ? ', retired' : ''}`
       )
     })
+
+    for (const gift of repo.importGifts(UNTAGGED)) {
+      lines.push(`gift with no tag, box ${gift.boxId}: ${gift.note} for ${gift.recipient ?? '(no recipient)'}`)
+    }
 
     const blank = tags.slice(GIFTS.length)
     const retiredTag = blank.pop()!
