@@ -11,3 +11,5 @@
 {"actor":"external:orchestrator","at":"2026-12-05T15:39:20.597713Z","from":"open","task":"tw-uxrg","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-05T15:39:20.620647Z","from":"open","task":"tw-87tf","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-05T15:39:20.645249Z","from":"open","task":"tw-3g92","to":"planned"}
+{"actor":"agent:gift-tags","at":"2026-12-05T15:52:22.883273Z","from":"claimed","task":"tw-64fn","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-05T15:52:36.266634Z","from":"built","task":"tw-64fn","to":"integrated"}
