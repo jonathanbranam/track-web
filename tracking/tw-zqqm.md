@@ -4,7 +4,7 @@ title = "Xmas admin: wrapping paper is a dropdown first, with a + button to type
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T21:36:17.351Z"
-updated_at = "2026-12-05T21:46:04.659469Z"
+updated_at = "2026-12-05T21:46:56.860996Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -51,3 +51,6 @@ ticket file moved to docs/tickets/resolved/paper-dropdown-zqqm.md
 
 ### note · agent:manager-1 · 2026-12-05T21:46:04.659Z
 cleanup: removed agent paper-dropdown, origin branch bridle/paper-dropdown, branch bridle/paper-dropdown
+
+### note · agent:manager-1 · 2026-12-05T21:46:56.860Z
+Landed 31ad194555eb2c25348b0f0edd086ac04dd5adb8, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: the gift edit form shows the paper dropdown with + and no text input. Other items: the worker's lines above. Not checked on a real iPhone.
