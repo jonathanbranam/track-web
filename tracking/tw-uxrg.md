@@ -2,9 +2,9 @@
 id = "tw-uxrg"
 title = "Xmas puzzle 2/3: the broken-system gift page (glitching, rogue AI messages)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-05T14:13:46.722Z"
-updated_at = "2026-12-05T15:33:07.351290Z"
+updated_at = "2026-12-05T15:33:29.915700Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "uxrg"
@@ -90,3 +90,6 @@ Placeholder text is fine; the human edits names and lines later.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-05T14:13:46.722Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-05T15:33:29.915Z
+readied by external:orchestrator

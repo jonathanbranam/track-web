@@ -2,12 +2,15 @@
 id = "tw-87tf"
 title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking, fixes"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T14:13:46.687Z"
+updated_at = "2026-12-05T15:33:30.003597Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "87tf"
 +++
+
+docs/tickets/open/xmas-launch-87tf.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -98,3 +101,6 @@ later by the human through admin screens; ship with placeholders.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-05T14:13:46.687Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-05T15:33:30.003Z
+readied by external:orchestrator

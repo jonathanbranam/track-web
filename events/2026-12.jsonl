@@ -2,3 +2,8 @@
 {"actor":"human","at":"2026-12-05T14:13:46.722Z","from":"","task":"tw-uxrg","to":"pending"}
 {"actor":"human","at":"2026-12-05T14:13:46.754Z","from":"","task":"tw-3g92","to":"pending"}
 {"actor":"human","at":"2026-12-05T15:31:46.929Z","from":"","task":"tw-64fn","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-05T15:33:29.822161Z","from":"pending","task":"tw-64fn","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-05T15:33:29.915700Z","from":"pending","task":"tw-uxrg","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-05T15:33:30.003597Z","from":"pending","task":"tw-87tf","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-05T15:33:30.090969Z","from":"pending","task":"tw-3g92","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-05T15:33:35.899712Z","queue":"reprioritized"}

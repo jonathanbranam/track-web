@@ -2,9 +2,9 @@
 id = "tw-64fn"
 title = "Gift puzzle 4/4: gift management and the tag workflow (gifts before tags, status, write-tags page, link and replace tags)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-05T15:31:46.929Z"
-updated_at = "2026-12-05T15:32:41.535551Z"
+updated_at = "2026-12-05T15:33:29.822161Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "64fn"
@@ -65,3 +65,6 @@ Both must always work.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-05T15:31:46.929Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-05T15:33:29.822Z
+readied by external:orchestrator
