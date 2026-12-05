@@ -2,11 +2,14 @@
 id = "tw-uxrg"
 title = "Xmas puzzle 2/3: the broken-system gift page (glitching, rogue AI messages)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-05T14:13:46.722Z"
-updated_at = "2026-12-05T15:39:20.597713Z"
+updated_at = "2026-12-05T15:55:43.682050Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "agent:broken-page",
+]
 ticket = "uxrg"
 +++
 
