@@ -4,7 +4,7 @@ title = "Gift puzzle 4/4: gift management and the tag workflow (gifts before tag
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T15:31:46.929Z"
-updated_at = "2026-12-05T15:52:45.767681Z"
+updated_at = "2026-12-05T15:54:30.985030Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -132,3 +132,6 @@ ticket file moved to docs/tickets/resolved/gift-tag-workflow-64fn.md
 
 ### note · agent:manager-1 · 2026-12-05T15:52:45.767Z
 cleanup: removed agent gift-tags, origin branch bridle/gift-tags, branch bridle/gift-tags
+
+### note · agent:manager-1 · 2026-12-05T15:54:30.985Z
+manager-1 browser check on the preview after landing (693edcf), 390px, preview server restarted so migrations 0044-0046 ran on existing data (6 gifts kept, now Wrapped). Passed: new gift with no tag (recipient Lola, notes, large box ID); JSON import error names 'gift 2, status', valid import adds; status filter; Write page Copy shows 'Copied' and Written moves to the next tag; gift-first link (Scan tag now, open blank tag, Link); tag-first (Pick a gift, order untagged first, Link this tag); replace tag with Retire, old tag says not in use for admin and player; player My gifts shows numbers and times only. Not checked: iPhone clipboard, real NFC scan, Free pool and Retire tag only paths, JSON file upload, 30s expiry (tests cover). Observations: linking a tag does not change status (the gift stayed Not purchased); import says 'Added 1 gifts'. Preview re-seeded afterwards. Screenshots /tmp/track-verify/64fn-*.png
