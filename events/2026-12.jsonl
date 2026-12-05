@@ -29,3 +29,5 @@
 {"actor":"external:orchestrator","at":"2026-12-05T16:33:21.430619Z","from":"open","task":"tw-hkmk","to":"planned"}
 {"actor":"agent:xmas-connections","at":"2026-12-05T16:37:08.291943Z","from":"claimed","task":"tw-hkws","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-05T16:37:15.268165Z","from":"built","task":"tw-hkws","to":"integrated"}
+{"actor":"agent:xmas-check","at":"2026-12-05T16:50:20.011450Z","from":"claimed","task":"tw-hkmk","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-05T16:50:32.499493Z","from":"built","task":"tw-hkmk","to":"integrated"}
