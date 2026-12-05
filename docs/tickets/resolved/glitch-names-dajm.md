@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: [tw-uxrg]
+resolved: 2026-12-05T21:57:09Z
 ---
 
 The human, 2026-12-05 via aide, on the broken-system page's flickering Recipient field (tw-uxrg):
