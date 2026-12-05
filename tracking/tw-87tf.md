@@ -2,11 +2,14 @@
 id = "tw-87tf"
 title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking, fixes"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T16:02:03.552841Z"
+updated_at = "2026-12-05T16:04:17.438375Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "agent:xmas-wordguess",
+]
 ticket = "87tf"
 +++
 
