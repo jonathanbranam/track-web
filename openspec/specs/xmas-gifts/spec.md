@@ -139,6 +139,17 @@ Wrapping paper SHALL be free text, trimmed, at most 100 characters. The admin SH
 - **WHEN** the admin saves "WHITE SNOWFLAKES" and another gift has "white snowflakes"
 - **THEN** the gift gets "white snowflakes" and the list offers it once
 
+### Requirement: Wrapping paper field
+Wherever the admin chooses a wrapping paper (the gift form, linking a tag to a picked gift, and a gift's tag panel), the field SHALL show only a drop-down of the papers used before, plus the current paper if it is not among them, and an "Add a new paper" (+) button. The button SHALL replace the drop-down with a focused text input, and Cancel SHALL go back to the drop-down and the earlier paper. With no papers yet, or when the list fails to load, the text input SHALL be shown directly.
+
+#### Scenario: Add a new paper
+- **WHEN** the admin taps +, types a paper and saves
+- **THEN** the gift gets that paper
+
+#### Scenario: No papers yet
+- **WHEN** no gift has a paper
+- **THEN** the field is a text input
+
 ### Requirement: Admin list, reassignment and lookup
 The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper, status, notes and every scan (who and when), change or clear a gift's recipient, note, paper or notes, change its status, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
 
@@ -189,7 +200,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan a blank tag
 - **WHEN** the admin opens `/g/<publicId>` for an unassigned tag, nothing armed, and taps New present
-- **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (a drop-down of papers used before, or a new one typed), and an optional recipient button for each family member (and for the gift's current recipient if not one of them), saved together
+- **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (see "Wrapping paper field"), and an optional recipient button for each family member (and for the gift's current recipient if not one of them), saved together
 
 #### Scenario: New present from a typed tag
 - **WHEN** the admin taps New present on the Gifts page and types a tag ID, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed

@@ -122,6 +122,11 @@ export function giftChanges(form: { recipient: string | null; note: string; pape
   }
 }
 
+/** The pick list: the papers used before, plus the current one if it is not among them. */
+export function paperOptions(papers: string[], current: string): string[] {
+  return current.trim() && !pickedPaper(papers, current) ? [...papers, current] : papers
+}
+
 /** The pick-list entry matching a typed paper, or '' for a new one. */
 export function pickedPaper(papers: string[], typed: string): string {
   const key = typed.trim().toLowerCase()

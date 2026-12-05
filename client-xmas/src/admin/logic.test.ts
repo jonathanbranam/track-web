@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText } from './logic'
+import { ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -79,6 +79,12 @@ describe('admin logic', () => {
     expect(pickedPaper(['black trees', 'green trees'], ' Green Trees ')).toBe('green trees')
     expect(pickedPaper(['black trees'], 'black')).toBe('')
     expect(pickedPaper(['black trees'], '')).toBe('')
+  })
+
+  it('keeps a current paper that is not on the pick list', () => {
+    expect(paperOptions(['black trees'], 'gold star')).toEqual(['black trees', 'gold star'])
+    expect(paperOptions(['black trees'], 'Black Trees')).toEqual(['black trees'])
+    expect(paperOptions(['black trees'], ' ')).toEqual(['black trees'])
   })
 
   it('cleans a typed box ID', () => {

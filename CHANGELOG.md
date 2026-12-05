@@ -33,6 +33,7 @@
 
 ### Fixed
 
+- Xmas admin: the wrapping paper field is a drop-down alone, with a + button to type a new paper (tw-zqqm).
 - Xmas: the banner says a puzzle step is waiting, not that something was unlocked, when a step has only appeared; `/hunt` keeps its NEW marks on the dev and preview servers too (tw-hkmk).
 - Xmas admin: the Tags page shows the "Blank tags" heading once, and the header wraps so the "View as" picker drops to its own line at phone width instead of crowding the Tags link (ticket tw-du7x).
 - Deploy: `caddy reload` and `pm2 save` now run before `pm2 restart`, which kills the deploy script (it runs inside the server's process tree), so a new subdomain's site block is loaded by the deploy; a failed reload is logged and the deploy goes on (ticket tw-v85s).
