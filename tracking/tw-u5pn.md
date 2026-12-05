@@ -4,7 +4,7 @@ title = "Xmas player theme: build a few color themes the admin can switch betwee
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T22:35:13.397Z"
-updated_at = "2026-12-05T22:59:05.303288Z"
+updated_at = "2026-12-05T22:59:23.779017Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -66,3 +66,6 @@ ticket file moved to docs/tickets/resolved/player-theme-u5pn.md
 
 ### note · agent:manager-1 · 2026-12-05T22:59:05.303Z
 cleanup: removed agent player-theme, origin branch bridle/player-theme, branch bridle/player-theme
+
+### note · agent:manager-1 · 2026-12-05T22:59:23.779Z
+Landed 55308b44f934adaa0e28b723569a44e278fd1511, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: alice's My gifts shows the CRT green + red theme. Switch themes on the System screen. Screenshots of all three are in /tmp/track-verify/theme-*.png (listed above).
