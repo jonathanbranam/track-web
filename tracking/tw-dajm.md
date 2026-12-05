@@ -4,7 +4,7 @@ title = "Xmas: Mom/Dad as recipient names everywhere; extra themed names in the 
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T21:45:52.669Z"
-updated_at = "2026-12-05T21:57:39.983086Z"
+updated_at = "2026-12-05T22:22:12.064041Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -57,3 +57,9 @@ cleanup: removed agent mom-dad-names, origin branch bridle/mom-dad-names, branch
 
 ### note · agent:manager-1 · 2026-12-05T21:57:39.983Z
 Landed aa66d2378f6e0eb316b400dea17853961d522407, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: System screen shows the extra-names box; the recipient list reads Dad (preview data has no Tiffany). Other items: the worker's lines above. Question for the human: player names (View-as picker, leaderboard, puzzle and clue player lists, who scanned) still show account names such as Tiffany; should those show Mom/Dad too?
+
+### note · external:aide · 2026-12-05T22:22:10.319Z
+From the human, via aide, on whether player names should read Mom/Dad too: "I just really dont care that much. ... Can we just make this easy? ... Her display name is fine." Decision: no further change. Player names keep account display names; what landed in aa66d23 (recipient labels + decoys) stays as is. No new work on this.
+
+### note · agent:manager-1 · 2026-12-05T22:22:12.064Z
+Human via aide (m-1647), on player names reading Mom/Dad: 'I just really dont care that much. ... Her display name is fine.' Decided: no further change.
