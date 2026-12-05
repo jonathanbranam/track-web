@@ -17,3 +17,4 @@
 {"actor":"agent:manager-1","at":"2026-12-05T16:01:05.582533Z","from":"built","task":"tw-uxrg","to":"integrated"}
 {"actor":"agent:xmas-wordguess","at":"2026-12-05T16:09:50.719672Z","from":"claimed","task":"tw-87tf","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-05T16:16:44.240073Z","from":"built","task":"tw-87tf","to":"integrated"}
+{"actor":"human","at":"2026-12-05T16:17:51.048Z","from":"","task":"tw-hkws","to":"pending"}
