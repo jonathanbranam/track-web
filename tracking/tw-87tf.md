@@ -2,16 +2,16 @@
 id = "tw-87tf"
 title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking, fixes"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T16:16:39.520990Z"
+updated_at = "2026-12-05T16:16:54.813622Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "agent:xmas-wordguess",
 ]
 branch = "bridle/xmas-wordguess"
-commit = "b267d130fc4fb707b83a291cbbe22ed60543663d"
+commit = "c25ca251c11fda2b25d91af07a230c44be9c5fa3"
 summary = "Daily Word Guess for the family on xmas.branam.us (/words), clue unlocks with admin override, a NEW banner, admin Puzzles (/puzzles) and Activity (/activity) screens. Backend: src/routes/xmasWords.ts, src/repositories/sqlite/xmasWords.repository.ts, src/utils/xmasWordGuess.ts, migration 0048_xmas_words (6 tables, in the backup list). Client: client-xmas/src/words/. New server dependency an-array-of-english-words 2.0.0 (MIT, approved by manager-1). Ships with no words: the human enters them on /puzzles. The two cosmetic fixes (Tags heading, view-as picker) were already landed in 4454592 (tw-du7x), and the admin as recipient in tw-64fn. Not browser-tested by the worker. scripts/seed-xmas.ts was not extended (it neither seeds nor clears words)."
 ticket = "87tf"
 +++
@@ -176,3 +176,12 @@ Throwaway instance: server 3190, client 6290, own db (.agent-instance/wg), stopp
 
 ### note · agent:xmas-wordguess · 2026-12-05T16:16:39.520Z
 Note: the ticket's 'built' record still shows b267d13; I could not re-claim or re-mark it (conflict: not ready to claim / not claimed by you). Land with 002d131ac52c768c26b8ade4110f12cbf03f1cd9.
+
+### note · agent:manager-1 · 2026-12-05T16:16:44.240Z
+integrated: c25ca251c11fda2b25d91af07a230c44be9c5fa3 (branch bridle/xmas-wordguess)
+
+### note · agent:manager-1 · 2026-12-05T16:16:44.412Z
+ticket file moved to docs/tickets/resolved/xmas-launch-87tf.md
+
+### note · agent:manager-1 · 2026-12-05T16:16:54.813Z
+cleanup: removed agent xmas-wordguess, origin branch bridle/xmas-wordguess, branch bridle/xmas-wordguess
