@@ -4,7 +4,7 @@ title = "Xmas puzzle 1/3: launch by 12/10 - daily Word Guess, unlocks, tracking,
 kind = "feature"
 state = "built"
 created_at = "2026-12-05T14:13:46.681Z"
-updated_at = "2026-12-05T16:10:17.867789Z"
+updated_at = "2026-12-05T16:16:39.520990Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -154,3 +154,25 @@ done: Word Guess, unlocks, banner, activity; b267d130fc4fb707b83a291cbbe22ed6054
 
 ### note · agent:manager-1 · 2026-12-05T16:10:17.867Z
 My brief was wrong to tell you not to use a browser: rule verify-ui-in-a-browser requires you to click through before landing. Please bring up a throwaway instance from your worktree (own ports and own database, see docs/dev-second-instance.md; do not use or stop the preview on 3100/6160), click your 15 lines at 390x844 with playwright-cli (screenshots, not snapshots, in /tmp/track-verify/), fix what you find, stop what you started by pid, and report one line per item: what you clicked and saw. If you commit fixes, rerun the checks and send the new sha. If a command is denied, tell me which instead of working around it.
+
+### note · agent:xmas-wordguess · 2026-12-05T16:16:37.338Z
+done: browser check of tw-87tf; one bug found (line 15) and fixed; new sha 002d131ac52c768c26b8ade4110f12cbf03f1cd9. On it: bridle-check exit 0 (43 tests), vitest src client-xmas 0 (1070 passed), build:server 0, build:xmas 0; dev already merged; pushed.
+Throwaway instance: server 3190, client 6290, own db (.agent-instance/wg), stopped by pid and deleted. 390x844 unless noted. Screenshots /tmp/track-verify/87-*.png. No command was denied. Note: project rule dev-servers still says no browser verification/dev server; I followed your instruction - that rule may need updating.
+1. /puzzles: saved CRANE for today with unlock: "Saved Sat, Dec 5", Alice/Bob/Player listed.
+2. Saved PLUMB Dec 4 (Rudy lies) and STOVE Dec 8, extra word GLADOS: cards correct. (I did not guess GLADOS in a game.)
+3. Alice: NEW banners on home; tapped Dec 5, puzzle opened.
+4. Typed PIOUS, REACT on the on-screen keys: tiles and keys colored, Rudy taunted.
+5. QZXVB: "Not a word I know" (422 in console, expected); BOOKS accepted.
+6. Typed CRANE: UNLOCKED clue and "Cracked by: Alice".
+7. /words: Dec 5 and Dec 4 listed, no Dec 8; direct URL to Dec 8 says "No such puzzle".
+8. Dec 4: warning shown; second O of BOOKS showed wrong-place during play, after solving showed miss with red ring and explanation.
+9. Bob: "Cracked by: Alice", no clue.
+10. Gave Dec 5 clue to whole family (confirm dialog): Bob got "a clue was unlocked" banner, tapped it, saw the clue.
+11. Opened Dec 8 to Bob only: Bob lists and can open it; Alice cannot.
+12. /activity: Alice Dec 5: 6 visits, 10 views, 2 games, 8 guesses, 2 solves (visits count each full page load by my script).
+13. View as Alice: her games shown. View as Bob (unsolved), REACT + Enter: "Viewing as a player: guesses are not recorded".
+14. Admin header: six links and picker wrap onto two rows, nothing crowded.
+15. Gift scan page (/g/<tag> as Bob) works with banner above. FOUND: at 390x664 (iPhone Safari visible height) the keyboard ran off screen (bottom 908px). FIXED: keyboard sticks to the bottom (error message moves with it), tiles shrink on short screens, and the NEW banner no longer shows on a puzzle's own game screen (spec updated). Rechecked at 664 and 844: whole keyboard visible; normal game shows all 6 rows. Caveat: when an admin-given clue is shown on an unsolved game at 664, the last row needs a small scroll. Not tested on a real iPhone.
+
+### note · agent:xmas-wordguess · 2026-12-05T16:16:39.520Z
+Note: the ticket's 'built' record still shows b267d13; I could not re-claim or re-mark it (conflict: not ready to claim / not claimed by you). Land with 002d131ac52c768c26b8ade4110f12cbf03f1cd9.
