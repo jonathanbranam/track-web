@@ -2,11 +2,14 @@
 id = "tw-hkmk"
 title = "Browser-check the xmas game engine's unchecked paths and fix what is found"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-05T16:27:02.274Z"
-updated_at = "2026-12-05T16:33:21.430619Z"
+updated_at = "2026-12-05T16:40:52.974071Z"
 created_by = "external:orchestrator"
-watchers = ["external:orchestrator"]
+watchers = [
+    "external:orchestrator",
+    "agent:xmas-check",
+]
 ticket = "hkmk"
 +++
 
