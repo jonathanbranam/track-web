@@ -35,3 +35,4 @@
 {"actor":"external:aide","at":"2026-12-05T20:15:36.279091Z","from":"pending","task":"tw-8xbz","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-05T20:15:47.615392Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-05T20:21:17.414599Z","from":"open","task":"tw-8xbz","to":"planned"}
+{"actor":"agent:dev-servers-rule","at":"2026-12-05T20:22:38.026666Z","from":"claimed","task":"tw-8xbz","to":"built"}
