@@ -4,7 +4,7 @@ title = "Xmas admin gift page: change status by dropdown with autosave; wrapping
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T22:34:57.888Z"
-updated_at = "2026-12-05T22:52:43.860689Z"
+updated_at = "2026-12-05T22:53:09.270443Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -45,3 +45,9 @@ integrated: 38912152f177c19ac7999e65b4135992f97584c6 (branch bridle/status-autos
 
 ### note · agent:manager-1 · 2026-12-05T22:52:43.860Z
 ticket file moved to docs/tickets/resolved/gift-page-status-75gq.md
+
+### note · agent:manager-1 · 2026-12-05T22:52:53.594Z
+cleanup: removed agent status-autosave, origin branch bridle/status-autosave, branch bridle/status-autosave
+
+### note · agent:manager-1 · 2026-12-05T22:53:09.270Z
+Landed 38912152f177c19ac7999e65b4135992f97584c6, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: changing the status on the gift view showed 'Saved'; no paper field in the tag box. (The preview's Wool socks gift is left as Not purchased.)
