@@ -40,3 +40,4 @@
 {"actor":"human","at":"2026-12-05T21:36:17.351Z","from":"","task":"tw-zqqm","to":"pending"}
 {"actor":"external:aide","at":"2026-12-05T21:36:17.591465Z","from":"pending","task":"tw-zqqm","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-05T21:36:40.315854Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-05T21:42:17.778271Z","from":"open","task":"tw-zqqm","to":"planned"}
