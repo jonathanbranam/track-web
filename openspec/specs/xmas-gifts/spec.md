@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). So is the game engine: shared family progress, clues, place tags, typed steps, time locks and the leaderboard (tables `xmas_clues`, `xmas_clue_texts`, `xmas_clue_finds`, `xmas_clue_attempts`, `xmas_clue_seen`, `xmas_gift_failsafes`, `xmas_game_settings`). The finale reveal is not.
+The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). So is the game engine: shared family progress, clues, place tags, typed steps, time locks and the leaderboard (tables `xmas_clues`, `xmas_clue_texts`, `xmas_clue_finds`, `xmas_clue_attempts`, `xmas_clue_seen`, `xmas_gift_failsafes`, `xmas_game_settings`). What players get is set by the game phase. The finale reveal is not.
 
 ## Requirements
 
@@ -312,6 +312,26 @@ The admin SHALL have a System screen (`/system`) to edit the software name (defa
 #### Scenario: Dates out of order
 - **WHEN** the admin saves a takeover date before the failing date
 - **THEN** the server responds 422 and nothing changes
+
+### Requirement: Game phase
+The admin SHALL set the game phase on the System screen: **Pre-launch** (the default, also for settings saved before phases existed) or **Games on**, switchable both ways at any time. Turning the games on asks for a confirm. Saving the other System settings SHALL NOT change the phase.
+
+In Pre-launch a player has only the broken-system page after a scan, My gifts, and the family's scan counts. The server SHALL refuse (403) players every Word Guess, Connections and game (hunt, clue, step) route; a scan of a place tag SHALL answer as a tag with no gift (404) and record no find; a gift scan SHALL be recorded but report no unlock. No banner, link or screen for games or clues SHALL be shown (their addresses lead to My gifts). Everything in "Daily Word Guess" and the requirements after it applies to players only with the games on; each puzzle's and clue's own dates and locks still apply then. Admin routes and screens are the same in both phases, and View As SHALL show what that player gets in the current phase.
+
+#### Scenario: Before launch
+- **WHEN** a player asks for `/api/xmas/game`, `/words` or `/connections` in Pre-launch
+- **THEN** the server responds 403
+
+#### Scenario: Scans carry over
+- **WHEN** a player scanned a clue present in Pre-launch and the admin turns the games on
+- **THEN** the clue unlocks as for any earlier scan
+
+### Requirement: Family scan counts
+`GET /api/xmas/leaderboard` SHALL give the family, in either phase, each member's name and number of presents scanned, and nothing else: nothing about any present or whose it is. In Pre-launch My gifts SHALL show it.
+
+#### Scenario: Counts only
+- **WHEN** a player has scanned one present
+- **THEN** the list shows their name with 1
 
 ### Requirement: Daily Word Guess
 The family SHALL each play their own game of guessing a hidden word in 6 tries, one word per date, opening at midnight US Eastern; past days stay playable. Each letter of a guess SHALL be marked right place, wrong place or not in the word, a repeated letter only as often as the word holds it. Words are 3 to 8 letters (usually 5). A guess SHALL be accepted when it is the word, a dictionary word (`an-array-of-english-words`, server only) or one of the admin's extra words. No response to a player SHALL contain the word, also after a failed game. The page has the broken-system look with a taunt from Rudy, an on-screen keyboard coloured by used letters, and the names of the family who solved it. Nothing here refers to any gift.

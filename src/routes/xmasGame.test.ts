@@ -5,6 +5,7 @@ import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { isReleased, isShared, normalizeAnswer, XMAS_GAME_DEFAULTS } from '../utils/xmasGame'
+import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import type { AppEnv } from '../types'
 
 describe('game rules', () => {
@@ -77,6 +78,7 @@ describe('game routes', () => {
       if (made.ok) gifts.push({ publicId, boxId: made.gift.boxId })
     }
     placeTag = repo().createTags(1)[0]
+    repo().saveSystemSettings({ ...XMAS_SYSTEM_DEFAULTS, phase: 'live' })
   })
 
   afterAll(() => {

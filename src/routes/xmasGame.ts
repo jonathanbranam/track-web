@@ -139,6 +139,17 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         }
       }
 
+      // Open in every phase: scan counts only, nothing about any present.
+      router.get('/leaderboard', (c) => {
+        const who = player(c)
+        if (!who) return notPlayer(c)
+        const presents = repo.listPresents()
+        const players = family()
+          .map(({ userId, name }) => ({ name, scans: presents.filter((p) => p.scans.some((s) => s.userId === userId)).length }))
+          .sort((a, b) => b.scans - a.scans || a.name.localeCompare(b.name))
+        return c.json({ players })
+      })
+
       router.get('/game', (c) => {
         const who = player(c)
         return who ? c.json(gameFor(who.userId)) : notPlayer(c)

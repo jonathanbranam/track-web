@@ -7,7 +7,7 @@ import { createRequireAdminMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
-import { XMAS_STAGES, xmasStage, type XmasStage } from '../utils/xmasSystem'
+import { XMAS_PHASES, XMAS_STAGES, xmasStage, type XmasStage } from '../utils/xmasSystem'
 import { getTodayDateString } from '../utils/date'
 import { addXmasWordRoutes } from './xmasWords'
 import { createXmasGame } from './xmasGame'
@@ -64,6 +64,8 @@ const oldTagSchema = z.enum(['retire', 'free']).default('retire')
 const armSchema = z.object({ oldTag: oldTagSchema })
 const linkSchema = z.object({ publicId: z.string().trim().min(1).max(20), oldTag: oldTagSchema })
 const scanSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
+
+const phaseSchema = z.object({ phase: z.enum(XMAS_PHASES) })
 
 const systemName = z.string().trim().min(1).max(40)
 const stageDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -122,7 +124,21 @@ export function createXmasRouter(
   }
   const todayStage = () => xmasStage(getTodayDateString(), xmasRepo.getSystemSettings().stageDates)
 
+  const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
+
   // ── Player routes: responses carry nothing about any gift ──
+
+  // Before the games are on, players (and the admin viewing as one) are refused
+  // every game and clue route. Must be registered before those routes.
+  for (const path of ['/words/*', '/connections/*', '/game/*']) {
+    router.use(path, async (c, next) => {
+      const asPlayer = c.get('userId') !== 1 || viewedPlayer(c) !== undefined
+      if (asPlayer && !isLive()) return c.json({ error: 'Not open yet' }, 403)
+      await next()
+    })
+  }
+
+  router.get('/phase', (c) => c.json({ live: isLive() }))
 
   router.get('/system', (c) => c.json(systemPage(todayStage())))
 
@@ -140,8 +156,9 @@ export function createXmasRouter(
       if (viewed === null) return c.json({ error: 'No such player' }, 400)
       if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
       const gift = xmasRepo.getGiftByPublicId(publicId)
-      if (gift) return c.json({ recorded: false, ...(game.giftUnlocked(gift.id, viewed) && { unlocked: true }) })
-      const place = game.scanPlace(publicId, viewed, false)
+      if (gift) return c.json({ recorded: false, ...(isLive() && game.giftUnlocked(gift.id, viewed) && { unlocked: true }) })
+      // A hidden tag is like any blank one until the games are on.
+      const place = isLive() ? game.scanPlace(publicId, viewed, false) : null
       return place ? c.json({ recorded: false, place: true, ...place }) : c.json({ error: 'No such gift' }, 404)
     }
     if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
@@ -149,10 +166,10 @@ export function createXmasRouter(
     const gift = xmasRepo.recordScan(publicId, userId)
     if (gift) {
       const { id } = xmasRepo.getGiftByPublicId(publicId)!
-      return c.json({ gift, ...(game.giftUnlocked(id, userId) && { unlocked: true }) }, 201)
+      return c.json({ gift, ...(isLive() && game.giftUnlocked(id, userId) && { unlocked: true }) }, 201)
     }
     // Not on a gift: it may be a tag hidden somewhere.
-    const place = game.scanPlace(publicId, userId, true)
+    const place = isLive() ? game.scanPlace(publicId, userId, true) : null
     return place ? c.json({ place: true, ...place }, 201) : c.json({ error: 'No such gift' }, 404)
   })
 
@@ -167,7 +184,13 @@ export function createXmasRouter(
   router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
 
   router.put('/admin/system', validate(systemSchema), (c) => {
-    xmasRepo.saveSystemSettings(c.req.valid('json'))
+    // The phase has its own switch; saving the form leaves it alone.
+    xmasRepo.saveSystemSettings({ ...c.req.valid('json'), phase: xmasRepo.getSystemSettings().phase })
+    return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
+  })
+
+  router.put('/admin/phase', validate(phaseSchema), (c) => {
+    xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), ...c.req.valid('json') })
     return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
   })
 

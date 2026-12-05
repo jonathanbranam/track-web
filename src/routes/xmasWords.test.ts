@@ -5,6 +5,7 @@ import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { easternDate, isDictionaryWord, lieAbout, liePosition, scoreGuess } from '../utils/xmasWordGuess'
+import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import type { AppEnv } from '../types'
 
 describe('word guess rules', () => {
@@ -70,6 +71,7 @@ describe('word guess routes', () => {
 
     await send(admin, 'PUT', '/admin/words/2020-12-10', { word: 'Snowy', unlock: 'Look up' })
     await send(admin, 'PUT', '/admin/words/2099-12-11', { word: 'holly', unlock: 'Later clue' })
+    new SqliteXmasRepository(db).saveSystemSettings({ ...XMAS_SYSTEM_DEFAULTS, phase: 'live' })
   })
 
   it('keeps admin routes and non-family out', async () => {

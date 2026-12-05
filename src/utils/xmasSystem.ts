@@ -5,7 +5,12 @@ export const XMAS_STAGES = [1, 2, 3, 4] as const
 /** 1 glitching, 2 failing, 3 rogue AI takeover, 4 restored. */
 export type XmasStage = (typeof XMAS_STAGES)[number]
 
+/** What players get: only the gift page and scan counts, or also the games and clues. */
+export const XMAS_PHASES = ['prelaunch', 'live'] as const
+export type XmasPhase = (typeof XMAS_PHASES)[number]
+
 export interface XmasSystemSettings {
+  phase: XmasPhase
   systemName: string
   goodAiName: string
   /** Eastern YYYY-MM-DD on which stages 2, 3 and 4 begin. Stage 1 runs until the first. */
@@ -17,6 +22,7 @@ export interface XmasSystemSettings {
 }
 
 export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
+  phase: 'prelaunch',
   systemName: 'GIFTNET',
   goodAiName: 'ELF',
   stageDates: { failing: '2026-12-13', takeover: '2026-12-20', restored: '2026-12-25' },

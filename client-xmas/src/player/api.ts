@@ -26,3 +26,16 @@ export async function myScans(viewAs?: number): Promise<ScannedGift[]> {
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   return ((await res.json()) as { gifts: ScannedGift[] }).gifts
 }
+
+export async function phaseLive(viewAs?: number): Promise<boolean> {
+  const res = await fetch(`/api/xmas/phase${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return ((await res.json()) as { live: boolean }).live
+}
+
+/** Each family member's scan count. Open in every phase. */
+export async function leaderboard(viewAs?: number): Promise<{ name: string; scans: number }[]> {
+  const res = await fetch(`/api/xmas/leaderboard${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return ((await res.json()) as { players: { name: string; scans: number }[] }).players
+}

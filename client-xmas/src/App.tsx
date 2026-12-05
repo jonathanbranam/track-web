@@ -22,6 +22,7 @@ import GamePage from './game/GamePage'
 import ConnListPage from './connections/ConnListPage'
 import ConnGamePage from './connections/ConnGamePage'
 import ConnAdminPage from './admin/ConnectionsPage'
+import { useLive } from './player/usePhase'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
@@ -31,6 +32,20 @@ const giftIcon = (
 )
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-white underline' : 'text-gray-400')
+
+// Game and clue screens. Players get them only once the games are on.
+function Gated({ viewAs, children }: { viewAs?: number; children: React.ReactNode }) {
+  const { userId } = useAuth()
+  const live = useLive(viewAs)
+  if (isAdmin(userId) && viewAs === undefined) return children
+  if (live === undefined) return null
+  return live ? children : <Navigate to="/" replace />
+}
+
+// The "new since last visit" banner is all about games and clues.
+function LiveBanner({ viewAs }: { viewAs?: number }) {
+  return useLive(viewAs) ? <NewBanner viewAs={viewAs} /> : null
+}
 
 interface PageProps {
   viewAs: ViewAs | null
@@ -71,7 +86,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
           </div>
         )}
         <div className="flex-1 min-h-0 overflow-auto">
-          {userId !== null && (!isAdmin(userId) || viewAs) && <NewBanner viewAs={viewAs?.userId} />}
+          {userId !== null && (!isAdmin(userId) || viewAs) && <LiveBanner viewAs={viewAs?.userId} />}
           {children}
         </div>
       </>
@@ -104,6 +119,8 @@ function AppShell() {
     <Page viewAs={viewAs} onViewAs={onViewAs}>{children}</Page>
   )
 
+  const gated = (children: React.ReactNode) => page(<Gated viewAs={viewAs?.userId}>{children}</Gated>)
+
   useEffect(() => {
     if (!loading && !userId) rememberGiftPath(entryPath)
   }, [loading])
@@ -127,11 +144,11 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/groups" element={page(<ConnAdminPage />)} />}
-        <Route path="/connections" element={page(<ConnListPage viewAs={viewAs?.userId} />)} />
-        <Route path="/connections/:id" element={page(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/hunt" element={page(<GamePage viewAs={viewAs?.userId} />)} />
-        <Route path="/words" element={page(<WordListPage viewAs={viewAs?.userId} />)} />
-        <Route path="/words/:date" element={page(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
+        <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />
+        <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
+        <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />
+        <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
+        <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/g/:publicId" element={page(<GiftPage viewAs={viewAs} />)} />
         <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>

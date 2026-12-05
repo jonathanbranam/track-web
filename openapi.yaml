@@ -5336,6 +5336,50 @@ paths:
         "403": { description: Not the admin }
         "404": { description: No such stage }
 
+  /api/xmas/phase:
+    get:
+      summary: Whether the games and clues are on
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ live: boolean }" }
+        "401": { description: Not logged in }
+
+  /api/xmas/leaderboard:
+    get:
+      summary: Each family member's count of presents scanned (family; either phase; honours viewAs)
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ players: [{ name, scans }] }" }
+        "401": { description: Not logged in }
+        "403": { description: Not family }
+
+  /api/xmas/admin/phase:
+    put:
+      summary: Set the game phase (admin). prelaunch (default) refuses players the words, connections and game routes with 403
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phase]
+              properties:
+                phase: { type: string, enum: [prelaunch, live] }
+      responses:
+        "200": { description: "settings (with phase) and stage" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+        "422": { description: Unknown phase }
+
   /api/xmas/words:
     get:
       tags: [Xmas]

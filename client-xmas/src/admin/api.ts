@@ -60,7 +60,10 @@ export interface Family {
   recipients: string[]
 }
 
+export type Phase = 'prelaunch' | 'live'
+
 export interface SystemSettings {
+  phase: Phase
   decoyNames: string[]
   systemName: string
   goodAiName: string
@@ -209,6 +212,7 @@ export const adminApi = {
   system: () => request<{ settings: SystemSettings; stage: number }>('/system'),
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
+  setPhase: (phase: Phase) => request<{ settings: SystemSettings; stage: number }>('/phase', 'PUT', { phase }),
   previewSystem: (stage: string) => request<SystemPage>(`/system/preview/${encodeURIComponent(stage)}`),
   players: () => request<Family>('/players'),
   tags: () => request<{ tags: Tag[] }>('/tags'),

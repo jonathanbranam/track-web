@@ -4,6 +4,7 @@ import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
+import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import type { AppEnv } from '../types'
 
 const GROUPS = ['a', 'b', 'c', 'd'].map((g) => ({ name: `Secret ${g}`, words: [1, 2, 3, 4].map((n) => `${g}word${n}`) }))
@@ -48,6 +49,7 @@ describe('connections routes', () => {
 
     await send(admin, 'POST', '/admin/connections', input)
     await send(admin, 'POST', '/admin/connections', { ...input, releaseDate: '2099-01-01' })
+    new SqliteXmasRepository(db).saveSystemSettings({ ...XMAS_SYSTEM_DEFAULTS, phase: 'live' })
   })
 
   it('refuses outsiders, non-admins and repeated words', async () => {

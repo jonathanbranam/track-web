@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { adminApi, type SystemSettings } from './api'
+import { adminApi, type Phase, type SystemSettings } from './api'
 
 export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
+
+const PHASES: { phase: Phase; name: string; detail: string }[] = [
+  { phase: 'prelaunch', name: 'Pre-launch', detail: 'Players see only the broken-system page, their gifts and the scan counts.' },
+  { phase: 'live', name: 'Games on', detail: 'Also Word Guess, Connections and the clues, each by its own dates and unlocks.' },
+]
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
 const DATES = [
@@ -67,8 +72,40 @@ export default function SystemSettingsPage() {
     }
   }
 
+  const setPhase = async (phase: Phase) => {
+    if (phase === 'live' && !window.confirm('Turn on the games and clues for the family?')) return
+    setBusy(true)
+    try {
+      const r = await adminApi.setPhase(phase)
+      // Only the phase, so unsaved edits in the form stay.
+      setSettings({ ...settings, phase: r.settings.phase })
+      setMessage('')
+    } catch (err) {
+      setMessage(`Not saved: ${(err as Error).message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <h1 className="font-semibold">Game state</h1>
+      {PHASES.map(({ phase, name, detail }) => (
+        <button
+          key={phase}
+          type="button"
+          aria-pressed={settings.phase === phase}
+          disabled={busy || settings.phase === phase}
+          onClick={() => setPhase(phase)}
+          className={`rounded-lg border-2 p-3 text-left ${settings.phase === phase ? 'border-green-400 bg-green-900' : 'border-gray-600 bg-gray-800'}`}
+        >
+          <span className="block font-semibold">
+            {name}
+            {settings.phase === phase && ' (now)'}
+          </span>
+          <span className="block text-sm text-gray-300">{detail}</span>
+        </button>
+      ))}
       <h1 className="font-semibold">Broken system page</h1>
       <p className="text-gray-400">Players see today: {STAGE_NAMES[stage - 1]}</p>
       <div className="grid grid-cols-2 gap-2">
