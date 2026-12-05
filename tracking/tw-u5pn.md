@@ -2,9 +2,9 @@
 id = "tw-u5pn"
 title = "Xmas player theme: build a few color themes the admin can switch between, CRT green + muted red first"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-05T22:35:13.397Z"
-updated_at = "2026-12-05T22:35:19.112145Z"
+updated_at = "2026-12-05T22:41:19.902234Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "u5pn"

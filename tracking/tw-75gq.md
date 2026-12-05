@@ -2,9 +2,9 @@
 id = "tw-75gq"
 title = "Xmas admin gift page: change status by dropdown with autosave; wrapping paper only on the edit page"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-05T22:34:57.888Z"
-updated_at = "2026-12-05T22:35:19.056626Z"
+updated_at = "2026-12-05T22:41:19.879476Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "75gq"
