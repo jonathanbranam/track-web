@@ -33,3 +33,4 @@
 {"actor":"agent:manager-1","at":"2026-12-05T16:50:32.499493Z","from":"built","task":"tw-hkmk","to":"integrated"}
 {"actor":"human","at":"2026-12-05T20:15:25.956Z","from":"","task":"tw-8xbz","to":"pending"}
 {"actor":"external:aide","at":"2026-12-05T20:15:36.279091Z","from":"pending","task":"tw-8xbz","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-05T20:15:47.615392Z","queue":"reprioritized"}
