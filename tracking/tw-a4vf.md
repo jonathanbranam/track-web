@@ -2,11 +2,14 @@
 id = "tw-a4vf"
 title = "Xmas admin gift page: Edit then Scan at the top, other buttons below"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T20:58:02.252Z"
-updated_at = "2026-12-06T21:04:25.215546Z"
+updated_at = "2026-12-06T21:06:04.996334Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:edit-scan-top",
+]
 ticket = "a4vf"
 +++
 
