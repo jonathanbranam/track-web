@@ -2,11 +2,14 @@
 id = "tw-y7av"
 title = "Xmas admin JSON import: skip gifts whose name and recipient already exist"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T00:58:27.549Z"
-updated_at = "2026-12-06T01:04:10.572246Z"
+updated_at = "2026-12-06T01:05:21.691025Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:import-dups",
+]
 ticket = "y7av"
 +++
 
