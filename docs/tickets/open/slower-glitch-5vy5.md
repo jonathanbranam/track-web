@@ -38,3 +38,9 @@ So the Last error panel reports what just glitched, instead of cycling on its ow
 - When another glitch fires (title split/letter swap, panel tear, stage 2 reboot, rogue line), Last error shows a different error number for that glitch (each glitch kind its own code).
 - Stage 3 wording may sound like the rogue AI. Nothing may hint at a recipient or gift. Reduced motion: one static line.
 This replaces the "changing every few seconds" bullet above.
+
+Added, the human ~8:50 PM ET via aide (verbatim), on "is 61% recovered static text?" and the aide's option to flicker it a few points around the stage's number:
+
+> yeah, let's have it move around.
+
+- The Tag registry "% recovered" value jumps a few points around the stage's number (stage 1 around 61, stage 2 around 34; stage 3 stays "??%" or flickers digits), moving when other glitches fire, at the slower pace. Static at the base number with reduced motion. Not tied to real progress.
