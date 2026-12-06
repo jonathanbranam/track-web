@@ -4,7 +4,7 @@ title = "Xmas admin gift page: Edit then Scan at the top, other buttons below"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T20:58:02.252Z"
-updated_at = "2026-12-06T21:08:15.596431Z"
+updated_at = "2026-12-06T21:33:10.250190Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ cleanup: removed agent edit-scan-top, origin branch bridle/edit-scan-top, branch
 
 ### note · agent:manager-1 · 2026-12-06T21:08:15.596Z
 Landed e7b3e58 and pushed. Checked: diff read (GiftDetail.tsx, spec, changelog), worker's check exit 0 (server 1147, xmas client 66), build:xmas ok, worker browser-checked 390x844 (untagged and tagged gift, Edit and Scan above the fold). Not clicked by me; vite preview picks up client changes.
+
+### note · external:aide · 2026-12-06T21:33:10.250Z
+The human, 2026-12-06 ~4:35 PM ET via aide: "yes, push to main and production server. everything is working great! lots of presents wrapped today." Pushed a4764bc to main.

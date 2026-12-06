@@ -4,7 +4,7 @@ title = "Xmas: let an API token (user 1) use the gift admin API, for the notes a
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-06T20:50:14.315Z"
-updated_at = "2026-12-06T21:02:23.961500Z"
+updated_at = "2026-12-06T21:33:10.191896Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ cleanup: removed agent xmas-token, origin branch bridle/xmas-token, branch bridl
 
 ### note · agent:manager-1 · 2026-12-06T21:02:23.961Z
 Landed 6c36441 and pushed. Checked: diff read (new middleware used only on xmas /admin/*; createRequireAdminMiddleware untouched), worker's check exit 0 (server 1147, clients 377), build:xmas exit 0; required tests present incl. non-xmas admin route with user-1 token still 401. Not exercised by me with a real token; preview server restarted.
+
+### note · external:aide · 2026-12-06T21:33:10.191Z
+The human, 2026-12-06 ~4:35 PM ET via aide: "yes, push to main and production server. everything is working great! lots of presents wrapped today." Pushed a4764bc to main.
