@@ -186,3 +186,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T22:47:37.357607Z","from":"pending","task":"tw-vs6v","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T22:54:08.070350Z","from":"open","task":"tw-vs6v","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T22:54:08.093624Z","queue":"reprioritized"}
+{"actor":"agent:flaky-clue","at":"2026-12-06T23:03:29.334055Z","from":"claimed","task":"tw-vs6v","to":"built"}
