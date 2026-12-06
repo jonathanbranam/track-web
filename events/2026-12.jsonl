@@ -106,3 +106,4 @@
 {"actor":"external:aide","at":"2026-12-06T14:54:22.915470Z","from":"pending","task":"tw-5h8n","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T15:00:24.026751Z","from":"open","task":"tw-5h8n","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T15:00:24.049910Z","queue":"reprioritized"}
+{"actor":"agent:scan-login","at":"2026-12-06T15:03:51.115660Z","from":"claimed","task":"tw-5h8n","to":"built"}
