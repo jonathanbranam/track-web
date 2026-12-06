@@ -44,3 +44,9 @@ Added, the human ~8:50 PM ET via aide (verbatim), on "is 61% recovered static te
 > yeah, let's have it move around.
 
 - The Tag registry "% recovered" value jumps a few points around the stage's number (stage 1 around 61, stage 2 around 34; stage 3 stays "??%" or flickers digits), moving when other glitches fire, at the slower pace. Static at the base number with reduced motion. Not tied to real progress.
+
+Added, the human ~8:55 PM ET via aide (verbatim):
+
+> another idea is to use something like a system recovering box with squares that fill and then go up and back down
+
+- Give the Tag registry panel a recovery bar of square blocks (e.g. `[■■■■■■□□□□] 61%`) that fills up, then falls back, then climbs again: the system keeps trying to recover and failing. The % beside it moves with the bar (this is how the "move around" item above is done). Stage 3: the bar fills and empties erratically or shows `??`. Stage 4 (restored): full bar, 100%, still. Reduced motion: a still bar at the stage's base number. Slow pace, in the theme's colours.
