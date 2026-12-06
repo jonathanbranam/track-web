@@ -471,7 +471,7 @@ The admin SHALL be able to unlock any clue for one family member or the family, 
 - **THEN** progress counts the present and everybody has its clue
 
 ### Requirement: Hunt page and leaderboard
-Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked clues and open steps, and a leaderboard: presents scanned and found first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked clues and newly open steps SHALL be announced by the banner until the player visits the page. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting.
+Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked clues and open steps, and a leaderboard: gifts under the tree scanned and found first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked clues and newly open steps SHALL be announced by the banner until the player visits the page. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting.
 
 #### Scenario: A time unlock passes
 - **WHEN** the player next loads a page after the time

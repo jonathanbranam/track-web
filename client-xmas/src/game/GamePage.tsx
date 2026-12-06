@@ -102,7 +102,7 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
         <thead className="text-gray-400">
           <tr>
             <th className="text-left">Who</th>
-            <th>Presents scanned</th>
+            <th>Gifts under the tree scanned</th>
             <th>Found first</th>
           </tr>
         </thead>
