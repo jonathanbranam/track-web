@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas wrapping papers: the nine canonical papers (mario santa, pastel trees, ...) are always offered with the papers on gifts; all paper names are stored lowercase, and migration 0053 lowercases existing ones (tw-cje9).
 - Xmas admin Gifts list: forgiving search (typos, "one punch"/"one-punch"/"onepunch", multi-word across fields incl. tag location, ranked results, box/tag ID jump), Enter opens the first match, clear button and "N of M" count, and the search and person filter are kept in the URL across Back (tw-dgth).
 
 ### Internal

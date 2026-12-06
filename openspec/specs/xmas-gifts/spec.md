@@ -146,14 +146,18 @@ Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered
 - **THEN** it is saved at once, with no Save button, and "Saved" is shown; if saving fails, an error is shown and the drop-down goes back to the stored status
 
 ### Requirement: Remembered wrapping papers
-Wrapping paper SHALL be free text, trimmed, at most 100 characters. The admin SHALL be offered the distinct papers on existing gifts, compared ignoring case; a paper matching one on another gift SHALL be stored in that spelling.
+Wrapping paper SHALL be free text, at most 100 characters, and SHALL be stored trimmed, with inner spaces collapsed, in lowercase. The admin SHALL be offered one list, sorted A-Z without duplicates: the canonical papers (a constant on the server: mario santa, pastel trees, colored snowflakes, snowman, red snowflakes, gold snowflakes, green grid, brown pines, green trees) plus every other paper on a gift. A migration lowercases papers already stored.
 
 #### Scenario: Paper used before
-- **WHEN** the admin saves "WHITE SNOWFLAKES" and another gift has "white snowflakes"
-- **THEN** the gift gets "white snowflakes" and the list offers it once
+- **WHEN** the admin saves "Red Snowflakes"
+- **THEN** the gift gets "red snowflakes" and the list offers it once
+
+#### Scenario: No gifts yet
+- **WHEN** no gift has a paper
+- **THEN** the list still offers the canonical papers
 
 ### Requirement: Wrapping paper field
-Wherever the admin chooses a wrapping paper (the gift form and linking a tag to a picked gift), the field SHALL show only a drop-down of the papers used before, plus the current paper if it is not among them, and an "Add a new paper" (+) button. The button SHALL replace the drop-down with a focused text input, and Cancel SHALL go back to the drop-down and the earlier paper. With no papers yet, or when the list fails to load, the text input SHALL be shown directly.
+Wherever the admin chooses a wrapping paper (the gift form and linking a tag to a picked gift), the field SHALL show only a drop-down of the offered papers, plus the current paper if it is not among them, and an "Add a new paper" (+) button. The button SHALL replace the drop-down with a focused text input, and Cancel SHALL go back to the drop-down and the earlier paper. With no papers yet, or when the list fails to load, the text input SHALL be shown directly.
 
 #### Scenario: Add a new paper
 - **WHEN** the admin taps +, types a paper and saves

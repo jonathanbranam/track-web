@@ -1290,6 +1290,13 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE xmas_gifts ADD COLUMN tag_location TEXT')
     },
   },
+  {
+    // Every wrapping paper is stored lowercase (the canonical list is lowercase).
+    id: '0053_xmas_paper_lowercase',
+    up: (db) => {
+      db.exec("UPDATE xmas_gifts SET paper = lower(trim(paper)) WHERE paper IS NOT NULL")
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

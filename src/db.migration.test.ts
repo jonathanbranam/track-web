@@ -181,3 +181,16 @@ describe('0046 xmas armed record', () => {
     db.close()
   })
 })
+
+describe('0053 xmas paper lowercase', () => {
+  it('lowercases the papers already stored', () => {
+    const db = new Database(':memory:')
+    runThrough(db, '0052_xmas_gift_tag_location')
+    db.exec(`
+      INSERT INTO xmas_gifts (box_id, paper) VALUES ('aaaa', 'Red Snowflakes'), ('bbbb', ' Stars '), ('cccc', NULL);
+    `)
+    runOnly(db, '0053_xmas_paper_lowercase')
+    expect(db.prepare('SELECT paper FROM xmas_gifts ORDER BY id').pluck().all()).toEqual(['red snowflakes', 'stars', null])
+    db.close()
+  })
+})

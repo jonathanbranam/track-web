@@ -236,36 +236,39 @@ describe('xmas routes', () => {
     })
     expect(created.status).toBe(201)
     const { gift: made } = (await created.json()) as { gift: AdminGift }
-    expect(made).toMatchObject({ recipient: null, note: 'Lego Castle', paper: 'White snowflakes' })
+    expect(made).toMatchObject({ recipient: null, note: 'Lego Castle', paper: 'white snowflakes' })
 
     const later = await send(admin, 'PATCH', `/admin/gifts/${made.id}`, { recipient: 'Judah' })
     expect(((await later.json()) as { gift: AdminGift }).gift).toMatchObject({
       recipient: 'Judah',
       note: 'Lego Castle',
-      paper: 'White snowflakes',
+      paper: 'white snowflakes',
     })
 
     const cleared = await send(admin, 'PATCH', `/admin/gifts/${made.id}`, { recipient: null })
     expect(((await cleared.json()) as { gift: AdminGift }).gift.recipient).toBeNull()
   })
 
-  it('offers each paper once, ignoring case, in its first spelling', async () => {
+  it('offers the canonical papers, merged with used ones, once each, all lowercase', async () => {
     const papers = async () => ((await (await send(admin, 'GET', '/admin/papers')).json()) as { papers: string[] }).papers
     const patch = async (id: number, paper: string) =>
       ((await (await send(admin, 'PATCH', `/admin/gifts/${id}`, { paper })).json()) as { gift: AdminGift }).gift
+    const canonical = [
+      'brown pines', 'colored snowflakes', 'gold snowflakes', 'green grid', 'green trees',
+      'mario santa', 'pastel trees', 'red snowflakes', 'snowman',
+    ]
+    // An earlier test's gift uses 'white snowflakes'; the canonical papers are there regardless.
+    expect(await papers()).toEqual([...canonical, 'white snowflakes'].sort())
 
-    const second = await send(admin, 'POST', '/admin/gifts', { publicId: publicIds[3], paper: 'WHITE SNOWFLAKES' })
+    const second = await send(admin, 'POST', '/admin/gifts', { publicId: publicIds[3], paper: '  WHITE   Snowflakes ' })
     const { gift: other } = (await second.json()) as { gift: AdminGift }
-    expect(other.paper).toBe('White snowflakes')
-    expect(await papers()).toEqual(['White snowflakes'])
+    expect(other.paper).toBe('white snowflakes')
+    expect(await papers()).toEqual([...canonical, 'white snowflakes'].sort())
 
-    expect((await patch(other.id, 'black trees')).paper).toBe('black trees')
-    expect(await papers()).toEqual(['black trees', 'White snowflakes'])
-
-    // Only this gift uses it, so it can be respelled.
-    expect((await patch(other.id, 'Black trees')).paper).toBe('Black trees')
+    // A canonical paper in another case is not listed twice.
+    expect((await patch(other.id, 'Red Snowflakes')).paper).toBe('red snowflakes')
+    expect(await papers()).toEqual([...canonical, 'white snowflakes'].sort())
     expect((await patch(other.id, '  ')).paper).toBeNull()
-    expect(await papers()).toEqual(['White snowflakes'])
   })
 
   it('tells a player the paper only on their list', async () => {
@@ -274,7 +277,7 @@ describe('xmas routes', () => {
     const list = await send(player, 'GET', '/scans')
     expect(await res.text()).not.toMatch(/paper|snowflakes|Lego|recipient/i)
     const body = await list.text()
-    expect(body).toContain('"paper":"White snowflakes"')
+    expect(body).toContain('"paper":"white snowflakes"')
     expect(body).not.toMatch(/Lego|recipient/i)
   })
 

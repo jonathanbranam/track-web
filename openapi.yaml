@@ -6297,7 +6297,7 @@ paths:
   /api/xmas/admin/papers:
     get:
       tags: [Xmas]
-      summary: Distinct wrapping papers on gifts, ignoring case, sorted (admin)
+      summary: Wrapping papers offered: the canonical list plus those on gifts, lowercase, sorted (admin)
       operationId: listXmasPapers
       security:
         - cookieAuth: []

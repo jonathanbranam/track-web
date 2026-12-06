@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import { XMAS_PAPERS, normalizeXmasPaper } from '../../utils/xmasPapers.js'
 import { getDayBounds, getTodayDateString } from '../../utils/date.js'
 import type {
   IXmasRepository,
@@ -263,7 +264,7 @@ export class SqliteXmasRepository implements IXmasRepository {
         tag,
         recipient,
         note,
-        paper && this.knownPaper(paper),
+        paper && normalizeXmasPaper(paper),
         // A gift made on a tag is being wrapped.
         extra.status ?? (tag === null ? 'not_purchased' : 'wrapped'),
         extra.notes ?? null,
@@ -330,7 +331,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       .run(
         changes.recipient === undefined ? row.recipient : changes.recipient,
         changes.note === undefined ? row.note : changes.note,
-        changes.paper === undefined ? row.paper : changes.paper && this.knownPaper(changes.paper, id),
+        changes.paper === undefined ? row.paper : changes.paper && normalizeXmasPaper(changes.paper),
         changes.status ?? row.status,
         changes.notes === undefined ? row.notes : changes.notes,
         changes.tagLocation === undefined ? row.tag_location : changes.tagLocation,
@@ -376,26 +377,11 @@ export class SqliteXmasRepository implements IXmasRepository {
   }
 
   listPapers(): string[] {
-    const byKey = new Map<string, string>()
-    for (const paper of this.usedPapers()) {
-      const key = paper.toLowerCase()
-      if (!byKey.has(key)) byKey.set(key, paper)
-    }
-    return [...byKey.values()].sort((a, b) => a.localeCompare(b))
-  }
-
-  // Oldest gift first, so the first spelling of a paper is the one kept.
-  private usedPapers(exceptGiftId = 0): string[] {
-    return this.db
-      .prepare('SELECT paper FROM xmas_gifts WHERE paper IS NOT NULL AND id != ? ORDER BY id')
-      .pluck()
-      .all(exceptGiftId) as string[]
-  }
-
-  // A paper already on another gift keeps that spelling; one gift alone can be respelled.
-  private knownPaper(paper: string, giftId?: number): string {
-    const key = paper.toLowerCase()
-    return this.usedPapers(giftId).find((p) => p.toLowerCase() === key) ?? paper
+    const all = new Set<string>(XMAS_PAPERS)
+    const used = this.db.prepare('SELECT paper FROM xmas_gifts WHERE paper IS NOT NULL').pluck().all() as string[]
+    for (const paper of used) all.add(normalizeXmasPaper(paper))
+    all.delete('')
+    return [...all].sort((x, y) => x.localeCompare(y))
   }
 
   listGifts(): XmasGift[] {
