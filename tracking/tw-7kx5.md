@@ -2,11 +2,14 @@
 id = "tw-7kx5"
 title = "Xmas admin gift page: paper as an instant-save dropdown, like Status"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T21:14:08.010Z"
-updated_at = "2026-12-06T21:19:55.139459Z"
+updated_at = "2026-12-06T21:21:31.884292Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:paper-dropdown",
+]
 ticket = "7kx5"
 +++
 
