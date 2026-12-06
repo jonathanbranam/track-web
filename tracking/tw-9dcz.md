@@ -2,11 +2,14 @@
 id = "tw-9dcz"
 title = "Xmas: keep at most one scan per player per gift per day (earliest kept)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T15:50:29.029Z"
-updated_at = "2026-12-06T15:56:23.927336Z"
+updated_at = "2026-12-06T15:58:55.569045Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:scan-debounce",
+]
 ticket = "9dcz"
 +++
 
