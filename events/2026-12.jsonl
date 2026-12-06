@@ -183,3 +183,4 @@
 {"actor":"agent:new-gift-page","at":"2026-12-06T22:45:08.862722Z","from":"claimed","task":"tw-ezdk","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-06T22:45:19.894569Z","from":"built","task":"tw-ezdk","to":"integrated"}
 {"actor":"human","at":"2026-12-06T22:47:30.535Z","from":"","task":"tw-vs6v","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-06T22:47:37.357607Z","from":"pending","task":"tw-vs6v","to":"open"}
