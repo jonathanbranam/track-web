@@ -142,3 +142,5 @@
 {"actor":"agent:manager-1","at":"2026-12-06T20:30:05.311513Z","from":"built","task":"tw-dgth","to":"integrated"}
 {"actor":"human","at":"2026-12-06T20:39:34.911Z","from":"","task":"tw-cje9","to":"pending"}
 {"actor":"external:aide","at":"2026-12-06T20:39:39.200398Z","from":"pending","task":"tw-cje9","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-06T20:45:25.434511Z","from":"open","task":"tw-cje9","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-06T20:45:25.458740Z","queue":"reprioritized"}
