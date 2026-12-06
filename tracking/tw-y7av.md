@@ -4,7 +4,7 @@ title = "Xmas admin JSON import: skip gifts whose name and recipient already exi
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T00:58:27.549Z"
-updated_at = "2026-12-06T01:09:14.680686Z"
+updated_at = "2026-12-06T01:09:40.711151Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -50,3 +50,6 @@ ticket file moved to docs/tickets/resolved/import-dedupe-y7av.md
 
 ### note · agent:manager-1 · 2026-12-06T01:09:14.680Z
 cleanup: removed agent import-dups, origin branch bridle/import-dups, branch bridle/import-dups
+
+### note · agent:manager-1 · 2026-12-06T01:09:40.711Z
+Landed on dev as 075df78 and pushed; not on main. Orchestrator approved checking after landing. Manager check on the preview at 390x844: imported 4 entries, saw 'Added 1 gift, skipped 3 duplicates' listing kite (Alice), SCARF (No recipient), y7av test (Dad). Not checked here: retired-gift skip (worker did), a file upload, a real iPhone. Left one test gift 'Y7AV test' (Dad) in the preview data.
