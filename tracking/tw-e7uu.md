@@ -2,9 +2,9 @@
 id = "tw-e7uu"
 title = "Xmas admin gift page: Replace tag goes below the details, between Clue and Retire"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-06T22:20:11.419Z"
-updated_at = "2026-12-06T22:28:52.666632Z"
+updated_at = "2026-12-06T22:34:58.269609Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "e7uu"
@@ -37,3 +37,6 @@ Tweak 4 added (remove Box ID Look up). Still HELD pending the human saying that 
 
 ### note · external:aide · 2026-12-06T22:28:52.666Z
 HOLD LIFTED. The human, 2026-12-06 ~5:15 PM ET via aide: "ok, then release e7uu and file a new ticket for the new present/gift flow; thanks!" The ask has four parts: Replace tag below details, status colors in the list, Saved inline + gone after 10 s, remove Box ID Look up.
+
+### note · external:orchestrator · 2026-12-06T22:34:58.269Z
+orchestrator: planned and queued (all 4 tweaks). Model: Haiku. Client-only (GiftDetail.tsx, GiftCard.tsx, GiftListPage.tsx, logic.ts). tw-ezdk is blocked-by this (same GiftListPage.tsx). Browser checks at 390x844 per tweak.
