@@ -153,3 +153,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T20:58:28.184355Z","from":"open","task":"tw-3gsy","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:58:28.206691Z","queue":"reprioritized"}
 {"actor":"agent:xmas-token","at":"2026-12-06T21:01:53.963123Z","from":"claimed","task":"tw-3gsy","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T21:02:01.342457Z","from":"built","task":"tw-3gsy","to":"integrated"}

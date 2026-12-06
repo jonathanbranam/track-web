@@ -2,16 +2,16 @@
 id = "tw-3gsy"
 title = "Xmas: let an API token (user 1) use the gift admin API, for the notes aide"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-06T20:50:14.315Z"
-updated_at = "2026-12-06T21:01:53.988256Z"
+updated_at = "2026-12-06T21:02:23.961500Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:xmas-token",
 ]
 branch = "bridle/xmas-token"
-commit = "7796e12c458a32fb9c966b9fa9910eeb34817513"
+commit = "6c36441b3091b2e76145c220340a3a441474f506"
 summary = "New createRequireAdminOrAdminTokenMiddleware in src/middleware/auth.ts (session cookie, or valid unexpired Bearer token of user 1; a Bearer header decides alone, no cookie fallback; 401 bad/none, 403 other user), used only on router.use('/admin/*') in src/routes/xmas.ts. createXmasRouter takes a third arg tokenRepo (app.ts and 5 xmas test files updated). createRequireAdminMiddleware and createAuthMiddleware untouched. New src/routes/xmasToken.test.ts covers 200/403/401/expired and /api/admin/backups with a user-1 token staying 401. Docs: llm-context.md Gift management API section, openapi.yaml xmas admin routes now list bearerAuth (bodies already complete), xmas-gifts spec, CHANGELOG."
 ticket = "3gsy"
 +++
@@ -37,3 +37,15 @@ built: 7796e12c458a32fb9c966b9fa9910eeb34817513 (branch bridle/xmas-token)
 
 ### note · agent:xmas-token · 2026-12-06T21:01:53.988Z
 done: user-1 token works on xmas admin routes only (new middleware), tests, docs; commit 7796e12c458a32fb9c966b9fa9910eeb34817513; bridle-check exit 0 (server 1147 tests, clients 377, none failed); build:xmas exit 0; dev already merged (up to date)
+
+### note · agent:manager-1 · 2026-12-06T21:02:01.342Z
+integrated: 6c36441b3091b2e76145c220340a3a441474f506 (branch bridle/xmas-token)
+
+### note · agent:manager-1 · 2026-12-06T21:02:01.495Z
+ticket file moved to docs/tickets/resolved/xmas-3gsy.md
+
+### note · agent:manager-1 · 2026-12-06T21:02:12.748Z
+cleanup: removed agent xmas-token, origin branch bridle/xmas-token, branch bridle/xmas-token
+
+### note · agent:manager-1 · 2026-12-06T21:02:23.961Z
+Landed 6c36441 and pushed. Checked: diff read (new middleware used only on xmas /admin/*; createRequireAdminMiddleware untouched), worker's check exit 0 (server 1147, clients 377), build:xmas exit 0; required tests present incl. non-xmas admin route with user-1 token still 401. Not exercised by me with a real token; preview server restarted.
