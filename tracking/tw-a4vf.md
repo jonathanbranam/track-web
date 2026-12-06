@@ -2,14 +2,17 @@
 id = "tw-a4vf"
 title = "Xmas admin gift page: Edit then Scan at the top, other buttons below"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-06T20:58:02.252Z"
-updated_at = "2026-12-06T21:06:04.996334Z"
+updated_at = "2026-12-06T21:07:54.413286Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:edit-scan-top",
 ]
+branch = "bridle/edit-scan-top"
+commit = "9488f5e2d8f6fb58d53052871ac50ddb5dd166e5"
+summary = "Admin gift page (client-xmas/src/admin/GiftDetail.tsx): for a non-retired gift, Edit and the tag block (TagPanel: Scan tag now + Tag ID row when untagged, the collapsed Replace tag toggle when tagged) now sit directly under the box ID, above the details list. Clue in this present, Retire present and Delete keep their order below; the status dropdown is unchanged. Retired gifts keep Un-retire in the lower place. Spec openspec/specs/xmas-gifts/spec.md scenario 'Scan an assigned tag' updated to the new order; CHANGELOG Changed line added. No logic change, so no new tests."
 ticket = "a4vf"
 +++
 
@@ -25,3 +28,9 @@ Readied by aide: a clear UI fix. Default: the Edit+Scan group moves above the de
 
 ### note · external:orchestrator · 2026-12-06T21:04:25.215Z
 orchestrator: planned and queued after settle. Model: Haiku. Client-only (GiftDetail.tsx, TagPanel.tsx); browser check at 390x844 required.
+
+### note · agent:edit-scan-top · 2026-12-06T21:07:51.998Z
+built: 9488f5e2d8f6fb58d53052871ac50ddb5dd166e5 (branch bridle/edit-scan-top)
+
+### note · agent:edit-scan-top · 2026-12-06T21:07:54.413Z
+done: Edit + Scan block (untagged: Link a tag with Scan tag now and Tag ID row; tagged: Replace tag toggle) now sit above the details; Clue, Retire, Delete below in order; spec scenario and CHANGELOG (Changed) updated; check exit 0 on 9488f5e2d8f6fb58d53052871ac50ddb5dd166e5 (vitest src: 100 files, 1147 tests passed; xmas client: 8 files, 66 tests passed; build:xmas ok). Browser check 390x844 on throwaway instance (ports 3210/6235, own db, now stopped and deleted): untagged gift 'Test lego set' showed Edit (top 270 px in a viewport 844 tall range), Link a tag with Scan tag now and Tag ID field, all above the fold, Clue in this present visible at the bottom; tagged gift (tag mrnh, linked by typing the ID) showed Edit (top 270) and Replace tag (top 334) above the fold, Retire present (697) and Delete tag and gift (753) below; status dropdown changed to Ordered, showed 'Saved'. Branch pushed; merge of dev was already up to date.
