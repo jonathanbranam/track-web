@@ -2,14 +2,16 @@
 id = "tw-y7av"
 title = "Xmas admin JSON import: skip gifts whose name and recipient already exist"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-06T00:58:27.549Z"
-updated_at = "2026-12-06T01:08:21.087844Z"
+updated_at = "2026-12-06T01:08:43.219244Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:import-dups",
 ]
+branch = "bridle/import-dups"
+commit = "7f85abd4d21daf44d04d0f46157eb210ca056cd3"
 summary = "The Xmas admin JSON gift import now skips duplicates (same name and recipient, ignoring case and spaces; Dad/Mom labels match their stored names; retired gifts and in-file repeats count). Matching is in src/utils/xmasImport.ts, used via a new repository method splitImport; the route also returns skipped (openapi and xmas spec updated). The screen shows added and skipped counts and lists the skipped ones. Assumptions: a skipped entry's status and notes are ignored (the existing gift is not updated); the list shows the entry's name trimmed, with the recipient's display label; recipient labels follow the existing xmasRecipientLabel rule (any name starting Tiffany is Mom; Jonathan or user 1's name is Dad)."
 ticket = "y7av"
 +++
@@ -23,3 +25,19 @@ readied by external:aide
 
 ### note · external:aide · 2026-12-06T00:58:27.867Z
 Readied by aide: a self-evident fix the human asked for directly (quoted in the ticket).
+
+### note · agent:import-dups · 2026-12-06T01:08:22.972Z
+built: 7f85abd4d21daf44d04d0f46157eb210ca056cd3 (branch bridle/import-dups)
+
+### note · agent:import-dups · 2026-12-06T01:08:22.997Z
+done: import skips duplicate gifts; commit 7f85abd4d21daf44d04d0f46157eb210ca056cd3 (contains dev; pushed). Exit codes: bridle-check 0 (vitest client-xmas 52 passed), npx vitest run src 0 (1123 passed), build:server 0, build:xmas 0. Browser at 390x844 on throwaway 3290/6390 (stopped, data deleted); retire and cleanup done via API, imports via the UI:
+1. Same name+recipient ignoring case/spaces: ' socks ' skipped against Socks.
+2. Labels match: 'verify admin' (user 1 name) skipped as Socks (Dad); SCARF/Tiffany skipped against Scarf/Mom.
+3. No recipient matches only none: 'kite' skipped against Kite; Kite/Lola added.
+4. Repeats within one file: SCARF and kite skipped.
+5. Retired counts: Socks was retired first and still skipped.
+6. Counts/list/plural: saw 'Added 1 gift'; 'Added 4 gifts, skipped 3 duplicates' with socks (Dad), SCARF (Mom), kite (No recipient); then 'Added 0 gifts, skipped 1 duplicate' Scarf (Mom). Textarea cleared, page width stayed 390.
+Notes: assumptions are in the ticket summary. scripts/ untouched (importGifts signature unchanged).
+
+### note · agent:manager-1 · 2026-12-06T01:08:43.219Z
+Manager: diff reviewed at 7f85abd, looks right. Landing is held: my own browser check before merge is blocked (permission mode denies running the worktree's scripts/preview.sh). Asked the orchestrator whether to land to dev and check on the preview afterwards.
