@@ -50,3 +50,9 @@ Added, the human ~8:55 PM ET via aide (verbatim):
 > another idea is to use something like a system recovering box with squares that fill and then go up and back down
 
 - Give the Tag registry panel a recovery bar of square blocks (e.g. `[■■■■■■□□□□] 61%`) that fills up, then falls back, then climbs again: the system keeps trying to recover and failing. The % beside it moves with the bar (this is how the "move around" item above is done). Stage 3: the bar fills and empties erratically or shows `??`. Stage 4 (restored): full bar, 100%, still. Reduced motion: a still bar at the stage's base number. Slow pace, in the theme's colours.
+
+Reference for the recovery bar, the human ~9:00 PM ET via aide (verbatim):
+
+> similar to when running a harddrive scan or fix; the PS4 does it commonly when it is not shut off properly
+
+- So: the feel of a disk check / repair screen after an unclean shutdown (a status line like "Checking tag registry..." / "Repairing..." above the block bar). In that spirit, not a copy of any console's screen.
