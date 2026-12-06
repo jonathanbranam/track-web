@@ -28,3 +28,13 @@ Added, the human ~8:35 PM ET via aide (verbatim):
 > let's add some different errors as well, since the field is there to use
 
 - The "Last error" panel (`statusPanels` in `player/system.ts`) shows one fixed code per stage today. Make it cycle through a handful of different error lines per stage (e.g. `ERR 0x1225`, `SEGFAULT in nice_list.c`, `CHECKSUM MISMATCH: tag registry`, `TIMEOUT: north_pole_db`), changing every few seconds, at the slower pace above. Stage 3's should sound like the rogue AI. Static (one line) with reduced motion. Nothing in them may hint at a recipient or gift.
+
+Refined, the human ~8:40 PM ET via aide (verbatim):
+
+> receipient changes should be one error type, other glitches should return a different error number
+
+So the Last error panel reports what just glitched, instead of cycling on its own timer:
+- When the Recipient field changes, Last error shows the recipient error type (one family, e.g. `ERR 0x1225 RECIPIENT LOOKUP FAILED`; the number may vary within that family).
+- When another glitch fires (title split/letter swap, panel tear, stage 2 reboot, rogue line), Last error shows a different error number for that glitch (each glitch kind its own code).
+- Stage 3 wording may sound like the rogue AI. Nothing may hint at a recipient or gift. Reduced motion: one static line.
+This replaces the "changing every few seconds" bullet above.
