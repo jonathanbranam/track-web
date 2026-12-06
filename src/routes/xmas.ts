@@ -2,8 +2,8 @@ import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { ISessionRepository, IXmasRepository, XmasGift } from '../repositories/interfaces'
-import { createRequireAdminMiddleware } from '../middleware/auth'
+import type { IApiTokenRepository, ISessionRepository, IXmasRepository, XmasGift } from '../repositories/interfaces'
+import { createRequireAdminOrAdminTokenMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
@@ -105,7 +105,8 @@ export function createXmasThemeRouter(xmasRepo: IXmasRepository) {
 
 export function createXmasRouter(
   xmasRepo: IXmasRepository,
-  sessionRepo: ISessionRepository
+  sessionRepo: ISessionRepository,
+  tokenRepo: IApiTokenRepository
 ) {
   const router = new Hono<AppEnv>()
   const game = createXmasGame(xmasRepo)
@@ -194,9 +195,9 @@ export function createXmasRouter(
     return place ? c.json({ place: true, ...place }, 201) : c.json({ error: 'No such gift' }, 404)
   })
 
-  // ── Admin routes (user 1, session cookie) ──
+  // ── Admin routes (user 1: session cookie, or an API token for the gift-managing agent) ──
 
-  router.use('/admin/*', createRequireAdminMiddleware(sessionRepo))
+  router.use('/admin/*', createRequireAdminOrAdminTokenMiddleware(tokenRepo, sessionRepo))
 
   addXmasWordRoutes(router, xmasRepo, viewedPlayer)
   game.addRoutes(router, viewedPlayer)

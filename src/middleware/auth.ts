@@ -56,3 +56,26 @@ export function createAuthMiddleware(tokenRepo: IApiTokenRepository, sessionRepo
     await next()
   })
 }
+
+// Admin by session cookie, or by a valid unexpired Bearer token of user 1. For the
+// xmas gift admin routes only (tw-3gsy), so an agent can manage gifts; every other
+// admin router stays cookie-only (createRequireAdminMiddleware), so a token cannot
+// deploy or restore. A Bearer header decides alone: bad or expired is 401, never
+// a fall back to the cookie. Non-admin is 403.
+export function createRequireAdminOrAdminTokenMiddleware(tokenRepo: IApiTokenRepository, sessionRepo: ISessionRepository) {
+  return createMiddleware<AppEnv>(async (c, next) => {
+    let userId: number | null
+    const authHeader = c.req.header('Authorization')
+    if (authHeader?.startsWith('Bearer ')) {
+      const hash = createHash('sha256').update(authHeader.slice(7)).digest('hex')
+      const token = tokenRepo.findByHash(hash)
+      userId = token && token.expiresAt > new Date().toISOString() ? token.userId : null
+    } else {
+      userId = resolveSession(sessionRepo, getCookie(c, SESSION_COOKIE))
+    }
+    if (userId === null) return c.json({ error: 'Unauthorized' }, 401)
+    if (userId !== 1) return c.json({ error: 'Forbidden' }, 403)
+    c.set('userId', userId)
+    await next()
+  })
+}

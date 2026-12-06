@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { easternDate, isDictionaryWord, lieAbout, liePosition, scoreGuess } from '../utils/xmasWordGuess'
@@ -67,7 +68,7 @@ describe('word guess routes', () => {
 
     app = new Hono<AppEnv>()
     app.use('/*', createSessionMiddleware(sessionRepo))
-    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo))
+    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo, new SqliteApiTokenRepository(db)))
 
     await send(admin, 'PUT', '/admin/words/2020-12-10', { word: 'Snowy', unlock: 'Look up' })
     await send(admin, 'PUT', '/admin/words/2099-12-11', { word: 'holly', unlock: 'Later clue' })

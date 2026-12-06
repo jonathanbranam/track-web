@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
@@ -45,7 +46,7 @@ describe('connections routes', () => {
 
     app = new Hono<AppEnv>()
     app.use('/*', createSessionMiddleware(sessionRepo))
-    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo))
+    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo, new SqliteApiTokenRepository(db)))
 
     await send(admin, 'POST', '/admin/connections', input)
     await send(admin, 'POST', '/admin/connections', { ...input, releaseDate: '2099-01-01' })

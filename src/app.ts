@@ -148,7 +148,7 @@ export function createApp(
   // The theme is public (the login screen uses it), so it is mounted before auth.
   app.route('/api/xmas', createXmasThemeRouter(xmasRepo))
   app.use('/api/xmas/*', authMiddleware)
-  app.route('/api/xmas', createXmasRouter(xmasRepo, sessionRepo))
+  app.route('/api/xmas', createXmasRouter(xmasRepo, sessionRepo, tokenRepo))
 
   // Watch app routes
   app.use('/api/watch/*', authMiddleware)

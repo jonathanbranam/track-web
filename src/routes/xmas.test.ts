@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { generateXmasId, tooClose, XMAS_ID_ALPHABET } from '../utils/xmasIds'
@@ -65,7 +66,7 @@ describe('xmas routes', () => {
 
     app = new Hono<AppEnv>()
     app.use('/*', createSessionMiddleware(sessionRepo))
-    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo))
+    app.route('/', createXmasRouter(new SqliteXmasRepository(db), sessionRepo, new SqliteApiTokenRepository(db)))
   })
 
   it('requires auth', async () => {
@@ -702,7 +703,7 @@ describe('xmas broken-system page', () => {
     player = `sid=${createTestSession(sessionRepo, user.id)}`
     app = new Hono<AppEnv>()
     app.use('/*', createSessionMiddleware(sessionRepo))
-    app.route('/', createXmasRouter(repo, sessionRepo))
+    app.route('/', createXmasRouter(repo, sessionRepo, new SqliteApiTokenRepository(db)))
   })
 
   it('requires auth', async () => {

@@ -24,6 +24,14 @@ The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, 
 - **WHEN** a logged-in user other than user 1 calls any `/api/xmas/admin/*` endpoint
 - **THEN** the server responds 403, and 401 when not logged in
 
+#### Scenario: An API token of user 1 manages gifts
+- **WHEN** a request to any `/api/xmas/admin/*` endpoint carries `Authorization: Bearer <token>` for an unexpired API token of user 1
+- **THEN** it is treated as the admin; a token of another user gets 403, a missing, unknown or expired token gets 401 (a bad token does not fall back to the cookie)
+
+#### Scenario: A token reaches no other admin route
+- **WHEN** a user 1 API token is sent to any other `/api/admin/*` endpoint (deploy, backups, users, logs)
+- **THEN** the server responds 401: those routes accept the session cookie only
+
 ### Requirement: Writing tags
 Each tag SHALL be tracked as written or not written. The admin SHALL have a Write tags page (`/write`) showing only the next unwritten tag's URL without its protocol, a Copy button and a Written button. The server SHALL mint a new tag when no unwritten, free tag is left, and SHALL never offer a retired or assigned one. A tag SHALL be marked written by the Written button, by the admin opening its URL from a scan, and by putting it on a gift. Tags that carried a gift before this was tracked are written.
 

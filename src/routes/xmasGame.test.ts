@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { isReleased, isShared, normalizeAnswer, XMAS_GAME_DEFAULTS } from '../utils/xmasGame'
@@ -71,7 +72,7 @@ describe('game routes', () => {
 
     app = new Hono<AppEnv>()
     app.use('/*', createSessionMiddleware(sessionRepo))
-    app.route('/', createXmasRouter(repo(), sessionRepo))
+    app.route('/', createXmasRouter(repo(), sessionRepo, new SqliteApiTokenRepository(db)))
 
     for (const [i, publicId] of repo().createTags(2).entries()) {
       const made = repo().createGift(publicId, 'Kim', 'SECRET robot', ['gold stars', 'red stripes'][i])

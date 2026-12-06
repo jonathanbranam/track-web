@@ -5316,6 +5316,7 @@ paths:
       tags: [Xmas]
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         "200": { description: "settings and stage" }
         "401": { description: Not logged in }
@@ -5325,6 +5326,7 @@ paths:
       tags: [Xmas]
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -5362,6 +5364,7 @@ paths:
       tags: [Xmas]
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: stage, in: path, required: true, schema: { type: integer, enum: [1, 2, 3, 4] } }
       responses:
@@ -5395,6 +5398,7 @@ paths:
       tags: [Xmas]
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -5439,6 +5443,7 @@ paths:
       tags: [Xmas]
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -5527,6 +5532,7 @@ paths:
       summary: All puzzles with each player standing (admin)
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         "200": { description: "puzzles (date, word, unlock, rudyLies, players) and customWords" }
         "401": { description: "Not logged in" }
@@ -5538,6 +5544,7 @@ paths:
       summary: Create or update the puzzle for a date (admin)
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: date, in: path, required: true, schema: { type: string, format: date } }
       requestBody:
@@ -5556,6 +5563,7 @@ paths:
       summary: Delete a puzzle with its guesses and unlocks (admin)
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: date, in: path, required: true, schema: { type: string, format: date } }
       responses:
@@ -5570,6 +5578,7 @@ paths:
       summary: Open a puzzle or give its clue, solved or not (admin)
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: date, in: path, required: true, schema: { type: string, format: date } }
       requestBody:
@@ -5589,6 +5598,7 @@ paths:
       summary: Replace the extra words accepted as guesses (admin)
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -5606,6 +5616,7 @@ paths:
       summary: Visits, views, games, guesses and solves per family member and Eastern day (admin)
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         "200": { description: "players: userId, name, days" }
         "401": { description: "Not logged in" }
@@ -5679,6 +5690,7 @@ paths:
       summary: 'All Connections puzzles (admin)'
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
         "401": { description: "Not logged in" }
@@ -5688,6 +5700,7 @@ paths:
       summary: 'Create a puzzle (admin)'
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -5707,6 +5720,7 @@ paths:
       summary: 'Update a puzzle (admin)'
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       requestBody:
@@ -5726,6 +5740,7 @@ paths:
       summary: 'Delete a puzzle (admin)'
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
@@ -5740,6 +5755,7 @@ paths:
       summary: 'Open a puzzle or give its unlock (admin)'
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       requestBody:
@@ -5894,6 +5910,7 @@ paths:
       operationId: listXmasPlayers
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200':
           description: Members of the group named "Branams" (or "Branam", any case) except user 1, sorted by name
@@ -5920,6 +5937,7 @@ paths:
       operationId: listXmasTags
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200':
           description: All tags
@@ -5937,6 +5955,7 @@ paths:
       operationId: createXmasTags
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -5965,6 +5984,7 @@ paths:
       operationId: getXmasTag
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: publicId
           in: path
@@ -5990,6 +6010,7 @@ paths:
       operationId: deleteXmasTag
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: publicId
           in: path
@@ -6015,6 +6036,7 @@ paths:
       operationId: nextUnwrittenXmasTag
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200':
           description: The tag to write
@@ -6035,6 +6057,7 @@ paths:
       operationId: markXmasTagWritten
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: publicId, in: path, required: true, schema: { type: string } }
       responses:
@@ -6050,6 +6073,7 @@ paths:
       operationId: deleteBlankXmasTags
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200':
           description: Done
@@ -6069,6 +6093,7 @@ paths:
       operationId: retireXmasTag
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: publicId
           in: path
@@ -6094,6 +6119,7 @@ paths:
       operationId: unretireXmasTag
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: publicId
           in: path
@@ -6120,6 +6146,7 @@ paths:
       operationId: listXmasGifts
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200':
           description: All gifts
@@ -6137,6 +6164,7 @@ paths:
       operationId: createXmasGift
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -6173,6 +6201,7 @@ paths:
       operationId: linkXmasTag
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       requestBody:
@@ -6207,6 +6236,7 @@ paths:
       operationId: armXmasGift
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       requestBody:
@@ -6231,6 +6261,7 @@ paths:
       operationId: getXmasArmed
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200': { description: 'armed: { gift, oldTag, secondsLeft } or null' }
         '401': { description: Not authenticated }
@@ -6241,6 +6272,7 @@ paths:
       operationId: disarmXmas
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200': { description: Cancelled }
         '401': { description: Not authenticated }
@@ -6253,6 +6285,7 @@ paths:
       operationId: importXmasGifts
       security:
         - cookieAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -6301,6 +6334,7 @@ paths:
       operationId: listXmasPapers
       security:
         - cookieAuth: []
+        - bearerAuth: []
       responses:
         '200':
           description: The papers
@@ -6320,6 +6354,7 @@ paths:
       operationId: getXmasGiftByBoxId
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: boxId
           in: path
@@ -6345,6 +6380,7 @@ paths:
       operationId: getXmasGift
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
@@ -6365,6 +6401,7 @@ paths:
       operationId: deleteXmasGift
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
@@ -6378,6 +6415,7 @@ paths:
       operationId: updateXmasGift
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
@@ -6417,6 +6455,7 @@ paths:
       operationId: retireXmasGift
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
@@ -6443,6 +6482,7 @@ paths:
       operationId: unretireXmasGift
       security:
         - cookieAuth: []
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
