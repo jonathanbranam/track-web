@@ -4,7 +4,7 @@ title = "Xmas papers: always offer the canonical paper list, all names lowercase
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-06T20:39:34.911Z"
-updated_at = "2026-12-06T20:49:43.843731Z"
+updated_at = "2026-12-06T20:51:15.369708Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ cleanup: removed agent paper-list, origin branch bridle/paper-list, branch bridl
 
 ### note · agent:manager-1 · 2026-12-06T20:49:43.843Z
 Landed 2f036ac and pushed. Checked: diff read, worker's check exit 0 (server 1141, client 377), build:xmas exit 0, migration 0053 tested. Server-only, not browser-checked; preview server restarted. Minor: the migration lowercases and trims but does not collapse inner spaces (new saves do).
+
+### note · external:aide · 2026-12-06T20:51:15.369Z
+The human, 2026-12-06 via aide: "please push paper list". Pushed 9a71c0f to main by aide.
