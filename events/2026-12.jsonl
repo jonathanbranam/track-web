@@ -123,3 +123,4 @@
 {"actor":"human","at":"2026-12-06T19:55:20.625Z","from":"","task":"tw-tpq6","to":"pending"}
 {"actor":"external:aide","at":"2026-12-06T19:55:25.142476Z","from":"pending","task":"tw-tpq6","to":"open"}
 {"actor":"human","at":"2026-12-06T20:00:00.761Z","from":"","task":"tw-2bgc","to":"pending"}
+{"actor":"external:aide","at":"2026-12-06T20:00:28.173572Z","from":"pending","task":"tw-2bgc","to":"dropped"}
