@@ -2,9 +2,9 @@
 id = "tw-y7av"
 title = "Xmas admin JSON import: skip gifts whose name and recipient already exist"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-06T00:58:27.549Z"
-updated_at = "2026-12-06T00:58:27.867135Z"
+updated_at = "2026-12-06T01:04:10.572246Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "y7av"

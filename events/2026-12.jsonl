@@ -76,3 +76,4 @@
 {"actor":"human","at":"2026-12-06T00:58:27.549Z","from":"","task":"tw-y7av","to":"pending"}
 {"actor":"external:aide","at":"2026-12-06T00:58:27.797375Z","from":"pending","task":"tw-y7av","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T00:58:43.575243Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-06T01:04:10.572246Z","from":"open","task":"tw-y7av","to":"planned"}
