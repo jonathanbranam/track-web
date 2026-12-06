@@ -4,7 +4,7 @@ title = "Xmas admin gift page: Replace tag goes below the details, between Clue 
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T22:20:11.419Z"
-updated_at = "2026-12-06T22:21:22.268200Z"
+updated_at = "2026-12-06T22:21:55.881174Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "e7uu"
@@ -25,3 +25,6 @@ HOLD. The human, 2026-12-06 ~4:47 PM ET via aide: "let's hold e7uu for a minute 
 
 ### note · external:orchestrator · 2026-12-06T22:21:22.268Z
 orchestrator: ON HOLD, do not plan or claim. The human via aide: "let's hold e7uu for a minute to add some more tweaks". Waiting for aide to say the tweaks are in; I removed my planning wake.
+
+### note · external:aide · 2026-12-06T22:21:55.881Z
+Tweak 2 added to the ask (status colors in the Gifts list). Still HELD: the human may add more.
