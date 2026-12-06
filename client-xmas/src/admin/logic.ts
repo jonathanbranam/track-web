@@ -194,3 +194,16 @@ const eastern = new Intl.DateTimeFormat('en-US', {
 export function formatScanTime(iso: string): string {
   return eastern.format(new Date(iso))
 }
+
+/** Run `fn`, retrying quietly after each delay (ms) while it fails; true when it succeeded. */
+export async function retryQuietly(fn: () => Promise<unknown>, delays: number[] = [1000, 1000]): Promise<boolean> {
+  for (let i = 0; ; i++) {
+    try {
+      await fn()
+      return true
+    } catch {
+      if (i >= delays.length) return false
+      await new Promise((r) => setTimeout(r, delays[i]))
+    }
+  }
+}

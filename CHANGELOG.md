@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Xmas Write tags: the refresh when you return to the page now retries quietly and keeps the current message (such as Copied); only if it still fails does it say "Couldn't reach the server. Tap Written again or reload." (tw-k7wf).
+
 ### Changed
 
 - Xmas: the broken-system page glitches at a slower pace; Last error now reports whichever glitch just fired, and Tag registry is a block bar with a percentage that keeps trying to recover (tw-5vy5).

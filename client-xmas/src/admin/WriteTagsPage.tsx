@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { adminApi } from './api'
 import { copyText } from './copyText'
-import { tagCopyText } from './logic'
+import { retryQuietly, tagCopyText } from './logic'
 
 // Writing NFC tags with NFC Tools, one at a time: Copy, write, Written.
 export default function WriteTagsPage() {
@@ -15,7 +15,10 @@ export default function WriteTagsPage() {
     load()
     // The check read may have marked the tag written in another tab.
     const onVisible = () => {
-      if (document.visibilityState === 'visible') load()
+      if (document.visibilityState !== 'visible') return
+      retryQuietly(() => adminApi.nextUnwrittenTag().then(setTag)).then((ok) => {
+        if (!ok) setMessage("Couldn't reach the server. Tap Written again or reload.")
+      })
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText, importSummary } from './logic'
+import { describe, it, expect, vi } from 'vitest'
+import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText, importSummary } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -194,5 +194,26 @@ describe('importSummary', () => {
     expect(importSummary(1, 0)).toBe('Added 1 gift')
     expect(importSummary(0, 1)).toBe('Added 0 gifts, skipped 1 duplicate')
     expect(importSummary(2, 3)).toBe('Added 2 gifts, skipped 3 duplicates')
+  })
+})
+
+describe('retryQuietly', () => {
+  it('retries after delays and reports success or failure', async () => {
+    vi.useFakeTimers()
+    try {
+      let calls = 0
+      const flaky = retryQuietly(() => (++calls < 2 ? Promise.reject(new Error('x')) : Promise.resolve()))
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(await flaky).toBe(true)
+      expect(calls).toBe(2)
+
+      calls = 0
+      const dead = retryQuietly(() => (calls++, Promise.reject(new Error('x'))))
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(await dead).toBe(false)
+      expect(calls).toBe(3)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
