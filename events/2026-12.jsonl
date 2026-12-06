@@ -99,3 +99,4 @@
 {"actor":"human","at":"2026-12-06T04:17:19.031Z","from":"","task":"tw-k7wf","to":"pending"}
 {"actor":"external:aide","at":"2026-12-06T04:17:25.809738Z","from":"pending","task":"tw-k7wf","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T04:17:37.428259Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-06T04:23:04.637259Z","from":"open","task":"tw-k7wf","to":"planned"}
