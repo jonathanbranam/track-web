@@ -136,3 +136,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T20:21:12.932008Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:23:23.150095Z","from":"open","task":"tw-dgth","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:23:27.353415Z","queue":"reprioritized"}
+{"actor":"agent:check-server","at":"2026-12-06T20:25:24.303732Z","from":"claimed","task":"tw-94sf","to":"built"}
