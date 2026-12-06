@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: [tw-64fn]
+resolved: 2026-12-06T01:09:04Z
 ---
 
 The human, 2026-12-05 via aide (verbatim): "for the JSON import, we should have duplicate detection. If the gift name and recipient match then it should be skipped"
