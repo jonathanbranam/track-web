@@ -131,3 +131,4 @@
 {"actor":"human","at":"2026-12-06T20:14:29.878Z","from":"","task":"tw-94sf","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:14:44.289178Z","from":"pending","task":"tw-94sf","to":"open"}
 {"actor":"human","at":"2026-12-06T20:17:21.836Z","from":"","task":"tw-dgth","to":"pending"}
+{"actor":"external:aide","at":"2026-12-06T20:17:26.289275Z","from":"pending","task":"tw-dgth","to":"open"}
