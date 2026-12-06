@@ -971,10 +971,17 @@ export interface XmasGift {
   scans: XmasScan[]
 }
 
-/** A player's view of a gift they scanned: no IDs, recipient, note, notes, status or paper. */
+/** What a player's scan answers: no IDs, recipient, note, notes, status or paper. */
 export interface XmasScannedGift {
   firstScannedAt: string
   lastScannedAt: string
+}
+
+/** A gift on a player's My gifts list: its wrapping paper, and nothing else about it. */
+export interface XmasMyGift extends XmasScannedGift {
+  /** Opens the gift again. The ID of the player's first scan of it, not of the gift. */
+  ref: number
+  paper: string | null
 }
 
 export interface XmasGiftChanges {
@@ -1286,5 +1293,7 @@ export interface IXmasRepository {
   /** Names a gift can be for: the family, the admin (user 1) and the dogs. */
   listRecipients(): string[]
   /** The user's scanned gifts that are not retired, most recently scanned first. */
-  listScanned(userId: number): XmasScannedGift[]
+  listScanned(userId: number): XmasMyGift[]
+  /** The gift ID behind a `ref` on that user's list; null when it is not on it. For the server only. */
+  findScanned(userId: number, ref: number): number | null
 }

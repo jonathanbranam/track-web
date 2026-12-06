@@ -251,7 +251,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** no admin screen is shown
 
 ### Requirement: Player scans
-A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses SHALL contain only scan times: no public ID, box ID, recipient, what it is, paper, status or notes.
+A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses about a gift SHALL contain only scan times, except that the list SHALL also give each gift's wrapping paper and a reference to open it by (the player's own first scan, not an ID of the gift): no public ID, box ID, recipient, what it is, status or notes.
 
 #### Scenario: Scan a gift
 - **WHEN** a logged-in user posts a gift's public ID to `/api/xmas/scans`
@@ -262,7 +262,7 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 - **THEN** the server responds 404 (410 for a retired tag) and records nothing
 
 ### Requirement: Player screens
-The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient, note, paper, status or notes, or any admin option. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
+The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient, note, status or notes, or any admin option; the wrapping paper SHALL be shown on the home page only. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
 
 #### Scenario: Scan a gift's tag
 - **WHEN** a player opens a gift's tag URL
@@ -279,6 +279,17 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 #### Scenario: Scan again
 - **WHEN** a player scans a gift they found earlier
 - **THEN** it is listed once, with the same number, its first scan time and its last scan time
+
+### Requirement: Open a gift from My gifts
+Each gift on My gifts SHALL show its wrapping paper as the admin set it (nothing when unset) and SHALL open, at `/found/<ref>`, the view a saved scan of it shows: that the gift is on the list, the broken system and, with the games on, the waiting-clue link when its clue is visible. Opening SHALL NOT record a scan or change the list. The server SHALL answer `GET /api/xmas/scans/<ref>` only for a gift on the caller's own list (a retired gift is not on it), and 404 otherwise; View As applies.
+
+#### Scenario: Open a gift
+- **WHEN** a player taps a gift on My gifts
+- **THEN** its scan view is shown and no scan is recorded
+
+#### Scenario: Not on the list
+- **WHEN** a player asks for a reference that is not on their list
+- **THEN** the server responds 404
 
 ### Requirement: Admin views as a player
 The admin (user 1, session cookie) SHALL be able to view the player screens as one player, chosen from the family (see "The family"). The choice is sent as `?viewAs=<userId>` on `/api/xmas/scans`, and the server SHALL honour it only for user 1, ignoring it from anyone else. While viewing as a player, no scan SHALL be recorded, the player's screens SHALL be shown as that player sees them, and a banner SHALL say who is being viewed, that scans are not recorded, and offer a one-tap return to admin. The choice SHALL last, across tabs opened by scanning tags, until the admin returns.
@@ -436,7 +447,7 @@ A player SHALL see a clue once its time and start locks are past and they have: 
 - **THEN** the scan counts toward progress and the clue appears when the date comes
 
 ### Requirement: No gift details for players
-No game response to a player SHALL contain a gift's public ID, box ID, recipient, what it is, notes or status, or the admin's name for a clue. A wrapping paper SHALL appear only in the notice that a box may be opened ("the box in the gold star paper"), shown with an unlocked clue; a box with no paper set gets no notice.
+No game response to a player SHALL contain a gift's public ID, box ID, recipient, what it is, notes or status, or the admin's name for a clue. In a game response a wrapping paper SHALL appear only in the notice that a box may be opened ("the box in the gold star paper"), shown with an unlocked clue; a box with no paper set gets no notice.
 
 #### Scenario: Box notice
 - **WHEN** a player unlocks a clue that opens a box

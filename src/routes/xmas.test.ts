@@ -162,7 +162,8 @@ describe('xmas routes', () => {
     const list = await send(player, 'GET', '/scans')
     for (const body of [await first.json(), await list.json()] as { gift?: object; gifts?: object[] }[]) {
       const entry = body.gift ?? body.gifts![0]
-      expect(Object.keys(entry).sort()).toEqual(['firstScannedAt', 'lastScannedAt'])
+      const more = body.gift ? [] : ['paper', 'ref']
+      expect(Object.keys(entry).sort()).toEqual(['firstScannedAt', 'lastScannedAt', ...more])
     }
 
     const all = (await (await send(admin, 'GET', '/admin/gifts')).json()) as { gifts: AdminGift[] }
@@ -171,6 +172,24 @@ describe('xmas routes', () => {
       [playerId, 'Sam'],
       [playerId, 'Sam'],
     ])
+  })
+
+  it('opens only a gift on the caller\'s list, recording nothing', async () => {
+    const mine = async () =>
+      ((await (await send(player, 'GET', '/scans')).json()) as { gifts: { ref: number; paper: string | null }[] }).gifts
+    const scans = () => db.prepare('SELECT COUNT(*) FROM xmas_scans').pluck().get()
+    const before = await mine()
+    const count = scans()
+    const opened = await send(player, 'GET', `/scans/${before[0].ref}`)
+    expect(opened.status).toBe(200)
+    expect(await opened.json()).toEqual({})
+    expect(scans()).toBe(count)
+    expect(await mine()).toEqual(before)
+    // Another user's gift, and nonsense, are not found.
+    expect((await send(admin, 'GET', `/scans/${before[0].ref}`)).status).toBe(404)
+    expect((await send(player, 'GET', '/scans/999999')).status).toBe(404)
+    expect((await send(player, 'GET', '/scans/abc')).status).toBe(404)
+    expect((await app.request(`/scans/${before[0].ref}`)).status).toBe(401)
   })
 
   it("lists only the caller's own scans", async () => {
@@ -223,12 +242,14 @@ describe('xmas routes', () => {
     expect(await papers()).toEqual(['White snowflakes'])
   })
 
-  it('never tells a player the paper', async () => {
+  it('tells a player the paper only on their list', async () => {
     const res = await send(player, 'POST', '/scans', { publicId: publicIds[2] })
     expect(res.status).toBe(201)
     const list = await send(player, 'GET', '/scans')
     expect(await res.text()).not.toMatch(/paper|snowflakes|Lego|recipient/i)
-    expect(await list.text()).not.toMatch(/paper|snowflakes|Lego|recipient/i)
+    const body = await list.text()
+    expect(body).toContain('"paper":"White snowflakes"')
+    expect(body).not.toMatch(/Lego|recipient/i)
   })
 
   it('says when there is no family group', async () => {
@@ -277,6 +298,11 @@ describe('xmas routes', () => {
 
     const list = await send(admin, 'GET', `/scans?viewAs=${playerId}`)
     expect(await list.json()).toEqual({ gifts: repo.listScanned(playerId) })
+    const [first] = repo.listScanned(playerId)
+    const count = scanCount()
+    expect((await send(admin, 'GET', `/scans/${first.ref}?viewAs=${playerId}`)).status).toBe(200)
+    expect((await send(admin, 'GET', `/scans/${first.ref}`)).status).toBe(404)
+    expect(scanCount()).toBe(count)
     expect(repo.listScanned(playerId).length).toBeGreaterThan(0)
 
     const scan = await send(admin, 'POST', `/scans?viewAs=${playerId}`, { publicId: publicIds[0] })
@@ -594,7 +620,7 @@ describe('xmas routes', () => {
     expect(await (await send(admin, 'GET', `/admin/tags/${id}`)).json()).toMatchObject({ retired: true, gift: null })
     expect(rows('xmas_scans', 'gift_id', made.id)).toBe(1)
     const mine = await (await send(player, 'GET', '/scans')).json() as { gifts: object[] }
-    for (const g of mine.gifts) expect(Object.keys(g).sort()).toEqual(['firstScannedAt', 'lastScannedAt'])
+    for (const g of mine.gifts) expect(Object.keys(g).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'paper', 'ref'])
   })
 
   it('drops a deleted user\'s scans', () => {

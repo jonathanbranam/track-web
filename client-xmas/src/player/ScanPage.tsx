@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { recordScan, type ScanResult } from './api'
-import BrokenSystem from './BrokenSystem'
+import { GiftLinks, SavedGift } from './GiftView'
 import { getSystem, type SystemPage } from './system'
 import type { ScanOutcome } from './logic'
 
@@ -56,10 +56,7 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
           <p className="mt-2 text-gray-400">{result.unlocked ? 'It unlocked something.' : 'Nothing opens yet. It is noted.'}</p>
         </div>
       ) : outcome === 'saved' && system ? (
-        <>
-          <p className="font-semibold">{TEXT.saved.detail}</p>
-          <BrokenSystem page={system} />
-        </>
+        <SavedGift system={system} />
       ) : (
         <div role={outcome === 'error' ? 'alert' : undefined}>
           <h1 className="text-xl font-bold">{TEXT[outcome].title}</h1>
@@ -69,12 +66,7 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
       {outcome === 'error' && (
         <button className="px-4 py-2 rounded-lg bg-violet-600" onClick={retry}>Try again</button>
       )}
-      {result?.unlocked && (
-        <Link to="/hunt" className="rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 font-bold">
-          A clue is waiting for you. Read it.
-        </Link>
-      )}
-      <Link to="/" className="text-violet-400 underline">My gifts</Link>
+      <GiftLinks unlocked={result?.unlocked} />
     </div>
   )
 }

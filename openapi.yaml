@@ -73,6 +73,16 @@ components:
         lastScannedAt: { type: string, format: date-time }
       required: [firstScannedAt, lastScannedAt]
 
+    XmasMyGift:
+      type: object
+      description: A gift on My gifts; its wrapping paper and nothing else about it.
+      properties:
+        ref: { type: integer, description: "Opens the gift; the ID of the caller's first scan of it, not of the gift" }
+        paper: { type: string, nullable: true }
+        firstScannedAt: { type: string, format: date-time }
+        lastScannedAt: { type: string, format: date-time }
+      required: [ref, paper, firstScannedAt, lastScannedAt]
+
     Error:
       type: object
       properties:
@@ -5191,7 +5201,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  gifts: { type: array, items: { $ref: '#/components/schemas/XmasScannedGift' } }
+                  gifts: { type: array, items: { $ref: '#/components/schemas/XmasMyGift' } }
         '401': { description: Not authenticated }
         '404': { description: viewAs is not a player (admin only) }
     post:
@@ -5244,6 +5254,38 @@ paths:
         '404': { description: No gift or place clue has that public ID }
         '410': { description: The tag is retired; nothing recorded }
         '422': { description: Invalid body }
+
+  /api/xmas/scans/{ref}:
+    get:
+      tags: [Xmas]
+      summary: Open a gift on the caller's My gifts list; records nothing
+      operationId: openXmasScannedGift
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema: { type: integer }
+          description: The ref from the list
+        - name: viewAs
+          in: query
+          required: false
+          schema: { type: integer }
+          description: >-
+            A player's user ID. Honoured only for user 1 with a session cookie, and ignored from anyone else.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The gift is on the list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unlocked: { type: boolean, description: Present when a clue is visible }
+        '401': { description: Not authenticated }
+        '404': { description: Not on the caller's list (or viewAs is not a player) }
 
   /api/xmas/system:
     get:

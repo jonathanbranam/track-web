@@ -48,13 +48,14 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
       {gifts?.length === 0 && <p className="text-gray-400">No gifts yet. Scan a gift's tag to add it.</p>}
       {gifts?.map((gift) => (
-        <div key={gift.number} className="rounded-xl bg-gray-800 p-3">
+        <Link key={gift.ref} to={`/found/${gift.ref}`} className="block rounded-xl bg-gray-800 p-3">
           <div className="text-xl font-bold">Gift {gift.number}</div>
+          {gift.paper && <div className="break-words">Wrapping paper: {gift.paper}</div>}
           <div className="text-sm text-gray-400">Found {formatScanTime(gift.firstScannedAt)}</div>
           {gift.lastScannedAt !== gift.firstScannedAt && (
             <div className="text-sm text-gray-400">Last scanned {formatScanTime(gift.lastScannedAt)}</div>
           )}
-        </div>
+        </Link>
       ))}
       {!live && counts && (
         <table className="mt-2 w-full text-sm">

@@ -12,6 +12,7 @@ import type {
   XmasPlayer,
   XmasRetireResult,
   XmasScan,
+  XmasMyGift,
   XmasScannedGift,
   XmasTag,
 } from '../interfaces'
@@ -45,6 +46,14 @@ interface ScanRow {
 
 const SCANNED_SELECT = `
   SELECT MIN(s.scanned_at) AS firstScannedAt,
+         MAX(s.scanned_at) AS lastScannedAt
+    FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id`
+
+// My gifts: `ref` is the player's own first scan of the gift, so it says nothing about the gift.
+const MINE_SELECT = `
+  SELECT MIN(s.id) AS ref,
+         g.paper AS paper,
+         MIN(s.scanned_at) AS firstScannedAt,
          MAX(s.scanned_at) AS lastScannedAt
     FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id`
 
@@ -406,12 +415,22 @@ export class SqliteXmasRepository implements IXmasRepository {
       .get(userId, gift.id) as XmasScannedGift
   }
 
-  listScanned(userId: number): XmasScannedGift[] {
+  findScanned(userId: number, ref: number): number | null {
+    const row = this.db
+      .prepare(
+        `SELECT g.id AS id FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id
+          WHERE s.user_id = ? AND g.retired_at IS NULL GROUP BY g.id HAVING MIN(s.id) = ?`
+      )
+      .get(userId, ref) as { id: number } | undefined
+    return row?.id ?? null
+  }
+
+  listScanned(userId: number): XmasMyGift[] {
     return this.db
       .prepare(
-        `${SCANNED_SELECT} WHERE s.user_id = ? AND g.retired_at IS NULL GROUP BY g.id ORDER BY lastScannedAt DESC, MAX(s.id) DESC`
+        `${MINE_SELECT} WHERE s.user_id = ? AND g.retired_at IS NULL GROUP BY g.id ORDER BY lastScannedAt DESC, MAX(s.id) DESC`
       )
-      .all(userId) as XmasScannedGift[]
+      .all(userId) as XmasMyGift[]
   }
 
   private findGift(where: 'id = ?' | 'public_id = ?' | 'box_id = ?', value: number | string): XmasGift | null {

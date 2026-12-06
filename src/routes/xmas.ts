@@ -157,6 +157,16 @@ export function createXmasRouter(
     return c.json({ gifts: xmasRepo.listScanned(viewed ?? c.get('userId')) })
   })
 
+  // Opening a gift from My gifts: only one on the caller's list, and nothing is recorded.
+  router.get('/scans/:ref', (c) => {
+    const viewed = viewedPlayer(c)
+    if (viewed === null) return c.json({ error: 'No such player' }, 404)
+    const userId = viewed ?? c.get('userId')
+    const giftId = xmasRepo.findScanned(userId, Number(c.req.param('ref')))
+    if (giftId === null) return c.json({ error: 'No such gift' }, 404)
+    return c.json(isLive() && game.giftUnlocked(giftId, userId) ? { unlocked: true } : {})
+  })
+
   router.post('/scans', validate(scanSchema), (c) => {
     const { publicId } = c.req.valid('json')
     const viewed = viewedPlayer(c)

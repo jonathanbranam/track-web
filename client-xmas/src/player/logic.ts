@@ -2,14 +2,15 @@
 // box ID, recipient or note.
 
 export interface ScannedGift {
+  /** Opens the gift again; says nothing about it. */
+  ref: number
+  paper: string | null
   firstScannedAt: string
   lastScannedAt: string
 }
 
-export interface MyGift {
+export interface MyGift extends ScannedGift {
   number: number
-  firstScannedAt: string
-  lastScannedAt: string
 }
 
 /**
@@ -18,11 +19,7 @@ export interface MyGift {
  */
 export function numberGifts(gifts: ScannedGift[]): MyGift[] {
   const found = [...gifts].sort((a, b) => a.firstScannedAt.localeCompare(b.firstScannedAt))
-  return gifts.map((g) => ({
-    number: found.indexOf(g) + 1,
-    firstScannedAt: g.firstScannedAt,
-    lastScannedAt: g.lastScannedAt,
-  }))
+  return gifts.map((g) => ({ ...g, number: found.indexOf(g) + 1 }))
 }
 
 export type ScanOutcome = 'saved' | 'not-a-gift' | 'not-in-use'

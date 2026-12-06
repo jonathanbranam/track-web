@@ -12,6 +12,7 @@
 
 ### Added
 
+- Xmas: on My gifts each gift now shows its wrapping paper and opens the page a scan shows, without recording a new scan (tw-b24j).
 - Xmas: game-state switch on the System screen (Pre-launch, the default, or Games on). Before launch players get only the broken-system page, their gifts and a family scan count; the server refuses the games, clues and place tags (tw-bsqn).
 - Xmas: Connections mini game (`/connections`): 16 words, four groups, four mistakes then try again, on-theme glitches, unlocks shared and overridable like the other puzzles; admin screen `/groups`; migration `0050_xmas_connections` (tw-hkws).
 - Xmas: game engine. Shared family progress, clue presents with per-player clues and dates, hidden place tags, typed steps and time unlocks, may-open-this-box notices, family-wide sharing from the 23rd after a delay, box-ID failsafe and a leaderboard (`/hunt`; admin `/clues`); migration `0049_xmas_game` (tw-3g92).

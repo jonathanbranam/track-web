@@ -5,12 +5,12 @@ describe('numberGifts', () => {
   it('numbers by first scan, keeps the given order', () => {
     const gifts = [
       // Found first, scanned again last.
-      { firstScannedAt: '2026-12-01T10:00:00.000Z', lastScannedAt: '2026-12-03T10:00:00.000Z' },
-      { firstScannedAt: '2026-12-02T10:00:00.000Z', lastScannedAt: '2026-12-02T10:00:00.000Z' },
+      { ref: 1, paper: 'Gold stars', firstScannedAt: '2026-12-01T10:00:00.000Z', lastScannedAt: '2026-12-03T10:00:00.000Z' },
+      { ref: 3, paper: null, firstScannedAt: '2026-12-02T10:00:00.000Z', lastScannedAt: '2026-12-02T10:00:00.000Z' },
     ]
     expect(numberGifts(gifts)).toEqual([
-      { number: 1, firstScannedAt: gifts[0].firstScannedAt, lastScannedAt: gifts[0].lastScannedAt },
-      { number: 2, firstScannedAt: gifts[1].firstScannedAt, lastScannedAt: gifts[1].lastScannedAt },
+      { number: 1, ...gifts[0] },
+      { number: 2, ...gifts[1] },
     ])
     expect(numberGifts([...gifts].reverse()).map((g) => g.number)).toEqual([2, 1])
   })

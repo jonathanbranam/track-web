@@ -23,6 +23,7 @@ export function saveViewAs(viewAs: ViewAs | null, store: Store = localStorage): 
   else store.removeItem(KEY)
 }
 
-export function scansUrl(viewAs?: number): string {
-  return viewAs === undefined ? '/api/xmas/scans' : `/api/xmas/scans?viewAs=${viewAs}`
+export function scansUrl(viewAs?: number, ref?: string): string {
+  const path = ref === undefined ? '/api/xmas/scans' : `/api/xmas/scans/${encodeURIComponent(ref)}`
+  return viewAs === undefined ? path : `${path}?viewAs=${viewAs}`
 }

@@ -33,6 +33,14 @@ export async function phaseLive(viewAs?: number): Promise<boolean> {
   return ((await res.json()) as { live: boolean }).live
 }
 
+/** Open a gift from My gifts. Records nothing. Null when it is not on the list. */
+export async function openGift(ref: string, viewAs?: number): Promise<{ unlocked: boolean } | null> {
+  const res = await fetch(scansUrl(viewAs, ref), { credentials: 'include' })
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return { unlocked: !!((await res.json()) as { unlocked?: boolean }).unlocked }
+}
+
 /** Each family member's scan count. Open in every phase. */
 export async function leaderboard(viewAs?: number): Promise<{ name: string; scans: number }[]> {
   const res = await fetch(`/api/xmas/leaderboard${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })
