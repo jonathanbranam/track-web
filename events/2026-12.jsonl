@@ -178,3 +178,5 @@
 {"actor":"external:orchestrator","at":"2026-12-06T22:34:57.962104Z","from":"open","task":"tw-ezdk","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T22:34:58.188966Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-06T22:34:58.211134Z","queue":"reprioritized"}
+{"actor":"agent:gift-tweaks","at":"2026-12-06T22:40:21.192132Z","from":"claimed","task":"tw-e7uu","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T22:40:32.719889Z","from":"built","task":"tw-e7uu","to":"integrated"}
