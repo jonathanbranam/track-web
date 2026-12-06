@@ -4,7 +4,7 @@ title = "bridle-check.sh: also run the server tests"
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T20:14:29.878Z"
-updated_at = "2026-12-06T20:14:44.850318Z"
+updated_at = "2026-12-06T20:15:22.835105Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 ticket = "94sf"
@@ -19,3 +19,6 @@ readied by external:orchestrator
 
 ### note · external:orchestrator · 2026-12-06T20:14:44.850Z
 orchestrator: readied (fix, self-evident). Verified dev 960f50d server tests green (1132/1132) before filing. Will plan and queue after the settle period.
+
+### note · external:orchestrator · 2026-12-06T20:15:22.835Z
+orchestrator: scope exception for this ticket only: the worker may edit scripts/bridle-check.sh (bridle's own check script, named by .bridle/config.toml check=; not app code). Nothing else outside the scope rule. Lands on dev like everything else; main only on the human's push.
