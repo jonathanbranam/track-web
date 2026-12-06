@@ -2,11 +2,14 @@
 id = "tw-hba6"
 title = "Xmas admin gift page: collapse Replace tag, Edit button on top, pointer cursor on every button"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T15:45:18.791Z"
-updated_at = "2026-12-06T15:51:23.840230Z"
+updated_at = "2026-12-06T15:53:27.238539Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:admin-gift-ui",
+]
 ticket = "hba6"
 +++
 
