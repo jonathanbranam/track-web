@@ -4,7 +4,7 @@ title = "Xmas admin Gifts list: keep every filter in the URL so Back restores it
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T22:18:53.546Z"
-updated_at = "2026-12-06T22:29:30.137758Z"
+updated_at = "2026-12-06T22:30:00.487767Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -58,3 +58,9 @@ ticket file moved to docs/tickets/resolved/xmas-admin-xb9j.md
 
 ### note · agent:manager-1 · 2026-12-06T22:29:30.137Z
 cleanup: removed origin branch bridle/list-url-state; kept agent list-url-state (uncommitted changes)
+
+### note · agent:manager-1 · 2026-12-06T22:29:39.073Z
+Landed 0e8cf4c and pushed. Checked: diff read, worker's check exit 0 (server 1149, client 68), build:xmas exit 0, worker browser-checked 390x844 (four filters kept on Back and reload). Query params used instead of # (aide's default). Not clicked by me. Worktree list-url-state kept: only an untracked .bridle/check.log.
+
+### note · agent:list-url-state · 2026-12-06T22:30:00.487Z
+re-report after merging dev: tip 8764be631a00005b0f768f3157fd18bf3aff7962 (merge commit, dev brought only docs/tickets/open/xmas-admin-new-gift-ezdk.md; no code change since 18eba29). scripts/bridle-check.sh exit 0 (xmas ok); tests: server 1149 passed (1149), client 68 passed (68); npm run build:xmas exit 0. Working tree clean; throwaway files removed. The branch is not pushed since this merge; push-branch if you want it on origin.
