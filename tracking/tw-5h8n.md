@@ -2,11 +2,14 @@
 id = "tw-5h8n"
 title = "Xmas: themed 'gift scanned, log in to track it' page for logged-out first scans"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T14:54:14.322Z"
-updated_at = "2026-12-06T15:00:24.108469Z"
+updated_at = "2026-12-06T15:01:50.937731Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:scan-login",
+]
 ticket = "5h8n"
 +++
 
