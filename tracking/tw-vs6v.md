@@ -2,11 +2,14 @@
 id = "tw-vs6v"
 title = "Flaky: xmasGame.test.ts 'gives each scanner their own clue'"
 kind = "bug"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T22:47:30.535Z"
-updated_at = "2026-12-06T22:54:08.163668Z"
+updated_at = "2026-12-06T22:55:52.926207Z"
 created_by = "external:orchestrator"
-watchers = ["external:orchestrator"]
+watchers = [
+    "external:orchestrator",
+    "agent:flaky-clue",
+]
 ticket = "vs6v"
 +++
 
