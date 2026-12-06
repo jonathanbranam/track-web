@@ -60,3 +60,6 @@ tasks = ["tw-hba6"]
 
 [[tier]]
 tasks = ["tw-9dcz"]
+
+[[tier]]
+tasks = ["tw-tpq6"]
