@@ -78,3 +78,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T00:58:43.575243Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-06T01:04:10.572246Z","from":"open","task":"tw-y7av","to":"planned"}
 {"actor":"agent:import-dups","at":"2026-12-06T01:08:22.972668Z","from":"claimed","task":"tw-y7av","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T01:09:04.771097Z","from":"built","task":"tw-y7av","to":"integrated"}

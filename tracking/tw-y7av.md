@@ -2,16 +2,16 @@
 id = "tw-y7av"
 title = "Xmas admin JSON import: skip gifts whose name and recipient already exist"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-06T00:58:27.549Z"
-updated_at = "2026-12-06T01:08:43.219244Z"
+updated_at = "2026-12-06T01:09:14.680686Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:import-dups",
 ]
 branch = "bridle/import-dups"
-commit = "7f85abd4d21daf44d04d0f46157eb210ca056cd3"
+commit = "075df785ed15ced6bd005eeadba0859c009e5253"
 summary = "The Xmas admin JSON gift import now skips duplicates (same name and recipient, ignoring case and spaces; Dad/Mom labels match their stored names; retired gifts and in-file repeats count). Matching is in src/utils/xmasImport.ts, used via a new repository method splitImport; the route also returns skipped (openapi and xmas spec updated). The screen shows added and skipped counts and lists the skipped ones. Assumptions: a skipped entry's status and notes are ignored (the existing gift is not updated); the list shows the entry's name trimmed, with the recipient's display label; recipient labels follow the existing xmasRecipientLabel rule (any name starting Tiffany is Mom; Jonathan or user 1's name is Dad)."
 ticket = "y7av"
 +++
@@ -41,3 +41,12 @@ Notes: assumptions are in the ticket summary. scripts/ untouched (importGifts si
 
 ### note · agent:manager-1 · 2026-12-06T01:08:43.219Z
 Manager: diff reviewed at 7f85abd, looks right. Landing is held: my own browser check before merge is blocked (permission mode denies running the worktree's scripts/preview.sh). Asked the orchestrator whether to land to dev and check on the preview afterwards.
+
+### note · agent:manager-1 · 2026-12-06T01:09:04.771Z
+integrated: 075df785ed15ced6bd005eeadba0859c009e5253 (branch bridle/import-dups)
+
+### note · agent:manager-1 · 2026-12-06T01:09:05.037Z
+ticket file moved to docs/tickets/resolved/import-dedupe-y7av.md
+
+### note · agent:manager-1 · 2026-12-06T01:09:14.680Z
+cleanup: removed agent import-dups, origin branch bridle/import-dups, branch bridle/import-dups
