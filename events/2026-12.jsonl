@@ -173,3 +173,4 @@
 {"actor":"human","at":"2026-12-06T22:28:52.732Z","from":"","task":"tw-ezdk","to":"pending"}
 {"actor":"external:aide","at":"2026-12-06T22:28:53.090915Z","from":"pending","task":"tw-ezdk","to":"open"}
 {"actor":"agent:list-url-state","at":"2026-12-06T22:28:56.705557Z","from":"claimed","task":"tw-xb9j","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T22:29:27.400598Z","from":"built","task":"tw-xb9j","to":"integrated"}
