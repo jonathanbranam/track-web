@@ -2,11 +2,14 @@
 id = "tw-e7uu"
 title = "Xmas admin gift page: Replace tag goes below the details, between Clue and Retire"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T22:20:11.419Z"
-updated_at = "2026-12-06T22:34:58.269609Z"
+updated_at = "2026-12-06T22:36:18.706430Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:gift-tweaks",
+]
 ticket = "e7uu"
 +++
 
