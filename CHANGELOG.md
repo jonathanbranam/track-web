@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Xmas: a gift scan is stored only if that player has no scan of that gift on the same project day (4 AM ET boundary), keeping the earliest, so admin scan history shows one line per player per day; a repeat scan still opens the gift (tw-9dcz).
+
 ### Added
 
 - Xmas: a logged-out visitor who scans a gift now sees a themed "you've scanned a gift for GIFTNET, log in to track it" page with a Log in button, instead of going straight to the login form; after login they still return to the gift (tw-5h8n).

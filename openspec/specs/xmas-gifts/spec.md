@@ -251,11 +251,15 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** no admin screen is shown
 
 ### Requirement: Player scans
-A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. Every scan SHALL be stored with user, gift and time. Player responses about a gift SHALL contain only scan times, except that the list SHALL also give each gift's wrapping paper and a reference to open it by (the player's own first scan, not an ID of the gift): no public ID, box ID, recipient, what it is, status or notes.
+A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. A scan SHALL be stored with user, gift and time only if that user has no stored scan of that gift on the same project day (4 AM to 4 AM Eastern); the earliest is kept, and a repeat scan that day still opens the gift but stores nothing. Existing rows are not changed. Player responses about a gift SHALL contain only scan times, except that the list SHALL also give each gift's wrapping paper and a reference to open it by (the player's own first scan, not an ID of the gift): no public ID, box ID, recipient, what it is, status or notes.
 
 #### Scenario: Scan a gift
 - **WHEN** a logged-in user posts a gift's public ID to `/api/xmas/scans`
 - **THEN** the scan is recorded and the gift appears in that user's list only
+
+#### Scenario: Repeat scan the same day
+- **WHEN** a user scans a gift they already scanned earlier the same project day
+- **THEN** the gift opens as usual and no new scan is stored
 
 #### Scenario: Blank or unknown tag
 - **WHEN** a user posts a public ID that no gift has

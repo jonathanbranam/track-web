@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import { getDayBounds, getTodayDateString } from '../../utils/date.js'
 import type {
   IXmasRepository,
   XmasArmed,
@@ -409,7 +410,17 @@ export class SqliteXmasRepository implements IXmasRepository {
   recordScan(publicId: string, userId: number): XmasScannedGift | null {
     const gift = this.getGiftByPublicId(publicId)
     if (!gift || gift.retired) return null
-    this.db.prepare('INSERT INTO xmas_scans (gift_id, user_id) VALUES (?, ?)').run(gift.id, userId)
+    // One stored scan per player per gift per project day (4 AM ET); the earliest is kept.
+    const now = new Date()
+    const { startUtc, endUtc } = getDayBounds(getTodayDateString())
+    const seen = this.db
+      .prepare('SELECT 1 FROM xmas_scans WHERE gift_id = ? AND user_id = ? AND scanned_at >= ? AND scanned_at < ?')
+      .get(gift.id, userId, startUtc, endUtc)
+    if (!seen) {
+      this.db
+        .prepare('INSERT INTO xmas_scans (gift_id, user_id, scanned_at) VALUES (?, ?, ?)')
+        .run(gift.id, userId, now.toISOString())
+    }
     return this.db
       .prepare(`${SCANNED_SELECT} WHERE s.user_id = ? AND g.id = ? GROUP BY g.id`)
       .get(userId, gift.id) as XmasScannedGift
