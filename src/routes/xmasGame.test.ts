@@ -108,9 +108,21 @@ describe('game routes', () => {
     const seen = await game(sam)
     expect(seen.progress).toMatchObject({ found: 1, total: 2, started: false })
     expect(seen.clues[0].openBox).toBe('red stripes')
-    const json = JSON.stringify(seen)
-    for (const secret of ['SECRET', 'gold stars', ...gifts.flatMap((g) => [g.publicId, g.boxId])]) {
-      expect(json.toLowerCase()).not.toContain(secret.toLowerCase())
+    const json = JSON.stringify(seen).toLowerCase()
+    for (const secret of ['SECRET', 'gold stars']) {
+      expect(json).not.toContain(secret.toLowerCase())
+    }
+    // Gift IDs are 4 random characters (tw-vs6v): one can be a substring of an
+    // ordinary word like "name" or "text", so compare whole string values, not text.
+    const values: string[] = []
+    const walk = (v: unknown): void => {
+      if (typeof v === 'string') values.push(v.toLowerCase())
+      else if (v && typeof v === 'object') Object.values(v).forEach(walk)
+    }
+    walk(seen)
+    for (const id of gifts.flatMap((g) => [g.publicId, g.boxId])) {
+      expect(values).not.toContain(id.toLowerCase())
+      expect(values.filter((v) => v.includes(`/${id.toLowerCase()}`))).toEqual([])
     }
     expect(seen.leaderboard.players[0]).toEqual({ name: 'Sam', scans: 1, firsts: 1 })
   })

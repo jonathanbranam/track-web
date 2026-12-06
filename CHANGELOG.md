@@ -10,6 +10,7 @@
 
 ### Internal
 
+- Fixed a flaky xmasGame test: it searched response JSON for random 4-character gift IDs, which sometimes matched ordinary words; it now compares whole values (tw-vs6v).
 - Check: `scripts/bridle-check.sh` now runs the server tests (`npx vitest run src`) on every check, before the client steps, so a red server test fails the check (tw-94sf).
 
 ### Fixed
