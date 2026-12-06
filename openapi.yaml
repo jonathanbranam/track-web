@@ -6205,7 +6205,7 @@ paths:
   /api/xmas/admin/gifts/import:
     post:
       tags: [Xmas]
-      summary: Create untagged gifts from a list, all or none (admin; docs/xmas/gift-import.md)
+      summary: Create untagged gifts from a list, skipping duplicates; a bad entry adds none (admin; docs/xmas/gift-import.md)
       operationId: importXmasGifts
       security:
         - cookieAuth: []
@@ -6232,13 +6232,20 @@ paths:
                       notes: { type: string, nullable: true, maxLength: 2000 }
       responses:
         '201':
-          description: The new gifts
+          description: The new gifts, and the entries skipped as duplicates
           content:
             application/json:
               schema:
                 type: object
                 properties:
                   gifts: { type: array, items: { $ref: '#/components/schemas/XmasGift' } }
+                  skipped:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        recipient: { type: string, nullable: true }
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
         '422': { description: A bad entry; the message names it }

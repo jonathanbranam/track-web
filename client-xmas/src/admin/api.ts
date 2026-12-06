@@ -187,6 +187,11 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
   return data as T
 }
 
+export interface SkippedGift {
+  name: string
+  recipient: string | null
+}
+
 export const adminApi = {
   connections: () => request<AdminConnections>('/connections'),
   saveConnection: (id: number | null, body: ConnInput) =>
@@ -243,7 +248,7 @@ export const adminApi = {
   setPaper: (id: number, paper: string | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { paper }),
   setStatus: (id: number, status: Status) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { status }),
   deleteGift: (id: number) => request<{ deleted: boolean }>(`/gifts/${id}`, 'DELETE'),
-  importGifts: (gifts: unknown) => request<{ gifts: Gift[] }>('/gifts/import', 'POST', { gifts }),
+  importGifts: (gifts: unknown) => request<{ gifts: Gift[]; skipped: SkippedGift[] }>('/gifts/import', 'POST', { gifts }),
   updateGift: (id: number, changes: GiftChanges) =>
     request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', changes),
   setGiftRetired: (id: number, retired: boolean) =>

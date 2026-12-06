@@ -8,6 +8,7 @@ import type {
   XmasGift,
   XmasGiftChanges,
   XmasGiftImport,
+  XmasImportSplit,
   XmasPlayer,
   XmasRetireResult,
   XmasScan,
@@ -19,6 +20,7 @@ import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
+import { splitDuplicateGifts } from '../../utils/xmasImport'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
 
 interface GiftRow {
@@ -276,6 +278,12 @@ export class SqliteXmasRepository implements IXmasRepository {
         )
         .run(publicId, generateXmasId(this.allIds()), recipient, note, paper, status, notes).lastInsertRowid
     )
+  }
+
+  splitImport(gifts: XmasGiftImport[]): XmasImportSplit {
+    const admin = this.adminName()
+    const { added, skipped } = splitDuplicateGifts(gifts, this.listGifts(), admin)
+    return { added, skipped: skipped.map((g) => ({ ...g, recipient: g.recipient && xmasRecipientLabel(g.recipient, admin) })) }
   }
 
   importGifts(gifts: XmasGiftImport[]): XmasGift[] {

@@ -19,9 +19,12 @@ pick a `.json` file. Each entry becomes a new gift with no tag and its own box I
 | `notes` | no | Free text, up to 2000 characters |
 
 - Up to 500 gifts at a time.
-- All or nothing: one bad entry (unknown key, unknown status, missing name) and
+- One bad entry (unknown key, unknown status, missing name) and
   nothing is added; the message names the entry, counting from 1.
-- Importing the same file twice adds the gifts twice.
+- A gift is skipped when one with the same name and recipient already exists
+  (retired ones too) or appears earlier in the file. Case and surrounding spaces
+  are ignored, `Dad` and `Mom` match the names they stand for, and no recipient
+  matches only no recipient. The screen lists what was skipped.
 - Use straight quotes; some iPhone keyboards type curly ones.
 
 API: `POST /api/xmas/admin/gifts/import` with `{ "gifts": [ ... ] }`.

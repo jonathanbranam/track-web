@@ -50,6 +50,12 @@ export function parseImport(text: string): unknown[] {
   return data
 }
 
+/** The line shown after an import. */
+export function importSummary(added: number, skipped: number): string {
+  const text = `Added ${added} ${added === 1 ? 'gift' : 'gifts'}`
+  return skipped ? `${text}, skipped ${skipped} ${skipped === 1 ? 'duplicate' : 'duplicates'}` : text
+}
+
 /** What to tell the admin when there is nobody to offer, else null. */
 export function familyProblem(family: Family): string | null {
   if (!family.groupFound) return 'There is no group named "Branams".'

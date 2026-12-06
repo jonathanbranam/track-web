@@ -459,6 +459,29 @@ describe('xmas routes', () => {
     expect(tooClose(gifts[0].boxId.toLowerCase(), gifts[1].boxId.toLowerCase())).toBe(false)
   })
 
+  it('skips imported gifts that already exist, retired ones included', async () => {
+    const importList = async (gifts: unknown[]) => {
+      const res = await send(admin, 'POST', '/admin/gifts/import', { gifts })
+      expect(res.status).toBe(201)
+      return (await res.json()) as { gifts: AdminGift[]; skipped: unknown[] }
+    }
+    const [kite] = (await importList([{ name: 'Kite', recipient: 'Dad' }])).gifts
+    await send(admin, 'POST', `/admin/gifts/${kite.id}/retire`)
+
+    const second = await importList([
+      { name: ' kite ', recipient: 'jonathan' },
+      { name: 'Kite' },
+      { name: 'KITE', recipient: null },
+    ])
+    expect(second.gifts).toMatchObject([{ note: 'Kite', recipient: null }])
+    expect(second.skipped).toEqual([
+      { name: 'kite', recipient: 'Dad' },
+      { name: 'KITE', recipient: null },
+    ])
+
+    expect((await importList([{ name: 'Kite' }])).gifts).toEqual([])
+  })
+
   it('offers the admin and the dogs as recipients', async () => {
     const body = (await (await send(admin, 'GET', '/admin/players')).json()) as { recipients: string[] }
     expect(body.recipients).toEqual(expect.arrayContaining(['Dad', 'Beckett', 'Lola']))

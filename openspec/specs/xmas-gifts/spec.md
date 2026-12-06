@@ -119,11 +119,15 @@ The admin SHALL be able to create a gift with no tag: what it is, an optional re
 - **THEN** the gift is created and its page shows the box ID large; wrapping paper can be set there later
 
 ### Requirement: Import gifts
-The admin SHALL be able to import a JSON list of gifts (`name`, optional `recipient`, `status`, `notes`; format in `docs/xmas/gift-import.md`). The import SHALL create untagged gifts, all or none.
+The admin SHALL be able to import a JSON list of gifts (`name`, optional `recipient`, `status`, `notes`; format in `docs/xmas/gift-import.md`). The import SHALL create untagged gifts; a bad entry SHALL add none. An entry SHALL be skipped when an existing gift (retired ones included) or an earlier entry has the same name and recipient, compared ignoring case and surrounding spaces, with the labels of one person (see "The family") treated as the same; no recipient SHALL match only no recipient. The response and the screen SHALL give the numbers added and skipped and list each skipped name and recipient.
 
 #### Scenario: Bad entry
 - **WHEN** the second entry has an unknown status
 - **THEN** the server responds 422 naming gift 2, and nothing is added
+
+#### Scenario: Import again
+- **WHEN** the admin imports a list holding a gift that already exists, even retired
+- **THEN** it is not added, and is listed as skipped
 
 ### Requirement: Gift status and notes
 Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered, In hand, Wrapped, Under the tree. Any status SHALL be changeable to any other. Every gift SHALL have free-text notes (at most 2000 characters). A gift created without a tag SHALL default to Not purchased, one created on a tag to Wrapped; gifts that existed before statuses are Wrapped.

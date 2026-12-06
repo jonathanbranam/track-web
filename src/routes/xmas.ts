@@ -308,7 +308,7 @@ export function createXmasRouter(
       // and the names they stand for are read back as Mom and Dad.
       const known = xmasRepo.listRecipients()
       const spelled = (name: string) => known.find((k) => k.toLowerCase() === name.toLowerCase()) ?? name
-      const created = xmasRepo.importGifts(
+      const { added, skipped } = xmasRepo.splitImport(
         c.req.valid('json').gifts.map((g) => ({
           note: g.name,
           recipient: g.recipient ? spelled(g.recipient) : null,
@@ -316,7 +316,10 @@ export function createXmasRouter(
           notes: g.notes || null,
         }))
       )
-      return c.json({ gifts: created.map(adminGift) }, 201)
+      return c.json(
+        { gifts: xmasRepo.importGifts(added).map(adminGift), skipped: skipped.map((g) => ({ name: g.note, recipient: g.recipient })) },
+        201
+      )
     }
   )
 

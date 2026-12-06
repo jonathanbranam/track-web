@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { adminApi, type Gift } from './api'
-import { parseImport } from './logic'
+import { adminApi, type Gift, type SkippedGift } from './api'
+import { importSummary, parseImport } from './logic'
 
 const EXAMPLE = '[{"name": "Lego Castle", "recipient": "Judah", "status": "In hand", "notes": "from Grandma"}]'
 
-// Gifts from a JSON list (format: docs/xmas/gift-import.md). All are added, or none.
+// Gifts from a JSON list (format: docs/xmas/gift-import.md). A bad entry adds none; duplicates are skipped.
 export default function ImportGifts({ onImported }: { onImported: (gifts: Gift[]) => void }) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [skipped, setSkipped] = useState<SkippedGift[]>([])
 
   const load = async (file: File | undefined) => {
     if (file) setText(await file.text())
@@ -18,12 +19,14 @@ export default function ImportGifts({ onImported }: { onImported: (gifts: Gift[]
     e.preventDefault()
     setBusy(true)
     setMessage('')
+    setSkipped([])
     try {
-      const { gifts } = await adminApi.importGifts(parseImport(text))
+      const { gifts, skipped } = await adminApi.importGifts(parseImport(text))
       onImported(gifts)
+      setSkipped(skipped)
       // Cleared, so a second tap can't add them twice.
       setText('')
-      setMessage(`Added ${gifts.length} gifts`)
+      setMessage(importSummary(gifts.length, skipped.length))
     } catch (err) {
       setMessage((err as Error).message)
     }
@@ -47,6 +50,15 @@ export default function ImportGifts({ onImported }: { onImported: (gifts: Gift[]
         Import
       </button>
       {message && <p role="status" className="text-amber-300">{message}</p>}
+      {skipped.length > 0 && (
+        <ul aria-label="Skipped gifts" className="list-disc pl-5 text-sm text-gray-300 break-words">
+          {skipped.map((g, i) => (
+            <li key={i}>
+              {g.name} ({g.recipient ?? 'No recipient'})
+            </li>
+          ))}
+        </ul>
+      )}
     </form>
   )
 }

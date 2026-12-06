@@ -1211,6 +1211,11 @@ export interface IXmasGameRepository {
   addFailsafe(giftId: number): void
 }
 
+export interface XmasImportSplit {
+  added: XmasGiftImport[]
+  skipped: XmasGiftImport[]
+}
+
 export interface IXmasRepository {
   /** The game engine: shared progress and clues. */
   readonly game: IXmasGameRepository
@@ -1259,6 +1264,8 @@ export interface IXmasRepository {
     paper?: string | null,
     extra?: { status?: XmasStatus; notes?: string | null }
   ): XmasCreateGiftResult
+  /** Which entries are new, and which duplicate a gift (or an earlier entry) by name and recipient. */
+  splitImport(gifts: XmasGiftImport[]): XmasImportSplit
   /** Create untagged gifts, all or none, in order. */
   importGifts(gifts: XmasGiftImport[]): XmasGift[]
   getGift(id: number): XmasGift | null

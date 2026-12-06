@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText } from './logic'
+import { ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText, importSummary } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -186,5 +186,13 @@ describe('admin logic', () => {
 
   it('shows scan times in Eastern', () => {
     expect(formatScanTime('2026-12-25T12:05:00.000Z')).toMatch(/Dec 25.*7:05\sAM/)
+  })
+})
+
+describe('importSummary', () => {
+  it('counts what was added and skipped', () => {
+    expect(importSummary(1, 0)).toBe('Added 1 gift')
+    expect(importSummary(0, 1)).toBe('Added 0 gifts, skipped 1 duplicate')
+    expect(importSummary(2, 3)).toBe('Added 2 gifts, skipped 3 duplicates')
   })
 })
