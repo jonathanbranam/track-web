@@ -32,6 +32,10 @@
   padding: 0.375rem 0;
   border-bottom: 1px dashed var(--tile-border);
 }
+.xb-recovery { white-space: pre; }
+/* Room for two lines, so a longer error does not shift the page. */
+.xb-error { min-height: 3.625rem; }
+.xb-error .xb-label { flex-shrink: 0; }
 .xb-stage2 .xb-panel:nth-child(3) { opacity: 0.6; text-decoration: line-through; }
 .xb-rogue {
   margin-top: 1rem;
@@ -60,12 +64,12 @@
   background: repeating-linear-gradient(to bottom, transparent 0 3px, rgb(0 0 0 / 0.22) 3px 4px);
 }
 
-.xb-moving .xb-title { animation: xb-split 5s steps(1) infinite; }
-.xb-moving .xb-panels { animation: xb-tear 9s steps(1) infinite; }
-.xb-stage2.xb-moving .xb-title { animation-duration: 3s; }
-.xb-stage2.xb-moving .xb-panels { animation-duration: 5s; }
-.xb-stage3.xb-moving .xb-title { animation-duration: 2.5s; }
-.xb-stage3.xb-moving .xb-eye { animation: xb-pulse 3s ease-in-out infinite; }
+.xb-moving .xb-title { animation: xb-split 7.5s steps(1) infinite; }
+.xb-moving .xb-panels { animation: xb-tear 13.5s steps(1) infinite; }
+.xb-stage2.xb-moving .xb-title { animation-duration: 4.5s; }
+.xb-stage2.xb-moving .xb-panels { animation-duration: 7.5s; }
+.xb-stage3.xb-moving .xb-title { animation-duration: 3.75s; }
+.xb-stage3.xb-moving .xb-eye { animation: xb-pulse 4.5s ease-in-out infinite; }
 
 @keyframes xb-split {
   0%, 100% { text-shadow: none; transform: none; }

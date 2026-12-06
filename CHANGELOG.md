@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Xmas: the broken-system page glitches at a slower pace; Last error now reports whichever glitch just fired, and Tag registry is a block bar with a percentage that keeps trying to recover (tw-5vy5).
 - Xmas: player-facing gift totals now read as gifts under the tree so far (the hunt progress bar, its start line, and the leaderboard column "Gifts under the tree scanned"); wording only, the math is unchanged (tw-2enp).
 - Xmas: the admin JSON gift import now skips gifts whose name and recipient already exist (retired ones too) or repeat within the file, and says what it added and skipped (tw-y7av).
 - All apps: email addresses now match ignoring case at login and invites, and for gmail.com/googlemail.com also ignoring dots and `+suffix`; one account per such address; migration `0051_users_email_unique_normalized`, which logs and skips itself if existing accounts collide (tw-4p73).
