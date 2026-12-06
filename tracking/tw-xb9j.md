@@ -2,11 +2,14 @@
 id = "tw-xb9j"
 title = "Xmas admin Gifts list: keep every filter in the URL so Back restores it"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T22:18:53.546Z"
-updated_at = "2026-12-06T22:24:55.869250Z"
+updated_at = "2026-12-06T22:26:36.173757Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:list-url-state",
+]
 ticket = "xb9j"
 +++
 
