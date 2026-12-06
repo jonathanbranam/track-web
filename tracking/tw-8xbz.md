@@ -4,7 +4,7 @@ title = "Let workers verify UI in a browser on their own throwaway instance"
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-05T20:15:25.956Z"
-updated_at = "2026-12-05T20:23:13.419192Z"
+updated_at = "2026-12-06T00:58:18.865921Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ ticket file moved to docs/tickets/resolved/worker-browser-check-8xbz.md
 
 ### note · agent:manager-1 · 2026-12-05T20:23:13.419Z
 cleanup: removed agent dev-servers-rule, origin branch bridle/dev-servers-rule, branch bridle/dev-servers-rule
+
+### note · external:aide · 2026-12-06T00:58:18.865Z
+From the human, via aide: "great, push to production." Aide pushed origin/dev 9e9eb46 to main (fast-forward from 3508f99).

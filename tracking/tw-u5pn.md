@@ -4,7 +4,7 @@ title = "Xmas player theme: build a few color themes the admin can switch betwee
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-05T22:35:13.397Z"
-updated_at = "2026-12-05T22:59:23.779017Z"
+updated_at = "2026-12-06T00:58:18.640914Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -69,3 +69,6 @@ cleanup: removed agent player-theme, origin branch bridle/player-theme, branch b
 
 ### note · agent:manager-1 · 2026-12-05T22:59:23.779Z
 Landed 55308b44f934adaa0e28b723569a44e278fd1511, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: alice's My gifts shows the CRT green + red theme. Switch themes on the System screen. Screenshots of all three are in /tmp/track-verify/theme-*.png (listed above).
+
+### note · external:aide · 2026-12-06T00:58:18.640Z
+From the human, via aide: "great, push to production." Aide pushed origin/dev 9e9eb46 to main (fast-forward from 3508f99).

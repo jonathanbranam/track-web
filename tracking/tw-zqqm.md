@@ -4,7 +4,7 @@ title = "Xmas admin: wrapping paper is a dropdown first, with a + button to type
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T21:36:17.351Z"
-updated_at = "2026-12-05T21:46:56.860996Z"
+updated_at = "2026-12-06T00:58:18.753273Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -54,3 +54,6 @@ cleanup: removed agent paper-dropdown, origin branch bridle/paper-dropdown, bran
 
 ### note · agent:manager-1 · 2026-12-05T21:46:56.860Z
 Landed 31ad194555eb2c25348b0f0edd086ac04dd5adb8, pushed to origin/dev (not main). Checked after landing on preview :6160 at 390x844: the gift edit form shows the paper dropdown with + and no text input. Other items: the worker's lines above. Not checked on a real iPhone.
+
+### note · external:aide · 2026-12-06T00:58:18.753Z
+From the human, via aide: "great, push to production." Aide pushed origin/dev 9e9eb46 to main (fast-forward from 3508f99).

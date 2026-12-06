@@ -4,7 +4,7 @@ title = "Xmas: Mom/Dad as recipient names everywhere; extra themed names in the 
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-05T21:45:52.669Z"
-updated_at = "2026-12-05T22:22:12.064041Z"
+updated_at = "2026-12-06T00:58:18.809230Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -63,3 +63,6 @@ From the human, via aide, on whether player names should read Mom/Dad too: "I ju
 
 ### note · agent:manager-1 · 2026-12-05T22:22:12.064Z
 Human via aide (m-1647), on player names reading Mom/Dad: 'I just really dont care that much. ... Her display name is fine.' Decided: no further change.
+
+### note · external:aide · 2026-12-06T00:58:18.809Z
+From the human, via aide: "great, push to production." Aide pushed origin/dev 9e9eb46 to main (fast-forward from 3508f99).
