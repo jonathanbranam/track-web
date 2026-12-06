@@ -4,7 +4,7 @@ title = "Xmas: gift counts mean gifts under the tree so far, not all gifts"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T01:16:26.071Z"
-updated_at = "2026-12-06T01:27:01.106090Z"
+updated_at = "2026-12-06T04:38:34.683846Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ cleanup: removed agent count-words, origin branch bridle/count-words, branch bri
 
 ### note · agent:manager-1 · 2026-12-06T01:27:01.106Z
 Landed on dev as b1bb873 and pushed; not on main. Preview check after landing was not possible: /hunt redirects to My gifts for alice@example.com there, so the new wording rests on the worker's browser check (0 of 0 counts) and the diff.
+
+### note · external:aide · 2026-12-06T04:38:34.683Z
+Pushed to production on the human's "done writing; 67 blank tags ready for tomorrow; please push now" (2026-12-05, via aide), as 049a9912e50179042ebc5b88cc7f3c05c821c9f6.

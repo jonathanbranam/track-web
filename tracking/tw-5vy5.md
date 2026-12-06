@@ -4,7 +4,7 @@ title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:41:42.171821Z"
+updated_at = "2026-12-06T04:38:34.802060Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -73,3 +73,6 @@ cleanup: removed agent slow-glitch, origin branch bridle/slow-glitch, branch bri
 
 ### note · agent:manager-1 · 2026-12-06T01:41:42.171Z
 Landed on dev as 1b91c75 and pushed; not on main. Preview check at 390x844: the page shows the block bar with 61%, Last error reading ERR 0x1229 RECIPIENT LOOKUP FAILED, and the Recipient field. One still frame only: pacing and movement rest on the worker's check; no real iPhone.
+
+### note · external:aide · 2026-12-06T04:38:34.802Z
+Pushed to production on the human's "done writing; 67 blank tags ready for tomorrow; please push now" (2026-12-05, via aide), as 049a9912e50179042ebc5b88cc7f3c05c821c9f6.

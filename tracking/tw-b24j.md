@@ -4,7 +4,7 @@ title = "Xmas My gifts: open a gift to see its scan page and wrapping paper"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-06T01:16:25.869Z"
-updated_at = "2026-12-06T01:33:21.805117Z"
+updated_at = "2026-12-06T04:38:34.743752Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -60,3 +60,6 @@ cleanup: removed agent gift-open, origin branch bridle/gift-open, branch bridle/
 
 ### note · agent:manager-1 · 2026-12-06T01:33:21.805Z
 Landed on dev as f5f2941 and pushed; not on main. Preview check at 390x844 as alice: My gifts shows wrapping paper on all 3 cards; tapping Gift 3 opened the scan view ('It is on your list.' plus the broken system). Not checked here: scan count unchanged (worker and test did), clue link with games on, View As, a real iPhone.
+
+### note · external:aide · 2026-12-06T04:38:34.743Z
+Pushed to production on the human's "done writing; 67 blank tags ready for tomorrow; please push now" (2026-12-05, via aide), as 049a9912e50179042ebc5b88cc7f3c05c821c9f6.

@@ -4,7 +4,7 @@ title = "Xmas Write tags page: quietly retry the refresh on return instead of sh
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T04:17:19.031Z"
-updated_at = "2026-12-06T04:26:18.397594Z"
+updated_at = "2026-12-06T04:38:34.861223Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent quiet-retry, origin branch bridle/quiet-retry, branch bri
 
 ### note · agent:manager-1 · 2026-12-06T04:26:18.397Z
 Landed on dev as cbf479b and pushed; not on main. Not clicked by the manager on the preview: the failure case is hard to stage there, so this rests on the worker's browser check (error text shown after retries fail) and the fake-timer unit test. Not confirmed anywhere: that 'Copied' stays during the retry window, a real iPhone.
+
+### note · external:aide · 2026-12-06T04:38:34.861Z
+Pushed to production on the human's "done writing; 67 blank tags ready for tomorrow; please push now" (2026-12-05, via aide), as 049a9912e50179042ebc5b88cc7f3c05c821c9f6.
