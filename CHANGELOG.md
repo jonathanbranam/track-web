@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Xmas: a logged-out visitor who scans a gift now sees a themed "you've scanned a gift for GIFTNET, log in to track it" page with a Log in button, instead of going straight to the login form; after login they still return to the gift (tw-5h8n).
+
 ### Fixed
 
 - Xmas Write tags: the refresh when you return to the page now retries quietly and keeps the current message (such as Copied); only if it still fails does it say "Couldn't reach the server. Tap Written again or reload." (tw-k7wf).

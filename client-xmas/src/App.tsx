@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation } from 're
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
+import LoggedOutScan from './player/LoggedOutScan'
 import FoundGiftPage from './player/FoundGiftPage'
 import TagsPage from './admin/TagsPage'
 import GiftByIdPage from './admin/GiftByIdPage'
@@ -159,7 +160,10 @@ function AppShell() {
         <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
         <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/found/:ref" element={page(<FoundGiftPage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/g/:publicId" element={page(<GiftPage viewAs={viewAs} />)} />
+        <Route
+          path="/g/:publicId"
+          element={!loading && !userId ? <LoggedOutScan /> : page(<GiftPage viewAs={viewAs} />)}
+        />
         <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>
     </div>

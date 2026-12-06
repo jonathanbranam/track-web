@@ -273,8 +273,10 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 - **THEN** a "Not a gift yet" page is shown and nothing is recorded
 
 #### Scenario: Scan before signing in
-- **WHEN** a logged-out user opens a tag URL and signs in
-- **THEN** they arrive at that tag's page
+- **WHEN** a logged-out user opens a tag URL
+- **THEN** a themed page says they scanned a gift for GIFTNET and need to log in to track it, with a Log in button to `/login`; it asks the server nothing about the gift and shows nothing of it
+- **AND** when they then sign in they arrive at that tag's page and the scan is recorded
+- **AND** any other logged-out URL goes straight to `/login`
 
 #### Scenario: Scan again
 - **WHEN** a player scans a gift they found earlier
