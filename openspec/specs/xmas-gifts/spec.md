@@ -249,7 +249,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
-- **THEN** its box ID, What it is, paper, status (a drop-down) and recipient are shown, with an Edit button as the page's topmost button; below the actions a single Replace tag button opens the tag box, which starts closed and has no wrapping paper field
+- **THEN** its box ID is shown large, then an Edit button and the tag block come first (the page's topmost controls, above the details): a single Replace tag button that opens the tag box, which starts closed and has no wrapping paper field; then its What it is, paper, status (a drop-down) and recipient; then Clue in this present, Retire present and Delete
 
 #### Scenario: Edit a gift
 - **WHEN** the admin taps Edit on a gift, on its page or in the Gifts list

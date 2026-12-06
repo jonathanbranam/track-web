@@ -78,6 +78,24 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
         />
       ) : (
         <>
+          {/* Edit, then the tag block, sit above the details so both show without scrolling on a phone. */}
+          {!gift.retired && (
+            <>
+              <button
+                className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50"
+                disabled={!!saving}
+                onClick={() => {
+                  setSaved(false)
+                  setStatusError('')
+                  setEditing(true)
+                }}
+              >
+                Edit
+              </button>
+              {/* Untagged: the Link a tag block open; tagged: one collapsed Replace tag button. */}
+              <TagPanel key={gift.publicId ?? 'none'} gift={gift} onChange={onChange} />
+            </>
+          )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-lg">
             <dt className="text-gray-400">What it is</dt>
             <dd>{gift.note ?? '-'}</dd>
@@ -115,17 +133,6 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
             </button>
           ) : (
             <>
-              <button
-                className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50"
-                disabled={!!saving}
-                onClick={() => {
-                  setSaved(false)
-                  setStatusError('')
-                  setEditing(true)
-                }}
-              >
-                Edit
-              </button>
               <Link to={`/clues?box=${gift.boxId}`} className="w-full py-2 rounded-xl bg-gray-700 text-center">
                 Clue in this present
               </Link>
@@ -134,8 +141,6 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
               </button>
             </>
           )}
-          {/* After Edit, so Edit stays the topmost button; the tag block is collapsed by default. */}
-          {!gift.retired && <TagPanel key={gift.publicId ?? 'none'} gift={gift} onChange={onChange} />}
           <button className="w-full py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
             {gift.publicId ? 'Delete tag and gift' : 'Delete gift'}
           </button>

@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Xmas admin gift page: for a gift that isn't retired, Edit and the tag block (Scan tag now with the type-ID row, or the Replace tag toggle) now sit directly under the box ID, above the details, so both show on a 390x844 phone without scrolling; Clue in this present, Retire present and Delete keep their order below (tw-a4vf).
 - Xmas: a gift scan is stored only if that player has no scan of that gift on the same project day (4 AM ET boundary), keeping the earliest, so admin scan history shows one line per player per day; a repeat scan still opens the gift (tw-9dcz).
 
 ### Added
