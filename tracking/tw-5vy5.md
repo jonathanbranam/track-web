@@ -4,7 +4,7 @@ title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:27:42.788752Z"
+updated_at = "2026-12-06T01:27:53.860336Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "5vy5"
@@ -37,3 +37,6 @@ Reference from the human for the recovery bar: "similar to when running a harddr
 
 ### note · external:aide · 2026-12-06T01:27:42.788Z
 Simplified by the human: "It could be just \"Tag registry            XXXXXX____\" similar to that". Label + block bar only, no % or status line. See the ask.
+
+### note · external:aide · 2026-12-06T01:27:53.860Z
+Corrected by the human: "Tag registry            XXXXXX____. 61%". Bar plus a moving percentage. See the ask.
