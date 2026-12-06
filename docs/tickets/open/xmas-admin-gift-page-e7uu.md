@@ -43,3 +43,12 @@ On the gift page (`client-xmas/src/admin/GiftDetail.tsx`, `saved` / `paperSaved`
 - Default chosen by the aide (simplest of the human's two ideas): no toast. Show "Saved" **inline on the same row** as the field's label or dropdown, so it takes no extra vertical room and nothing shifts, and **clear it after 10 seconds** (the human's number). Picking again restarts the 10 s. Clean up the timer on unmount.
 - "Not saved: ..." errors are unchanged: they stay until the next try, since the human must see them.
 - Check at phone size (390x844): pick a status, see Saved beside it, gone after ~10 s, no layout jump; same for Paper.
+
+### Tweak 4: remove the Box ID "Look up"
+
+The human, 2026-12-06 ~5:05 PM ET via aide (verbatim), asked "do we need a BOX ID "Look up" any more?" and, after the aide noted the search box already finds a whole box ID (top of the list, Enter opens it, tw-dgth): "it feels duplicative with the search; let's remove it"
+
+- In `client-xmas/src/admin/GiftListPage.tsx`, remove the Box ID input + "Look up" form, its error line, and the highlighted `found` GiftCard, plus the now-unused state/handler (`boxId`, `found`, `lookupError`, `lookUp`) and any imports only they used (e.g. `cleanBoxId`, `adminApi.giftByBoxId` on the client, if nothing else uses them).
+- Leave the server route `GET` gift-by-box-id alone (the notes aide's API may use it; it is in llm-context.md / openapi.yaml).
+- Known trade-off the human accepted: a retired gift is found by box ID via "Show retired" then search.
+- Check at phone size (390x844): the list page has no Box ID field; typing a box ID in search and pressing Enter still opens that gift.
