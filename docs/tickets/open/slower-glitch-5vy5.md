@@ -56,3 +56,9 @@ Reference for the recovery bar, the human ~9:00 PM ET via aide (verbatim):
 > similar to when running a harddrive scan or fix; the PS4 does it commonly when it is not shut off properly
 
 - So: the feel of a disk check / repair screen after an unclean shutdown (a status line like "Checking tag registry..." / "Repairing..." above the block bar). In that spirit, not a copy of any console's screen.
+
+Simplified, the human ~9:05 PM ET via aide (verbatim):
+
+> It could be just "Tag registry            XXXXXX____" similar to that
+
+- This overrides the bar details above: the Tag registry panel is just its label and a block bar in the value spot (filled blocks then empty ones), filling up and falling back. No percentage, no extra status line. Stage 3 erratic, stage 4 full and still, reduced motion still.
