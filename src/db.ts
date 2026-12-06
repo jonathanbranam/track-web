@@ -1283,6 +1283,13 @@ export const MIGRATIONS: Migration[] = [
       db.exec(`CREATE UNIQUE INDEX idx_users_email_normalized ON users (${normalized})`)
     },
   },
+  {
+    // Where the tag sits on the box: the admin's own reference, never shown to players.
+    id: '0052_xmas_gift_tag_location',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_gifts ADD COLUMN tag_location TEXT')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

@@ -19,7 +19,7 @@ interface SeedGift {
   recipient: Player | null
   note: string
   paper: string
-  /** Scans in order; a repeat is a second scan. */
+  /** Scans in order; one player's repeat on the same day is not stored, so list each player once. */
   scans: Player[]
   retired?: boolean
   status?: XmasStatus
@@ -27,7 +27,7 @@ interface SeedGift {
 }
 
 const GIFTS: SeedGift[] = [
-  { recipient: 'alice@example.com', note: 'Wool socks', paper: 'Red snowflakes', scans: ['alice@example.com', 'alice@example.com'] },
+  { recipient: 'alice@example.com', note: 'Wool socks', paper: 'Red snowflakes', scans: ['alice@example.com', 'bob@example.com'] },
   { recipient: 'alice@example.com', note: 'Puzzle book', paper: 'Gold stars', scans: [] },
   { recipient: 'bob@example.com', note: 'Board game', paper: 'Green trees', scans: ['bob@example.com', 'alice@example.com'] },
   { recipient: 'bob@example.com', note: 'Headlamp', paper: 'Red snowflakes', scans: [] },

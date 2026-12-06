@@ -24,6 +24,7 @@ const paperSchema = z.string().trim().max(100).nullable().optional()
 
 const createTagsSchema = z.object({ count: z.number().int().min(1).max(200).default(80) })
 const notesSchema = z.string().trim().max(2000).nullable().optional()
+const tagLocationSchema = z.string().trim().max(200).nullable().optional()
 const statusSchema = z.enum(XMAS_STATUSES).optional()
 const giftFields = {
   recipient: recipientSchema,
@@ -31,6 +32,7 @@ const giftFields = {
   paper: paperSchema,
   status: statusSchema,
   notes: notesSchema,
+  tagLocation: tagLocationSchema,
 }
 
 const createGiftSchema = z.object({ publicId: z.string().trim().min(1).max(20).nullish(), ...giftFields })
@@ -290,10 +292,11 @@ export function createXmasRouter(
   router.get('/admin/papers', (c) => c.json({ papers: xmasRepo.listPapers() }))
 
   router.post('/admin/gifts', validate(createGiftSchema), (c) => {
-    const { publicId, recipient, note, paper, status, notes } = c.req.valid('json')
+    const { publicId, recipient, note, paper, status, notes, tagLocation } = c.req.valid('json')
     const result = xmasRepo.createGift(publicId ?? null, recipient ?? null, note || null, paper || null, {
       status,
       notes: notes || null,
+      tagLocation: tagLocation || null,
     })
     if (!result.ok) {
       return result.error === 'unknown-tag'
@@ -414,8 +417,9 @@ export function createXmasRouter(
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
-    const { recipient, note, paper, status, notes } = c.req.valid('json')
+    const { recipient, note, paper, status, notes, tagLocation } = c.req.valid('json')
     const gift = xmasRepo.updateGift(id, {
+      tagLocation: tagLocation === '' ? null : tagLocation,
       recipient,
       status,
       notes: notes === '' ? null : notes,

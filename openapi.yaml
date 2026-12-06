@@ -49,6 +49,7 @@ components:
         createdAt: { type: string, format: date-time }
         status: { $ref: '#/components/schemas/XmasStatus' }
         notes: { type: string, nullable: true }
+        tagLocation: { type: string, nullable: true, description: "Where the tag sits on the box; admin only, never sent to players" }
         url: { type: string, nullable: true }
         retired: { type: boolean, description: "The present is retired: hidden from players until un-retired" }
         scans:
@@ -59,7 +60,7 @@ components:
               userId: { type: integer }
               userName: { type: string }
               scannedAt: { type: string, format: date-time }
-      required: [id, publicId, boxId, recipient, note, paper, status, notes, createdAt, url, retired, scans]
+      required: [id, publicId, boxId, recipient, note, paper, status, notes, tagLocation, createdAt, url, retired, scans]
 
     XmasStatus:
       type: string
@@ -6146,6 +6147,7 @@ paths:
                 publicId: { type: string, nullable: true, description: Omit for a gift with no tag }
                 status: { $ref: '#/components/schemas/XmasStatus' }
                 notes: { type: string, nullable: true, maxLength: 2000 }
+                tagLocation: { type: string, nullable: true, maxLength: 200 }
                 recipient: { type: string, nullable: true, maxLength: 50 }
                 note: { type: string, nullable: true, maxLength: 200 }
                 paper: { type: string, nullable: true, maxLength: 100 }
@@ -6393,6 +6395,7 @@ paths:
                 paper: { type: string, nullable: true, maxLength: 100 }
                 status: { $ref: '#/components/schemas/XmasStatus' }
                 notes: { type: string, nullable: true, maxLength: 2000 }
+                tagLocation: { type: string, nullable: true, maxLength: 200 }
       responses:
         '200':
           description: The updated gift

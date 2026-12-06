@@ -19,6 +19,7 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
   const [recipient, setRecipient] = useState(gift?.recipient ?? null)
   const [status, setStatus] = useState<Status>(gift?.status ?? 'not_purchased')
   const [notes, setNotes] = useState(gift?.notes ?? '')
+  const [tagLocation, setTagLocation] = useState(gift?.tagLocation ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { family, problem } = useFamily()
@@ -31,7 +32,7 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
     setBusy(true)
     setError('')
     try {
-      const changes = giftChanges({ recipient, note, paper, status, notes })
+      const changes = giftChanges({ recipient, note, paper, status, notes, tagLocation })
       onSaved((await (gift ? adminApi.updateGift(gift.id, changes) : adminApi.createUntaggedGift(changes))).gift)
     } catch (err) {
       setError((err as Error).message)
@@ -106,6 +107,10 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
       <label className="flex flex-col gap-1">
         <span className="text-sm text-gray-400">Notes</span>
         <textarea className={field} rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-gray-400">Tag location (where the tag is on the box)</span>
+        <input className={field} maxLength={200} value={tagLocation} onChange={(e) => setTagLocation(e.target.value)} />
       </label>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       <div className="flex gap-2">

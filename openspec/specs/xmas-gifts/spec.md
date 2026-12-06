@@ -44,6 +44,8 @@ The admin SHALL be able to put a tag on an existing gift both gift first and tag
 
 Gift first: "Scan tag now" on a gift SHALL store on the server one system-wide record of the gift being scanned for, with a time, good for 30 seconds; a newer one replaces it. A blank tag opened while it holds SHALL offer to link it to that gift, after a confirm. A tag already on another gift SHALL NOT be moved.
 
+Typed instead of scanned: the gift's Link a tag and Replace tag blocks SHALL also have a text field and a Link button (Enter submits) taking the tag's public ID, as written on its sticker, or its full https://xmas.branam.us/g/<id> link, ignoring case and surrounding spaces. It SHALL call the same endpoint the scan flow ends in (`POST /api/xmas/admin/gifts/:id/tag`), so an unknown tag, a retired tag and a tag already on another gift are refused with the same messages and change nothing; replacing keeps the Retire it / Back to the free pool choice.
+
 Tag first: a blank tag opened with nothing armed SHALL ask to pick a gift or create a new one. Picking SHALL list every gift that is not retired, of any status, filterable by recipient: untagged first in the order In hand, Delivered, Ordered, Not purchased, Wrapped, Under the tree; gifts with a tag last.
 
 Tag first, the admin can choose the wrapping paper when picking a gift; gift first, linking or replacing keeps the gift's paper, which is changed on the edit form. Either way the box ID is shown large afterwards. Scans stay with the gift whatever its tag.
@@ -128,6 +130,9 @@ The admin SHALL be able to import a JSON list of gifts (`name`, optional `recipi
 #### Scenario: Import again
 - **WHEN** the admin imports a list holding a gift that already exists, even retired
 - **THEN** it is not added, and is listed as skipped
+
+### Requirement: Tag location
+Every gift SHALL have an optional free-text tag location (at most 200 characters; for example "bottom left, under the bow"), set on create or on the gift's Edit form, shown on the admin gift page beside the tag and on the admin gift list, and cleared by saving it blank. It SHALL appear only in admin responses (`/api/xmas/admin/*`) and SHALL NOT appear in any player or game response. The gift import does not take it.
 
 ### Requirement: Gift status and notes
 Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered, In hand, Wrapped, Under the tree. Any status SHALL be changeable to any other. Every gift SHALL have free-text notes (at most 2000 characters). A gift created without a tag SHALL default to Not purchased, one created on a tag to Wrapped; gifts that existed before statuses are Wrapped.

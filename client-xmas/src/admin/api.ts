@@ -24,6 +24,8 @@ export interface Gift {
   paper: string | null
   status: Status
   notes: string | null
+  /** Where the tag sits on the box; admin only. */
+  tagLocation: string | null
   retired: boolean
   url: string | null
   scans: { userId: number; userName: string; scannedAt: string }[]
@@ -35,6 +37,7 @@ export interface GiftChanges {
   paper: string | null
   status: Status
   notes: string | null
+  tagLocation: string | null
 }
 
 /** What happens to the tag a gift had when it gets another. */

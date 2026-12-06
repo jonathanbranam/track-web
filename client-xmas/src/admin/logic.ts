@@ -118,13 +118,14 @@ export function urlCsv(tags: { publicId: string; url: string }[]): string {
 }
 
 /** What the gift form saves: trimmed, with blank fields cleared. */
-export function giftChanges(form: { recipient: string | null; note: string; paper: string; status: Status; notes: string }): GiftChanges {
+export function giftChanges(form: { recipient: string | null; note: string; paper: string; status: Status; notes: string; tagLocation: string }): GiftChanges {
   return {
     recipient: form.recipient,
     note: form.note.trim() || null,
     paper: form.paper.trim() || null,
     status: form.status,
     notes: form.notes.trim() || null,
+    tagLocation: form.tagLocation.trim() || null,
   }
 }
 

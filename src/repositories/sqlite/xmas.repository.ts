@@ -34,6 +34,7 @@ interface GiftRow {
   paper: string | null
   status: XmasStatus
   notes: string | null
+  tag_location: string | null
   created_at: string
   retired_at: string | null
 }
@@ -248,7 +249,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     recipient: string | null,
     note: string | null,
     paper: string | null = null,
-    extra: { status?: XmasStatus; notes?: string | null } = {}
+    extra: { status?: XmasStatus; notes?: string | null; tagLocation?: string | null } = {}
   ): XmasCreateGiftResult {
     const tag = publicId?.toLowerCase() ?? null
     return this.db.transaction((): XmasCreateGiftResult => {
@@ -265,7 +266,8 @@ export class SqliteXmasRepository implements IXmasRepository {
         paper && this.knownPaper(paper),
         // A gift made on a tag is being wrapped.
         extra.status ?? (tag === null ? 'not_purchased' : 'wrapped'),
-        extra.notes ?? null
+        extra.notes ?? null,
+        extra.tagLocation ?? null
       )
       // A tag on a gift has been written.
       if (tag !== null) this.markWritten(tag)
@@ -279,14 +281,15 @@ export class SqliteXmasRepository implements IXmasRepository {
     note: string | null,
     paper: string | null,
     status: XmasStatus,
-    notes: string | null
+    notes: string | null,
+    tagLocation: string | null = null
   ): number {
     return Number(
       this.db
         .prepare(
-          'INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper, status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)'
+          'INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper, status, notes, tag_location) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         )
-        .run(publicId, generateXmasId(this.allIds()), recipient, note, paper, status, notes).lastInsertRowid
+        .run(publicId, generateXmasId(this.allIds()), recipient, note, paper, status, notes, tagLocation).lastInsertRowid
     )
   }
 
@@ -321,7 +324,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     if (!row) return null
     this.db
       .prepare(
-        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, tag_location = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           WHERE id = ?`
       )
       .run(
@@ -330,6 +333,7 @@ export class SqliteXmasRepository implements IXmasRepository {
         changes.paper === undefined ? row.paper : changes.paper && this.knownPaper(changes.paper, id),
         changes.status ?? row.status,
         changes.notes === undefined ? row.notes : changes.notes,
+        changes.tagLocation === undefined ? row.tag_location : changes.tagLocation,
         id
       )
     return this.findGift('id = ?', id)
@@ -473,6 +477,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       paper: r.paper,
       status: r.status,
       notes: r.notes,
+      tagLocation: r.tag_location,
       createdAt: r.created_at,
       retired: r.retired_at !== null,
       scans: byGift.get(r.id) ?? [],

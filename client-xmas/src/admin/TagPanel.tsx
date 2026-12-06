@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { adminApi, type Gift, type OldTag } from './api'
-import { retireTagWarning } from './logic'
+import { parseTagInput, retireTagWarning } from './logic'
 import OldTagChoice from './OldTagChoice'
 
 // A gift's tag: scan one (or a replacement), or retire it.
@@ -9,6 +9,7 @@ export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gi
   // A gift with a tag shows its tag block only when the admin opens it.
   const [open, setOpen] = useState(!gift.publicId)
   const [seconds, setSeconds] = useState(0)
+  const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const waiting = seconds > 0
@@ -44,6 +45,17 @@ export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gi
     run(async () => {
       setSeconds((await adminApi.arm(gift.id, oldTag)).armed.secondsLeft)
     })
+
+  // Typed instead of scanned: the same server path as the scan, so the same rules.
+  const linkTyped = (e: React.FormEvent) => {
+    e.preventDefault()
+    const publicId = parseTagInput(typed)
+    if (!publicId) return setError('Type a tag ID or its https://xmas.branam.us/g/ link')
+    return run(async () => {
+      onChange((await adminApi.linkTag(gift.id, publicId, oldTag)).gift)
+      setTyped('')
+    })
+  }
 
   const cancel = () =>
     run(async () => {
@@ -85,6 +97,21 @@ export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gi
           <button className="py-4 rounded-xl bg-green-700 text-xl font-bold disabled:opacity-50" disabled={busy} onClick={scanNow}>
             Scan tag now
           </button>
+          <form className="flex gap-2" onSubmit={linkTyped}>
+            <input
+              className="min-w-0 flex-1 rounded-xl bg-gray-800 border border-gray-600 px-3 py-2 font-mono"
+              aria-label="Tag ID"
+              placeholder="Tag ID, e.g. djxa"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+            />
+            <button className="px-4 py-2 rounded-xl bg-green-700 font-semibold disabled:opacity-50" disabled={busy || !typed.trim()}>
+              Link
+            </button>
+          </form>
           {gift.publicId && (
             <button className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={retireTag}>
               Retire tag only

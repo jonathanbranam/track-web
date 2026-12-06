@@ -66,12 +66,13 @@ describe('admin logic', () => {
   })
 
   it('saves trimmed fields and clears blank ones', () => {
-    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ', status: 'ordered', notes: ' ' })).toEqual({
+    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ', status: 'ordered', notes: ' ', tagLocation: '  ' })).toEqual({
       recipient: null,
       note: 'Lego Castle',
       paper: null,
       status: 'ordered',
       notes: null,
+      tagLocation: null,
     })
   })
 
@@ -119,7 +120,7 @@ describe('admin logic', () => {
   describe('gift filter', () => {
     const gift = (over: Partial<Gift>): Gift => ({
       id: 1, publicId: 'abc4', boxId: 'K7M2', recipient: null, note: null, paper: null,
-      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, ...over,
+      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, tagLocation: null, ...over,
     })
     const gifts = [
       gift({ id: 1, boxId: 'K7M2', publicId: 'abc4', recipient: 'Sam', note: 'Lego Castle', paper: 'Black Trees' }),

@@ -965,6 +965,8 @@ export interface XmasGift {
   status: XmasStatus
   /** Free text, the admin's own comments. */
   notes: string | null
+  /** Where the tag sits on the box: admin-only, never in a player response. */
+  tagLocation: string | null
   createdAt: string
   /** Hidden from players until un-retired. */
   retired: boolean
@@ -990,6 +992,7 @@ export interface XmasGiftChanges {
   paper?: string | null
   status?: XmasStatus
   notes?: string | null
+  tagLocation?: string | null
 }
 
 /** One gift to import; a gift made this way has no tag. */
@@ -1269,7 +1272,7 @@ export interface IXmasRepository {
     recipient: string | null,
     note: string | null,
     paper?: string | null,
-    extra?: { status?: XmasStatus; notes?: string | null }
+    extra?: { status?: XmasStatus; notes?: string | null; tagLocation?: string | null }
   ): XmasCreateGiftResult
   /** Which entries are new, and which duplicate a gift (or an earlier entry) by name and recipient. */
   splitImport(gifts: XmasGiftImport[]): XmasImportSplit

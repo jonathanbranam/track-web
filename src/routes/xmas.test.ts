@@ -174,7 +174,9 @@ describe('xmas routes', () => {
   })
 
   it('stores one scan per player per gift per project day, keeping the earliest', async () => {
-    const count = () => db.prepare('SELECT COUNT(*) FROM xmas_scans').pluck().get()
+    const total = () => db.prepare('SELECT COUNT(*) FROM xmas_scans').pluck().get() as number
+    const start = total()
+    const count = () => total() - start
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       // 2026-12-10 03:30 ET and 05:00 ET are different project days (boundary 4 AM ET).
@@ -193,6 +195,8 @@ describe('xmas routes', () => {
       await send(player, 'POST', '/scans', { publicId: publicIds[1] })
     } finally {
       vi.useRealTimers()
+      // Leave no scan dated in the future for the tests that follow.
+      db.prepare("DELETE FROM xmas_scans WHERE scanned_at >= '2026-12-10'").run()
     }
   })
 
@@ -482,6 +486,25 @@ describe('xmas routes', () => {
     await send(admin, 'POST', '/admin/tags/delete-blank')
     expect((await send(admin, 'DELETE', `/admin/gifts/${made.id}`)).status).toBe(200)
     expect((await send(admin, 'GET', `/admin/gifts/${made.id}`)).status).toBe(404)
+  })
+
+  it('keeps the tag location for the admin only', async () => {
+    const res = await send(admin, 'POST', '/admin/gifts', { note: 'Drone', tagLocation: ' bottom left ' })
+    const { gift } = (await res.json()) as { gift: AdminGift & { tagLocation: string | null } }
+    expect(gift.tagLocation).toBe('bottom left')
+    const patched = await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: 'under the bow' })
+    expect(await patched.json()).toMatchObject({ gift: { tagLocation: 'under the bow' } })
+    // Omitted keeps it; an empty string clears it.
+    expect(await (await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { status: 'ordered' })).json()).toMatchObject({
+      gift: { tagLocation: 'under the bow' },
+    })
+    expect(await (await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: '' })).json()).toMatchObject({
+      gift: { tagLocation: null },
+    })
+    await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: 'secret spot' })
+    // A player's own responses never carry it (their scans are not changed here).
+    expect(JSON.stringify(new SqliteXmasRepository(db).listScanned(playerId))).not.toContain('secret spot')
+    expect((await send(player, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: 'x' })).status).toBe(403)
   })
 
   it('imports a list of gifts, all or none', async () => {
