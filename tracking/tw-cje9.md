@@ -2,11 +2,14 @@
 id = "tw-cje9"
 title = "Xmas papers: always offer the canonical paper list, all names lowercase"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T20:39:34.911Z"
-updated_at = "2026-12-06T20:45:25.522670Z"
+updated_at = "2026-12-06T20:47:07.252827Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:paper-list",
+]
 ticket = "cje9"
 +++
 

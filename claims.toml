@@ -1,4 +1,9 @@
 [[claim]]
+task = "tw-cje9"
+claimed_by = "agent:paper-list"
+claimed_at = "2026-12-06T20:47:07.252827Z"
+
+[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
