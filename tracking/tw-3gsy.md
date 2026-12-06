@@ -2,11 +2,14 @@
 id = "tw-3gsy"
 title = "Xmas: let an API token (user 1) use the gift admin API, for the notes aide"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T20:50:14.315Z"
-updated_at = "2026-12-06T20:58:28.264335Z"
+updated_at = "2026-12-06T20:59:42.331327Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-token",
+]
 ticket = "3gsy"
 +++
 
