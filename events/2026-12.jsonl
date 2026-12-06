@@ -163,3 +163,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T21:19:55.056466Z","from":"open","task":"tw-7kx5","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T21:19:55.079550Z","queue":"reprioritized"}
 {"actor":"agent:paper-dropdown","at":"2026-12-06T21:23:58.049818Z","from":"claimed","task":"tw-7kx5","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T21:24:07.185652Z","from":"built","task":"tw-7kx5","to":"integrated"}
