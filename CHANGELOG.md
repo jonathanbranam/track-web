@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Internal
+
+- Check: `scripts/bridle-check.sh` now runs the server tests (`npx vitest run src`) on every check, before the client steps, so a red server test fails the check (tw-94sf).
+
 ### Fixed
 
 - Tests: the xmas scan-per-day test no longer leaks future-dated scans into later tests, and the dev seed no longer has a same-day repeat scan that the one-scan-per-day rule drops (tw-tpq6, tw-9dcz).

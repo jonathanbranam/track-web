@@ -22,6 +22,9 @@ if [ ${#apps[@]} -eq 0 ]; then
 fi
 
 echo "bridle-check: apps: ${apps[*]}"
+# Server tests (src/) run on every check (about 22 s): a branch that breaks them must not pass.
+echo "bridle-check: vitest server (src)"
+npx vitest run src
 for app in "${apps[@]}"; do
   if [ -n "$(find "client-$app" -path '*/node_modules' -prune -o \( -name '*.test.ts' -o -name '*.test.tsx' \) -print -quit)" ]; then
     echo "bridle-check: vitest client-$app"
