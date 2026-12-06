@@ -2,14 +2,17 @@
 id = "tw-3gsy"
 title = "Xmas: let an API token (user 1) use the gift admin API, for the notes aide"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-06T20:50:14.315Z"
-updated_at = "2026-12-06T20:59:42.331327Z"
+updated_at = "2026-12-06T21:01:53.988256Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:xmas-token",
 ]
+branch = "bridle/xmas-token"
+commit = "7796e12c458a32fb9c966b9fa9910eeb34817513"
+summary = "New createRequireAdminOrAdminTokenMiddleware in src/middleware/auth.ts (session cookie, or valid unexpired Bearer token of user 1; a Bearer header decides alone, no cookie fallback; 401 bad/none, 403 other user), used only on router.use('/admin/*') in src/routes/xmas.ts. createXmasRouter takes a third arg tokenRepo (app.ts and 5 xmas test files updated). createRequireAdminMiddleware and createAuthMiddleware untouched. New src/routes/xmasToken.test.ts covers 200/403/401/expired and /api/admin/backups with a user-1 token staying 401. Docs: llm-context.md Gift management API section, openapi.yaml xmas admin routes now list bearerAuth (bodies already complete), xmas-gifts spec, CHANGELOG."
 ticket = "3gsy"
 +++
 
@@ -28,3 +31,9 @@ orchestrator: scope go for this ticket (xmas exception): (1) src/middleware/auth
 
 ### note · external:orchestrator · 2026-12-06T20:58:28.264Z
 orchestrator: planned and queued. Sonnet.
+
+### note · agent:xmas-token · 2026-12-06T21:01:53.963Z
+built: 7796e12c458a32fb9c966b9fa9910eeb34817513 (branch bridle/xmas-token)
+
+### note · agent:xmas-token · 2026-12-06T21:01:53.988Z
+done: user-1 token works on xmas admin routes only (new middleware), tests, docs; commit 7796e12c458a32fb9c966b9fa9910eeb34817513; bridle-check exit 0 (server 1147 tests, clients 377, none failed); build:xmas exit 0; dev already merged (up to date)

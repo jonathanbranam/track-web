@@ -152,3 +152,4 @@
 {"actor":"external:aide","at":"2026-12-06T20:58:06.564638Z","from":"pending","task":"tw-a4vf","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:58:28.184355Z","from":"open","task":"tw-3gsy","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:58:28.206691Z","queue":"reprioritized"}
+{"actor":"agent:xmas-token","at":"2026-12-06T21:01:53.963123Z","from":"claimed","task":"tw-3gsy","to":"built"}
