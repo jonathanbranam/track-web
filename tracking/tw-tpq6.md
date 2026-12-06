@@ -2,11 +2,14 @@
 id = "tw-tpq6"
 title = "Xmas admin gift page: link a tag by typing its ID, and a 'Tag location' field"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T19:55:20.625Z"
-updated_at = "2026-12-06T20:01:26.965377Z"
+updated_at = "2026-12-06T20:03:09.716287Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:tag-by-id",
+]
 ticket = "tpq6"
 +++
 
