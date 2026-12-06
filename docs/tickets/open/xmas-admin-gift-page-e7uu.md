@@ -23,3 +23,13 @@ The ask:
 - Scanning a tag on an untagged gift: once it links, the page shows the tagged layout (Replace tag down between Clue and Retire).
 - Retired gifts: keep whatever Replace tag does today for them; don't add it where it isn't now.
 - Check in a browser at phone size (390x844), both an untagged and a tagged gift.
+
+### Tweak 2: status stands out in the Gifts list
+
+The human, 2026-12-06 ~4:55 PM ET via aide (verbatim): "can we have a different style in the gift list for status; i'm not sure the easiest here; maybe just a color or highlight on status? I'm usually looking for different statuses when I'm skimming the list"
+
+Today each card in the Gifts list (`client-xmas/src/admin/GiftCard.tsx`) shows `Status: <label>` in plain grey text like the other lines.
+
+- Show the status as a colored pill/badge so each of the six statuses (`STATUSES` in `client-xmas/src/admin/logic.ts`) is told apart at a glance while skimming. Default chosen by the aide: one distinct color per status, progressing roughly from "not started" to "done" (e.g. Not purchased red/grey, Ordered amber, Delivered blue, In hand teal, Wrapped violet, Under the tree green), readable on the dark card.
+- Keep the label text (color is an aid, not the only cue). Put the color map in one place so the gift page and PickGift can reuse it later; using it there too is fine but not required.
+- Check at phone size (390x844) with a list showing several statuses.
