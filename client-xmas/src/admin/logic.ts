@@ -174,14 +174,89 @@ export function giftsByRetired<T extends { retired: boolean }>(gifts: T[], retir
   return gifts.filter((g) => g.retired === retired)
 }
 
-/** Gifts matching the person filter and a case-insensitive substring over every text field. */
+/** Lower-case, no diacritics, punctuation and hyphens turned to single spaces. */
+export function normalizeText(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+}
+
+/** Edit distance counting a swap of two neighbouring letters as one edit. */
+export function editDistance(a: string, b: string): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)])
+  for (let j = 0; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+    }
+  }
+  return d[a.length][b.length]
+}
+
+/** Typos forgiven in a query word: none under 4 letters, 1 for 4 to 7, 2 for 8 or more. */
+export function typoLimit(word: string): number {
+  return word.length >= 8 ? 2 : word.length >= 4 ? 1 : 0
+}
+
+// Match quality, lower is closer.
+const EXACT = 0
+const PREFIX = 1
+const INSIDE = 2
+const TYPO = 3
+const ID_JUMP = -10
+
+/** How closely a query word matches one text field (already normalized), or null. */
+function wordScore(q: string, field: string): number | null {
+  const words = field.split(' ')
+  if (words.includes(q)) return EXACT
+  if (words.some((w) => w.startsWith(q))) return PREFIX
+  if (field.includes(q) || field.replace(/ /g, '').includes(q)) return INSIDE
+  const limit = typoLimit(q)
+  if (limit && words.some((w) => editDistance(q, w) <= limit || editDistance(q, w.slice(0, q.length)) <= limit)) return TYPO
+  return null
+}
+
+/** A gift's score for the query words (lower is closer), or null when it does not match. */
+function giftScore(g: Gift, words: string[]): number | null {
+  const ids = [g.boxId, g.publicId].map((f) => normalizeText(f ?? '')).filter(Boolean)
+  const fields = [g.note, g.paper, g.recipient, g.notes, g.tagLocation].map((f) => normalizeText(f ?? '')).filter(Boolean)
+  const whole = words.join(' ')
+  if (ids.includes(whole)) return ID_JUMP
+  let total = 0
+  for (const q of words) {
+    let best: number | null = ids.includes(q) ? EXACT : null
+    for (const f of fields) {
+      const s = wordScore(q, f)
+      if (s !== null && (best === null || s < best)) best = s
+    }
+    if (best === null) {
+      total = -1
+      break
+    }
+    total += best
+  }
+  // "one punch" also finds "onepunch": the words run together inside one field.
+  const joined = words.join('')
+  const together = words.length > 1 && fields.some((f) => f.replace(/ /g, '').includes(joined))
+  if (total >= 0) return together ? Math.min(total, INSIDE) : total
+  return together ? INSIDE : null
+}
+
+/**
+ * Gifts matching the person filter and a forgiving text search, closest first (ties keep their order).
+ * Every query word must match some text field (exactly, as a word start, inside a word, or with a typo);
+ * punctuation, case and accents are ignored. Box and tag IDs match whole only.
+ */
 export function filterGifts(gifts: Gift[], person: string, text: string): Gift[] {
-  const query = text.trim().toLowerCase()
-  return gifts.filter((g) => {
-    if (person === NO_RECIPIENT ? g.recipient !== null : person !== ALL_GIFTS && g.recipient !== person) return false
-    if (!query) return true
-    return [g.boxId, g.publicId, g.note, g.paper, g.recipient, g.notes].some((f) => (f ?? '').toLowerCase().includes(query))
-  })
+  const words = normalizeText(text).split(' ').filter(Boolean)
+  const inPerson = gifts.filter((g) => (person === NO_RECIPIENT ? g.recipient === null : person === ALL_GIFTS || g.recipient === person))
+  if (words.length === 0) return inPerson
+  const scored: { gift: Gift; score: number }[] = []
+  for (const gift of inPerson) {
+    const score = giftScore(gift, words)
+    if (score !== null) scored.push({ gift, score })
+  }
+  return scored.sort((a, b) => a.score - b.score).map((s) => s.gift)
 }
 
 const eastern = new Intl.DateTimeFormat('en-US', {

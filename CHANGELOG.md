@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Xmas admin Gifts list: forgiving search (typos, "one punch"/"one-punch"/"onepunch", multi-word across fields incl. tag location, ranked results, box/tag ID jump), Enter opens the first match, clear button and "N of M" count, and the search and person filter are kept in the URL across Back (tw-dgth).
+
 ### Internal
 
 - Check: `scripts/bridle-check.sh` now runs the server tests (`npx vitest run src`) on every check, before the client steps, so a red server test fails the check (tw-94sf).

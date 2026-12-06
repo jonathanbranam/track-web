@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { adminApi, ApiError, type Gift } from './api'
 import { ALL_GIFTS, cleanBoxId, familyNames, filterByStatus, filterGifts, IN_APP, STATUSES, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
 import { useFamily } from './useFamily'
@@ -16,8 +16,19 @@ export default function GiftListPage() {
   const [typingTag, setTypingTag] = useState(false)
   const [tagInput, setTagInput] = useState('')
   const [tagError, setTagError] = useState('')
-  const [person, setPerson] = useState(ALL_GIFTS)
-  const [text, setText] = useState('')
+  // Search and person live in the URL, so opening a gift and going Back restores them.
+  const [params, setParams] = useSearchParams()
+  const person = params.get('person') ?? ALL_GIFTS
+  const text = params.get('q') ?? ''
+  const setParam = (key: string, value: string | null) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      if (value === null || (key === 'q' && value === '')) next.delete(key)
+      else next.set(key, value)
+      return next
+    }, { replace: true })
+  const setPerson = (v: string) => setParam('person', v === ALL_GIFTS ? null : v)
+  const setText = (v: string) => setParam('q', v)
   const [showRetired, setShowRetired] = useState(false)
   const [status, setStatus] = useState(ALL_GIFTS)
   const [adding, setAdding] = useState<'gift' | 'import'>()
@@ -174,16 +185,33 @@ export default function GiftListPage() {
               {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
           </label>
-          <input
-            className="w-full min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
-            placeholder="Search box ID, gift, paper, recipient..."
-            aria-label="Search gifts"
-            autoCapitalize="none"
-            autoCorrect="off"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          {filtering && shown && <p className="text-gray-400 text-sm">Showing {shown.length} of {listed?.length}</p>}
+          <div className="relative">
+            <input
+              className="w-full min-w-0 rounded-lg bg-gray-800 border border-gray-600 pl-3 pr-10 py-2"
+              placeholder="Search box ID, gift, paper, recipient..."
+              aria-label="Search gifts"
+              type="text"
+              enterKeyHint="go"
+              autoCapitalize="none"
+              autoCorrect="off"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && text.trim() && shown?.[0]) navigate(`/gifts/${shown[0].id}`)
+              }}
+            />
+            {text && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                className="absolute right-0 top-0 h-full w-10 text-gray-300 text-xl"
+                onClick={() => setText('')}
+              >
+                &times;
+              </button>
+            )}
+          </div>
+          {filtering && shown && <p className="text-gray-400 text-sm">{shown.length} of {listed?.length}</p>}
         </div>
       )}
       {problem && <p role="alert" className="text-amber-300">{problem}</p>}

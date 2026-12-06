@@ -190,7 +190,7 @@ The family SHALL be every member of the group named "Branams" (matched ignoring 
 - **THEN** the admin screens say there is no group named "Branams" instead of showing an empty list
 
 ### Requirement: Admin Gifts list filter
-The admin's Gifts list SHALL show each gift's status and offer a person filter, a status filter (default All) and a text filter, both applied to the list already loaded (no server query). The person filter SHALL default to All and offer each recipient (see "The family"), any other recipient already on a gift, and No recipient. The text filter SHALL be a case-insensitive substring match over a gift's box ID, public ID, note ("What it is"), paper, recipient and notes, applied as the admin types. All SHALL combine.
+The admin's Gifts list SHALL show each gift's status and offer a person filter, a status filter (default All) and a text filter, both applied to the list already loaded (no server query). The person filter SHALL default to All and offer each recipient (see "The family"), any other recipient already on a gift, and No recipient. The text filter SHALL be a forgiving search over a gift's note ("What it is"), paper, recipient, notes and tag location, plus its box ID and public ID, applied as the admin types. Case, accents and punctuation (hyphens included) SHALL be ignored, so "one punch", "one-punch" and "onepunch" find each other. Every query word SHALL match some field (not necessarily the same one). A word SHALL match as a whole word, a word start, text inside a word, or with a typo (1 edit for words of 4 to 7 letters, 2 for 8 or more, none shorter). Box and tag IDs SHALL match whole only. Results SHALL be ordered closest first (exact, word start, inside, typo; ties keep the list order), and a gift whose box ID or tag ID equals the query SHALL come first. Pressing Enter in the search box SHALL open the first match. The box SHALL have a clear control and the list a count such as "3 of 67". The search text and person SHALL be kept in the page URL, so returning from a gift restores them. All SHALL combine.
 
 #### Scenario: Pick a person
 - **WHEN** the admin picks Judah in the person filter
@@ -203,6 +203,18 @@ The admin's Gifts list SHALL show each gift's status and offer a person filter, 
 #### Scenario: Text search
 - **WHEN** the admin types part of a box ID, public ID, what it is, paper or recipient, in any case
 - **THEN** only gifts containing that text are listed, and a search matching none says "No gifts match."
+
+#### Scenario: Forgiving search
+- **WHEN** the admin types "one punch", or "sokcs" for "Socks"
+- **THEN** gifts noted "One-Punch ..." or "Socks" are listed, closest first
+
+#### Scenario: Search kept
+- **WHEN** the admin searches, opens a gift and goes Back
+- **THEN** the search text and person are still set
+
+#### Scenario: Enter opens the first match
+- **WHEN** the admin presses Enter in the search box with at least one match
+- **THEN** the first listed gift opens
 
 #### Scenario: Both filters
 - **WHEN** a person and text are both chosen

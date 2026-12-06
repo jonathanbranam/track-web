@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText, importSummary } from './logic'
+import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText, importSummary } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -140,8 +140,8 @@ describe('admin logic', () => {
     })
 
     it('searches box ID, public ID, note, paper and recipient, ignoring case', () => {
-      expect(ids(filterGifts(gifts, ALL_GIFTS, 'k7m'))).toEqual([1])
-      expect(ids(filterGifts(gifts, ALL_GIFTS, 'WXY'))).toEqual([2])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'k7m2'))).toEqual([1])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'WXYZ'))).toEqual([2])
       expect(ids(filterGifts(gifts, ALL_GIFTS, 'castle'))).toEqual([1])
       expect(ids(filterGifts(gifts, ALL_GIFTS, 'green'))).toEqual([2])
       expect(ids(filterGifts(gifts, ALL_GIFTS, 'SAM'))).toEqual([1])
@@ -150,6 +150,66 @@ describe('admin logic', () => {
     it('ignores surrounding spaces in the search and matches an empty one to all', () => {
       expect(ids(filterGifts(gifts, ALL_GIFTS, '  socks  '))).toEqual([2])
       expect(ids(filterGifts(gifts, ALL_GIFTS, '   '))).toEqual([1, 2, 3])
+    })
+
+    it('matches box and tag IDs exactly only, never a part or a typo', () => {
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'k7m'))).toEqual([])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'k7m3'))).toEqual([])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'wxy'))).toEqual([])
+    })
+
+    it('forgives typos by word length: 1 from 4 letters, 2 from 8, none under 4', () => {
+      expect([typoLimit('abc'), typoLimit('abcd'), typoLimit('abcdefg'), typoLimit('abcdefgh')]).toEqual([0, 1, 1, 2])
+      expect(editDistance('sock', 'scok')).toBe(1)
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'sokcs'))).toEqual([2])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'sox'))).toEqual([])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'sxxks'))).toEqual([])
+      const long = [gift({ id: 9, note: 'Skateboard' })]
+      expect(ids(filterGifts(long, ALL_GIFTS, 'skatebord'))).toEqual([9])
+      expect(ids(filterGifts(long, ALL_GIFTS, 'skatbord'))).toEqual([9])
+      expect(ids(filterGifts(long, ALL_GIFTS, 'skatbrd'))).toEqual([])
+    })
+
+    it('ignores case, punctuation and accents', () => {
+      expect(normalizeText('  One-Punch, Caf\u00e9! ')).toBe('one punch cafe')
+      expect(ids(filterGifts([gift({ id: 5, note: 'Caf\u00e9 set' })], ALL_GIFTS, 'cafe'))).toEqual([5])
+    })
+
+    it('matches "one punch", "one-punch" and "onepunch" against each other', () => {
+      const hyphen = gift({ id: 1, boxId: 'AAAA', publicId: 'aaa1', note: 'One-Punch Man poster' })
+      const joined = gift({ id: 2, boxId: 'BBBB', publicId: 'bbb1', note: 'Onepunch figure' })
+      const spaced = gift({ id: 3, boxId: 'CCCC', publicId: 'ccc1', note: 'one punch mug' })
+      const all = [hyphen, joined, spaced]
+      for (const q of ['one punch', 'one-punch', 'onepunch']) {
+        expect(ids(filterGifts(all, ALL_GIFTS, q)).sort()).toEqual([1, 2, 3])
+      }
+    })
+
+    it('needs every word to match, in any field', () => {
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'socks judah'))).toEqual([2])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'socks sam'))).toEqual([])
+      expect(ids(filterGifts(gifts, ALL_GIFTS, 'trees judah'))).toEqual([2])
+    })
+
+    it('searches the tag location', () => {
+      expect(ids(filterGifts([gift({ id: 7, tagLocation: 'under the bow' })], ALL_GIFTS, 'bow'))).toEqual([7])
+    })
+
+    it('ranks exact, then word start, then inside a word, then typo; ties keep their order', () => {
+      const list = [
+        gift({ id: 1, boxId: 'AAAA', publicId: 'aaa1', note: 'Sokcs' }),
+        gift({ id: 2, boxId: 'BBBB', publicId: 'bbb1', note: 'Sunsocks' }),
+        gift({ id: 3, boxId: 'CCCC', publicId: 'ccc1', note: 'Socksy things' }),
+        gift({ id: 4, boxId: 'DDDD', publicId: 'ddd1', note: 'Socks' }),
+        gift({ id: 5, boxId: 'EEEE', publicId: 'eee1', note: 'Socks' }),
+      ]
+      expect(ids(filterGifts(list, ALL_GIFTS, 'socks'))).toEqual([4, 5, 3, 2, 1])
+    })
+
+    it('puts the gift whose box ID or tag ID equals the query first', () => {
+      const list = [gift({ id: 1, note: 'Notes on wxyz' }), gift({ id: 2, boxId: 'P3QR', publicId: 'wxyz', note: 'Socks' })]
+      expect(ids(filterGifts(list, ALL_GIFTS, 'wxyz'))).toEqual([2, 1])
+      expect(ids(filterGifts(list, ALL_GIFTS, 'p3qr'))).toEqual([2])
     })
 
     it('combines the person and the text', () => {
