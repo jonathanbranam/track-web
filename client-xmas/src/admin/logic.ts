@@ -24,6 +24,16 @@ export function filterByStatus<T extends { status: Status }>(gifts: T[], status:
   return status === ALL_GIFTS ? gifts : gifts.filter((g) => g.status === status)
 }
 
+/** The status from the URL's `status` param: a known status, else ALL_GIFTS (a stale or edited value shows every gift). */
+export function statusParam(value: string | null): string {
+  return value !== null && STATUSES.some((s) => s.value === value) ? value : ALL_GIFTS
+}
+
+/** The Gifts list's "Show retired" from the URL's `retired` param: only '1' turns it on. */
+export function retiredParam(value: string | null): boolean {
+  return value === '1'
+}
+
 // Untagged gifts to pick from: those nearest to being wrapped first.
 const PICK_ORDER: Status[] = ['in_hand', 'delivered', 'ordered', 'not_purchased', 'wrapped', 'under_tree']
 
