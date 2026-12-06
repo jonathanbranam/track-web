@@ -4,7 +4,7 @@ title = "Xmas: keep at most one scan per player per gift per day (earliest kept)
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-06T15:50:29.029Z"
-updated_at = "2026-12-06T16:00:16.557556Z"
+updated_at = "2026-12-06T16:00:27.677799Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ ticket file moved to docs/tickets/resolved/xmas-9dcz.md
 
 ### note · agent:manager-1 · 2026-12-06T16:00:16.557Z
 cleanup: removed agent scan-debounce, origin branch bridle/scan-debounce, branch bridle/scan-debounce
+
+### note · agent:manager-1 · 2026-12-06T16:00:27.677Z
+Landed aa594a4 and pushed. Checked: worker's check exit 0 (377 tests) at ee13bf8, diff reviewed, ISO scanned_at matches the day bounds. Not browser-checked (server-only change); preview server restarted.
