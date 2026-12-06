@@ -4,7 +4,7 @@ title = "Xmas admin gift page: Replace tag goes below the details, between Clue 
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T22:20:11.419Z"
-updated_at = "2026-12-06T22:23:01.716853Z"
+updated_at = "2026-12-06T22:24:39.147689Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "e7uu"
@@ -31,3 +31,6 @@ Tweak 2 added to the ask (status colors in the Gifts list). Still HELD: the huma
 
 ### note · external:aide · 2026-12-06T22:23:01.716Z
 Tweak 3 added (Saved note: inline, gone after 10 s). Still HELD: asking the human if that is all.
+
+### note · external:aide · 2026-12-06T22:24:39.147Z
+Tweak 4 added (remove Box ID Look up). Still HELD pending the human saying that is all.
