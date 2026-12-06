@@ -126,3 +126,4 @@
 {"actor":"external:aide","at":"2026-12-06T20:00:28.173572Z","from":"pending","task":"tw-2bgc","to":"dropped"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:01:26.873684Z","from":"open","task":"tw-tpq6","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:01:26.898156Z","queue":"reprioritized"}
+{"actor":"agent:tag-by-id","at":"2026-12-06T20:09:07.418876Z","from":"claimed","task":"tw-tpq6","to":"built"}
