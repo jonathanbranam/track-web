@@ -4,7 +4,7 @@ title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:41:15.951140Z"
+updated_at = "2026-12-06T01:41:42.171821Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -67,3 +67,9 @@ integrated: 1b91c756880a24bb3d41f9a24582c11e6c9b31d7 (branch bridle/slow-glitch)
 
 ### note · agent:manager-1 · 2026-12-06T01:41:15.951Z
 ticket file moved to docs/tickets/resolved/slower-glitch-5vy5.md
+
+### note · agent:manager-1 · 2026-12-06T01:41:26.504Z
+cleanup: removed agent slow-glitch, origin branch bridle/slow-glitch, branch bridle/slow-glitch
+
+### note · agent:manager-1 · 2026-12-06T01:41:42.171Z
+Landed on dev as 1b91c75 and pushed; not on main. Preview check at 390x844: the page shows the block bar with 61%, Last error reading ERR 0x1229 RECIPIENT LOOKUP FAILED, and the Recipient field. One still frame only: pacing and movement rest on the worker's check; no real iPhone.
