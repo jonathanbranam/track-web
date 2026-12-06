@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { adminApi, type Gift } from './api'
 import { confirmDeleteGift } from './deleteTag'
@@ -7,6 +7,26 @@ import { formatScanTime, paperOptions, statusLabel, STATUSES, type Status } from
 import { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
 import TagPanel from './TagPanel'
+
+// How long a "Saved" note stays beside its field.
+const SAVED_NOTE_MS = 10000
+
+// A short-lived "Saved" flag: flash() shows it and a new flash restarts the wait; it clears after SAVED_NOTE_MS and when unmounted.
+function useSavedNote() {
+  const [on, setOn] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const flash = () => {
+    clearTimeout(timer.current)
+    setOn(true)
+    timer.current = setTimeout(() => setOn(false), SAVED_NOTE_MS)
+  }
+  const clear = () => {
+    clearTimeout(timer.current)
+    setOn(false)
+  }
+  return { on, flash, clear }
+}
 
 // One gift: its box ID shown large, its fields, and what can be done with it.
 export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: {
@@ -20,13 +40,13 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
   const [error, setError] = useState('')
   // The status being autosaved, then how it went.
   const [saving, setSaving] = useState<Status>()
-  const [saved, setSaved] = useState(false)
+  const statusSaved = useSavedNote()
   const [statusError, setStatusError] = useState('')
   // The paper list for the drop-down, and the paper being autosaved ('' is no paper), then how it went.
   const [papers, setPapers] = useState<string[]>([])
   const [papersError, setPapersError] = useState('')
   const [savingPaper, setSavingPaper] = useState<string>()
-  const [paperSaved, setPaperSaved] = useState(false)
+  const paperSaved = useSavedNote()
   const [paperError, setPaperError] = useState('')
 
   useEffect(() => {
@@ -35,11 +55,11 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
 
   const saveStatus = async (status: Status) => {
     setSaving(status)
-    setSaved(false)
+    statusSaved.clear()
     setStatusError('')
     try {
       onChange((await adminApi.setStatus(gift.id, status)).gift)
-      setSaved(true)
+      statusSaved.flash()
     } catch (e) {
       setStatusError(`Not saved: ${(e as Error).message}`)
     }
@@ -48,11 +68,11 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
 
   const savePaper = async (paper: string) => {
     setSavingPaper(paper)
-    setPaperSaved(false)
+    paperSaved.clear()
     setPaperError('')
     try {
       onChange((await adminApi.setPaper(gift.id, paper || null)).gift)
-      setPaperSaved(true)
+      paperSaved.flash()
     } catch (e) {
       setPaperError(`Not saved: ${(e as Error).message}`)
     }
@@ -101,22 +121,22 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
         />
       ) : (
         <>
-          {/* Edit, then the tag block, sit above the details so both show without scrolling on a phone. */}
+          {/* Edit sits above the details; an untagged gift's tag block does too, so it shows without scrolling on a phone. */}
           {!gift.retired && (
             <>
               <button
                 className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50"
                 disabled={!!saving}
                 onClick={() => {
-                  setSaved(false)
+                  statusSaved.clear()
                   setStatusError('')
                   setEditing(true)
                 }}
               >
                 Edit
               </button>
-              {/* Untagged: the Link a tag block open; tagged: one collapsed Replace tag button. */}
-              <TagPanel key={gift.publicId ?? 'none'} gift={gift} onChange={onChange} />
+              {/* Untagged: the Link a tag block open. A tagged gift's Replace tag sits below the details instead. */}
+              {!gift.publicId && <TagPanel key="none" gift={gift} onChange={onChange} />}
             </>
           )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-lg">
@@ -126,10 +146,12 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
             <dd>
               {gift.retired ? statusLabel(gift.status) : (
                 <>
-                  <select className={field} aria-label="Status" disabled={!!saving} value={saving ?? gift.status} onChange={(e) => saveStatus(e.target.value as Status)}>
-                    {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                  </select>
-                  <span role="status" className="text-sm text-green-400">{saving ? 'Saving...' : saved ? 'Saved' : ''}</span>
+                  <div className="flex items-center gap-2">
+                    <select className={`${field} flex-1`} aria-label="Status" disabled={!!saving} value={saving ?? gift.status} onChange={(e) => saveStatus(e.target.value as Status)}>
+                      {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                    </select>
+                    <span role="status" className="shrink-0 text-sm text-green-400">{saving ? 'Saving...' : statusSaved.on ? 'Saved' : ''}</span>
+                  </div>
                   {statusError && <p role="alert" className="text-sm text-red-400">{statusError}</p>}
                 </>
               )}
@@ -138,11 +160,13 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
             <dd>
               {gift.retired ? (gift.paper ?? '-') : (
                 <>
-                  <select className={field} aria-label="Paper" disabled={savingPaper !== undefined} value={savingPaper ?? gift.paper ?? ''} onChange={(e) => savePaper(e.target.value)}>
-                    <option value="">No paper</option>
-                    {paperOptions(papers, gift.paper ?? '').map((p) => <option key={p} value={p}>{p}</option>)}
-                  </select>
-                  <span role="status" className="text-sm text-green-400">{savingPaper !== undefined ? 'Saving...' : paperSaved ? 'Saved' : ''}</span>
+                  <div className="flex items-center gap-2">
+                    <select className={`${field} flex-1`} aria-label="Paper" disabled={savingPaper !== undefined} value={savingPaper ?? gift.paper ?? ''} onChange={(e) => savePaper(e.target.value)}>
+                      <option value="">No paper</option>
+                      {paperOptions(papers, gift.paper ?? '').map((p) => <option key={p} value={p}>{p}</option>)}
+                    </select>
+                    <span role="status" className="shrink-0 text-sm text-green-400">{savingPaper !== undefined ? 'Saving...' : paperSaved.on ? 'Saved' : ''}</span>
+                  </div>
                   {paperError && <p role="alert" className="text-sm text-red-400">{paperError}</p>}
                   {papersError && <p role="alert" className="text-sm text-red-400">Papers not loaded: {papersError}</p>}
                 </>
@@ -171,6 +195,8 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
               <Link to={`/clues?box=${gift.boxId}`} className="w-full py-2 rounded-xl bg-gray-700 text-center">
                 Clue in this present
               </Link>
+              {/* Tagged: one collapsed Replace tag button, which opens the tag block. */}
+              {gift.publicId && <TagPanel key={gift.publicId} gift={gift} onChange={onChange} />}
               <button className="w-full py-2 rounded-xl bg-gray-700 disabled:opacity-50" disabled={busy} onClick={() => setRetired(true)}>
                 Retire present
               </button>

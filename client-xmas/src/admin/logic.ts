@@ -19,6 +19,21 @@ export function statusLabel(status: Status): string {
   return STATUSES.find((s) => s.value === status)?.label ?? status
 }
 
+// One colour per status, from not started (red) to done (green); the label stays beside it. Used wherever a status is shown as a pill.
+const STATUS_PILL: Record<Status, string> = {
+  not_purchased: 'bg-red-600 text-white',
+  ordered: 'bg-amber-400 text-gray-900',
+  delivered: 'bg-blue-600 text-white',
+  in_hand: 'bg-teal-400 text-gray-900',
+  wrapped: 'bg-violet-600 text-white',
+  under_tree: 'bg-green-600 text-white',
+}
+
+/** The Tailwind classes for a status pill. */
+export function statusPillClass(status: Status): string {
+  return STATUS_PILL[status] ?? 'bg-gray-600 text-white'
+}
+
 /** The Gifts list's status filter; ALL_GIFTS shows every status. */
 export function filterByStatus<T extends { status: Status }>(gifts: T[], status: string): T[] {
   return status === ALL_GIFTS ? gifts : gifts.filter((g) => g.status === status)
@@ -162,11 +177,6 @@ export function parseTagInput(input: string): string | null {
   const fromLink = TAG_LINK.exec(text)
   if (fromLink) return fromLink[1]
   return BARE_TAG_ID.test(text) ? text : null
-}
-
-/** A typed box ID, ready to look up; spaces from copying handwriting are dropped. */
-export function cleanBoxId(input: string): string {
-  return input.replace(/\s+/g, '').toUpperCase()
 }
 
 /** The Gifts list's person filter: 'all' shows every gift, '' only gifts with no recipient (a blank recipient is stored as null, so '' never names a person). */

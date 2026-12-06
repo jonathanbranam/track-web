@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary } from './logic'
+import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -86,11 +86,6 @@ describe('admin logic', () => {
     expect(paperOptions(['black trees'], 'gold star')).toEqual(['black trees', 'gold star'])
     expect(paperOptions(['black trees'], 'Black Trees')).toEqual(['black trees'])
     expect(paperOptions(['black trees'], ' ')).toEqual(['black trees'])
-  })
-
-  it('cleans a typed box ID', () => {
-    expect(cleanBoxId(' ab c d ')).toBe('ABCD')
-    expect(cleanBoxId('  ')).toBe('')
   })
 
   it('reads a bare tag ID, trimmed and lower-cased', () => {
@@ -237,6 +232,11 @@ describe('admin logic', () => {
     expect(filterByStatus(rows, ALL_GIFTS)).toHaveLength(2)
     expect(filterByStatus(rows, 'in_hand')).toEqual([rows[1]])
     expect(statusLabel('under_tree')).toBe('Under the tree')
+  })
+
+  it('gives every status its own pill colour', () => {
+    const pills = STATUSES.map((s) => statusPillClass(s.value))
+    expect(new Set(pills).size).toBe(STATUSES.length)
   })
 
   it('reads an import file as a list', () => {

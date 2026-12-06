@@ -256,5 +256,4 @@ export const adminApi = {
     request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', changes),
   setGiftRetired: (id: number, retired: boolean) =>
     request<{ gift: Gift }>(`/gifts/${id}/${retired ? 'retire' : 'unretire'}`, 'POST'),
-  giftByBoxId: (boxId: string) => request<{ gift: Gift }>(`/gifts/box/${encodeURIComponent(boxId)}`),
 }

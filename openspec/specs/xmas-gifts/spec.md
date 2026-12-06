@@ -151,7 +151,11 @@ Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered
 
 #### Scenario: Change status from the gift's page
 - **WHEN** the admin picks another status in the drop-down on a gift's page (not retired)
-- **THEN** it is saved at once, with no Save button, and "Saved" is shown; if saving fails, an error is shown and the drop-down goes back to the stored status
+- **THEN** it is saved at once, with no Save button, and "Saved" is shown inline on the same row as the drop-down, and clears after 10 seconds (a new pick restarts the 10 seconds; nothing shifts); if saving fails, an error is shown (it stays until the next try) and the drop-down goes back to the stored status
+
+#### Scenario: Status pill in the Gifts list
+- **WHEN** the admin views the Gifts list
+- **THEN** each card shows its status as a coloured pill beside the "Status:" label, one colour per status (Not purchased red, Ordered amber, Delivered blue, In hand teal, Wrapped violet, Under the tree green), with the label text as well as the colour; the colours come from one map in the client
 
 ### Requirement: Remembered wrapping papers
 Wrapping paper SHALL be free text, at most 100 characters, and SHALL be stored trimmed, with inner spaces collapsed, in lowercase. The admin SHALL be offered one list, sorted A-Z without duplicates: the canonical papers (a constant on the server: mario santa, pastel trees, colored snowflakes, snowman, red snowflakes, gold snowflakes, green grid, brown pines, green trees) plus every other paper on a gift. A migration lowercases papers already stored.
@@ -177,10 +181,10 @@ Wherever the admin chooses a wrapping paper (the gift form and linking a tag to 
 
 #### Scenario: Pick a paper on the gift page
 - **WHEN** the admin picks a paper in the gift page's Paper drop-down (not in the edit form)
-- **THEN** it saves at once and shows "Saved", as Status does; "No paper" clears it; a paper not in the list is shown as the first option, and a retired gift shows its paper as plain text
+- **THEN** it saves at once and shows "Saved" inline beside the drop-down for 10 seconds, as Status does; "No paper" clears it; a paper not in the list is shown as the first option, and a retired gift shows its paper as plain text
 
 ### Requirement: Admin list, reassignment and lookup
-The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper, status, notes and every scan (who and when), change or clear a gift's recipient, note, paper or notes, change its status, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
+The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper, status, notes and every scan (who and when), change or clear a gift's recipient, note, paper or notes, change its status, and find a gift by box ID in the Gifts list search (there is no separate Box ID look-up; a retired gift is found under Show retired). Reassignment SHALL NOT change either ID.
 
 #### Scenario: Reassign
 - **WHEN** the admin changes a gift's recipient
@@ -237,7 +241,7 @@ The admin's Gifts list SHALL show each gift's status and offer a person filter, 
 - **THEN** only gifts meeting both are listed
 
 ### Requirement: Admin screens
-The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to retire or delete tags, to record and edit what each gift is, its wrapping paper and its recipient, to delete a gift's tag from its page or edit form, and to list all gifts and look one up by box ID. Any other user SHALL see only the player screens.
+The `client-xmas` app SHALL give the admin, on a phone, screens to generate a batch of tag IDs and copy or download their URLs as plain text or CSV, to retire or delete tags, to record and edit what each gift is, its wrapping paper and its recipient, to delete a gift's tag from its page or edit form, and to list all gifts and find one by box ID in the search. Any other user SHALL see only the player screens.
 
 #### Scenario: Open a gift by box ID
 - **WHEN** the admin taps the box ID on a Gifts list row
@@ -253,7 +257,15 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
-- **THEN** its box ID is shown large, then an Edit button and the tag block come first (the page's topmost controls, above the details): a single Replace tag button that opens the tag box, which starts closed and has no wrapping paper field; then its What it is, paper (a drop-down that saves as soon as it is picked, like status), status (a drop-down that saves as soon as it is picked) and recipient; then Clue in this present, Retire present and Delete
+- **THEN** its box ID is shown large, then an Edit button; then its What it is, paper (a drop-down that saves as soon as it is picked, like status), status (a drop-down that saves as soon as it is picked) and recipient; then Clue in this present, then a single Replace tag button (between Clue and Retire) that opens the tag box, which starts closed and has no wrapping paper field; then Retire present and Delete
+
+#### Scenario: Untagged gift layout
+- **WHEN** the admin opens a gift with no tag
+- **THEN** its box ID is shown large, then an Edit button and the Link a tag block (open) come first, above the details; the details, Clue in this present, Retire present and Delete follow
+
+#### Scenario: Tagging an untagged gift
+- **WHEN** the admin links or scans a tag on an untagged gift's page
+- **THEN** the page switches to the tagged layout: the Replace tag button moves below the details, between Clue in this present and Retire present
 
 #### Scenario: Edit a gift
 - **WHEN** the admin taps Edit on a gift, on its page or in the Gifts list

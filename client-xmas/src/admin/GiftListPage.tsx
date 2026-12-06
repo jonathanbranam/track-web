@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { adminApi, ApiError, type Gift } from './api'
-import { ALL_GIFTS, cleanBoxId, familyNames, filterByStatus, filterGifts, IN_APP, STATUSES, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices, retiredParam, statusParam } from './logic'
+import { ALL_GIFTS, familyNames, filterByStatus, filterGifts, IN_APP, STATUSES, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices, retiredParam, statusParam } from './logic'
 import { useFamily } from './useFamily'
 import GiftCard from './GiftCard'
 import GiftForm from './GiftForm'
@@ -9,9 +9,6 @@ import ImportGifts from './ImportGifts'
 
 export default function GiftListPage() {
   const [gifts, setGifts] = useState<Gift[]>()
-  const [boxId, setBoxId] = useState('')
-  const [found, setFound] = useState<Gift>()
-  const [lookupError, setLookupError] = useState('')
   const [error, setError] = useState('')
   const [typingTag, setTypingTag] = useState(false)
   const [tagInput, setTagInput] = useState('')
@@ -41,16 +38,9 @@ export default function GiftListPage() {
     adminApi.gifts().then((r) => setGifts(r.gifts), (e: Error) => setError(e.message))
   }, [])
 
-  // The looked-up card and the list can show the same gift.
-  const saved = (next: Gift) => {
-    setGifts((all) => all?.map((g) => (g.id === next.id ? next : g)))
-    setFound((f) => (f?.id === next.id ? next : f))
-  }
+  const saved = (next: Gift) => setGifts((all) => all?.map((g) => (g.id === next.id ? next : g)))
 
-  const deleted = (gone: Gift) => {
-    setGifts((all) => all?.filter((g) => g.id !== gone.id))
-    setFound((f) => (f?.id === gone.id ? undefined : f))
-  }
+  const deleted = (gone: Gift) => setGifts((all) => all?.filter((g) => g.id !== gone.id))
 
   const retiredCount = giftsByRetired(gifts ?? [], true).length
   // With nothing left retired the toggle goes away, so fall back to the gifts in use.
@@ -59,19 +49,6 @@ export default function GiftListPage() {
   const unassigned = viewingRetired ? 0 : listed?.filter((g) => !g.recipient).length ?? 0
   const shown = listed && filterByStatus(filterGifts(listed, person, text), status)
   const filtering = person !== ALL_GIFTS || status !== ALL_GIFTS || text.trim() !== ''
-
-  const lookUp = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const id = cleanBoxId(boxId)
-    if (!id) return
-    setFound(undefined)
-    setLookupError('')
-    try {
-      setFound((await adminApi.giftByBoxId(id)).gift)
-    } catch (err) {
-      setLookupError((err as Error).message)
-    }
-  }
 
   // A tag typed by hand (read off a phone): a known tag opens its page, where a blank one offers New present.
   const openTag = async (e: React.FormEvent) => {
@@ -134,25 +111,6 @@ export default function GiftListPage() {
         />
       )}
       {adding === 'import' && <ImportGifts onImported={(made) => setGifts((all) => [...(all ?? []), ...made])} />}
-      <form className="flex gap-2" onSubmit={lookUp}>
-        <input
-          className="flex-1 min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 uppercase font-mono"
-          placeholder="Box ID"
-          autoCapitalize="characters"
-          autoCorrect="off"
-          maxLength={8}
-          value={boxId}
-          onChange={(e) => setBoxId(e.target.value)}
-        />
-        <button className="px-4 rounded-lg bg-violet-600">Look up</button>
-      </form>
-      {lookupError && <p role="alert" className="text-red-400">{lookupError}</p>}
-      {found && (
-        <div className="rounded-xl border-2 border-violet-500">
-          <GiftCard gift={found} onSaved={saved} onDeleted={deleted} />
-        </div>
-      )}
-
       <h2 className="font-semibold mt-2">{viewingRetired ? 'Retired gifts' : 'All gifts'}{listed ? ` (${listed.length})` : ''}</h2>
       {retiredCount > 0 && (
         <button className="self-start text-violet-400 underline" onClick={() => setShowRetired(!viewingRetired)}>
