@@ -62,3 +62,9 @@ Simplified, the human ~9:05 PM ET via aide (verbatim):
 > It could be just "Tag registry            XXXXXX____" similar to that
 
 - This overrides the bar details above: the Tag registry panel is just its label and a block bar in the value spot (filled blocks then empty ones), filling up and falling back. No percentage, no extra status line. Stage 3 erratic, stage 4 full and still, reduced motion still.
+
+Corrected, the human ~9:07 PM ET via aide (verbatim):
+
+> "Tag registry            XXXXXX____. 61%"
+
+- Final form: label, block bar, then the percentage, e.g. `Tag registry      ██████░░░░ 61%`. The % moves with the bar. Still no extra status line.
