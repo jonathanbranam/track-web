@@ -144,3 +144,5 @@
 {"actor":"external:aide","at":"2026-12-06T20:39:39.200398Z","from":"pending","task":"tw-cje9","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:45:25.434511Z","from":"open","task":"tw-cje9","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:45:25.458740Z","queue":"reprioritized"}
+{"actor":"agent:paper-list","at":"2026-12-06T20:49:14.745433Z","from":"claimed","task":"tw-cje9","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T20:49:21.573278Z","from":"built","task":"tw-cje9","to":"integrated"}
