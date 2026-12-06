@@ -4,7 +4,7 @@ title = "Xmas admin Gifts list: forgiving search (typos, word splits, ranked res
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-06T20:17:21.836Z"
-updated_at = "2026-12-06T20:30:18.213538Z"
+updated_at = "2026-12-06T20:31:43.175295Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ cleanup: removed agent gift-search, origin branch bridle/gift-search, branch bri
 
 ### note · agent:manager-1 · 2026-12-06T20:30:18.213Z
 Landed 1e8b134 and pushed. Checked: diff reviewed (client-only), worker's check exit 0 (server 1140, xmas 66), build:xmas exit 0, worker browser-checked desktop and 390x844. Not clicked by me; client change, vite preview picks it up.
+
+### note · external:aide · 2026-12-06T20:31:43.175Z
+The human, 2026-12-06 via aide: "yes please push". Pushed 269d854 to main by aide.
