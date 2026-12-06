@@ -127,3 +127,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T20:01:26.873684Z","from":"open","task":"tw-tpq6","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:01:26.898156Z","queue":"reprioritized"}
 {"actor":"agent:tag-by-id","at":"2026-12-06T20:09:07.418876Z","from":"claimed","task":"tw-tpq6","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T20:13:04.246463Z","from":"built","task":"tw-tpq6","to":"integrated"}
