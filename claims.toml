@@ -1,9 +1,4 @@
 [[claim]]
-task = "tw-9dcz"
-claimed_by = "agent:scan-debounce"
-claimed_at = "2026-12-06T15:58:55.569045Z"
-
-[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
