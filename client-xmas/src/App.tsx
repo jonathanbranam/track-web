@@ -7,6 +7,7 @@ import LoggedOutScan from './player/LoggedOutScan'
 import FoundGiftPage from './player/FoundGiftPage'
 import TagsPage from './admin/TagsPage'
 import GiftByIdPage from './admin/GiftByIdPage'
+import NewGiftPage from './admin/NewGiftPage'
 import WriteTagsPage from './admin/WriteTagsPage'
 import { isAdmin } from './admin/logic'
 import { rememberGiftPath } from './returnPath'
@@ -146,6 +147,7 @@ function AppShell() {
         <Route path="/beta" element={<BetaPage />} />
         <Route path="/" element={page(<HomePage viewAs={viewAs} />)} />
         {isAdmin(userId) && !viewAs && <Route path="/tags" element={page(<TagsPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/gifts/new" element={page(<NewGiftPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/gifts/:id" element={page(<GiftByIdPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage />)} />}

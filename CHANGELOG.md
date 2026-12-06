@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Xmas admin Gifts list: one New gift button opens a New gift page with Has a tag, No tag yet and Import JSON, instead of three inline controls (tw-ezdk).
 - Xmas admin gift page and Gifts list: a tagged gift's Replace tag sits below the details, between Clue and Retire (untagged keeps Link a tag at the top); the list shows status as a colour pill; "Saved" sits beside Status and Paper and clears after 10 s; the Box ID "Look up" is removed (the search finds a box ID and Enter opens it) (tw-e7uu).
 - Xmas admin Gifts list: Status and Show retired are kept in the URL (`status`, `retired=1`, omitted at default) like Person and search, so Back from a gift restores all four controls and reload keeps them (tw-xb9j).
 - Xmas admin gift page: the Paper row is an instant-save drop-down like Status (Saving... / Saved, same error text), offering the papers in use plus "No paper" and the gift's current paper; new names are still typed in the Edit form, and a retired gift shows its paper as text (tw-7kx5).

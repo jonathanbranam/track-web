@@ -124,8 +124,12 @@ The admin SHALL be able to check whether a scanned tag is blank, and bind a blan
 ### Requirement: Gifts without a tag
 The admin SHALL be able to create a gift with no tag: what it is, an optional recipient, a status and notes. Every gift SHALL get its box ID when created and SHALL keep it. A gift with no tag SHALL have no public ID or URL. The admin SHALL be able to delete a gift, with its scans and its tag if it has one.
 
+#### Scenario: One New gift button
+- **WHEN** the admin opens the Gifts page
+- **THEN** the only add control above the filters is one New gift button, which opens `/gifts/new`: a page with three labelled sections (Has a tag, No tag yet, Import JSON); Back to gifts returns to the list with its filters, and after an import a button returns to the list
+
 #### Scenario: New gift from the list
-- **WHEN** the admin taps New gift (no tag) on the Gifts page and saves
+- **WHEN** the admin saves the No tag yet form on the New gift page
 - **THEN** the gift is created and its page shows the box ID large; wrapping paper can be set there later
 
 ### Requirement: Import gifts
@@ -252,7 +256,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (see "Wrapping paper field"), and an optional recipient button for each family member (and for the gift's current recipient if not one of them), saved together
 
 #### Scenario: New present from a typed tag
-- **WHEN** the admin taps New present on the Gifts page and types a tag ID, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed
+- **WHEN** the admin types a tag ID in the Has a tag section of the New gift page, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed
 - **THEN** a known tag opens `/g/<id>` (lower-case), where a blank tag offers Pick a gift and New present and an assigned tag shows its gift; an unknown ID shows "No such tag" and creates nothing
 
 #### Scenario: Scan an assigned tag

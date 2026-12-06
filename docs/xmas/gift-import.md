@@ -1,6 +1,6 @@
 # Xmas gift import (JSON)
 
-On `xmas.branam.us`, the admin's Gifts page has **Import JSON**: paste a list or
+On `xmas.branam.us`, the admin's **New gift** page (the button on the Gifts page) has **Import JSON**: paste a list or
 pick a `.json` file. Each entry becomes a new gift with no tag and its own box ID.
 
 ```json

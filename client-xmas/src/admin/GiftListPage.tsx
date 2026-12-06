@@ -1,18 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { adminApi, ApiError, type Gift } from './api'
-import { ALL_GIFTS, familyNames, filterByStatus, filterGifts, IN_APP, STATUSES, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices, retiredParam, statusParam } from './logic'
+import { adminApi, type Gift } from './api'
+import { ALL_GIFTS, familyNames, filterByStatus, filterGifts, STATUSES, giftsByRetired, NO_RECIPIENT, personChoices, retiredParam, statusParam } from './logic'
 import { useFamily } from './useFamily'
 import GiftCard from './GiftCard'
-import GiftForm from './GiftForm'
-import ImportGifts from './ImportGifts'
 
 export default function GiftListPage() {
   const [gifts, setGifts] = useState<Gift[]>()
   const [error, setError] = useState('')
-  const [typingTag, setTypingTag] = useState(false)
-  const [tagInput, setTagInput] = useState('')
-  const [tagError, setTagError] = useState('')
   // Person, search, status and show-retired live in the URL, so opening a gift and going Back restores them.
   const [params, setParams] = useSearchParams()
   const person = params.get('person') ?? ALL_GIFTS
@@ -30,7 +25,6 @@ export default function GiftListPage() {
   const setText = (v: string) => setParam('q', v)
   const setStatus = (v: string) => setParam('status', v === ALL_GIFTS ? null : v)
   const setShowRetired = (on: boolean) => setParam('retired', on ? '1' : null)
-  const [adding, setAdding] = useState<'gift' | 'import'>()
   const navigate = useNavigate()
   const { family, problem } = useFamily()
 
@@ -50,67 +44,11 @@ export default function GiftListPage() {
   const shown = listed && filterByStatus(filterGifts(listed, person, text), status)
   const filtering = person !== ALL_GIFTS || status !== ALL_GIFTS || text.trim() !== ''
 
-  // A tag typed by hand (read off a phone): a known tag opens its page, where a blank one offers New present.
-  const openTag = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const publicId = parseTagInput(tagInput)
-    if (!publicId) {
-      setTagError('Type a tag ID or its https://xmas.branam.us/g/ link')
-      return
-    }
-    setTagError('')
-    try {
-      await adminApi.tag(publicId)
-    } catch (err) {
-      setTagError(err instanceof ApiError && err.status === 404 ? 'No such tag' : (err as Error).message)
-      return
-    }
-    setTagInput('')
-    setTypingTag(false)
-    navigate(`/g/${publicId}`, { state: IN_APP })
-  }
-
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      <button className="w-full py-3 rounded-xl bg-green-700 font-semibold" onClick={() => setTypingTag((on) => !on)}>
-        New present
+      <button className="w-full py-3 rounded-xl bg-green-700 font-semibold" onClick={() => navigate('/gifts/new')}>
+        New gift
       </button>
-      {typingTag && (
-        <form className="flex flex-col gap-2" onSubmit={openTag}>
-          <div className="flex gap-2">
-            <input
-              className="flex-1 min-w-0 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 font-mono"
-              placeholder="Tag ID or link"
-              aria-label="Tag ID or link"
-              autoCapitalize="none"
-              autoCorrect="off"
-              value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
-            />
-            <button className="px-4 rounded-lg bg-violet-600">Open</button>
-          </div>
-          {tagError && <p role="alert" className="text-red-400">{tagError}</p>}
-        </form>
-      )}
-      <div className="grid grid-cols-2 gap-2">
-        <button className="py-2 rounded-xl bg-gray-700" onClick={() => setAdding(adding === 'gift' ? undefined : 'gift')}>
-          New gift (no tag)
-        </button>
-        <button className="py-2 rounded-xl bg-gray-700" onClick={() => setAdding(adding === 'import' ? undefined : 'import')}>
-          Import JSON
-        </button>
-      </div>
-      {adding === 'gift' && (
-        <GiftForm
-          onSaved={(gift) => {
-            setGifts((all) => [...(all ?? []), gift])
-            setAdding(undefined)
-            navigate(`/gifts/${gift.id}`)
-          }}
-          onCancel={() => setAdding(undefined)}
-        />
-      )}
-      {adding === 'import' && <ImportGifts onImported={(made) => setGifts((all) => [...(all ?? []), ...made])} />}
       <h2 className="font-semibold mt-2">{viewingRetired ? 'Retired gifts' : 'All gifts'}{listed ? ` (${listed.length})` : ''}</h2>
       {retiredCount > 0 && (
         <button className="self-start text-violet-400 underline" onClick={() => setShowRetired(!viewingRetired)}>
