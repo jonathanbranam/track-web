@@ -6,6 +6,8 @@ import OldTagChoice from './OldTagChoice'
 // A gift's tag: scan one (or a replacement), or retire it.
 export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gift: Gift) => void }) {
   const [oldTag, setOldTag] = useState<OldTag>('retire')
+  // A gift with a tag shows its tag block only when the admin opens it.
+  const [open, setOpen] = useState(!gift.publicId)
   const [seconds, setSeconds] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -56,9 +58,22 @@ export default function TagPanel({ gift, onChange }: { gift: Gift; onChange: (gi
       onChange((await adminApi.gift(gift.id)).gift)
     })
 
+  // A tagged gift shows one "Replace tag" button; tapping it opens the block, and the same button closes it.
+  const toggle = (
+    <button
+      className="py-2 rounded-xl border border-gray-600"
+      aria-expanded={open}
+      aria-controls="tag-panel"
+      onClick={() => setOpen(!open)}
+    >
+      Replace tag
+    </button>
+  )
+  if (gift.publicId && !open) return toggle
+
   return (
-    <section aria-label="Tag" className="rounded-xl border border-gray-700 p-3 flex flex-col gap-3">
-      <h2 className="font-semibold">{gift.publicId ? 'Replace tag' : 'Link a tag'}</h2>
+    <section id="tag-panel" aria-label="Tag" className="rounded-xl border border-gray-700 p-3 flex flex-col gap-3">
+      {gift.publicId ? toggle : <h2 className="font-semibold">Link a tag</h2>}
       {waiting ? (
         <>
           <p role="status" className="text-center text-xl text-amber-300">Touch the phone to the tag now ({seconds}s)</p>

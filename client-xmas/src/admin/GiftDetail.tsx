@@ -107,7 +107,6 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
               {gift.scans.map((s, i) => <li key={i}>Scanned by {s.userName}, {formatScanTime(s.scannedAt)}</li>)}
             </ul>
           )}
-          {!gift.retired && <TagPanel key={gift.publicId ?? 'none'} gift={gift} onChange={onChange} />}
           {gift.retired ? (
             <button className="w-full py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50" disabled={busy} onClick={() => setRetired(false)}>
               Un-retire
@@ -133,6 +132,8 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
               </button>
             </>
           )}
+          {/* After Edit, so Edit stays the topmost button; the tag block is collapsed by default. */}
+          {!gift.retired && <TagPanel key={gift.publicId ?? 'none'} gift={gift} onChange={onChange} />}
           <button className="w-full py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
             {gift.publicId ? 'Delete tag and gift' : 'Delete gift'}
           </button>

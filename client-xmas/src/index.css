@@ -11,3 +11,18 @@
 body {
   touch-action: manipulation;
 }
+
+/* Every clickable control shows the hand cursor; Tailwind v4's preflight no longer sets it on buttons. */
+button,
+[role="button"],
+summary,
+select,
+label[for],
+a[href] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
