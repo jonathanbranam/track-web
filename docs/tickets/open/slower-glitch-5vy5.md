@@ -22,3 +22,9 @@ In `client-xmas/src/player/BrokenSystem.tsx` and `player/broken.css`:
 - Recipient flicker: from every 450 ms to about every 1200 ms.
 - Everything else about 1.5x slower: the title letter swap (300 ms tick), the CSS title split and panel tear durations (including the stage 2/3 overrides), the stage 3 eye pulse, and the rogue AI typing speed (55 ms/char). Keep the stage 2 reboot pattern as is.
 - Keep the look; this is pacing only. Reduced motion behaviour unchanged.
+
+Added, the human ~8:35 PM ET via aide (verbatim):
+
+> let's add some different errors as well, since the field is there to use
+
+- The "Last error" panel (`statusPanels` in `player/system.ts`) shows one fixed code per stage today. Make it cycle through a handful of different error lines per stage (e.g. `ERR 0x1225`, `SEGFAULT in nice_list.c`, `CHECKSUM MISMATCH: tag registry`, `TIMEOUT: north_pole_db`), changing every few seconds, at the slower pace above. Stage 3's should sound like the rogue AI. Static (one line) with reduced motion. Nothing in them may hint at a recipient or gift.
