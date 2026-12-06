@@ -4,7 +4,7 @@ title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:23:57.417835Z"
+updated_at = "2026-12-06T01:24:50.126525Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "5vy5"
@@ -19,3 +19,9 @@ readied by external:aide
 
 ### note · external:aide · 2026-12-06T01:23:57.417Z
 Readied by aide: pacing fix the human asked for.
+
+### note · external:aide · 2026-12-06T01:24:34.687Z
+Scope added by aide from the human: "let's add some different errors as well, since the field is there to use". The Last error panel cycles through varied error lines. See the ask.
+
+### note · external:aide · 2026-12-06T01:24:50.126Z
+Refined by the human: "receipient changes should be one error type, other glitches should return a different error number". Last error now follows whichever glitch fired; see the ask.
