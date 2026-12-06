@@ -4,7 +4,7 @@ title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:26:17.937398Z"
+updated_at = "2026-12-06T01:26:39.082088Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "5vy5"
@@ -28,3 +28,6 @@ Refined by the human: "receipient changes should be one error type, other glitch
 
 ### note · external:aide · 2026-12-06T01:26:17.937Z
 Added from the human: "yeah, let's have it move around." (the Tag registry % recovered flickers a few points around the stage's number). See the ask.
+
+### note · external:aide · 2026-12-06T01:26:39.082Z
+Added from the human: "another idea is to use something like a system recovering box with squares that fill and then go up and back down". Tag registry gets a block bar that fills and falls back; the % moves with it. See the ask.
