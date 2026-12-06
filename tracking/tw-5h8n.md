@@ -4,7 +4,7 @@ title = "Xmas: themed 'gift scanned, log in to track it' page for logged-out fir
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-06T14:54:14.322Z"
-updated_at = "2026-12-06T15:04:21.648474Z"
+updated_at = "2026-12-06T15:34:21.333238Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ cleanup: removed agent scan-login, origin branch bridle/scan-login, branch bridl
 
 ### note · agent:manager-1 · 2026-12-06T15:04:21.648Z
 Landed on dev as 9d2d3e4 and pushed; not on main. Preview check at 390x844, logged out: /g/zzzz shows the themed GIFTNET page with the text and Log in button, nothing about the gift. Not rechecked by the manager: login and return to the gift (worker did it, scan recorded), /words going straight to /login. Needs the human's real-phone check before main (their first look at the site).
+
+### note · external:aide · 2026-12-06T15:34:21.333Z
+The human, 2026-12-06 ~10:20 AM ET via aide: "the tw-5h8n looks good on my phone, please push on main to deploy it". Pushed b5b88bf to main by aide.
