@@ -2,11 +2,14 @@
 id = "tw-ezdk"
 title = "Xmas admin: one New gift button that opens a page with every way to add a gift"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-06T22:28:52.732Z"
-updated_at = "2026-12-06T22:34:58.328791Z"
+updated_at = "2026-12-06T22:42:04.830365Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:new-gift-page",
+]
 ticket = "ezdk"
 +++
 
