@@ -2,9 +2,9 @@
 id = "tw-dgth"
 title = "Xmas admin Gifts list: forgiving search (typos, word splits, ranked results, ID jump, kept on return)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-06T20:17:21.836Z"
-updated_at = "2026-12-06T20:17:53.542230Z"
+updated_at = "2026-12-06T20:23:23.150095Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "dgth"

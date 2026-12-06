@@ -134,3 +134,4 @@
 {"actor":"external:aide","at":"2026-12-06T20:17:26.289275Z","from":"pending","task":"tw-dgth","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:21:09.095012Z","from":"open","task":"tw-94sf","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-06T20:21:12.932008Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-06T20:23:23.150095Z","from":"open","task":"tw-dgth","to":"planned"}
