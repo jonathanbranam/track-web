@@ -101,3 +101,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T04:17:37.428259Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-06T04:23:04.637259Z","from":"open","task":"tw-k7wf","to":"planned"}
 {"actor":"agent:quiet-retry","at":"2026-12-06T04:25:56.224260Z","from":"claimed","task":"tw-k7wf","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-06T04:26:02.953410Z","from":"built","task":"tw-k7wf","to":"integrated"}
