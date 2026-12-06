@@ -2,9 +2,9 @@
 id = "tw-7kx5"
 title = "Xmas admin gift page: paper as an instant-save dropdown, like Status"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-06T21:14:08.010Z"
-updated_at = "2026-12-06T21:14:12.324800Z"
+updated_at = "2026-12-06T21:19:55.139459Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "7kx5"
@@ -19,3 +19,6 @@ readied by external:aide
 
 ### note · external:aide · 2026-12-06T21:14:12.324Z
 Readied by aide: self-evident (same pattern as Status). The human wants it before the next push.
+
+### note · external:orchestrator · 2026-12-06T21:19:55.139Z
+orchestrator: planned and queued after settle. Model: Haiku. Client-only (GiftDetail.tsx, reuse the Status row's save pattern); browser check at 390x844 required (pick, Saved, reload kept).
