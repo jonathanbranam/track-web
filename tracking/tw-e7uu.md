@@ -4,7 +4,7 @@ title = "Xmas admin gift page: Replace tag goes below the details, between Clue 
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-06T22:20:11.419Z"
-updated_at = "2026-12-06T22:40:32.962903Z"
+updated_at = "2026-12-06T22:40:47.746586Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -63,3 +63,9 @@ integrated: 86832a545ca95bbc5807a3483d49f0ea38d3e605 (branch bridle/gift-tweaks)
 
 ### note · agent:manager-1 · 2026-12-06T22:40:32.962Z
 ticket file moved to docs/tickets/resolved/xmas-admin-gift-page-e7uu.md
+
+### note · agent:manager-1 · 2026-12-06T22:40:43.685Z
+cleanup: removed agent gift-tweaks, origin branch bridle/gift-tweaks, branch bridle/gift-tweaks
+
+### note · agent:manager-1 · 2026-12-06T22:40:47.746Z
+Landed 86832a5 and pushed. Checked: diff stat read, worker's check exit 0 (server 1149, client 68), build:xmas exit 0, worker browser-checked all four parts at 390x844 (tag block order untagged and tagged, status pills, inline Saved gone after ~11 s, no Box ID field and Enter on a typed box ID opens the gift). Link was checked by typed ID, not a physical scan. Not clicked by me.
