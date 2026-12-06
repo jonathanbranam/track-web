@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, urlCsv, urlText, importSummary } from './logic'
+import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, tagCopyText, blankTags, cleanBoxId, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -276,5 +276,22 @@ describe('retryQuietly', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('URL params for the Gifts list', () => {
+  it('reads a known status and falls back to All for a missing or unknown one', () => {
+    expect(statusParam('ordered')).toBe('ordered')
+    expect(statusParam('under_tree')).toBe('under_tree')
+    expect(statusParam(ALL_GIFTS)).toBe(ALL_GIFTS)
+    expect(statusParam(null)).toBe(ALL_GIFTS)
+    expect(statusParam('nonsense')).toBe(ALL_GIFTS)
+  })
+
+  it('turns Show retired on only for retired=1', () => {
+    expect(retiredParam('1')).toBe(true)
+    expect(retiredParam(null)).toBe(false)
+    expect(retiredParam('0')).toBe(false)
+    expect(retiredParam('true')).toBe(false)
   })
 })

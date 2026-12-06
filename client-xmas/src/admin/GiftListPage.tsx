@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { adminApi, ApiError, type Gift } from './api'
-import { ALL_GIFTS, cleanBoxId, familyNames, filterByStatus, filterGifts, IN_APP, STATUSES, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices } from './logic'
+import { ALL_GIFTS, cleanBoxId, familyNames, filterByStatus, filterGifts, IN_APP, STATUSES, giftsByRetired, NO_RECIPIENT, parseTagInput, personChoices, retiredParam, statusParam } from './logic'
 import { useFamily } from './useFamily'
 import GiftCard from './GiftCard'
 import GiftForm from './GiftForm'
@@ -16,10 +16,12 @@ export default function GiftListPage() {
   const [typingTag, setTypingTag] = useState(false)
   const [tagInput, setTagInput] = useState('')
   const [tagError, setTagError] = useState('')
-  // Search and person live in the URL, so opening a gift and going Back restores them.
+  // Person, search, status and show-retired live in the URL, so opening a gift and going Back restores them.
   const [params, setParams] = useSearchParams()
   const person = params.get('person') ?? ALL_GIFTS
   const text = params.get('q') ?? ''
+  const status = statusParam(params.get('status'))
+  const showRetired = retiredParam(params.get('retired'))
   const setParam = (key: string, value: string | null) =>
     setParams((p) => {
       const next = new URLSearchParams(p)
@@ -29,8 +31,8 @@ export default function GiftListPage() {
     }, { replace: true })
   const setPerson = (v: string) => setParam('person', v === ALL_GIFTS ? null : v)
   const setText = (v: string) => setParam('q', v)
-  const [showRetired, setShowRetired] = useState(false)
-  const [status, setStatus] = useState(ALL_GIFTS)
+  const setStatus = (v: string) => setParam('status', v === ALL_GIFTS ? null : v)
+  const setShowRetired = (on: boolean) => setParam('retired', on ? '1' : null)
   const [adding, setAdding] = useState<'gift' | 'import'>()
   const navigate = useNavigate()
   const { family, problem } = useFamily()

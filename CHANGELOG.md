@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Xmas admin Gifts list: Status and Show retired are kept in the URL (`status`, `retired=1`, omitted at default) like Person and search, so Back from a gift restores all four controls and reload keeps them (tw-xb9j).
 - Xmas admin gift page: the Paper row is an instant-save drop-down like Status (Saving... / Saved, same error text), offering the papers in use plus "No paper" and the gift's current paper; new names are still typed in the Edit form, and a retired gift shows its paper as text (tw-7kx5).
 - Xmas admin gift page: for a gift that isn't retired, Edit and the tag block (Scan tag now with the type-ID row, or the Replace tag toggle) now sit directly under the box ID, above the details, so both show on a 390x844 phone without scrolling; Clue in this present, Retire present and Delete keep their order below (tw-a4vf).
 - Xmas: a gift scan is stored only if that player has no scan of that gift on the same project day (4 AM ET boundary), keeping the earliest, so admin scan history shows one line per player per day; a repeat scan still opens the gift (tw-9dcz).
