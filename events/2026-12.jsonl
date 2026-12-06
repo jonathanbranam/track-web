@@ -140,3 +140,5 @@
 {"actor":"agent:manager-1","at":"2026-12-06T20:25:30.856278Z","from":"built","task":"tw-94sf","to":"integrated"}
 {"actor":"agent:gift-search","at":"2026-12-06T20:29:55.256417Z","from":"claimed","task":"tw-dgth","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-06T20:30:05.311513Z","from":"built","task":"tw-dgth","to":"integrated"}
+{"actor":"human","at":"2026-12-06T20:39:34.911Z","from":"","task":"tw-cje9","to":"pending"}
+{"actor":"external:aide","at":"2026-12-06T20:39:39.200398Z","from":"pending","task":"tw-cje9","to":"open"}
