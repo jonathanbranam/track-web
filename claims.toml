@@ -1,9 +1,4 @@
 [[claim]]
-task = "tw-2enp"
-claimed_by = "agent:count-words"
-claimed_at = "2026-12-06T01:22:59.037514Z"
-
-[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"

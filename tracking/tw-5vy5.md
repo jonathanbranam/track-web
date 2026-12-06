@@ -4,7 +4,7 @@ title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:24:50.126525Z"
+updated_at = "2026-12-06T01:26:17.937398Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "5vy5"
@@ -25,3 +25,6 @@ Scope added by aide from the human: "let's add some different errors as well, si
 
 ### note · external:aide · 2026-12-06T01:24:50.126Z
 Refined by the human: "receipient changes should be one error type, other glitches should return a different error number". Last error now follows whichever glitch fired; see the ask.
+
+### note · external:aide · 2026-12-06T01:26:17.937Z
+Added from the human: "yeah, let's have it move around." (the Tag registry % recovered flickers a few points around the stage's number). See the ask.

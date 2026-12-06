@@ -89,3 +89,4 @@
 {"actor":"human","at":"2026-12-06T01:23:57.065Z","from":"","task":"tw-5vy5","to":"pending"}
 {"actor":"external:aide","at":"2026-12-06T01:23:57.353402Z","from":"pending","task":"tw-5vy5","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-06T01:24:13.953Z","queue":"reprioritized"}
+{"actor":"agent:count-words","at":"2026-12-06T01:25:59.799933Z","from":"claimed","task":"tw-2enp","to":"built"}
