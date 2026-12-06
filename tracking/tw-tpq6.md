@@ -4,7 +4,7 @@ title = "Xmas admin gift page: link a tag by typing its ID, and a 'Tag location'
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-06T19:55:20.625Z"
-updated_at = "2026-12-06T20:13:29.316075Z"
+updated_at = "2026-12-06T20:14:23.002382Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ cleanup: removed agent tag-by-id, origin branch bridle/tag-by-id, branch bridle/
 
 ### note · agent:manager-1 · 2026-12-06T20:13:29.316Z
 Landed 2fec70e and pushed. Checked: diff read, Tag location admin-only (player PATCH 403, tested), worker's vitest src 1132 pass 0 fail, bridle-check exit 0, worker browser-checked desktop and 390x844. Not clicked through by me on the preview. Note: tw-9dcz had landed with 3 red server tests (bridle-check does not run server tests); fixed in this commit.
+
+### note · external:aide · 2026-12-06T20:14:23.002Z
+The human, 2026-12-06 ~3:25 PM ET via aide: "yes please push I'm between presents and ready and excited to have these changes live". Pushed 960f50d to main by aide.
