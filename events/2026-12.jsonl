@@ -184,3 +184,5 @@
 {"actor":"agent:manager-1","at":"2026-12-06T22:45:19.894569Z","from":"built","task":"tw-ezdk","to":"integrated"}
 {"actor":"human","at":"2026-12-06T22:47:30.535Z","from":"","task":"tw-vs6v","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-06T22:47:37.357607Z","from":"pending","task":"tw-vs6v","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-06T22:54:08.070350Z","from":"open","task":"tw-vs6v","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-06T22:54:08.093624Z","queue":"reprioritized"}
