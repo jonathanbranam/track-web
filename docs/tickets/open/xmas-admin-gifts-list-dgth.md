@@ -34,7 +34,7 @@ Today `filterGifts` (`client-xmas/src/admin/logic.ts`) is a plain case-insensiti
 6. **Tag location** (the new field, tw-tpq6) is searched too.
 7. **Kept on return.** The search text and the person filter live in the URL query string, so opening a gift and going Back restores them.
 8. **Clear button and count.** A clear (×) control in the search box and a count such as "3 of 67".
-9b. **Enter opens the first match.** Pressing Enter in the search box opens the top-ranked gift (no-op when nothing matches). The human, ~3:30 PM ET (verbatim): "also ENTER should open the first match".
+8b. **Enter opens the first match.** Pressing Enter in the search box opens the top-ranked gift (no-op when nothing matches). The human, ~3:30 PM ET (verbatim): "also ENTER should open the first match".
 
 Not in scope: 9 (`/` to focus search) and 10 (highlighting matches).
 
