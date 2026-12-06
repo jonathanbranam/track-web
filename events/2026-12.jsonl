@@ -91,3 +91,4 @@
 {"actor":"external:orchestrator","at":"2026-12-06T01:24:13.953Z","queue":"reprioritized"}
 {"actor":"agent:count-words","at":"2026-12-06T01:25:59.799933Z","from":"claimed","task":"tw-2enp","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-06T01:26:32.048677Z","from":"built","task":"tw-2enp","to":"integrated"}
+{"actor":"external:orchestrator","at":"2026-12-06T01:29:41.079244Z","from":"open","task":"tw-5vy5","to":"planned"}

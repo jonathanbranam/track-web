@@ -2,9 +2,9 @@
 id = "tw-5vy5"
 title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:27:53.860336Z"
+updated_at = "2026-12-06T01:29:41.079244Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "5vy5"
