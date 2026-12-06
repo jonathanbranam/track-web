@@ -4,7 +4,7 @@ title = "Xmas scan page: slow the glitch down (Recipient flicker especially)"
 kind = "fix"
 state = "open"
 created_at = "2026-12-06T01:23:57.065Z"
-updated_at = "2026-12-06T01:26:39.082088Z"
+updated_at = "2026-12-06T01:27:03.194924Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "5vy5"
@@ -31,3 +31,6 @@ Added from the human: "yeah, let's have it move around." (the Tag registry % rec
 
 ### note · external:aide · 2026-12-06T01:26:39.082Z
 Added from the human: "another idea is to use something like a system recovering box with squares that fill and then go up and back down". Tag registry gets a block bar that fills and falls back; the % moves with it. See the ask.
+
+### note · external:aide · 2026-12-06T01:27:03.194Z
+Reference from the human for the recovery bar: "similar to when running a harddrive scan or fix; the PS4 does it commonly when it is not shut off properly". Added to the ask.
