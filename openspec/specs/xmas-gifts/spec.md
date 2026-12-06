@@ -175,6 +175,10 @@ Wherever the admin chooses a wrapping paper (the gift form and linking a tag to 
 - **WHEN** no gift has a paper
 - **THEN** the field is a text input
 
+#### Scenario: Pick a paper on the gift page
+- **WHEN** the admin picks a paper in the gift page's Paper drop-down (not in the edit form)
+- **THEN** it saves at once and shows "Saved", as Status does; "No paper" clears it; a paper not in the list is shown as the first option, and a retired gift shows its paper as plain text
+
 ### Requirement: Admin list, reassignment and lookup
 The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper, status, notes and every scan (who and when), change or clear a gift's recipient, note, paper or notes, change its status, and look a gift up by box ID. Reassignment SHALL NOT change either ID.
 
@@ -249,7 +253,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
-- **THEN** its box ID is shown large, then an Edit button and the tag block come first (the page's topmost controls, above the details): a single Replace tag button that opens the tag box, which starts closed and has no wrapping paper field; then its What it is, paper, status (a drop-down) and recipient; then Clue in this present, Retire present and Delete
+- **THEN** its box ID is shown large, then an Edit button and the tag block come first (the page's topmost controls, above the details): a single Replace tag button that opens the tag box, which starts closed and has no wrapping paper field; then its What it is, paper (a drop-down that saves as soon as it is picked, like status), status (a drop-down that saves as soon as it is picked) and recipient; then Clue in this present, Retire present and Delete
 
 #### Scenario: Edit a gift
 - **WHEN** the admin taps Edit on a gift, on its page or in the Gifts list

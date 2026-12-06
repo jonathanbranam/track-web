@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { adminApi, type Gift } from './api'
 import { confirmDeleteGift } from './deleteTag'
 import GiftForm from './GiftForm'
-import { formatScanTime, statusLabel, STATUSES, type Status } from './logic'
+import { formatScanTime, paperOptions, statusLabel, STATUSES, type Status } from './logic'
 import { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
 import TagPanel from './TagPanel'
@@ -22,6 +22,16 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
   const [saving, setSaving] = useState<Status>()
   const [saved, setSaved] = useState(false)
   const [statusError, setStatusError] = useState('')
+  // The paper list for the drop-down, and the paper being autosaved ('' is no paper), then how it went.
+  const [papers, setPapers] = useState<string[]>([])
+  const [papersError, setPapersError] = useState('')
+  const [savingPaper, setSavingPaper] = useState<string>()
+  const [paperSaved, setPaperSaved] = useState(false)
+  const [paperError, setPaperError] = useState('')
+
+  useEffect(() => {
+    adminApi.papers().then((r) => setPapers(r.papers), (e: Error) => setPapersError(e.message))
+  }, [])
 
   const saveStatus = async (status: Status) => {
     setSaving(status)
@@ -34,6 +44,19 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
       setStatusError(`Not saved: ${(e as Error).message}`)
     }
     setSaving(undefined)
+  }
+
+  const savePaper = async (paper: string) => {
+    setSavingPaper(paper)
+    setPaperSaved(false)
+    setPaperError('')
+    try {
+      onChange((await adminApi.setPaper(gift.id, paper || null)).gift)
+      setPaperSaved(true)
+    } catch (e) {
+      setPaperError(`Not saved: ${(e as Error).message}`)
+    }
+    setSavingPaper(undefined)
   }
 
   const run = async (action: () => Promise<void>) => {
@@ -112,7 +135,19 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
               )}
             </dd>
             <dt className="text-gray-400">Paper</dt>
-            <dd>{gift.paper ?? '-'}</dd>
+            <dd>
+              {gift.retired ? (gift.paper ?? '-') : (
+                <>
+                  <select className={field} aria-label="Paper" disabled={savingPaper !== undefined} value={savingPaper ?? gift.paper ?? ''} onChange={(e) => savePaper(e.target.value)}>
+                    <option value="">No paper</option>
+                    {paperOptions(papers, gift.paper ?? '').map((p) => <option key={p} value={p}>{p}</option>)}
+                  </select>
+                  <span role="status" className="text-sm text-green-400">{savingPaper !== undefined ? 'Saving...' : paperSaved ? 'Saved' : ''}</span>
+                  {paperError && <p role="alert" className="text-sm text-red-400">{paperError}</p>}
+                  {papersError && <p role="alert" className="text-sm text-red-400">Papers not loaded: {papersError}</p>}
+                </>
+              )}
+            </dd>
             <dt className="text-gray-400">Recipient</dt>
             <dd className={gift.recipient ? '' : 'text-amber-300'}>{gift.recipient ?? 'No recipient yet'}</dd>
             <dt className="text-gray-400">Notes</dt>
