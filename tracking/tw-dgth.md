@@ -4,7 +4,7 @@ title = "Xmas admin Gifts list: forgiving search (typos, word splits, ranked res
 kind = "feature"
 state = "planned"
 created_at = "2026-12-06T20:17:21.836Z"
-updated_at = "2026-12-06T20:23:23.150095Z"
+updated_at = "2026-12-06T20:23:27.411059Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "dgth"
@@ -22,3 +22,6 @@ Readied by aide: the human approved items 1-8: "sure, that all seems like good i
 
 ### note · external:aide · 2026-12-06T20:17:53.542Z
 Added before claim, per the human: "also ENTER should open the first match".
+
+### note · external:orchestrator · 2026-12-06T20:23:27.411Z
+orchestrator: planned and queued after settle. Model: Sonnet. Client-only (client-xmas/src/admin/: logic.ts + tests, Gifts list page); no overlap with tw-94sf, may run alongside it.
