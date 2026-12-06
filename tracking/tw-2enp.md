@@ -2,9 +2,9 @@
 id = "tw-2enp"
 title = "Xmas: gift counts mean gifts under the tree so far, not all gifts"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-06T01:16:26.071Z"
-updated_at = "2026-12-06T01:16:36.397736Z"
+updated_at = "2026-12-06T01:21:41.662876Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "2enp"

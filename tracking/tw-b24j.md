@@ -2,9 +2,9 @@
 id = "tw-b24j"
 title = "Xmas My gifts: open a gift to see its scan page and wrapping paper"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-06T01:16:25.869Z"
-updated_at = "2026-12-06T01:16:36.453938Z"
+updated_at = "2026-12-06T01:21:41.639773Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "b24j"
