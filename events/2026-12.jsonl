@@ -197,3 +197,5 @@
 {"actor":"external:orchestrator","at":"2026-12-07T01:26:21.571725Z","queue":"reprioritized"}
 {"actor":"agent:new-gift-tag","at":"2026-12-07T01:29:53.848947Z","from":"claimed","task":"tw-fw2a","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-07T01:30:06.986558Z","from":"built","task":"tw-fw2a","to":"integrated"}
+{"actor":"agent:show-tag-id","at":"2026-12-07T01:33:22.266711Z","from":"claimed","task":"tw-4krn","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-07T01:33:32.565640Z","from":"built","task":"tw-4krn","to":"integrated"}
