@@ -188,3 +188,5 @@
 {"actor":"external:orchestrator","at":"2026-12-06T22:54:08.093624Z","queue":"reprioritized"}
 {"actor":"agent:flaky-clue","at":"2026-12-06T23:03:29.334055Z","from":"claimed","task":"tw-vs6v","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-06T23:03:40.910766Z","from":"built","task":"tw-vs6v","to":"integrated"}
+{"actor":"human","at":"2026-12-07T01:20:05.973Z","from":"","task":"tw-4krn","to":"pending"}
+{"actor":"external:aide","at":"2026-12-07T01:20:06.246013Z","from":"pending","task":"tw-4krn","to":"open"}
