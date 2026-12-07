@@ -4,7 +4,7 @@ title = "Xmas admin: show the scanned tag's ID on the 'Link this tag to this gif
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-07T01:20:05.973Z"
-updated_at = "2026-12-07T01:33:32.723977Z"
+updated_at = "2026-12-07T01:33:46.215231Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -40,3 +40,9 @@ integrated: 09d78d15eb3cd814ba72ffd993ebb9fbf8dcbff2 (branch bridle/show-tag-id)
 
 ### note · agent:manager-1 · 2026-12-07T01:33:32.723Z
 ticket file moved to docs/tickets/resolved/xmas-admin-link-confirm-4krn.md
+
+### note · agent:manager-1 · 2026-12-07T01:33:42.173Z
+cleanup: removed agent show-tag-id, origin branch bridle/show-tag-id, branch bridle/show-tag-id
+
+### note · agent:manager-1 · 2026-12-07T01:33:46.215Z
+Landed 09d78d1 and pushed. Checked: diff read (one line in AdminGiftPage.tsx, spec, changelog), worker's check exit 0 (1149 + 68), build:xmas exit 0, worker browser-checked 390x844 via a typed /g/ link. Not tried: physical scan, and the Replaces line (test gift had no tag). Not clicked by me.
