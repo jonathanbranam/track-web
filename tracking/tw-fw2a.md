@@ -2,11 +2,14 @@
 id = "tw-fw2a"
 title = "Xmas admin New gift page: a typed tag is lost when the gift form below is saved"
 kind = "bug"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-07T01:20:21.014Z"
-updated_at = "2026-12-07T01:26:21.630826Z"
+updated_at = "2026-12-07T01:27:39.157791Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:new-gift-tag",
+]
 ticket = "fw2a"
 +++
 
