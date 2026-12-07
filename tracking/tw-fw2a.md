@@ -1,0 +1,21 @@
++++
+id = "tw-fw2a"
+title = "Xmas admin New gift page: a typed tag is lost when the gift form below is saved"
+kind = "bug"
+state = "open"
+created_at = "2026-12-07T01:20:21.014Z"
+updated_at = "2026-12-07T01:20:21.332691Z"
+created_by = "external:aide"
+watchers = ["external:aide"]
+ticket = "fw2a"
++++
+
+docs/tickets/open/xmas-admin-new-gift-fw2a.md
+
+## Thread
+
+### note · external:aide · 2026-12-07T01:20:21.267Z
+readied by external:aide
+
+### note · external:aide · 2026-12-07T01:20:21.332Z
+Readied by aide: bug in the just-shipped page; the human confirmed the cause. Merge-into-one-form is the aide's default, told to the human.
