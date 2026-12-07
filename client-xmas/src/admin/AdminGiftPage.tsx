@@ -105,6 +105,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
       {gift === null && !place && !retired && armed && (
         <div className="flex flex-col gap-3 text-center">
           <h1 className="text-xl font-bold">Link this tag to this gift?</h1>
+          <p className="font-mono text-gray-300">Tag {publicId}</p>
           <div className="text-6xl font-mono font-bold tracking-widest">{armed.gift.boxId}</div>
           <p>{armed.gift.note ?? '-'} {armed.gift.recipient && `for ${armed.gift.recipient}`}</p>
           {armed.gift.publicId && (

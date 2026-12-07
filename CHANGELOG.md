@@ -20,6 +20,7 @@
 
 ### Changed
 
+- Xmas admin armed "Link this tag to this gift?" screen: shows the scanned tag's ID in monospace under the heading, above the box ID; the "Replaces tag" line is kept (tw-4krn).
 - Xmas admin Gifts list: one New gift button opens a New gift page with Has a tag, No tag yet and Import JSON, instead of three inline controls (tw-ezdk).
 - Xmas admin gift page and Gifts list: a tagged gift's Replace tag sits below the details, between Clue and Retire (untagged keeps Link a tag at the top); the list shows status as a colour pill; "Saved" sits beside Status and Paper and clears after 10 s; the Box ID "Look up" is removed (the search finds a box ID and Enter opens it) (tw-e7uu).
 - Xmas admin Gifts list: Status and Show retired are kept in the URL (`status`, `retired=1`, omitted at default) like Person and search, so Back from a gift restores all four controls and reload keeps them (tw-xb9j).

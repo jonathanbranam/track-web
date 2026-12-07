@@ -50,7 +50,7 @@ Each tag SHALL be tracked as written or not written. The admin SHALL have a Writ
 ### Requirement: Link a tag to a gift, either way round
 The admin SHALL be able to put a tag on an existing gift both gift first and tag first.
 
-Gift first: "Scan tag now" on a gift SHALL store on the server one system-wide record of the gift being scanned for, with a time, good for 30 seconds; a newer one replaces it. A blank tag opened while it holds SHALL offer to link it to that gift, after a confirm. A tag already on another gift SHALL NOT be moved.
+Gift first: "Scan tag now" on a gift SHALL store on the server one system-wide record of the gift being scanned for, with a time, good for 30 seconds; a newer one replaces it. A blank tag opened while it holds SHALL offer to link it to that gift, after a confirm; that screen SHALL show the scanned tag's ID in monospace under its heading, above the box ID, and the "Replaces tag ..." line for an old tag. A tag already on another gift SHALL NOT be moved.
 
 Typed instead of scanned: the gift's Link a tag and Replace tag blocks SHALL also have a text field and a Link button (Enter submits) taking the tag's public ID, as written on its sticker, or its full https://xmas.branam.us/g/<id> link, ignoring case and surrounding spaces. It SHALL call the same endpoint the scan flow ends in (`POST /api/xmas/admin/gifts/:id/tag`), so an unknown tag, a retired tag and a tag already on another gift are refused with the same messages and change nothing; replacing keeps the Retire it / Back to the free pool choice.
 
