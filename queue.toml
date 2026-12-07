@@ -93,3 +93,9 @@ tasks = ["tw-ezdk"]
 
 [[tier]]
 tasks = ["tw-vs6v"]
+
+[[tier]]
+tasks = [
+    "tw-fw2a",
+    "tw-4krn",
+]

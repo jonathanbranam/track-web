@@ -192,3 +192,6 @@
 {"actor":"external:aide","at":"2026-12-07T01:20:06.246013Z","from":"pending","task":"tw-4krn","to":"open"}
 {"actor":"human","at":"2026-12-07T01:20:21.014Z","from":"","task":"tw-fw2a","to":"pending"}
 {"actor":"external:aide","at":"2026-12-07T01:20:21.267224Z","from":"pending","task":"tw-fw2a","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-07T01:26:21.527119Z","from":"open","task":"tw-fw2a","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-07T01:26:21.549454Z","from":"open","task":"tw-4krn","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-07T01:26:21.571725Z","queue":"reprioritized"}
