@@ -1,4 +1,9 @@
 [[claim]]
+task = "tw-4krn"
+claimed_by = "agent:show-tag-id"
+claimed_at = "2026-12-07T01:31:25.117002Z"
+
+[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"

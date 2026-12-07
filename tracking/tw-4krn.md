@@ -2,11 +2,14 @@
 id = "tw-4krn"
 title = "Xmas admin: show the scanned tag's ID on the 'Link this tag to this gift?' screen"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-07T01:20:05.973Z"
-updated_at = "2026-12-07T01:26:21.691221Z"
+updated_at = "2026-12-07T01:31:25.117002Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:show-tag-id",
+]
 ticket = "4krn"
 +++
 
