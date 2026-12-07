@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Xmas admin New gift page: one gift form with an optional Tag field (ID or link), checked before anything is created, so a typed tag is no longer dropped on Save (tw-fw2a).
 - Tests: the xmas scan-per-day test no longer leaks future-dated scans into later tests, and the dev seed no longer has a same-day repeat scan that the one-scan-per-day rule drops (tw-tpq6, tw-9dcz).
 
 ### Changed

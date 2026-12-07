@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { adminApi, type Gift } from './api'
+import { adminApi, ApiError, type Gift } from './api'
 import { confirmDeleteGift } from './deleteTag'
-import { familyNames, giftChanges, STATUSES, type Status } from './logic'
+import { familyNames, giftChanges, parseTagInput, STATUSES, type Status } from './logic'
 import PaperField, { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
 import { useFamily } from './useFamily'
 
 // The one form for a gift, saved together. With no gift it creates one with no tag
 // (wrapping paper is set later).
-export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
+export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }: {
   gift?: Gift
+  /** New gift only: offer an optional Tag field, validated before anything is created. */
+  withTag?: boolean
   onSaved: (gift: Gift) => void
   onCancel: () => void
   onDeleted?: () => void
@@ -20,6 +22,7 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
   const [status, setStatus] = useState<Status>(gift?.status ?? 'not_purchased')
   const [notes, setNotes] = useState(gift?.notes ?? '')
   const [tagLocation, setTagLocation] = useState(gift?.tagLocation ?? '')
+  const [tagInput, setTagInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { family, problem } = useFamily()
@@ -33,6 +36,26 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
     setError('')
     try {
       const changes = giftChanges({ recipient, note, paper, status, notes, tagLocation })
+      if (!gift && withTag && tagInput.trim()) {
+        const publicId = parseTagInput(tagInput)
+        if (!publicId) throw new Error('Type a tag ID or its https://xmas.branam.us/g/ link')
+        let tag
+        try {
+          tag = await adminApi.tag(publicId)
+        } catch (err) {
+          throw err instanceof ApiError && err.status === 404 ? new Error('No such tag') : err
+        }
+        if (tag.place) throw new Error('That tag is on a place clue')
+        if (tag.gift) throw new Error('That tag is already on another gift')
+        const made = (await adminApi.createUntaggedGift(changes)).gift
+        try {
+          return onSaved((await adminApi.linkTag(made.id, publicId, 'free')).gift)
+        } catch (err) {
+          // Nothing half-done: drop the gift just made.
+          await adminApi.deleteGift(made.id).catch(() => undefined)
+          throw err
+        }
+      }
       onSaved((await (gift ? adminApi.updateGift(gift.id, changes) : adminApi.createUntaggedGift(changes))).gift)
     } catch (err) {
       setError((err as Error).message)
@@ -79,6 +102,19 @@ export default function GiftForm({ gift, onSaved, onCancel, onDeleted }: {
 
   return (
     <form className="flex flex-col gap-3" onSubmit={save}>
+      {!gift && withTag && (
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-gray-400">Tag (optional): the tag ID or its link</span>
+          <input
+            className={`${field} font-mono`}
+            placeholder="Tag ID or link"
+            autoCapitalize="none"
+            autoCorrect="off"
+            value={tagInput}
+            onChange={(e) => setTagInput(e.target.value)}
+          />
+        </label>
+      )}
       <label className="flex flex-col gap-1">
         <span className="text-sm text-gray-400">What it is</span>
         <input

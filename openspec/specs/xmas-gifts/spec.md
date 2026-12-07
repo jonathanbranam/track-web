@@ -126,10 +126,10 @@ The admin SHALL be able to create a gift with no tag: what it is, an optional re
 
 #### Scenario: One New gift button
 - **WHEN** the admin opens the Gifts page
-- **THEN** the only add control above the filters is one New gift button, which opens `/gifts/new`: a page with three labelled sections (Has a tag, No tag yet, Import JSON); Back to gifts returns to the list with its filters, and after an import a button returns to the list
+- **THEN** the only add control above the filters is one New gift button, which opens `/gifts/new`: a page with two labelled sections (Gift, Import JSON); Back to gifts returns to the list with its filters, and after an import a button returns to the list
 
 #### Scenario: New gift from the list
-- **WHEN** the admin saves the No tag yet form on the New gift page
+- **WHEN** the admin saves the Gift form on the New gift page with the Tag field blank
 - **THEN** the gift is created and its page shows the box ID large; wrapping paper can be set there later
 
 ### Requirement: Import gifts
@@ -256,8 +256,8 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** the gift is created, its box ID is shown large above the gift form: What it is, wrapping paper (see "Wrapping paper field"), and an optional recipient button for each family member (and for the gift's current recipient if not one of them), saved together
 
 #### Scenario: New present from a typed tag
-- **WHEN** the admin types a tag ID in the Has a tag section of the New gift page, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed
-- **THEN** a known tag opens `/g/<id>` (lower-case), where a blank tag offers Pick a gift and New present and an assigned tag shows its gift; an unknown ID shows "No such tag" and creates nothing
+- **WHEN** the admin types a tag ID in the optional Tag field of the Gift form on the New gift page, or a full `https://xmas.branam.us/g/<id>` URL, in any case and with spaces trimmed, and saves
+- **THEN** the tag is checked first: an unknown ID shows "No such tag", and a tag already on a gift or a place clue says so; in each case nothing is created. A free tag gets the new gift linked to it, and the gift's page opens showing the tag
 
 #### Scenario: Scan an assigned tag
 - **WHEN** the admin opens `/g/<publicId>` for an assigned tag
