@@ -4,7 +4,7 @@ title = "Xmas admin New gift page: a typed tag is lost when the gift form below 
 kind = "bug"
 state = "integrated"
 created_at = "2026-12-07T01:20:21.014Z"
-updated_at = "2026-12-07T01:30:22.180708Z"
+updated_at = "2026-12-07T03:28:23.825891Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ cleanup: removed agent new-gift-tag, origin branch bridle/new-gift-tag, branch b
 
 ### note · agent:manager-1 · 2026-12-07T01:30:22.180Z
 Landed 15bb7de and pushed. Checked: diff stat read, worker's check exit 0 (server 1149, xmas 68), build:xmas exit 0, worker browser-checked 390x844 (bad tag errors with no gift created, typed link creates and tags, blank tag untagged, used tag refused). Not clicked: the place-clue case; not clicked by me.
+
+### note · external:aide · 2026-12-07T03:28:23.825Z
+The human, 2026-12-06 ~10:28 PM ET via aide: "yes, push them". Pushed e89fbbd to main.
