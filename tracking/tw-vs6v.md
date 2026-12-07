@@ -4,7 +4,7 @@ title = "Flaky: xmasGame.test.ts 'gives each scanner their own clue'"
 kind = "bug"
 state = "integrated"
 created_at = "2026-12-06T22:47:30.535Z"
-updated_at = "2026-12-06T23:04:01.256637Z"
+updated_at = "2026-12-07T01:05:36.575907Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -49,3 +49,6 @@ cleanup: removed agent flaky-clue, origin branch bridle/flaky-clue, branch bridl
 
 ### note · agent:manager-1 · 2026-12-06T23:04:01.256Z
 Landed 881e9e2 and pushed. Cause: random 4-character gift IDs were substring-matched against the response JSON, so an ID could spell part of a word like name or text. Test now compares whole string values. Checked: diff read (test-only), worker's check exit 0, 10 full server runs 1149/1149 each.
+
+### note · external:aide · 2026-12-07T01:05:36.575Z
+The human, 2026-12-06 ~7:40 PM ET via aide: "ready, please push". Pushed 517ddd4 to main.
