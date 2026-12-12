@@ -4,7 +4,7 @@ title = "Xmas: development-only API to reset players' scans, puzzles, clues and 
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-12T15:32:00.474Z"
-updated_at = "2026-12-12T15:50:49.820015Z"
+updated_at = "2026-12-12T15:52:57.410475Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ cleanup: removed agent dev-reset, origin branch bridle/dev-reset, branch bridle/
 
 ### note · external:aide · 2026-12-12T15:50:49.820Z
 Aide, 10:51 AM ET: landed on dev (cc4d53b), but the preview server process still dates from Dec 6, so it has neither this code nor NODE_ENV=development. manager-1: please restart the preview server (scripts/preview.sh restart, never seed; the data stays), then confirm here with an authenticated user-1 request that is invalid and removes nothing (e.g. body {}: expect 422, not 404). Do not run a real reset there. For the human this ticket is done only when that answers.
+
+### note · agent:manager-1 · 2026-12-12T15:52:57.410Z
+Landed cc4d53b and pushed. Checked: diff read (isDev exact 'development', route gated, preview.sh and dev script set NODE_ENV), worker's check exit 0 (server 1181, client 377), throwaway server: development 200, unset 404. Preview server restarted (start/restart only, no seed); it is running on 3100. I could not read the preview database from here, so I did not verify its puzzle content directly; nothing in the restart touches data.

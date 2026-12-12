@@ -2,13 +2,14 @@
 id = "tw-2cb6"
 title = "Xmas admin: Try it button to play a word or grid as a trial, nothing saved"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T15:46:09.411883Z"
+updated_at = "2026-12-12T15:52:59.535661Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "external:aide",
+    "agent:try-it",
 ]
 ticket = "2cb6"
 +++
