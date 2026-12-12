@@ -4,7 +4,7 @@ title = "Xmas admin: Try it button to play a word or grid as a trial, nothing sa
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T15:59:54.974668Z"
+updated_at = "2026-12-12T16:00:18.350675Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -71,3 +71,6 @@ integrated: 3e28f0060bddce51d812c1b1d441c11c1a7a4879 (branch bridle/try-it)
 
 ### note · agent:manager-1 · 2026-12-12T15:59:54.974Z
 ticket file moved to docs/tickets/resolved/xmas-try-it-2cb6.md
+
+### note · agent:manager-1 · 2026-12-12T16:00:18.350Z
+cleanup: removed agent try-it, origin branch bridle/try-it, branch bridle/try-it
