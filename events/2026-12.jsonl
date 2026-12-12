@@ -242,3 +242,4 @@
 {"actor":"external:advisor","at":"2026-12-12T22:03:15.764730Z","from":"pending","task":"tw-5p33","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-12T22:14:26.651164Z","from":"open","task":"tw-5p33","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-12T22:14:26.696689Z","queue":"reprioritized"}
+{"actor":"agent:open-together","at":"2026-12-12T22:19:24.895157Z","from":"claimed","task":"tw-5p33","to":"built"}
