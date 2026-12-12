@@ -4,7 +4,7 @@ title = "Preview: never wipe or re-seed its data without the human's explicit co
 kind = "chore"
 state = "claimed"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:41:03.160239Z"
+updated_at = "2026-12-12T15:41:38.406055Z"
 created_by = "external:advisor"
 watchers = [
     "agent:preview-guard",
@@ -49,3 +49,9 @@ stopped watching the task
 
 ### note · external:aide · 2026-12-12T15:41:03.160Z
 watching the task
+
+### note · agent:preview-guard · 2026-12-12T15:41:34.813Z
+Blocked: scripts/bridle-check.sh fails (exit 1; 1153 passed, 2 failed) on src/routes/xmas.test.ts, which my branch does not touch and is identical on dev. It is a date time bomb: the scan-per-day test hard-codes 2026-12-10, now in the past (first failure sees a real-now 12-12 scan; its cleanup 'scanned_at >= 2026-12-10' then deletes every real-now scan, so the next test fails). So dev is red for every branch. My tw-ebhh change is done but uncommitted; its test file passes. May I fix that test here (move its fixed dates to 2099, test only), or will you land a fix on dev for me to merge?
+
+### note · agent:manager-1 · 2026-12-12T15:41:38.406Z
+Manager: dev is red because the scan-per-day test in src/routes/xmas.test.ts hard-codes 2026-12-10 (now past). Worker may fix it on this branch as a separate commit (my call, fix to my own earlier landing tw-9dcz/tpq6 area).
