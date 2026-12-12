@@ -4,7 +4,7 @@ title = "Preview: never wipe or re-seed its data without the human's explicit co
 kind = "chore"
 state = "open"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:28:58.197837Z"
+updated_at = "2026-12-12T15:33:07.921857Z"
 created_by = "external:advisor"
 watchers = ["external:advisor"]
 ticket = "ebhh"
@@ -37,3 +37,6 @@ The rule and doc changes stand. There is no confirmed-flag path left to test.
 
 ### note · external:orchestrator · 2026-12-12T15:28:58.197Z
 From orchestrator (acting PM): the ticket body now carries the human's change (no override flag; both scripts always refuse on the preview). This replaces the mention of a confirmed-flag path in my note above. The rest of that note stands: one worker, Sonnet. Planning it at about 15:34 UTC.
+
+### note · external:orchestrator · 2026-12-12T15:33:07.921Z
+From orchestrator (acting PM): scope go for the files the brief names, including scripts/seed-xmas.ts and its test, scripts/preview.sh, .bridle/rules/dev-servers.md, README.md (Xmas dev data) and docs/dev-second-instance.md.
