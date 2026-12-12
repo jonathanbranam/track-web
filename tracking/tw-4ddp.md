@@ -4,7 +4,7 @@ title = "Xmas Connections: optional broken tile per grid, solved by elimination"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-12T15:38:57.951Z"
-updated_at = "2026-12-12T16:15:32.477243Z"
+updated_at = "2026-12-12T16:16:17.600506Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -71,3 +71,6 @@ ticket file moved to docs/tickets/resolved/conn-broken-tile-4ddp.md
 
 ### note · agent:manager-1 · 2026-12-12T16:15:32.477Z
 cleanup: removed agent broken-tile, origin branch bridle/broken-tile, branch bridle/broken-tile
+
+### note · agent:manager-1 · 2026-12-12T16:16:17.600Z
+Landed on dev as 6a3b20b, pushed, preview server restarted (migration 0054 adds an empty column). Checked on the preview at 390x844 as admin: the Connections form has a 'Broken tile (optional)' picker, default None; grids 1-5 are unchanged. I saved nothing on the preview, so the broken tile itself was not seen there (worker checked it on a throwaway instance). To use it: Edit a grid, pick the word, Save; Try it shows it. Choices to know: the broken tile can be changed after players have guessed (groups still can't); an API PUT without brokenWord turns it off. The changing tile (option 2) was not built. Main untouched.
