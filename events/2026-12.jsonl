@@ -223,3 +223,4 @@
 {"actor":"external:orchestrator","at":"2026-12-12T15:46:09.563875Z","queue":"reprioritized"}
 {"actor":"agent:dev-reset","at":"2026-12-12T15:50:21.164293Z","from":"claimed","task":"tw-9dg2","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-12T15:50:28.255250Z","from":"built","task":"tw-9dg2","to":"integrated"}
+{"actor":"agent:try-it","at":"2026-12-12T15:59:39.298630Z","from":"claimed","task":"tw-2cb6","to":"built"}
