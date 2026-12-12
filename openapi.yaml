@@ -5667,7 +5667,7 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
       responses:
-        "200": { description: "The player view: tiles, found groups only, mistakes, solved, failed, retryAt, clue, solvedBy" }
+        "200": { description: "The player view: tiles, found groups only, lostTile (stand-in for a broken tile's word, or null), mistakes, solved, failed, retryAt, clue, solvedBy" }
         "403": { description: "Not in the family" }
         "404": { description: "No such puzzle for this player" }
 
@@ -5675,6 +5675,7 @@ paths:
     post:
       tags: [Xmas]
       summary: 'Submit four words'
+      description: A broken tile is submitted by its lostTile stand-in.
       security:
         - cookieAuth: []
       parameters:
@@ -5715,7 +5716,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
+        "200": { description: "puzzles with groups, brokenWord and per-player attempts, guesses, mistakes, solved" }
         "401": { description: "Not logged in" }
         "403": { description: "Not the admin" }
     post:
@@ -5728,7 +5729,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [releaseDate, groups], properties: { releaseDate: { type: string, format: date }, needsStart: { type: boolean }, unlock: { type: string, nullable: true }, retryMinutes: { type: integer }, groups: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { name: { type: string }, words: { type: array, items: { type: string } } } } } } }
+            schema: { type: object, required: [releaseDate, groups], properties: { releaseDate: { type: string, format: date }, needsStart: { type: boolean }, unlock: { type: string, nullable: true }, retryMinutes: { type: integer }, groups: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { name: { type: string }, words: { type: array, items: { type: string } } } } }, brokenWord: { type: string, nullable: true, description: "One of the 16 words whose tile is broken for players; absent, null or empty for none" } } }
       responses:
         "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
         "401": { description: "Not logged in" }
@@ -5750,7 +5751,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [releaseDate, groups], properties: { releaseDate: { type: string, format: date }, needsStart: { type: boolean }, unlock: { type: string, nullable: true }, retryMinutes: { type: integer }, groups: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { name: { type: string }, words: { type: array, items: { type: string } } } } } } }
+            schema: { type: object, required: [releaseDate, groups], properties: { releaseDate: { type: string, format: date }, needsStart: { type: boolean }, unlock: { type: string, nullable: true }, retryMinutes: { type: integer }, groups: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { name: { type: string }, words: { type: array, items: { type: string } } } } }, brokenWord: { type: string, nullable: true, description: "One of the 16 words whose tile is broken for players; absent, null or empty for none" } } }
       responses:
         "200": { description: "puzzles with groups and per-player attempts, guesses, mistakes, solved" }
         "401": { description: "Not logged in" }

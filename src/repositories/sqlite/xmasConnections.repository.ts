@@ -9,7 +9,7 @@ import type {
 
 const PUZZLE_SELECT = `
   SELECT id, release_date AS releaseDate, needs_start AS needsStart, unlock, retry_minutes AS retryMinutes,
-         word_groups AS groups
+         word_groups AS groups, broken_word AS brokenWord
     FROM xmas_conn_puzzles`
 
 type PuzzleRow = Omit<XmasConnPuzzle, 'needsStart' | 'groups'> & { needsStart: number; groups: string }
@@ -36,11 +36,11 @@ export class SqliteXmasConnectionsRepository implements IXmasConnectionsReposito
 
   savePuzzle(id: number | null, puzzle: Omit<XmasConnPuzzle, 'id'>): boolean {
     const groups = JSON.stringify(puzzle.groups)
-    const values = [puzzle.releaseDate, puzzle.needsStart ? 1 : 0, puzzle.unlock, puzzle.retryMinutes, groups]
+    const values = [puzzle.releaseDate, puzzle.needsStart ? 1 : 0, puzzle.unlock, puzzle.retryMinutes, groups, puzzle.brokenWord]
     if (id === null) {
       this.db
         .prepare(
-          'INSERT INTO xmas_conn_puzzles (release_date, needs_start, unlock, retry_minutes, word_groups) VALUES (?, ?, ?, ?, ?)'
+          'INSERT INTO xmas_conn_puzzles (release_date, needs_start, unlock, retry_minutes, word_groups, broken_word) VALUES (?, ?, ?, ?, ?, ?)'
         )
         .run(...values)
       return true
@@ -55,7 +55,7 @@ export class SqliteXmasConnectionsRepository implements IXmasConnectionsReposito
     }
     this.db
       .prepare(
-        `UPDATE xmas_conn_puzzles SET release_date = ?, needs_start = ?, unlock = ?, retry_minutes = ?, word_groups = ?
+        `UPDATE xmas_conn_puzzles SET release_date = ?, needs_start = ?, unlock = ?, retry_minutes = ?, word_groups = ?, broken_word = ?
           WHERE id = ?`
       )
       .run(...values, id)

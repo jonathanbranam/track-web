@@ -12,6 +12,8 @@ const blank = () => ({
   unlock: '',
   retryMinutes: 0,
   groups: LEVELS.map(() => ({ name: '', words: ['', '', '', ''] })),
+  /** The broken tile's place among the 16, so it stays put while the word is retyped. */
+  brokenAt: null as number | null,
 })
 
 function PuzzleCard({ puzzle, onEdit, onDelete, onUnlock }: {
@@ -37,6 +39,7 @@ function PuzzleCard({ puzzle, onEdit, onDelete, onUnlock }: {
       <div className="text-sm text-gray-400 whitespace-pre-wrap break-words">
         {puzzle.unlock ? `Unlocks: ${puzzle.unlock}` : 'No unlock'}
         {`\nWait after 4 mistakes: ${puzzle.retryMinutes} min`}
+        {puzzle.brokenWord && `\nBroken tile: ${puzzle.brokenWord}`}
       </div>
       <ul className="text-sm">
         {puzzle.players.map((p) => (
@@ -94,7 +97,9 @@ export default function ConnectionsPage() {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
-    const { id, ...body } = form
+    const { id, brokenAt, ...rest } = form
+    const brokenWord = brokenAt === null ? null : form.groups.flatMap((g) => g.words)[brokenAt]
+    const body = { ...rest, brokenWord }
     if (await run(() => adminApi.saveConnection(id, body), 'Saved')) setForm(blank())
   }
 
@@ -127,6 +132,19 @@ export default function ConnectionsPage() {
           </fieldset>
         ))}
         <label>
+          Broken tile (optional): shows static, its word stays hidden until its group is found
+          <select
+            className={input}
+            value={form.brokenAt ?? ''}
+            onChange={(e) => setForm({ ...form, brokenAt: e.target.value === '' ? null : Number(e.target.value) })}
+          >
+            <option value="">None</option>
+            {form.groups.flatMap((g) => g.words).map((word, i) => (
+              <option key={i} value={i}>{word || `Group ${Math.floor(i / 4) + 1} word ${(i % 4) + 1}`}</option>
+            ))}
+          </select>
+        </label>
+        <label>
           Release date (midnight Eastern)
           <input className={input} type="date" required value={form.releaseDate} onChange={(e) => setForm({ ...form, releaseDate: e.target.value })} />
         </label>
@@ -154,8 +172,9 @@ export default function ConnectionsPage() {
           key={puzzle.id}
           puzzle={puzzle}
           onEdit={() => {
-            const { id, releaseDate, needsStart, unlock, retryMinutes, groups } = puzzle
-            setForm({ id, releaseDate, needsStart, unlock: unlock ?? '', retryMinutes, groups })
+            const { id, releaseDate, needsStart, unlock, retryMinutes, groups, brokenWord } = puzzle
+            const at = brokenWord === null ? -1 : groups.flatMap((g) => g.words).indexOf(brokenWord)
+            setForm({ id, releaseDate, needsStart, unlock: unlock ?? '', retryMinutes, groups, brokenAt: at < 0 ? null : at })
             document.querySelector('form')?.scrollIntoView()
           }}
           onDelete={() => {

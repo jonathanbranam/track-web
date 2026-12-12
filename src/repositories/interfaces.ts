@@ -1097,6 +1097,8 @@ export interface XmasConnPuzzle {
   retryMinutes: number
   /** Easiest first. */
   groups: XmasConnGroup[]
+  /** The word whose tile is broken: never sent to a player until its group is found. */
+  brokenWord: string | null
 }
 
 export interface XmasConnGuess {

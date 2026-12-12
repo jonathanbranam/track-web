@@ -44,7 +44,8 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     // Now and then a board opens with one tile lost in static until tapped.
     if (!corrupted.current && next.tiles.length) {
       corrupted.current = true
-      if (!calm() && Math.random() < 0.3) setCorrupt(next.tiles[Math.floor(Math.random() * next.tiles.length)])
+      const whole = next.tiles.filter((w) => w !== next.lostTile)
+      if (!calm() && Math.random() < 0.3) setCorrupt(whole[Math.floor(Math.random() * whole.length)])
     }
   }
 
@@ -59,7 +60,8 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     if (!playing || calm()) return
     let restore: ReturnType<typeof setTimeout>
     const timer = setInterval(() => {
-      const word = order[Math.floor(Math.random() * order.length)]
+      const whole = order.filter((w) => w !== puzzle.lostTile)
+      const word = whole[Math.floor(Math.random() * whole.length)]
       if (!word) return
       setFlicker({ word, as: garble(word) })
       restore = setTimeout(() => setFlicker(undefined), 350)
@@ -207,6 +209,22 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       <div className={`cn-grid ${shudder ? 'cn-shudder' : ''} ${scatter ? 'cn-scatter' : ''} ${slow ? 'cn-slow' : ''}`}>
         {order.map((word) => {
           const text = flicker?.word === word ? flicker.as : word
+          // Broken for the whole game: picked like any tile, but its word never shows.
+          if (word === puzzle.lostTile) {
+            return (
+              <button
+                key={word}
+                className={`cn-tile cn-static cn-lost ${picked.includes(word) ? 'cn-picked' : ''}`}
+                aria-label="Tile lost"
+                aria-pressed={picked.includes(word)}
+                disabled={!playing}
+                onPointerDown={() => pressed.current.set(word, Date.now())}
+                onClick={(e) => tap(word, e.detail)}
+              >
+                <span className="cn-repair">TILE LOST</span>
+              </button>
+            )
+          }
           return word === corrupt && playing ? (
             <button
               key={word}

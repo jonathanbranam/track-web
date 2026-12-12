@@ -5,26 +5,32 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasConnGuess, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { board, judge, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
+import { board, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
 import { isShared } from '../utils/xmasGame'
 import { easternDate } from '../utils/xmasWordGuess'
 
 const word = z.string().trim().min(1).max(20)
-const puzzleSchema = z.object({
-  releaseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  needsStart: z.boolean().default(false),
-  unlock: z.string().trim().max(1000).nullish(),
-  retryMinutes: z.number().int().min(0).max(1440).default(0),
-  groups: z
-    .array(z.object({ name: z.string().trim().min(1).max(60), words: z.array(word).length(4) }))
-    .length(4)
-    .refine((groups) => new Set(groups.flatMap((g) => g.words.map(wordKey))).size === 16, 'All 16 words must differ'),
-})
+const puzzleSchema = z
+  .object({
+    releaseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    needsStart: z.boolean().default(false),
+    unlock: z.string().trim().max(1000).nullish(),
+    retryMinutes: z.number().int().min(0).max(1440).default(0),
+    groups: z
+      .array(z.object({ name: z.string().trim().min(1).max(60), words: z.array(word).length(4) }))
+      .length(4)
+      .refine((groups) => new Set(groups.flatMap((g) => g.words.map(wordKey))).size === 16, 'All 16 words must differ'),
+    brokenWord: z.string().trim().max(20).nullish(),
+  })
+  .refine((p) => !p.brokenWord || p.groups.some((g) => g.words.map(wordKey).includes(wordKey(p.brokenWord!))), {
+    path: ['brokenWord'],
+    message: 'The broken word must be one of the 16',
+  })
 const unlockSchema = z.object({
   userId: z.union([z.number().int(), z.literal('family')]),
   what: z.enum(['puzzle', 'clue']),
 })
-const guessSchema = z.object({ words: z.array(word).length(4) })
+const guessSchema = z.object({ words: z.array(z.union([word, z.literal(LOST_TILE)])).length(4) })
 // Every guess of a trial so far, oldest first; null is a retry.
 const trialSchema = z.object({ guesses: z.array(guessSchema.shape.words.nullable()).max(500) })
 
@@ -90,13 +96,20 @@ export function addXmasConnectionsRoutes(
       g.level === null ? [] : [{ level: g.level, name: puzzle.groups[g.level].name, words: puzzle.groups[g.level].words }]
     )
     const done = new Set(found.flatMap((g) => g.words.map(wordKey)))
-    const left = puzzle.groups.flatMap((g) => g.words).filter((w) => !done.has(wordKey(w)))
+    // A broken tile's word is swapped out before shuffling, so neither the tile nor its place gives it away.
+    const hidden = puzzle.brokenWord && wordKey(puzzle.brokenWord)
+    const left = puzzle.groups
+      .flatMap((g) => g.words)
+      .filter((w) => !done.has(wordKey(w)))
+      .map((w) => (wordKey(w) === hidden ? LOST_TILE : w))
     const last = s.round.at(-1)
     return {
       id: puzzle.id,
       // Shuffled differently for each player and each try.
       tiles: shuffled(left, `${puzzle.id}:${userId}:${s.tries}`),
       found,
+      /** The tile among `tiles` that is broken, if it is still on the board. */
+      lostTile: left.includes(LOST_TILE) ? LOST_TILE : null,
       mistakes: s.mistakes,
       maxMistakes: MAX_MISTAKES,
       solved: s.solvedAt !== null,
@@ -121,7 +134,9 @@ export function addXmasConnectionsRoutes(
   // Judges four words on a board, or says why they are not taken.
   const attempt = (puzzle: XmasConnPuzzle, s: ReturnType<typeof board>, words: string[]) => {
     if (s.solvedAt || s.failed) return { error: 'This game is over', status: 409 as const }
-    const keys = words.map(wordKey)
+    // The broken tile is picked by its stand-in; its word itself is not on the board.
+    const hidden = puzzle.brokenWord && wordKey(puzzle.brokenWord)
+    const keys = words.map(wordKey).map((k) => (k === LOST_TILE ? (hidden ?? k) : k === hidden ? LOST_TILE : k))
     const done = new Set(s.round.flatMap((g) => (g.level === null ? [] : puzzle.groups[g.level].words.map(wordKey))))
     const all = puzzle.groups.flatMap((g) => g.words.map(wordKey))
     if (new Set(keys).size !== 4 || !keys.every((k) => all.includes(k) && !done.has(k))) {
@@ -229,10 +244,14 @@ export function addXmasConnectionsRoutes(
     })),
   })
 
-  const save = (c: Context<AppEnv>, id: number | null, input: z.infer<typeof puzzleSchema>) =>
-    repo.savePuzzle(id, { ...input, unlock: input.unlock || null })
+  const save = (c: Context<AppEnv>, id: number | null, input: z.infer<typeof puzzleSchema>) => {
+    // Stored as the group spells it; absent, null or empty means no broken tile.
+    const broken = input.brokenWord ? wordKey(input.brokenWord) : null
+    const brokenWord = input.groups.flatMap((g) => g.words).find((w) => wordKey(w) === broken) ?? null
+    return repo.savePuzzle(id, { ...input, unlock: input.unlock || null, brokenWord })
       ? c.json(adminPuzzles())
       : c.json({ error: 'Players have guessed at these groups: delete the puzzle to change them' }, 409)
+  }
 
   router.get('/admin/connections', (c) => c.json(adminPuzzles()))
   router.post('/admin/connections', validate(puzzleSchema), (c) => save(c, null, c.req.valid('json')))

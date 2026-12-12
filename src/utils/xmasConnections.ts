@@ -5,6 +5,9 @@ import type { XmasConnGuess, XmasConnPuzzle } from '../repositories/interfaces'
 export const MAX_MISTAKES = 4
 export const GROUPS = 4
 
+/** Stands in for a broken tile's word. Longer than any word may be, so it is never one. */
+export const LOST_TILE = 'tile-lost-not-a-real-word'
+
 /** How words are compared. */
 export const wordKey = (word: string) => word.trim().toLowerCase()
 

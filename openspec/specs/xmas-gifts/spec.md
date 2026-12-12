@@ -461,6 +461,16 @@ Rudy SHALL also shuffle the grid himself from time to time, with a line from him
 
 A puzzle SHALL open at midnight Eastern on its release date and, if so marked, once the puzzle has started. It MAY carry an unlock, shown to its solver, shared per "Sharing near the end", and given by the admin like a word's (see "Clue unlocks and admin override"). The admin SHALL enter, edit and delete puzzles on `/groups`, see attempts, guesses, mistakes and solves per person, and open a puzzle early or give its unlock to one or all. Groups with guesses SHALL NOT be changed. Players list them on `/connections`; the new-since-last-visit banner and activity counts include them. Nothing is recorded while viewing as a player.
 
+The admin MAY mark one of a grid's 16 words as broken (off by default). Its tile SHALL show static labelled TILE LOST for the whole game, and SHALL be picked and submitted like any other, so the grid is solved by elimination. No response to a player, a trial included, SHALL contain that word until its group is found: the tile carries a stand-in ID, which the server judges as the word. Once found, the group shows the word. The TAP TO REPAIR tile and the flicker SHALL skip it.
+
+#### Scenario: Broken tile
+- **WHEN** a player opens a grid with a broken word, or makes a wrong guess with its tile
+- **THEN** nothing they receive contains the word, and the tile still says TILE LOST
+
+#### Scenario: Broken tile's group found
+- **WHEN** a player submits the broken tile with the other three words of its group
+- **THEN** the group locks in and shows all four words
+
 #### Scenario: One away
 - **WHEN** a player submits three words of one group and one of another
 - **THEN** they are told one away and lose a mistake

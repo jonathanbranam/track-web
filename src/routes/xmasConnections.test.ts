@@ -7,6 +7,7 @@ import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import type { AppEnv } from '../types'
+import { LOST_TILE } from '../utils/xmasConnections'
 
 const GROUPS = ['a', 'b', 'c', 'd'].map((g) => ({ name: `Secret ${g}`, words: [1, 2, 3, 4].map((n) => `${g}word${n}`) }))
 const [A, B, C, D] = GROUPS.map((g) => g.words)
@@ -116,5 +117,62 @@ describe('connections routes', () => {
     expect((await send(admin, 'PUT', '/admin/connections/1', { ...input, unlock: 'Look down' })).status).toBe(200)
     const activity = await send(admin, 'GET', '/admin/activity')
     expect(activity.body.players.find((p: any) => p.userId === samId).days[0]).toMatchObject({ games: 1, guesses: 9, solves: 1 })
+  })
+
+  it('keeps a broken tile\'s word from the player until its group is found', async () => {
+    const hidden = B[0]
+    const lost = LOST_TILE
+    const broken = { ...input, brokenWord: hidden.toUpperCase() }
+    expect((await send(admin, 'POST', '/admin/connections', { ...broken, brokenWord: 'nope' })).status).toBe(422)
+    const made = await send(admin, 'POST', '/admin/connections', broken)
+    // Listed by release date, so the new grid is the one with the highest id.
+    const byId = [...made.body.puzzles].sort((a: any, b: any) => a.id - b.id)
+    const id = byId.at(-1).id
+    // Stored as the group spells it, and returned to the admin only.
+    expect(byId.at(-1).brokenWord).toBe(hidden)
+    expect(byId[0].brokenWord).toBeNull()
+
+    const clean = (body: unknown) => expect(JSON.stringify(body).toLowerCase()).not.toContain(hidden)
+    const opened = await send(sam, 'GET', `/connections/${id}`)
+    expect(opened.body.puzzle.tiles).toHaveLength(16)
+    expect(opened.body.puzzle.tiles).toContain(lost)
+    expect(opened.body.puzzle.lostTile).toBe(lost)
+    clean(opened.body)
+
+    // The word itself is not a tile.
+    expect((await guess(sam, id, B)).status).toBe(422)
+    const wrong = await guess(sam, id, [lost, A[0], C[0], D[0]])
+    expect(wrong.body.result).toBe('wrong')
+    clean(wrong.body)
+    const near = await guess(sam, id, [lost, B[1], B[2], C[0]])
+    expect(near.body.result).toBe('one-away')
+    clean(near.body)
+    const again = await guess(sam, id, [C[0], B[2], B[1], lost])
+    expect(again.status).toBe(409)
+    clean(again.body)
+    const other = await guess(sam, id, A)
+    expect(other.body.puzzle.lostTile).toBe(lost)
+    clean(other.body)
+    clean((await send(sam, 'GET', '/connections')).body)
+    clean((await send(admin, 'GET', `/connections/${id}?viewAs=${samId}`)).body)
+
+    // A trial shows it the same way.
+    const trial = await send(admin, 'POST', `/admin/connections/${id}/trial`, { guesses: [[lost, A[0], C[0], D[0]]] })
+    expect(trial.body.puzzle.lostTile).toBe(lost)
+    clean(trial.body)
+
+    const found = await guess(sam, id, [lost, B[1], B[2], B[3]])
+    expect(found.body.result).toBe('right')
+    expect(found.body.puzzle.found[1]).toEqual({ level: 1, name: 'Secret b', words: B })
+    expect(found.body.puzzle.lostTile).toBeNull()
+    expect(found.body.puzzle.tiles).not.toContain(lost)
+
+    // Leaving it out turns it off, even once players have guessed.
+    const off = await send(admin, 'PUT', `/admin/connections/${id}`, input)
+    expect(off.body.puzzles.find((p: any) => p.id === id).brokenWord).toBeNull()
+  })
+
+  it('takes no stand-in on a grid without a broken tile', async () => {
+    expect((await guess(kim, 1, [LOST_TILE, A[1], A[2], A[3]])).status).toBe(422)
   })
 })

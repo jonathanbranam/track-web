@@ -14,6 +14,8 @@ export interface ConnPuzzle {
   id: number
   /** The words not yet grouped. */
   tiles: string[]
+  /** The broken tile's stand-in among `tiles`, or null. */
+  lostTile: string | null
   /** Only the groups this player has found. */
   found: { level: number; name: string; words: string[] }[]
   mistakes: number

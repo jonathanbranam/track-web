@@ -158,6 +158,7 @@ export interface ConnInput {
   unlock: string
   retryMinutes: number
   groups: { name: string; words: string[] }[]
+  brokenWord: string | null
 }
 
 export interface AdminConnPuzzle extends Omit<ConnInput, 'unlock'> {

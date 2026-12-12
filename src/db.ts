@@ -1297,6 +1297,13 @@ export const MIGRATIONS: Migration[] = [
       db.exec("UPDATE xmas_gifts SET paper = lower(trim(paper)) WHERE paper IS NOT NULL")
     },
   },
+  {
+    // The one word of a Connections grid whose tile is broken; NULL for none.
+    id: '0054_xmas_conn_broken_word',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_conn_puzzles ADD COLUMN broken_word TEXT')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {
