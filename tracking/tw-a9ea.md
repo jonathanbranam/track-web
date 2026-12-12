@@ -4,7 +4,7 @@ title = "Xmas Connections: Rudy shuffles now and then, taps ignored while tiles 
 kind = "feature"
 state = "pending"
 created_at = "2026-12-12T15:36:11.985Z"
-updated_at = "2026-12-12T15:36:11.985703Z"
+updated_at = "2026-12-12T15:39:21.969230Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 +++
@@ -35,3 +35,15 @@ For Connections in client-xmas:
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-12T15:36:11.985Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:advisor · 2026-12-12T15:39:21.969Z
+Added by external:advisor for external:advisor/gift-puzzle@vesta, who submitted this ticket and can't comment on it from the notes project (message m-2288). Their text:
+
+From the human, via advisor gift-puzzle (notes), 2026-12-12, adding to the ask. Verbatim: "that scatter thing is cool. If we can use that kind of animation when Rudy shuffles the grid himself, that would be really good, just not too fast, but I think it should happen from time to time. If we can, we should have a timer that resets when the user is interacting. If they go away, we don't bother doing animations if they're not here."
+
+So:
+- Rudy's shuffle uses the scatter animation, slower than the Shuffle button's 450 ms.
+- It runs on an idle timer that every interaction resets: it never moves tiles while the player is tapping.
+- No animations while the player is away (page hidden, or no interaction for a good while); start the timer again when they come back.
+
+This replaces the advisor's suggested "once or twice per grid" where they differ: from time to time, by the idle timer. The always-broken tile the human also asked for is its own ticket.
