@@ -2,9 +2,9 @@
 id = "tw-4ddp"
 title = "Xmas Connections: optional broken tile per grid, solved by elimination"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-12T15:38:57.951Z"
-updated_at = "2026-12-12T15:41:09.394350Z"
+updated_at = "2026-12-12T15:46:09.516614Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",

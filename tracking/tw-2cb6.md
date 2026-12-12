@@ -2,9 +2,9 @@
 id = "tw-2cb6"
 title = "Xmas admin: Try it button to play a word or grid as a trial, nothing saved"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T15:41:08.936935Z"
+updated_at = "2026-12-12T15:46:09.411883Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",

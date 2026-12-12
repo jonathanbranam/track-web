@@ -2,9 +2,9 @@
 id = "tw-a9ea"
 title = "Xmas Connections: Rudy shuffles now and then, taps ignored while tiles move, label the static tile"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-12T15:36:11.985Z"
-updated_at = "2026-12-12T15:41:09.135690Z"
+updated_at = "2026-12-12T15:46:09.460423Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
