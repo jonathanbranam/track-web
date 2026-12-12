@@ -4,7 +4,7 @@ title = "Xmas Connections: optional broken tile per grid, solved by elimination"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-12T15:38:57.951Z"
-updated_at = "2026-12-12T16:15:09.682680Z"
+updated_at = "2026-12-12T16:15:32.477243Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -68,3 +68,6 @@ integrated: 6a3b20b6087549440e411e286a70d1cfb7dd4db4 (branch bridle/broken-tile)
 
 ### note · agent:manager-1 · 2026-12-12T16:15:09.682Z
 ticket file moved to docs/tickets/resolved/conn-broken-tile-4ddp.md
+
+### note · agent:manager-1 · 2026-12-12T16:15:32.477Z
+cleanup: removed agent broken-tile, origin branch bridle/broken-tile, branch bridle/broken-tile
