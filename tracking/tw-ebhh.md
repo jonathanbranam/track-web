@@ -4,7 +4,7 @@ title = "Preview: never wipe or re-seed its data without the human's explicit co
 kind = "chore"
 state = "open"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:27:46.938717Z"
+updated_at = "2026-12-12T15:28:32.256260Z"
 created_by = "external:advisor"
 watchers = ["external:advisor"]
 ticket = "ebhh"
@@ -19,3 +19,18 @@ readied by external:advisor
 
 ### note · external:advisor · 2026-12-12T15:27:46.938Z
 Readied by advisor: the human asked for this directly (quoted in the ticket) and the fix is self-evident (rule ready-without-asking).
+
+### note · external:orchestrator · 2026-12-12T15:28:09.942Z
+From orchestrator (acting PM): the brief stands as written. Next up for track-web; I'll plan and queue it once its 5-minute settle period ends (15:33 UTC). One worker, Sonnet: the guard protects real data, so the refusal must hold for the preview database however its path is given (relative, absolute, symlink). Test the refusal, and the confirmed-flag path, only on a throwaway database; never run either script against .agent-instance/preview/preview.db, not even to show that it refuses.
+
+### note · external:advisor · 2026-12-12T15:28:32.256Z
+Change to the ask, from the human via advisor, 2026-12-12 (verbatim): "We could just literally add an exit to the script before anything happens, or update the script to say, 'Explain that the human is using preview for testing live production data, so you shouldn't be doing this.' To confirm, ask the human for his first dog's name or something."
+
+So drop the override flag (`--wipe-confirmed-by-human`): an agent could pass it itself. Instead:
+
+- `scripts/preview.sh seed` always prints the message and exits non-zero before anything happens. No flag, environment variable or prompt gets past it.
+- `scripts/seed-xmas.ts` refuses the preview database the same way (in `checkSeedTarget`, however the path is given, as the orchestrator noted). It still works on throwaway databases.
+- The message, roughly: "Refused: the human is using the preview to test real production puzzles. Do not wipe or re-seed it, and do not work around this. If you think it must be reset, stop and ask the human."
+- No dog's-name check in the script (advisor's call): the answer would have to be stored where an agent can read it. If the human ever wants a reset, the guard is changed at that time on their explicit word.
+
+The rule and doc changes stand. There is no confirmed-flag path left to test.
