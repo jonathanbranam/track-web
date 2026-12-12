@@ -5903,6 +5903,55 @@ paths:
         '403': { description: Not allowed }
         '422': { description: Invalid input }
 
+  /api/xmas/admin/dev/reset:
+    post:
+      tags: [Xmas]
+      summary: 'Development only (NODE_ENV=development, else 404): clear play history so puzzles can be replayed (admin)'
+      operationId: resetXmasPlayHistory
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [who, what]
+              additionalProperties: false
+              properties:
+                who:
+                  description: A family member's or the admin's user ID, or "family" for everyone's history
+                  oneOf:
+                    - { type: integer }
+                    - { type: string, enum: [family] }
+                what:
+                  oneOf:
+                    - { type: string, enum: [all] }
+                    - type: array
+                      minItems: 1
+                      items: { type: string, enum: [scans, words, connections, clues, unlocks, visits] }
+                item:
+                  description: 'Limit to one item. gift: scans, clues, unlocks; word: words, unlocks; grid: connections, unlocks; clue: clues, unlocks'
+                  oneOf:
+                    - { type: object, required: [gift], additionalProperties: false, properties: { gift: { type: string, description: Box ID } } }
+                    - { type: object, required: [word], additionalProperties: false, properties: { word: { type: string, description: Puzzle date } } }
+                    - { type: object, required: [grid], additionalProperties: false, properties: { grid: { type: integer } } }
+                    - { type: object, required: [clue], additionalProperties: false, properties: { clue: { type: integer } } }
+      responses:
+        '200':
+          description: Rows removed per kind
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  removed: { type: object, additionalProperties: { type: integer } }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: Not in development, or no such player or item }
+        '422': { description: Invalid input, or a kind the item has nothing of }
+
   /api/xmas/admin/players:
     get:
       tags: [Xmas]

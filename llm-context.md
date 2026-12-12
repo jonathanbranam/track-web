@@ -113,6 +113,22 @@ curl -H "$H" $B/papers                                 # {"papers":["mario santa
 ```
 A bad body is 422 (an import with a bad entry adds none). `openapi.yaml` has every route.
 
+#### Reset play history (development only)
+`POST /api/xmas/admin/dev/reset` clears what players have done, so puzzles can be replayed. It exists only where the server runs with `NODE_ENV=development` (the preview, `npm run dev`); production answers 404. Same auth as above, but the token and base URL are the development instance's (preview: `http://localhost:3100`). It never touches content (gifts, tags, words, grids, clues, settings). **Run it on the preview only when the human asks for that reset**: there is no undo.
+
+Body: `who` is a player's `userId` (from `GET /admin/players`; 1 is the admin) or `"family"` (everyone's history, the admin's too). `what` is `"all"` or a list of: `scans` (gifts scanned), `words` (Word Guess guesses and seen), `connections` (guesses, retries, seen), `clues` (finds from scans and answers, attempts, seen), `unlocks` (what the admin gave; with `"family"` also the box-ID failsafes), `visits` (page views on the Activity screen). Optional `item` limits it to one of `{"gift":"AB12"}` (box ID: scans, clues, unlocks), `{"word":"2026-12-10"}` (words, unlocks), `{"grid":3}` (connections, unlocks) or `{"clue":7}` (clues, unlocks). A gift's clue opens from its scans, so reset `scans` too to lock it again. Answers `{"removed":{"<kind>":rows}}`; an unknown player or item is 404, a bad body 422, and either removes nothing.
+
+```bash
+H='Authorization: Bearer <token>'; R=http://localhost:3100/api/xmas/admin/dev/reset
+reset() { curl -H "$H" -H 'Content-Type: application/json' -X POST $R -d "$1"; }
+reset '{"who":5,"what":["scans"]}'                          # reset Alice's gifts (her userId)
+reset '{"who":5,"what":["words","connections","clues"]}'    # reset Alice's clues and puzzles
+reset '{"who":5,"what":["visits"]}'                         # her page views
+reset '{"who":"family","what":["words","connections","clues","unlocks"]}'
+reset '{"who":"family","what":"all"}'                       # everything, for a fresh run
+reset '{"who":5,"what":"all","item":{"gift":"AB12"}}'       # undo one present
+```
+
 ### Game Lobby (`/api/games/rooms`)
 
 Generic multiplayer lobby infrastructure shared by all multiplayer games. Rooms are identified by a 6-character alphanumeric code (uppercase A–Z excluding O/I, digits 2–9).

@@ -16,6 +16,8 @@ Nobody wipes, re-seeds, replaces or restores over
 human's explicit confirmation for that one time. This includes the manager after
 a landing. `scripts/preview.sh seed` and `seed:xmas` refuse it; don't work
 around that. If you think it must be reset, stop and ask the human.
+Agents run a play-history reset on the preview (`POST /api/xmas/admin/dev/reset`)
+only when the human asks for it.
 
 You may run a throwaway instance to verify UI work (rule `verify-ui-in-a-browser`),
 following `docs/dev-second-instance.md`:

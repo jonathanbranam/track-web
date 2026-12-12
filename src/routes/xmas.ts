@@ -12,6 +12,7 @@ import { getTodayDateString } from '../utils/date'
 import { addXmasWordRoutes } from './xmasWords'
 import { createXmasGame } from './xmasGame'
 import { addXmasConnectionsRoutes } from './xmasConnections'
+import { addXmasResetRoutes } from './xmasReset'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -202,6 +203,7 @@ export function createXmasRouter(
   addXmasWordRoutes(router, xmasRepo, viewedPlayer)
   game.addRoutes(router, viewedPlayer)
   addXmasConnectionsRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
+  addXmasResetRoutes(router, xmasRepo)
 
   router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
 

@@ -546,3 +546,14 @@ Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked c
 #### Scenario: A step appears
 - **WHEN** a step opens to a player and nothing new is unlocked
 - **THEN** the banner says a puzzle step is waiting, not that something was unlocked
+
+### Requirement: Development-only reset of play history
+`POST /api/xmas/admin/dev/reset` `{ who, what, item? }` SHALL clear play history so puzzles can be replayed, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development` (unset included). `who` is a family member's or the admin's user ID, or `"family"` for everyone's history. `what` is `"all"` or any of `scans`, `words` (guesses, seen), `connections` (guesses with retries, seen), `clues` (finds from scans and answers, attempts, seen), `unlocks` (word and grid grants, admin clue finds, and for `"family"` only the box-ID failsafes) and `visits`. `item` MAY limit it to one gift by box ID (scans, clues, unlocks), word by date (words, unlocks), grid by ID (connections, unlocks) or clue by ID (clues, unlocks). It SHALL answer the rows removed per kind, in one transaction. An unknown player or item, a kind the item has nothing of, or a malformed body SHALL be refused with nothing removed. Removing scans or failsafes SHALL also un-start the puzzle, which starts again by itself if enough presents are still found. It SHALL never change content: gifts, tags, words, grids, clues and their texts, settings or the game phase.
+
+#### Scenario: Replay after a reset
+- **WHEN** in development the admin resets `"all"` for one player, who then scans a gift again
+- **THEN** it is recorded as their first scan, and other players' history and all content are unchanged
+
+#### Scenario: Not in development
+- **WHEN** the admin calls the reset while `NODE_ENV` is unset or `production`
+- **THEN** the server responds 404 and nothing is removed

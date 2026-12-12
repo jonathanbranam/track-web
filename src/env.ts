@@ -6,4 +6,8 @@ export const env = {
   PORT: parseInt(process.env.PORT ?? '3000', 10),
   SQLITE_PATH: process.env.SQLITE_PATH ?? 'data.db',
   isProd: process.env.NODE_ENV === 'production',
+  // Opens the development-only routes. Exactly 'development': unset is not enough.
+  get isDev() {
+    return process.env.NODE_ENV === 'development'
+  },
 }

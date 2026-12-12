@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas development-only reset API: `POST /api/xmas/admin/dev/reset` clears a player's or the family's scans, puzzle guesses, clues, unlocks and visits (optionally one gift, word, grid or clue) so puzzles can be replayed; never content. Open only when `NODE_ENV=development`, which `scripts/preview.sh` and `npm run dev` now set (tw-9dg2).
 - Xmas gift admin API: an API token of user 1 now works on `/api/xmas/admin/*` (other admin routes stay cookie-only), with a "Gift management API" section in `llm-context.md` for the notes aide (tw-3gsy).
 - Xmas wrapping papers: the nine canonical papers (mario santa, pastel trees, ...) are always offered with the papers on gifts; all paper names are stored lowercase, and migration 0053 lowercases existing ones (tw-cje9).
 - Xmas admin Gifts list: forgiving search (typos, "one punch"/"one-punch"/"onepunch", multi-word across fields incl. tag location, ranked results, box/tag ID jump), Enter opens the first match, clear button and "N of M" count, and the search and person filter are kept in the URL across Back (tw-dgth).

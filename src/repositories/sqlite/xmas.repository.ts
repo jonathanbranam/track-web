@@ -13,6 +13,7 @@ import type {
   XmasImportSplit,
   XmasPlayer,
   XmasRetireResult,
+  XmasReset,
   XmasScan,
   XmasMyGift,
   XmasScannedGift,
@@ -21,6 +22,7 @@ import type {
 import { SqliteXmasWordRepository } from './xmasWords.repository'
 import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
+import { resetXmasHistory } from './xmasReset'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
 import { splitDuplicateGifts } from '../../utils/xmasImport'
@@ -73,6 +75,10 @@ export class SqliteXmasRepository implements IXmasRepository {
     this.words = new SqliteXmasWordRepository(db)
     this.game = new SqliteXmasGameRepository(db)
     this.connections = new SqliteXmasConnectionsRepository(db)
+  }
+
+  resetHistory(reset: XmasReset) {
+    return resetXmasHistory(this.db, reset)
   }
 
   getSystemSettings(): XmasSystemSettings {

@@ -1226,7 +1226,21 @@ export interface XmasImportSplit {
   skipped: XmasGiftImport[]
 }
 
+/** The kinds of play history a development reset can clear (openspec/specs/xmas-gifts). */
+export const XMAS_RESET_KINDS = ['scans', 'words', 'connections', 'clues', 'unlocks', 'visits'] as const
+export type XmasResetKind = (typeof XMAS_RESET_KINDS)[number]
+
+export interface XmasReset {
+  /** One user's history, or (null) everyone's. */
+  userId: number | null
+  kinds: XmasResetKind[]
+  /** Only the history of one gift, word, grid or clue, by row ID. */
+  item: { type: 'gift' | 'word' | 'grid' | 'clue'; id: number } | null
+}
+
 export interface IXmasRepository {
+  /** Delete play history, never content, all or nothing; returns the rows removed per kind asked for. */
+  resetHistory(reset: XmasReset): Partial<Record<XmasResetKind, number>>
   /** The game engine: shared progress and clues. */
   readonly game: IXmasGameRepository
   /** The Connections mini game. */

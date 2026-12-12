@@ -88,7 +88,8 @@ start_app() {
   fi
   if alive "$pid" && is_ours "$pid" "$app"; then echo "$app: already running ($pid)"; return; fi
   if [ "$app" = server ]; then
-    PORT=$port SQLITE_PATH=$DIR/preview.db npx tsx src/index.ts > "$DIR/server.log" 2>&1 &
+    # development opens the dev-only API (xmas history reset).
+    NODE_ENV=development PORT=$port SQLITE_PATH=$DIR/preview.db npx tsx src/index.ts > "$DIR/server.log" 2>&1 &
   else
     VITE_DEV_PORT=$port VITE_API_TARGET=$API \
       npx vite --host --config "client-$app/vite.config.ts" "client-$app" > "$DIR/$app.log" 2>&1 &
