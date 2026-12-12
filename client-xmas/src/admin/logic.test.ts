@@ -115,7 +115,7 @@ describe('admin logic', () => {
   describe('gift filter', () => {
     const gift = (over: Partial<Gift>): Gift => ({
       id: 1, publicId: 'abc4', boxId: 'K7M2', recipient: null, note: null, paper: null,
-      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, tagLocation: null, ...over,
+      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, tagLocation: null, openWith: [], ...over,
     })
     const gifts = [
       gift({ id: 1, boxId: 'K7M2', publicId: 'abc4', recipient: 'Sam', note: 'Lego Castle', paper: 'Black Trees' }),

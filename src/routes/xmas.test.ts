@@ -513,6 +513,51 @@ describe('xmas routes', () => {
     expect((await send(player, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: 'x' })).status).toBe(403)
   })
 
+  it('links gifts to open together as one set', async () => {
+    const make = async (note: string) =>
+      ((await (await send(admin, 'POST', '/admin/gifts', { note })).json()) as { gift: { id: number } }).gift.id
+    const [a, b, c, d, e] = [await make('A'), await make('B'), await make('C'), await make('D'), await make('E')]
+    const link = (id: number, openWith: number[] | null) => send(admin, 'PATCH', `/admin/gifts/${id}`, { openWith })
+    const list = async () => {
+      const { gifts } = (await (await send(admin, 'GET', '/admin/gifts')).json()) as { gifts: { id: number; openWith: number[] }[] }
+      return [a, b, c, d, e].map((id) => gifts.find((g) => g.id === id)?.openWith)
+    }
+    expect(await list()).toEqual([[], [], [], [], []])
+
+    expect(await (await link(a, [b, c, b])).json()).toMatchObject({ gift: { openWith: [b, c] } })
+    expect(await list()).toEqual([[b, c], [a, c], [a, b], [], []])
+
+    // Linking a gift already in another set joins the two sets, from either side.
+    await link(d, [e])
+    await link(c, [a, b, d])
+    expect(await list()).toEqual([[b, c, d, e], [a, c, d, e], [a, b, d, e], [a, b, c, e], [a, b, c, d]])
+
+    // A gift left out of the list is linked to none; omitted keeps the set.
+    await link(a, [c, d, e])
+    await send(admin, 'PATCH', `/admin/gifts/${a}`, { status: 'ordered' })
+    expect(await list()).toEqual([[c, d, e], [], [a, d, e], [a, c, e], [a, c, d]])
+
+    // Retiring keeps the link; deleting takes the gift out of its set.
+    await send(admin, 'POST', `/admin/gifts/${c}/retire`)
+    expect((await list())[0]).toEqual([c, d, e])
+    await send(admin, 'DELETE', `/admin/gifts/${d}`)
+    expect(await list()).toEqual([[c, e], [], [a, e], undefined, [a, c]])
+
+    // Emptying one gift's list takes only it out; the others stay together.
+    await link(a, null)
+    expect(await list()).toEqual([[], [], [e], undefined, [c]])
+
+    for (const bad of [[b], [a, 999999]]) {
+      const res = await link(b, bad)
+      expect(res.status).toBe(422)
+    }
+    expect(await (await link(b, [b])).json()).toEqual({ error: 'A gift cannot be opened together with itself' })
+    expect(await (await link(b, [999999])).json()).toEqual({ error: 'No such gift to open together with: 999999' })
+    expect((await link(999999, [a])).status).toBe(404)
+    expect(await list()).toEqual([[], [], [e], undefined, [c]])
+    expect((await send(player, 'PATCH', `/admin/gifts/${a}`, { openWith: [b] })).status).toBe(403)
+  })
+
   it('imports a list of gifts, all or none', async () => {
     const count = () => db.prepare('SELECT COUNT(*) FROM xmas_gifts').pluck().get() as number
     const before = count()

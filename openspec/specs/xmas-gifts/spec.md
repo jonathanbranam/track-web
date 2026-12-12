@@ -146,6 +146,19 @@ The admin SHALL be able to import a JSON list of gifts (`name`, optional `recipi
 ### Requirement: Tag location
 Every gift SHALL have an optional free-text tag location (at most 200 characters; for example "bottom left, under the bow"), set on create or on the gift's Edit form, shown on the admin gift page beside the tag and on the admin gift list, and cleared by saving it blank. It SHALL appear only in admin responses (`/api/xmas/admin/*`) and SHALL NOT appear in any player or game response. The gift import does not take it.
 
+### Requirement: Gifts opened together
+Each gift SHALL have a list of the other gifts to be opened at the same time, empty by default. Linked gifts SHALL be one set: every gift in it lists all the others. Any gifts SHALL be linkable, whoever they are for, with or without a tag. Every gift in an admin response SHALL include `openWith` (the other gifts' IDs), and `PATCH /api/xmas/admin/gifts/:id` SHALL accept it (admin session or admin API token; not on create or import) to set the rest of that gift's set. An unknown ID or the gift's own ID SHALL be refused with a clear message and nothing changed. Deleting a gift SHALL take it out of its set; retiring SHALL keep the link. Nothing about it SHALL appear in any player or game response, or affect scans, clues or unlocks.
+
+The admin gift page SHALL have an "Open together with" list showing each linked gift's name, recipient and box ID, each opening that gift and each removable, with a search (as elsewhere in the admin) to add gifts. The admin Gifts list SHALL mark linked gifts.
+
+#### Scenario: Linking sets joins them
+- **WHEN** A is linked to B, D is linked to E, and A is then linked to D
+- **THEN** A, B, D and E each list the other three
+
+#### Scenario: Removing one
+- **WHEN** the admin removes C from the list on A's page, A, B and C being one set
+- **THEN** A and B list each other and C lists none
+
 ### Requirement: Gift status and notes
 Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered, In hand, Wrapped, Under the tree. Any status SHALL be changeable to any other. Every gift SHALL have free-text notes (at most 2000 characters). A gift created without a tag SHALL default to Not purchased, one created on a tag to Wrapped; gifts that existed before statuses are Wrapped.
 

@@ -37,7 +37,8 @@ const giftFields = {
 }
 
 const createGiftSchema = z.object({ publicId: z.string().trim().min(1).max(20).nullish(), ...giftFields })
-const updateGiftSchema = z.object(giftFields)
+const openWithSchema = z.array(z.number().int()).max(500).nullable().optional()
+const updateGiftSchema = z.object({ ...giftFields, openWith: openWithSchema })
 // Strict, so a misspelled key in a hand-made file is reported rather than dropped.
 const importSchema = z.object({
   gifts: z
@@ -420,8 +421,14 @@ export function createXmasRouter(
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
-    const { recipient, note, paper, status, notes, tagLocation } = c.req.valid('json')
+    const { recipient, note, paper, status, notes, tagLocation, openWith } = c.req.valid('json')
+    if (openWith?.length) {
+      if (openWith.includes(id)) return c.json({ error: 'A gift cannot be opened together with itself' }, 422)
+      const unknown = openWith.filter((other) => !xmasRepo.getGift(other))
+      if (unknown.length) return c.json({ error: `No such gift to open together with: ${unknown.join(', ')}` }, 422)
+    }
     const gift = xmasRepo.updateGift(id, {
+      openWith: openWith === null ? [] : openWith,
       tagLocation: tagLocation === '' ? null : tagLocation,
       recipient,
       status,

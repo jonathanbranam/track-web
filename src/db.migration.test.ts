@@ -194,3 +194,16 @@ describe('0053 xmas paper lowercase', () => {
     db.close()
   })
 })
+
+describe('0055 xmas gift open set migration', () => {
+  it('only adds the column: existing gifts keep their data, linked to none', () => {
+    const db = new Database(':memory:')
+    runThrough(db, '0054_xmas_conn_broken_word')
+    db.prepare("INSERT INTO xmas_gifts (box_id, note, recipient, notes) VALUES ('abcd', 'Lego', 'Sam', 'size L')").run()
+    const before = db.prepare('SELECT * FROM xmas_gifts').get() as object
+
+    runOnly(db, '0055_xmas_gift_open_set')
+
+    expect(db.prepare('SELECT * FROM xmas_gifts').get()).toEqual({ ...before, open_set: null })
+  })
+})

@@ -40,6 +40,7 @@ interface GiftRow {
   tag_location: string | null
   created_at: string
   retired_at: string | null
+  open_set: number | null
 }
 
 interface ScanRow {
@@ -343,7 +344,37 @@ export class SqliteXmasRepository implements IXmasRepository {
         changes.tagLocation === undefined ? row.tag_location : changes.tagLocation,
         id
       )
+    if (changes.openWith !== undefined) this.setOpenWith(id, changes.openWith)
     return this.findGift('id = ?', id)
+  }
+
+  /**
+   * Linked gifts are one set. The new list replaces the others in this gift's set; a gift
+   * from another set brings that whole set with it, and a gift left out is linked to none.
+   * An empty list takes only this gift out, so the others stay together.
+   * The IDs must be of other, existing gifts.
+   */
+  private setOpenWith(id: number, others: number[]): void {
+    const setOf = this.db.prepare('SELECT open_set FROM xmas_gifts WHERE id = ?').pluck()
+    const members = this.db.prepare('SELECT id FROM xmas_gifts WHERE open_set = ?').pluck()
+    const put = this.db.prepare('UPDATE xmas_gifts SET open_set = ? WHERE id = ?')
+    const own = setOf.get(id) as number | null
+    const mates = new Set(own === null ? [] : (members.all(own) as number[]).filter((m) => m !== id))
+    this.db.transaction(() => {
+      if (others.length === 0) {
+        put.run(null, id)
+        return
+      }
+      const next = new Set([id, ...others])
+      for (const other of others) {
+        const theirs = setOf.get(other) as number | null
+        // A current mate's set is this one: it must not pull back the gifts left out.
+        if (!mates.has(other) && theirs !== null) for (const m of members.all(theirs) as number[]) next.add(m)
+      }
+      for (const mate of mates) if (!next.has(mate)) put.run(null, mate)
+      const number = own ?? (this.db.prepare('SELECT COALESCE(MAX(open_set), 0) + 1 FROM xmas_gifts').pluck().get() as number)
+      for (const member of next) put.run(number, member)
+    })()
   }
 
   listFamily(): XmasPlayer[] | null {
@@ -459,6 +490,11 @@ export class SqliteXmasRepository implements IXmasRepository {
       list.push({ userId: s.user_id, userName: s.user_name, scannedAt: s.scanned_at })
       byGift.set(s.gift_id, list)
     }
+    const sets = new Map<number, number[]>()
+    const linked = this.db
+      .prepare('SELECT id, open_set FROM xmas_gifts WHERE open_set IS NOT NULL ORDER BY id')
+      .all() as { id: number; open_set: number }[]
+    for (const g of linked) sets.set(g.open_set, [...(sets.get(g.open_set) ?? []), g.id])
     const admin = this.adminName()
     return rows.map((r) => ({
       id: r.id,
@@ -472,6 +508,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       tagLocation: r.tag_location,
       createdAt: r.created_at,
       retired: r.retired_at !== null,
+      openWith: (r.open_set === null ? [] : sets.get(r.open_set)!).filter((id) => id !== r.id),
       scans: byGift.get(r.id) ?? [],
     }))
   }

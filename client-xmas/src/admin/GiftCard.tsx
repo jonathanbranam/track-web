@@ -36,6 +36,11 @@ export default function GiftCard({ gift, onSaved, onDeleted }: {
         <span className={`font-semibold ${gift.recipient ? '' : 'text-amber-300'}`}>{gift.recipient ?? 'No recipient'}</span>
       </div>
       {gift.retired && <div className="font-semibold text-amber-300">Retired</div>}
+      {gift.openWith.length > 0 && (
+        <span className="inline-block rounded-full border border-sky-400 px-2 py-0.5 text-sm font-semibold text-sky-300">
+          Linked with {gift.openWith.length}
+        </span>
+      )}
       <div className="text-gray-300">What it is: {gift.note ?? '-'}</div>
       <div className="text-gray-300">
         Status: <span className={`inline-block rounded-full px-2 py-0.5 text-sm font-semibold ${statusPillClass(gift.status)}`}>{statusLabel(gift.status)}</span>

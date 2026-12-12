@@ -34,7 +34,9 @@ export default function GiftListPage() {
 
   const saved = (next: Gift) => setGifts((all) => all?.map((g) => (g.id === next.id ? next : g)))
 
-  const deleted = (gone: Gift) => setGifts((all) => all?.filter((g) => g.id !== gone.id))
+  // A deleted gift is out of its set, so the others lose their link to it.
+  const deleted = (gone: Gift) =>
+    setGifts((all) => all?.filter((g) => g.id !== gone.id).map((g) => ({ ...g, openWith: g.openWith.filter((id) => id !== gone.id) })))
 
   const retiredCount = giftsByRetired(gifts ?? [], true).length
   // With nothing left retired the toggle goes away, so fall back to the gifts in use.

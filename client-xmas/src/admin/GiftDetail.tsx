@@ -4,6 +4,7 @@ import { adminApi, type Gift } from './api'
 import { confirmDeleteGift } from './deleteTag'
 import GiftForm from './GiftForm'
 import { formatScanTime, paperOptions, statusLabel, STATUSES, type Status } from './logic'
+import OpenTogether from './OpenTogether'
 import { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
 import TagPanel from './TagPanel'
@@ -181,6 +182,7 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
             <dt className="text-gray-400">Tag location</dt>
             <dd className="whitespace-pre-wrap">{gift.tagLocation ?? '-'}</dd>
           </dl>
+          <OpenTogether gift={gift} onChange={onChange} />
           {gift.scans.length > 0 && (
             <ul className="text-sm text-gray-400">
               {gift.scans.map((s, i) => <li key={i}>Scanned by {s.userName}, {formatScanTime(s.scannedAt)}</li>)}

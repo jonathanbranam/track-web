@@ -970,6 +970,8 @@ export interface XmasGift {
   createdAt: string
   /** Hidden from players until un-retired. */
   retired: boolean
+  /** IDs of the other gifts to open with this one: the rest of its set. */
+  openWith: number[]
   scans: XmasScan[]
 }
 
@@ -993,6 +995,8 @@ export interface XmasGiftChanges {
   status?: XmasStatus
   notes?: string | null
   tagLocation?: string | null
+  /** Replaces the other gifts in this gift's set; see updateGift. */
+  openWith?: number[]
 }
 
 /** One gift to import; a gift made this way has no tag. */

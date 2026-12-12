@@ -52,6 +52,18 @@ describe('xmas admin API token', () => {
       body: JSON.stringify({ note: 'lego', recipient: 'Sam' }),
     })
     expect(created.status).toBe(201)
+    const { gift } = (await created.json()) as { gift: { id: number } }
+    const other = await app.request('/api/xmas/admin/gifts', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokens.admin}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note: 'kite' }),
+    })
+    const linked = await app.request(`/api/xmas/admin/gifts/${gift.id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${tokens.admin}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ openWith: [((await other.json()) as { gift: { id: number } }).gift.id] }),
+    })
+    expect(linked.status).toBe(200)
   })
 
   it('still accepts the admin session cookie', async () => {

@@ -52,6 +52,10 @@ components:
         tagLocation: { type: string, nullable: true, description: "Where the tag sits on the box; admin only, never sent to players" }
         url: { type: string, nullable: true }
         retired: { type: boolean, description: "The present is retired: hidden from players until un-retired" }
+        openWith:
+          type: array
+          items: { type: integer }
+          description: "IDs of the other gifts to open at the same time as this one (the rest of its set); empty by default. Admin only."
         scans:
           type: array
           items:
@@ -60,7 +64,7 @@ components:
               userId: { type: integer }
               userName: { type: string }
               scannedAt: { type: string, format: date-time }
-      required: [id, publicId, boxId, recipient, note, paper, status, notes, tagLocation, createdAt, url, retired, scans]
+      required: [id, publicId, boxId, recipient, note, paper, status, notes, tagLocation, createdAt, url, retired, openWith, scans]
 
     XmasStatus:
       type: string
@@ -6530,6 +6534,15 @@ paths:
                 status: { $ref: '#/components/schemas/XmasStatus' }
                 notes: { type: string, nullable: true, maxLength: 2000 }
                 tagLocation: { type: string, nullable: true, maxLength: 200 }
+                openWith:
+                  type: array
+                  nullable: true
+                  maxItems: 500
+                  items: { type: integer }
+                  description: >-
+                    The other gifts in this gift's set (gifts to open together). Listing a gift from another set
+                    joins the two sets; a current member left out is linked to none. An empty list or null takes
+                    only this gift out. Unknown IDs and the gift's own ID are refused (422) and nothing changes.
       responses:
         '200':
           description: The updated gift

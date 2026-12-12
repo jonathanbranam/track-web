@@ -28,6 +28,8 @@ export interface Gift {
   tagLocation: string | null
   retired: boolean
   url: string | null
+  /** IDs of the other gifts to open with this one. */
+  openWith: number[]
   scans: { userId: number; userName: string; scannedAt: string }[]
 }
 
@@ -251,6 +253,7 @@ export const adminApi = {
     request<{ gift: Gift }>(`/gifts/${id}/tag`, 'POST', { publicId, oldTag }),
   setPaper: (id: number, paper: string | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { paper }),
   setStatus: (id: number, status: Status) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { status }),
+  setOpenWith: (id: number, openWith: number[]) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { openWith }),
   deleteGift: (id: number) => request<{ deleted: boolean }>(`/gifts/${id}`, 'DELETE'),
   importGifts: (gifts: unknown) => request<{ gifts: Gift[]; skipped: SkippedGift[] }>('/gifts/import', 'POST', { gifts }),
   updateGift: (id: number, changes: GiftChanges) =>

@@ -1304,6 +1304,13 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE xmas_conn_puzzles ADD COLUMN broken_word TEXT')
     },
   },
+  {
+    // Gifts to be opened together: gifts with the same number are one set; NULL for none.
+    id: '0055_xmas_gift_open_set',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_gifts ADD COLUMN open_set INTEGER')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

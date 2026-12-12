@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas admin: link gifts that must be opened together (one set per group; "Open together with" on the gift page, a "Linked" mark in the Gifts list, `openWith` in the admin gift API). Nothing changes for players (tw-5p33).
 - Xmas Connections: the admin can mark one word of a grid as a broken tile; it shows TILE LOST for the whole game, can still be picked, and its word is never sent to players until its group is found (tw-4ddp).
 - Xmas Connections: Rudy shuffles an idle grid himself now and then; taps are ignored while tiles move and just after, so none lands on the wrong tile; the static tile says TAP TO REPAIR (tw-a9ea).
 - Xmas admin: a "Try it" button on each Word Guess word and Connections grid plays the real game as a trial (any date, either phase); nothing is saved and the puzzle stays editable (tw-2cb6).
