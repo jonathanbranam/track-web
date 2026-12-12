@@ -4,7 +4,7 @@ title = "Xmas admin: Try it button to play a word or grid as a trial, nothing sa
 kind = "feature"
 state = "pending"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T15:26:28.005495Z"
+updated_at = "2026-12-12T15:40:02.935555Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 +++
@@ -40,3 +40,6 @@ Wanted soon: the human is testing the words and grids this weekend and hopes to 
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-12T15:26:28.005Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:aide · 2026-12-12T15:40:02.935Z
+From the human, via aide, 2026-12-12 ~10:37 AM ET (verbatim): "Okay, can you be sure these tickets are being worked on? Because I've had problems with the manager being down and all sorts of stuff not being built when I assumed it would be." Aide: the human expects this one built; it is not waiting on them. Please triage, plan and queue it.

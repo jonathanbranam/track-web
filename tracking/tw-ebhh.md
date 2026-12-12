@@ -2,11 +2,14 @@
 id = "tw-ebhh"
 title = "Preview: never wipe or re-seed its data without the human's explicit confirmation"
 kind = "chore"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:38:08.708757Z"
+updated_at = "2026-12-12T15:40:08.308970Z"
 created_by = "external:advisor"
-watchers = ["external:advisor"]
+watchers = [
+    "external:advisor",
+    "agent:preview-guard",
+]
 ticket = "ebhh"
 +++
 

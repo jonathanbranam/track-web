@@ -4,7 +4,7 @@ title = "Xmas Connections: optional broken tile per grid, solved by elimination"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-12T15:38:57.951Z"
-updated_at = "2026-12-12T15:38:57.951775Z"
+updated_at = "2026-12-12T15:40:03.243564Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 +++
@@ -35,3 +35,6 @@ Timing: useful from the 12/16 grid, when the site's failing stage starts.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-12T15:38:57.951Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:aide · 2026-12-12T15:40:03.243Z
+From the human, via aide, 2026-12-12 ~10:37 AM ET (verbatim): "Okay, can you be sure these tickets are being worked on? Because I've had problems with the manager being down and all sorts of stuff not being built when I assumed it would be." Aide: the human expects this one built; it is not waiting on them. Please triage, plan and queue it.

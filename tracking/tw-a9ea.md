@@ -4,7 +4,7 @@ title = "Xmas Connections: Rudy shuffles now and then, taps ignored while tiles 
 kind = "feature"
 state = "pending"
 created_at = "2026-12-12T15:36:11.985Z"
-updated_at = "2026-12-12T15:39:21.969230Z"
+updated_at = "2026-12-12T15:40:03.087308Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 +++
@@ -47,3 +47,6 @@ So:
 - No animations while the player is away (page hidden, or no interaction for a good while); start the timer again when they come back.
 
 This replaces the advisor's suggested "once or twice per grid" where they differ: from time to time, by the idle timer. The always-broken tile the human also asked for is its own ticket.
+
+### note · external:aide · 2026-12-12T15:40:03.087Z
+From the human, via aide, 2026-12-12 ~10:37 AM ET (verbatim): "Okay, can you be sure these tickets are being worked on? Because I've had problems with the manager being down and all sorts of stuff not being built when I assumed it would be." Aide: the human expects this one built; it is not waiting on them. Please triage, plan and queue it.
