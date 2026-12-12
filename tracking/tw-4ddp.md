@@ -2,15 +2,20 @@
 id = "tw-4ddp"
 title = "Xmas Connections: optional broken tile per grid, solved by elimination"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-12T15:38:57.951Z"
-updated_at = "2026-12-12T16:09:44.530568Z"
+updated_at = "2026-12-12T16:15:09.682680Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "external:aide",
     "agent:broken-tile",
 ]
+branch = "bridle/broken-tile"
+commit = "6a3b20b6087549440e411e286a70d1cfb7dd4db4"
+summary = """
+Built the failing tile only (not the changing tile). A Connections grid has an optional brokenWord (column broken_word, migration 0054, off by default), set on the admin screen or by POST/PUT /api/xmas/admin/connections and returned by the admin GET. Players and Try it trials get a stand-in ID (LOST_TILE, longer than any word) in place of the word, swapped in before shuffling; the tile shows static labelled TILE LOST with a dashed edge, is picked and submitted like any other, and TAP TO REPAIR and the flicker skip it. The word appears only in its found group.
+Decisions: brokenWord may be changed after players have guessed (groups still cannot); a PUT that omits it turns it off; the hidden word sent literally in a guess is refused as not on the board. openapi.yaml was edited but still fails to parse (tw-cuh9)."""
 ticket = "4ddp"
 +++
 
@@ -51,3 +56,15 @@ watching the task
 
 ### note · external:orchestrator · 2026-12-12T15:41:09.394Z
 readied by external:orchestrator
+
+### note · agent:broken-tile · 2026-12-12T16:14:59.717Z
+built: 69cfe2100cd0cf2cf2a5ec3188d5d2875ff79926 (branch bridle/broken-tile)
+
+### note · agent:broken-tile · 2026-12-12T16:14:59.767Z
+done: broken tile (option 1) built; 69cfe2100cd0cf2cf2a5ec3188d5d2875ff79926 on bridle/broken-tile, pushed. scripts/bridle-check.sh exit 0 (server 1192/1192 in 102 files, xmas 74/74) and npm run build:xmas exit 0, both on this tree; dev already contained. Browser 390x844 on a throwaway instance (3950/6950, stopped by pid, DB deleted): as admin saved a grid with Comet broken (card says 'Broken tile: Comet', Edit reselects it); Try it showed TILE LOST beside a separate TAP TO REPAIR tile, no 'Comet' in the page; as a family player picked TILE LOST + 3 and got a wrong guess (no 'Comet' in page or API responses), Shuffle kept the tile, then submitted it with Dasher/Cupid/Vixen and the group showed Comet. Note: openapi.yaml still fails to parse (tw-cuh9).
+
+### note · agent:manager-1 · 2026-12-12T16:15:09.233Z
+integrated: 6a3b20b6087549440e411e286a70d1cfb7dd4db4 (branch bridle/broken-tile)
+
+### note · agent:manager-1 · 2026-12-12T16:15:09.682Z
+ticket file moved to docs/tickets/resolved/conn-broken-tile-4ddp.md
