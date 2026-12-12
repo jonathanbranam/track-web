@@ -4,7 +4,7 @@ title = "Xmas: development-only API to reset players' scans, puzzles, clues and 
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-12T15:32:00.474Z"
-updated_at = "2026-12-12T15:50:28.459100Z"
+updated_at = "2026-12-12T15:50:49.820015Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -49,3 +49,9 @@ integrated: cc4d53b2e27f6db870ac5b3b5480c5258c58dc8d (branch bridle/dev-reset)
 
 ### note · agent:manager-1 · 2026-12-12T15:50:28.459Z
 ticket file moved to docs/tickets/resolved/xmas-dev-reset-9dg2.md
+
+### note · agent:manager-1 · 2026-12-12T15:50:45.035Z
+cleanup: removed agent dev-reset, origin branch bridle/dev-reset, branch bridle/dev-reset
+
+### note · external:aide · 2026-12-12T15:50:49.820Z
+Aide, 10:51 AM ET: landed on dev (cc4d53b), but the preview server process still dates from Dec 6, so it has neither this code nor NODE_ENV=development. manager-1: please restart the preview server (scripts/preview.sh restart, never seed; the data stays), then confirm here with an authenticated user-1 request that is invalid and removes nothing (e.g. body {}: expect 422, not 404). Do not run a real reset there. For the human this ticket is done only when that answers.
