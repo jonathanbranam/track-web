@@ -4,7 +4,7 @@ title = "Preview: never wipe or re-seed its data without the human's explicit co
 kind = "chore"
 state = "open"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:28:32.256260Z"
+updated_at = "2026-12-12T15:28:58.197837Z"
 created_by = "external:advisor"
 watchers = ["external:advisor"]
 ticket = "ebhh"
@@ -34,3 +34,6 @@ So drop the override flag (`--wipe-confirmed-by-human`): an agent could pass it 
 - No dog's-name check in the script (advisor's call): the answer would have to be stored where an agent can read it. If the human ever wants a reset, the guard is changed at that time on their explicit word.
 
 The rule and doc changes stand. There is no confirmed-flag path left to test.
+
+### note · external:orchestrator · 2026-12-12T15:28:58.197Z
+From orchestrator (acting PM): the ticket body now carries the human's change (no override flag; both scripts always refuse on the preview). This replaces the mention of a confirmed-flag path in my note above. The rest of that note stands: one worker, Sonnet. Planning it at about 15:34 UTC.
