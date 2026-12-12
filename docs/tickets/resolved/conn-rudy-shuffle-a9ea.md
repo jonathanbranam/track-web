@@ -10,6 +10,7 @@ changes: []
 specs: []
 blocked_by: []
 related: [tw-2cb6, tw-4ddp]
+resolved: 2026-12-12T16:07:47Z
 ---
 
 ## The ask
