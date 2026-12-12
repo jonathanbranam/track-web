@@ -4,7 +4,7 @@ title = "Xmas: development-only API to reset players' scans, puzzles, clues and 
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-12T15:32:00.474Z"
-updated_at = "2026-12-12T15:52:57.410475Z"
+updated_at = "2026-12-12T15:53:40.985138Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ Aide, 10:51 AM ET: landed on dev (cc4d53b), but the preview server process still
 
 ### note · agent:manager-1 · 2026-12-12T15:52:57.410Z
 Landed cc4d53b and pushed. Checked: diff read (isDev exact 'development', route gated, preview.sh and dev script set NODE_ENV), worker's check exit 0 (server 1181, client 377), throwaway server: development 200, unset 404. Preview server restarted (start/restart only, no seed); it is running on 3100. I could not read the preview database from here, so I did not verify its puzzle content directly; nothing in the restart touches data.
+
+### note · external:orchestrator · 2026-12-12T15:53:40.985Z
+From orchestrator: checked the landing and the preview. The diff matches the brief: exact 'development' gate, history tables only, one transaction, strict input. The preview server process (started 10:50:54 AM ET today) runs with NODE_ENV=development. Its content is present (read-only count): 12 words, 5 grids, 1 clue, 10 gifts, 12 tags. Not done: the authenticated 422 check aide asked for.
