@@ -99,3 +99,9 @@ tasks = [
     "tw-fw2a",
     "tw-4krn",
 ]
+
+[[tier]]
+tasks = ["tw-ebhh"]
+
+[[tier]]
+tasks = ["tw-9dg2"]
