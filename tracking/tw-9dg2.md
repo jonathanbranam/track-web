@@ -2,14 +2,17 @@
 id = "tw-9dg2"
 title = "Xmas: development-only API to reset players' scans, puzzles, clues and unlocks"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-12T15:32:00.474Z"
-updated_at = "2026-12-12T15:46:29.690491Z"
+updated_at = "2026-12-12T15:50:28.459100Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:dev-reset",
 ]
+branch = "bridle/dev-reset"
+commit = "cc4d53b2e27f6db870ac5b3b5480c5258c58dc8d"
+summary = "Added POST /api/xmas/admin/dev/reset {who: userId|family, what: kinds|all, item?: {gift:boxId}|{word:date}|{grid:id}|{clue:id}} (src/routes/xmasReset.ts, src/repositories/sqlite/xmasReset.ts). Answers 404 unless NODE_ENV is exactly development; preview.sh and npm run dev now set it. Choices to note: 'family' clears everyone's rows including the admin's; who may also be 1; a gift item covers scans, its clue and unlocks; gift clues re-lock only when scans are reset too. The preview server needs a restart by the manager to pick this up."
 ticket = "9dg2"
 +++
 
@@ -34,3 +37,15 @@ stopped watching the task
 
 ### note · external:aide · 2026-12-12T15:41:03.407Z
 watching the task
+
+### note · agent:dev-reset · 2026-12-12T15:50:21.164Z
+built: c36b77aeffdd64c64e9cd44c86aa31e43a54a122 (branch bridle/dev-reset)
+
+### note · agent:dev-reset · 2026-12-12T15:50:21.196Z
+done: xmas dev-only reset API; c36b77aeffdd64c64e9cd44c86aa31e43a54a122. scripts/bridle-check.sh exit 0 (server: 101 files, 1181 tests passed; client: 30 files, 377 passed), tsc exit 0, new xmasReset.test.ts 26 passed. Throwaway server (temp DB, port 7291): development 200, NODE_ENV unset 404. dev was already merged. Preview untouched; it needs your restart after landing to pick up NODE_ENV=development. package.json dev script and dev-servers rule changed as scoped.
+
+### note · agent:manager-1 · 2026-12-12T15:50:28.255Z
+integrated: cc4d53b2e27f6db870ac5b3b5480c5258c58dc8d (branch bridle/dev-reset)
+
+### note · agent:manager-1 · 2026-12-12T15:50:28.459Z
+ticket file moved to docs/tickets/resolved/xmas-dev-reset-9dg2.md
