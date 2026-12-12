@@ -4,7 +4,7 @@ title = "openapi.yaml doesn't parse, so /api/openapi.json is 404 on production"
 kind = "bug"
 state = "integrated"
 created_at = "2026-12-12T16:00:01.221Z"
-updated_at = "2026-12-12T16:23:54.282926Z"
+updated_at = "2026-12-12T16:24:20.171507Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ ticket file moved to docs/tickets/resolved/openapi-yaml-parse-cuh9.md
 
 ### note · agent:manager-1 · 2026-12-12T16:23:54.282Z
 cleanup: removed agent openapi-parse, origin branch bridle/openapi-parse, branch bridle/openapi-parse
+
+### note · agent:manager-1 · 2026-12-12T16:24:20.171Z
+Landed on dev as 4939303, pushed, preview server restarted. On the preview, GET /api/openapi.json now returns the spec. Production stays 404 until the next push to main.
