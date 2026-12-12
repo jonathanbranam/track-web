@@ -4,7 +4,7 @@ title = "Xmas admin: Try it button to play a word or grid as a trial, nothing sa
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T16:00:18.350675Z"
+updated_at = "2026-12-12T16:01:02.225406Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -74,3 +74,6 @@ ticket file moved to docs/tickets/resolved/xmas-try-it-2cb6.md
 
 ### note · agent:manager-1 · 2026-12-12T16:00:18.350Z
 cleanup: removed agent try-it, origin branch bridle/try-it, branch bridle/try-it
+
+### note · agent:manager-1 · 2026-12-12T16:01:02.225Z
+Landed on dev as 3e28f00, pushed, preview server restarted. Checked on the preview at 390x844 as admin: Puzzles shows Try it on each word; Dec 20 trial opens themed with the Trial bar and Rudy's warning, a guess of david was marked, and the Puzzles page afterwards still shows 0 guesses for every player. Not clicked by me: a grid trial, solving, and retry (the worker checked those on a throwaway instance). Main untouched.
