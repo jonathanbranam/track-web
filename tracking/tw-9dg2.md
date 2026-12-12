@@ -2,11 +2,14 @@
 id = "tw-9dg2"
 title = "Xmas: development-only API to reset players' scans, puzzles, clues and unlocks"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-12T15:32:00.474Z"
-updated_at = "2026-12-12T15:41:03.407079Z"
+updated_at = "2026-12-12T15:46:29.690491Z"
 created_by = "external:advisor"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:dev-reset",
+]
 ticket = "9dg2"
 +++
 
