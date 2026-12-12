@@ -4,7 +4,7 @@ title = "Preview: never wipe or re-seed its data without the human's explicit co
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:45:01.812147Z"
+updated_at = "2026-12-12T15:45:15.809394Z"
 created_by = "external:advisor"
 watchers = [
     "agent:preview-guard",
@@ -70,3 +70,9 @@ integrated: 93595ac94e5abb22b8ef2ede073e9901e3b53a7b (branch bridle/preview-guar
 
 ### note · agent:manager-1 · 2026-12-12T15:45:01.812Z
 ticket file moved to docs/tickets/resolved/preview-no-wipe-ebhh.md
+
+### note · agent:manager-1 · 2026-12-12T15:45:13.190Z
+cleanup: removed agent preview-guard, origin branch bridle/preview-guard, branch bridle/preview-guard
+
+### note · agent:manager-1 · 2026-12-12T15:45:15.809Z
+Landed 93595ac and pushed. Checked: diff read (rule, preview.sh, seed-xmas.ts, docs, tests), worker's check exit 0 (server 1155, client 377). Also fixed the xmas.test.ts date time bomb (separate commit debbd68). Preview not touched; no restart needed. Gap noted by worker: hard link or renamed copy of the db, db:import and the admin CLI/API are covered by the rule only.
