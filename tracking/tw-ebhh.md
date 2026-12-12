@@ -2,14 +2,17 @@
 id = "tw-ebhh"
 title = "Preview: never wipe or re-seed its data without the human's explicit confirmation"
 kind = "chore"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:41:38.406055Z"
+updated_at = "2026-12-12T15:45:01.812147Z"
 created_by = "external:advisor"
 watchers = [
     "agent:preview-guard",
     "external:aide",
 ]
+branch = "bridle/preview-guard"
+commit = "93595ac94e5abb22b8ef2ede073e9901e3b53a7b"
+summary = "The preview database can no longer be seeded by script. scripts/preview.sh seed refuses first thing (no flag, variable or prompt). checkSeedTarget in scripts/seed-xmas.ts refuses any .agent-instance/preview/preview.db by its given or resolved path (relative, absolute, other case, file or folder symlink). Rule dev-servers (now for all agent roles, not only workers), README and docs/dev-second-instance.md say not to wipe, re-seed, replace or restore over it without the human's confirmation. Caveats: the refusal matches by path, so a hard link or a renamed copy is not caught; db:import and the admin CLI/API are covered only by the rule. Also fixed a date time bomb in src/routes/xmas.test.ts (separate commit). Refusal tested only on temp files, never the real preview."
 ticket = "ebhh"
 +++
 
@@ -55,3 +58,15 @@ Blocked: scripts/bridle-check.sh fails (exit 1; 1153 passed, 2 failed) on src/ro
 
 ### note · agent:manager-1 · 2026-12-12T15:41:38.406Z
 Manager: dev is red because the scan-per-day test in src/routes/xmas.test.ts hard-codes 2026-12-10 (now past). Worker may fix it on this branch as a separate commit (my call, fix to my own earlier landing tw-9dcz/tpq6 area).
+
+### note · agent:preview-guard · 2026-12-12T15:44:55.031Z
+built: fe41395a11fa200c99d203eee16513d43ef37b66 (branch bridle/preview-guard)
+
+### note · agent:preview-guard · 2026-12-12T15:44:55.056Z
+done: preview wipe/re-seed guard. sha fe41395a11fa200c99d203eee16513d43ef37b66 (contains dev; commits debbd68 = time-bomb test fix, fe41395 = guard; pushed). scripts/bridle-check.sh exit 0 on that tip: server 1155/1155, client-games 377/377, build:games ok. Refusal verified on temp files only: tests cover checkSeedTarget by absolute, relative, upper-case, file symlink and folder symlink paths to a temp .agent-instance/preview/preview.db, and run a copy of preview.sh alone in a temp dir ('seed' exits 1, creates nothing). Never ran either script on the real preview. Test fix: far-future dates also needed a session minted inside the fake time (otherwise 401). Note: dev-servers rule roles widened to all agent roles so it binds managers. Not covered by code: hard link/renamed copy, db:import, admin CLI/API (rule only).
+
+### note · agent:manager-1 · 2026-12-12T15:45:01.583Z
+integrated: 93595ac94e5abb22b8ef2ede073e9901e3b53a7b (branch bridle/preview-guard)
+
+### note · agent:manager-1 · 2026-12-12T15:45:01.812Z
+ticket file moved to docs/tickets/resolved/preview-no-wipe-ebhh.md
