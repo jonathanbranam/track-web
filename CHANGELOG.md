@@ -14,6 +14,7 @@
 
 ### Internal
 
+- Every client's page title starts with "(dev)" on a Vite dev server (local dev and the preview), to tell its tabs from production's.
 - Preview data guard: `scripts/preview.sh seed` always refuses, `seed:xmas` refuses the preview database by any path, and the `dev-servers` rule forbids wiping or restoring over it without the human's confirmation (tw-ebhh).
 - Fixed a flaky xmasGame test: it searched response JSON for random 4-character gift IDs, which sometimes matched ordinary words; it now compares whole values (tw-vs6v).
 - Check: `scripts/bridle-check.sh` now runs the server tests (`npx vitest run src`) on every check, before the client steps, so a red server test fails the check (tw-94sf).
