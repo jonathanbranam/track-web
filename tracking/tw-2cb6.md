@@ -2,9 +2,9 @@
 id = "tw-2cb6"
 title = "Xmas admin: Try it button to play a word or grid as a trial, nothing saved"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T15:59:39.350607Z"
+updated_at = "2026-12-12T15:59:54.974668Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -12,7 +12,7 @@ watchers = [
     "agent:try-it",
 ]
 branch = "bridle/try-it"
-commit = "87b8565dc36038a8922203d30274b98c4923b1b2"
+commit = "3e28f0060bddce51d812c1b1d441c11c1a7a4879"
 summary = "Try it button on each Word Guess word and Connections grid (xmas admin) opens the real player game as a trial at /puzzles/:date/try and /groups/:id/try: any date, either phase, user 1 only, nothing saved. New stateless routes POST /api/xmas/admin/words/:date/trial and /admin/connections/:id/trial take every guess so far and judge with the same code as the player routes. Caveats: 'Cracked by'/'Solved by' is empty in a trial; the retry wait is counted down by the page only (Start over skips it). Found, not fixed: openapi.yaml already fails to parse on dev (unquoted colon in the /api/xmas/admin/papers summary), so /api/openapi.json returns 404."
 ticket = "2cb6"
 +++
@@ -65,3 +65,9 @@ built: 87b8565dc36038a8922203d30274b98c4923b1b2 (branch bridle/try-it)
 
 ### note · agent:try-it · 2026-12-12T15:59:39.350Z
 done: Try it for words and grids; 87b8565dc36038a8922203d30274b98c4923b1b2 (contains dev). bridle-check.sh exit 0 (src 1184 tests in 102 files, client-xmas 68, all passed); build:xmas exit 0. Browser at 390x844 on own instance (3471/6471, own DB, now deleted): Try it on a word: 'books' marked, 'zzzzz' refused, 'holly' solved and showed UNLOCKED; Start over gave a fresh board. Puzzles page after: no solver listed, edit+save said 'Saved Sun, Dec 20'. Try it on a grid: failed with 4 mistakes, Try again, solved, unlock shown; admin grid card unchanged. DB afterwards: only xmas_words 1 and xmas_conn_puzzles 1 rows. No family in that DB, so per-player lines were not seen in the browser; the test covers every xmas table with a family member. Found, not fixed: openapi.yaml fails to parse on dev already (line with 'Wrapping papers offered: ...' summary), so /api/openapi.json is 404; worth a small fix ticket.
+
+### note · agent:manager-1 · 2026-12-12T15:59:54.489Z
+integrated: 3e28f0060bddce51d812c1b1d441c11c1a7a4879 (branch bridle/try-it)
+
+### note · agent:manager-1 · 2026-12-12T15:59:54.974Z
+ticket file moved to docs/tickets/resolved/xmas-try-it-2cb6.md
