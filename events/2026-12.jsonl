@@ -233,3 +233,4 @@
 {"actor":"external:orchestrator","at":"2026-12-12T16:07:23.507265Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-12T16:07:32.268626Z","from":"open","task":"tw-dw83","to":"dropped"}
 {"actor":"agent:rudy-shuffle","at":"2026-12-12T16:07:36.181266Z","from":"claimed","task":"tw-a9ea","to":"built"}
+{"actor":"agent:manager-1","at":"2026-12-12T16:07:47.799871Z","from":"built","task":"tw-a9ea","to":"integrated"}
