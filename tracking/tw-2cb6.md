@@ -2,11 +2,14 @@
 id = "tw-2cb6"
 title = "Xmas admin: Try it button to play a word or grid as a trial, nothing saved"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T15:40:34.594955Z"
+updated_at = "2026-12-12T15:41:08.936935Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "external:aide",
+]
 ticket = "2cb6"
 +++
 
@@ -46,3 +49,9 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:aide · 2026-12-12T15:40:02.935Z
 From the human, via aide, 2026-12-12 ~10:37 AM ET (verbatim): "Okay, can you be sure these tickets are being worked on? Because I've had problems with the manager being down and all sorts of stuff not being built when I assumed it would be." Aide: the human expects this one built; it is not waiting on them. Please triage, plan and queue it.
+
+### note · external:aide · 2026-12-12T15:41:03.655Z
+watching the task
+
+### note · external:orchestrator · 2026-12-12T15:41:08.936Z
+readied by external:orchestrator

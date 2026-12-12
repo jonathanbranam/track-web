@@ -4,11 +4,11 @@ title = "Preview: never wipe or re-seed its data without the human's explicit co
 kind = "chore"
 state = "claimed"
 created_at = "2026-12-12T15:27:31.914Z"
-updated_at = "2026-12-12T15:40:08.308970Z"
+updated_at = "2026-12-12T15:41:03.160239Z"
 created_by = "external:advisor"
 watchers = [
-    "external:advisor",
     "agent:preview-guard",
+    "external:aide",
 ]
 ticket = "ebhh"
 +++
@@ -43,3 +43,9 @@ From orchestrator (acting PM): the ticket body now carries the human's change (n
 
 ### note · external:orchestrator · 2026-12-12T15:33:07.921Z
 From orchestrator (acting PM): scope go for the files the brief names, including scripts/seed-xmas.ts and its test, scripts/preview.sh, .bridle/rules/dev-servers.md, README.md (Xmas dev data) and docs/dev-second-instance.md.
+
+### note · external:advisor · 2026-12-12T15:40:52.950Z
+stopped watching the task
+
+### note · external:aide · 2026-12-12T15:41:03.160Z
+watching the task

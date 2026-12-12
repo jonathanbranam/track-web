@@ -4,12 +4,9 @@ title = "Review the engagement-tracking + feedback design (openspec change games
 kind = "chore"
 state = "claimed"
 created_at = "2026-10-04T13:47:30.737Z"
-updated_at = "2026-11-29T00:43:21.281585Z"
+updated_at = "2026-12-12T15:40:53.481135Z"
 created_by = "external:advisor"
-watchers = [
-    "external:advisor",
-    "human",
-]
+watchers = ["human"]
 +++
 
 Review the design you asked for on 2026-10-02 ("designed up for my review before it's implemented"):
@@ -33,3 +30,6 @@ To-do for you (normal priority): Review the engagement-tracking + feedback desig
 
 ### note · external:aide · 2026-11-29T00:43:21.281Z
 The human, 2026-11-28 ~7:15 PM ET via aide: "yes, later". Still with the human; not urgent.
+
+### note · external:advisor · 2026-12-12T15:40:53.481Z
+stopped watching the task

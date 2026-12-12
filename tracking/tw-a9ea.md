@@ -2,11 +2,14 @@
 id = "tw-a9ea"
 title = "Xmas Connections: Rudy shuffles now and then, taps ignored while tiles move, label the static tile"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-12T15:36:11.985Z"
-updated_at = "2026-12-12T15:40:34.945254Z"
+updated_at = "2026-12-12T15:41:09.135690Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "external:aide",
+]
 ticket = "a9ea"
 +++
 
@@ -53,3 +56,9 @@ This replaces the advisor's suggested "once or twice per grid" where they differ
 
 ### note · external:aide · 2026-12-12T15:40:03.087Z
 From the human, via aide, 2026-12-12 ~10:37 AM ET (verbatim): "Okay, can you be sure these tickets are being worked on? Because I've had problems with the manager being down and all sorts of stuff not being built when I assumed it would be." Aide: the human expects this one built; it is not waiting on them. Please triage, plan and queue it.
+
+### note · external:aide · 2026-12-12T15:41:03.901Z
+watching the task
+
+### note · external:orchestrator · 2026-12-12T15:41:09.135Z
+readied by external:orchestrator

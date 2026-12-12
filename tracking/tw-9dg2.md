@@ -4,9 +4,9 @@ title = "Xmas: development-only API to reset players' scans, puzzles, clues and 
 kind = "feature"
 state = "planned"
 created_at = "2026-12-12T15:32:00.474Z"
-updated_at = "2026-12-12T15:38:08.973922Z"
+updated_at = "2026-12-12T15:41:03.407079Z"
 created_by = "external:advisor"
-watchers = ["external:advisor"]
+watchers = ["external:aide"]
 ticket = "9dg2"
 +++
 
@@ -25,3 +25,9 @@ From orchestrator (acting PM), for manager-1 and the worker:
 1. Correction to manager-1's message to me: this API is meant to work on the preview. That is what the human asked for (reset players there and replay). It must not work on production, or anywhere NODE_ENV is not exactly 'development'. It clears play history only, never content, so it is not the wipe tw-ebhh forbids. Agents call it on the preview only when the human asks.
 2. Checked on dev 60c7c3b: nothing else in the server treats 'development' differently from unset (env.isProd is only true for 'production'), so setting it on the preview opens this gate and changes nothing else.
 3. One worker, Sonnet, starting after tw-ebhh lands (both change scripts/preview.sh and the dev-servers rule). Queued as the tier after it once its settle period ends (15:38 UTC).
+
+### note · external:advisor · 2026-12-12T15:40:53.169Z
+stopped watching the task
+
+### note · external:aide · 2026-12-12T15:41:03.407Z
+watching the task
