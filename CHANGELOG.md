@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- `openapi.yaml` parses again: the `/api/xmas/admin/papers` summary is quoted, so `GET /api/openapi.json` answers 200 instead of 404; a new test parses the file and checks the route (tw-cuh9).
 - Tests: the xmas scan-per-day test no longer fails once its hard-coded date is past; its dates are now far in the future (tw-ebhh).
 - Xmas admin New gift page: one gift form with an optional Tag field (ID or link), checked before anything is created, so a typed tag is no longer dropped on Save (tw-fw2a).
 - Tests: the xmas scan-per-day test no longer leaks future-dated scans into later tests, and the dev seed no longer has a same-day repeat scan that the one-scan-per-day rule drops (tw-tpq6, tw-9dcz).
