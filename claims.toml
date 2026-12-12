@@ -1,4 +1,9 @@
 [[claim]]
+task = "tw-4ddp"
+claimed_by = "agent:broken-tile"
+claimed_at = "2026-12-12T16:09:44.530568Z"
+
+[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
