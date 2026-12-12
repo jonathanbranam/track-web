@@ -2,13 +2,14 @@
 id = "tw-a9ea"
 title = "Xmas Connections: Rudy shuffles now and then, taps ignored while tiles move, label the static tile"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-12T15:36:11.985Z"
-updated_at = "2026-12-12T15:46:09.460423Z"
+updated_at = "2026-12-12T16:03:04.689143Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "external:aide",
+    "agent:rudy-shuffle",
 ]
 ticket = "a9ea"
 +++
