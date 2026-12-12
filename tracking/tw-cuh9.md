@@ -2,11 +2,14 @@
 id = "tw-cuh9"
 title = "openapi.yaml doesn't parse, so /api/openapi.json is 404 on production"
 kind = "bug"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-12T16:00:01.221Z"
-updated_at = "2026-12-12T16:07:23.462215Z"
+updated_at = "2026-12-12T16:19:10.495024Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:openapi-parse",
+]
 ticket = "cuh9"
 +++
 
