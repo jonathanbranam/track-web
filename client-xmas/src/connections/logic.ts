@@ -36,3 +36,53 @@ const GRUMBLES = [
 ]
 
 export const grumble = (mistakes: number) => GRUMBLES[(Math.max(mistakes, 1) - 1) % GRUMBLES.length]
+
+/** Taps stay ignored this long after tiles stop moving. */
+export const SETTLE_MS = 500
+
+/**
+ * Keeps a tap from landing on a tile that has just moved: `move` closes the board for a move
+ * of that length, and `allows` also refuses a press that began before the board reopened.
+ */
+export function tapGuard() {
+  let openAt = 0
+  return {
+    move(ms: number, now = Date.now()) {
+      openAt = Math.max(openAt, now + ms + SETTLE_MS)
+    },
+    /** `pressedAt` is when the finger or button went down; a keyboard press has none. */
+    allows(pressedAt?: number, now = Date.now()) {
+      return now >= openAt && (pressedAt ?? now) >= openAt
+    },
+  }
+}
+
+/** Rudy waits this long after the last interaction, plus up to the spread. */
+export const IDLE_MS = 35_000
+export const IDLE_SPREAD_MS = 30_000
+/** With no interaction for this long the player is away, and he stops. */
+export const AWAY_MS = 180_000
+
+/**
+ * Calls `act` from time to time while the player is there but not doing anything. `touch` on
+ * every interaction and visibility change starts the wait again.
+ */
+export function idleShuffler(act: () => void, hidden: () => boolean, random = Math.random) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let lastTouch = 0
+  const arm = () => {
+    timer = setTimeout(() => {
+      if (hidden() || Date.now() - lastTouch >= AWAY_MS) return
+      act()
+      arm()
+    }, IDLE_MS + random() * IDLE_SPREAD_MS)
+  }
+  const stop = () => clearTimeout(timer)
+  const touch = () => {
+    stop()
+    if (hidden()) return
+    lastTouch = Date.now()
+    arm()
+  }
+  return { touch, stop }
+}

@@ -455,13 +455,23 @@ The admin SHALL have a "Try it" button on each word (`/puzzles`) and each grid (
 - **THEN** the unlock is shown, nothing is recorded, and the word can still be changed
 
 ### Requirement: Connections mini game
-The family SHALL each play their own Connections puzzles: 16 words in a 4x4 grid, in four named groups of four, easiest to hardest by color. A player picks four and submits; a right group locks in as a colored row with its name, a wrong one costs one of four mistakes, and "one away" is said when three are right. Shuffle and deselect SHALL be offered. After four mistakes the player may try again from a full board, after the puzzle's wait (default none). The page shows who in the family solved it. No response to a player SHALL contain a group they have not found (also after failing, or when its unlock is shared). Glitches are cosmetic: a tile garbles briefly, a wrong guess shudders the grid with a Rudy comment, a shuffle sometimes scatters and returns, and now and then one tile shows static until tapped; with reduced motion preferred, the animated and random effects are off.
+The family SHALL each play their own Connections puzzles: 16 words in a 4x4 grid, in four named groups of four, easiest to hardest by color. A player picks four and submits; a right group locks in as a colored row with its name, a wrong one costs one of four mistakes, and "one away" is said when three are right. Shuffle and deselect SHALL be offered. After four mistakes the player may try again from a full board, after the puzzle's wait (default none). The page shows who in the family solved it. No response to a player SHALL contain a group they have not found (also after failing, or when its unlock is shared). Glitches are cosmetic: a tile garbles briefly, a wrong guess shudders the grid with a Rudy comment, a shuffle sometimes scatters and returns, and now and then one tile shows static, labelled TAP TO REPAIR, until tapped; with reduced motion preferred, the animated and random effects are off, except Rudy's shuffle, which then happens without animation.
+
+Rudy SHALL also shuffle the grid himself from time to time, with a line from him and a slower scatter than the Shuffle button's, on an idle timer that every interaction starts again: 35 to 65 seconds after the last one, not while the page is hidden, and not once the player has done nothing for 3 minutes. Picked words stay picked, and it never costs a mistake. Whenever tiles move (Rudy's shuffle, the Shuffle button, a found group leaving or returning), taps and clicks on tiles SHALL be ignored from just before the move until 500 ms after it, and so is a press that began before or during that time, however late it is released. A trial game behaves the same.
 
 A puzzle SHALL open at midnight Eastern on its release date and, if so marked, once the puzzle has started. It MAY carry an unlock, shown to its solver, shared per "Sharing near the end", and given by the admin like a word's (see "Clue unlocks and admin override"). The admin SHALL enter, edit and delete puzzles on `/groups`, see attempts, guesses, mistakes and solves per person, and open a puzzle early or give its unlock to one or all. Groups with guesses SHALL NOT be changed. Players list them on `/connections`; the new-since-last-visit banner and activity counts include them. Nothing is recorded while viewing as a player.
 
 #### Scenario: One away
 - **WHEN** a player submits three words of one group and one of another
 - **THEN** they are told one away and lose a mistake
+
+#### Scenario: Press across a shuffle
+- **WHEN** a player presses a tile before a shuffle and releases it after
+- **THEN** nothing is selected
+
+#### Scenario: Rudy shuffles an idle board
+- **WHEN** a player leaves the visible board alone for about a minute
+- **THEN** Rudy says a line and the tiles scatter into a new order
 
 #### Scenario: Four mistakes
 - **WHEN** a player makes a fourth mistake

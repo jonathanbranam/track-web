@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas Connections: Rudy shuffles an idle grid himself now and then; taps are ignored while tiles move and just after, so none lands on the wrong tile; the static tile says TAP TO REPAIR (tw-a9ea).
 - Xmas admin: a "Try it" button on each Word Guess word and Connections grid plays the real game as a trial (any date, either phase); nothing is saved and the puzzle stays editable (tw-2cb6).
 - Xmas development-only reset API: `POST /api/xmas/admin/dev/reset` clears a player's or the family's scans, puzzle guesses, clues, unlocks and visits (optionally one gift, word, grid or clue) so puzzles can be replayed; never content. Open only when `NODE_ENV=development`, which `scripts/preview.sh` and `npm run dev` now set (tw-9dg2).
 - Xmas gift admin API: an API token of user 1 now works on `/api/xmas/admin/*` (other admin routes stay cookie-only), with a "Gift management API" section in `llm-context.md` for the notes aide (tw-3gsy).

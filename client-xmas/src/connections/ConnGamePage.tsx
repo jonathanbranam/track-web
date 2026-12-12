@@ -2,12 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type ConnPuzzle } from './api'
-import { garble, grumble, keepOrder, shuffle, tileFontSize } from './logic'
+import { garble, grumble, idleShuffler, keepOrder, shuffle, tapGuard, tileFontSize } from './logic'
 import '../words/words.css'
 import './connections.css'
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+// The tiles fly apart for SCATTER, then slide back for SLIDE (connections.css).
+const SCATTER_MS = 450
+const SLIDE_MS = 400
+// Rudy's own shuffle is slower, and his line shows a moment before it.
+const RUDY_LEAD_MS = 300
+const RUDY_SCATTER_MS = 1100
+const RUDY_SLIDE_MS = 900
 
 /** `trial` is the admin's "Try it": the same game, with nothing saved. */
 export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: number; trial?: boolean; onRestart?: () => void }) {
@@ -20,13 +26,19 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
   const [message, setMessage] = useState('')
   const [shudder, setShudder] = useState(false)
   const [scatter, setScatter] = useState(false)
+  const [slow, setSlow] = useState(false)
   const [flicker, setFlicker] = useState<{ word: string; as: string }>()
   const [corrupt, setCorrupt] = useState<string>()
   const [now, setNow] = useState(Date.now())
   const [busy, setBusy] = useState(false)
   const corrupted = useRef(false)
+  const [guard] = useState(tapGuard)
+  const pressed = useRef(new Map<string, number>())
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   const show = (next: ConnPuzzle) => {
+    // A found group leaving (or coming back) moves the tiles under the player.
+    if (puzzle && puzzle.tiles.length !== next.tiles.length) guard.move(0)
     setPuzzle(next)
     setOrder((o) => keepOrder(o, next.tiles))
     // Now and then a board opens with one tile lost in static until tapped.
@@ -67,6 +79,48 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     return () => clearInterval(timer)
   }, [puzzle?.failed])
 
+  const stopMoving = () => timers.current.forEach(clearTimeout)
+  useEffect(() => stopMoving, [])
+
+  /** Every shuffle, with taps on tiles ignored until it has settled. */
+  const move = (lead: number, scatterMs: number, slideMs: number) => {
+    stopMoving()
+    guard.move(lead + scatterMs + slideMs)
+    setScatter(false)
+    setSlow(scatterMs === RUDY_SCATTER_MS)
+    const run = () => {
+      setOrder((o) => shuffle(o))
+      if (!scatterMs) return
+      setScatter(true)
+      timers.current = [
+        setTimeout(() => setScatter(false), scatterMs),
+        setTimeout(() => setSlow(false), scatterMs + slideMs),
+      ]
+    }
+    if (lead) timers.current = [setTimeout(run, lead)]
+    else run()
+  }
+
+  const rudyShuffle = useRef(() => {})
+  rudyShuffle.current = () => {
+    setMessage('RUDY: Reorganizing my files. Do not mind me.')
+    if (calm()) move(RUDY_LEAD_MS, 0, 0)
+    else move(RUDY_LEAD_MS, RUDY_SCATTER_MS, RUDY_SLIDE_MS)
+  }
+
+  // Now and then, when the player is here but idle, Rudy shuffles the grid himself.
+  useEffect(() => {
+    if (!playing) return
+    const idle = idleShuffler(() => rudyShuffle.current(), () => document.hidden)
+    const events = ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'scroll', 'visibilitychange']
+    events.forEach((e) => window.addEventListener(e, idle.touch, true))
+    idle.touch()
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, idle.touch, true))
+      idle.stop()
+    }
+  }, [playing])
+
   if (!puzzle) {
     return (
       <div className="p-4 text-center">
@@ -76,20 +130,20 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     )
   }
 
-  const tap = (word: string) => {
+  const tap = (word: string, clicks: number) => {
+    // A keyboard click (no clicks counted) has no press to go back to.
+    const pressedAt = clicks ? pressed.current.get(word) : undefined
+    pressed.current.delete(word)
+    if (!guard.allows(pressedAt)) return
     if (word === corrupt) return setCorrupt(undefined)
     setMessage('')
     setPicked((p) => (p.includes(word) ? p.filter((w) => w !== word) : p.length < 4 ? [...p, word] : p))
   }
 
-  const mix = async () => {
-    setOrder((o) => shuffle(o))
+  const mix = () => {
     // Sometimes the tiles fly apart and slide back.
-    if (!calm() && Math.random() < 0.25) {
-      setScatter(true)
-      await pause(450)
-      setScatter(false)
-    }
+    if (!calm() && Math.random() < 0.25) move(0, SCATTER_MS, SLIDE_MS)
+    else move(0, 0, 0)
   }
 
   const submit = async () => {
@@ -150,11 +204,19 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
         </div>
       ))}
 
-      <div className={`cn-grid ${shudder ? 'cn-shudder' : ''} ${scatter ? 'cn-scatter' : ''}`}>
+      <div className={`cn-grid ${shudder ? 'cn-shudder' : ''} ${scatter ? 'cn-scatter' : ''} ${slow ? 'cn-slow' : ''}`}>
         {order.map((word) => {
           const text = flicker?.word === word ? flicker.as : word
           return word === corrupt && playing ? (
-            <button key={word} className="cn-tile cn-static" aria-label="Corrupted tile: tap to repair" onClick={() => tap(word)} />
+            <button
+              key={word}
+              className="cn-tile cn-static"
+              aria-label="Corrupted tile: tap to repair"
+              onPointerDown={() => pressed.current.set(word, Date.now())}
+              onClick={(e) => tap(word, e.detail)}
+            >
+              <span className="cn-repair">TAP TO REPAIR</span>
+            </button>
           ) : (
             <button
               key={word}
@@ -163,7 +225,8 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
               aria-label={word}
               aria-pressed={picked.includes(word)}
               disabled={!playing}
-              onClick={() => tap(word)}
+              onPointerDown={() => pressed.current.set(word, Date.now())}
+              onClick={(e) => tap(word, e.detail)}
             >
               {text}
             </button>

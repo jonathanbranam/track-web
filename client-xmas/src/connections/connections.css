@@ -18,6 +18,7 @@
   background: repeating-linear-gradient(115deg, var(--key-bg) 0 2px, var(--term-bg) 2px 4px, var(--term-muted) 4px 5px);
   animation: cn-static 0.3s steps(3) infinite;
 }
+.cn-repair { display: inline-block; padding: 0.125rem 0.25rem; border-radius: 0.25rem; background: var(--color-gray-900); color: var(--color-white); font-size: 0.65rem; }
 .cn-group { border-radius: 0.375rem; padding: 0.375rem 0.5rem; text-align: center; color: var(--group-fg); text-transform: uppercase; overflow-wrap: anywhere; }
 .cn-level-0 { background: var(--group-0); }
 .cn-level-1 { background: var(--group-1); }
@@ -26,6 +27,7 @@
 .cn-shudder { animation: cn-shudder 0.5s; }
 .cn-scatter .cn-tile:nth-child(odd) { translate: -0.75rem 0.5rem; }
 .cn-scatter .cn-tile:nth-child(even) { translate: 0.6rem -0.6rem; }
+.cn-slow .cn-tile { transition-duration: 0.9s; }
 @keyframes cn-shudder {
   20%, 60% { transform: translateX(-6px); }
   40%, 80% { transform: translateX(6px); }
