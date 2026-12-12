@@ -2,9 +2,9 @@
 id = "tw-cuh9"
 title = "openapi.yaml doesn't parse, so /api/openapi.json is 404 on production"
 kind = "bug"
-state = "open"
+state = "planned"
 created_at = "2026-12-12T16:00:01.221Z"
-updated_at = "2026-12-12T16:00:03.884440Z"
+updated_at = "2026-12-12T16:07:23.462215Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "cuh9"

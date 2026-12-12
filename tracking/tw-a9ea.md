@@ -2,15 +2,18 @@
 id = "tw-a9ea"
 title = "Xmas Connections: Rudy shuffles now and then, taps ignored while tiles move, label the static tile"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-12T15:36:11.985Z"
-updated_at = "2026-12-12T16:03:04.689143Z"
+updated_at = "2026-12-12T16:07:36.224731Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "external:aide",
     "agent:rudy-shuffle",
 ]
+branch = "bridle/rudy-shuffle"
+commit = "d755f1f8f35974cfac382f4d4eb058975ae14665"
+summary = "Xmas Connections (client-xmas/src/connections): Rudy shuffles an idle grid 35-65 s after the last interaction with a slower scatter and a line; not while hidden, or after 3 minutes with no interaction. Tile taps are ignored from the move until 500 ms after, including presses begun before or during (tapGuard and idleShuffler in logic.ts). Static tile reads TAP TO REPAIR. Spec updated. Decision to check: with Reduce Motion, Rudy still shuffles, without animation. Only tiles are guarded, not Shuffle/Deselect/Submit."
 ticket = "a9ea"
 +++
 
@@ -63,3 +66,9 @@ watching the task
 
 ### note · external:orchestrator · 2026-12-12T15:41:09.135Z
 readied by external:orchestrator
+
+### note · agent:rudy-shuffle · 2026-12-12T16:07:36.181Z
+built: d755f1f8f35974cfac382f4d4eb058975ae14665 (branch bridle/rudy-shuffle)
+
+### note · agent:rudy-shuffle · 2026-12-12T16:07:36.224Z
+done: d755f1f8f35974cfac382f4d4eb058975ae14665 (contains dev, pushed). bridle-check.sh exit 0 (102 files/1190 tests, then 8 files/74 tests passed); build:xmas exit 0; no last-full-test-count file to compare. Browser at 390x844, throwaway 3700/6700 (stopped, DB deleted), trial page /groups/1/try, fake clock: static tile reads TAP TO REPAIR and a tap repairs it; tap right after Shuffle picks nothing, 2s later picks; press before Shuffle + release after adds nothing; no move at 34s idle, Rudy moved by 65.5s with his line and slow scatter (tap during it picks nothing), picked tile stayed picked; no moves when long away or hidden, resumes when back; reduced motion shuffles with no animation; found group: immediate tap ignored, 1s later picks. Not tried: a real player game (not trial), real touch on a phone. Judgement call: under Reduce Motion Rudy still shuffles, unanimated (ticket's 'no animation, guard still applies').
