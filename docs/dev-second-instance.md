@@ -59,8 +59,13 @@ recorded in `packages/config/preview-ports.json`: server 3100; clients 6110 time
 
 ```bash
 scripts/preview.sh start|stop|restart|status [app]   # app: server or a client name
-scripts/preview.sh seed                              # reset xmas data (README, "Xmas dev data")
 ```
+
+The preview database holds the human's real puzzle content for rehearsal.
+Nobody wipes, re-seeds, replaces or restores over it, or deletes its xmas
+content, without the human's explicit confirmation for that one time.
+`scripts/preview.sh seed` always refuses, as does `npm run seed:xmas` on that
+file (README, "Xmas dev data"). `start` and `restart` do not seed.
 
 State lives in `.agent-instance/preview/`: `preview.db`, and `<app>.pid` /
 `<app>.log` per process. Every server start ensures these logins (each one

@@ -180,24 +180,26 @@ describe('xmas routes', () => {
     const count = () => total() - start
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
-      // 2026-12-10 03:30 ET and 05:00 ET are different project days (boundary 4 AM ET).
-      vi.setSystemTime(new Date('2026-12-10T08:30:00Z')) // 3:30 AM ET, day 12-09
-      expect((await send(player, 'POST', '/scans', { publicId: publicIds[0] })).status).toBe(201)
-      vi.setSystemTime(new Date('2026-12-10T08:50:00Z')) // 3:50 AM ET, same day
-      const repeat = await send(player, 'POST', '/scans', { publicId: publicIds[0] })
+      // Far future, so scans the other tests make at the real time never share these days.
+      // 2099-12-10 03:30 ET and 05:00 ET are different project days (boundary 4 AM ET).
+      vi.setSystemTime(new Date('2099-12-10T08:30:00Z')) // 3:30 AM ET, day 12-09
+      const later = `sid=${createTestSession(sessionRepo, playerId)}` // the usual one has expired by then
+      expect((await send(later, 'POST', '/scans', { publicId: publicIds[0] })).status).toBe(201)
+      vi.setSystemTime(new Date('2099-12-10T08:50:00Z')) // 3:50 AM ET, same day
+      const repeat = await send(later, 'POST', '/scans', { publicId: publicIds[0] })
       expect(repeat.status).toBe(201)
       expect(count()).toBe(1)
       const body = (await repeat.json()) as { gift: { firstScannedAt: string; lastScannedAt: string } }
-      expect(body.gift.lastScannedAt).toBe('2026-12-10T08:30:00.000Z')
-      vi.setSystemTime(new Date('2026-12-10T09:30:00Z')) // 4:30 AM ET, next day
-      await send(player, 'POST', '/scans', { publicId: publicIds[0] })
+      expect(body.gift.lastScannedAt).toBe('2099-12-10T08:30:00.000Z')
+      vi.setSystemTime(new Date('2099-12-10T09:30:00Z')) // 4:30 AM ET, next day
+      await send(later, 'POST', '/scans', { publicId: publicIds[0] })
       expect(count()).toBe(2)
       // Another gift the same day is its own scan.
-      await send(player, 'POST', '/scans', { publicId: publicIds[1] })
+      await send(later, 'POST', '/scans', { publicId: publicIds[1] })
     } finally {
       vi.useRealTimers()
       // Leave no scan dated in the future for the tests that follow.
-      db.prepare("DELETE FROM xmas_scans WHERE scanned_at >= '2026-12-10'").run()
+      db.prepare("DELETE FROM xmas_scans WHERE scanned_at >= '2099-12-10'").run()
     }
   })
 

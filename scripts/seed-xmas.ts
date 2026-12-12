@@ -57,6 +57,14 @@ function realTarget(file: string): string {
   return fs.existsSync(current) ? fs.realpathSync(current) : current
 }
 
+const PREVIEW_REFUSAL =
+  'Refused: the human is using the preview to test real production puzzles. Do not wipe or re-seed it, ' +
+  'and do not work around this. If you think it must be reset, stop and ask the human.'
+
+/** True for the preview database of any checkout (case-insensitive, as macOS paths are). */
+const isPreviewDb = (file: string) =>
+  path.resolve(file).toLowerCase().endsWith(path.join(path.sep, '.agent-instance', 'preview', 'preview.db'))
+
 /** The database to seed, or an Error saying why not. Opens and writes nothing. */
 export function checkSeedTarget(vars: Record<string, string | undefined>): string {
   // better-sqlite3 trims the name it is given, so check what it would open.
@@ -65,6 +73,7 @@ export function checkSeedTarget(vars: Record<string, string | undefined>): strin
   if (vars.NODE_ENV === 'production') throw new Error('NODE_ENV is production')
   if (given === ':memory:') throw new Error('SQLITE_PATH must be a database file')
   const target = realTarget(given)
+  if ([given, target].some(isPreviewDb)) throw new Error(PREVIEW_REFUSAL)
   if ([given, target].some((p) => path.basename(p).toLowerCase() === 'data.db')) {
     throw new Error(`${given} looks like the production database (data.db)`)
   }

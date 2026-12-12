@@ -122,10 +122,11 @@ Sessions are stored server-side in the `sessions` table; expired rows are harmle
 
 ```bash
 SQLITE_PATH=/path/to/dev.db npm run seed:xmas   # clear and re-seed the xmas tables
-scripts/preview.sh seed                         # the same, on the preview database
 ```
 
 For development only. It deletes all xmas tags, gifts and scans (no other table's rows are touched; opening the database applies any pending migrations), then creates 12 tags: six gifts (for Alice, Bob, Player and one with no recipient), one retired present, one retired tag, four blank tags, and some scans, plus three gifts with no tag. Each run gives the same set with new tag and box IDs, so earlier tag URLs stop working. The users `alice@example.com`, `bob@example.com` and `player@example.com` must exist (`scripts/preview.sh start server` creates them). It refuses to run unless `SQLITE_PATH` is set in the environment (a `.env` value does not count) and names an existing file, and refuses when `NODE_ENV=production` or the file is named `data.db`.
+
+**Never on the preview.** The human uses the preview database (`.agent-instance/preview/preview.db`) to test real production puzzles. `seed:xmas` refuses that file however its path is given, and `scripts/preview.sh seed` always refuses; there is no override. Do not work around it: if it must be reset, ask the human.
 
 ## Database backup
 

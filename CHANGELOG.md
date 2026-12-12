@@ -10,11 +10,13 @@
 
 ### Internal
 
+- Preview data guard: `scripts/preview.sh seed` always refuses, `seed:xmas` refuses the preview database by any path, and the `dev-servers` rule forbids wiping or restoring over it without the human's confirmation (tw-ebhh).
 - Fixed a flaky xmasGame test: it searched response JSON for random 4-character gift IDs, which sometimes matched ordinary words; it now compares whole values (tw-vs6v).
 - Check: `scripts/bridle-check.sh` now runs the server tests (`npx vitest run src`) on every check, before the client steps, so a red server test fails the check (tw-94sf).
 
 ### Fixed
 
+- Tests: the xmas scan-per-day test no longer fails once its hard-coded date is past; its dates are now far in the future (tw-ebhh).
 - Xmas admin New gift page: one gift form with an optional Tag field (ID or link), checked before anything is created, so a typed tag is no longer dropped on Save (tw-fw2a).
 - Tests: the xmas scan-per-day test no longer leaks future-dated scans into later tests, and the dev seed no longer has a same-day repeat scan that the one-scan-per-day rule drops (tw-tpq6, tw-9dcz).
 

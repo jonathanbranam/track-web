@@ -120,6 +120,42 @@ describe('checkSeedTarget', () => {
   })
 })
 
+describe('the preview database', () => {
+  // A throwaway copy of the preview's layout; never the real one.
+  const root = path.join(tmp, 'checkout')
+  const dir = path.join(root, '.agent-instance/preview')
+  const preview = path.join(dir, 'preview.db')
+  const fileLink = path.join(tmp, 'to-preview.db')
+  const dirLink = path.join(tmp, 'to-preview-dir')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(preview, '')
+  fs.symlinkSync(preview, fileLink)
+  fs.symlinkSync(dir, dirLink)
+
+  it.each([
+    ['by absolute path', preview],
+    ['by relative path', path.relative(process.cwd(), preview)],
+    ['in other case', preview.toUpperCase()],
+    ['through a link to the file', fileLink],
+    ['through a link to its folder', path.join(dirLink, 'preview.db')],
+  ])('is refused %s', (_name, given) => {
+    expect(() => checkSeedTarget({ SQLITE_PATH: given })).toThrow('stop and ask the human')
+  })
+
+  it('is refused by preview.sh seed before anything happens', () => {
+    // A copy of the script alone: it works in its own parent folder, so has nothing to harm.
+    const copy = path.join(tmp, 'script-only')
+    fs.mkdirSync(path.join(copy, 'scripts'), { recursive: true })
+    fs.copyFileSync(path.resolve(__dirname, '../scripts/preview.sh'), path.join(copy, 'scripts/preview.sh'))
+
+    const result = spawnSync('bash', [path.join(copy, 'scripts/preview.sh'), 'seed'], { encoding: 'utf8' })
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('stop and ask the human')
+    expect(fs.readdirSync(copy)).toEqual(['scripts'])
+  })
+})
+
 describe('seed-xmas command', () => {
   const root = path.resolve(__dirname, '..')
   const run = (vars: Record<string, string>) => {

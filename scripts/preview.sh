@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Preview instance: server + every client on dev port + 100, own SQLite.
 # Usage: scripts/preview.sh start|stop|restart|status [app]   (app: server or a client name)
-#        scripts/preview.sh seed   (reset the preview xmas data; never run by start)
+#        scripts/preview.sh seed   (always refused: the human's content is in the preview database)
 # Stop kills only the pid in its pidfile, after checking its command line.
 set -u
 cd "$(dirname "$0")/.."
@@ -13,6 +13,11 @@ API=http://localhost:3100
 
 cmd=${1:-}
 only=${2:-}
+# Before anything else happens. No flag, variable or prompt gets past this.
+if [ "$cmd" = seed ]; then
+  echo "Refused: the human is using the preview to test real production puzzles. Do not wipe or re-seed it, and do not work around this. If you think it must be reset, stop and ask the human." >&2
+  exit 1
+fi
 mkdir -p "$DIR"
 
 port_of() { sed -n "s/.*\"$1\": *\([0-9]*\).*/\1/p" "$PORTS"; }
@@ -121,6 +126,5 @@ case "$cmd" in
   stop)    for a in $apps; do stop_app "$a"; done ;;
   restart) for a in $apps; do stop_app "$a"; done; for a in $apps; do start_app "$a"; done ;;
   status)  for a in $apps; do status_app "$a"; done ;;
-  seed)    SQLITE_PATH=$DIR/preview.db npx tsx scripts/seed-xmas.ts || exit 1 ;;
-  *) echo "usage: $0 start|stop|restart|status [app] | seed"; exit 2 ;;
+  *) echo "usage: $0 start|stop|restart|status [app]"; exit 2 ;;
 esac
