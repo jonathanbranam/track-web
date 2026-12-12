@@ -4,10 +4,13 @@ title = "Xmas admin: Try it button to play a word or grid as a trial, nothing sa
 kind = "feature"
 state = "pending"
 created_at = "2026-12-12T15:26:28.004Z"
-updated_at = "2026-12-12T15:40:02.935555Z"
+updated_at = "2026-12-12T15:40:34.594955Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "2cb6"
 +++
+
+docs/tickets/open/xmas-try-it-2cb6.md
 
 submitted by external:advisor/gift-puzzle@vesta
 

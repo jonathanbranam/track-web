@@ -4,10 +4,13 @@ title = "Xmas Connections: optional broken tile per grid, solved by elimination"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-12T15:38:57.951Z"
-updated_at = "2026-12-12T15:40:03.243564Z"
+updated_at = "2026-12-12T15:40:35.302637Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "4ddp"
 +++
+
+docs/tickets/open/conn-broken-tile-4ddp.md
 
 submitted by external:advisor/gift-puzzle@vesta
 

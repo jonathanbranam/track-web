@@ -4,10 +4,13 @@ title = "Xmas Connections: Rudy shuffles now and then, taps ignored while tiles 
 kind = "feature"
 state = "pending"
 created_at = "2026-12-12T15:36:11.985Z"
-updated_at = "2026-12-12T15:40:03.087308Z"
+updated_at = "2026-12-12T15:40:34.945254Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "a9ea"
 +++
+
+docs/tickets/open/conn-rudy-shuffle-a9ea.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
