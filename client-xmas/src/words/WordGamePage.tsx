@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getPuzzle, sendGuess, type Puzzle } from './api'
+import TrialBar from '../admin/TrialBar'
+import { livePlay, trialPlay, type Puzzle } from './api'
 import { letterMarks, puzzleDay, taunt, type Mark } from './logic'
 import './words.css'
 
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 const MARK_WORDS: Record<Mark, string> = { hit: 'right place', near: 'wrong place', miss: 'not in the word' }
 
-export default function WordGamePage({ viewAs }: { viewAs?: number }) {
+/** `trial` is the admin's "Try it": the same game, with nothing saved. */
+export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: number; trial?: boolean; onRestart?: () => void }) {
   const { date = '' } = useParams()
+  const [play] = useState(() => (trial ? trialPlay(date) : livePlay(date, viewAs)))
+  const back = trial ? '/puzzles' : '/words'
   const [puzzle, setPuzzle] = useState<Puzzle>()
   const [typed, setTyped] = useState('')
   const [message, setMessage] = useState('')
   const busy = useRef(false)
 
   useEffect(() => {
-    getPuzzle(date, viewAs).then(setPuzzle, (e: Error) => setMessage(e.message))
+    play.load().then(setPuzzle, (e: Error) => setMessage(e.message))
   }, [])
 
   const playing = puzzle !== undefined && puzzle.playable && !puzzle.over
@@ -29,7 +33,7 @@ export default function WordGamePage({ viewAs }: { viewAs?: number }) {
       if (typed.length !== puzzle.length) return setMessage(`Enter ${puzzle.length} letters`)
       busy.current = true
       try {
-        setPuzzle(await sendGuess(date, typed, viewAs))
+        setPuzzle(await play.guess(typed))
         setTyped('')
         setMessage('')
       } catch (err) {
@@ -58,7 +62,7 @@ export default function WordGamePage({ viewAs }: { viewAs?: number }) {
     return (
       <div className="p-4 text-center">
         <p className="text-gray-400">{message || 'Loading...'}</p>
-        <Link to="/words" className="underline">All passwords</Link>
+        <Link to={back} className="underline">All passwords</Link>
       </div>
     )
   }
@@ -74,9 +78,10 @@ export default function WordGamePage({ viewAs }: { viewAs?: number }) {
 
   return (
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
+      {trial && <TrialBar onRestart={onRestart} />}
       <div className="flex items-baseline justify-between gap-2">
         <h1 className="wg-title">PASSWORD CRACKER</h1>
-        <Link to="/words" className="text-sm underline shrink-0">All days</Link>
+        <Link to={back} className="text-sm underline shrink-0">All days</Link>
       </div>
       <p className="text-sm text-gray-400">
         {puzzleDay(puzzle.date)}: {puzzle.length} letters, {puzzle.maxGuesses} tries.

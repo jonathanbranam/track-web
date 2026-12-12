@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
 import { adminApi, type AdminWord, type AdminWords } from './api'
 
@@ -46,6 +47,7 @@ function WordCard({ word, onEdit, onDelete, onUnlock }: {
           Give clue
         </button>
       </div>
+      <Link to={`/puzzles/${word.date}/try`} className="rounded-lg border border-gray-500 py-2 text-center text-sm font-semibold">Try it</Link>
       <div className="flex gap-3 text-sm">
         <button className="underline" onClick={onEdit}>Edit</button>
         <button className="underline text-red-400" onClick={onDelete}>Delete</button>

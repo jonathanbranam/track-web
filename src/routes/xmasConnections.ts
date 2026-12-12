@@ -3,7 +3,7 @@
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { IXmasRepository, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
+import type { IXmasRepository, XmasConnGuess, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { board, judge, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
 import { isShared } from '../utils/xmasGame'
@@ -25,6 +25,8 @@ const unlockSchema = z.object({
   what: z.enum(['puzzle', 'clue']),
 })
 const guessSchema = z.object({ words: z.array(word).length(4) })
+// Every guess of a trial so far, oldest first; null is a retry.
+const trialSchema = z.object({ guesses: z.array(guessSchema.shape.words.nullable()).max(500) })
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
   zValidator('json', schema, (result, c) => {
@@ -82,9 +84,8 @@ export function addXmasConnectionsRoutes(
     }
   }
 
-  // What a player sees. A group is included only once they have found it.
-  const view = (puzzle: XmasConnPuzzle, userId: number) => {
-    const s = standing(puzzle, userId)
+  // The board as a player sees it. A group is included only once they have found it.
+  const tilesView = (puzzle: XmasConnPuzzle, userId: number, s: ReturnType<typeof board>) => {
     const found = s.round.flatMap((g) =>
       g.level === null ? [] : [{ level: g.level, name: puzzle.groups[g.level].name, words: puzzle.groups[g.level].words }]
     )
@@ -94,7 +95,7 @@ export function addXmasConnectionsRoutes(
     return {
       id: puzzle.id,
       // Shuffled differently for each player and each try.
-      tiles: s.playable ? shuffled(left, `${puzzle.id}:${userId}:${s.tries}`) : [],
+      tiles: shuffled(left, `${puzzle.id}:${userId}:${s.tries}`),
       found,
       mistakes: s.mistakes,
       maxMistakes: MAX_MISTAKES,
@@ -102,10 +103,36 @@ export function addXmasConnectionsRoutes(
       failed: s.failed,
       retryAt:
         s.failed && last ? new Date(Date.parse(last.createdAt) + puzzle.retryMinutes * 60_000).toISOString() : null,
+    }
+  }
+
+  const view = (puzzle: XmasConnPuzzle, userId: number) => {
+    const s = standing(puzzle, userId)
+    const shown = tilesView(puzzle, userId, s)
+    return {
+      ...shown,
+      tiles: s.playable ? shown.tiles : [],
       playable: s.playable,
       clue: s.clue,
       solvedBy: s.solvedBy,
     }
+  }
+
+  // Judges four words on a board, or says why they are not taken.
+  const attempt = (puzzle: XmasConnPuzzle, s: ReturnType<typeof board>, words: string[]) => {
+    if (s.solvedAt || s.failed) return { error: 'This game is over', status: 409 as const }
+    const keys = words.map(wordKey)
+    const done = new Set(s.round.flatMap((g) => (g.level === null ? [] : puzzle.groups[g.level].words.map(wordKey))))
+    const all = puzzle.groups.flatMap((g) => g.words.map(wordKey))
+    if (new Set(keys).size !== 4 || !keys.every((k) => all.includes(k) && !done.has(k))) {
+      return { error: 'Pick four of the words on the board', status: 422 as const }
+    }
+    if (s.round.some((g) => g.words!.every((w) => keys.includes(wordKey(w))))) {
+      return { error: 'You already tried those four', status: 409 as const }
+    }
+    const { level, oneAway } = judge(puzzle, keys)
+    const result = level !== null ? ('right' as const) : oneAway ? ('one-away' as const) : ('wrong' as const)
+    return { keys, level, result }
   }
 
   const markSeen = (puzzle: XmasConnPuzzle, userId: number) => {
@@ -165,21 +192,11 @@ export function addXmasConnectionsRoutes(
   router.post('/connections/:id/guesses', validate(guessSchema), (c) => {
     const { refusal, puzzle, s, userId } = acting(c)
     if (refusal) return refusal
-    if (s.solvedAt || s.failed) return c.json({ error: 'This game is over' }, 409)
-    const keys = c.req.valid('json').words.map(wordKey)
-    const done = new Set(s.round.flatMap((g) => (g.level === null ? [] : puzzle.groups[g.level].words.map(wordKey))))
-    const all = puzzle.groups.flatMap((g) => g.words.map(wordKey))
-    if (new Set(keys).size !== 4 || !keys.every((k) => all.includes(k) && !done.has(k))) {
-      return c.json({ error: 'Pick four of the words on the board' }, 422)
-    }
-    if (s.round.some((g) => g.words!.every((w) => keys.includes(wordKey(w))))) {
-      return c.json({ error: 'You already tried those four' }, 409)
-    }
-    const { level, oneAway } = judge(puzzle, keys)
-    repo.addGuess(puzzle.id, userId, keys, level)
+    const tried = attempt(puzzle, s, c.req.valid('json').words)
+    if ('error' in tried) return c.json({ error: tried.error }, tried.status)
+    repo.addGuess(puzzle.id, userId, tried.keys, tried.level)
     markSeen(puzzle, userId)
-    const result = level !== null ? 'right' : oneAway ? 'one-away' : 'wrong'
-    return c.json({ result, puzzle: view(puzzle, userId) }, 201)
+    return c.json({ result: tried.result, puzzle: view(puzzle, userId) }, 201)
   })
 
   router.post('/connections/:id/retry', (c) => {
@@ -226,6 +243,42 @@ export function addXmasConnectionsRoutes(
   router.delete('/admin/connections/:id', (c) =>
     repo.deletePuzzle(Number(c.req.param('id'))) ? c.json(adminPuzzles()) : noPuzzle(c)
   )
+
+  // The admin's trial game on any date, in either phase. The page keeps the
+  // guesses and sends them all each time; nothing is written.
+  router.post('/admin/connections/:id/trial', validate(trialSchema), (c) => {
+    const puzzle = repo.getPuzzle(Number(c.req.param('id')))
+    if (!puzzle) return noPuzzle(c)
+    const userId = c.get('userId')
+    const made: XmasConnGuess[] = []
+    const add = (words: string[] | null, level: number | null) =>
+      made.push({ puzzleId: puzzle.id, userId, words, level, createdAt: new Date().toISOString() })
+    let result: 'right' | 'one-away' | 'wrong' | null = null
+    for (const words of c.req.valid('json').guesses) {
+      const s = board(made)
+      if (!words) {
+        // The wait is the page's to count down; a trial has no stored times.
+        if (!s.failed) return c.json({ error: 'There is nothing to retry' }, 409)
+        add(null, null)
+        result = null
+        continue
+      }
+      const tried = attempt(puzzle, s, words)
+      if ('error' in tried) return c.json({ error: tried.error }, tried.status)
+      add(tried.keys, tried.level)
+      result = tried.result
+    }
+    const s = board(made)
+    return c.json({
+      result,
+      puzzle: {
+        ...tilesView(puzzle, userId, s),
+        playable: true,
+        clue: s.solvedAt ? puzzle.unlock : null,
+        solvedBy: [],
+      },
+    })
+  })
 
   // Open a puzzle early, or hand out its clue, whether or not it is solved.
   router.post('/admin/connections/:id/unlock', validate(unlockSchema), (c) => {

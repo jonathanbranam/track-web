@@ -47,3 +47,38 @@ export const sendGroup = (id: string, words: string[], viewAs?: number) =>
   request<{ result: ConnResult; puzzle: ConnPuzzle }>(`/${encodeURIComponent(id)}/guesses`, viewAs, { words })
 export const retryConn = async (id: string, viewAs?: number) =>
   (await request<{ puzzle: ConnPuzzle }>(`/${encodeURIComponent(id)}/retry`, viewAs, {})).puzzle
+
+/** What the game page plays against. */
+export interface ConnPlay {
+  load: () => Promise<ConnPuzzle>
+  send: (words: string[]) => Promise<{ result: ConnResult; puzzle: ConnPuzzle }>
+  retry: () => Promise<ConnPuzzle>
+}
+
+export const livePlay = (id: string, viewAs?: number): ConnPlay => ({
+  load: () => getConn(id, viewAs),
+  send: (words) => sendGroup(id, words, viewAs),
+  retry: () => retryConn(id, viewAs),
+})
+
+/** The admin's trial: the guesses live here only, and the server writes nothing. */
+export function trialPlay(id: string): ConnPlay {
+  let made: (string[] | null)[] = []
+  const play = async (guesses: (string[] | null)[]) => {
+    const res = await fetch(`/api/xmas/admin/connections/${encodeURIComponent(id)}/trial`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ guesses }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : `Request failed (${res.status})`)
+    made = guesses
+    return data as { result: ConnResult; puzzle: ConnPuzzle }
+  }
+  return {
+    load: async () => (await play([])).puzzle,
+    send: (words) => play([...made, words]),
+    retry: async () => (await play([...made, null])).puzzle,
+  }
+}

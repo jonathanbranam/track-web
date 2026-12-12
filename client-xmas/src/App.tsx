@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import HomePage from './pages/HomePage'
@@ -44,6 +44,13 @@ function Gated({ viewAs, children }: { viewAs?: number; children: React.ReactNod
   if (isAdmin(userId) && viewAs === undefined) return children
   if (live === undefined) return null
   return live ? children : <Navigate to="/" replace />
+}
+
+// Remounting the game is how a trial starts over.
+function Trial({ children }: { children: (restart: () => void) => React.ReactElement }) {
+  const { pathname } = useLocation()
+  const [round, setRound] = useState(0)
+  return <Fragment key={`${pathname}:${round}`}>{children(() => setRound((n) => n + 1))}</Fragment>
 }
 
 // The "new since last visit" banner is all about games and clues.
@@ -111,9 +118,10 @@ function AppShell() {
     saveViewAs(next)
     setStoredViewAs(next)
   }
-  // Only the player screens are themed; the admin's keep the plain look.
+  // Only the player screens are themed; the admin's keep the plain look. A trial
+  // game is a player screen.
   const theme = useTheme()
-  const themed = !isAdmin(userId) || viewAs !== null
+  const themed = !isAdmin(userId) || viewAs !== null || pathname.endsWith('/try')
   useEffect(() => {
     if (themed) document.documentElement.dataset.theme = theme
     else delete document.documentElement.dataset.theme
@@ -156,6 +164,12 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/groups" element={page(<ConnAdminPage />)} />}
+        {isAdmin(userId) && !viewAs && (
+          <Route path="/puzzles/:date/try" element={page(<Trial>{(restart) => <WordGamePage trial onRestart={restart} />}</Trial>)} />
+        )}
+        {isAdmin(userId) && !viewAs && (
+          <Route path="/groups/:id/try" element={page(<Trial>{(restart) => <ConnGamePage trial onRestart={restart} />}</Trial>)} />
+        )}
         <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />
         <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />

@@ -50,6 +50,29 @@ export const getPuzzle = async (date: string, viewAs?: number) =>
 export const sendGuess = async (date: string, guess: string, viewAs?: number) =>
   (await request<{ puzzle: Puzzle }>(`/words/${encodeURIComponent(date)}/guesses`, viewAs, { guess })).puzzle
 
+/** What the game page plays against. */
+export interface WordPlay {
+  load: () => Promise<Puzzle>
+  guess: (guess: string) => Promise<Puzzle>
+}
+
+export const livePlay = (date: string, viewAs?: number): WordPlay => ({
+  load: () => getPuzzle(date, viewAs),
+  guess: (guess) => sendGuess(date, guess, viewAs),
+})
+
+/** The admin's trial: the guesses live here only, and the server writes nothing. */
+export function trialPlay(date: string): WordPlay {
+  let made: string[] = []
+  const play = async (guesses: string[]) => {
+    const path = `/admin/words/${encodeURIComponent(date)}/trial`
+    const { puzzle } = await request<{ puzzle: Puzzle }>(path, undefined, { guesses })
+    made = guesses
+    return puzzle
+  }
+  return { load: () => play([]), guess: (guess) => play([...made, guess]) }
+}
+
 /** Tracking only, so a failure is ignored. The server records nothing for a non-player. */
 export const recordVisit = (opened: boolean) => {
   request('/visits', undefined, { opened }).catch(() => {})

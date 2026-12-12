@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getConn, retryConn, sendGroup, type ConnPuzzle } from './api'
+import TrialBar from '../admin/TrialBar'
+import { livePlay, trialPlay, type ConnPuzzle } from './api'
 import { garble, grumble, keepOrder, shuffle, tileFontSize } from './logic'
 import '../words/words.css'
 import './connections.css'
@@ -8,8 +9,11 @@ import './connections.css'
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-export default function ConnGamePage({ viewAs }: { viewAs?: number }) {
+/** `trial` is the admin's "Try it": the same game, with nothing saved. */
+export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: number; trial?: boolean; onRestart?: () => void }) {
   const { id = '' } = useParams()
+  const [play] = useState(() => (trial ? trialPlay(id) : livePlay(id, viewAs)))
+  const back = trial ? '/groups' : '/connections'
   const [puzzle, setPuzzle] = useState<ConnPuzzle>()
   const [order, setOrder] = useState<string[]>([])
   const [picked, setPicked] = useState<string[]>([])
@@ -33,7 +37,7 @@ export default function ConnGamePage({ viewAs }: { viewAs?: number }) {
   }
 
   useEffect(() => {
-    getConn(id, viewAs).then(show, (e: Error) => setMessage(e.message))
+    play.load().then(show, (e: Error) => setMessage(e.message))
   }, [])
 
   const playing = puzzle !== undefined && puzzle.playable && !puzzle.solved && !puzzle.failed
@@ -67,7 +71,7 @@ export default function ConnGamePage({ viewAs }: { viewAs?: number }) {
     return (
       <div className="p-4 text-center">
         <p className="text-gray-400">{message || 'Loading...'}</p>
-        <Link to="/connections" className="underline">All grids</Link>
+        <Link to={back} className="underline">All grids</Link>
       </div>
     )
   }
@@ -92,7 +96,7 @@ export default function ConnGamePage({ viewAs }: { viewAs?: number }) {
     setBusy(true)
     setMessage('')
     try {
-      const { result, puzzle: next } = await sendGroup(id, picked, viewAs)
+      const { result, puzzle: next } = await play.send(picked)
       if (result === 'right') setPicked([])
       else {
         setShudder(true)
@@ -110,7 +114,7 @@ export default function ConnGamePage({ viewAs }: { viewAs?: number }) {
   const retry = async () => {
     setBusy(true)
     try {
-      show(await retryConn(id, viewAs))
+      show(await play.retry())
       setPicked([])
       setMessage('')
     } catch (err) {
@@ -124,9 +128,10 @@ export default function ConnGamePage({ viewAs }: { viewAs?: number }) {
 
   return (
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
+      {trial && <TrialBar onRestart={onRestart} />}
       <div className="flex items-baseline justify-between gap-2">
         <h1 className="wg-title">GRID {puzzle.id}</h1>
-        <Link to="/connections" className="text-sm underline shrink-0">All grids</Link>
+        <Link to={back} className="text-sm underline shrink-0">All grids</Link>
       </div>
       {playing && <p className="text-sm text-gray-400">Find four groups of four.</p>}
       {puzzle.solved && <p className="wg-rudy">RUDY: You sorted my files?! Impossible.</p>}

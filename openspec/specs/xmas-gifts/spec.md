@@ -447,6 +447,13 @@ A word MAY carry an unlock text. Solving SHALL show it to the solver only, until
 - **WHEN** the admin gives a clue to the whole family
 - **THEN** each of them sees it without solving
 
+### Requirement: Admin trial games
+The admin SHALL have a "Try it" button on each word (`/puzzles`) and each grid (`/groups`) that opens the player's game screen, themed as players see it, marked as a trial. It SHALL play as a player's game does: the same checks and marks, Rudy's taunts and lie, mistakes, the wait and retry on grids, and the unlock once solved. A trial SHALL save nothing (no guesses, solves, seen marks, visits, activity, solver names or clue unlocks), so the puzzle stays editable and can be started over any number of times. It SHALL work for any date and in either phase. Only user 1 MAY use it; its routes are admin routes, and the player routes still refuse the admin.
+
+#### Scenario: Try a future puzzle
+- **WHEN** the admin tries and solves a word dated next week in Pre-launch
+- **THEN** the unlock is shown, nothing is recorded, and the word can still be changed
+
 ### Requirement: Connections mini game
 The family SHALL each play their own Connections puzzles: 16 words in a 4x4 grid, in four named groups of four, easiest to hardest by color. A player picks four and submits; a right group locks in as a colored row with its name, a wrong one costs one of four mistakes, and "one away" is said when three are right. Shuffle and deselect SHALL be offered. After four mistakes the player may try again from a full board, after the puzzle's wait (default none). The page shows who in the family solved it. No response to a player SHALL contain a group they have not found (also after failing, or when its unlock is shared). Glitches are cosmetic: a tile garbles briefly, a wrong guess shudders the grid with a Rudy comment, a shuffle sometimes scatters and returns, and now and then one tile shows static until tapped; with reduced motion preferred, the animated and random effects are off.
 

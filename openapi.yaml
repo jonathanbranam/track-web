@@ -5572,6 +5572,29 @@ paths:
         "403": { description: "Not the admin" }
         "404": { description: "No such puzzle" }
 
+  /api/xmas/admin/words/{date}/trial:
+    post:
+      tags: [Xmas]
+      summary: Play a word as a trial, nothing saved (admin)
+      description: Judges every guess of the trial so far and writes nothing. Works on any date and in either phase.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [guesses], properties: { guesses: { type: array, maxItems: 6, items: { type: string }, description: "Every guess so far, oldest first; empty for a new game" } } }
+      responses:
+        "200": { description: "puzzle, as GET /api/xmas/words/{date} answers it (solvedBy empty)" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle" }
+        "409": { description: "A guess after the game ended" }
+        "422": { description: "Invalid" }
+
   /api/xmas/admin/words/{date}/unlock:
     post:
       tags: [Xmas]
@@ -5748,6 +5771,29 @@ paths:
         "401": { description: "Not logged in" }
         "403": { description: "Not the admin" }
         "404": { description: "No such puzzle" }
+
+  /api/xmas/admin/connections/{id}/trial:
+    post:
+      tags: [Xmas]
+      summary: Play a grid as a trial, nothing saved (admin)
+      description: Judges every guess of the trial so far and writes nothing. Works on any date and in either phase.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [guesses], properties: { guesses: { type: array, maxItems: 500, items: { type: array, nullable: true, minItems: 4, maxItems: 4, items: { type: string } }, description: "Every guess so far, oldest first; null is a retry; empty for a new game" } } }
+      responses:
+        "200": { description: "result (of the last guess, else null) and puzzle, as the player routes answer it (solvedBy empty)" }
+        "401": { description: "Not logged in" }
+        "403": { description: "Not the admin" }
+        "404": { description: "No such puzzle" }
+        "409": { description: "Game over, already tried, or nothing to retry" }
+        "422": { description: "Invalid" }
 
   /api/xmas/admin/connections/{id}/unlock:
     post:

@@ -37,6 +37,7 @@ const unlockSchema = z.object({
 })
 const guessSchema = z.object({ guess: z.string().trim().toLowerCase().max(20) })
 const visitSchema = z.object({ opened: z.boolean() })
+const trialSchema = z.object({ guesses: z.array(guessSchema.shape.guess).max(MAX_GUESSES) })
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
   zValidator('json', schema, (result, c) => {
@@ -91,26 +92,39 @@ export function addXmasWordRoutes(
       .filter((p) => guesses.some((g) => g.wordId === word.id && g.userId === p.userId && g.guess === word.word))
       .map((p) => p.name)
 
+  // Why a guess is not taken, else null.
+  const refusal = (word: XmasWord, guess: string) => {
+    if (guess.length !== word.word.length || !/^[a-z]+$/.test(guess)) return `Enter ${word.word.length} letters`
+    if (guess !== word.word && !repo.listCustomWords().includes(guess) && !isDictionaryWord(guess)) {
+      return 'Not a word I know'
+    }
+    return null
+  }
+
+  // A player's guesses with their marks, and Rudy's lie among them.
+  const rows = (word: XmasWord, userId: number, guesses: string[], over: boolean) => {
+    const lie = word.rudyLies ? liePosition(word.id, userId, word.word.length) : null
+    return guesses.map((guess, i) => {
+      const marks = scoreGuess(guess, word.word)
+      let lied: number | null = null
+      if (lie?.guess === i && guess !== word.word) {
+        // While the game runs the tile is false; afterwards it is true, and pointed out.
+        if (over) lied = lie.letter
+        else marks[lie.letter] = lieAbout(marks[lie.letter])
+      }
+      return { guess, marks, lied }
+    })
+  }
+
   // What a player sees of a puzzle. The word itself is never included.
   const puzzle = (word: XmasWord, userId: number) => {
     const guesses = repo.listGuesses()
     const s = standing(word, userId, guesses)
-    const lie = word.rudyLies ? liePosition(word.id, userId, word.word.length) : null
-    const rows = s.mine.map((g, i) => {
-      const marks = scoreGuess(g.guess, word.word)
-      let lied: number | null = null
-      if (lie?.guess === i && g.guess !== word.word) {
-        // While the game runs the tile is false; afterwards it is true, and pointed out.
-        if (s.over) lied = lie.letter
-        else marks[lie.letter] = lieAbout(marks[lie.letter])
-      }
-      return { guess: g.guess, marks, lied }
-    })
     return {
       date: word.date,
       length: word.word.length,
       maxGuesses: MAX_GUESSES,
-      guesses: rows,
+      guesses: rows(word, userId, s.mine.map((g) => g.guess), s.over),
       solved: s.solved,
       over: s.over,
       playable: s.playable,
@@ -176,12 +190,8 @@ export function addXmasWordRoutes(
     if (!s.playable) return noPuzzle(c)
     if (s.over) return c.json({ error: 'This game is over' }, 409)
     const { guess } = c.req.valid('json')
-    if (guess.length !== word.word.length || !/^[a-z]+$/.test(guess)) {
-      return c.json({ error: `Enter ${word.word.length} letters` }, 422)
-    }
-    if (guess !== word.word && !repo.listCustomWords().includes(guess) && !isDictionaryWord(guess)) {
-      return c.json({ error: 'Not a word I know' }, 422)
-    }
+    const error = refusal(word, guess)
+    if (error) return c.json({ error }, 422)
     repo.addGuess(word.id, who.userId, guess)
     markSeen(word, who.userId)
     return c.json({ puzzle: puzzle(word, who.userId) }, 201)
@@ -225,6 +235,36 @@ export function addXmasWordRoutes(
   router.delete('/admin/words/:date', (c) =>
     repo.deleteWord(c.req.param('date')) ? c.json(adminWords()) : noPuzzle(c)
   )
+
+  // The admin's trial game on any date, in either phase. The page keeps the
+  // guesses and sends them all each time; nothing is written.
+  router.post('/admin/words/:date/trial', validate(trialSchema), (c) => {
+    const word = repo.getWord(c.req.param('date'))
+    if (!word) return noPuzzle(c)
+    const { guesses } = c.req.valid('json')
+    let solved = false
+    for (const guess of guesses) {
+      if (solved) return c.json({ error: 'This game is over' }, 409)
+      const error = refusal(word, guess)
+      if (error) return c.json({ error }, 422)
+      solved = guess === word.word
+    }
+    const over = solved || guesses.length >= MAX_GUESSES
+    return c.json({
+      puzzle: {
+        date: word.date,
+        length: word.word.length,
+        maxGuesses: MAX_GUESSES,
+        guesses: rows(word, c.get('userId'), guesses, over),
+        solved,
+        over,
+        playable: true,
+        rudyMayLie: word.rudyLies,
+        clue: solved ? word.unlock : null,
+        solvedBy: [],
+      },
+    })
+  })
 
   // Open a puzzle early, or hand out its clue, whether or not it is solved.
   router.post('/admin/words/:date/unlock', validate(unlockSchema), (c) => {
