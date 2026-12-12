@@ -200,3 +200,4 @@
 {"actor":"agent:show-tag-id","at":"2026-12-07T01:33:22.266711Z","from":"claimed","task":"tw-4krn","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-07T01:33:32.565640Z","from":"built","task":"tw-4krn","to":"integrated"}
 {"actor":"human","at":"2026-12-12T15:19:52.654Z","from":"","task":"tw-2dmz","to":"pending"}
+{"actor":"human","at":"2026-12-12T15:26:28.004Z","from":"","task":"tw-2cb6","to":"pending"}
