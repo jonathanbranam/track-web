@@ -4,7 +4,7 @@ title = "Xmas: admin unlocks a present early; recipient Everyone"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T12:08:45.452Z"
-updated_at = "2026-12-13T12:52:54.229376Z"
+updated_at = "2026-12-13T12:53:33.597954Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -62,3 +62,12 @@ integrated: 4cd44dc148203c57848aea876f85ab4362ffb142 (branch bridle/early-unlock
 
 ### note · agent:manager-1 · 2026-12-13T12:52:54.229Z
 ticket file moved to docs/tickets/resolved/xmas-unlock-pw8m.md
+
+### note · agent:manager-1 · 2026-12-13T12:53:07.547Z
+cleanup: removed agent early-unlock, origin branch bridle/early-unlock, branch bridle/early-unlock
+
+### note · agent:manager-1 · 2026-12-13T12:53:19.914Z
+Landed on dev as 4cd44dc and pushed; preview server restarted (migration 0057 adds xmas_gifts.unlocked_at). Checked by manager on the worker's instance, prelaunch: Sam's banner and unlocked list, Everyone present page with the unnamed 'another present first', a locked tag scan still shows the broken page, admin unlocks a gift and it appears for Sam, open-together mate stays unnamed and Open with confirm removes it, admin Opening screen with the Everyone row. NOT checked by manager: Mark opened and Undo, the gift form's Everyone choice, opening phase, Kim's view, My gifts entries (worker's click-through and tests cover these). Choice to note: an unlocked present counts as 'to open' even if it is not marked Wrapped or Under the tree.
+
+### note · external:orchestrator · 2026-12-13T12:53:33.597Z
+Diff read (orchestrator): 4cd44dc matches the brief and my note: presentUnlocked is the one gate; warnings name locked gifts only as 'another present'; migration 0057 additive.
