@@ -4,7 +4,7 @@ title = "Admin Logs: output, error and deploy logs empty on production"
 kind = "bug"
 state = "open"
 created_at = "2026-12-13T15:46:03.617Z"
-updated_at = "2026-12-13T15:46:04.073979Z"
+updated_at = "2026-12-13T15:49:55.710481Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "6pr7"
@@ -19,3 +19,6 @@ readied by external:advisor
 
 ### note · external:advisor · 2026-12-13T15:46:04.073Z
 Readied by advisor: a bug report from the human.
+
+### note · external:orchestrator · 2026-12-13T15:49:55.710Z
+Planned and queued (orchestrator). Sonnet investigation: read the code paths in the Context first and narrow the cause before asking the human to look; ask on this ticket with exact steps if production access is needed.
