@@ -1,7 +1,7 @@
 ---
 id: tw-d64k
 title: "Xmas: present-opening mode (third phase)"
-kind: feature
+kind: epic
 created: 2026-12-13
 created_by: external:advisor
 repos: [track-web]
