@@ -276,3 +276,5 @@
 {"actor":"agent:manager-1","at":"2026-12-13T12:40:48.304500Z","from":"built","task":"tw-kesc","to":"integrated"}
 {"actor":"agent:early-unlock","at":"2026-12-13T12:51:33.103816Z","from":"claimed","task":"tw-pw8m","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-13T12:52:54.005813Z","from":"built","task":"tw-pw8m","to":"integrated"}
+{"actor":"human","at":"2026-12-13T15:44:26.504Z","from":"","task":"tw-6b2r","to":"pending"}
+{"actor":"external:advisor","at":"2026-12-13T15:44:26.945250Z","from":"pending","task":"tw-6b2r","to":"open"}
