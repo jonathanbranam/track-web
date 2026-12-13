@@ -2,11 +2,14 @@
 id = "tw-pw8m"
 title = "Xmas: admin unlocks a present early; recipient Everyone"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-13T12:08:45.452Z"
-updated_at = "2026-12-13T12:32:11.889895Z"
+updated_at = "2026-12-13T12:42:33.780600Z"
 created_by = "external:advisor"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:early-unlock",
+]
 ticket = "pw8m"
 +++
 
