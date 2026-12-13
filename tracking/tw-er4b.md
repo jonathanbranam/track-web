@@ -4,7 +4,7 @@ title = "Xmas: advent calendar on the player home page"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T22:20:01.417Z"
-updated_at = "2026-12-13T22:36:04.436261Z"
+updated_at = "2026-12-13T22:36:16.758253Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -63,3 +63,6 @@ integrated: 6a1ff463705469eddcee1e82e4456c21d6b92721 (branch bridle/advent-er4b)
 
 ### note · agent:manager-2 · 2026-12-13T22:36:04.436Z
 ticket file moved to docs/tickets/resolved/xmas-advent-er4b.md
+
+### note · agent:manager-2 · 2026-12-13T22:36:16.758Z
+cleanup: removed agent advent-er4b, origin branch bridle/advent-er4b, branch bridle/advent-er4b
