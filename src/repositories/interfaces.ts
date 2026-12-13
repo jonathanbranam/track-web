@@ -1244,7 +1244,7 @@ export interface XmasImportSplit {
 }
 
 /** The kinds of play history a development reset can clear (openspec/specs/xmas-gifts). */
-export const XMAS_RESET_KINDS = ['scans', 'words', 'connections', 'clues', 'unlocks', 'visits'] as const
+export const XMAS_RESET_KINDS = ['scans', 'words', 'connections', 'clues', 'unlocks', 'visits', 'opened'] as const
 export type XmasResetKind = (typeof XMAS_RESET_KINDS)[number]
 
 export interface XmasReset {
@@ -1307,6 +1307,8 @@ export interface IXmasRepository {
   ): XmasCreateGiftResult
   /** Whether making `openAfter` come before gift `id` would loop back to `id`. */
   openAfterLoops(id: number, openAfter: number): boolean
+  /** Marks gifts opened now by this user; one already opened keeps its mark. */
+  markOpened(ids: number[], userId: number): void
   /** Clears opened at and by; null when there is no such gift. */
   clearOpened(id: number): XmasGift | null
   /** Which entries are new, and which duplicate a gift (or an earlier entry) by name and recipient. */

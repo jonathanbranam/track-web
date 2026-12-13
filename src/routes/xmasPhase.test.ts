@@ -83,14 +83,14 @@ describe('game phase', () => {
     expect(scan.status).toBe(201)
     expect(scan.body).not.toHaveProperty('unlocked')
     expect((await send(sam, 'GET', '/leaderboard')).body).toEqual({ players: [{ name: 'Sam', scans: 1 }] })
-    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: false })
+    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: false, opening: false })
   })
 
   it('opens the games when the admin says so, and closes them again', async () => {
     expect((await setPhase('live', sam)).status).toBe(403)
     expect((await setPhase('nonsense')).status).toBe(422)
     expect((await setPhase('live')).status).toBe(200)
-    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: true })
+    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: true, opening: false })
     for (const path of ['/words', '/connections', '/game']) expect((await send(sam, 'GET', path)).status, path).toBe(200)
     expect((await send(sam, 'POST', '/scans', { publicId: place })).body).toEqual({ place: true, unlocked: true })
 

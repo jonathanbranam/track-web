@@ -1,5 +1,6 @@
 // The development reset: which rows are play history, per kind. Content (gifts,
-// tags, words, grids, clues, settings) is never touched here.
+// tags, words, grids, clues, settings) is never touched here; of a gift only its
+// "opened" mark is cleared.
 import type Database from 'better-sqlite3'
 import type { XmasReset, XmasResetKind } from '../interfaces'
 
@@ -13,6 +14,10 @@ interface Target {
   items: Partial<Record<ItemType, string>>
   /** Rows belonging to no player: cleared only for the whole family. */
   familyOnly?: boolean
+  /** Clear these columns of the matching rows instead of deleting them. */
+  clear?: string
+  /** The column naming the player; `user_id` when unset. */
+  userColumn?: string
 }
 
 const word = { word: 'word_id = @item' }
@@ -42,6 +47,15 @@ const TARGETS: Record<XmasResetKind, Target[]> = {
     { table: 'xmas_gift_failsafes', items: gift, familyOnly: true },
   ],
   visits: [{ table: 'xmas_visits', items: {} }],
+  opened: [
+    {
+      table: 'xmas_gifts',
+      clear: 'opened_at = NULL, opened_by = NULL',
+      userColumn: 'opened_by',
+      where: 'opened_at IS NOT NULL',
+      items: { gift: 'id = @item' },
+    },
+  ],
 }
 
 /** Whether a kind has anything belonging to this type of item. */
@@ -62,9 +76,10 @@ export function resetXmasHistory(db: Database.Database, { userId, kinds, item }:
           if (!condition) continue
           conditions.push(condition)
         }
-        if (userId !== null) conditions.push('user_id = @user')
+        if (userId !== null) conditions.push(`${target.userColumn ?? 'user_id'} = @user`)
         const where = conditions.filter(Boolean).join(' AND ')
-        const statement = db.prepare(`DELETE FROM ${target.table}${where && ` WHERE ${where}`}`)
+        const action = target.clear ? `UPDATE ${target.table} SET ${target.clear}` : `DELETE FROM ${target.table}`
+        const statement = db.prepare(`${action}${where && ` WHERE ${where}`}`)
         const { changes } = statement.run({ user: userId, item: item?.id ?? null })
         removed[kind]! += changes
         if (changes && (kind === 'scans' || target.table === 'xmas_gift_failsafes')) foundChanged = true

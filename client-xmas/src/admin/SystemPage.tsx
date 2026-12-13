@@ -8,6 +8,7 @@ export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Res
 const PHASES: { phase: Phase; name: string; detail: string }[] = [
   { phase: 'prelaunch', name: 'Pre-launch', detail: 'Players see only the broken-system page, their gifts and the scan counts.' },
   { phase: 'live', name: 'Games on', detail: 'Also Word Guess, Connections and the clues, each by its own dates and unlocks.' },
+  { phase: 'opening', name: 'Present opening', detail: 'Christmas morning: a scan or box ID shows the present, with an Open button. No games or clues.' },
 ]
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
@@ -88,6 +89,7 @@ export default function SystemSettingsPage() {
 
   const setPhase = async (phase: Phase) => {
     if (phase === 'live' && !window.confirm('Turn on the games and clues for the family?')) return
+    if (phase === 'opening' && !window.confirm('Start present opening? The family will see whose each present is.')) return
     setBusy(true)
     try {
       const r = await adminApi.setPhase(phase)

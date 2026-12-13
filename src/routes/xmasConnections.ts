@@ -263,7 +263,7 @@ export function addXmasConnectionsRoutes(
     repo.deletePuzzle(Number(c.req.param('id'))) ? c.json(adminPuzzles()) : noPuzzle(c)
   )
 
-  // The admin's trial game on any date, in either phase. The page keeps the
+  // The admin's trial game on any date, in any phase. The page keeps the
   // guesses and sends them all each time; nothing is written.
   router.post('/admin/connections/:id/trial', validate(trialSchema), (c) => {
     const puzzle = repo.getPuzzle(Number(c.req.param('id')))

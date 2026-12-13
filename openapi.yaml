@@ -93,6 +93,32 @@ components:
         lastScannedAt: { type: string, format: date-time }
       required: [ref, paper, firstScannedAt, lastScannedAt]
 
+    XmasPresentRef:
+      type: object
+      description: All a player is told about a present, in the opening phase only.
+      properties:
+        boxId: { type: string, description: In capitals }
+        paper: { type: string, nullable: true }
+        size: { type: string, enum: [S, M, L], nullable: true }
+        recipient: { type: string, nullable: true }
+      required: [boxId, paper, size, recipient]
+
+    XmasPresent:
+      allOf:
+        - $ref: '#/components/schemas/XmasPresentRef'
+        - type: object
+          properties:
+            opened: { type: boolean }
+            openFirst:
+              type: array
+              items: { $ref: '#/components/schemas/XmasPresentRef' }
+              description: Earlier presents still to be opened
+            openWith:
+              type: array
+              items: { $ref: '#/components/schemas/XmasPresentRef' }
+              description: The others of its open-together set still unopened
+          required: [opened, openFirst, openWith]
+
     Error:
       type: object
       properties:
@@ -5297,6 +5323,89 @@ paths:
         '401': { description: Not authenticated }
         '404': { description: Not on the caller's list (or viewAs is not a player) }
 
+  /api/xmas/presents/box/{boxId}:
+    get:
+      tags: [Xmas]
+      summary: Present opening, look a present up by box ID (family and admin; honours viewAs)
+      operationId: getXmasPresentByBox
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: boxId, in: path, required: true, schema: { type: string }, description: Case-insensitive }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "A player's user ID; user 1's session cookie only" }
+      responses:
+        '200':
+          description: The present
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  present: { $ref: '#/components/schemas/XmasPresent' }
+        '401': { description: Not authenticated }
+        '403': { description: Not family }
+        '404': { description: "No such present, which is every one outside the opening phase" }
+
+  /api/xmas/presents/tag/{publicId}:
+    get:
+      tags: [Xmas]
+      summary: Present opening, look a present up by its tag; records no scan (family and admin; honours viewAs)
+      operationId: getXmasPresentByTag
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { type: string } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: The present
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  present: { $ref: '#/components/schemas/XmasPresent' }
+        '401': { description: Not authenticated }
+        '403': { description: Not family }
+        '404': { description: "No present on that tag, or not in the opening phase" }
+        '410': { description: The tag is retired }
+
+  /api/xmas/presents/box/{boxId}/open:
+    post:
+      tags: [Xmas]
+      summary: Mark a present opened by the caller; one already opened keeps its mark
+      operationId: openXmasPresent
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: boxId, in: path, required: true, schema: { type: string } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: Records nothing }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                wholeSet: { type: boolean, default: false, description: Also the unopened presents of its open-together set }
+      responses:
+        '200':
+          description: The present after opening
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  present: { $ref: '#/components/schemas/XmasPresent' }
+                  recorded: { type: boolean, description: False while viewing as a player }
+        '401': { description: Not authenticated }
+        '403': { description: Not family }
+        '404': { description: "No such present, or not in the opening phase" }
+        '422': { description: Invalid body }
+
   /api/xmas/system:
     get:
       summary: What the broken-system page shows today (takes no gift)
@@ -5425,18 +5534,18 @@ paths:
 
   /api/xmas/phase:
     get:
-      summary: Whether the games and clues are on
+      summary: What players have now, the games and clues or present opening (honours viewAs for the admin)
       tags: [Xmas]
       security:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ live: boolean }" }
+        "200": { description: "{ live: boolean, opening: boolean }" }
         "401": { description: Not logged in }
 
   /api/xmas/leaderboard:
     get:
-      summary: Each family member's count of presents scanned (family; either phase; honours viewAs)
+      summary: Each family member's count of presents scanned (family; any phase; honours viewAs)
       tags: [Xmas]
       security:
         - cookieAuth: []
@@ -5448,7 +5557,7 @@ paths:
 
   /api/xmas/admin/phase:
     put:
-      summary: Set the game phase (admin). prelaunch (default) refuses players the words, connections and game routes with 403
+      summary: Set the game phase (admin). prelaunch (default) refuses players the words, connections and game routes with 403, as does opening (present opening)
       tags: [Xmas]
       security:
         - cookieAuth: []
@@ -5461,7 +5570,7 @@ paths:
               type: object
               required: [phase]
               properties:
-                phase: { type: string, enum: [prelaunch, live] }
+                phase: { type: string, enum: [prelaunch, live, opening] }
       responses:
         "200": { description: "settings (with phase) and stage" }
         "401": { description: Not logged in }
@@ -5585,7 +5694,7 @@ paths:
     post:
       tags: [Xmas]
       summary: Play a word as a trial, nothing saved (admin)
-      description: Judges every guess of the trial so far and writes nothing. Works on any date and in either phase.
+      description: Judges every guess of the trial so far and writes nothing. Works on any date and in any phase.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -5786,7 +5895,7 @@ paths:
     post:
       tags: [Xmas]
       summary: Play a grid as a trial, nothing saved (admin)
-      description: Judges every guess of the trial so far and writes nothing. Works on any date and in either phase.
+      description: Judges every guess of the trial so far and writes nothing. Works on any date and in any phase.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -5986,9 +6095,9 @@ paths:
                     - { type: string, enum: [all] }
                     - type: array
                       minItems: 1
-                      items: { type: string, enum: [scans, words, connections, clues, unlocks, visits] }
+                      items: { type: string, enum: [scans, words, connections, clues, unlocks, visits, opened] }
                 item:
-                  description: 'Limit to one item. gift: scans, clues, unlocks; word: words, unlocks; grid: connections, unlocks; clue: clues, unlocks'
+                  description: 'Limit to one item. gift: scans, clues, unlocks, opened; word: words, unlocks; grid: connections, unlocks; clue: clues, unlocks'
                   oneOf:
                     - { type: object, required: [gift], additionalProperties: false, properties: { gift: { type: string, description: Box ID } } }
                     - { type: object, required: [word], additionalProperties: false, properties: { word: { type: string, description: Puzzle date } } }

@@ -13,6 +13,7 @@ import { addXmasWordRoutes } from './xmasWords'
 import { createXmasGame } from './xmasGame'
 import { addXmasConnectionsRoutes } from './xmasConnections'
 import { addXmasResetRoutes } from './xmasReset'
+import { addXmasPresentRoutes } from './xmasPresents'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -144,10 +145,11 @@ export function createXmasRouter(
 
   const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
 
-  // ── Player routes: responses carry nothing about any gift ──
+  // ── Player routes: responses carry nothing about any gift (the present routes
+  // of the opening phase, in ./xmasPresents, are the exception) ──
 
-  // Before the games are on, players (and the admin viewing as one) are refused
-  // every game and clue route. Must be registered before those routes.
+  // Unless the games are on (not before launch, nor in the opening phase), players
+  // (and the admin viewing as one) are refused every game and clue route. Must be registered before those routes.
   for (const path of ['/words/*', '/connections/*', '/game/*']) {
     router.use(path, async (c, next) => {
       const asPlayer = c.get('userId') !== 1 || viewedPlayer(c) !== undefined
@@ -156,7 +158,7 @@ export function createXmasRouter(
     })
   }
 
-  router.get('/phase', (c) => c.json({ live: isLive() }))
+  router.get('/phase', (c) => c.json({ live: isLive(), opening: xmasRepo.getSystemSettings().phase === 'opening' }))
 
   router.get('/system', (c) => c.json(systemPage(todayStage())))
 
@@ -209,6 +211,7 @@ export function createXmasRouter(
   game.addRoutes(router, viewedPlayer)
   addXmasConnectionsRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasResetRoutes(router, xmasRepo)
+  addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
 
   router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
 

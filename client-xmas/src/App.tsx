@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
 import LoggedOutScan from './player/LoggedOutScan'
 import FoundGiftPage from './player/FoundGiftPage'
+import PresentPage from './player/PresentPage'
 import TagsPage from './admin/TagsPage'
 import GiftByIdPage from './admin/GiftByIdPage'
 import NewGiftPage from './admin/NewGiftPage'
@@ -37,7 +38,7 @@ const giftIcon = (
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-white underline' : 'text-gray-400')
 
-// Game and clue screens. Players get them only once the games are on.
+// Game and clue screens. Players get them only while the games are on.
 function Gated({ viewAs, children }: { viewAs?: number; children: React.ReactNode }) {
   const { userId } = useAuth()
   const live = useLive(viewAs)
@@ -56,6 +57,11 @@ function Trial({ children }: { children: (restart: () => void) => React.ReactEle
 // The "new since last visit" banner is all about games and clues.
 function LiveBanner({ viewAs }: { viewAs?: number }) {
   return useLive(viewAs) ? <NewBanner viewAs={viewAs} /> : null
+}
+
+function BoxPresent({ viewAs }: { viewAs?: number }) {
+  const { boxId = '' } = useParams()
+  return <PresentPage presentKey={{ boxId }} viewAs={viewAs} />
 }
 
 interface PageProps {
@@ -176,6 +182,7 @@ function AppShell() {
         <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
         <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/found/:ref" element={page(<FoundGiftPage key={pathname} viewAs={viewAs?.userId} />)} />
+        <Route path="/present/:boxId" element={page(<BoxPresent key={pathname} viewAs={viewAs?.userId} />)} />
         <Route
           path="/g/:publicId"
           element={!loading && !userId ? <LoggedOutScan /> : page(<GiftPage viewAs={viewAs} />)}

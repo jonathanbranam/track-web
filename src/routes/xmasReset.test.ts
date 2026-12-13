@@ -202,6 +202,16 @@ describe('xmas development reset', () => {
     expect(snapshot(HISTORY)).toEqual(expected)
   })
 
+  it('clears only the "opened" mark of the gifts a player opened', async () => {
+    repo.markOpened([gifts[0].id], samId)
+    repo.markOpened([gifts[1].id], kimId)
+    const openedBy = () => [gifts[0], gifts[1]].map((g) => repo.getGift(g.id)!.openedBy)
+    expect(await removed({ who: samId, what: ['opened'] })).toEqual({ opened: 1 })
+    expect(openedBy()).toEqual([null, kimId])
+    expect(await removed({ who: 'family', what: 'all', item: { gift: gifts[1].boxId } })).toMatchObject({ opened: 1 })
+    expect(openedBy()).toEqual([null, null])
+  })
+
   it('lets a gift be scanned afresh after a reset', async () => {
     repo.saveSystemSettings({ ...repo.getSystemSettings(), phase: 'live' })
     await removed({ who: samId, what: 'all' })

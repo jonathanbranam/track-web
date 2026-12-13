@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { findPresent, openPresent, type Present, type PresentKey, type PresentRef } from './api'
+
+const person = (p: PresentRef) => p.recipient ?? 'No name'
+const paper = (p: PresentRef) => (p.paper ? `${p.paper} paper` : 'paper not noted')
+
+interface Props {
+  presentKey: PresentKey
+  viewAs?: number
+  /** Shown in place of "no present here": the admin's page for the same tag. */
+  otherwise?: React.ReactNode
+  /** The admin's way back to managing the gift. */
+  onManage?: () => void
+}
+
+// Present opening: what a scan or a typed box ID lands on. Warnings never block;
+// opening anyway takes one confirm.
+export default function PresentPage({ presentKey, viewAs, otherwise, onManage }: Props) {
+  const [present, setPresent] = useState<Present | 404 | 410>()
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState('')
+
+  const load = () => {
+    setError('')
+    findPresent(presentKey, viewAs).then(setPresent, (e: Error) => setError(e.message))
+  }
+  useEffect(load, [])
+
+  const open = async (boxId: string, wholeSet: boolean) => {
+    setBusy(true)
+    setError('')
+    try {
+      const result = await openPresent(boxId, wholeSet, viewAs)
+      setPresent(result.present)
+      setDone(result.recorded ? (wholeSet ? 'The whole set is marked opened.' : 'Marked opened. Enjoy!') : 'Viewing as a player: nothing was marked opened.')
+      setAsking(false)
+    } catch (e) {
+      setError(`Not opened: ${(e as Error).message}`)
+    }
+    setBusy(false)
+  }
+
+  const back = <Link to="/" className="text-violet-400 underline">Another present</Link>
+
+  if (present === undefined) {
+    return (
+      <div className="p-4 flex flex-col gap-3 items-center">
+        {error ? (
+          <>
+            <p role="alert" className="text-red-400">{error}</p>
+            <button className="px-4 py-2 rounded-lg bg-violet-600" onClick={load}>Try again</button>
+          </>
+        ) : (
+          <p className="text-gray-400">Loading...</p>
+        )}
+      </div>
+    )
+  }
+
+  if (present === 404 || present === 410) {
+    if (otherwise) return otherwise
+    return (
+      <div className="p-4 flex flex-col gap-3 items-center text-center">
+        <h1 className="text-xl font-bold">
+          {present === 410 ? "This tag isn't in use" : 'boxId' in presentKey ? 'No present with that box ID' : 'Not a gift yet'}
+        </h1>
+        {'boxId' in presentKey && <p className="text-gray-400">Check the ID written on the box and try again.</p>}
+        {back}
+      </div>
+    )
+  }
+
+  const { openFirst, openWith } = present
+  const warned = openFirst.length > 0 || openWith.length > 0
+  const link = (p: PresentRef) => <Link to={`/present/${p.boxId}`} className="font-mono font-bold underline">{p.boxId}</Link>
+  const button = 'w-full rounded-lg py-3 font-semibold disabled:opacity-50'
+
+  return (
+    <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <section aria-label="Present" className="rounded-xl bg-gray-800 p-4 text-center flex flex-col gap-1">
+        <p className="text-gray-400">This present is for</p>
+        <h1 className="text-3xl font-bold break-words">{person(present)}</h1>
+        <p className="mt-2 text-xl">Box ID <span className="font-mono font-bold">{present.boxId}</span></p>
+        <p className="break-words">Wrapping paper: {present.paper ?? 'not noted'}</p>
+        <p>Size: {present.size ?? 'not noted'}</p>
+      </section>
+
+      {openFirst.map((p) => (
+        <p key={p.boxId} role="note" className="rounded-xl border-2 border-yellow-300 p-3">
+          You need to open box ID {link(p)} first{p.paper && `, wrapped in ${p.paper} paper`}
+          {p.size && ` (size ${p.size})`}.
+        </p>
+      ))}
+      {openWith.length > 0 && (
+        <div role="note" className="rounded-xl border-2 border-yellow-300 p-3">
+          <p>This gift should be opened at the same time as the following:</p>
+          <ul className="mt-1 list-disc pl-5">
+            {openWith.map((p) => (
+              <li key={p.boxId}>
+                {person(p)}: box ID {link(p)}, {paper(p)}{p.size && `, size ${p.size}`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {done && <p role="status" className="text-center text-amber-300">{done}</p>}
+      {error && <p role="alert" className="text-center text-red-400">{error}</p>}
+
+      {present.opened ? (
+        <p className="rounded-xl border-2 border-green-400 p-3 text-center font-semibold">Opened</p>
+      ) : !asking ? (
+        <button className={`${button} bg-green-700 text-lg`} disabled={busy} onClick={() => (warned ? setAsking(true) : open(present.boxId, false))}>
+          Open
+        </button>
+      ) : (
+        <div role="group" aria-label="Confirm opening" className="flex flex-col gap-2">
+          {openWith.length > 0 ? (
+            <>
+              <p className="text-center font-semibold">Mark the whole set opened?</p>
+              <button className={`${button} bg-green-700`} disabled={busy} onClick={() => open(present.boxId, true)}>
+                Open all {openWith.length + 1}
+              </button>
+              <button className={`${button} bg-gray-700`} disabled={busy} onClick={() => open(present.boxId, false)}>
+                Only this one
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-center font-semibold">Open it anyway?</p>
+              <button className={`${button} bg-green-700`} disabled={busy} onClick={() => open(present.boxId, false)}>
+                Open anyway
+              </button>
+            </>
+          )}
+          <button className={`${button} bg-gray-700`} disabled={busy} onClick={() => setAsking(false)}>
+            Cancel
+          </button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap justify-center gap-4">
+        {back}
+        {onManage && <button className="text-violet-400 underline" onClick={onManage}>Admin page</button>}
+      </div>
+    </div>
+  )
+}

@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { phaseLive } from './api'
+import { getPhase, type Phase } from './api'
 
-/** Whether this player has the games and clues. Undefined until known; a failure is "no". */
-export function useLive(viewAs?: number): boolean | undefined {
+// A failed request gives a player nothing new: no games, no present opening.
+const NEITHER: Phase = { live: false, opening: false }
+
+/** The game phase as this player has it. Undefined until known. */
+export function usePhase(viewAs?: number): Phase | undefined {
   const { pathname } = useLocation()
-  const [live, setLive] = useState<boolean>()
+  const [phase, setPhase] = useState<Phase>()
   useEffect(() => {
-    phaseLive(viewAs).then(setLive, () => setLive(false))
+    getPhase(viewAs).then(setPhase, () => setPhase(NEITHER))
   }, [pathname, viewAs])
-  return live
+  return phase
+}
+
+/** Whether this player has the games and clues. */
+export function useLive(viewAs?: number): boolean | undefined {
+  return usePhase(viewAs)?.live
 }

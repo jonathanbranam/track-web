@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). So is the game engine: shared family progress, clues, place tags, typed steps, time locks and the leaderboard (tables `xmas_clues`, `xmas_clue_texts`, `xmas_clue_finds`, `xmas_clue_attempts`, `xmas_clue_seen`, `xmas_gift_failsafes`, `xmas_game_settings`). What players get is set by the game phase. The finale reveal is not.
+The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). So is the game engine: shared family progress, clues, place tags, typed steps, time locks and the leaderboard (tables `xmas_clues`, `xmas_clue_texts`, `xmas_clue_finds`, `xmas_clue_attempts`, `xmas_clue_seen`, `xmas_gift_failsafes`, `xmas_game_settings`). What players get is set by the game phase, including present opening on Christmas morning.
 
 ## Requirements
 
@@ -147,7 +147,7 @@ The admin SHALL be able to import a JSON list of gifts (`name`, optional `recipi
 Every gift SHALL have an optional free-text tag location (at most 200 characters; for example "bottom left, under the bow"), set on create or on the gift's Edit form, shown on the admin gift page beside the tag and on the admin gift list, and cleared by saving it blank. It SHALL appear only in admin responses (`/api/xmas/admin/*`) and SHALL NOT appear in any player or game response. The gift import does not take it.
 
 ### Requirement: Gifts opened together
-Each gift SHALL have a list of the other gifts to be opened at the same time, empty by default. Linked gifts SHALL be one set: every gift in it lists all the others. Any gifts SHALL be linkable, whoever they are for, with or without a tag. Every gift in an admin response SHALL include `openWith` (the other gifts' IDs), and `PATCH /api/xmas/admin/gifts/:id` SHALL accept it (admin session or admin API token; not on create or import) to set the rest of that gift's set. An unknown ID or the gift's own ID SHALL be refused with a clear message and nothing changed. Deleting a gift SHALL take it out of its set; retiring SHALL keep the link. Nothing about it SHALL appear in any player or game response, or affect scans, clues or unlocks.
+Each gift SHALL have a list of the other gifts to be opened at the same time, empty by default. Linked gifts SHALL be one set: every gift in it lists all the others. Any gifts SHALL be linkable, whoever they are for, with or without a tag. Every gift in an admin response SHALL include `openWith` (the other gifts' IDs), and `PATCH /api/xmas/admin/gifts/:id` SHALL accept it (admin session or admin API token; not on create or import) to set the rest of that gift's set. An unknown ID or the gift's own ID SHALL be refused with a clear message and nothing changed. Deleting a gift SHALL take it out of its set; retiring SHALL keep the link. Outside present opening (see "Present opening") nothing about it SHALL appear in any player or game response; it SHALL NOT affect scans, clues or unlocks.
 
 The admin gift page SHALL have an "Open together with" list showing each linked gift's name, recipient and box ID, each opening that gift and each removable, with a search (as elsewhere in the admin) to add gifts. The admin Gifts list SHALL mark linked gifts.
 
@@ -176,7 +176,7 @@ Every gift SHALL have an optional "open after": one other gift to be opened befo
 ### Requirement: Opened
 Every gift SHALL record when it was opened and by whom, both empty until it is opened; this is not a status. The admin gift page SHALL show them when set, with an Undo that clears both (`DELETE /api/xmas/admin/gifts/:id/opened`).
 
-Size, open-after and opened SHALL appear only in admin responses (`/api/xmas/admin/*`).
+Size, open-after and opened SHALL appear only in admin responses (`/api/xmas/admin/*`), except as "Present opening" says.
 
 ### Requirement: Gift status and notes
 Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered, In hand, Wrapped, Under the tree. Any status SHALL be changeable to any other. Every gift SHALL have free-text notes (at most 2000 characters). A gift created without a tag SHALL default to Not purchased, one created on a tag to Wrapped; gifts that existed before statuses are Wrapped.
@@ -332,7 +332,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** no admin screen is shown
 
 ### Requirement: Player scans
-A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. A scan SHALL be stored with user, gift and time only if that user has no stored scan of that gift on the same project day (4 AM to 4 AM Eastern); the earliest is kept, and a repeat scan that day still opens the gift but stores nothing. Existing rows are not changed. Player responses about a gift SHALL contain only scan times, except that the list SHALL also give each gift's wrapping paper and a reference to open it by (the player's own first scan, not an ID of the gift): no public ID, box ID, recipient, what it is, status or notes.
+A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. A scan SHALL be stored with user, gift and time only if that user has no stored scan of that gift on the same project day (4 AM to 4 AM Eastern); the earliest is kept, and a repeat scan that day still opens the gift but stores nothing. Existing rows are not changed. Except in present opening (see "Present opening"), player responses about a gift SHALL contain only scan times, except that the list SHALL also give each gift's wrapping paper and a reference to open it by (the player's own first scan, not an ID of the gift): no public ID, box ID, recipient, what it is, status or notes.
 
 #### Scenario: Scan a gift
 - **WHEN** a logged-in user posts a gift's public ID to `/api/xmas/scans`
@@ -347,7 +347,7 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 - **THEN** the server responds 404 (410 for a retired tag) and records nothing
 
 ### Requirement: Player screens
-The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Neither SHALL show a public ID, box ID, recipient, note, status or notes, or any admin option; the wrapping paper SHALL be shown on the home page only. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
+The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Except in present opening, neither SHALL show a public ID, box ID, recipient, note, status or notes, or any admin option; the wrapping paper SHALL be shown on the home page only. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
 
 #### Scenario: Scan a gift's tag
 - **WHEN** a player opens a gift's tag URL
@@ -420,9 +420,9 @@ The admin SHALL have a System screen (`/system`) to edit the software name (defa
 - **THEN** the server responds 422 and nothing changes
 
 ### Requirement: Game phase
-The admin SHALL set the game phase on the System screen: **Pre-launch** (the default, also for settings saved before phases existed) or **Games on**, switchable both ways at any time. Turning the games on asks for a confirm. Saving the other System settings SHALL NOT change the phase.
+The admin SHALL set the game phase on the System screen: **Pre-launch** (the default, also for settings saved before phases existed), **Games on** or **Present opening**, switched by hand only (never by the stage dates), any way at any time. Turning the games on or starting present opening asks for a confirm. Saving the other System settings SHALL NOT change the phase.
 
-In Pre-launch a player has only the broken-system page after a scan, My gifts, and the family's scan counts. The server SHALL refuse (403) players every Word Guess, Connections and game (hunt, clue, step) route; a scan of a place tag SHALL answer as a tag with no gift (404) and record no find; a gift scan SHALL be recorded but report no unlock. No banner, link or screen for games or clues SHALL be shown (their addresses lead to My gifts). Everything in "Daily Word Guess" and the requirements after it applies to players only with the games on; each puzzle's and clue's own dates and locks still apply then. Admin routes and screens are the same in both phases, and View As SHALL show what that player gets in the current phase.
+In Pre-launch a player has only the broken-system page after a scan, My gifts, and the family's scan counts. The server SHALL refuse (403) players every Word Guess, Connections and game (hunt, clue, step) route; a scan of a place tag SHALL answer as a tag with no gift (404) and record no find; a gift scan SHALL be recorded but report no unlock. No banner, link or screen for games or clues SHALL be shown (their addresses lead to My gifts). Everything in "Daily Word Guess" and the requirements after it applies to players only with the games on; each puzzle's and clue's own dates and locks still apply then. In Present opening the games and clues are off for players exactly as in Pre-launch (including place-tag scans), and "Present opening" says what they get instead. Admin routes are the same in every phase, and View As SHALL show what that player gets in the current phase.
 
 #### Scenario: Before launch
 - **WHEN** a player asks for `/api/xmas/game`, `/words` or `/connections` in Pre-launch
@@ -444,7 +444,7 @@ The player screens (login, My gifts, scan and broken-system page, Word Guess, Co
 - **THEN** the server responds 403
 
 ### Requirement: Family scan counts
-`GET /api/xmas/leaderboard` SHALL give the family, in either phase, each member's name and number of presents scanned, and nothing else: nothing about any present or whose it is. In Pre-launch My gifts SHALL show it.
+`GET /api/xmas/leaderboard` SHALL give the family, in any phase, each member's name and number of presents scanned, and nothing else: nothing about any present or whose it is. In Pre-launch My gifts SHALL show it.
 
 #### Scenario: Counts only
 - **WHEN** a player has scanned one present
@@ -480,7 +480,7 @@ A word MAY carry an unlock text. Solving SHALL show it to the solver only, until
 - **THEN** each of them sees it without solving
 
 ### Requirement: Admin trial games
-The admin SHALL have a "Try it" button on each word (`/puzzles`) and each grid (`/groups`) that opens the player's game screen, themed as players see it, marked as a trial. It SHALL play as a player's game does: the same checks and marks, Rudy's taunts and lie, mistakes, the wait and retry on grids, and the unlock once solved. A trial SHALL save nothing (no guesses, solves, seen marks, visits, activity, solver names or clue unlocks), so the puzzle stays editable and can be started over any number of times. It SHALL work for any date and in either phase. Only user 1 MAY use it; its routes are admin routes, and the player routes still refuse the admin.
+The admin SHALL have a "Try it" button on each word (`/puzzles`) and each grid (`/groups`) that opens the player's game screen, themed as players see it, marked as a trial. It SHALL play as a player's game does: the same checks and marks, Rudy's taunts and lie, mistakes, the wait and retry on grids, and the unlock once solved. A trial SHALL save nothing (no guesses, solves, seen marks, visits, activity, solver names or clue unlocks), so the puzzle stays editable and can be started over any number of times. It SHALL work for any date and in any phase. Only user 1 MAY use it; its routes are admin routes, and the player routes still refuse the admin.
 
 #### Scenario: Try a future puzzle
 - **WHEN** the admin tries and solves a word dated next week in Pre-launch
@@ -561,11 +561,40 @@ A player SHALL see a clue once its time and start locks are past and they have: 
 - **THEN** the scan counts toward progress and the clue appears when the date comes
 
 ### Requirement: No gift details for players
+This requirement is relaxed while the phase is **Present opening**, only for the routes and screens of "Present opening": players MAY then see a present's box ID, wrapping paper, size and recipient. Its public ID, what it is, notes, status, tag location and scans SHALL never be shown, and in Pre-launch and Games on nothing is relaxed.
+
 No game response to a player SHALL contain a gift's public ID, box ID, recipient, what it is, notes or status, or the admin's name for a clue. In a game response a wrapping paper SHALL appear only in the notice that a box may be opened ("the box in the gold star paper"), shown with an unlocked clue; a box with no paper set gets no notice.
 
 #### Scenario: Box notice
 - **WHEN** a player unlocks a clue that opens a box
 - **THEN** the page names that box by its paper only
+
+### Requirement: Present opening
+While the phase is Present opening, a family member (and the admin) SHALL be able to look a present up by scanning its tag or by typing its box ID (case-insensitive), from their home page or the admin's gift list. The present's page SHALL show its recipient, wrapping paper, size, box ID and an Open button, and whether it is already opened. A box is known by its paper and box ID only, so every other present the page names is named by both. A tag scan shows this page instead of recording a scan. A retired gift is not a present (404 by box ID; 410 for its tag); a tag with no gift says "Not a gift yet". The admin's scan of a present's tag SHALL show the same page with a link to the admin gift page; any other tag shows the admin page as usual.
+
+The routes are `GET /api/xmas/presents/box/:boxId`, `GET /api/xmas/presents/tag/:publicId` and `POST /api/xmas/presents/box/:boxId/open { wholeSet? }`. Someone outside the family gets 403. For a present not unlocked for the caller, which outside Present opening is every present, each SHALL answer the same 404 as for no present, saying nothing.
+
+Before the button the page SHALL warn, without blocking:
+- of the nearest earlier present in its "open after" chain that is neither opened nor retired: "You need to open box ID ABCD first, wrapped in <paper> paper."
+- of the other presents of its open-together set not yet opened: "This gift should be opened at the same time as the following: <person> <box ID> <paper>". What any of them needs opened first is warned of too.
+
+With a warning, Open takes one confirm. In an open-together set the confirm asks to mark the whole set opened, or only this one. Opening records when and by whom (see "Opened"); a present already opened keeps its first record. While the admin views as a player nothing is recorded.
+
+#### Scenario: Nothing outside the phase
+- **WHEN** a player asks for a present by box ID or tag in Pre-launch or Games on
+- **THEN** the server responds 404 with no gift details, the same as for an unknown ID
+
+#### Scenario: Open out of order
+- **WHEN** B is opened after A, A is unopened, and a player looks B up
+- **THEN** the page says to open A's box first, and still opens B after one confirm
+
+#### Scenario: Retired gift in a chain
+- **WHEN** B is after A, C is after B, B is retired and A is unopened
+- **THEN** C's page warns about A
+
+#### Scenario: Open a set
+- **WHEN** A and B are linked and a player opens A and takes the whole set
+- **THEN** both are recorded as opened by that player
 
 ### Requirement: Place tags
 A place tag SHALL be an xmas tag on a place clue instead of a gift. It SHALL NOT count as a blank tag or a present. The admin SHALL link one by its ID or URL on the clue, or by opening a blank tag and choosing the clue.
@@ -607,7 +636,7 @@ Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked c
 - **THEN** the banner says a puzzle step is waiting, not that something was unlocked
 
 ### Requirement: Development-only reset of play history
-`POST /api/xmas/admin/dev/reset` `{ who, what, item? }` SHALL clear play history so puzzles can be replayed, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development` (unset included). `who` is a family member's or the admin's user ID, or `"family"` for everyone's history. `what` is `"all"` or any of `scans`, `words` (guesses, seen), `connections` (guesses with retries, seen), `clues` (finds from scans and answers, attempts, seen), `unlocks` (word and grid grants, admin clue finds, and for `"family"` only the box-ID failsafes) and `visits`. `item` MAY limit it to one gift by box ID (scans, clues, unlocks), word by date (words, unlocks), grid by ID (connections, unlocks) or clue by ID (clues, unlocks). It SHALL answer the rows removed per kind, in one transaction. An unknown player or item, a kind the item has nothing of, or a malformed body SHALL be refused with nothing removed. Removing scans or failsafes SHALL also un-start the puzzle, which starts again by itself if enough presents are still found. It SHALL never change content: gifts, tags, words, grids, clues and their texts, settings or the game phase.
+`POST /api/xmas/admin/dev/reset` `{ who, what, item? }` SHALL clear play history so puzzles can be replayed, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development` (unset included). `who` is a family member's or the admin's user ID, or `"family"` for everyone's history. `what` is `"all"` or any of `scans`, `words` (guesses, seen), `connections` (guesses with retries, seen), `clues` (finds from scans and answers, attempts, seen), `unlocks` (word and grid grants, admin clue finds, and for `"family"` only the box-ID failsafes), `visits` and `opened` (the gifts' "opened" time and user, for gifts that user opened). `item` MAY limit it to one gift by box ID (scans, clues, unlocks, opened), word by date (words, unlocks), grid by ID (connections, unlocks) or clue by ID (clues, unlocks). It SHALL answer the rows removed per kind, in one transaction. An unknown player or item, a kind the item has nothing of, or a malformed body SHALL be refused with nothing removed. Removing scans or failsafes SHALL also un-start the puzzle, which starts again by itself if enough presents are still found. It SHALL never change content (beyond clearing "opened"): gifts, tags, words, grids, clues and their texts, settings or the game phase.
 
 #### Scenario: Replay after a reset
 - **WHEN** in development the admin resets `"all"` for one player, who then scans a gift again

@@ -5,8 +5,8 @@ export const XMAS_STAGES = [1, 2, 3, 4] as const
 /** 1 glitching, 2 failing, 3 rogue AI takeover, 4 restored. */
 export type XmasStage = (typeof XMAS_STAGES)[number]
 
-/** What players get: only the gift page and scan counts, or also the games and clues. */
-export const XMAS_PHASES = ['prelaunch', 'live'] as const
+/** What players get: the gift page and scan counts, also the games and clues, or present opening. */
+export const XMAS_PHASES = ['prelaunch', 'live', 'opening'] as const
 export type XmasPhase = (typeof XMAS_PHASES)[number]
 
 /** Color themes of the player screens. */

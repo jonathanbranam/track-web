@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas present opening: a third phase on System ("Present opening", switched by hand) where a scan or typed box ID shows the present's recipient, paper, size and box ID with an Open button, warns (without blocking) of presents to open first or together, and can mark a whole set opened. Players see these details in this phase only; the dev reset also clears "opened" marks (tw-cxmj).
 - Xmas admin: each gift has a box size (S, M, L) and an optional "Open after" gift, on the gift page and gift form; loops are refused, and an opened gift shows when and by whom with Undo. No player screens yet (tw-v6xw).
 - Xmas admin Gifts list: a "Not under the tree" choice in the status filter shows every gift not yet under the tree, kept in the URL like the other filters (tw-hf9e).
 - Xmas admin: link gifts that must be opened together (one set per group; "Open together with" on the gift page, a "Linked" mark in the Gifts list, `openWith` in the admin gift API). Nothing changes for players (tw-5p33).

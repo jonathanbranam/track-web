@@ -75,7 +75,7 @@ export interface Family {
   recipients: string[]
 }
 
-export type Phase = 'prelaunch' | 'live'
+export type Phase = 'prelaunch' | 'live' | 'opening'
 
 import type { Theme } from '../theme'
 

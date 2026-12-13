@@ -236,7 +236,7 @@ export function addXmasWordRoutes(
     repo.deleteWord(c.req.param('date')) ? c.json(adminWords()) : noPuzzle(c)
   )
 
-  // The admin's trial game on any date, in either phase. The page keeps the
+  // The admin's trial game on any date, in any phase. The page keeps the
   // guesses and sends them all each time; nothing is written.
   router.post('/admin/words/:date/trial', validate(trialSchema), (c) => {
     const word = repo.getWord(c.req.param('date'))

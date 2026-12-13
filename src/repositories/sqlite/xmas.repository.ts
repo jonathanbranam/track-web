@@ -361,6 +361,15 @@ export class SqliteXmasRepository implements IXmasRepository {
     return false
   }
 
+  markOpened(ids: number[], userId: number): void {
+    const open = this.db.prepare(
+      `UPDATE xmas_gifts SET opened_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), opened_by = ?,
+              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        WHERE id = ? AND opened_at IS NULL`
+    )
+    this.db.transaction(() => ids.forEach((id) => open.run(userId, id)))()
+  }
+
   clearOpened(id: number): XmasGift | null {
     this.db
       .prepare(

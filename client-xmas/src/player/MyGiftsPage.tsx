@@ -5,14 +5,16 @@ import { getGame, type Game } from '../game/api'
 import ProgressBar from '../game/ProgressBar'
 import { leaderboard, myScans } from './api'
 import { numberGifts, type MyGift } from './logic'
-import { useLive } from './usePhase'
+import OpenBoxForm from './OpenBoxForm'
+import { usePhase } from './usePhase'
 
 export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   const [gifts, setGifts] = useState<MyGift[]>()
   const [error, setError] = useState('')
   const [game, setGame] = useState<Game>()
 
-  const live = useLive(viewAs)
+  const phase = usePhase(viewAs)
+  const live = phase?.live
   const [counts, setCounts] = useState<{ name: string; scans: number }[]>()
 
   useEffect(() => {
@@ -27,6 +29,7 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      {phase?.opening && <OpenBoxForm />}
       {live && game && (
         <Link to="/hunt" className="block rounded-xl bg-gray-800 p-3">
           <ProgressBar progress={game.progress} />
@@ -57,7 +60,7 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
           )}
         </Link>
       ))}
-      {!live && counts && (
+      {!live && !phase?.opening && counts && (
         <table className="mt-2 w-full text-sm">
           <caption className="text-left font-semibold text-base">Family gifts scanned</caption>
           <tbody>
