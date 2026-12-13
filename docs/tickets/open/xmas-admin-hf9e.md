@@ -1,6 +1,6 @@
 ---
 id: tw-hf9e
-title: "Xmas admin: add \"not under the tree\" gift status"
+title: "Xmas admin: \"Not under the tree\" choice in the Gifts list status filter"
 kind: feature
 created: 2026-12-13
 created_by: external:aide
