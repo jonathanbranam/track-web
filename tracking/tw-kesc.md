@@ -2,13 +2,14 @@
 id = "tw-kesc"
 title = "Xmas opening 3: my unopened presents, remaining counts, admin view"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-13T11:57:09.654Z"
-updated_at = "2026-12-13T12:14:19.029141Z"
+updated_at = "2026-12-13T12:33:03.343986Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "external:aide",
+    "agent:opening-lists",
 ]
 ticket = "kesc"
 +++
