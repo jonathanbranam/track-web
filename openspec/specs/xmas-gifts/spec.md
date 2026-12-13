@@ -669,6 +669,23 @@ Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked c
 - **WHEN** a step opens to a player and nothing new is unlocked
 - **THEN** the banner says a puzzle step is waiting, not that something was unlocked
 
+### Requirement: Advent calendar
+While the games are on, a player's home page SHALL show, above My gifts, a calendar of the days to Christmas (2026-12-25): weeks of Sunday to Saturday under a "N days until Christmas" heading, from the first day to the 25th, blank outside them. The admin SHALL set the first day on the System screen (`PUT /api/xmas/admin/calendar { start }`, from 2026-11-01 to 2026-12-25; default 2026-12-13); saving the other System settings SHALL NOT change it. In Pre-launch and Present opening there is no calendar and the server SHALL refuse (403) its routes; View As shows the viewed player's calendar.
+
+A day turns over at midnight Eastern, as the Daily Word does. A day's content is what was released to the player on that date: the Daily Word of that date, Connections puzzles with that release date (one waiting for found presents only once it is out, or was opened for them), and time unlocks whose not-before date it is, once unlocked. Clues from presents, place tags and typed steps have no date and stay on the hunt page. A word or grid is done when solved or out of tries, and in progress once guessed at; a time unlock is done once the player has seen it on the hunt page.
+
+A day is shown as: locked (in the future), nothing (past or today with no content), not started, started, or complete (everything on it done). Today is highlighted. Past days and today with content open a day page (`/day/<YYYY-MM-DD>`) listing each item with Not started, In progress or Done and a link to the game, or to the hunt page for a clue.
+
+No calendar response SHALL contain a word, group, answer, clue text or the admin's name for a clue, or anything about a future day beyond its date and that it is locked, even for a puzzle opened early for the player. A future day, and a day off the calendar, SHALL answer 404 alike.
+
+#### Scenario: A finished day
+- **WHEN** a player has solved or run out of tries on everything released on a date
+- **THEN** that day shows as complete
+
+#### Scenario: A future day
+- **WHEN** a player asks for tomorrow's day
+- **THEN** the server responds 404
+
 ### Requirement: Development-only reset of play history
 `POST /api/xmas/admin/dev/reset` `{ who, what, item? }` SHALL clear play history so puzzles can be replayed, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development` (unset included). `who` is a family member's or the admin's user ID, or `"family"` for everyone's history. `what` is `"all"` or any of `scans`, `words` (guesses, seen), `connections` (guesses with retries, seen), `clues` (finds from scans and answers, attempts, seen), `unlocks` (word and grid grants, admin clue finds, and for `"family"` only the box-ID failsafes), `visits` and `opened` (the gifts' "opened" time and user, for gifts that user opened). `item` MAY limit it to one gift by box ID (scans, clues, unlocks, opened), word by date (words, unlocks), grid by ID (connections, unlocks) or clue by ID (clues, unlocks). It SHALL answer the rows removed per kind, in one transaction. An unknown player or item, a kind the item has nothing of, or a malformed body SHALL be refused with nothing removed. Removing scans or failsafes SHALL also un-start the puzzle, which starts again by itself if enough presents are still found. It SHALL never change content (beyond clearing "opened"): gifts, tags, words, grids, clues and their texts, settings or the game phase.
 

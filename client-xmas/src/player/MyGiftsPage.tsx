@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import AdventCalendar from '../calendar/AdventCalendar'
 import { formatScanTime } from '../admin/logic'
 import { getGame, type Game } from '../game/api'
 import ProgressBar from '../game/ProgressBar'
@@ -46,6 +47,7 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
           </Link>
         </>
       )}
+      {live && <AdventCalendar viewAs={viewAs} />}
       <h1 className="font-semibold">My gifts{gifts ? ` (${gifts.length})` : ''}</h1>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}

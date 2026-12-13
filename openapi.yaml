@@ -5660,6 +5660,68 @@ paths:
         "403": { description: Not the admin }
         "422": { description: Unknown phase }
 
+  /api/xmas/calendar:
+    get:
+      tags: [Xmas]
+      summary: The advent calendar for the player (family, games on; never words or anything about future days)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "200": { description: "today (Eastern), end, daysLeft and days: [{ date, state: future|empty|untouched|partial|done }]" }
+        "401": { description: Not logged in }
+        "403": { description: "Not in the family, or games not on" }
+
+  /api/xmas/calendar/{date}:
+    get:
+      tags: [Xmas]
+      summary: What was released to the player on one day, and how far they got
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "200": { description: "{ date, items: [{ kind: word|connections|clue, id (connections only), status: new|started|done }] }" }
+        "401": { description: Not logged in }
+        "403": { description: "Not in the family, or games not on" }
+        "404": { description: "No such day (off the calendar or in the future)" }
+
+  /api/xmas/admin/calendar:
+    get:
+      tags: [Xmas]
+      summary: The advent calendar's first day (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ start }" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+    put:
+      tags: [Xmas]
+      summary: Set the advent calendar's first day (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [start]
+              properties:
+                start: { type: string, format: date }
+      responses:
+        "200": { description: "{ start }" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+        "422": { description: "Not a date from 2026-11-01 to 2026-12-25" }
+
   /api/xmas/words:
     get:
       tags: [Xmas]

@@ -1254,6 +1254,12 @@ export interface XmasReset {
   item: { type: 'gift' | 'word' | 'grid' | 'clue'; id: number } | null
 }
 
+export interface IXmasCalendarRepository {
+  /** The calendar's first day, YYYY-MM-DD; the default until saved. */
+  getStart(): string
+  saveStart(date: string): void
+}
+
 export interface IXmasRepository {
   /** Delete play history, never content, all or nothing; returns the rows removed per kind asked for. */
   resetHistory(reset: XmasReset): Partial<Record<XmasResetKind, number>>
@@ -1263,6 +1269,8 @@ export interface IXmasRepository {
   readonly connections: IXmasConnectionsRepository
   /** The daily Word Guess and visit tracking. */
   readonly words: IXmasWordRepository
+  /** The advent calendar's setting. */
+  readonly calendar: IXmasCalendarRepository
   /** The broken-system page settings; defaults until saved. */
   getSystemSettings(): XmasSystemSettings
   saveSystemSettings(settings: XmasSystemSettings): void

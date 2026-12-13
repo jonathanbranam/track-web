@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { THEMES, type Theme } from '../theme'
 import { adminApi, type Phase, type SystemSettings } from './api'
+import CalendarStart from './CalendarStart'
 
 export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
 
@@ -138,6 +139,7 @@ export default function SystemSettingsPage() {
           </button>
         ))}
       </div>
+      <CalendarStart />
       <h1 className="font-semibold">Broken system page</h1>
       <p className="text-gray-400">Players see today: {STAGE_NAMES[stage - 1]}</p>
       <div className="grid grid-cols-2 gap-2">

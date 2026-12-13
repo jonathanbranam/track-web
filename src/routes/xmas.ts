@@ -14,6 +14,7 @@ import { createXmasGame } from './xmasGame'
 import { addXmasConnectionsRoutes } from './xmasConnections'
 import { addXmasResetRoutes } from './xmasReset'
 import { addXmasPresentRoutes } from './xmasPresents'
+import { addXmasCalendarRoutes } from './xmasCalendar'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -148,7 +149,7 @@ export function createXmasRouter(
 
   // Unless the games are on (not before launch, nor in the opening phase), players
   // (and the admin viewing as one) are refused every game and clue route. Must be registered before those routes.
-  for (const path of ['/words/*', '/connections/*', '/game/*']) {
+  for (const path of ['/words/*', '/connections/*', '/game/*', '/calendar/*']) {
     router.use(path, async (c, next) => {
       const asPlayer = c.get('userId') !== 1 || viewedPlayer(c) !== undefined
       if (asPlayer && !isLive()) return c.json({ error: 'Not open yet' }, 403)
@@ -210,6 +211,7 @@ export function createXmasRouter(
   addXmasConnectionsRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasResetRoutes(router, xmasRepo)
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
+  addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
 
   router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
 

@@ -90,6 +90,7 @@ export const TABLE_NAMES = [
   'xmas_conn_guesses',
   'xmas_conn_grants',
   'xmas_conn_seen',
+  'xmas_calendar',
 ] as const
 
 type Migration = {
@@ -1346,6 +1347,13 @@ export const MIGRATIONS: Migration[] = [
           ALTER TABLE xmas_gifts DROP COLUMN tag_location;
         `)
       })()
+    },
+  },
+  {
+    // The first day of the players' advent calendar, one row once the admin has saved it.
+    id: '0059_xmas_calendar',
+    up: (db) => {
+      db.exec('CREATE TABLE xmas_calendar (id INTEGER PRIMARY KEY CHECK (id = 1), start_date TEXT NOT NULL)')
     },
   },
 ]
