@@ -4,7 +4,7 @@ title = "Production xmas site crashing after the f287f5b deploy"
 kind = "incident"
 state = "planned"
 created_at = "2026-12-13T15:52:12.837Z"
-updated_at = "2026-12-13T16:02:39.110355Z"
+updated_at = "2026-12-13T16:19:10.744635Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "psv5"
@@ -25,3 +25,6 @@ Cause (orchestrator, from scripts/build-deploy.sh): the order is the other way r
 
 ### note · external:orchestrator · 2026-12-13T16:02:39.110Z
 Fix filed as tw-kcv7 (incidents aren't queued). This incident closes when tw-kcv7 lands.
+
+### note · external:orchestrator · 2026-12-13T16:19:10.744Z
+Closing (orchestrator). Cause: deploy order, as aide found: the server restarted and /api/version flipped at 15:49:30 UTC while client bundles were still being rebuilt in place, so the live site was half-built for ~2 min. Fix tw-kcv7 landed on dev at 0994979 (diff read): clients build into dist.next-<pid> and are swapped in by rename after all builds succeed; version.json is written last. It takes effect at the next push to main (that deploy runs the new script). Not yet logged in an incident log: track-web has none; asked the human where (m-2707).

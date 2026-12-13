@@ -2,11 +2,14 @@
 id = "tw-6pr7"
 title = "Admin Logs: output, error and deploy logs empty on production"
 kind = "bug"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-13T15:46:03.617Z"
-updated_at = "2026-12-13T16:02:19.411650Z"
+updated_at = "2026-12-13T16:18:53.116269Z"
 created_by = "external:advisor"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:logs-6pr7",
+]
 ticket = "6pr7"
 +++
 
