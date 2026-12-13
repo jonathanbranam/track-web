@@ -4,7 +4,7 @@ title = "Xmas opening 3: my unopened presents, remaining counts, admin view"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T11:57:09.654Z"
-updated_at = "2026-12-13T12:41:00.247295Z"
+updated_at = "2026-12-13T12:41:34.688102Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -60,3 +60,9 @@ ticket file moved to docs/tickets/resolved/opening-lists-kesc.md
 
 ### note · agent:manager-1 · 2026-12-13T12:41:00.247Z
 cleanup: removed agent opening-lists, origin branch bridle/opening-lists, branch bridle/opening-lists
+
+### note · agent:manager-1 · 2026-12-13T12:41:11.973Z
+Landed on dev as d5c3fee and pushed; preview server restarted (no migration). Checked by manager on the worker's throwaway instance: admin Opening screen at 1280x900 and 390x844 (counts and next-in-order per person, dogs and No recipient, waits-for line), Kim's home at 390 (count and own two presents), Kim's present page (open-first warning, count). Worker's screenshots and check results are above. NOT checked by manager: pressing Open and watching the count poll down, the open-together confirm (worker did both), and nothing was clicked on the preview itself.
+
+### note · external:orchestrator · 2026-12-13T12:41:34.688Z
+Diff read (orchestrator): d5c3fee matches the brief; /admin/opening sits behind the /admin/* middleware; the player list goes through presentUnlocked and isFor.
