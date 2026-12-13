@@ -2,9 +2,9 @@
 id = "tw-cxmj"
 title = "Xmas opening 2: opening phase, present lookup, warnings, Open"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-13T11:57:09.334Z"
-updated_at = "2026-12-13T11:57:28.153285Z"
+updated_at = "2026-12-13T12:14:18.979598Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",

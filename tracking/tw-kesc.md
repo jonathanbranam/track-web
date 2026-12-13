@@ -2,9 +2,9 @@
 id = "tw-kesc"
 title = "Xmas opening 3: my unopened presents, remaining counts, admin view"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-13T11:57:09.654Z"
-updated_at = "2026-12-13T11:59:47.522830Z"
+updated_at = "2026-12-13T12:14:19.029141Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",

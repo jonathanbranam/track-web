@@ -2,9 +2,9 @@
 id = "tw-v6xw"
 title = "Xmas opening 1: gift size, open-after, opened at/by (admin)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-13T11:57:05.318Z"
-updated_at = "2026-12-13T11:57:28.026848Z"
+updated_at = "2026-12-13T12:14:18.933675Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
