@@ -237,3 +237,21 @@ from = "tw-d64k"
 to = "tw-kesc"
 kind = "parent"
 created_at = "2026-12-13T11:57:18.917Z"
+
+[[edge]]
+from = "tw-cxmj"
+to = "tw-pw8m"
+kind = "blocks"
+created_at = "2026-12-13T12:09:19.298Z"
+
+[[edge]]
+from = "tw-kesc"
+to = "tw-pw8m"
+kind = "blocks"
+created_at = "2026-12-13T12:09:19.299Z"
+
+[[edge]]
+from = "tw-pw8m"
+to = "tw-d64k"
+kind = "related"
+created_at = "2026-12-13T12:09:19.299Z"
