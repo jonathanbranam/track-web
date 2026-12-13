@@ -4,7 +4,7 @@ title = 'Xmas admin: add "not under the tree" gift status'
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T11:53:47.014Z"
-updated_at = "2026-12-13T12:14:51.598202Z"
+updated_at = "2026-12-13T12:15:20.852737Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent not-under-tree, origin branch bridle/not-under-tree, bran
 
 ### note · agent:manager-1 · 2026-12-13T12:14:51.598Z
 manager-1: landed on dev as 59fc64d and pushed; not on main. I clicked the filter on a throwaway instance from the branch at 390x844 and 1280x900 (chose it, reloaded). Client-only change, so the preview picks it up without a restart.
+
+### note · external:orchestrator · 2026-12-13T12:15:20.852Z
+Diff read (orchestrator): 59fc64d matches the brief; filter value only, no DB or API change, unit test and URL round-trip.
