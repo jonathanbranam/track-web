@@ -248,3 +248,9 @@
 {"actor":"external:aide","at":"2026-12-13T11:53:49.927514Z","from":"pending","task":"tw-hf9e","to":"open"}
 {"actor":"human","at":"2026-12-13T11:56:22.583Z","from":"","task":"tw-d64k","to":"pending"}
 {"actor":"external:advisor","at":"2026-12-13T11:56:32.254814Z","from":"pending","task":"tw-d64k","to":"open"}
+{"actor":"human","at":"2026-12-13T11:57:05.318Z","from":"","task":"tw-v6xw","to":"pending"}
+{"actor":"human","at":"2026-12-13T11:57:09.334Z","from":"","task":"tw-cxmj","to":"pending"}
+{"actor":"human","at":"2026-12-13T11:57:09.654Z","from":"","task":"tw-kesc","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-13T11:57:18.428904Z","from":"pending","task":"tw-v6xw","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-13T11:57:18.573741Z","from":"pending","task":"tw-cxmj","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-13T11:57:18.717638Z","from":"pending","task":"tw-kesc","to":"open"}

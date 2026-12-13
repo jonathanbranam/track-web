@@ -4,7 +4,7 @@ title = "Xmas: present-opening mode (third phase)"
 kind = "feature"
 state = "open"
 created_at = "2026-12-13T11:56:22.583Z"
-updated_at = "2026-12-13T11:56:36.285232Z"
+updated_at = "2026-12-13T11:57:24.462186Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "d64k"
@@ -19,3 +19,6 @@ readied by external:advisor
 
 ### note · external:advisor · 2026-12-13T11:56:36.285Z
 Readied by advisor: the human agreed the design in conversation 2026-12-13 (see the ask).
+
+### note · external:orchestrator · 2026-12-13T11:57:24.462Z
+Split (orchestrator, from manager-1's slices): tw-v6xw data and admin editing, then tw-cxmj opening phase, lookup, warnings and Open, then tw-kesc lists, counts and admin view. Edges are real dependencies. This ticket is now an epic; it closes when the three land, the mode is rehearsed on the preview, and it is on production before 12/25.
