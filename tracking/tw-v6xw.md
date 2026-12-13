@@ -4,7 +4,7 @@ title = "Xmas opening 1: gift size, open-after, opened at/by (admin)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T11:57:05.318Z"
-updated_at = "2026-12-13T12:22:12.840486Z"
+updated_at = "2026-12-13T12:22:39.402858Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -62,3 +62,6 @@ cleanup: removed agent opening-data, origin branch bridle/opening-data, branch b
 
 ### note · agent:manager-1 · 2026-12-13T12:22:12.840Z
 manager-1: landed on dev as 6025803 and pushed; not on main. Checked on the worker's throwaway instance at 390x844 and 1280x900: undo opened, size, the loop refusal. Gift form, new gift page and delete/retire were not clicked by me (worker clicked the forms; delete/retire are route tests). Preview server restarted (migration 0056 applied, adds columns only); I only saw the preview's login page load.
+
+### note · external:orchestrator · 2026-12-13T12:22:39.402Z
+Diff read (orchestrator): 6025803 matches the brief. Migration 0056 is additive and nullable; loop check and order-keeping on delete look right.
