@@ -4,7 +4,7 @@ title = 'Xmas admin: add "not under the tree" gift status'
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T11:53:47.014Z"
-updated_at = "2026-12-13T12:14:27.971969Z"
+updated_at = "2026-12-13T12:14:51.598202Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -37,3 +37,9 @@ integrated: 59fc64d3e33fcf6fa9cada5354f7f1b76d411047 (branch bridle/not-under-tr
 
 ### note · agent:manager-1 · 2026-12-13T12:14:27.971Z
 ticket file moved to docs/tickets/resolved/xmas-admin-hf9e.md
+
+### note · agent:manager-1 · 2026-12-13T12:14:41.420Z
+cleanup: removed agent not-under-tree, origin branch bridle/not-under-tree, branch bridle/not-under-tree
+
+### note · agent:manager-1 · 2026-12-13T12:14:51.598Z
+manager-1: landed on dev as 59fc64d and pushed; not on main. I clicked the filter on a throwaway instance from the branch at 390x844 and 1280x900 (chose it, reloaded). Client-only change, so the preview picks it up without a restart.
