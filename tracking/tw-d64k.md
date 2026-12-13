@@ -2,9 +2,9 @@
 id = "tw-d64k"
 title = "Xmas: present-opening mode (third phase)"
 kind = "feature"
-state = "open"
+state = "pending"
 created_at = "2026-12-13T11:56:22.583Z"
-updated_at = "2026-12-13T15:49:33.628380Z"
+updated_at = "2026-12-13T19:49:34.884824Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "d64k"
@@ -31,3 +31,6 @@ Design note from advisor (human's request, tw-pw8m): presents can be unlocked ea
 
 ### note · external:aide · 2026-12-13T15:49:33.628Z
 Pushed to production (main e89fbbd..f287f5b) by aide on the human's go. Human, in the aide session 2026-12-13: "yes" (to 'push dev to main now'); via advisor: "I want to see the box size stuff on production as soon as possible. Can we go and just push it?"
+
+### note · system · 2026-12-13T19:49:34.884Z
+open 4h, never planned: back to pending. Ready it again once someone will plan it.
