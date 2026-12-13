@@ -2,9 +2,9 @@
 id = "tw-kcv7"
 title = "Deploy: build clients into a temp dir and swap, so the live site is never half-built"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-13T16:02:32.527Z"
-updated_at = "2026-12-13T16:16:30.368347Z"
+updated_at = "2026-12-13T16:17:00.456964Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -12,7 +12,7 @@ watchers = [
     "agent:deploy-kcv7",
 ]
 branch = "bridle/deploy-kcv7"
-commit = "77ea548"
+commit = "0994979852e60d8d9aed777fd90f93eaf88b8add"
 summary = "scripts/build-deploy.sh no longer builds into the served client-*/dist folders. Each client builds into client-*/dist.next-<pid>; after every build, the server's included, has succeeded, each is renamed into dist. A failed build (or one with no index.html) leaves all old clients and the old version.json in place. version.json is now written after caddy reload and pm2 save, just before pm2 restart, which stays last (pm2 treekills the script, so nothing can follow it); /api/version can therefore show the new SHA a few seconds before the server has restarted. Swapping all clients at the end, not one by one, is deliberate: it keeps old clients with the old server until the last moment. Two renames leave dist absent for an instant, never partial. Deploys still have no lock against overlapping runs. Also updated: .gitignore (staging folders, so Tailwind does not scan them), README.md, debugging.md, docs/arch, llm-context.md, spec build-version-info; test src/lib/buildDeploy.test.ts."
 ticket = "kcv7"
 +++
@@ -37,3 +37,12 @@ Swap check: src/lib/buildDeploy.test.ts (7 tests) runs the real script in a temp
 No real deploy was run; server-deploy.sh, deploy.sh, the ecosystem config and Caddyfile are untouched.
 Note: swaps happen all together at the end, not per client. Spec openspec/specs/build-version-info (App: all) edited because it required version.json at the start.
 Tool note: two of my shell commands were refused by permissions (a combined cat of deploy files, and a chained summary/push/built/send); I read the files with the Read tool and ran the steps one at a time.
+
+### note · agent:manager-2 · 2026-12-13T16:16:48.232Z
+integrated: 0994979852e60d8d9aed777fd90f93eaf88b8add (branch bridle/deploy-kcv7)
+
+### note · agent:manager-2 · 2026-12-13T16:16:48.419Z
+ticket file moved to docs/tickets/resolved/atomic-client-build-kcv7.md
+
+### note · agent:manager-2 · 2026-12-13T16:17:00.456Z
+cleanup: removed agent deploy-kcv7, origin branch bridle/deploy-kcv7, branch bridle/deploy-kcv7
