@@ -63,10 +63,10 @@ export interface PresentRef {
 
 export interface Present extends PresentRef {
   opened: boolean
-  /** Earlier presents still to be opened. */
-  openFirst: PresentRef[]
-  /** The others of its set still to be opened, at the same time. */
-  openWith: PresentRef[]
+  /** Earlier presents still to be opened. Null is "another present", not yet unlocked for this viewer. */
+  openFirst: (PresentRef | null)[]
+  /** The others of its set still to be opened, at the same time; null as above. */
+  openWith: (PresentRef | null)[]
 }
 
 /** By the box ID written on it, by its tag, or by its reference on My gifts. */
@@ -101,7 +101,7 @@ export async function openPresent(boxId: string, wholeSet: boolean, viewAs?: num
 export interface MyPresents {
   /** The caller's own presents still to be opened. */
   mine: PresentRef[]
-  /** The family's presents still to be opened; null outside present opening. */
+  /** The family's presents still to be opened; null outside present opening, when `mine` is what was unlocked early. */
   remaining: number | null
 }
 

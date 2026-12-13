@@ -70,7 +70,7 @@ describe('present opening', () => {
   })
 
   beforeEach(async () => {
-    db.prepare('UPDATE xmas_gifts SET opened_at = NULL, opened_by = NULL').run()
+    db.prepare('UPDATE xmas_gifts SET opened_at = NULL, opened_by = NULL, unlocked_at = NULL').run()
     await setPhase('opening')
   })
 
@@ -141,6 +141,150 @@ describe('present opening', () => {
     const res = await send(admin, 'POST', `/presents/box/${a.boxId}/open?viewAs=${samId}`, { wholeSet: true })
     expect(res.body).toMatchObject({ recorded: false, present: { opened: false } })
     expect([openedBy(a), openedBy(b)]).toEqual([null, null])
+  })
+
+  describe.each(['prelaunch', 'live'])('unlocked early, in %s', (phase) => {
+    const unlock = async (...gifts: XmasGift[]) => {
+      for (const gift of gifts) {
+        expect((await send(admin, 'POST', `/admin/gifts/${gift.id}/unlocked`)).status).toBe(200)
+      }
+    }
+    const list = (cookie: string) => send(cookie, 'GET', '/presents')
+    const missing = { status: 404, body: { error: 'No such present' } }
+
+    beforeEach(() => setPhase(phase))
+
+    it('shows the present to its recipient and nobody else', async () => {
+      await unlock(first)
+      expect((await list(sam)).body).toEqual({ mine: [label(first)], remaining: null })
+      expect((await box(first)).body.present).toMatchObject(label(first))
+      expect((await send(sam, 'GET', `/presents/tag/${first.publicId}`)).body.present).toMatchObject(label(first))
+
+      for (const cookie of [kim, admin]) {
+        expect((await list(cookie)).body).toEqual({ mine: [], remaining: null })
+        expect(await box(first, cookie)).toEqual(missing)
+        expect(await send(cookie, 'GET', `/presents/tag/${first.publicId}`)).toEqual(missing)
+        expect(await open(first, false, cookie)).toEqual(missing)
+      }
+      expect((await box(a)).status).toBe(404)
+      expect(openedBy(first)).toBeNull()
+
+      expect((await open(first)).body.recorded).toBe(true)
+      expect(openedBy(first)).toBe(samId)
+      expect((await list(sam)).body.mine).toEqual([])
+    })
+
+    it('opens a gift on My gifts as its present, for its recipient only', async () => {
+      await send(sam, 'POST', '/scans', { publicId: first.publicId })
+      await send(kim, 'POST', '/scans', { publicId: first.publicId })
+      await unlock(first)
+      const ref = async (cookie: string) => {
+        const { gifts } = (await send(cookie, 'GET', '/scans')).body
+        return gifts.find((g: any) => g.paper === 'gold stars').ref
+      }
+      expect((await send(sam, 'GET', `/presents/scan/${await ref(sam)}`)).body.present).toMatchObject(label(first))
+      expect((await send(kim, 'GET', `/presents/scan/${await ref(kim)}`)).status).toBe(404)
+    })
+
+    it('is locked again by the admin, who alone may unlock', async () => {
+      expect((await send(sam, 'POST', `/admin/gifts/${first.id}/unlocked`)).status).toBe(403)
+      await unlock(first)
+      expect((await send(sam, 'DELETE', `/admin/gifts/${first.id}/unlocked`)).status).toBe(403)
+      const locked = await send(admin, 'DELETE', `/admin/gifts/${first.id}/unlocked`)
+      expect(locked.body.gift.unlockedAt).toBeNull()
+      expect(await box(first)).toEqual(missing)
+      expect((await list(sam)).body.mine).toEqual([])
+    })
+
+    it('records nothing while the admin views as the recipient', async () => {
+      await unlock(first)
+      const res = await send(admin, 'POST', `/presents/box/${first.boxId}/open?viewAs=${samId}`, {})
+      expect(res.body).toMatchObject({ recorded: false })
+      expect(openedBy(first)).toBeNull()
+    })
+
+    it('lists one unlocked before it was wrapped, and hides a retired one', async () => {
+      await unlock(first, middle)
+      expect((await list(sam)).body.mine).toEqual([label(first)])
+      expect((await box(middle)).status).toBe(404)
+    })
+
+    it('warns of a locked present without saying anything about it', async () => {
+      await unlock(last, a)
+      expect((await box(last, kim)).body.present.openFirst).toEqual([null])
+      const res = await box(a)
+      expect(res.body.present.openWith).toEqual([null])
+      for (const hidden of [b, first]) {
+        const text = JSON.stringify([(await box(last, kim)).body, res.body])
+        expect(text.toLowerCase()).not.toContain(hidden.boxId.toLowerCase())
+      }
+      expect(JSON.stringify(res.body)).not.toContain('holly')
+      expect(JSON.stringify(res.body)).not.toContain('Kim')
+
+      // Opening "the set" marks only what is unlocked for the viewer.
+      const opened = await open(a, true)
+      expect(opened.body.present.openFirst).toEqual([])
+      expect([openedBy(a), openedBy(b)]).toEqual([samId, null])
+    })
+
+    it('lets any family member see and open an Everyone present', async () => {
+      const made = repo.createGift(null, 'everyone', 'SECRET', 'dots', { status: 'wrapped' })
+      if (!made.ok) throw new Error(made.error)
+      const gift = made.gift
+      expect(gift.recipient).toBe('Everyone')
+      for (const cookie of [sam, kim, admin]) expect(await box(gift, cookie)).toEqual(missing)
+      await unlock(gift)
+      for (const cookie of [sam, kim, admin]) expect((await list(cookie)).body.mine).toEqual([label(gift)])
+      expect((await box(gift, stranger)).status).toBe(403)
+      expect((await open(gift, false, kim)).body.recorded).toBe(true)
+      expect((await list(sam)).body.mine).toEqual([])
+      repo.deleteGift(gift.id)
+    })
+
+    it('keeps a present with no recipient from players', async () => {
+      const made = repo.createGift(null, null, 'SECRET', 'dots', { status: 'wrapped' })
+      if (!made.ok) throw new Error(made.error)
+      await unlock(made.gift)
+      for (const cookie of [sam, admin]) expect(await box(made.gift, cookie)).toEqual(missing)
+      repo.deleteGift(made.gift.id)
+    })
+  })
+
+  it('counts an Everyone present once, in its own row, and lists it for each in the opening phase', async () => {
+    const before = (await send(sam, 'GET', '/presents')).body.remaining
+    const made = repo.createGift(null, 'Everyone', 'SECRET', 'dots', { status: 'wrapped' })
+    if (!made.ok) throw new Error(made.error)
+    for (const cookie of [sam, kim]) {
+      expect((await send(cookie, 'GET', '/presents')).body).toMatchObject({ mine: expect.arrayContaining([label(made.gift)]), remaining: before + 1 })
+    }
+    const all = (await send(admin, 'GET', '/admin/opening')).body
+    expect(all.remaining).toBe(before + 1)
+    expect(all.people.find((p: any) => p.name === 'Everyone')).toEqual({ name: 'Everyone', remaining: 1, next: null })
+    repo.deleteGift(made.gift.id)
+  })
+
+  it('takes Everyone from the import and the gift routes', async () => {
+    const created = await send(admin, 'POST', '/admin/gifts', { recipient: 'Everyone' })
+    expect(created.body.gift.recipient).toBe('Everyone')
+    const changed = await send(admin, 'PATCH', `/admin/gifts/${created.body.gift.id}`, { recipient: 'everyone' })
+    expect(changed.body.gift.recipient).toBe('Everyone')
+    const imported = await send(admin, 'POST', '/admin/gifts/import', { gifts: [{ name: 'Clue box', recipient: 'EVERYONE' }] })
+    expect(imported.body.gifts[0].recipient).toBe('Everyone')
+    for (const gift of [created.body.gift, imported.body.gifts[0]]) repo.deleteGift(gift.id)
+  })
+
+  it('lets the admin mark a present opened in any phase, keeping the first mark', async () => {
+    for (const phase of ['prelaunch', 'live', 'opening']) {
+      await setPhase(phase)
+      db.prepare('UPDATE xmas_gifts SET opened_at = NULL, opened_by = NULL').run()
+      expect((await send(sam, 'POST', `/admin/gifts/${first.id}/opened`)).status).toBe(403)
+      const res = await send(admin, 'POST', `/admin/gifts/${first.id}/opened`)
+      expect(res.body.gift.openedAt).not.toBeNull()
+    }
+    await open(a)
+    await send(admin, 'POST', `/admin/gifts/${a.id}/opened`)
+    expect(openedBy(a)).toBe(samId)
+    expect((await send(admin, 'POST', '/admin/gifts/999999/opened')).status).toBe(404)
   })
 
   describe('lists and counts', () => {

@@ -55,9 +55,11 @@ function Trial({ children }: { children: (restart: () => void) => React.ReactEle
   return <Fragment key={`${pathname}:${round}`}>{children(() => setRound((n) => n + 1))}</Fragment>
 }
 
-// The "new since last visit" banner is all about games and clues.
-function LiveBanner({ viewAs }: { viewAs?: number }) {
-  return useLive(viewAs) ? <NewBanner viewAs={viewAs} /> : null
+// The "new since last visit" banner: games and clues for players while they are
+// on, and presents unlocked early for anyone, the admin too.
+function Banner({ viewAs, player }: { viewAs?: number; player: boolean }) {
+  const live = useLive(viewAs)
+  return <NewBanner viewAs={viewAs} games={player && !!live} />
 }
 
 function BoxPresent({ viewAs }: { viewAs?: number }) {
@@ -105,7 +107,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
           </div>
         )}
         <div className="flex-1 min-h-0 overflow-auto">
-          {userId !== null && (!isAdmin(userId) || viewAs) && <LiveBanner viewAs={viewAs?.userId} />}
+          {userId !== null && <Banner viewAs={viewAs?.userId} player={!isAdmin(userId) || !!viewAs} />}
           {children}
         </div>
       </>

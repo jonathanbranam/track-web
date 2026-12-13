@@ -82,6 +82,8 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
   }
 
   const { openFirst, openWith } = present
+  // The ones "Open all" would mark: a present still locked for the viewer stays.
+  const others = openWith.filter((p) => p !== null)
   const warned = openFirst.length > 0 || openWith.length > 0
   const link = (p: PresentRef) => <Link to={`/present/${p.boxId}`} className="font-mono font-bold underline">{p.boxId}</Link>
   const button = 'w-full rounded-lg py-3 font-semibold disabled:opacity-50'
@@ -97,20 +99,30 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
       </section>
 
       {openFirst.map((p) => (
-        <p key={p.boxId} role="note" className="rounded-xl border-2 border-yellow-300 p-3">
-          You need to open box ID {link(p)} first{p.paper && `, wrapped in ${p.paper} paper`}
-          {p.size && ` (size ${p.size})`}.
+        <p key={p?.boxId ?? ''} role="note" className="rounded-xl border-2 border-yellow-300 p-3">
+          {p ? (
+            <>
+              You need to open box ID {link(p)} first{p.paper && `, wrapped in ${p.paper} paper`}
+              {p.size && ` (size ${p.size})`}.
+            </>
+          ) : (
+            'You need to open another present first.'
+          )}
         </p>
       ))}
       {openWith.length > 0 && (
         <div role="note" className="rounded-xl border-2 border-yellow-300 p-3">
           <p>This gift should be opened at the same time as the following:</p>
           <ul className="mt-1 list-disc pl-5">
-            {openWith.map((p) => (
-              <li key={p.boxId}>
-                {person(p)}: box ID {link(p)}, {paper(p)}{p.size && `, size ${p.size}`}
-              </li>
-            ))}
+            {openWith.map((p) =>
+              p ? (
+                <li key={p.boxId}>
+                  {person(p)}: box ID {link(p)}, {paper(p)}{p.size && `, size ${p.size}`}
+                </li>
+              ) : (
+                <li key="">another present</li>
+              )
+            )}
           </ul>
         </div>
       )}
@@ -126,11 +138,11 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
         </button>
       ) : (
         <div role="group" aria-label="Confirm opening" className="flex flex-col gap-2">
-          {openWith.length > 0 ? (
+          {others.length > 0 ? (
             <>
               <p className="text-center font-semibold">Mark the whole set opened?</p>
               <button className={`${button} bg-green-700`} disabled={busy} onClick={() => open(present.boxId, true)}>
-                Open all {openWith.length + 1}
+                Open all {others.length + 1}
               </button>
               <button className={`${button} bg-gray-700`} disabled={busy} onClick={() => open(present.boxId, false)}>
                 Only this one

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { recordScan, type ScanResult } from './api'
 import { GiftLinks, SavedGift } from './GiftView'
+import PresentPage from './PresentPage'
 import { getSystem, type SystemPage } from './system'
+import { useUnlockedPresent } from './useUnlockedPresent'
 import type { ScanOutcome } from './logic'
 
 const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
@@ -34,10 +36,14 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
     }
   }, [attempt])
 
-  // A saved scan shows the broken system. Without it, the plain text stands.
+  // A present unlocked early shows its present page, once the scan is saved.
+  const gift = outcome === 'saved' && !result?.place
+  const unlocked = useUnlockedPresent(gift ? { publicId } : null, viewAs)
+
+  // Any other saved scan shows the broken system. Without it, the plain text stands.
   useEffect(() => {
-    if (outcome === 'saved' && !result?.place) getSystem().then(setSystem, () => {})
-  }, [outcome])
+    if (gift) getSystem().then(setSystem, () => {})
+  }, [gift])
 
   const retry = () => {
     request.current = undefined
@@ -45,6 +51,9 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
     setFailed(false)
     setAttempt((n) => n + 1)
   }
+
+  if (gift && unlocked === undefined) return <p className="p-4 text-center text-gray-400">Loading...</p>
+  if (gift && unlocked) return <PresentPage presentKey={{ publicId }} viewAs={viewAs} />
 
   return (
     <div className="p-4 text-center flex flex-col gap-4 items-center">

@@ -61,6 +61,7 @@ components:
         openedAt: { type: string, format: date-time, nullable: true, description: When the gift was opened }
         openedBy: { type: integer, nullable: true, description: User ID of who opened it }
         openedByName: { type: string, nullable: true }
+        unlockedAt: { type: string, format: date-time, nullable: true, description: When the admin unlocked it for its recipient ahead of present opening; null while locked }
         scans:
           type: array
           items:
@@ -69,7 +70,7 @@ components:
               userId: { type: integer }
               userName: { type: string }
               scannedAt: { type: string, format: date-time }
-      required: [id, publicId, boxId, recipient, note, paper, status, notes, tagLocation, createdAt, url, retired, openWith, size, openAfter, openedAt, openedBy, openedByName, scans]
+      required: [id, publicId, boxId, recipient, note, paper, status, notes, tagLocation, createdAt, url, retired, openWith, size, openAfter, openedAt, openedBy, openedByName, unlockedAt, scans]
 
     XmasStatus:
       type: string
@@ -95,7 +96,7 @@ components:
 
     XmasPresentRef:
       type: object
-      description: All a player is told about a present, in the opening phase only.
+      description: All a player is told about a present, and only one unlocked for them (every present in the opening phase).
       properties:
         boxId: { type: string, description: In capitals }
         paper: { type: string, nullable: true }
@@ -111,12 +112,12 @@ components:
             opened: { type: boolean }
             openFirst:
               type: array
-              items: { $ref: '#/components/schemas/XmasPresentRef' }
-              description: Earlier presents still to be opened
+              items: { nullable: true, allOf: [{ $ref: '#/components/schemas/XmasPresentRef' }] }
+              description: "Earlier presents still to be opened; null is another present, one still locked for the caller"
             openWith:
               type: array
-              items: { $ref: '#/components/schemas/XmasPresentRef' }
-              description: The others of its open-together set still unopened
+              items: { nullable: true, allOf: [{ $ref: '#/components/schemas/XmasPresentRef' }] }
+              description: "The others of its open-together set still unopened; null as above"
           required: [opened, openFirst, openWith]
 
     Error:
@@ -5326,7 +5327,7 @@ paths:
   /api/xmas/presents:
     get:
       tags: [Xmas]
-      summary: Present opening, the caller's own presents to open and the family's count (family and admin; honours viewAs)
+      summary: The caller's own presents to open (those unlocked for them) and, in the opening phase, the family's count (family and admin; honours viewAs)
       operationId: getXmasMyPresents
       security:
         - cookieAuth: []
@@ -5335,14 +5336,14 @@ paths:
         - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "A player's user ID; user 1's session cookie only" }
       responses:
         '200':
-          description: "Outside the opening phase, mine is empty and remaining is null"
+          description: "Outside the opening phase, mine holds only presents unlocked early for the caller (or Everyone) and remaining is null"
           content:
             application/json:
               schema:
                 type: object
                 properties:
                   mine: { type: array, items: { $ref: '#/components/schemas/XmasPresentRef' } }
-                  remaining: { type: integer, nullable: true, description: "Presents not retired, not opened, and wrapped or under the tree" }
+                  remaining: { type: integer, nullable: true, description: "Presents not retired, not opened, and wrapped, under the tree or unlocked" }
         '401': { description: Not authenticated }
         '403': { description: Not family }
 
@@ -5368,7 +5369,7 @@ paths:
                   present: { $ref: '#/components/schemas/XmasPresent' }
         '401': { description: Not authenticated }
         '403': { description: Not family }
-        '404': { description: "Not on the caller's list, or not in the opening phase" }
+        '404': { description: "Not on the caller's list, or not unlocked for the caller" }
 
   /api/xmas/admin/opening:
     get:
@@ -5428,7 +5429,7 @@ paths:
                   present: { $ref: '#/components/schemas/XmasPresent' }
         '401': { description: Not authenticated }
         '403': { description: Not family }
-        '404': { description: "No such present, which is every one outside the opening phase" }
+        '404': { description: "No such present, or one not unlocked for the caller" }
 
   /api/xmas/presents/tag/{publicId}:
     get:
@@ -5452,7 +5453,7 @@ paths:
                   present: { $ref: '#/components/schemas/XmasPresent' }
         '401': { description: Not authenticated }
         '403': { description: Not family }
-        '404': { description: "No present on that tag, or not in the opening phase" }
+        '404': { description: "No present on that tag, or one not unlocked for the caller" }
         '410': { description: The tag is retired }
 
   /api/xmas/presents/box/{boxId}/open:
@@ -5486,7 +5487,7 @@ paths:
                   recorded: { type: boolean, description: False while viewing as a player }
         '401': { description: Not authenticated }
         '403': { description: Not family }
-        '404': { description: "No such present, or not in the opening phase" }
+        '404': { description: "No such present, or one not unlocked for the caller" }
         '422': { description: Invalid body }
 
   /api/xmas/system:
@@ -6763,7 +6764,75 @@ paths:
         '404': { description: No such gift }
         '422': { description: Invalid ID or body }
 
+  /api/xmas/admin/gifts/{id}/unlocked:
+    post:
+      tags: [Xmas]
+      summary: Unlock a present for its recipient ahead of present opening; an earlier unlock keeps its time (admin; any phase)
+      operationId: unlockXmasGift
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '422': { description: Invalid ID }
+    delete:
+      tags: [Xmas]
+      summary: Lock it again (admin)
+      operationId: lockXmasGift
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '422': { description: Invalid ID }
+
   /api/xmas/admin/gifts/{id}/opened:
+    post:
+      tags: [Xmas]
+      summary: Mark a present opened by the admin; one already opened keeps its mark (any phase)
+      operationId: markXmasGiftOpened
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '422': { description: Invalid ID }
     delete:
       tags: [Xmas]
       summary: Undo "opened" by clearing openedAt and openedBy (admin)

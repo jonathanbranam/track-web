@@ -5,20 +5,22 @@ import { boxLabel, formatScanTime } from './logic'
 import { OpenAfterSelect, SizeSelect } from './OpeningSelects'
 import { field } from './PaperField'
 
-// The gift page's rows for present opening: size and open-after save as soon as they
-// are picked; opened at/by shows once set, with Undo.
+// The gift page's rows for present opening: size, open-after and Unlocked save as
+// soon as they are picked; Mark opened, or opened at/by with Undo.
+type Row = 'size' | 'after' | 'unlocked' | 'opened'
+
 export default function OpeningRows({ gift, onChange }: { gift: Gift; onChange: (gift: Gift) => void }) {
   const [gifts, setGifts] = useState<Gift[]>()
   const [loadError, setLoadError] = useState('')
   const [busy, setBusy] = useState(false)
   // The row last saved, and how it went.
-  const [result, setResult] = useState<{ row: 'size' | 'after' | 'opened'; error?: string }>()
+  const [result, setResult] = useState<{ row: Row; error?: string }>()
 
   useEffect(() => {
     adminApi.gifts().then((r) => setGifts(r.gifts), (e: Error) => setLoadError(e.message))
   }, [])
 
-  const save = async (row: 'size' | 'after' | 'opened', request: () => Promise<{ gift: Gift }>) => {
+  const save = async (row: Row, request: () => Promise<{ gift: Gift }>) => {
     setBusy(true)
     setResult(undefined)
     try {
@@ -30,7 +32,7 @@ export default function OpeningRows({ gift, onChange }: { gift: Gift; onChange: 
     setBusy(false)
   }
 
-  const note = (row: 'size' | 'after' | 'opened') =>
+  const note = (row: Row) =>
     result?.row === row && (
       result.error
         ? <p role="alert" className="text-sm text-red-400">{result.error}</p>
@@ -59,14 +61,36 @@ export default function OpeningRows({ gift, onChange }: { gift: Gift; onChange: 
         {note('after')}
         {loadError && <p role="alert" className="text-sm text-red-400">Gifts not loaded: {loadError}</p>}
       </dd>
-      {gift.openedAt && (
+      {!gift.retired && (
+        <>
+          <dt className="text-gray-400">Unlocked</dt>
+          <dd>
+            <label className="flex items-center gap-2 py-1">
+              <input type="checkbox" className="w-6 h-6 shrink-0 accent-violet-600" disabled={busy} checked={gift.unlockedAt !== null} onChange={(e) => save('unlocked', () => adminApi.setUnlocked(gift.id, e.target.checked))} />
+              <span className="text-base">Ready to open now</span>
+            </label>
+            {gift.unlockedAt && !gift.recipient && (
+              <p className="text-sm text-amber-300">No recipient, so nobody sees it. Pick a person, or Everyone.</p>
+            )}
+            {note('unlocked')}
+          </dd>
+        </>
+      )}
+      {(gift.openedAt || !gift.retired) && (
         <>
           <dt className="text-gray-400">Opened</dt>
           <dd>
             <div className="flex items-center gap-2">
-              <span className="flex-1">{formatScanTime(gift.openedAt)}{gift.openedByName && ` by ${gift.openedByName}`}</span>
-              <button className="shrink-0 px-3 py-2 rounded-lg bg-gray-700 disabled:opacity-50" disabled={busy} aria-label="Undo opened" onClick={() => save('opened', () => adminApi.clearOpened(gift.id))}>
-                Undo
+              <span className="flex-1">
+                {gift.openedAt ? <>{formatScanTime(gift.openedAt)}{gift.openedByName && ` by ${gift.openedByName}`}</> : 'Not yet'}
+              </span>
+              <button
+                className="shrink-0 px-3 py-2 rounded-lg bg-gray-700 text-base disabled:opacity-50"
+                disabled={busy}
+                aria-label={gift.openedAt ? 'Undo opened' : undefined}
+                onClick={() => save('opened', () => (gift.openedAt ? adminApi.clearOpened(gift.id) : adminApi.markOpened(gift.id)))}
+              >
+                {gift.openedAt ? 'Undo' : 'Mark opened'}
               </button>
             </div>
             {note('opened')}

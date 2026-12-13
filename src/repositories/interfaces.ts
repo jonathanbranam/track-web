@@ -981,6 +981,8 @@ export interface XmasGift {
   openedAt: string | null
   openedBy: number | null
   openedByName: string | null
+  /** When the admin unlocked it for its recipient; null while locked. */
+  unlockedAt: string | null
   scans: XmasScan[]
 }
 
@@ -1332,6 +1334,8 @@ export interface IXmasRepository {
   listFamily(): XmasPlayer[] | null
   /** Names a gift can be for: the family, the admin (user 1) and the dogs. */
   listRecipients(): string[]
+  /** Unlock a present for its recipient, keeping an earlier unlock's time, or lock it again. */
+  setUnlocked(id: number, unlocked: boolean): XmasGift | null
   /** The user's scanned gifts that are not retired, most recently scanned first. */
   listScanned(userId: number): XmasMyGift[]
   /** The gift ID behind a `ref` on that user's list; null when it is not on it. For the server only. */

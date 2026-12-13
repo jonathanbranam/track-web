@@ -1324,6 +1324,14 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // When the admin unlocked a present for its recipient ahead of present opening.
+    // NULL is locked.
+    id: '0057_xmas_gift_unlocked',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_gifts ADD COLUMN unlocked_at TEXT')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

@@ -25,7 +25,7 @@ import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { resetXmasHistory } from './xmasReset'
 import { generateXmasId } from '../../utils/xmasIds'
-import { XMAS_DOGS, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
+import { XMAS_DOGS, XMAS_EVERYONE, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
 import { splitDuplicateGifts } from '../../utils/xmasImport'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
 
@@ -46,6 +46,7 @@ interface GiftRow {
   open_after: number | null
   opened_at: string | null
   opened_by: number | null
+  unlocked_at: string | null
 }
 
 interface ScanRow {
@@ -380,6 +381,14 @@ export class SqliteXmasRepository implements IXmasRepository {
     return this.getGift(id)
   }
 
+  setUnlocked(id: number, unlocked: boolean): XmasGift | null {
+    const value = unlocked ? "COALESCE(unlocked_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))" : 'NULL'
+    this.db
+      .prepare(`UPDATE xmas_gifts SET unlocked_at = ${value}, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`)
+      .run(id)
+    return this.getGift(id)
+  }
+
   updateGift(id: number, changes: XmasGiftChanges): XmasGift | null {
     const row = this.db.prepare('SELECT * FROM xmas_gifts WHERE id = ?').get(id) as GiftRow | undefined
     if (!row) return null
@@ -465,7 +474,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     const admin = this.adminName()
     const names = (this.listFamily() ?? []).map((p) => p.name)
     if (admin) names.push(admin)
-    return [...new Set([...names.map((n) => xmasRecipientLabel(n, admin)), ...XMAS_DOGS])]
+    return [...new Set([...names.map((n) => xmasRecipientLabel(n, admin)), ...XMAS_DOGS, XMAS_EVERYONE])]
   }
 
   listPapers(): string[] {
@@ -570,6 +579,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       openedAt: r.opened_at,
       openedBy: r.opened_by,
       openedByName: r.opened_by === null ? null : ((userName.get(r.opened_by) as string | undefined) ?? null),
+      unlockedAt: r.unlocked_at,
       scans: byGift.get(r.id) ?? [],
     }))
   }

@@ -3,32 +3,58 @@ import { Link, useLocation } from 'react-router-dom'
 import { connList, type ConnSummary } from '../connections/api'
 import { getGame } from '../game/api'
 import { huntNotice } from '../game/logic'
+import { myPresents, type PresentRef } from '../player/api'
 import { wordList, type PuzzleSummary } from './api'
 import { puzzleDay } from './logic'
 
-/** Loud notice of puzzles and unlocks the player has not opened yet. */
-export default function NewBanner({ viewAs }: { viewAs?: number }) {
+/**
+ * Loud notice of presents unlocked early and, with `games` on, of puzzles and
+ * unlocks the player has not opened yet.
+ */
+export default function NewBanner({ viewAs, games }: { viewAs?: number; games: boolean }) {
   const { pathname } = useLocation()
   const [puzzles, setPuzzles] = useState<PuzzleSummary[]>([])
 
   const [notice, setNotice] = useState<string | null>(null)
   const [boards, setBoards] = useState<ConnSummary[]>([])
+  const [unlocked, setUnlocked] = useState<PresentRef[]>([])
 
   useEffect(() => {
+    // In present opening everything is unlocked, so there is nothing to announce.
+    // A non-family login is refused: no banner.
+    myPresents(viewAs).then((r) => setUnlocked(r.remaining === null ? r.mine : []), () => setUnlocked([]))
+  }, [pathname, viewAs])
+
+  useEffect(() => {
+    if (!games) {
+      setNotice(null)
+      setBoards([])
+      setPuzzles([])
+      return
+    }
     getGame(viewAs).then((r) => setNotice(huntNotice(r.clues)), () => setNotice(null))
     // A non-family login is refused: no banner.
     connList(viewAs).then((r) => setBoards(r.puzzles), () => setBoards([]))
     wordList(viewAs).then((r) => setPuzzles(r.puzzles), () => setPuzzles([]))
-  }, [pathname, viewAs])
+  }, [pathname, viewAs, games])
 
   const fresh = puzzles.filter((p) => p.newPuzzle || p.newClue)
   // Not over a game: it would push the keyboard off a phone screen.
   const hunt = notice !== null && pathname !== '/hunt'
   const grids = boards.filter((p) => p.newPuzzle || p.newClue)
   const playingOne = pathname.startsWith('/words/') || pathname.startsWith('/connections/')
-  if ((fresh.length === 0 && grids.length === 0 && !hunt) || playingOne) return null
+  const presents = pathname.startsWith('/present/') ? 0 : unlocked.length
+  if ((fresh.length === 0 && grids.length === 0 && !hunt && !presents) || playingOne) return null
   return (
     <div role="status" className="m-3 flex flex-col gap-2">
+      {presents > 0 && (
+        <Link
+          to={presents === 1 ? `/present/${unlocked[0].boxId}` : '/'}
+          className="block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white"
+        >
+          {presents === 1 ? 'You have an unlocked present' : `You have ${presents} unlocked presents`}. Tap to see.
+        </Link>
+      )}
       {hunt && (
         <Link to="/hunt" className="block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white">
           {notice}

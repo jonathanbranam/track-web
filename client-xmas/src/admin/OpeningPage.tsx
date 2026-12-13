@@ -21,7 +21,7 @@ export default function OpeningPage() {
       {data && (
         <>
           <Remaining count={data.remaining} />
-          <p className="text-sm text-gray-400">Counts presents wrapped or under the tree, not yet opened.</p>
+          <p className="text-sm text-gray-400">Counts presents wrapped, under the tree or unlocked, not yet opened.</p>
           <ul className="flex flex-col gap-2">
             {data.people.map((person) => (
               <li key={person.name ?? ''} className={`rounded-xl bg-gray-800 p-3 ${person.remaining ? '' : 'opacity-60'}`}>

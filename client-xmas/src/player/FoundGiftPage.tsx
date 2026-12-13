@@ -5,15 +5,18 @@ import { GiftLinks, SavedGift } from './GiftView'
 import PresentPage from './PresentPage'
 import { getSystem, type SystemPage } from './system'
 import { usePhase } from './usePhase'
+import { useUnlockedPresent } from './useUnlockedPresent'
 
-// A gift opened from My gifts: its present page during present opening, else the
-// view a scan shows. Nothing is recorded by either.
+// A gift opened from My gifts: its present page when it is unlocked for the
+// viewer (every gift in present opening), else the view a scan shows. Nothing is
+// recorded by either.
 export default function FoundGiftPage({ viewAs }: { viewAs?: number }) {
   const { ref = '' } = useParams()
   const phase = usePhase(viewAs)
-  if (!phase) return <p className="p-4 text-center text-gray-400">Loading...</p>
+  const unlocked = useUnlockedPresent({ ref }, viewAs)
+  if (!phase || (!phase.opening && unlocked === undefined)) return <p className="p-4 text-center text-gray-400">Loading...</p>
   const scanView = <ScanView giftRef={ref} viewAs={viewAs} />
-  return phase.opening ? <PresentPage presentKey={{ ref }} viewAs={viewAs} otherwise={scanView} /> : scanView
+  return phase.opening || unlocked ? <PresentPage presentKey={{ ref }} viewAs={viewAs} otherwise={scanView} /> : scanView
 }
 
 function ScanView({ giftRef, viewAs }: { giftRef: string; viewAs?: number }) {

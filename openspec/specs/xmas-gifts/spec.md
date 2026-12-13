@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). So is the game engine: shared family progress, clues, place tags, typed steps, time locks and the leaderboard (tables `xmas_clues`, `xmas_clue_texts`, `xmas_clue_finds`, `xmas_clue_attempts`, `xmas_clue_seen`, `xmas_gift_failsafes`, `xmas_game_settings`). What players get is set by the game phase, including present opening on Christmas morning.
+The mechanics of the Christmas gift puzzle (`xmas.branam.us`): gifts carrying NFC tags, two unrelated IDs per gift, the admin's tag-writing and assignment operations, and each player's scan history. Backed by the `xmas_tags`, `xmas_gifts` and `xmas_scans` tables and the `/api/xmas/*` endpoints. The broken-system page players see after a scan is part of it, backed by `xmas_settings`. So is the daily Word Guess, with its clue unlocks and visit tracking (tables `xmas_words`, `xmas_custom_words`, `xmas_word_guesses`, `xmas_word_grants`, `xmas_word_seen`, `xmas_visits`). So is the game engine: shared family progress, clues, place tags, typed steps, time locks and the leaderboard (tables `xmas_clues`, `xmas_clue_texts`, `xmas_clue_finds`, `xmas_clue_attempts`, `xmas_clue_seen`, `xmas_gift_failsafes`, `xmas_game_settings`). What players get is set by the game phase, including present opening on Christmas morning, and by the presents the admin unlocks early.
 
 ## Requirements
 
@@ -176,7 +176,28 @@ Every gift SHALL have an optional "open after": one other gift to be opened befo
 ### Requirement: Opened
 Every gift SHALL record when it was opened and by whom, both empty until it is opened; this is not a status. The admin gift page SHALL show them when set, with an Undo that clears both (`DELETE /api/xmas/admin/gifts/:id/opened`).
 
+The admin gift page SHALL also have a "Mark opened" button on a gift not yet opened (`POST /api/xmas/admin/gifts/:id/opened`, any phase), recording the admin; a gift already opened keeps its first record.
+
 Size, open-after and opened SHALL appear only in admin responses (`/api/xmas/admin/*`), except as "Present opening" says.
+
+### Requirement: Unlocked early
+The admin SHALL be able to unlock one gift, and lock it again, in any phase: an "Unlocked" checkbox on the admin gift page (`POST` and `DELETE /api/xmas/admin/gifts/:id/unlocked`, stored as `unlockedAt`, null while locked). A present is **unlocked for a viewer** when the phase is Present opening, or when the admin unlocked it and the viewer is its recipient (the admin is Dad), or its recipient is Everyone and the viewer is in the family. A present with no recipient is unlocked for nobody before Present opening, and the page says so.
+
+Outside Present opening, a viewer with an unlocked present to open SHALL see a banner "You have an unlocked present" (or the number of them) on the pages that carry the "New since last visit" banner, the admin included, and on their home page the box ID form and their list of those presents, by paper, box ID and size. Its present page SHALL work for them as in "Present opening", by typed box ID, from My gifts, or after a player's tag scan. A player's tag scan outside Present opening SHALL be recorded as always, and then show the present page instead of the broken-system page. The admin's tag scan outside Present opening shows the admin gift page as usual. The family's remaining count is not shown outside Present opening.
+
+Nobody else SHALL learn anything: for anyone else an unlocked present behaves exactly as a locked one. View As shows what the player sees and records nothing.
+
+#### Scenario: Recipient only
+- **WHEN** the admin unlocks Sam's present in Pre-launch
+- **THEN** Sam sees it in their list and can open it, and everyone else gets the same 404 as before
+
+#### Scenario: Everyone
+- **WHEN** the admin unlocks a present whose recipient is Everyone
+- **THEN** every family member sees it and any of them may open it
+
+#### Scenario: Warning about a locked present
+- **WHEN** an unlocked present is to be opened after, or together with, a present still locked for the viewer
+- **THEN** the page warns of "another present", with no box ID, paper, size or recipient, and opening the whole set marks only the presents unlocked for the viewer
 
 ### Requirement: Gift status and notes
 Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered, In hand, Wrapped, Under the tree. Any status SHALL be changeable to any other. Every gift SHALL have free-text notes (at most 2000 characters). A gift created without a tag SHALL default to Not purchased, one created on a tag to Wrapped; gifts that existed before statuses are Wrapped.
@@ -227,7 +248,7 @@ The admin SHALL be able to list all gifts with box ID, public ID, recipient, not
 - **THEN** the recipient changes and the note, paper, box ID and public ID do not
 
 ### Requirement: The family
-The family SHALL be every member of the group named "Branams" (matched ignoring case; "Branam" is accepted too) except user 1, named by display name (or the start of the email when there is none). An admin-only API SHALL return it. If several groups match, one created by user 1 wins. The recipients offered for a gift SHALL be the family, the admin (user 1) and the dogs Beckett and Lola, who are not users and never log in. A gift's recipient SHALL be stored as a name string, and existing ones SHALL keep showing whether or not they match a member. As a recipient, the admin SHALL be shown as Dad and Tiffany (first name) as Mom, whether stored under their own name or as Dad or Mom; account display names SHALL NOT change, and player names (view-as, leaderboard) are unaffected.
+The family SHALL be every member of the group named "Branams" (matched ignoring case; "Branam" is accepted too) except user 1, named by display name (or the start of the email when there is none). An admin-only API SHALL return it. If several groups match, one created by user 1 wins. The recipients offered for a gift SHALL be the family, the admin (user 1), the dogs Beckett and Lola, who are not users and never log in, and Everyone: a present for anyone in the family (clue boxes and other general presents), which is not the same as no recipient. A gift's recipient SHALL be stored as a name string, and existing ones SHALL keep showing whether or not they match a member. As a recipient, the admin SHALL be shown as Dad and Tiffany (first name) as Mom, whether stored under their own name or as Dad or Mom; account display names SHALL NOT change, and player names (view-as, leaderboard) are unaffected.
 
 #### Scenario: Group members
 - **WHEN** the admin opens the view-as picker
@@ -235,7 +256,7 @@ The family SHALL be every member of the group named "Branams" (matched ignoring 
 
 #### Scenario: Recipients
 - **WHEN** the admin opens a gift form or the Gifts list person filter
-- **THEN** it offers the group's members, the admin as Dad, Beckett and Lola
+- **THEN** it offers the group's members, the admin as Dad, Beckett, Lola and Everyone
 
 #### Scenario: Mom and Dad
 - **WHEN** a gift is stored for the admin's name or for Tiffany
@@ -332,7 +353,7 @@ The `client-xmas` app SHALL give the admin, on a phone, screens to generate a ba
 - **THEN** no admin screen is shown
 
 ### Requirement: Player scans
-A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. A scan SHALL be stored with user, gift and time only if that user has no stored scan of that gift on the same project day (4 AM to 4 AM Eastern); the earliest is kept, and a repeat scan that day still opens the gift but stores nothing. Existing rows are not changed. Except in present opening (see "Present opening"), player responses about a gift SHALL contain only scan times, except that the list SHALL also give each gift's wrapping paper and a reference to open it by (the player's own first scan, not an ID of the gift): no public ID, box ID, recipient, what it is, status or notes.
+A logged-in user SHALL be able to record a scan of an assigned tag and list the gifts they have scanned. A scan SHALL be stored with user, gift and time only if that user has no stored scan of that gift on the same project day (4 AM to 4 AM Eastern); the earliest is kept, and a repeat scan that day still opens the gift but stores nothing. Existing rows are not changed. Except for a present unlocked for the viewer (see "Present opening" and "Unlocked early"), player responses about a gift SHALL contain only scan times, except that the list SHALL also give each gift's wrapping paper and a reference to open it by (the player's own first scan, not an ID of the gift): no public ID, box ID, recipient, what it is, status or notes.
 
 #### Scenario: Scan a gift
 - **WHEN** a logged-in user posts a gift's public ID to `/api/xmas/scans`
@@ -347,7 +368,7 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 - **THEN** the server responds 404 (410 for a retired tag) and records nothing
 
 ### Requirement: Player screens
-The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Except in present opening, neither SHALL show a public ID, box ID, recipient, note, status or notes, or any admin option; the wrapping paper SHALL be shown on the home page only. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
+The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Except for a present unlocked for the viewer, neither SHALL show a public ID, box ID, recipient, note, status or notes, or any admin option; the wrapping paper SHALL be shown on the home page only. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
 
 #### Scenario: Scan a gift's tag
 - **WHEN** a player opens a gift's tag URL
@@ -368,7 +389,7 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 - **THEN** it is listed once, with the same number, its first scan time and its last scan time
 
 ### Requirement: Open a gift from My gifts
-Each gift on My gifts SHALL show its wrapping paper as the admin set it (nothing when unset) and SHALL open, at `/found/<ref>`, its present page during Present opening (see "Present opening"), and otherwise the view a saved scan of it shows: that the gift is on the list, the broken system and, with the games on, the waiting-clue link when its clue is visible. Opening SHALL NOT record a scan or change the list. The server SHALL answer `GET /api/xmas/scans/<ref>` only for a gift on the caller's own list (a retired gift is not on it), and 404 otherwise; View As applies.
+Each gift on My gifts SHALL show its wrapping paper as the admin set it (nothing when unset) and SHALL open, at `/found/<ref>`, its present page when it is unlocked for the viewer (see "Present opening" and "Unlocked early"), and otherwise the view a saved scan of it shows: that the gift is on the list, the broken system and, with the games on, the waiting-clue link when its clue is visible. Opening SHALL NOT record a scan or change the list. The server SHALL answer `GET /api/xmas/scans/<ref>` only for a gift on the caller's own list (a retired gift is not on it), and 404 otherwise; View As applies.
 
 #### Scenario: Open a gift
 - **WHEN** a player taps a gift on My gifts
@@ -395,7 +416,7 @@ The admin (user 1, session cookie) SHALL be able to view the player screens as o
 
 
 ### Requirement: Broken-system page
-After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the names: the recipients (see "The family") and the admin's extra decoy names. It SHALL NOT depend on the scanned gift: a flickering recipient field shows any of those names or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list. The Recipient field SHALL change about every 1.2 seconds. The Tag registry panel SHALL be its label, a bar of ten blocks and a percentage: at stages 1 and 2 they climb, fall back and climb again from 61% and 34%, at stage 3 the bar jumps erratically beside `??%`, and at stage 4 it is full at 100%. Before stage 4 the Last error panel SHALL report the glitch that just fired, each kind (recipient change, title, panel tear, reboot, rogue line) with its own error number (the recipient's varies within one family), in the rogue AI's wording at stage 3; after another kind, recipient changes SHALL NOT replace it for about 1.2 seconds. No error line SHALL depend on or hint at a recipient or gift. With reduced motion preferred, and at stage 4, the bar is still at the stage's starting value and Last error is one fixed line.
+After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the names: the recipients (see "The family", without Everyone) and the admin's extra decoy names. It SHALL NOT depend on the scanned gift: a flickering recipient field shows any of those names or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list. The Recipient field SHALL change about every 1.2 seconds. The Tag registry panel SHALL be its label, a bar of ten blocks and a percentage: at stages 1 and 2 they climb, fall back and climb again from 61% and 34%, at stage 3 the bar jumps erratically beside `??%`, and at stage 4 it is full at 100%. Before stage 4 the Last error panel SHALL report the glitch that just fired, each kind (recipient change, title, panel tear, reboot, rogue line) with its own error number (the recipient's varies within one family), in the rogue AI's wording at stage 3; after another kind, recipient changes SHALL NOT replace it for about 1.2 seconds. No error line SHALL depend on or hint at a recipient or gift. With reduced motion preferred, and at stage 4, the bar is still at the stage's starting value and Last error is one fixed line.
 
 #### Scenario: Same page for any recipient
 - **WHEN** a gift's recipient changes
@@ -561,7 +582,7 @@ A player SHALL see a clue once its time and start locks are past and they have: 
 - **THEN** the scan counts toward progress and the clue appears when the date comes
 
 ### Requirement: No gift details for players
-This requirement is relaxed while the phase is **Present opening**, only for the routes and screens of "Present opening": players MAY then see a present's box ID, wrapping paper, size and recipient. Its public ID, what it is, notes, status, tag location and scans SHALL never be shown, players MAY also see the count of presents left to open, and in Pre-launch and Games on nothing is relaxed.
+This requirement is relaxed only for a present unlocked for the viewer (every present while the phase is **Present opening**, else see "Unlocked early"), and only for the routes and screens of "Present opening": they MAY then see a present's box ID, wrapping paper, size and recipient. Its public ID, what it is, notes, status, tag location and scans SHALL never be shown, players MAY also see, in Present opening, the count of presents left to open, and for any present not unlocked for them nothing is relaxed.
 
 No game response to a player SHALL contain a gift's public ID, box ID, recipient, what it is, notes or status, or the admin's name for a clue. In a game response a wrapping paper SHALL appear only in the notice that a box may be opened ("the box in the gold star paper"), shown with an unlocked clue; a box with no paper set gets no notice.
 
@@ -572,17 +593,19 @@ No game response to a player SHALL contain a gift's public ID, box ID, recipient
 ### Requirement: Present opening
 While the phase is Present opening, a family member (and the admin) SHALL be able to look a present up by scanning its tag or by typing its box ID (case-insensitive), from their home page or the admin's gift list. The present's page SHALL show its recipient, wrapping paper, size, box ID and an Open button, and whether it is already opened. A box is known by its paper and box ID only, so every other present the page names is named by both. A tag scan shows this page instead of recording a scan. A retired gift is not a present (404 by box ID; 410 for its tag); a tag with no gift says "Not a gift yet". The admin's scan of a present's tag SHALL show the same page with a link to the admin gift page; any other tag shows the admin page as usual.
 
-The routes are `GET /api/xmas/presents/box/:boxId`, `GET /api/xmas/presents/tag/:publicId` and `POST /api/xmas/presents/box/:boxId/open { wholeSet? }`. Someone outside the family gets 403. For a present not unlocked for the caller, which outside Present opening is every present, each SHALL answer the same 404 as for no present, saying nothing.
+The routes are `GET /api/xmas/presents/box/:boxId`, `GET /api/xmas/presents/tag/:publicId` and `POST /api/xmas/presents/box/:boxId/open { wholeSet? }`. Someone outside the family gets 403. For a present not unlocked for the caller (see "Unlocked early"), each SHALL answer the same 404 as for no present, saying nothing.
 
 Before the button the page SHALL warn, without blocking:
 - of the nearest earlier present in its "open after" chain that is neither opened nor retired: "You need to open box ID ABCD first, wrapped in <paper> paper."
 - of the other presents of its open-together set not yet opened: "This gift should be opened at the same time as the following: <person> <box ID> <paper>". What any of them needs opened first is warned of too.
 
-A present **to open** is a gift that is not retired, not opened, and Wrapped or Under the tree, so ideas not yet bought or wrapped are never listed or counted.
+A warned-of present that is locked for the viewer is named only as "another present" (`null` in `openFirst` and `openWith`, once per list).
 
-A family member's home page (and the admin's, above the gift list) SHALL list their own presents to open, those whose recipient is their name (the admin is Dad), each by wrapping paper, box ID and size, linking to its present page. It and each present page SHALL show "N presents remaining to open": every present to open, including those for dogs and with no recipient. Both SHALL be refreshed every few seconds by polling, which stops while the page is hidden or left. `GET /api/xmas/presents` answers `{ mine, remaining }` (View As applies); outside Present opening it is `{ mine: [], remaining: null }`. A gift on My gifts opens as its present (`GET /api/xmas/presents/scan/:ref`, only for a gift on the caller's list).
+A present **to open** is a gift that is not retired, not opened, and Wrapped, Under the tree or unlocked by the admin, so ideas not yet bought or wrapped are never listed or counted. One opened early is not counted as remaining.
 
-The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs included, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase.
+A family member's home page (and the admin's, above the gift list) SHALL list their own presents to open, those whose recipient is their name (the admin is Dad) or Everyone, each by wrapping paper, box ID and size, linking to its present page. It and each present page SHALL show "N presents remaining to open": every present to open, including those for dogs and with no recipient. Both SHALL be refreshed every few seconds by polling, which stops while the page is hidden or left. `GET /api/xmas/presents` answers `{ mine, remaining }` (View As applies); outside Present opening `mine` holds only presents unlocked early for the caller and `remaining` is null. A gift on My gifts opens as its present (`GET /api/xmas/presents/scan/:ref`, only for a gift on the caller's list).
+
+The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs and Everyone included, an Everyone present counted once in the total, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase.
 
 With a warning, Open takes one confirm. In an open-together set the confirm asks to mark the whole set opened, or only this one. Opening records when and by whom (see "Opened"); a present already opened keeps its first record. While the admin views as a player nothing is recorded.
 

@@ -39,6 +39,8 @@ export interface Gift {
   openedAt: string | null
   openedBy: number | null
   openedByName: string | null
+  /** When it was unlocked for its recipient; null while locked. */
+  unlockedAt: string | null
   scans: { userId: number; userName: string; scannedAt: string }[]
 }
 
@@ -276,6 +278,9 @@ export const adminApi = {
   setOpenWith: (id: number, openWith: number[]) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { openWith }),
   setSize: (id: number, size: Size | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { size }),
   setOpenAfter: (id: number, openAfter: number | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { openAfter }),
+  markOpened: (id: number) => request<{ gift: Gift }>(`/gifts/${id}/opened`, 'POST'),
+  setUnlocked: (id: number, unlocked: boolean) =>
+    request<{ gift: Gift }>(`/gifts/${id}/unlocked`, unlocked ? 'POST' : 'DELETE'),
   clearOpened: (id: number) => request<{ gift: Gift }>(`/gifts/${id}/opened`, 'DELETE'),
   deleteGift: (id: number) => request<{ deleted: boolean }>(`/gifts/${id}`, 'DELETE'),
   importGifts: (gifts: unknown) => request<{ gifts: Gift[]; skipped: SkippedGift[] }>('/gifts/import', 'POST', { gifts }),

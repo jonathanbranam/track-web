@@ -5,7 +5,6 @@ import { getGame, type Game } from '../game/api'
 import ProgressBar from '../game/ProgressBar'
 import { leaderboard, myScans } from './api'
 import { numberGifts, type MyGift } from './logic'
-import OpenBoxForm from './OpenBoxForm'
 import OpeningList from './OpeningList'
 import { usePhase } from './usePhase'
 
@@ -30,8 +29,7 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      {phase?.opening && <OpenBoxForm />}
-      {phase?.opening && <OpeningList viewAs={viewAs} />}
+      <OpeningList viewAs={viewAs} opening={phase?.opening} />
       {live && game && (
         <Link to="/hunt" className="block rounded-xl bg-gray-800 p-3">
           <ProgressBar progress={game.progress} />

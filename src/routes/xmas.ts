@@ -6,7 +6,7 @@ import { XMAS_SIZES, type IApiTokenRepository, type ISessionRepository, type IXm
 import { createRequireAdminOrAdminTokenMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
-import { parseXmasStatus, XMAS_STATUSES } from '../utils/xmasStatus'
+import { parseXmasStatus, XMAS_EVERYONE, XMAS_STATUSES } from '../utils/xmasStatus'
 import { XMAS_PHASES, XMAS_STAGES, XMAS_THEMES, xmasStage, type XmasStage } from '../utils/xmasSystem'
 import { getTodayDateString } from '../utils/date'
 import { addXmasWordRoutes } from './xmasWords'
@@ -138,7 +138,7 @@ export function createXmasRouter(
       systemName,
       goodAiName,
       lines: stage === 4 ? [] : lines[stage],
-      names: [...new Set([...xmasRepo.listRecipients(), ...decoyNames])],
+      names: [...new Set([...xmasRepo.listRecipients().filter((n) => n !== XMAS_EVERYONE), ...decoyNames])],
     }
   }
   const todayStage = () => xmasStage(getTodayDateString(), xmasRepo.getSystemSettings().stageDates)
@@ -146,7 +146,7 @@ export function createXmasRouter(
   const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
 
   // ── Player routes: responses carry nothing about any gift (the present routes
-  // of the opening phase, in ./xmasPresents, are the exception) ──
+  // in ./xmasPresents, for unlocked presents, are the exception) ──
 
   // Unless the games are on (not before launch, nor in the opening phase), players
   // (and the admin viewing as one) are refused every game and clue route. Must be registered before those routes.
@@ -458,6 +458,27 @@ export function createXmasRouter(
     if (!gift) return c.json({ error: 'No such gift' }, 404)
     return c.json({ gift: adminGift(gift) })
   })
+
+  // The admin's own "Mark opened": a present already opened keeps its mark.
+  router.post('/admin/gifts/:id/opened', (c) => {
+    const id = giftId(c)
+    if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
+    xmasRepo.markOpened([id], c.get('userId'))
+    const gift = xmasRepo.getGift(id)
+    if (!gift) return c.json({ error: 'No such gift' }, 404)
+    return c.json({ gift: adminGift(gift) })
+  })
+
+  // Unlock a present for its recipient ahead of present opening, or lock it again.
+  const setUnlocked = (c: Context<AppEnv>, unlocked: boolean) => {
+    const id = giftId(c)
+    if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
+    const gift = xmasRepo.setUnlocked(id, unlocked)
+    if (!gift) return c.json({ error: 'No such gift' }, 404)
+    return c.json({ gift: adminGift(gift) })
+  }
+  router.post('/admin/gifts/:id/unlocked', (c) => setUnlocked(c, true))
+  router.delete('/admin/gifts/:id/unlocked', (c) => setUnlocked(c, false))
 
   // Undo of "opened".
   router.delete('/admin/gifts/:id/opened', (c) => {

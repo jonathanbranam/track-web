@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas early unlock: the admin can unlock one present before Christmas (its recipient gets a "You have an unlocked present" banner, sees it in their list and can open it, in any phase) or mark it opened, and can give a present to Everyone. A warning about a still-locked present says only "another present" (tw-pw8m).
 - Xmas present opening: each player's home lists their own unopened presents (paper, box ID, size), everyone sees "N presents remaining to open" (polled every few seconds), gifts on My gifts open their present page, and the admin has an Opening screen with counts and next-in-order per person, dogs included. A present "to open" is wrapped or under the tree, not opened or retired (tw-kesc).
 - Xmas present opening: a third phase on System ("Present opening", switched by hand) where a scan or typed box ID shows the present's recipient, paper, size and box ID with an Open button, warns (without blocking) of presents to open first or together, and can mark a whole set opened. Players see these details in this phase only; the dev reset also clears "opened" marks (tw-cxmj).
 - Xmas admin: each gift has a box size (S, M, L) and an optional "Open after" gift, on the gift page and gift form; loops are refused, and an opened gift shows when and by whom with Undo. No player screens yet (tw-v6xw).

@@ -287,7 +287,7 @@ describe('xmas routes', () => {
   it('says when there is no family group', async () => {
     socialRepo.createGroup('Neighbors', null, 1)
     const res = await send(admin, 'GET', '/admin/players')
-    expect(await res.json()).toEqual({ groupFound: false, players: [], recipients: ['Dad', 'Beckett', 'Lola'] })
+    expect(await res.json()).toEqual({ groupFound: false, players: [], recipients: ['Dad', 'Beckett', 'Lola', 'Everyone'] })
     expect((await send(admin, 'GET', `/scans?viewAs=${playerId}`)).status).toBe(404)
   })
 
@@ -857,7 +857,7 @@ describe('xmas broken-system page', () => {
     expect(recipients).not.toContain('Hal')
 
     expect((await send(admin, 'PUT', '/admin/system', { ...settings, decoyNames: [] })).status).toBe(200)
-    expect((await system()).names).toEqual(recipients)
+    expect((await system()).names).toEqual(recipients.filter((n: string) => n !== 'Everyone'))
 
     // Settings saved before decoys existed take the default list.
     const { decoyNames, ...old } = settings
