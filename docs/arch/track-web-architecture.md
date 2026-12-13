@@ -197,11 +197,14 @@ DSL; every table is plain SQL.
 - `server-deploy.sh` (thin entry point): discards any `package-lock.json`
   churn left by a previous `npm install`, `git pull --ff-only`, execs
   `scripts/build-deploy.sh`.
-- `scripts/build-deploy.sh`: writes `version.json` (git sha / commit time /
-  build time) → `npm install --include=dev` → sequentially runs
-  `build:<each-client>` for all eleven client workspaces → `build:server`
-  (`tsc`) → `pm2 restart ecosystem.config.cjs --update-env` → `pm2 save` →
-  `caddy reload`.
+- `scripts/build-deploy.sh`: `npm install --include=dev` → sequentially builds
+  all eleven client workspaces, each into a staging folder
+  (`client-*/dist.next-<pid>`) → `build:server` (`tsc`) → renames the staging
+  folders into `client-*/dist` → `caddy reload` → `pm2 save` → writes
+  `version.json` (git sha / commit time / build time) →
+  `pm2 restart ecosystem.config.cjs --update-env`. Caddy serves `dist` during the
+  build, so nothing builds there in place, and a failed build keeps the old
+  clients.
 - Triggered by push to `main` (via the GitHub webhook / admin deploy
   trigger). Push to `dev` is backup-only — no rebuild or deploy.
 - **Resource ceiling**: production runs on a t4g.micro (2 vCPU burstable, 1

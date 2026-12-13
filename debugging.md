@@ -182,9 +182,12 @@ Two ways a deploy happens, both ending in `scripts/build-deploy.sh`:
    `server-deploy.sh` over the connection.
 
 `server-deploy.sh` does `git pull --ff-only` then execs
-`scripts/build-deploy.sh`, which: writes `version.json`, `npm install`, builds
-every client + the server, `pm2 restart`, `pm2 save`, and `caddy reload`. Every
-step is timestamped and logged.
+`scripts/build-deploy.sh`, which: runs `npm install`, builds every client into a
+staging folder (`client-*/dist.next-<pid>`) and then the server, renames the
+staging folders into `client-*/dist`, runs `caddy reload` and `pm2 save`, writes
+`version.json`, and runs `pm2 restart` last. Every step is timestamped and
+logged. Caddy serves the old `dist` folders until the swap step, so a failed
+build leaves the old clients up.
 
 **Watch a deploy:**
 
@@ -199,8 +202,9 @@ Each step is bracketed with `RUNNING:` / `COMPLETED:` lines; a failure logs
 grep -E 'ERROR|=== (Build started|Deploy complete)' $APP_DIR/logs/deploy.log | tail
 ```
 
-**Confirm what's actually deployed** — the build writes `version.json` at the
-repo root with the short SHA, commit time, and build time:
+**Confirm what's actually deployed** — the deploy writes `version.json` at the
+repo root, after the new clients are swapped in and just before `pm2 restart`,
+with the short SHA, commit time, and build time (when it was written):
 
 ```bash
 cat $APP_DIR/version.json
@@ -208,7 +212,9 @@ cat $APP_DIR/version.json
 ```
 
 Compare that `sha` against `git -C $APP_DIR rev-parse --short HEAD` to verify the
-running build matches the checked-out commit.
+running build matches the checked-out commit. A mismatch means the deploy is
+still running or failed. A run killed outright may leave a `client-*/dist.next-*`
+folder behind; it is safe to delete when no deploy is running.
 
 ### Common deploy failures
 

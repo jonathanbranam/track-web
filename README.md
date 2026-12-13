@@ -206,10 +206,13 @@ On every push to `main`, GitHub will POST to `/api/deploy` and the server will r
 
 `server-deploy.sh` runs `git pull --ff-only`, then hands off to `scripts/build-deploy.sh`, which:
 
-1. writes `version.json` (commit SHA and times),
-2. runs `npm install`,
-3. builds each client, then the server, **one at a time** — the small instance can't handle parallel builds,
-4. restarts pm2 (`ecosystem.config.cjs`), saves the pm2 process list, and reloads Caddy.
+1. runs `npm install`,
+2. builds each client into a staging folder (`client-*/dist.next-<pid>`), then the server, **one at a time** - the small instance can't handle parallel builds,
+3. once every build has succeeded, renames each staging folder into `client-*/dist`, so the site is never served half-built and a failed build leaves the old clients up,
+4. reloads Caddy and saves the pm2 process list,
+5. writes `version.json` (commit SHA and times), then restarts pm2 (`ecosystem.config.cjs`).
+
+The deploy is finished when `/api/version` shows the new SHA (the server restarts a few seconds later).
 
 When the webhook or the Admin app triggers a deploy, its output is appended to `logs/deploy.log`.
 

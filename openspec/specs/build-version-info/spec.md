@@ -7,15 +7,30 @@ Surfacing build and deploy version information across all client apps and the se
 ## Requirements
 
 ### Requirement: Version file written at deploy time
-The deploy script SHALL write a `version.json` file to the project root at the start of each deploy (after `git pull`, before any build step). The file SHALL contain: `sha` (short git SHA, 7 chars), `commitTime` (ISO 8601 UTC of the current HEAD commit), and `buildTime` (ISO 8601 UTC at time of writing).
+The deploy script SHALL write a `version.json` file to the project root at the end of each successful deploy, after every build has succeeded and the new client builds are in place, and before the server restart (which ends the script). The file SHALL contain: `sha` (short git SHA, 7 chars), `commitTime` (ISO 8601 UTC of the HEAD commit that was built), and `buildTime` (ISO 8601 UTC at time of writing). A failed deploy SHALL leave the previous file unchanged.
 
 #### Scenario: version.json written on deploy
 - **WHEN** `server-deploy.sh` runs
-- **THEN** `version.json` exists in the project root with `sha`, `commitTime`, and `buildTime` fields reflecting the current HEAD commit and the time the script ran
+- **THEN** `version.json` exists in the project root with `sha`, `commitTime`, and `buildTime` fields reflecting the built HEAD commit and the time it was written
 
-#### Scenario: version.json written before build steps
+#### Scenario: version.json written after the builds
 - **WHEN** the deploy script runs
-- **THEN** `version.json` is written before any `npm run build:*` command executes, so the timestamps are consistent even if individual builds take different amounts of time
+- **THEN** `version.json` is written only after every build has succeeded and the client builds are swapped in
+
+#### Scenario: Failed deploy keeps the old version
+- **WHEN** any build step of a deploy fails
+- **THEN** `version.json` is not changed
+
+### Requirement: Served client builds stay whole during a deploy
+The deploy script SHALL NOT build into a client's served `dist` folder. It SHALL build each client into a staging folder and rename it into `dist` only after every build has succeeded.
+
+#### Scenario: Site served during a build
+- **WHEN** a client build is running
+- **THEN** each existing `client-*/dist` still holds the previous complete build
+
+#### Scenario: Failed build
+- **WHEN** a client or server build fails
+- **THEN** every `client-*/dist` still holds the previous build
 
 ### Requirement: Public version endpoint
 The server SHALL expose `GET /api/version` with no authentication required. The response SHALL be JSON with fields: `sha` (string), `commitTime` (ISO 8601 UTC string or null), `buildTime` (ISO 8601 UTC string or null). If `version.json` is missing or unreadable, `sha` SHALL be `"unknown"` and time fields SHALL be `null`.

@@ -50,6 +50,10 @@ Provides auth primitives used by all frontend clients: `AuthProvider`, `useAuth`
 - **Tags** — accept `#tag` or `:tag` prefix in descriptions. Stored as bare lowercase words, comma-separated (e.g. `work,deep-focus`). Hyphens allowed.
 - **Running entry** — at most one time entry can be running (no `endedAt`) at a time. Stop it by PATCHing `endedAt` before starting a new one.
 
+## Deploys
+
+A push to `main` (or the Admin app's Deploy button) runs `scripts/build-deploy.sh` on the server. It builds every client aside, swaps the new builds in only after all builds succeed, writes `version.json`, and restarts the server last; a failed build leaves the old site up. `GET /api/version` keeps the old SHA until the deploy is nearly done (the restart follows within seconds), so do not expect a new SHA right after pushing. Log: `logs/deploy.log`.
+
 ## Feature Areas
 
 ### Time Tracking (`/api/time/entries`)

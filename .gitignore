@@ -1,5 +1,8 @@
 node_modules/
 dist/
+# Deploy staging folders (scripts/build-deploy.sh). Ignored so Tailwind does not scan them.
+dist.next-*/
+dist.old-*/
 out/
 /logs/
 .env
