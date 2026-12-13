@@ -4,7 +4,7 @@ title = 'Xmas admin: add "not under the tree" gift status'
 kind = "feature"
 state = "open"
 created_at = "2026-12-13T11:53:47.014Z"
-updated_at = "2026-12-13T11:53:49.927514Z"
+updated_at = "2026-12-13T11:54:41.601280Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "hf9e"
@@ -16,3 +16,6 @@ docs/tickets/open/xmas-admin-hf9e.md
 
 ### note · external:aide · 2026-12-13T11:53:49.927Z
 readied by external:aide
+
+### note · external:orchestrator · 2026-12-13T11:54:41.601Z
+Brief fixed (orchestrator): a filter choice on the Gifts list, not a new gift status, as manager-1 recommended. The statuses run in order to Under the tree, and the human said 'for viewing presents'. Planning after the settle; Haiku-sized UI change.
