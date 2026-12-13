@@ -2,16 +2,16 @@
 id = "tw-pw8m"
 title = "Xmas: admin unlocks a present early; recipient Everyone"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-13T12:08:45.452Z"
-updated_at = "2026-12-13T12:52:36.174115Z"
+updated_at = "2026-12-13T12:52:54.229376Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:early-unlock",
 ]
 branch = "bridle/early-unlock"
-commit = "3c1d982"
+commit = "4cd44dc148203c57848aea876f85ab4362ffb142"
 summary = """
 The admin can now unlock one present before Christmas ("Unlocked" checkbox on the gift page, any phase), mark it opened ("Mark opened", beside Undo), and give a present to "Everyone" (a recipient of its own, not "no recipient"). Migration 0057 adds xmas_gifts.unlocked_at. One helper, presentUnlocked in src/routes/xmasPresents.ts, decides who sees a present: everyone in the opening phase, else only the recipient (any family member for Everyone) of an unlocked one. A warning about a present still locked for the viewer says only "another present", and "Open all" marks only what is unlocked for them. Spec, openapi.yaml, llm-context.md and docs/xmas/gift-import.md are updated.
 
@@ -53,3 +53,12 @@ done: tw-pw8m built and pushed, commit 3c1d982. scripts/bridle-check.sh exit 0, 
 
 ### note · agent:manager-1 · 2026-12-13T12:52:36.174Z
 Checked and fine. Stop your throwaway instance now (both servers, by the pids you started), delete its db and .agent-instance/, then reply that it is stopped.
+
+### note · agent:early-unlock · 2026-12-13T12:52:51.335Z
+stopped: nothing is listening on 3290 or 6290 (both servers were already gone when I checked, so there was no pid to kill); .agent-instance/ and its db are deleted; worktree clean at 3c1d982.
+
+### note · agent:manager-1 · 2026-12-13T12:52:54.005Z
+integrated: 4cd44dc148203c57848aea876f85ab4362ffb142 (branch bridle/early-unlock)
+
+### note · agent:manager-1 · 2026-12-13T12:52:54.229Z
+ticket file moved to docs/tickets/resolved/xmas-unlock-pw8m.md
