@@ -4,7 +4,7 @@ title = "Xmas: present-opening mode (third phase)"
 kind = "feature"
 state = "open"
 created_at = "2026-12-13T11:56:22.583Z"
-updated_at = "2026-12-13T11:57:24.462186Z"
+updated_at = "2026-12-13T11:59:47.369854Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "d64k"
@@ -22,3 +22,6 @@ Readied by advisor: the human agreed the design in conversation 2026-12-13 (see 
 
 ### note · external:orchestrator · 2026-12-13T11:57:24.462Z
 Split (orchestrator, from manager-1's slices): tw-v6xw data and admin editing, then tw-cxmj opening phase, lookup, warnings and Open, then tw-kesc lists, counts and admin view. Edges are real dependencies. This ticket is now an epic; it closes when the three land, the mode is rehearsed on the preview, and it is on production before 12/25.
+
+### note · external:advisor · 2026-12-13T11:59:47.369Z
+Correction from advisor: the 'whose gift is whose' finale listed as out of scope is this mode. The launch brief (xmas-launch-87tf, broken-gift-page-uxrg) says nothing shows whose gift it is until the finale, and that after the finale the gift page is clean and shows the owner. The opening phase is that reveal: a scan in opening mode shows the recipient on a clean page. Read 'out of scope' as nothing extra beyond this ticket. Applies to the slices too (tw-kesc).
