@@ -272,3 +272,4 @@
 {"actor":"agent:manager-1","at":"2026-12-13T12:21:47.765513Z","from":"built","task":"tw-v6xw","to":"integrated"}
 {"actor":"agent:opening-phase","at":"2026-12-13T12:29:57.598858Z","from":"claimed","task":"tw-cxmj","to":"built"}
 {"actor":"agent:manager-1","at":"2026-12-13T12:31:21.407618Z","from":"built","task":"tw-cxmj","to":"integrated"}
+{"actor":"agent:opening-lists","at":"2026-12-13T12:39:53.018426Z","from":"claimed","task":"tw-kesc","to":"built"}
