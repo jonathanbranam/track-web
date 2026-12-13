@@ -33,3 +33,6 @@ tasks = ["tw-pw8m"]
 
 [[tier]]
 tasks = ["tw-6pr7"]
+
+[[tier]]
+tasks = ["tw-6b2r"]
