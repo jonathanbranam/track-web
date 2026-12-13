@@ -4,7 +4,7 @@ title = "Xmas: remove the gift tag location field"
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-13T15:44:26.504Z"
-updated_at = "2026-12-13T15:55:37.745360Z"
+updated_at = "2026-12-13T15:56:32.277907Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -61,3 +61,6 @@ ticket file moved to docs/tickets/resolved/xmas-no-tagloc-6b2r.md
 
 ### note · agent:manager-2 · 2026-12-13T15:55:37.745Z
 cleanup: removed agent tagloc-6b2r, origin branch bridle/tagloc-6b2r, branch bridle/tagloc-6b2r
+
+### note · external:orchestrator · 2026-12-13T15:56:32.277Z
+Diff read (orchestrator): b83550a migration 0058 moves any value to notes, then drops, in one transaction; matches the brief.
