@@ -4,7 +4,7 @@ title = "Xmas: admin unlocks a present early; recipient Everyone"
 kind = "feature"
 state = "built"
 created_at = "2026-12-13T12:08:45.452Z"
-updated_at = "2026-12-13T12:51:33.135479Z"
+updated_at = "2026-12-13T12:52:36.174115Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -50,3 +50,6 @@ built: 3c1d982 (branch bridle/early-unlock)
 
 ### note · agent:early-unlock · 2026-12-13T12:51:33.135Z
 done: tw-pw8m built and pushed, commit 3c1d982. scripts/bridle-check.sh exit 0, npm run build:xmas exit 0, tests 1237 + 77 passed. A player's tag scan of an unlocked present outside opening records the scan as before (once per 4 AM day), then shows the present page; in opening it records nothing; admin scans are unchanged (admin gift page). Instance LEFT RUNNING, phase prelaunch: http://localhost:6290 (also http://100.100.189.100:6290), API 3290. Logins: dad@example.com/TEMPdad1 (admin), sam@example.com/TEMPsam1, kim@example.com/TEMPkim1. Unlocked: Sam's box GXFT (tag /g/kmjs; linked with Kim's locked box) and Everyone box J8RV (tag /g/bypx; after Kim's locked box). Locked: /g/w3ar. Sam has already scanned kmjs and w3ar in my click-through. The two server processes are background tasks of mine that time out after 2 hours (about 9:45 AM); tell me when to stop them.
+
+### note · agent:manager-1 · 2026-12-13T12:52:36.174Z
+Checked and fine. Stop your throwaway instance now (both servers, by the pids you started), delete its db and .agent-instance/, then reply that it is stopped.
