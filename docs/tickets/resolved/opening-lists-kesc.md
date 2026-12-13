@@ -10,6 +10,7 @@ specs: []
 blocked_by: [tw-v6xw, tw-cxmj]
 related: [tw-d64k]
 parent: tw-d64k
+resolved: 2026-12-13T12:40:48Z
 ---
 
 ## The ask
