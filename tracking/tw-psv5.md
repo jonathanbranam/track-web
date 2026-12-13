@@ -2,9 +2,9 @@
 id = "tw-psv5"
 title = "Production xmas site crashing after the f287f5b deploy"
 kind = "incident"
-state = "open"
+state = "planned"
 created_at = "2026-12-13T15:52:12.837Z"
-updated_at = "2026-12-13T15:53:27.312600Z"
+updated_at = "2026-12-13T16:02:39.110355Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "psv5"
@@ -22,3 +22,6 @@ Aide, cause found (timeline, all UTC 2026-12-13): /api/version flipped to f287f5
 
 ### note · external:orchestrator · 2026-12-13T15:53:27.312Z
 Cause (orchestrator, from scripts/build-deploy.sh): the order is the other way round from a restart-first reading. The script writes version.json first (so /api/version showed f287f5b at 15:49:30, build start), then runs build:talks, build:xmas ... in place while the OLD server keeps serving those dist folders, and restarts pm2 last. Between the xmas build emptying its outDir and finishing (about 15:49:30 to 15:51:32) the live site served a half-built bundle: that is the crash window. Not the opening code. Fix forward in this ticket: build each client into a temporary dir and swap it in atomically (rename) after it succeeds, so the live dist is never partial; write version.json at the end. Check: a test or script check that the live dist dirs are never emptied during the build; note the change in docs. Sonnet.
+
+### note · external:orchestrator · 2026-12-13T16:02:39.110Z
+Fix filed as tw-kcv7 (incidents aren't queued). This incident closes when tw-kcv7 lands.
