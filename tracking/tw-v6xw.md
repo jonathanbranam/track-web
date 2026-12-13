@@ -2,13 +2,14 @@
 id = "tw-v6xw"
 title = "Xmas opening 1: gift size, open-after, opened at/by (admin)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-13T11:57:05.318Z"
-updated_at = "2026-12-13T12:14:18.933675Z"
+updated_at = "2026-12-13T12:16:07.020776Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "external:aide",
+    "agent:opening-data",
 ]
 ticket = "v6xw"
 +++
