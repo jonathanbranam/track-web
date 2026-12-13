@@ -2,11 +2,14 @@
 id = "tw-hf9e"
 title = 'Xmas admin: add "not under the tree" gift status'
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-13T11:53:47.014Z"
-updated_at = "2026-12-13T12:04:08.001732Z"
+updated_at = "2026-12-13T12:05:25.097743Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:not-under-tree",
+]
 ticket = "hf9e"
 +++
 
