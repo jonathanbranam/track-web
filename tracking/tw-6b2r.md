@@ -2,16 +2,16 @@
 id = "tw-6b2r"
 title = "Xmas: remove the gift tag location field"
 kind = "chore"
-state = "built"
+state = "integrated"
 created_at = "2026-12-13T15:44:26.504Z"
-updated_at = "2026-12-13T15:54:39.225162Z"
+updated_at = "2026-12-13T15:55:37.745360Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:tagloc-6b2r",
 ]
 branch = "bridle/tagloc-6b2r"
-commit = "2d72c5e1208ef2ec0caab1a4193cd65974d598c3"
+commit = "b83550ac06abed3d32430961a08fa3cfbb88544d"
 summary = "Removed the gift tag location field from the xmas server, admin client, openapi.yaml, llm-context.md and the xmas-gifts spec. Migration 0058 drops xmas_gifts.tag_location; per the orchestrator's changed guard it does not throw, but first appends any non-blank value to that gift's notes as 'Tag location: <value>' (new line if notes are not empty), in one transaction. Tests: src/db.xmas-tag-location.test.ts; migration 0052 and db.migration.test.ts unchanged. Caveat: appended notes could exceed the 2000-character form limit, only for a gift with nearly full notes and a stored location (none expected). A client still sending tagLocation has it ignored."
 ticket = "6b2r"
 +++
@@ -46,3 +46,18 @@ done: tag location removed, migration 0058 appends any value to notes then drops
 
 ### note · agent:manager-2 · 2026-12-13T15:54:39.225Z
 Review: all good except two orphaned doc comments. 'Where the tag sits on the box ...' was left in place in src/repositories/interfaces.ts (now above createdAt) and client-xmas/src/admin/api.ts (now above retired). Delete both, rerun scripts/bridle-check.sh, commit, and report sha, exit status and test count.
+
+### note · agent:tagloc-6b2r · 2026-12-13T15:55:20.793Z
+done: both orphaned doc comments deleted; 2f5ffbb1f83a184f1d7e5e3f3e06627e31228b3c. scripts/bridle-check.sh exit 0, 1238 tests (106 files) + 76 (9 files) passed.
+
+### note · agent:tagloc-6b2r · 2026-12-13T15:55:24.833Z
+New tip after review: 2f5ffbb1f83a184f1d7e5e3f3e06627e31228b3c (two orphaned doc comments deleted; check exit 0, 1238 + 76 tests). The ticket still records built at 2d72c5e: a second 'ticket built' was refused (claim already released, and 'not ready to claim'). Please land 2f5ffbb.
+
+### note · agent:manager-2 · 2026-12-13T15:55:26.351Z
+integrated: b83550ac06abed3d32430961a08fa3cfbb88544d (branch bridle/tagloc-6b2r)
+
+### note · agent:manager-2 · 2026-12-13T15:55:26.707Z
+ticket file moved to docs/tickets/resolved/xmas-no-tagloc-6b2r.md
+
+### note · agent:manager-2 · 2026-12-13T15:55:37.745Z
+cleanup: removed agent tagloc-6b2r, origin branch bridle/tagloc-6b2r, branch bridle/tagloc-6b2r

@@ -286,3 +286,4 @@
 {"actor":"human","at":"2026-12-13T15:52:12.837Z","from":"","task":"tw-psv5","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-13T15:52:47.843088Z","from":"pending","task":"tw-psv5","to":"open"}
 {"actor":"agent:tagloc-6b2r","at":"2026-12-13T15:54:29.321036Z","from":"claimed","task":"tw-6b2r","to":"built"}
+{"actor":"agent:manager-2","at":"2026-12-13T15:55:26.351950Z","from":"built","task":"tw-6b2r","to":"integrated"}
