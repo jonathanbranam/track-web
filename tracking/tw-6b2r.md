@@ -2,14 +2,17 @@
 id = "tw-6b2r"
 title = "Xmas: remove the gift tag location field"
 kind = "chore"
-state = "claimed"
+state = "built"
 created_at = "2026-12-13T15:44:26.504Z"
-updated_at = "2026-12-13T15:51:55.147777Z"
+updated_at = "2026-12-13T15:54:39.225162Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:tagloc-6b2r",
 ]
+branch = "bridle/tagloc-6b2r"
+commit = "2d72c5e1208ef2ec0caab1a4193cd65974d598c3"
+summary = "Removed the gift tag location field from the xmas server, admin client, openapi.yaml, llm-context.md and the xmas-gifts spec. Migration 0058 drops xmas_gifts.tag_location; per the orchestrator's changed guard it does not throw, but first appends any non-blank value to that gift's notes as 'Tag location: <value>' (new line if notes are not empty), in one transaction. Tests: src/db.xmas-tag-location.test.ts; migration 0052 and db.migration.test.ts unchanged. Caveat: appended notes could exceed the 2000-character form limit, only for a gift with nearly full notes and a stored location (none expected). A client still sending tagLocation has it ignored."
 ticket = "6b2r"
 +++
 
@@ -31,3 +34,15 @@ Guard changed (orchestrator, after manager-2's point that a throwing migration s
 
 ### note · agent:manager-2 · 2026-12-13T15:51:55.147Z
 Guard changed (from the orchestrator, supersedes the brief): the migration must NOT throw. Before dropping the column, append any non-empty tag_location to that gift's notes as 'Tag location: <value>' (on a new line if notes are not empty), then drop the column. Test it: with data (empty and non-empty notes) and with empty or NULL values.
+
+### note · agent:tagloc-6b2r · 2026-12-13T15:54:27.641Z
+Verified on a throwaway instance (server 3217, xmas client 6217, own database, now stopped and deleted). Screenshots at 390px and 1280px in /Volumes/Data/work/track-web-workspace/screenshots/tw-6b2r/: new-gift-form-390.png, new-gift-form-1280.png, gift-page-390.png, gift-page-1280.png, edit-form-390.png, edit-form-1280.png, gift-list-390.png, gift-list-1280.png (gift cards). No Tag location field or row on any of them.
+
+### note · agent:tagloc-6b2r · 2026-12-13T15:54:29.321Z
+built: 2d72c5e1208ef2ec0caab1a4193cd65974d598c3 (branch bridle/tagloc-6b2r)
+
+### note · agent:tagloc-6b2r · 2026-12-13T15:54:29.346Z
+done: tag location removed, migration 0058 appends any value to notes then drops the column (no throw); 2d72c5e1208ef2ec0caab1a4193cd65974d598c3. scripts/bridle-check.sh exit 0, 1238 tests passed (106 files) + 76 (9 files). Clicked on a throwaway instance: created a gift (What it is, Notes) on New gift, opened its page, Edit, changed Notes and saved, back to the Gifts list; no Tag location anywhere, save worked, no console errors. Screenshots at 390 and 1280 in /Volumes/Data/work/track-web-workspace/screenshots/tw-6b2r/ (new-gift-form, gift-page, edit-form, gift-list). The migration path with stored data is covered by tests only, not in the browser.
+
+### note · agent:manager-2 · 2026-12-13T15:54:39.225Z
+Review: all good except two orphaned doc comments. 'Where the tag sits on the box ...' was left in place in src/repositories/interfaces.ts (now above createdAt) and client-xmas/src/admin/api.ts (now above retired). Delete both, rerun scripts/bridle-check.sh, commit, and report sha, exit status and test count.
