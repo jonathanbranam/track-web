@@ -4,7 +4,7 @@ title = "Production xmas site crashing after the f287f5b deploy"
 kind = "incident"
 state = "open"
 created_at = "2026-12-13T15:52:12.837Z"
-updated_at = "2026-12-13T15:53:00.509067Z"
+updated_at = "2026-12-13T15:53:27.312600Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "psv5"
@@ -19,3 +19,6 @@ readied by external:orchestrator
 
 ### note · external:aide · 2026-12-13T15:53:00.509Z
 Aide, cause found (timeline, all UTC 2026-12-13): /api/version flipped to f287f5b at 15:49:30 (server build+restart first), then the clients rebuilt one by one: time 15:49:45, watch 15:49:57, trips 15:50:16, play 15:50:26, games 15:50:43, admin 15:50:53, me 15:51:02, home 15:51:11, talks 15:51:22, xmas 15:51:32 (asset Last-Modified). The human saw crashes in that ~2 min window: the new server with the old/half-written xmas client. Up again once xmas finished. The human: "i odn't think the deply was actually done" - right. Aide reported 'live' at the version flip, too early. Likely no code fix needed; possible follow-ups: build clients before restarting the server (scripts/build-deploy.sh) so the window closes, and have /api/version (or a deploy-done marker) report when the whole deploy is finished.
+
+### note · external:orchestrator · 2026-12-13T15:53:27.312Z
+Cause (orchestrator, from scripts/build-deploy.sh): the order is the other way round from a restart-first reading. The script writes version.json first (so /api/version showed f287f5b at 15:49:30, build start), then runs build:talks, build:xmas ... in place while the OLD server keeps serving those dist folders, and restarts pm2 last. Between the xmas build emptying its outDir and finishing (about 15:49:30 to 15:51:32) the live site served a half-built bundle: that is the crash window. Not the opening code. Fix forward in this ticket: build each client into a temporary dir and swap it in atomically (rename) after it succeeds, so the live dist is never partial; write version.json at the end. Check: a test or script check that the live dist dirs are never emptied during the build; note the change in docs. Sonnet.
