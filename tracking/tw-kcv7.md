@@ -2,9 +2,9 @@
 id = "tw-kcv7"
 title = "Deploy: build clients into a temp dir and swap, so the live site is never half-built"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-13T16:02:32.527Z"
-updated_at = "2026-12-13T16:02:43.565169Z"
+updated_at = "2026-12-13T16:10:25.877123Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
