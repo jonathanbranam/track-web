@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { adminApi, ApiError, type Gift } from './api'
+import { useEffect, useState } from 'react'
+import { adminApi, ApiError, type Gift, type Size } from './api'
 import { confirmDeleteGift } from './deleteTag'
 import { familyNames, giftChanges, parseTagInput, STATUSES, type Status } from './logic'
+import { OpenAfterSelect, SizeSelect } from './OpeningSelects'
 import PaperField, { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
 import { useFamily } from './useFamily'
@@ -22,6 +23,10 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
   const [status, setStatus] = useState<Status>(gift?.status ?? 'not_purchased')
   const [notes, setNotes] = useState(gift?.notes ?? '')
   const [tagLocation, setTagLocation] = useState(gift?.tagLocation ?? '')
+  const [size, setSize] = useState<Size | null>(gift?.size ?? null)
+  const [openAfter, setOpenAfter] = useState(gift?.openAfter ?? null)
+  const [gifts, setGifts] = useState<Gift[]>()
+  const [giftsError, setGiftsError] = useState('')
   const [tagInput, setTagInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -30,12 +35,16 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
   const names = [...(family?.recipients ?? familyNames(family))]
   if (gift?.recipient && !names.includes(gift.recipient)) names.push(gift.recipient)
 
+  useEffect(() => {
+    adminApi.gifts().then((r) => setGifts(r.gifts), (e: Error) => setGiftsError(e.message))
+  }, [])
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      const changes = giftChanges({ recipient, note, paper, status, notes, tagLocation })
+      const changes = giftChanges({ recipient, note, paper, status, notes, tagLocation, size, openAfter })
       if (!gift && withTag && tagInput.trim()) {
         const publicId = parseTagInput(tagInput)
         if (!publicId) throw new Error('Type a tag ID or its https://xmas.branam.us/g/ link')
@@ -132,6 +141,15 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
         </select>
       </label>
       {gift && <PaperField paper={paper} onChange={setPaper} />}
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-gray-400">Size of the box</span>
+        <SizeSelect className={field} value={size} onChange={setSize} />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm text-gray-400">Open after (box ID, paper)</span>
+        <OpenAfterSelect className={field} gifts={gifts} giftId={gift?.id} value={openAfter} onChange={setOpenAfter} />
+        {giftsError && <span role="alert" className="text-sm text-red-400">Gifts not loaded: {giftsError}</span>}
+      </label>
       <div className="flex flex-col gap-1">
         <span className="text-sm text-gray-400">Recipient (optional)</span>
         {problem && <p role="alert" className="text-amber-300">{problem}</p>}

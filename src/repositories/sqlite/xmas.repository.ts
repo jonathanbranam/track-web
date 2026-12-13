@@ -13,6 +13,7 @@ import type {
   XmasImportSplit,
   XmasPlayer,
   XmasRetireResult,
+  XmasSize,
   XmasReset,
   XmasScan,
   XmasMyGift,
@@ -41,6 +42,10 @@ interface GiftRow {
   created_at: string
   retired_at: string | null
   open_set: number | null
+  size: XmasSize | null
+  open_after: number | null
+  opened_at: string | null
+  opened_by: number | null
 }
 
 interface ScanRow {
@@ -143,7 +148,8 @@ export class SqliteXmasRepository implements IXmasRepository {
     const tag = publicId.toLowerCase()
     return this.db.transaction(() => {
       // The gift's scans go with it (ON DELETE CASCADE).
-      this.db.prepare('DELETE FROM xmas_gifts WHERE public_id = ?').run(tag)
+      const gift = this.getGiftByPublicId(tag)
+      if (gift) this.removeGift(gift.id)
       return this.db.prepare('DELETE FROM xmas_tags WHERE public_id = ?').run(tag).changes > 0
     })()
   }
@@ -257,7 +263,13 @@ export class SqliteXmasRepository implements IXmasRepository {
     recipient: string | null,
     note: string | null,
     paper: string | null = null,
-    extra: { status?: XmasStatus; notes?: string | null; tagLocation?: string | null } = {}
+    extra: {
+      status?: XmasStatus
+      notes?: string | null
+      tagLocation?: string | null
+      size?: XmasSize | null
+      openAfter?: number | null
+    } = {}
   ): XmasCreateGiftResult {
     const tag = publicId?.toLowerCase() ?? null
     return this.db.transaction((): XmasCreateGiftResult => {
@@ -277,6 +289,10 @@ export class SqliteXmasRepository implements IXmasRepository {
         extra.notes ?? null,
         extra.tagLocation ?? null
       )
+      // A new gift has nothing after it, so no loop is possible here.
+      this.db
+        .prepare('UPDATE xmas_gifts SET size = ?, open_after = ? WHERE id = ?')
+        .run(extra.size ?? null, extra.openAfter ?? null, id)
       // A tag on a gift has been written.
       if (tag !== null) this.markWritten(tag)
       return { ok: true, gift: this.getGift(id)! }
@@ -324,7 +340,35 @@ export class SqliteXmasRepository implements IXmasRepository {
     if (!gift) return false
     // The scans go with it (ON DELETE CASCADE).
     if (gift.publicId) return this.deleteTag(gift.publicId)
+    return this.db.transaction(() => this.removeGift(id))()
+  }
+
+  // Gifts that came after a deleted one come after the one before it, so the order holds.
+  private removeGift(id: number): boolean {
+    this.db
+      .prepare('UPDATE xmas_gifts SET open_after = (SELECT open_after FROM xmas_gifts WHERE id = ?) WHERE open_after = ?')
+      .run(id, id)
     return this.db.prepare('DELETE FROM xmas_gifts WHERE id = ?').run(id).changes > 0
+  }
+
+  openAfterLoops(id: number, openAfter: number): boolean {
+    const before = this.db.prepare('SELECT open_after FROM xmas_gifts WHERE id = ?').pluck()
+    const seen = new Set<number>()
+    for (let at: number | null | undefined = openAfter; at != null && !seen.has(at); at = before.get(at) as number | null | undefined) {
+      if (at === id) return true
+      seen.add(at)
+    }
+    return false
+  }
+
+  clearOpened(id: number): XmasGift | null {
+    this.db
+      .prepare(
+        `UPDATE xmas_gifts SET opened_at = NULL, opened_by = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+          WHERE id = ?`
+      )
+      .run(id)
+    return this.getGift(id)
   }
 
   updateGift(id: number, changes: XmasGiftChanges): XmasGift | null {
@@ -332,7 +376,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     if (!row) return null
     this.db
       .prepare(
-        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, tag_location = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, tag_location = ?, size = ?, open_after = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           WHERE id = ?`
       )
       .run(
@@ -342,6 +386,8 @@ export class SqliteXmasRepository implements IXmasRepository {
         changes.status ?? row.status,
         changes.notes === undefined ? row.notes : changes.notes,
         changes.tagLocation === undefined ? row.tag_location : changes.tagLocation,
+        changes.size === undefined ? row.size : changes.size,
+        changes.openAfter === undefined ? row.open_after : changes.openAfter,
         id
       )
     if (changes.openWith !== undefined) this.setOpenWith(id, changes.openWith)
@@ -496,6 +542,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       .all() as { id: number; open_set: number }[]
     for (const g of linked) sets.set(g.open_set, [...(sets.get(g.open_set) ?? []), g.id])
     const admin = this.adminName()
+    const userName = this.db.prepare('SELECT COALESCE(display_name, email) FROM users WHERE id = ?').pluck()
     return rows.map((r) => ({
       id: r.id,
       publicId: r.public_id,
@@ -509,6 +556,11 @@ export class SqliteXmasRepository implements IXmasRepository {
       createdAt: r.created_at,
       retired: r.retired_at !== null,
       openWith: (r.open_set === null ? [] : sets.get(r.open_set)!).filter((id) => id !== r.id),
+      size: r.size,
+      openAfter: r.open_after,
+      openedAt: r.opened_at,
+      openedBy: r.opened_by,
+      openedByName: r.opened_by === null ? null : ((userName.get(r.opened_by) as string | undefined) ?? null),
       scans: byGift.get(r.id) ?? [],
     }))
   }

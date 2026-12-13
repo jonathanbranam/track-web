@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas admin: each gift has a box size (S, M, L) and an optional "Open after" gift, on the gift page and gift form; loops are refused, and an opened gift shows when and by whom with Undo. No player screens yet (tw-v6xw).
 - Xmas admin Gifts list: a "Not under the tree" choice in the status filter shows every gift not yet under the tree, kept in the URL like the other filters (tw-hf9e).
 - Xmas admin: link gifts that must be opened together (one set per group; "Open together with" on the gift page, a "Linked" mark in the Gifts list, `openWith` in the admin gift API). Nothing changes for players (tw-5p33).
 - Xmas Connections: the admin can mark one word of a grid as a broken tile; it shows TILE LOST for the whole game, can still be picked, and its word is never sent to players until its group is found (tw-4ddp).

@@ -56,6 +56,11 @@ components:
           type: array
           items: { type: integer }
           description: "IDs of the other gifts to open at the same time as this one (the rest of its set); empty by default. Admin only."
+        size: { type: string, enum: [S, M, L], nullable: true, description: Size of the box }
+        openAfter: { type: integer, nullable: true, description: ID of the gift to be opened before this one }
+        openedAt: { type: string, format: date-time, nullable: true, description: When the gift was opened }
+        openedBy: { type: integer, nullable: true, description: User ID of who opened it }
+        openedByName: { type: string, nullable: true }
         scans:
           type: array
           items:
@@ -64,7 +69,7 @@ components:
               userId: { type: integer }
               userName: { type: string }
               scannedAt: { type: string, format: date-time }
-      required: [id, publicId, boxId, recipient, note, paper, status, notes, tagLocation, createdAt, url, retired, openWith, scans]
+      required: [id, publicId, boxId, recipient, note, paper, status, notes, tagLocation, createdAt, url, retired, openWith, size, openAfter, openedAt, openedBy, openedByName, scans]
 
     XmasStatus:
       type: string
@@ -6276,6 +6281,8 @@ paths:
                 status: { $ref: '#/components/schemas/XmasStatus' }
                 notes: { type: string, nullable: true, maxLength: 2000 }
                 tagLocation: { type: string, nullable: true, maxLength: 200 }
+                size: { type: string, enum: [S, M, L], nullable: true }
+                openAfter: { type: integer, nullable: true, description: An existing gift to be opened before this one }
                 recipient: { type: string, nullable: true, maxLength: 50 }
                 note: { type: string, nullable: true, maxLength: 200 }
                 paper: { type: string, nullable: true, maxLength: 100 }
@@ -6543,6 +6550,13 @@ paths:
                     The other gifts in this gift's set (gifts to open together). Listing a gift from another set
                     joins the two sets; a current member left out is linked to none. An empty list or null takes
                     only this gift out. Unknown IDs and the gift's own ID are refused (422) and nothing changes.
+                size: { type: string, enum: [S, M, L], nullable: true }
+                openAfter:
+                  type: integer
+                  nullable: true
+                  description: >-
+                    The gift to be opened before this one. An unknown ID, the gift's own ID or a choice that
+                    would make a loop is refused (422) and nothing changes.
       responses:
         '200':
           description: The updated gift
@@ -6556,6 +6570,30 @@ paths:
         '403': { description: Not the admin }
         '404': { description: No such gift }
         '422': { description: Invalid ID or body }
+
+  /api/xmas/admin/gifts/{id}/opened:
+    delete:
+      tags: [Xmas]
+      summary: Undo "opened" by clearing openedAt and openedBy (admin)
+      operationId: clearXmasGiftOpened
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gift: { $ref: '#/components/schemas/XmasGift' }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: No such gift }
+        '422': { description: Invalid ID }
 
   /api/xmas/admin/gifts/{id}/retire:
     post:

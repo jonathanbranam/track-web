@@ -935,6 +935,9 @@ export interface IOrbitalLevelRepository {
 
 export type { XmasStatus }
 
+export const XMAS_SIZES = ['S', 'M', 'L'] as const
+export type XmasSize = (typeof XMAS_SIZES)[number]
+
 export interface XmasTag {
   publicId: string
   /** On a gift, or a place tag. */
@@ -972,6 +975,12 @@ export interface XmasGift {
   retired: boolean
   /** IDs of the other gifts to open with this one: the rest of its set. */
   openWith: number[]
+  size: XmasSize | null
+  /** The gift to be opened before this one. */
+  openAfter: number | null
+  openedAt: string | null
+  openedBy: number | null
+  openedByName: string | null
   scans: XmasScan[]
 }
 
@@ -997,6 +1006,8 @@ export interface XmasGiftChanges {
   tagLocation?: string | null
   /** Replaces the other gifts in this gift's set; see updateGift. */
   openWith?: number[]
+  size?: XmasSize | null
+  openAfter?: number | null
 }
 
 /** One gift to import; a gift made this way has no tag. */
@@ -1292,8 +1303,12 @@ export interface IXmasRepository {
     recipient: string | null,
     note: string | null,
     paper?: string | null,
-    extra?: { status?: XmasStatus; notes?: string | null; tagLocation?: string | null }
+    extra?: { status?: XmasStatus; notes?: string | null; tagLocation?: string | null; size?: XmasSize | null; openAfter?: number | null }
   ): XmasCreateGiftResult
+  /** Whether making `openAfter` come before gift `id` would loop back to `id`. */
+  openAfterLoops(id: number, openAfter: number): boolean
+  /** Clears opened at and by; null when there is no such gift. */
+  clearOpened(id: number): XmasGift | null
   /** Which entries are new, and which duplicate a gift (or an earlier entry) by name and recipient. */
   splitImport(gifts: XmasGiftImport[]): XmasImportSplit
   /** Create untagged gifts, all or none, in order. */

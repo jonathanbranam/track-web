@@ -1311,6 +1311,19 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE xmas_gifts ADD COLUMN open_set INTEGER')
     },
   },
+  {
+    // Present opening: box size (S, M or L), the gift to be opened before this one,
+    // and when and by whom it was opened. All NULL until set.
+    id: '0056_xmas_gift_opening',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_gifts ADD COLUMN size TEXT;
+        ALTER TABLE xmas_gifts ADD COLUMN open_after INTEGER;
+        ALTER TABLE xmas_gifts ADD COLUMN opened_at TEXT;
+        ALTER TABLE xmas_gifts ADD COLUMN opened_by INTEGER;
+      `)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

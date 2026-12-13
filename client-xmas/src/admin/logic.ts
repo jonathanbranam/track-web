@@ -1,5 +1,5 @@
 // Pure helpers for the admin screens.
-import type { Family, Gift, GiftChanges } from './api'
+import type { Family, Gift, GiftChanges, Size } from './api'
 
 /** Router state on in-app links to /g/<id>, so they are not taken for a tag scan. */
 export const IN_APP = { inApp: true }
@@ -148,7 +148,7 @@ export function urlCsv(tags: { publicId: string; url: string }[]): string {
 }
 
 /** What the gift form saves: trimmed, with blank fields cleared. */
-export function giftChanges(form: { recipient: string | null; note: string; paper: string; status: Status; notes: string; tagLocation: string }): GiftChanges {
+export function giftChanges(form: { recipient: string | null; note: string; paper: string; status: Status; notes: string; tagLocation: string; size: Size | null; openAfter: number | null }): GiftChanges {
   return {
     recipient: form.recipient,
     note: form.note.trim() || null,
@@ -156,7 +156,23 @@ export function giftChanges(form: { recipient: string | null; note: string; pape
     status: form.status,
     notes: form.notes.trim() || null,
     tagLocation: form.tagLocation.trim() || null,
+    size: form.size,
+    openAfter: form.openAfter,
   }
+}
+
+export const SIZES: Size[] = ['S', 'M', 'L']
+
+/** The gifts that could be opened before gift `id`, by box ID; retired ones last. */
+export function openAfterChoices<T extends { id: number; boxId: string; retired: boolean }>(gifts: T[], id?: number): T[] {
+  return gifts
+    .filter((g) => g.id !== id)
+    .sort((a, b) => Number(a.retired) - Number(b.retired) || a.boxId.localeCompare(b.boxId))
+}
+
+/** A box is known by its box ID and paper only. */
+export function boxLabel(gift: { boxId: string; paper: string | null; retired: boolean }): string {
+  return `${gift.boxId}, ${gift.paper ?? 'no paper'}${gift.retired ? ' (retired)' : ''}`
 }
 
 /** The pick list: the papers used before, plus the current one if it is not among them. */

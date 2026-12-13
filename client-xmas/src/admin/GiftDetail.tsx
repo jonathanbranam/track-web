@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { adminApi, type Gift } from './api'
 import { confirmDeleteGift } from './deleteTag'
 import GiftForm from './GiftForm'
+import OpeningRows from './OpeningRows'
 import { formatScanTime, paperOptions, statusLabel, STATUSES, type Status } from './logic'
 import OpenTogether from './OpenTogether'
 import { field } from './PaperField'
@@ -173,6 +174,7 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
                 </>
               )}
             </dd>
+            <OpeningRows gift={gift} onChange={onChange} />
             <dt className="text-gray-400">Recipient</dt>
             <dd className={gift.recipient ? '' : 'text-amber-300'}>{gift.recipient ?? 'No recipient yet'}</dd>
             <dt className="text-gray-400">Notes</dt>

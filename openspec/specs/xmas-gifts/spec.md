@@ -159,6 +159,25 @@ The admin gift page SHALL have an "Open together with" list showing each linked 
 - **WHEN** the admin removes C from the list on A's page, A, B and C being one set
 - **THEN** A and B list each other and C lists none
 
+### Requirement: Box size
+Every gift SHALL have an optional size, `S`, `M` or `L`, set on create, on the gift's Edit form or on the admin gift page (which saves it as soon as it is picked). The gift import does not take it.
+
+### Requirement: Opening order
+Every gift SHALL have an optional "open after": one other gift to be opened before it. It SHALL be set on create, on the gift's Edit form or on the admin gift page, where the earlier gift is picked and named by its box ID and paper only. An unknown gift, the gift itself, or a choice that would make the chain loop back SHALL be refused with a clear message and nothing changed. Retiring a gift SHALL keep the order. Deleting a gift SHALL make the gifts after it come after the one before it (or after none).
+
+#### Scenario: Loop refused
+- **WHEN** B is opened after A, C after B, and the admin sets A to open after C
+- **THEN** it is refused and A keeps no "open after"
+
+#### Scenario: Deleting the middle of a chain
+- **WHEN** B is opened after A, C after B, and B is deleted
+- **THEN** C is opened after A
+
+### Requirement: Opened
+Every gift SHALL record when it was opened and by whom, both empty until it is opened; this is not a status. The admin gift page SHALL show them when set, with an Undo that clears both (`DELETE /api/xmas/admin/gifts/:id/opened`).
+
+Size, open-after and opened SHALL appear only in admin responses (`/api/xmas/admin/*`).
+
 ### Requirement: Gift status and notes
 Every gift SHALL have a status, in this order: Not purchased, Ordered, Delivered, In hand, Wrapped, Under the tree. Any status SHALL be changeable to any other. Every gift SHALL have free-text notes (at most 2000 characters). A gift created without a tag SHALL default to Not purchased, one created on a tag to Wrapped; gifts that existed before statuses are Wrapped.
 

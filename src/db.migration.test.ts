@@ -207,3 +207,18 @@ describe('0055 xmas gift open set migration', () => {
     expect(db.prepare('SELECT * FROM xmas_gifts').get()).toEqual({ ...before, open_set: null })
   })
 })
+
+describe('0056 xmas gift opening migration', () => {
+  it('adds empty opening fields and leaves existing gifts as they were', () => {
+    const db = new Database(':memory:')
+    runThrough(db, '0055_xmas_gift_open_set')
+    db.prepare("INSERT INTO xmas_gifts (box_id, note, recipient, notes, open_set) VALUES ('abcd', 'Lego', 'Sam', 'blue', 1)").run()
+    const before = db.prepare('SELECT * FROM xmas_gifts').get() as object
+
+    runOnly(db, '0056_xmas_gift_opening')
+
+    expect(db.prepare('SELECT * FROM xmas_gifts').get()).toEqual({
+      ...before, size: null, open_after: null, opened_at: null, opened_by: null,
+    })
+  })
+})

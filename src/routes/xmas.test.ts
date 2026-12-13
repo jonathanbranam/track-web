@@ -558,6 +558,72 @@ describe('xmas routes', () => {
     expect((await send(player, 'PATCH', `/admin/gifts/${a}`, { openWith: [b] })).status).toBe(403)
   })
 
+  it('keeps size and open-after, refusing loops', async () => {
+    const make = async (note: string, extra: object = {}) =>
+      ((await (await send(admin, 'POST', '/admin/gifts', { note, ...extra })).json()) as { gift: { id: number } }).gift.id
+    const patch = (id: number, body: object) => send(admin, 'PATCH', `/admin/gifts/${id}`, body)
+    const read = async (id: number) =>
+      ((await (await send(admin, 'GET', `/admin/gifts/${id}`)).json()) as { gift: { size: string | null; openAfter: number | null } }).gift
+
+    const a = await make('first')
+    expect(await read(a)).toMatchObject({ size: null, openAfter: null, openedAt: null, openedBy: null, openedByName: null })
+    const b = await make('second', { size: 'S', openAfter: a })
+    const c = await make('third', { openAfter: b })
+    expect(await read(b)).toMatchObject({ size: 'S', openAfter: a })
+
+    expect((await patch(a, { size: 'L' })).status).toBe(200)
+    await patch(a, { status: 'ordered' })
+    expect(await read(a)).toMatchObject({ size: 'L' })
+    expect((await patch(a, { size: 'XL' })).status).toBe(422)
+    await patch(a, { size: null })
+    expect(await read(a)).toMatchObject({ size: null })
+
+    const refusals: [number, number, string][] = [
+      [a, a, 'A gift cannot be opened after itself'],
+      [a, b, 'That would loop: that gift is already opened after this one'],
+      [a, c, 'That would loop: that gift is already opened after this one'],
+      [a, 999999, 'No such gift to open after: 999999'],
+    ]
+    for (const [id, openAfter, error] of refusals) {
+      const res = await patch(id, { openAfter, note: 'changed' })
+      expect(res.status).toBe(422)
+      expect(await res.json()).toEqual({ error })
+    }
+    expect(await read(a)).toMatchObject({ openAfter: null, note: 'first' })
+    expect((await send(admin, 'POST', '/admin/gifts', { openAfter: 999999 })).status).toBe(422)
+    expect((await patch(999999, { openAfter: a })).status).toBe(404)
+
+    // Retiring keeps the order; deleting the middle one closes the gap.
+    await send(admin, 'POST', `/admin/gifts/${b}/retire`)
+    expect(await read(c)).toMatchObject({ openAfter: b })
+    await send(admin, 'DELETE', `/admin/gifts/${b}`)
+    expect(await read(c)).toMatchObject({ openAfter: a })
+    await send(admin, 'DELETE', `/admin/gifts/${a}`)
+    expect(await read(c)).toMatchObject({ openAfter: null })
+
+    // Deleting a gift's tag deletes the gift: the same holds.
+    const [tag] = ((await (await send(admin, 'POST', '/admin/tags', { count: 1 })).json()) as { tags: { publicId: string }[] }).tags
+    const d = await make('tagged', { publicId: tag.publicId, openAfter: c })
+    const e = await make('last', { openAfter: d })
+    await send(admin, 'DELETE', `/admin/tags/${tag.publicId}`)
+    expect(await read(e)).toMatchObject({ openAfter: c })
+  })
+
+  it('shows who opened a gift and undoes it', async () => {
+    const { gift: made } = (await (await send(admin, 'POST', '/admin/gifts', { note: 'opened one' })).json()) as { gift: { id: number } }
+    db.prepare("UPDATE xmas_gifts SET opened_at = '2026-12-25T14:00:00.000Z', opened_by = ? WHERE id = ?").run(playerId, made.id)
+    expect(await (await send(admin, 'GET', `/admin/gifts/${made.id}`)).json()).toMatchObject({
+      gift: { openedAt: '2026-12-25T14:00:00.000Z', openedBy: playerId, openedByName: 'Sam' },
+    })
+
+    const path = `/admin/gifts/${made.id}/opened`
+    expect((await send(player, 'DELETE', path)).status).toBe(403)
+    expect(await (await send(admin, 'DELETE', path)).json()).toMatchObject({
+      gift: { openedAt: null, openedBy: null, openedByName: null },
+    })
+    expect((await send(admin, 'DELETE', '/admin/gifts/999999/opened')).status).toBe(404)
+  })
+
   it('imports a list of gifts, all or none', async () => {
     const count = () => db.prepare('SELECT COUNT(*) FROM xmas_gifts').pluck().get() as number
     const before = count()

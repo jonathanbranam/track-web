@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary } from './logic'
+import { retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary, boxLabel, openAfterChoices } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -66,14 +66,27 @@ describe('admin logic', () => {
   })
 
   it('saves trimmed fields and clears blank ones', () => {
-    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ', status: 'ordered', notes: ' ', tagLocation: '  ' })).toEqual({
+    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ', status: 'ordered', notes: ' ', tagLocation: '  ', size: 'M', openAfter: 7 })).toEqual({
       recipient: null,
       note: 'Lego Castle',
       paper: null,
       status: 'ordered',
       notes: null,
       tagLocation: null,
+      size: 'M',
+      openAfter: 7,
     })
+  })
+
+  it('offers every other gift to open after, by box ID, retired last', () => {
+    const gifts = [
+      { id: 1, boxId: 'WXYZ', paper: null, retired: false },
+      { id: 2, boxId: 'ABCD', paper: 'mario santa', retired: true },
+      { id: 3, boxId: 'MNPK', paper: 'pastel trees', retired: false },
+    ]
+    expect(openAfterChoices(gifts).map((g) => g.id)).toEqual([3, 1, 2])
+    expect(openAfterChoices(gifts, 3).map((g) => g.id)).toEqual([1, 2])
+    expect(gifts.map(boxLabel)).toEqual(['WXYZ, no paper', 'ABCD, mario santa (retired)', 'MNPK, pastel trees'])
   })
 
   it('matches a typed paper to the pick list, ignoring case', () => {
@@ -115,7 +128,7 @@ describe('admin logic', () => {
   describe('gift filter', () => {
     const gift = (over: Partial<Gift>): Gift => ({
       id: 1, publicId: 'abc4', boxId: 'K7M2', recipient: null, note: null, paper: null,
-      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, tagLocation: null, openWith: [], ...over,
+      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, tagLocation: null, openWith: [], size: null, openAfter: null, openedAt: null, openedBy: null, openedByName: null, ...over,
     })
     const gifts = [
       gift({ id: 1, boxId: 'K7M2', publicId: 'abc4', recipient: 'Sam', note: 'Lego Castle', paper: 'Black Trees' }),

@@ -14,6 +14,8 @@ import type { SystemPage } from '../player/system'
 
 export type { Status }
 
+export type Size = 'S' | 'M' | 'L'
+
 export interface Gift {
   id: number
   /** Null while the gift has no tag. */
@@ -30,6 +32,12 @@ export interface Gift {
   url: string | null
   /** IDs of the other gifts to open with this one. */
   openWith: number[]
+  size: Size | null
+  /** ID of the gift to be opened before this one. */
+  openAfter: number | null
+  openedAt: string | null
+  openedBy: number | null
+  openedByName: string | null
   scans: { userId: number; userName: string; scannedAt: string }[]
 }
 
@@ -40,6 +48,8 @@ export interface GiftChanges {
   status: Status
   notes: string | null
   tagLocation: string | null
+  size: Size | null
+  openAfter: number | null
 }
 
 /** What happens to the tag a gift had when it gets another. */
@@ -254,6 +264,9 @@ export const adminApi = {
   setPaper: (id: number, paper: string | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { paper }),
   setStatus: (id: number, status: Status) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { status }),
   setOpenWith: (id: number, openWith: number[]) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { openWith }),
+  setSize: (id: number, size: Size | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { size }),
+  setOpenAfter: (id: number, openAfter: number | null) => request<{ gift: Gift }>(`/gifts/${id}`, 'PATCH', { openAfter }),
+  clearOpened: (id: number) => request<{ gift: Gift }>(`/gifts/${id}/opened`, 'DELETE'),
   deleteGift: (id: number) => request<{ deleted: boolean }>(`/gifts/${id}`, 'DELETE'),
   importGifts: (gifts: unknown) => request<{ gifts: Gift[]; skipped: SkippedGift[] }>('/gifts/import', 'POST', { gifts }),
   updateGift: (id: number, changes: GiftChanges) =>

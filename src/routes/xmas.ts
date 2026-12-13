@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { IApiTokenRepository, ISessionRepository, IXmasRepository, XmasGift } from '../repositories/interfaces'
+import { XMAS_SIZES, type IApiTokenRepository, type ISessionRepository, type IXmasRepository, type XmasGift } from '../repositories/interfaces'
 import { createRequireAdminOrAdminTokenMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
@@ -23,6 +23,8 @@ const recipientSchema = z.string().trim().min(1).max(50).nullable().optional()
 const noteSchema = z.string().trim().max(200).nullable().optional()
 const paperSchema = z.string().trim().max(100).nullable().optional()
 
+const noGiftToOpenAfter = (id: number) => `No such gift to open after: ${id}`
+
 const createTagsSchema = z.object({ count: z.number().int().min(1).max(200).default(80) })
 const notesSchema = z.string().trim().max(2000).nullable().optional()
 const tagLocationSchema = z.string().trim().max(200).nullable().optional()
@@ -34,6 +36,8 @@ const giftFields = {
   status: statusSchema,
   notes: notesSchema,
   tagLocation: tagLocationSchema,
+  size: z.enum(XMAS_SIZES).nullable().optional(),
+  openAfter: z.number().int().nullable().optional(),
 }
 
 const createGiftSchema = z.object({ publicId: z.string().trim().min(1).max(20).nullish(), ...giftFields })
@@ -296,11 +300,14 @@ export function createXmasRouter(
   router.get('/admin/papers', (c) => c.json({ papers: xmasRepo.listPapers() }))
 
   router.post('/admin/gifts', validate(createGiftSchema), (c) => {
-    const { publicId, recipient, note, paper, status, notes, tagLocation } = c.req.valid('json')
+    const { publicId, recipient, note, paper, status, notes, tagLocation, size, openAfter } = c.req.valid('json')
+    if (openAfter != null && !xmasRepo.getGift(openAfter)) return c.json({ error: noGiftToOpenAfter(openAfter) }, 422)
     const result = xmasRepo.createGift(publicId ?? null, recipient ?? null, note || null, paper || null, {
       status,
       notes: notes || null,
       tagLocation: tagLocation || null,
+      size,
+      openAfter,
     })
     if (!result.ok) {
       return result.error === 'unknown-tag'
@@ -421,7 +428,14 @@ export function createXmasRouter(
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
-    const { recipient, note, paper, status, notes, tagLocation, openWith } = c.req.valid('json')
+    const { recipient, note, paper, status, notes, tagLocation, openWith, size, openAfter } = c.req.valid('json')
+    if (openAfter != null) {
+      if (openAfter === id) return c.json({ error: 'A gift cannot be opened after itself' }, 422)
+      if (!xmasRepo.getGift(openAfter)) return c.json({ error: noGiftToOpenAfter(openAfter) }, 422)
+      if (xmasRepo.openAfterLoops(id, openAfter)) {
+        return c.json({ error: 'That would loop: that gift is already opened after this one' }, 422)
+      }
+    }
     if (openWith?.length) {
       if (openWith.includes(id)) return c.json({ error: 'A gift cannot be opened together with itself' }, 422)
       const unknown = openWith.filter((other) => !xmasRepo.getGift(other))
@@ -430,12 +444,23 @@ export function createXmasRouter(
     const gift = xmasRepo.updateGift(id, {
       openWith: openWith === null ? [] : openWith,
       tagLocation: tagLocation === '' ? null : tagLocation,
+      size,
+      openAfter,
       recipient,
       status,
       notes: notes === '' ? null : notes,
       note: note === '' ? null : note,
       paper: paper === '' ? null : paper,
     })
+    if (!gift) return c.json({ error: 'No such gift' }, 404)
+    return c.json({ gift: adminGift(gift) })
+  })
+
+  // Undo of "opened".
+  router.delete('/admin/gifts/:id/opened', (c) => {
+    const id = giftId(c)
+    if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
+    const gift = xmasRepo.clearOpened(id)
     if (!gift) return c.json({ error: 'No such gift' }, 404)
     return c.json({ gift: adminGift(gift) })
   })
