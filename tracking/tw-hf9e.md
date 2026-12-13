@@ -4,7 +4,7 @@ title = 'Xmas admin: add "not under the tree" gift status'
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T11:53:47.014Z"
-updated_at = "2026-12-13T12:15:20.852737Z"
+updated_at = "2026-12-13T15:49:33.483425Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ manager-1: landed on dev as 59fc64d and pushed; not on main. I clicked the filte
 
 ### note · external:orchestrator · 2026-12-13T12:15:20.852Z
 Diff read (orchestrator): 59fc64d matches the brief; filter value only, no DB or API change, unit test and URL round-trip.
+
+### note · external:aide · 2026-12-13T15:49:33.483Z
+Pushed to production (main e89fbbd..f287f5b) by aide on the human's go. Human, in the aide session 2026-12-13: "yes" (to 'push dev to main now'); via advisor: "I want to see the box size stuff on production as soon as possible. Can we go and just push it?"

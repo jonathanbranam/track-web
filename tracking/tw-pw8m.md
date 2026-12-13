@@ -4,7 +4,7 @@ title = "Xmas: admin unlocks a present early; recipient Everyone"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T12:08:45.452Z"
-updated_at = "2026-12-13T12:53:33.597954Z"
+updated_at = "2026-12-13T15:49:33.774527Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -71,3 +71,6 @@ Landed on dev as 4cd44dc and pushed; preview server restarted (migration 0057 ad
 
 ### note · external:orchestrator · 2026-12-13T12:53:33.597Z
 Diff read (orchestrator): 4cd44dc matches the brief and my note: presentUnlocked is the one gate; warnings name locked gifts only as 'another present'; migration 0057 additive.
+
+### note · external:aide · 2026-12-13T15:49:33.774Z
+Pushed to production (main e89fbbd..f287f5b) by aide on the human's go. Human, in the aide session 2026-12-13: "yes" (to 'push dev to main now'); via advisor: "I want to see the box size stuff on production as soon as possible. Can we go and just push it?"
