@@ -5323,6 +5323,89 @@ paths:
         '401': { description: Not authenticated }
         '404': { description: Not on the caller's list (or viewAs is not a player) }
 
+  /api/xmas/presents:
+    get:
+      tags: [Xmas]
+      summary: Present opening, the caller's own presents to open and the family's count (family and admin; honours viewAs)
+      operationId: getXmasMyPresents
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "A player's user ID; user 1's session cookie only" }
+      responses:
+        '200':
+          description: "Outside the opening phase, mine is empty and remaining is null"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mine: { type: array, items: { $ref: '#/components/schemas/XmasPresentRef' } }
+                  remaining: { type: integer, nullable: true, description: "Presents not retired, not opened, and wrapped or under the tree" }
+        '401': { description: Not authenticated }
+        '403': { description: Not family }
+
+  /api/xmas/presents/scan/{ref}:
+    get:
+      tags: [Xmas]
+      summary: Present opening, the present of a gift on the caller's My gifts list; records nothing
+      operationId: getXmasPresentByScan
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: ref, in: path, required: true, schema: { type: integer }, description: "As in GET /api/xmas/scans" }
+        - { name: viewAs, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: The present
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  present: { $ref: '#/components/schemas/XmasPresent' }
+        '401': { description: Not authenticated }
+        '403': { description: Not family }
+        '404': { description: "Not on the caller's list, or not in the opening phase" }
+
+  /api/xmas/admin/opening:
+    get:
+      tags: [Xmas]
+      summary: Presents left to open per person with each one's next in order (admin; any phase)
+      operationId: getXmasAdminOpening
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: "Totals; name is null for gifts with no recipient, next is null when nothing of theirs is in an order"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  remaining: { type: integer }
+                  people:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string, nullable: true }
+                        remaining: { type: integer }
+                        next:
+                          nullable: true
+                          allOf:
+                            - $ref: '#/components/schemas/XmasPresentRef'
+                            - type: object
+                              properties:
+                                waitsFor:
+                                  nullable: true
+                                  allOf: [{ $ref: '#/components/schemas/XmasPresentRef' }]
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+
   /api/xmas/presents/box/{boxId}:
     get:
       tags: [Xmas]

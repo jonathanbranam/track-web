@@ -26,6 +26,7 @@ import GamePage from './game/GamePage'
 import ConnListPage from './connections/ConnListPage'
 import ConnGamePage from './connections/ConnGamePage'
 import ConnAdminPage from './admin/ConnectionsPage'
+import OpeningPage from './admin/OpeningPage'
 import { useLive } from './player/usePhase'
 import { useTheme } from './theme'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
@@ -84,6 +85,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/tags" className={navClass}>Tags</NavLink>
               <NavLink to="/write" className={navClass}>Write</NavLink>
               <NavLink to="/system" className={navClass}>System</NavLink>
+              <NavLink to="/opening" className={navClass}>Opening</NavLink>
               <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
               <NavLink to="/clues" className={navClass}>Clues</NavLink>
               <NavLink to="/groups" className={navClass}>Connections</NavLink>
@@ -166,6 +168,7 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/opening" element={page(<OpeningPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}

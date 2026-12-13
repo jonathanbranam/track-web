@@ -69,11 +69,13 @@ export interface Present extends PresentRef {
   openWith: PresentRef[]
 }
 
-/** By the box ID written on it, or by its tag. */
-export type PresentKey = { boxId: string } | { publicId: string }
+/** By the box ID written on it, by its tag, or by its reference on My gifts. */
+export type PresentKey = { boxId: string } | { publicId: string } | { ref: string }
 
 const presentUrl = (key: PresentKey, viewAs?: number, action = '') => {
-  const path = 'boxId' in key ? `box/${encodeURIComponent(key.boxId)}` : `tag/${encodeURIComponent(key.publicId)}`
+  const [by, value] =
+    'boxId' in key ? ['box', key.boxId] : 'publicId' in key ? ['tag', key.publicId] : ['scan', key.ref]
+  const path = `${by}/${encodeURIComponent(value)}`
   return `/api/xmas/presents/${path}${action}${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`
 }
 
@@ -94,4 +96,17 @@ export async function openPresent(boxId: string, wholeSet: boolean, viewAs?: num
   })
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   return (await res.json()) as { present: Present; recorded: boolean }
+}
+
+export interface MyPresents {
+  /** The caller's own presents still to be opened. */
+  mine: PresentRef[]
+  /** The family's presents still to be opened; null outside present opening. */
+  remaining: number | null
+}
+
+export async function myPresents(viewAs?: number): Promise<MyPresents> {
+  const res = await fetch(`/api/xmas/presents${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return (await res.json()) as MyPresents
 }

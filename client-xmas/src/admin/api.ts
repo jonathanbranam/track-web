@@ -1,3 +1,4 @@
+import type { PresentRef } from '../player/api'
 import type { Status } from './logic'
 
 export interface Tag {
@@ -208,7 +209,16 @@ export interface SkippedGift {
   recipient: string | null
 }
 
+export interface OpeningPerson {
+  /** Null for gifts with no recipient. */
+  name: string | null
+  remaining: number
+  /** Their next in the opening order; null when nothing of theirs is in one. */
+  next: (PresentRef & { waitsFor: PresentRef | null }) | null
+}
+
 export const adminApi = {
+  opening: () => request<{ remaining: number; people: OpeningPerson[] }>('/opening'),
   connections: () => request<AdminConnections>('/connections'),
   saveConnection: (id: number | null, body: ConnInput) =>
     id === null

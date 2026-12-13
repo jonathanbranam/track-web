@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { findPresent, openPresent, type Present, type PresentKey, type PresentRef } from './api'
+import { findPresent, myPresents, openPresent, type Present, type PresentKey, type PresentRef } from './api'
+import { usePolled } from './poll'
+import Remaining from './Remaining'
 
 const person = (p: PresentRef) => p.recipient ?? 'No name'
 const paper = (p: PresentRef) => (p.paper ? `${p.paper} paper` : 'paper not noted')
+
+// Mounted only beside a present, so nothing is asked for outside present opening.
+function FamilyCount({ viewAs }: { viewAs?: number }) {
+  const { data } = usePolled(() => myPresents(viewAs), viewAs)
+  return data && data.remaining !== null ? <Remaining count={data.remaining} /> : null
+}
 
 interface Props {
   presentKey: PresentKey
@@ -141,6 +149,8 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
           </button>
         </div>
       )}
+
+      <FamilyCount viewAs={viewAs} />
 
       <div className="flex flex-wrap justify-center gap-4">
         {back}

@@ -142,4 +142,77 @@ describe('present opening', () => {
     expect(res.body).toMatchObject({ recorded: false, present: { opened: false } })
     expect([openedBy(a), openedBy(b)]).toEqual([null, null])
   })
+
+  describe('lists and counts', () => {
+    const list = (cookie = sam, query = '') => send(cookie, 'GET', `/presents${query}`)
+    const perPerson = async () => (await send(admin, 'GET', '/admin/opening')).body
+    const person = async (name: string | null) => (await perPerson()).people.find((p: any) => p.name === name)
+    const status = (gift: XmasGift, value: 'not_purchased' | 'in_hand' | 'wrapped' | 'under_tree') =>
+      repo.updateGift(gift.id, { status: value })
+    const boxes = (res: { body: any }) => res.body.mine.map((p: any) => p.boxId)
+
+    beforeEach(() => {
+      for (const gift of [first, middle, last, b, gone]) status(gift, 'under_tree')
+      status(a, 'wrapped')
+    })
+
+    it.each(['prelaunch', 'live'])('lists and counts nothing for players in %s', async (phase) => {
+      await setPhase(phase)
+      const nothing = { status: 200, body: { mine: [], remaining: null } }
+      expect(await list(sam)).toEqual(nothing)
+      expect(await list(admin)).toEqual(nothing)
+      expect(await list(admin, `?viewAs=${samId}`)).toEqual(nothing)
+      await send(sam, 'POST', '/scans', { publicId: first.publicId })
+      const { ref } = (await send(sam, 'GET', '/scans')).body.gifts[0]
+      expect((await send(sam, 'GET', `/presents/scan/${ref}`)).status).toBe(404)
+    })
+
+    it('lists my own unopened presents and counts the family', async () => {
+      const mine = await list()
+      expect(mine.body).toEqual({ mine: expect.arrayContaining([label(first), label(a)]), remaining: 4 })
+      expect(mine.body.mine).toHaveLength(2)
+      expect(JSON.stringify(mine.body)).not.toContain('SECRET')
+      expect(boxes(await list(admin, `?viewAs=${samId}`))).toEqual(boxes(mine))
+      expect((await list(stranger)).status).toBe(403)
+
+      await open(first)
+      expect((await list()).body).toMatchObject({ mine: [label(a)], remaining: 3 })
+    })
+
+    it('leaves out ideas not yet wrapped up, and retired ones', async () => {
+      status(first, 'not_purchased')
+      status(a, 'in_hand')
+      expect((await list()).body).toEqual({ mine: [], remaining: 2 })
+    })
+
+    it('opens a gift on My gifts as its present', async () => {
+      await send(sam, 'POST', '/scans', { publicId: b.publicId })
+      const { ref } = (await send(sam, 'GET', '/scans')).body.gifts.find((g: any) => g.paper === 'holly')
+      expect((await send(sam, 'GET', `/presents/scan/${ref}`)).body.present).toMatchObject(label(b))
+      expect((await send(kim, 'GET', `/presents/scan/${ref}`)).status).toBe(404)
+    })
+
+    it('gives the admin the counts and next in order for each person', async () => {
+      expect((await send(sam, 'GET', '/admin/opening')).status).toBe(403)
+      const all = await perPerson()
+      expect(all.remaining).toBe(4)
+      expect(all.people.map((p: any) => p.name)).toEqual(expect.arrayContaining(['Sam', 'Kim', 'Dad', 'Beckett', 'Lola']))
+      expect(await person('Lola')).toEqual({ name: 'Lola', remaining: 0, next: null })
+      // first comes before last (past the retired middle); a and b are in no order.
+      expect(await person('Sam')).toEqual({ name: 'Sam', remaining: 2, next: { ...label(first), waitsFor: null } })
+      expect(await person('Kim')).toEqual({ name: 'Kim', remaining: 2, next: { ...label(last), waitsFor: label(first) } })
+
+      await open(first)
+      expect((await person('Sam')).next).toBeNull()
+      expect((await person('Kim')).next).toEqual({ ...label(last), waitsFor: null })
+    })
+
+    it('counts a gift with no recipient, under no name', async () => {
+      const made = repo.createGift(null, null, 'SECRET', 'dots', { status: 'wrapped' })
+      if (!made.ok) throw new Error(made.error)
+      expect((await list()).body.remaining).toBe(5)
+      expect(await person(null)).toEqual({ name: null, remaining: 1, next: null })
+      repo.deleteGift(made.gift.id)
+    })
+  })
 })

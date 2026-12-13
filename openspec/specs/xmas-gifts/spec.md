@@ -368,7 +368,7 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 - **THEN** it is listed once, with the same number, its first scan time and its last scan time
 
 ### Requirement: Open a gift from My gifts
-Each gift on My gifts SHALL show its wrapping paper as the admin set it (nothing when unset) and SHALL open, at `/found/<ref>`, the view a saved scan of it shows: that the gift is on the list, the broken system and, with the games on, the waiting-clue link when its clue is visible. Opening SHALL NOT record a scan or change the list. The server SHALL answer `GET /api/xmas/scans/<ref>` only for a gift on the caller's own list (a retired gift is not on it), and 404 otherwise; View As applies.
+Each gift on My gifts SHALL show its wrapping paper as the admin set it (nothing when unset) and SHALL open, at `/found/<ref>`, its present page during Present opening (see "Present opening"), and otherwise the view a saved scan of it shows: that the gift is on the list, the broken system and, with the games on, the waiting-clue link when its clue is visible. Opening SHALL NOT record a scan or change the list. The server SHALL answer `GET /api/xmas/scans/<ref>` only for a gift on the caller's own list (a retired gift is not on it), and 404 otherwise; View As applies.
 
 #### Scenario: Open a gift
 - **WHEN** a player taps a gift on My gifts
@@ -561,7 +561,7 @@ A player SHALL see a clue once its time and start locks are past and they have: 
 - **THEN** the scan counts toward progress and the clue appears when the date comes
 
 ### Requirement: No gift details for players
-This requirement is relaxed while the phase is **Present opening**, only for the routes and screens of "Present opening": players MAY then see a present's box ID, wrapping paper, size and recipient. Its public ID, what it is, notes, status, tag location and scans SHALL never be shown, and in Pre-launch and Games on nothing is relaxed.
+This requirement is relaxed while the phase is **Present opening**, only for the routes and screens of "Present opening": players MAY then see a present's box ID, wrapping paper, size and recipient. Its public ID, what it is, notes, status, tag location and scans SHALL never be shown, players MAY also see the count of presents left to open, and in Pre-launch and Games on nothing is relaxed.
 
 No game response to a player SHALL contain a gift's public ID, box ID, recipient, what it is, notes or status, or the admin's name for a clue. In a game response a wrapping paper SHALL appear only in the notice that a box may be opened ("the box in the gold star paper"), shown with an unlocked clue; a box with no paper set gets no notice.
 
@@ -578,6 +578,12 @@ Before the button the page SHALL warn, without blocking:
 - of the nearest earlier present in its "open after" chain that is neither opened nor retired: "You need to open box ID ABCD first, wrapped in <paper> paper."
 - of the other presents of its open-together set not yet opened: "This gift should be opened at the same time as the following: <person> <box ID> <paper>". What any of them needs opened first is warned of too.
 
+A present **to open** is a gift that is not retired, not opened, and Wrapped or Under the tree, so ideas not yet bought or wrapped are never listed or counted.
+
+A family member's home page (and the admin's, above the gift list) SHALL list their own presents to open, those whose recipient is their name (the admin is Dad), each by wrapping paper, box ID and size, linking to its present page. It and each present page SHALL show "N presents remaining to open": every present to open, including those for dogs and with no recipient. Both SHALL be refreshed every few seconds by polling, which stops while the page is hidden or left. `GET /api/xmas/presents` answers `{ mine, remaining }` (View As applies); outside Present opening it is `{ mine: [], remaining: null }`. A gift on My gifts opens as its present (`GET /api/xmas/presents/scan/:ref`, only for a gift on the caller's list).
+
+The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs included, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase.
+
 With a warning, Open takes one confirm. In an open-together set the confirm asks to mark the whole set opened, or only this one. Opening records when and by whom (see "Opened"); a present already opened keeps its first record. While the admin views as a player nothing is recorded.
 
 #### Scenario: Nothing outside the phase
@@ -591,6 +597,14 @@ With a warning, Open takes one confirm. In an open-together set the confirm asks
 #### Scenario: Retired gift in a chain
 - **WHEN** B is after A, C is after B, B is retired and A is unopened
 - **THEN** C's page warns about A
+
+#### Scenario: My presents
+- **WHEN** a player has a wrapped present, one not yet purchased and one opened
+- **THEN** only the wrapped one is listed and counted
+
+#### Scenario: Next in order waits on another person
+- **WHEN** Kim's only ordered present is after Sam's, which is unopened
+- **THEN** the Opening screen shows it as Kim's next, waiting for Sam's box
 
 #### Scenario: Open a set
 - **WHEN** A and B are linked and a player opens A and takes the whole set

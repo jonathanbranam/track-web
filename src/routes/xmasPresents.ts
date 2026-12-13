@@ -1,11 +1,12 @@
-// Present opening (openspec/specs/xmas-gifts): look a present up by tag or box ID
-// and mark it opened. The only player routes that say anything about a gift, and
-// only for a present unlocked for the viewer.
+// Present opening (openspec/specs/xmas-gifts): look a present up by tag or box ID,
+// mark it opened, list one's own and count what is left. The only player routes
+// that say anything about a gift, and only for a present unlocked for the viewer.
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasGift } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
+import { xmasRecipientLabel } from '../utils/xmasStatus'
 
 const openSchema = z.object({ wholeSet: z.boolean().default(false) })
 
@@ -42,17 +43,25 @@ export function addXmasPresentRoutes(
   /** The gifts of its open-together set still to be opened, without itself. */
   const mates = (gift: XmasGift) => gift.openWith.map((id) => xmasRepo.getGift(id)!).filter(waiting)
 
-  /** The nearest earlier gift of the chain still to be opened; retired ones are passed over. */
-  const before = (gift: XmasGift): XmasGift | null => {
+  // What the lists and counts call a present still to open: wrapped up, so that
+  // ideas not yet bought or wrapped don't inflate them.
+  const toOpen = (gift: XmasGift) => waiting(gift) && (gift.status === 'wrapped' || gift.status === 'under_tree')
+
+  /** The earlier gifts of its open-after chain, nearest first; retired ones are passed over. */
+  const chain = (gift: XmasGift): XmasGift[] => {
     const seen = new Set([gift.id])
+    const earlier: XmasGift[] = []
     for (let id = gift.openAfter; id != null && !seen.has(id); ) {
       seen.add(id)
-      const earlier = xmasRepo.getGift(id)
-      if (waiting(earlier)) return earlier
-      id = earlier?.openAfter ?? null
+      const found = xmasRepo.getGift(id)
+      if (found && !found.retired) earlier.push(found)
+      id = found?.openAfter ?? null
     }
-    return null
+    return earlier
   }
+
+  /** The nearest earlier gift of the chain still to be opened. */
+  const before = (gift: XmasGift): XmasGift | null => chain(gift).find(waiting) ?? null
 
   const present = (gift: XmasGift) => {
     const openWith = gift.openedAt ? [] : mates(gift)
@@ -71,6 +80,60 @@ export function addXmasPresentRoutes(
     }
   }
 
+  /** Whether a gift is for this family member: recipients are kept as names. */
+  const isFor = (userId: number) => {
+    const name = userId === 1 ? 'Dad' : xmasRepo.listFamily()?.find((p) => p.userId === userId)?.name
+    const mine = name && xmasRecipientLabel(name, null).toLowerCase()
+    return (gift: XmasGift) => !!gift.recipient && gift.recipient.toLowerCase() === mine
+  }
+
+  // Remaining per person, dogs included, each with their next in the opening order.
+  const perPerson = () => {
+    const gifts = xmasRepo.listGifts().filter((g) => !g.retired)
+    const chains = new Map(gifts.map((g) => [g.id, chain(g)]))
+    // In an order: something comes before it, or it comes before something.
+    const ordered = new Set(
+      gifts.flatMap((g) => (chains.get(g.id)!.length ? [g.id, ...chains.get(g.id)!.map((e) => e.id)] : []))
+    )
+    const left = gifts.filter(toOpen)
+
+    const names = new Map<string, string | null>(xmasRepo.listRecipients().map((n) => [n.toLowerCase(), n]))
+    for (const { recipient } of left) {
+      const key = recipient?.toLowerCase() ?? ''
+      if (!names.has(key)) names.set(key, recipient)
+    }
+    const people = [...names].map(([key, name]) => {
+      const theirs = left.filter((g) => (g.recipient?.toLowerCase() ?? '') === key)
+      const [next] = theirs
+        .filter((g) => ordered.has(g.id))
+        .map((gift) => ({ gift, waitsFor: before(gift), place: chains.get(gift.id)!.length }))
+        // One that can be opened now comes first, then the earliest of its chain.
+        .sort((x, y) => Number(!!x.waitsFor) - Number(!!y.waitsFor) || x.place - y.place || x.gift.id - y.gift.id)
+      return {
+        name,
+        remaining: theirs.length,
+        next: next ? { ...label(next.gift), waitsFor: next.waitsFor && label(next.waitsFor) } : null,
+      }
+    })
+    return { remaining: left.length, people }
+  }
+
+  // The viewer's own unopened presents, and how many the family has left.
+  router.get('/presents', (c) => {
+    const who = viewer(c)
+    if (who.refused) return who.refused
+    const gifts = xmasRepo.listGifts().filter(toOpen)
+    const mine = gifts
+      .filter(isFor(who.userId))
+      .filter((g) => presentUnlocked(g, who.userId))
+      .map(label)
+      .sort((x, y) => (x.paper ?? '').localeCompare(y.paper ?? '') || x.boxId.localeCompare(y.boxId))
+    const opening = xmasRepo.getSystemSettings().phase === 'opening'
+    return c.json({ mine, remaining: opening ? gifts.length : null })
+  })
+
+  router.get('/admin/opening', (c) => c.json(perPerson()))
+
   const noPresent = (c: Context<AppEnv>) => c.json({ error: 'No such present' }, 404)
 
   router.get('/presents/tag/:publicId', (c) => {
@@ -80,6 +143,15 @@ export function addXmasPresentRoutes(
     // As on a scan, a tag marked Not using says so.
     if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: "This tag isn't in use" }, 410)
     const gift = unlockedPresent(xmasRepo.getGiftByPublicId(publicId), who.userId)
+    return gift ? c.json({ present: present(gift) }) : noPresent(c)
+  })
+
+  // A gift on the viewer's My gifts list, by its reference there.
+  router.get('/presents/scan/:ref', (c) => {
+    const who = viewer(c)
+    if (who.refused) return who.refused
+    const giftId = xmasRepo.findScanned(who.userId, Number(c.req.param('ref')))
+    const gift = giftId === null ? null : unlockedPresent(xmasRepo.getGift(giftId), who.userId)
     return gift ? c.json({ present: present(gift) }) : noPresent(c)
   })
 
