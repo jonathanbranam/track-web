@@ -2,9 +2,9 @@
 id = "tw-er4b"
 title = "Xmas: advent calendar on the player home page"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-13T22:20:01.417Z"
-updated_at = "2026-12-13T22:20:02.003781Z"
+updated_at = "2026-12-13T22:27:26.077220Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "er4b"
