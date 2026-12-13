@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { adminApi, type Gift } from './api'
-import { ALL_GIFTS, familyNames, filterByStatus, filterGifts, STATUSES, giftsByRetired, NO_RECIPIENT, personChoices, retiredParam, statusParam } from './logic'
+import { ALL_GIFTS, familyNames, filterByStatus, filterGifts, STATUSES, giftsByRetired, NOT_UNDER_TREE, NO_RECIPIENT, personChoices, retiredParam, statusParam } from './logic'
 import { useFamily } from './useFamily'
 import GiftCard from './GiftCard'
 
@@ -83,6 +83,7 @@ export default function GiftListPage() {
             >
               <option value={ALL_GIFTS}>All</option>
               {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              <option value={NOT_UNDER_TREE}>Not under the tree</option>
             </select>
           </label>
           <div className="relative">

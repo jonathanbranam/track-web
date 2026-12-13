@@ -34,14 +34,19 @@ export function statusPillClass(status: Status): string {
   return STATUS_PILL[status] ?? 'bg-gray-600 text-white'
 }
 
-/** The Gifts list's status filter; ALL_GIFTS shows every status. */
+/** The Gifts list's status filter choice for every gift except those under the tree (a filter value, not a gift status). */
+export const NOT_UNDER_TREE = 'not_under_tree'
+
+/** The Gifts list's status filter; ALL_GIFTS shows every status, NOT_UNDER_TREE every status but under_tree. */
 export function filterByStatus<T extends { status: Status }>(gifts: T[], status: string): T[] {
-  return status === ALL_GIFTS ? gifts : gifts.filter((g) => g.status === status)
+  if (status === ALL_GIFTS) return gifts
+  if (status === NOT_UNDER_TREE) return gifts.filter((g) => g.status !== 'under_tree')
+  return gifts.filter((g) => g.status === status)
 }
 
-/** The status from the URL's `status` param: a known status, else ALL_GIFTS (a stale or edited value shows every gift). */
+/** The status from the URL's `status` param: a known status or NOT_UNDER_TREE, else ALL_GIFTS (a stale or edited value shows every gift). */
 export function statusParam(value: string | null): string {
-  return value !== null && STATUSES.some((s) => s.value === value) ? value : ALL_GIFTS
+  return value !== null && (value === NOT_UNDER_TREE || STATUSES.some((s) => s.value === value)) ? value : ALL_GIFTS
 }
 
 /** The Gifts list's "Show retired" from the URL's `retired` param: only '1' turns it on. */

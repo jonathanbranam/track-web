@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { retryQuietly, ALL_GIFTS, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary } from './logic'
+import { retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -232,6 +232,16 @@ describe('admin logic', () => {
     expect(filterByStatus(rows, ALL_GIFTS)).toHaveLength(2)
     expect(filterByStatus(rows, 'in_hand')).toEqual([rows[1]])
     expect(statusLabel('under_tree')).toBe('Under the tree')
+  })
+
+  it('filters to every gift not under the tree, and keeps that choice in the URL', () => {
+    const rows = [
+      { status: 'not_purchased' as const }, { status: 'ordered' as const }, { status: 'under_tree' as const },
+      { status: 'wrapped' as const },
+    ]
+    expect(filterByStatus(rows, NOT_UNDER_TREE).map((r) => r.status)).toEqual(['not_purchased', 'ordered', 'wrapped'])
+    expect(filterByStatus([{ status: 'under_tree' as const }], NOT_UNDER_TREE)).toEqual([])
+    expect(statusParam(NOT_UNDER_TREE)).toBe(NOT_UNDER_TREE)
   })
 
   it('gives every status its own pill colour', () => {
