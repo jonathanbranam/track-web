@@ -22,7 +22,6 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
   const [recipient, setRecipient] = useState(gift?.recipient ?? null)
   const [status, setStatus] = useState<Status>(gift?.status ?? 'not_purchased')
   const [notes, setNotes] = useState(gift?.notes ?? '')
-  const [tagLocation, setTagLocation] = useState(gift?.tagLocation ?? '')
   const [size, setSize] = useState<Size | null>(gift?.size ?? null)
   const [openAfter, setOpenAfter] = useState(gift?.openAfter ?? null)
   const [gifts, setGifts] = useState<Gift[]>()
@@ -44,7 +43,7 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
     setBusy(true)
     setError('')
     try {
-      const changes = giftChanges({ recipient, note, paper, status, notes, tagLocation, size, openAfter })
+      const changes = giftChanges({ recipient, note, paper, status, notes, size, openAfter })
       if (!gift && withTag && tagInput.trim()) {
         const publicId = parseTagInput(tagInput)
         if (!publicId) throw new Error('Type a tag ID or its https://xmas.branam.us/g/ link')
@@ -161,10 +160,6 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
       <label className="flex flex-col gap-1">
         <span className="text-sm text-gray-400">Notes</span>
         <textarea className={field} rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm text-gray-400">Tag location (where the tag is on the box)</span>
-        <input className={field} maxLength={200} value={tagLocation} onChange={(e) => setTagLocation(e.target.value)} />
       </label>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       <div className="flex gap-2">

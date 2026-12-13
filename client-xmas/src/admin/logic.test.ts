@@ -66,13 +66,12 @@ describe('admin logic', () => {
   })
 
   it('saves trimmed fields and clears blank ones', () => {
-    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ', status: 'ordered', notes: ' ', tagLocation: '  ', size: 'M', openAfter: 7 })).toEqual({
+    expect(giftChanges({ recipient: null, note: ' Lego Castle ', paper: '  ', status: 'ordered', notes: ' ', size: 'M', openAfter: 7 })).toEqual({
       recipient: null,
       note: 'Lego Castle',
       paper: null,
       status: 'ordered',
       notes: null,
-      tagLocation: null,
       size: 'M',
       openAfter: 7,
     })
@@ -128,7 +127,7 @@ describe('admin logic', () => {
   describe('gift filter', () => {
     const gift = (over: Partial<Gift>): Gift => ({
       id: 1, publicId: 'abc4', boxId: 'K7M2', recipient: null, note: null, paper: null,
-      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, tagLocation: null, openWith: [], size: null, openAfter: null, openedAt: null, openedBy: null, openedByName: null, unlockedAt: null, ...over,
+      url: 'https://xmas.branam.us/g/abc4', retired: false, scans: [], status: 'wrapped', notes: null, openWith: [], size: null, openAfter: null, openedAt: null, openedBy: null, openedByName: null, unlockedAt: null, ...over,
     })
     const gifts = [
       gift({ id: 1, boxId: 'K7M2', publicId: 'abc4', recipient: 'Sam', note: 'Lego Castle', paper: 'Black Trees' }),
@@ -197,10 +196,6 @@ describe('admin logic', () => {
       expect(ids(filterGifts(gifts, ALL_GIFTS, 'socks judah'))).toEqual([2])
       expect(ids(filterGifts(gifts, ALL_GIFTS, 'socks sam'))).toEqual([])
       expect(ids(filterGifts(gifts, ALL_GIFTS, 'trees judah'))).toEqual([2])
-    })
-
-    it('searches the tag location', () => {
-      expect(ids(filterGifts([gift({ id: 7, tagLocation: 'under the bow' })], ALL_GIFTS, 'bow'))).toEqual([7])
     })
 
     it('ranks exact, then word start, then inside a word, then typo; ties keep their order', () => {

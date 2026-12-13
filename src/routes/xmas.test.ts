@@ -494,25 +494,6 @@ describe('xmas routes', () => {
     expect((await send(admin, 'GET', `/admin/gifts/${made.id}`)).status).toBe(404)
   })
 
-  it('keeps the tag location for the admin only', async () => {
-    const res = await send(admin, 'POST', '/admin/gifts', { note: 'Drone', tagLocation: ' bottom left ' })
-    const { gift } = (await res.json()) as { gift: AdminGift & { tagLocation: string | null } }
-    expect(gift.tagLocation).toBe('bottom left')
-    const patched = await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: 'under the bow' })
-    expect(await patched.json()).toMatchObject({ gift: { tagLocation: 'under the bow' } })
-    // Omitted keeps it; an empty string clears it.
-    expect(await (await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { status: 'ordered' })).json()).toMatchObject({
-      gift: { tagLocation: 'under the bow' },
-    })
-    expect(await (await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: '' })).json()).toMatchObject({
-      gift: { tagLocation: null },
-    })
-    await send(admin, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: 'secret spot' })
-    // A player's own responses never carry it (their scans are not changed here).
-    expect(JSON.stringify(new SqliteXmasRepository(db).listScanned(playerId))).not.toContain('secret spot')
-    expect((await send(player, 'PATCH', `/admin/gifts/${gift.id}`, { tagLocation: 'x' })).status).toBe(403)
-  })
-
   it('links gifts to open together as one set', async () => {
     const make = async (note: string) =>
       ((await (await send(admin, 'POST', '/admin/gifts', { note })).json()) as { gift: { id: number } }).gift.id

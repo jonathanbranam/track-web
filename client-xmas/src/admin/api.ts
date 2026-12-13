@@ -27,8 +27,6 @@ export interface Gift {
   paper: string | null
   status: Status
   notes: string | null
-  /** Where the tag sits on the box; admin only. */
-  tagLocation: string | null
   retired: boolean
   url: string | null
   /** IDs of the other gifts to open with this one. */
@@ -50,7 +48,6 @@ export interface GiftChanges {
   paper: string | null
   status: Status
   notes: string | null
-  tagLocation: string | null
   size: Size | null
   openAfter: number | null
 }

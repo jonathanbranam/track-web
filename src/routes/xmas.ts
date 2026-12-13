@@ -28,7 +28,6 @@ const noGiftToOpenAfter = (id: number) => `No such gift to open after: ${id}`
 
 const createTagsSchema = z.object({ count: z.number().int().min(1).max(200).default(80) })
 const notesSchema = z.string().trim().max(2000).nullable().optional()
-const tagLocationSchema = z.string().trim().max(200).nullable().optional()
 const statusSchema = z.enum(XMAS_STATUSES).optional()
 const giftFields = {
   recipient: recipientSchema,
@@ -36,7 +35,6 @@ const giftFields = {
   paper: paperSchema,
   status: statusSchema,
   notes: notesSchema,
-  tagLocation: tagLocationSchema,
   size: z.enum(XMAS_SIZES).nullable().optional(),
   openAfter: z.number().int().nullable().optional(),
 }
@@ -303,12 +301,11 @@ export function createXmasRouter(
   router.get('/admin/papers', (c) => c.json({ papers: xmasRepo.listPapers() }))
 
   router.post('/admin/gifts', validate(createGiftSchema), (c) => {
-    const { publicId, recipient, note, paper, status, notes, tagLocation, size, openAfter } = c.req.valid('json')
+    const { publicId, recipient, note, paper, status, notes, size, openAfter } = c.req.valid('json')
     if (openAfter != null && !xmasRepo.getGift(openAfter)) return c.json({ error: noGiftToOpenAfter(openAfter) }, 422)
     const result = xmasRepo.createGift(publicId ?? null, recipient ?? null, note || null, paper || null, {
       status,
       notes: notes || null,
-      tagLocation: tagLocation || null,
       size,
       openAfter,
     })
@@ -431,7 +428,7 @@ export function createXmasRouter(
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
-    const { recipient, note, paper, status, notes, tagLocation, openWith, size, openAfter } = c.req.valid('json')
+    const { recipient, note, paper, status, notes, openWith, size, openAfter } = c.req.valid('json')
     if (openAfter != null) {
       if (openAfter === id) return c.json({ error: 'A gift cannot be opened after itself' }, 422)
       if (!xmasRepo.getGift(openAfter)) return c.json({ error: noGiftToOpenAfter(openAfter) }, 422)
@@ -446,7 +443,6 @@ export function createXmasRouter(
     }
     const gift = xmasRepo.updateGift(id, {
       openWith: openWith === null ? [] : openWith,
-      tagLocation: tagLocation === '' ? null : tagLocation,
       size,
       openAfter,
       recipient,

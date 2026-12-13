@@ -148,14 +148,13 @@ export function urlCsv(tags: { publicId: string; url: string }[]): string {
 }
 
 /** What the gift form saves: trimmed, with blank fields cleared. */
-export function giftChanges(form: { recipient: string | null; note: string; paper: string; status: Status; notes: string; tagLocation: string; size: Size | null; openAfter: number | null }): GiftChanges {
+export function giftChanges(form: { recipient: string | null; note: string; paper: string; status: Status; notes: string; size: Size | null; openAfter: number | null }): GiftChanges {
   return {
     recipient: form.recipient,
     note: form.note.trim() || null,
     paper: form.paper.trim() || null,
     status: form.status,
     notes: form.notes.trim() || null,
-    tagLocation: form.tagLocation.trim() || null,
     size: form.size,
     openAfter: form.openAfter,
   }
@@ -260,7 +259,7 @@ function wordScore(q: string, field: string): number | null {
 /** A gift's score for the query words (lower is closer), or null when it does not match. */
 function giftScore(g: Gift, words: string[]): number | null {
   const ids = [g.boxId, g.publicId].map((f) => normalizeText(f ?? '')).filter(Boolean)
-  const fields = [g.note, g.paper, g.recipient, g.notes, g.tagLocation].map((f) => normalizeText(f ?? '')).filter(Boolean)
+  const fields = [g.note, g.paper, g.recipient, g.notes].map((f) => normalizeText(f ?? '')).filter(Boolean)
   const whole = words.join(' ')
   if (ids.includes(whole)) return ID_JUMP
   let total = 0

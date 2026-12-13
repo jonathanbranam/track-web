@@ -968,8 +968,6 @@ export interface XmasGift {
   status: XmasStatus
   /** Free text, the admin's own comments. */
   notes: string | null
-  /** Where the tag sits on the box: admin-only, never in a player response. */
-  tagLocation: string | null
   createdAt: string
   /** Hidden from players until un-retired. */
   retired: boolean
@@ -1005,7 +1003,6 @@ export interface XmasGiftChanges {
   paper?: string | null
   status?: XmasStatus
   notes?: string | null
-  tagLocation?: string | null
   /** Replaces the other gifts in this gift's set; see updateGift. */
   openWith?: number[]
   size?: XmasSize | null
@@ -1305,7 +1302,7 @@ export interface IXmasRepository {
     recipient: string | null,
     note: string | null,
     paper?: string | null,
-    extra?: { status?: XmasStatus; notes?: string | null; tagLocation?: string | null; size?: XmasSize | null; openAfter?: number | null }
+    extra?: { status?: XmasStatus; notes?: string | null; size?: XmasSize | null; openAfter?: number | null }
   ): XmasCreateGiftResult
   /** Whether making `openAfter` come before gift `id` would loop back to `id`. */
   openAfterLoops(id: number, openAfter: number): boolean

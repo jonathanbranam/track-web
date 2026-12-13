@@ -1332,6 +1332,22 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE xmas_gifts ADD COLUMN unlocked_at TEXT')
     },
   },
+  {
+    // Drops the unused tag location. A value that is there after all moves to the gift's
+    // notes first, so nothing is lost and the server still starts.
+    id: '0058_xmas_gift_drop_tag_location',
+    up: (db) => {
+      db.transaction(() => {
+        db.exec(`
+          UPDATE xmas_gifts
+             SET notes = CASE WHEN COALESCE(notes, '') = '' THEN '' ELSE notes || char(10) END
+                         || 'Tag location: ' || tag_location
+           WHERE trim(COALESCE(tag_location, '')) <> '';
+          ALTER TABLE xmas_gifts DROP COLUMN tag_location;
+        `)
+      })()
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

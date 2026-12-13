@@ -181,8 +181,6 @@ export default function GiftDetail({ gift, startEditing, onChange, onDeleted }: 
             <dd className="whitespace-pre-wrap">{gift.notes ?? '-'}</dd>
             <dt className="text-gray-400">Tag</dt>
             <dd className="font-mono">{gift.publicId ?? 'No tag'}</dd>
-            <dt className="text-gray-400">Tag location</dt>
-            <dd className="whitespace-pre-wrap">{gift.tagLocation ?? '-'}</dd>
           </dl>
           <OpenTogether gift={gift} onChange={onChange} />
           {gift.scans.length > 0 && (

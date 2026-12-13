@@ -46,7 +46,6 @@ export default function GiftCard({ gift, onSaved, onDeleted }: {
         Status: <span className={`inline-block rounded-full px-2 py-0.5 text-sm font-semibold ${statusPillClass(gift.status)}`}>{statusLabel(gift.status)}</span>
       </div>
       {gift.notes && <div className="text-gray-400 whitespace-pre-wrap">{gift.notes}</div>}
-      {gift.tagLocation && <div className="text-gray-400">Tag location: {gift.tagLocation}</div>}
       <div className="text-gray-300">Paper: {gift.paper ?? '-'}</div>
       <div className="flex items-center justify-between text-sm text-gray-400">
         {gift.publicId ? (

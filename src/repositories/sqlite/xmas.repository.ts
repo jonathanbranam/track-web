@@ -38,7 +38,6 @@ interface GiftRow {
   paper: string | null
   status: XmasStatus
   notes: string | null
-  tag_location: string | null
   created_at: string
   retired_at: string | null
   open_set: number | null
@@ -267,7 +266,6 @@ export class SqliteXmasRepository implements IXmasRepository {
     extra: {
       status?: XmasStatus
       notes?: string | null
-      tagLocation?: string | null
       size?: XmasSize | null
       openAfter?: number | null
     } = {}
@@ -287,8 +285,7 @@ export class SqliteXmasRepository implements IXmasRepository {
         paper && normalizeXmasPaper(paper),
         // A gift made on a tag is being wrapped.
         extra.status ?? (tag === null ? 'not_purchased' : 'wrapped'),
-        extra.notes ?? null,
-        extra.tagLocation ?? null
+        extra.notes ?? null
       )
       // A new gift has nothing after it, so no loop is possible here.
       this.db
@@ -306,15 +303,14 @@ export class SqliteXmasRepository implements IXmasRepository {
     note: string | null,
     paper: string | null,
     status: XmasStatus,
-    notes: string | null,
-    tagLocation: string | null = null
+    notes: string | null
   ): number {
     return Number(
       this.db
         .prepare(
-          'INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper, status, notes, tag_location) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+          'INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper, status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)'
         )
-        .run(publicId, generateXmasId(this.allIds()), recipient, note, paper, status, notes, tagLocation).lastInsertRowid
+        .run(publicId, generateXmasId(this.allIds()), recipient, note, paper, status, notes).lastInsertRowid
     )
   }
 
@@ -394,7 +390,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     if (!row) return null
     this.db
       .prepare(
-        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, tag_location = ?, size = ?, open_after = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, size = ?, open_after = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           WHERE id = ?`
       )
       .run(
@@ -403,7 +399,6 @@ export class SqliteXmasRepository implements IXmasRepository {
         changes.paper === undefined ? row.paper : changes.paper && normalizeXmasPaper(changes.paper),
         changes.status ?? row.status,
         changes.notes === undefined ? row.notes : changes.notes,
-        changes.tagLocation === undefined ? row.tag_location : changes.tagLocation,
         changes.size === undefined ? row.size : changes.size,
         changes.openAfter === undefined ? row.open_after : changes.openAfter,
         id
@@ -570,7 +565,6 @@ export class SqliteXmasRepository implements IXmasRepository {
       paper: r.paper,
       status: r.status,
       notes: r.notes,
-      tagLocation: r.tag_location,
       createdAt: r.created_at,
       retired: r.retired_at !== null,
       openWith: (r.open_set === null ? [] : sets.get(r.open_set)!).filter((id) => id !== r.id),
