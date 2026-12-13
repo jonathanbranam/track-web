@@ -2,13 +2,14 @@
 id = "tw-cxmj"
 title = "Xmas opening 2: opening phase, present lookup, warnings, Open"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-13T11:57:09.334Z"
-updated_at = "2026-12-13T12:22:39.561802Z"
+updated_at = "2026-12-13T12:23:25.718463Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "external:aide",
+    "agent:opening-phase",
 ]
 ticket = "cxmj"
 +++
