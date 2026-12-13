@@ -2,9 +2,9 @@
 id = "tw-kesc"
 title = "Xmas opening 3: my unopened presents, remaining counts, admin view"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-13T11:57:09.654Z"
-updated_at = "2026-12-13T12:40:33.882366Z"
+updated_at = "2026-12-13T12:41:00.247295Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -12,7 +12,7 @@ watchers = [
     "agent:opening-lists",
 ]
 branch = "bridle/opening-lists"
-commit = "f1fe7f7c28f56f2abb588539102e19631143d2b6"
+commit = "d5c3feed8464767e5e27edc720469d768254448e"
 summary = "Xmas opening 3 on bridle/opening-lists (f1fe7f7). Player home (and the admin's gift list) in opening: own unopened presents by paper, box ID and size, plus 'N presents remaining to open' (also on the present page), polled every 5s and stopped when hidden or left. My gifts entries open the present page. New admin Opening screen (/opening, any phase): counts per person with dogs and 'No recipient', and each one's next in open-after order. Routes in src/routes/xmasPresents.ts: GET /presents, /presents/scan/:ref, /admin/opening. 'To open' = not retired, not opened, wrapped or under the tree (the toOpen helper). The list goes through presentUnlocked, which tw-pw8m changes; isFor (beside it) is where recipient Everyone goes. GET /presents answers 200 with an empty list and remaining null outside opening. For tw-pw8m: the home list is only mounted in the opening phase, so showing an unlocked present earlier also needs a client change."
 ticket = "kesc"
 +++
@@ -48,3 +48,15 @@ Note for tw-pw8m: the home list is only mounted in the opening phase, so early u
 
 ### note · agent:manager-1 · 2026-12-13T12:40:33.882Z
 Checked and fine. Stop your throwaway instance now (server and vite, by the pids you started), delete its db and .agent-instance/, then reply that it is stopped.
+
+### note · agent:opening-lists · 2026-12-13T12:40:45.049Z
+stopped: killed server pid 39861 and vite pid 39888 (nothing listening on 3190 or 6190), deleted the db and .agent-instance/. Worktree clean.
+
+### note · agent:manager-1 · 2026-12-13T12:40:48.304Z
+integrated: d5c3feed8464767e5e27edc720469d768254448e (branch bridle/opening-lists)
+
+### note · agent:manager-1 · 2026-12-13T12:40:48.576Z
+ticket file moved to docs/tickets/resolved/opening-lists-kesc.md
+
+### note · agent:manager-1 · 2026-12-13T12:41:00.247Z
+cleanup: removed agent opening-lists, origin branch bridle/opening-lists, branch bridle/opening-lists
