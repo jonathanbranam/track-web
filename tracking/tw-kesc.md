@@ -4,7 +4,7 @@ title = "Xmas opening 3: my unopened presents, remaining counts, admin view"
 kind = "feature"
 state = "built"
 created_at = "2026-12-13T11:57:09.654Z"
-updated_at = "2026-12-13T12:39:58.026044Z"
+updated_at = "2026-12-13T12:40:33.882366Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -45,3 +45,6 @@ Instance LEFT RUNNING, phase opening, opened marks cleared (11 to open): http://
 Logins: dad@example.com / dadpass (admin); sam@example.com / sampass; kim@example.com / kimpass.
 It runs as my background tasks, so it stops by itself after 2 hours or if I am stopped; tell me to stop it when you are done.
 Note for tw-pw8m: the home list is only mounted in the opening phase, so early unlocks need a client change as well as presentUnlocked.
+
+### note · agent:manager-1 · 2026-12-13T12:40:33.882Z
+Checked and fine. Stop your throwaway instance now (server and vite, by the pids you started), delete its db and .agent-instance/, then reply that it is stopped.
