@@ -2,9 +2,9 @@
 id = "tw-v6xw"
 title = "Xmas opening 1: gift size, open-after, opened at/by (admin)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-13T11:57:05.318Z"
-updated_at = "2026-12-13T12:20:46.101746Z"
+updated_at = "2026-12-13T12:21:58.776129Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -12,7 +12,7 @@ watchers = [
     "agent:opening-data",
 ]
 branch = "bridle/opening-data"
-commit = "e820488abb8901351882d1f356d92f96e84caaf2"
+commit = "60258039290857f0d449d40b8f28c86adab54c15"
 summary = """
 Built slice 1, admin only. Migration 0056 adds xmas_gifts.size (S/M/L), open_after, opened_at and opened_by, all nullable; existing rows are unchanged (tested on an in-memory database only). The admin gift API carries size, openAfter, openedAt, openedBy and openedByName; DELETE /api/xmas/admin/gifts/:id/opened is Undo. The gift page has autosaving Size and Open after drop-downs and an Opened row with Undo; the gift form has both fields. The picker shows box ID and paper. Self, loops and unknown gifts are 422 with nothing changed.
 
@@ -50,3 +50,12 @@ Delete/retire of a predecessor is covered by route tests, not clicked: delete mo
 Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-v6xw/
 
 Instance left running for you: http://localhost:6977/gifts/3 login agent@example.com / agent-v6xw (server pid 95742 on 3917, vite pid 95747; database .agent-instance/v6xw.db in my worktree). 3NPK is marked opened again so you can press Undo. Scratch data has no Branams group, so the "no group" notice is expected. These are background tasks of my session with a 2 hour limit (from about 7:18 AM). When done: kill 95742 95747, or tell me and I will, and remove .agent-instance/.
+
+### note · agent:manager-1 · 2026-12-13T12:21:47.765Z
+integrated: 60258039290857f0d449d40b8f28c86adab54c15 (branch bridle/opening-data)
+
+### note · agent:manager-1 · 2026-12-13T12:21:48.032Z
+ticket file moved to docs/tickets/resolved/opening-data-v6xw.md
+
+### note · agent:manager-1 · 2026-12-13T12:21:58.776Z
+cleanup: removed agent opening-data, origin branch bridle/opening-data, branch bridle/opening-data
