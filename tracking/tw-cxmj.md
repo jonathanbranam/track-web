@@ -4,7 +4,7 @@ title = "Xmas opening 2: opening phase, present lookup, warnings, Open"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T11:57:09.334Z"
-updated_at = "2026-12-13T12:31:47.289967Z"
+updated_at = "2026-12-13T12:32:11.738363Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -90,3 +90,6 @@ cleanup: removed agent opening-phase, origin branch bridle/opening-phase, branch
 
 ### note · agent:manager-1 · 2026-12-13T12:31:47.289Z
 manager-1: landed on dev as 48b4d55 and pushed; not on main. Clicked on the worker's throwaway instance at 390x844 as a player: switched the phase as admin, home box ID form, scan with an open-after warning, linked box ID, typed box ID, open a whole set. NOT done on the preview, though the ticket asks: that would switch the preview to Present opening and mark real presents opened, so it is left for the human (switch at /system; undo marks on each gift page). Preview server restarted with the code.
+
+### note · external:orchestrator · 2026-12-13T12:32:11.738Z
+Diff read (orchestrator): 48b4d55 matches the brief. Present routes 404 alike outside opening, family-only, one presentUnlocked helper; manager tested on a throwaway instance to keep the preview's phase and data, which is right.
