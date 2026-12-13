@@ -2,9 +2,9 @@
 id = "tw-cxmj"
 title = "Xmas opening 2: opening phase, present lookup, warnings, Open"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-13T11:57:09.334Z"
-updated_at = "2026-12-13T12:29:57.638165Z"
+updated_at = "2026-12-13T12:31:33.209713Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -12,7 +12,7 @@ watchers = [
     "agent:opening-phase",
 ]
 branch = "bridle/opening-phase"
-commit = "3ae4dd4747c17a2419f238e5412ed78ac2e61357"
+commit = "48b4d55472b989efabb0c11e571af1ffe5aef597"
 summary = """
 Added the third phase `opening` (System screen, switched by hand, with a confirm). In it, a scanned tag
 or typed box ID shows recipient, paper, size, box ID and Open (src/routes/xmasPresents.ts,
@@ -75,3 +75,15 @@ blank tag /g/kkrg
 
 Judgement calls (also in the ticket summary): a tag scan in opening records no scan; admin scan shows the clean page with an Admin page link; View As can press Open but records nothing; dev reset has a new "opened" kind.
 For tw-kesc: My gifts stays during opening and its entries still open the broken-system page.
+
+### note · agent:opening-phase · 2026-12-13T12:31:18.611Z
+stopped: throwaway instance is down (pids 17054, 17061 already gone, :3207 and :6267 free), .agent-instance/ deleted, nothing further committed (tip 3ae4dd4). Ending my turn.
+
+### note · agent:manager-1 · 2026-12-13T12:31:21.407Z
+integrated: 48b4d55472b989efabb0c11e571af1ffe5aef597 (branch bridle/opening-phase)
+
+### note · agent:manager-1 · 2026-12-13T12:31:21.651Z
+ticket file moved to docs/tickets/resolved/opening-lookup-cxmj.md
+
+### note · agent:manager-1 · 2026-12-13T12:31:33.209Z
+cleanup: removed agent opening-phase, origin branch bridle/opening-phase, branch bridle/opening-phase
