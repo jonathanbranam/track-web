@@ -268,3 +268,4 @@
 {"actor":"agent:manager-1","at":"2026-12-13T12:14:27.742808Z","from":"built","task":"tw-hf9e","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-12-13T12:15:20.551119Z","from":"open","task":"tw-pw8m","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-13T12:15:20.597895Z","queue":"reprioritized"}
+{"actor":"agent:opening-data","at":"2026-12-13T12:20:46.064224Z","from":"claimed","task":"tw-v6xw","to":"built"}
