@@ -19,6 +19,15 @@ The human, 2026-12-13 ~10:50 PM ET, in the aide session (verbatim):
 
 Context: the xmas player site already has a leaderboard for gifts (per-person "gifts under the tree registered" / "registered first", on the game page, `client-xmas/src/game/GamePage.tsx`). The daily puzzles (Daily Word, `client-xmas/src/words/`) and Connections (`client-xmas/src/connections/`) have none.
 
-Ask: add a leaderboard for the daily word puzzles and for Connections, like the gifts one, for the family players.
+The human's answers, 2026-12-13 ~10:55 PM ET, in the aide session (verbatim):
 
-Open for the human before building: what each board ranks (e.g. puzzles solved; fewest guesses / mistakes; first to solve each day), one combined board or one per game, and where it shows (each game's page, the home page, or both).
+> something to build tomorrow anyway; please create a ticket for it; main thing is to show progress; who has completed the puzzles; then it can show "first solve" and "fewest mistakes" as well. It's fine to have one leaderboard per game, but I want to see an "overall completion" somewhere showing: % of games complete and % gifts registered.
+
+Ask:
+
+1. One leaderboard per game: the daily word puzzles, and Connections.
+2. Each board's main purpose is progress: who has completed which puzzles (per player, puzzles completed out of those released so far).
+3. Each board also shows "first solve" and "fewest mistakes".
+4. An "overall completion" view somewhere on the player site, showing per player (or for the family): % of games complete and % of gifts registered. The gift % uses the same under-the-tree count as the progress bar (tw-zy3s).
+
+Not urgent: the human wants it built tomorrow. Production push needs the human's go as usual.
