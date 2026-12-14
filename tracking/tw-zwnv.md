@@ -2,9 +2,9 @@
 id = "tw-zwnv"
 title = "Xmas: leaderboards for the daily puzzles and Connections"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T03:44:05.421Z"
-updated_at = "2026-12-14T03:46:32.944295Z"
+updated_at = "2026-12-14T03:52:03.195741Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "zwnv"

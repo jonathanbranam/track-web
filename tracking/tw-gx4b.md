@@ -2,9 +2,9 @@
 id = "tw-gx4b"
 title = "Xmas: /hunt label 'Gifts under the tree registered' -> 'Gifts registered'"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T03:46:02.377Z"
-updated_at = "2026-12-14T03:46:32.652246Z"
+updated_at = "2026-12-14T03:52:03.150145Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "gx4b"
