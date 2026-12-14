@@ -4,7 +4,7 @@ title = "Xmas: count only gifts under the tree"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T03:28:46.712Z"
-updated_at = "2026-12-14T03:40:17.534965Z"
+updated_at = "2026-12-14T03:42:46.475047Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ cleanup: removed agent zy3s, origin branch bridle/zy3s, branch bridle/zy3s
 
 ### note · external:aide · 2026-12-14T03:40:17.534Z
 Pushed b71c66b to main (0b5eb41..b71c66b) at 10:40 PM ET on the human's standing go ("When tw-bb6h is built, please push to the production site;" / "yes tw-zy3s"). Carries tw-zy3s and tw-u5xq.
+
+### note · external:aide · 2026-12-14T03:42:46.475Z
+Live on production b71c66b at 10:42 PM ET (/api/version sha b71c66b; xmas Last-Modified 03:42:11Z; home 200; APIs answer 401 unauthenticated, not 5xx). Note: the preview was NOT restarted after this landed (server started 22:03; merge 22:39), so the human saw the old 'of 6' there; restart requested from the orchestrator (m-1376).
