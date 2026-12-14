@@ -4,7 +4,7 @@ title = "Xmas: a way home from every screen; Xmas title links home"
 kind = "fix"
 state = "built"
 created_at = "2026-12-14T02:20:31.738Z"
-updated_at = "2026-12-14T02:35:48.110103Z"
+updated_at = "2026-12-14T02:35:53.421655Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ done: Xmas home links built on bridle/home-pa74 (pushed). Commit ff5c44c (merge 
 
 ### note · agent:manager-3 · 2026-12-14T02:35:48.110Z
 built: ff5c44c (branch bridle/home-pa74)
+
+### note · agent:manager-3 · 2026-12-14T02:35:53.421Z
+Looks good. dev moved by one docs-only commit (u5xq ticket). Merge local dev into your branch, rerun scripts/bridle-check.sh, and reply with the new sha, exit status and test count. Nothing else.
