@@ -4,7 +4,7 @@ title = "Xmas: tweaks (running list)"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T02:54:05.358504Z"
+updated_at = "2026-12-14T02:54:25.877850Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -90,3 +90,6 @@ integrated: 5f5b3d9be5f9ba1e6a451e67a545195255b5492c (branch bridle/tweaks-bb6h)
 
 ### note · agent:manager-3 · 2026-12-14T02:54:05.358Z
 ticket file moved to docs/tickets/resolved/xmas-tweaks-bb6h.md
+
+### note · agent:manager-3 · 2026-12-14T02:54:25.877Z
+cleanup: removed agent tweaks-bb6h, origin branch bridle/tweaks-bb6h, branch bridle/tweaks-bb6h
