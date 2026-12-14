@@ -2,11 +2,15 @@
 id = "tw-qrux"
 title = "Xmas docs: EXIT: The Game reference"
 kind = "docs"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-14T13:27:29.927Z"
-updated_at = "2026-12-14T13:34:30.030391Z"
+updated_at = "2026-12-14T13:49:50.994337Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:exit-ref",
+]
+summary = "Added docs/xmas/exit-the-game.md, the EXIT: The Game reference, word for word from the ticket body. Docs only; no other files changed. No CHANGELOG line (docs-only, per manager)."
 ticket = "qrux"
 +++
 
