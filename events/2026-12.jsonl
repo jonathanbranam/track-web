@@ -333,3 +333,5 @@
 {"actor":"external:aide","at":"2026-12-14T03:29:20.254987Z","from":"open","task":"tw-urws","to":"dropped"}
 {"actor":"external:orchestrator","at":"2026-12-14T03:35:30.065584Z","from":"open","task":"tw-zy3s","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-14T03:35:39.077793Z","queue":"reprioritized"}
+{"actor":"agent:zy3s","at":"2026-12-14T03:39:36.565050Z","from":"claimed","task":"tw-zy3s","to":"built"}
+{"actor":"agent:manager-4","at":"2026-12-14T03:39:46.914137Z","from":"built","task":"tw-zy3s","to":"integrated"}
