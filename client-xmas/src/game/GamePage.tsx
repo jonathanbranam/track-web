@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import HomeLink from '../HomeLink'
 import { formatScanTime } from '../admin/logic'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue } from './api'
 import ProgressBar from './ProgressBar'
@@ -89,7 +89,7 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      <Link to="/" className="text-sm underline">My gifts</Link>
+      <HomeLink />
       <ProgressBar progress={game.progress} />
       <h1 className="font-semibold">My clues</h1>
       {clues.length === 0 && <p className="text-gray-400">Nothing unlocked yet. Keep scanning.</p>}

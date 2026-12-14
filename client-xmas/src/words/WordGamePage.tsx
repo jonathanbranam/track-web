@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type Puzzle } from './api'
 import { letterMarks, puzzleDay, taunt, type Mark } from './logic'
@@ -81,7 +82,10 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       {trial && <TrialBar onRestart={onRestart} />}
       <div className="flex items-baseline justify-between gap-2">
         <h1 className="wg-title">PASSWORD CRACKER</h1>
-        <Link to={back} className="text-sm underline shrink-0">All days</Link>
+        <div className="flex gap-3 shrink-0">
+          <Link to={back} className="text-sm underline">All days</Link>
+          <HomeLink />
+        </div>
       </div>
       <p className="text-sm text-gray-400">
         {puzzleDay(puzzle.date)}: {puzzle.length} letters, {puzzle.maxGuesses} tries.

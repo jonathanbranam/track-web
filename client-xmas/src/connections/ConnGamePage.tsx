@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type ConnPuzzle } from './api'
 import { garble, grumble, idleShuffler, keepOrder, shuffle, tapGuard, tileFontSize } from './logic'
@@ -187,7 +188,10 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       {trial && <TrialBar onRestart={onRestart} />}
       <div className="flex items-baseline justify-between gap-2">
         <h1 className="wg-title">GRID {puzzle.id}</h1>
-        <Link to={back} className="text-sm underline shrink-0">All grids</Link>
+        <div className="flex gap-3 shrink-0">
+          <Link to={back} className="text-sm underline">All grids</Link>
+          <HomeLink />
+        </div>
       </div>
       {playing && <p className="text-sm text-gray-400">Find four groups of four.</p>}
       {puzzle.solved && <p className="wg-rudy">RUDY: You sorted my files?! Impossible.</p>}

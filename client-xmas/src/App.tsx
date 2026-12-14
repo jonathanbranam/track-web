@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
@@ -81,7 +81,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
     <AuthGuard>
       <>
         <header className="flex flex-wrap items-center gap-y-2 px-4 py-3 border-b border-gray-700" style={{ paddingTop: 'max(0.75rem, var(--sat))' }}>
-          <span className="text-white font-semibold">Xmas</span>
+          <Link to="/" className="text-white font-semibold">Xmas</Link>
           {isAdmin(userId) && !viewAs && (
             <nav className="flex flex-wrap gap-x-3 gap-y-1 ml-4">
               <NavLink to="/" end className={navClass}>Gifts</NavLink>

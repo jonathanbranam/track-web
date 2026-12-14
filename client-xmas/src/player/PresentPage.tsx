@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import HomeLink from '../HomeLink'
 import { findPresent, myPresents, openPresent, type Present, type PresentKey, type PresentRef } from './api'
 import { usePolled } from './poll'
 import Remaining from './Remaining'
@@ -51,7 +52,7 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
     setBusy(false)
   }
 
-  const back = <Link to="/" className="text-violet-400 underline">Another present</Link>
+  const back = <HomeLink className="text-violet-400 underline" />
 
   if (present === undefined) {
     return (

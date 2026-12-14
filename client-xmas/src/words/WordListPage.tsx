@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import HomeLink from '../HomeLink'
 import { wordList, type PuzzleSummary } from './api'
 import { puzzleDay } from './logic'
 import './words.css'
@@ -23,7 +24,7 @@ export default function WordListPage({ viewAs }: { viewAs?: number }) {
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="wg-title">RUDY'S PASSWORDS</h1>
       <p className="text-sm text-gray-400">Rudy changes the password every night at midnight Eastern.</p>
-      <Link to="/" className="text-sm underline">My gifts</Link>
+      <HomeLink />
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!puzzles && !error && <p className="text-gray-400">Loading...</p>}
       {puzzles?.length === 0 && <p className="wg-rudy">RUDY: Nothing to crack yet. Come back soon.</p>}

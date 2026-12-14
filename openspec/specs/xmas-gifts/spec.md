@@ -412,6 +412,21 @@ The admin (user 1, session cookie) SHALL be able to view the player screens as o
 - **THEN** it is ignored: they see their own gifts and their own scan is recorded
 
 
+### Requirement: Way home
+Every Christmas-site screen SHALL have a way back to the home page (`/`). The "Xmas" title in the page header SHALL be a link to `/`. Every link to `/` SHALL be labelled "Home", including on the word and connections puzzle pages and lists (`/words`, `/words/<date>`, `/connections`, `/connections/<id>`), the hunt (`/hunt`), a day's page (`/day/<date>`) and the gift and present pages; a link beside an existing list link (All passwords, All days, All grids) keeps that link. The "My gifts" heading on the home page keeps its name. Going home SHALL NOT end View As: the admin, viewing as a player, reaches the player's home page still viewing as that player.
+
+#### Scenario: Home from a puzzle
+- **WHEN** a player opens a word or connections puzzle, the hunt, or a day's page
+- **THEN** a "Home" link is visible beside the page's other links, and it opens the home page
+
+#### Scenario: Title goes home
+- **WHEN** a player taps the "Xmas" title in the header of any screen
+- **THEN** the home page opens
+
+#### Scenario: Home while viewing as
+- **WHEN** the admin, viewing as a player, taps "Home" on any puzzle or gift screen
+- **THEN** the player's home page opens, still viewing as that player with the banner shown
+
 ### Requirement: Broken-system page
 After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the names: the recipients (see "The family", without Everyone) and the admin's extra decoy names. It SHALL NOT depend on the scanned gift: a flickering recipient field shows any of those names or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list. The Recipient field SHALL change about every 1.2 seconds. The Tag registry panel SHALL be its label, a bar of ten blocks and a percentage: at stages 1 and 2 they climb, fall back and climb again from 61% and 34%, at stage 3 the bar jumps erratically beside `??%`, and at stage 4 it is full at 100%. Before stage 4 the Last error panel SHALL report the glitch that just fired, each kind (recipient change, title, panel tear, reboot, rogue line) with its own error number (the recipient's varies within one family), in the rogue AI's wording at stage 3; after another kind, recipient changes SHALL NOT replace it for about 1.2 seconds. No error line SHALL depend on or hint at a recipient or gift. With reduced motion preferred, and at stage 4, the bar is still at the stage's starting value and Last error is one fixed line.
 

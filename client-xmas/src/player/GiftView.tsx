@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import HomeLink from '../HomeLink'
 import BrokenSystem from './BrokenSystem'
 import type { SystemPage } from './system'
 
@@ -20,7 +21,7 @@ export function GiftLinks({ unlocked }: { unlocked?: boolean }) {
           A clue is waiting for you. Read it.
         </Link>
       )}
-      <Link to="/" className="text-violet-400 underline">My gifts</Link>
+      <HomeLink className="text-violet-400 underline" />
     </>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import HomeLink from '../HomeLink'
 import { connList, type ConnSummary } from './api'
 import '../words/words.css'
 
@@ -22,7 +23,7 @@ export default function ConnListPage({ viewAs }: { viewAs?: number }) {
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="wg-title">RUDY'S FILES</h1>
       <p className="text-sm text-gray-400">Rudy has scrambled the files. Sort 16 words into four groups of four.</p>
-      <Link to="/" className="text-sm underline">My gifts</Link>
+      <HomeLink />
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!puzzles && !error && <p className="text-gray-400">Loading...</p>}
       {puzzles?.length === 0 && <p className="wg-rudy">RUDY: No files for you yet. Come back later.</p>}
