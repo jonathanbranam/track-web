@@ -302,3 +302,5 @@
 {"actor":"external:orchestrator","at":"2026-12-13T22:27:26.124192Z","queue":"reprioritized"}
 {"actor":"agent:advent-er4b","at":"2026-12-13T22:35:48.710414Z","from":"claimed","task":"tw-er4b","to":"built"}
 {"actor":"agent:manager-2","at":"2026-12-13T22:36:04.270905Z","from":"built","task":"tw-er4b","to":"integrated"}
+{"actor":"human","at":"2026-12-14T02:20:31.738Z","from":"","task":"tw-pa74","to":"pending"}
+{"actor":"external:advisor","at":"2026-12-14T02:20:32.333467Z","from":"pending","task":"tw-pa74","to":"open"}
