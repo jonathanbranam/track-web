@@ -2,11 +2,14 @@
 id = "tw-zwnv"
 title = "Xmas: leaderboards for the daily puzzles and Connections"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-14T03:44:05.421Z"
-updated_at = "2026-12-14T03:52:03.195741Z"
+updated_at = "2026-12-14T03:58:58.600650Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-boards",
+]
 ticket = "zwnv"
 +++
 
