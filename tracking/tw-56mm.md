@@ -4,7 +4,7 @@ title = "Xmas: one list of every clue received, with clues marked used"
 kind = "feature"
 state = "built"
 created_at = "2026-12-14T13:11:46.545Z"
-updated_at = "2026-12-14T13:45:34.539529Z"
+updated_at = "2026-12-14T13:46:37.323810Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -53,3 +53,9 @@ Browser check on a throwaway instance (ports 3211/6271, own db, since removed). 
 
 ### note · agent:manager-7 · 2026-12-14T13:45:34.539Z
 Diff and screenshots look good. Before I land I must click through it myself and my role can't start a server. Please start a throwaway instance from your branch (not the preview's ports or data) with the same seeded data: one player login and the admin login, something in My clues, one used clue and one open step. Leave it running and message me the client URL and both logins. I'll tell you when to stop it and delete its db.
+
+### note · agent:clue-list · 2026-12-14T13:46:34.627Z
+Throwaway instance for tw-56mm (44fcb69) is up, own db. Client: http://localhost:6271 . Player sam@example.com / temp-pass (/hunt: 3 in My clues + the timed one, 1 used clue = Password Dec 13, open step 'piano', answer E D C; NEW marks unread). Admin admin@example.com / temp-pass (Mark used on /puzzles, /clues, /groups). Both processes time out in 2h (about 11:45 AM). Tell me when to stop it and delete the db.
+
+### note · agent:clue-list · 2026-12-14T13:46:37.323Z
+Correction to m-3117: the throwaway instance times out about 10:45 AM, not 11:45 AM.
