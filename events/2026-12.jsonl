@@ -359,3 +359,4 @@
 {"actor":"external:orchestrator","at":"2026-12-14T13:34:30.076791Z","queue":"reprioritized"}
 {"actor":"agent:clue-list","at":"2026-12-14T13:45:06.346203Z","from":"claimed","task":"tw-56mm","to":"built"}
 {"actor":"agent:manager-7","at":"2026-12-14T13:47:40.777561Z","from":"built","task":"tw-56mm","to":"integrated"}
+{"actor":"agent:exit-ref","at":"2026-12-14T13:51:45.970739Z","from":"claimed","task":"tw-qrux","to":"built"}
