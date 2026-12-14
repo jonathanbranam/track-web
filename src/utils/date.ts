@@ -28,8 +28,8 @@ export function getDayBounds(dateStr: string): { startUtc: string; endUtc: strin
  * Return today's date string (YYYY-MM-DD) in Eastern time, adjusted for the
  * 4am boundary — before 4am Eastern counts as the previous calendar day.
  */
-export function getTodayDateString(): string {
-  const nowEastern = toZonedTime(new Date(), TIMEZONE)
+export function getTodayDateString(at: Date = new Date()): string {
+  const nowEastern = toZonedTime(at, TIMEZONE)
 
   if (nowEastern.getHours() < BOUNDARY_HOUR) {
     nowEastern.setDate(nowEastern.getDate() - 1)

@@ -1,3 +1,4 @@
+import { publishDevToday } from '../devToday'
 import { scansUrl } from '../viewAs'
 import { scanOutcome, type ScanOutcome, type ScannedGift } from './logic'
 
@@ -13,6 +14,8 @@ export interface ScanResult {
 export interface Phase {
   live: boolean
   opening: boolean
+  /** Development only, while a fake today is set. */
+  devToday?: string
 }
 
 export async function recordScan(publicId: string, viewAs?: number): Promise<ScanResult> {
@@ -36,7 +39,9 @@ export async function myScans(viewAs?: number): Promise<ScannedGift[]> {
 export async function getPhase(viewAs?: number): Promise<Phase> {
   const res = await fetch(`/api/xmas/phase${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
-  return (await res.json()) as Phase
+  const phase = (await res.json()) as Phase
+  publishDevToday(phase.devToday ?? null)
+  return phase
 }
 
 /** Open a gift from My gifts. Records nothing. Null when it is not on the list. */

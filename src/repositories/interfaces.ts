@@ -1260,7 +1260,16 @@ export interface IXmasCalendarRepository {
   saveStart(date: string): void
 }
 
+export interface IXmasDevTodayRepository {
+  /** The stored fake today (YYYY-MM-DD), or null. */
+  get(): string | null
+  /** Null returns to the real date. */
+  save(date: string | null): void
+}
+
 export interface IXmasRepository {
+  /** The development-only fake today. */
+  readonly devToday: IXmasDevTodayRepository
   /** Delete play history, never content, all or nothing; returns the rows removed per kind asked for. */
   resetHistory(reset: XmasReset): Partial<Record<XmasResetKind, number>>
   /** The game engine: shared progress and clues. */

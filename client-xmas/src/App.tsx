@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
+import DevTodayBanner from './DevTodayBanner'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
 import LoggedOutScan from './player/LoggedOutScan'
@@ -107,6 +108,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
             </button>
           </div>
         )}
+        <DevTodayBanner />
         <div className="flex-1 min-h-0 overflow-auto">
           {userId !== null && <Banner viewAs={viewAs?.userId} player={!isAdmin(userId) || !!viewAs} />}
           {children}

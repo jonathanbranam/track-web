@@ -91,6 +91,7 @@ export const TABLE_NAMES = [
   'xmas_conn_grants',
   'xmas_conn_seen',
   'xmas_calendar',
+  'xmas_dev_today',
 ] as const
 
 type Migration = {
@@ -1354,6 +1355,13 @@ export const MIGRATIONS: Migration[] = [
     id: '0059_xmas_calendar',
     up: (db) => {
       db.exec('CREATE TABLE xmas_calendar (id INTEGER PRIMARY KEY CHECK (id = 1), start_date TEXT NOT NULL)')
+    },
+  },
+  {
+    // A fake "today" for previewing the xmas site, one row while set. Ignored outside development.
+    id: '0060_xmas_dev_today',
+    up: (db) => {
+      db.exec('CREATE TABLE xmas_dev_today (id INTEGER PRIMARY KEY CHECK (id = 1), date TEXT NOT NULL)')
     },
   },
 ]

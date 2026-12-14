@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
+import { useDevToday } from '../devToday'
 import { adminApi, type AdminWord, type AdminWords } from './api'
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
@@ -13,6 +14,7 @@ function WordCard({ word, onEdit, onDelete, onUnlock }: {
   onDelete: () => void
   onUnlock: (userId: number | 'family', what: 'puzzle' | 'clue') => void
 }) {
+  const devToday = useDevToday()
   const [who, setWho] = useState('family')
   const target = who === 'family' ? 'family' : Number(who)
 
@@ -31,7 +33,7 @@ function WordCard({ word, onEdit, onDelete, onUnlock }: {
           <li key={p.userId}>
             {p.name}: {p.solved ? 'solved' : 'not solved'}, {p.guesses} guesses
             {p.hasClue && !p.solved && ', has clue'}
-            {p.canPlay && word.date > new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) && ', opened early'}
+            {p.canPlay && word.date > (devToday ?? new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) && ', opened early'}
           </li>
         ))}
       </ul>

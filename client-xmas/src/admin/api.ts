@@ -242,7 +242,9 @@ export const adminApi = {
     request<AdminWords>(`/words/${date}/unlock`, 'POST', { userId, what }),
   saveCustomWords: (words: string[]) => request<AdminWords>('/custom-words', 'PUT', { words }),
   activity: () => request<{ players: PlayerActivity[] }>('/activity'),
-  system: () => request<{ settings: SystemSettings; stage: number }>('/system'),
+  // `devToday` comes only from a development server.
+  system: () => request<{ settings: SystemSettings; stage: number; devToday?: string | null }>('/system'),
+  setDevToday: (date: string | null) => request<{ date: string | null }>('/dev/today', 'PUT', { date }),
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
   setPhase: (phase: Phase) => request<{ settings: SystemSettings; stage: number }>('/phase', 'PUT', { phase }),

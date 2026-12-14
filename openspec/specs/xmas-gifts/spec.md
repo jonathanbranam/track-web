@@ -722,3 +722,17 @@ No calendar response SHALL contain a word, group, answer, clue text or the admin
 #### Scenario: Not in development
 - **WHEN** the admin calls the reset while `NODE_ENV` is unset or `production`
 - **THEN** the server responds 404 and nothing is removed
+
+### Requirement: Development-only fake today
+While the server's `NODE_ENV` is exactly `development`, the admin SHALL be able to set a fake "today" for the whole xmas site, on the System screen or with `PUT /api/xmas/admin/dev/today { date: "YYYY-MM-DD" }`, and to return to the real date ("Use real date", `DELETE`, or `{ date: null }`); `GET` answers `{ date }`, null when unset. A date that does not exist SHALL be refused (422). Every date the server decides by SHALL then be the fake one with the real Eastern time of day: the broken-system stage, Daily Word and Connections release, clue not-before times, the share date and delay, and the advent calendar (today, days left, locked days). Recorded timestamps (scans, guesses, visits, opened, unlocked) SHALL stay real, as SHALL the once-a-day rule for stored scans, the Connections retry wait and the "Scan tag now" countdown, so on a fake date on or after the share date an earlier solve counts as shared at once. While a fake date is set, every signed-in xmas screen (admin, player and View As) SHALL show a banner naming it.
+
+Outside development these routes SHALL answer 404, the System screen SHALL show no control, there SHALL be no banner, and a stored fake date SHALL be ignored.
+
+#### Scenario: Preview a later day
+- **WHEN** in development the admin sets a later date
+- **THEN** players see what is released by that date and time of day, under a banner naming it
+
+#### Scenario: Stored date outside development
+- **WHEN** a fake date is stored and `NODE_ENV` is unset or `production`
+- **THEN** every response is as for the real date and the fake-date routes answer 404
+

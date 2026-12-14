@@ -9,6 +9,9 @@ import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasStatus, XMAS_EVERYONE, XMAS_STATUSES } from '../utils/xmasStatus'
 import { XMAS_PHASES, XMAS_STAGES, XMAS_THEMES, xmasStage, type XmasStage } from '../utils/xmasSystem'
 import { getTodayDateString } from '../utils/date'
+import { fakeToday, xmasNow } from '../utils/xmasClock'
+import { env } from '../env'
+import { addXmasDevTodayRoutes } from './xmasDevToday'
 import { addXmasWordRoutes } from './xmasWords'
 import { createXmasGame } from './xmasGame'
 import { addXmasConnectionsRoutes } from './xmasConnections'
@@ -140,7 +143,7 @@ export function createXmasRouter(
       names: [...new Set([...xmasRepo.listRecipients().filter((n) => n !== XMAS_EVERYONE), ...decoyNames])],
     }
   }
-  const todayStage = () => xmasStage(getTodayDateString(), xmasRepo.getSystemSettings().stageDates)
+  const todayStage = () => xmasStage(getTodayDateString(xmasNow(xmasRepo)), xmasRepo.getSystemSettings().stageDates)
 
   const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
 
@@ -157,7 +160,11 @@ export function createXmasRouter(
     })
   }
 
-  router.get('/phase', (c) => c.json({ live: isLive(), opening: xmasRepo.getSystemSettings().phase === 'opening' }))
+  router.get('/phase', (c) => {
+    // For the banner on every screen; the field is absent without a fake date.
+    const devToday = fakeToday(xmasRepo)
+    return c.json({ live: isLive(), opening: xmasRepo.getSystemSettings().phase === 'opening', ...(devToday && { devToday }) })
+  })
 
   router.get('/system', (c) => c.json(systemPage(todayStage())))
 
@@ -210,10 +217,14 @@ export function createXmasRouter(
   game.addRoutes(router, viewedPlayer)
   addXmasConnectionsRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasResetRoutes(router, xmasRepo)
+  addXmasDevTodayRoutes(router, xmasRepo)
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
   addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
 
-  router.get('/admin/system', (c) => c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() }))
+  router.get('/admin/system', (c) =>
+    // `devToday` is there (null or a date) only in development: the page shows its control by it.
+    c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage(), ...(env.isDev && { devToday: fakeToday(xmasRepo) }) })
+  )
 
   router.put('/admin/system', validate(systemSchema), (c) => {
     // The phase and theme have their own switches; saving the form leaves them alone.

@@ -7,6 +7,7 @@ import type { IXmasRepository, XmasConnGuess, XmasConnPuzzle, XmasGrantKind, Xma
 import type { AppEnv } from '../types'
 import { board, gridNames, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
 import { isShared } from '../utils/xmasGame'
+import { xmasNow } from '../utils/xmasClock'
 import { easternDate } from '../utils/xmasWordGuess'
 
 const boardsOf = (xmasRepo: IXmasRepository, puzzleId: number) => {
@@ -23,10 +24,10 @@ export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, 
     return at ? [{ name: p.name, at }] : []
   })
   const grants = xmasRepo.connections.listGrants().filter((g) => g.puzzleId === puzzle.id && g.userId === userId)
-  const released = puzzle.releaseDate <= easternDate() && (!puzzle.needsStart || isStarted())
+  const released = puzzle.releaseDate <= easternDate(xmasNow(xmasRepo)) && (!puzzle.needsStart || isStarted())
   const playable = released || grants.some((g) => g.kind === 'puzzle')
   // Down to the wire, one family member's solve gives everyone the clue.
-  const shared = puzzle.unlock !== null && isShared(solves.map((s) => s.at), xmasRepo.game.getSettings(), new Date())
+  const shared = puzzle.unlock !== null && isShared(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
   const granted = shared || grants.some((g) => g.kind === 'clue')
   return {
     ...mine,

@@ -137,6 +137,14 @@ reset '{"who":"family","what":"all"}'                       # everything, for a 
 reset '{"who":5,"what":"all","item":{"gift":"AB12"}}'       # undo one present
 ```
 
+#### Fake today (development only)
+`GET|PUT|DELETE /api/xmas/admin/dev/today` previews other days: `PUT {"date":"2026-12-20"}` sets the site's "today", `DELETE` (or `{"date":null}`) returns to the real date; each answers `{"date":...}`. Same auth, base URL and development-only 404 as the reset above; the System screen has the same control. The time of day stays real (a 9 AM clue unlocks at 9 AM). Stored timestamps stay real. It changes no content and no history, so it needs no reset.
+
+```bash
+curl -H "$H" -H 'Content-Type: application/json' -X PUT http://localhost:3100/api/xmas/admin/dev/today -d '{"date":"2026-12-20"}'
+curl -H "$H" -X DELETE http://localhost:3100/api/xmas/admin/dev/today
+```
+
 ### Game Lobby (`/api/games/rooms`)
 
 Generic multiplayer lobby infrastructure shared by all multiplayer games. Rooms are identified by a 6-character alphanumeric code (uppercase A–Z excluding O/I, digits 2–9).

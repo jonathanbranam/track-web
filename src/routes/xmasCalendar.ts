@@ -10,6 +10,7 @@ import type { AppEnv } from '../types'
 import { datesFrom, daysBetween, isCalendarStart, XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { board } from '../utils/xmasConnections'
 import { clueState, type ClueWorld } from '../utils/xmasGame'
+import { xmasNow } from '../utils/xmasClock'
 import { gridNamesFor } from './xmasConnections'
 import { easternDate, MAX_GUESSES } from '../utils/xmasWordGuess'
 
@@ -70,7 +71,7 @@ export function addXmasCalendarRoutes(
       settings: xmasRepo.game.getSettings(),
       family: [],
       started,
-      now: new Date(),
+      now: xmasNow(xmasRepo),
     }
     const seen = xmasRepo.game.listSeen(userId)
     const clues = world.clues.flatMap((clue): Item[] => {
@@ -93,7 +94,7 @@ export function addXmasCalendarRoutes(
   router.get('/calendar', (c) => {
     const userId = player(c)
     if (userId === null) return notPlayer(c)
-    const today = easternDate()
+    const today = easternDate(xmasNow(xmasRepo))
     const items = released(userId, today)
     return c.json({
       today,
@@ -109,7 +110,7 @@ export function addXmasCalendarRoutes(
   router.get('/calendar/:date', (c) => {
     const userId = player(c)
     if (userId === null) return notPlayer(c)
-    const today = easternDate()
+    const today = easternDate(xmasNow(xmasRepo))
     const date = c.req.param('date')
     // A future day answers like one that is not on the calendar.
     const last = today < XMAS_CALENDAR_END ? today : XMAS_CALENDAR_END

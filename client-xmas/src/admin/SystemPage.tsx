@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { THEMES, type Theme } from '../theme'
 import { adminApi, type Phase, type SystemSettings } from './api'
 import CalendarStart from './CalendarStart'
+import DevToday from './DevToday'
 
 export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
 
@@ -31,6 +32,8 @@ export default function SystemSettingsPage() {
   const [lines, setLines] = useState<Lines>({ 1: '', 2: '', 3: '' })
   const [decoys, setDecoys] = useState('')
   const [stage, setStage] = useState(1)
+  // Undefined outside development: then there is no control.
+  const [devToday, setDevToday] = useState<string | null>()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -43,7 +46,13 @@ export default function SystemSettingsPage() {
   }
 
   useEffect(() => {
-    adminApi.system().then(show, (e: Error) => setMessage(e.message))
+    adminApi.system().then(
+      (r) => {
+        show(r)
+        setDevToday(r.devToday)
+      },
+      (e: Error) => setMessage(e.message)
+    )
   }, [])
 
   if (!settings) return <p className="p-4 text-gray-400">{message || 'Loading...'}</p>
@@ -106,6 +115,19 @@ export default function SystemSettingsPage() {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      {devToday !== undefined && (
+        <DevToday
+          saved={devToday}
+          onSaved={(date) => {
+            setDevToday(date)
+            // Only the stage, so unsaved edits in the form stay.
+            adminApi.system().then(
+              (r) => setStage(r.stage),
+              (e: Error) => setMessage(e.message)
+            )
+          }}
+        />
+      )}
       <h1 className="font-semibold">Game state</h1>
       {PHASES.map(({ phase, name, detail }) => (
         <button

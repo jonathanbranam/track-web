@@ -25,6 +25,7 @@ import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { resetXmasHistory } from './xmasReset'
 import { SqliteXmasCalendarRepository } from './xmasCalendar.repository'
+import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, XMAS_EVERYONE, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
 import { splitDuplicateGifts } from '../../utils/xmasImport'
@@ -78,12 +79,14 @@ export class SqliteXmasRepository implements IXmasRepository {
   readonly game: SqliteXmasGameRepository
   readonly connections: SqliteXmasConnectionsRepository
   readonly calendar: SqliteXmasCalendarRepository
+  readonly devToday: SqliteXmasDevTodayRepository
 
   constructor(private db: Database.Database) {
     this.words = new SqliteXmasWordRepository(db)
     this.game = new SqliteXmasGameRepository(db)
     this.connections = new SqliteXmasConnectionsRepository(db)
     this.calendar = new SqliteXmasCalendarRepository(db)
+    this.devToday = new SqliteXmasDevTodayRepository(db)
   }
 
   resetHistory(reset: XmasReset) {

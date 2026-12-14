@@ -5519,7 +5519,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "settings and stage" }
+        "200": { description: "settings and stage; in development also devToday (the fake today, or null)" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
     put:
@@ -5623,7 +5623,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ live: boolean, opening: boolean }" }
+        "200": { description: "{ live: boolean, opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set" }
         "401": { description: Not logged in }
 
   /api/xmas/leaderboard:
@@ -6212,6 +6212,56 @@ paths:
         '200': { description: OK }
         '403': { description: Not allowed }
         '422': { description: Invalid input }
+
+  /api/xmas/admin/dev/today:
+    get:
+      tags: [Xmas]
+      summary: 'Development only (NODE_ENV=development, else 404): the fake today, null when unset (admin)'
+      operationId: getXmasDevToday
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { date: { type: string, format: date, nullable: true } } }
+        '403': { description: Not allowed }
+        '404': { description: Not a development server }
+    put:
+      tags: [Xmas]
+      summary: 'Development only: set the fake today for the whole xmas site; null returns to the real date (admin)'
+      operationId: setXmasDevToday
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date]
+              additionalProperties: false
+              properties:
+                date: { type: string, format: date, nullable: true }
+      responses:
+        '200': { description: 'OK, answers { date }' }
+        '403': { description: Not allowed }
+        '404': { description: Not a development server }
+        '422': { description: Invalid date }
+    delete:
+      tags: [Xmas]
+      summary: 'Development only: return to the real date (admin)'
+      operationId: clearXmasDevToday
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200': { description: 'OK, answers { date: null }' }
+        '403': { description: Not allowed }
+        '404': { description: Not a development server }
 
   /api/xmas/admin/dev/reset:
     post:

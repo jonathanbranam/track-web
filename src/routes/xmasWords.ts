@@ -16,6 +16,7 @@ import {
   scoreGuess,
 } from '../utils/xmasWordGuess'
 import { isShared } from '../utils/xmasGame'
+import { xmasNow } from '../utils/xmasClock'
 
 const letters = (min: number, max: number) =>
   z
@@ -67,7 +68,7 @@ export function addXmasWordRoutes(
     const mine = guesses.filter((g) => g.wordId === word.id && g.userId === userId)
     const solved = mine.some((g) => g.guess === word.word)
     const grants = repo.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
-    const released = word.date <= easternDate()
+    const released = word.date <= easternDate(xmasNow(xmasRepo))
     const playable = released || grants.some((g) => g.kind === 'puzzle')
     // Down to the wire, one family member's solve gives everyone the clue.
     const solves = guesses.filter(
@@ -75,7 +76,7 @@ export function addXmasWordRoutes(
     )
     const shared =
       word.unlock !== null &&
-      isShared(solves.map((g) => g.createdAt), xmasRepo.game.getSettings(), new Date())
+      isShared(solves.map((g) => g.createdAt), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
     const granted = shared || grants.some((g) => g.kind === 'clue')
     return {
       mine,
@@ -161,7 +162,7 @@ export function addXmasWordRoutes(
         solvedBy: solvedBy(word, guesses),
       }
     })
-    return c.json({ today: easternDate(), puzzles: puzzles.reverse() })
+    return c.json({ today: easternDate(xmasNow(xmasRepo)), puzzles: puzzles.reverse() })
   })
 
   // The word for a date, if this player may see it.

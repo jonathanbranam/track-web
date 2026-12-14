@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { clueState, normalizeAnswer, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
+import { xmasNow } from '../utils/xmasClock'
 
 const optional = (max: number) => z.string().trim().max(max).nullish()
 const clueSchema = z.object({
@@ -55,7 +56,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       repo.markStarted()
       started = true
     }
-    return { clues: repo.listClues(), finds: repo.listFinds(), presents, settings, family: ids, started, now: new Date() }
+    return { clues: repo.listClues(), finds: repo.listFinds(), presents, settings, family: ids, started, now: xmasNow(xmasRepo) }
   }
 
   const unlockedFor = (clue: XmasClue | undefined, userId: number) =>
