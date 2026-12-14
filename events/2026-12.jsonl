@@ -335,3 +335,4 @@
 {"actor":"external:orchestrator","at":"2026-12-14T03:35:39.077793Z","queue":"reprioritized"}
 {"actor":"agent:zy3s","at":"2026-12-14T03:39:36.565050Z","from":"claimed","task":"tw-zy3s","to":"built"}
 {"actor":"agent:manager-4","at":"2026-12-14T03:39:46.914137Z","from":"built","task":"tw-zy3s","to":"integrated"}
+{"actor":"human","at":"2026-12-14T03:44:05.421Z","from":"","task":"tw-zwnv","to":"pending"}
