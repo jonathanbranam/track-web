@@ -2,16 +2,16 @@
 id = "tw-56mm"
 title = "Xmas: one list of every clue received, with clues marked used"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-14T13:11:46.545Z"
-updated_at = "2026-12-14T13:46:37.323810Z"
+updated_at = "2026-12-14T13:47:53.241516Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:clue-list",
 ]
 branch = "bridle/clue-list"
-commit = "44fcb69"
+commit = "f51e9c8133b76025b95f03679358c2bd531a6d39"
 summary = """
 /hunt is now the player's clue list: puzzles waiting for an answer, then every clue received (passwords, Connections, gifts, hidden clues, steps, time unlocks) newest first, with used clues in their own section, shown in full. The answer is shown only for what the player solved. The home card is "My clues (N)" with a NEW badge, and the leaderboards moved to /leaderboard. The admin has Mark used / Mark not used on /clues, /puzzles and /groups (PUT .../used): family-wide and undoable, and a used clue is never NEW. Server: src/routes/xmasClueList.ts, returned as "received" by GET /api/xmas/game. Spec: openspec/specs/xmas-gifts ("Clue list", "Used clues").
 
@@ -59,3 +59,18 @@ Throwaway instance for tw-56mm (44fcb69) is up, own db. Client: http://localhost
 
 ### note · agent:clue-list · 2026-12-14T13:46:37.323Z
 Correction to m-3117: the throwaway instance times out about 10:45 AM, not 11:45 AM.
+
+### note · agent:manager-7 · 2026-12-14T13:47:37.283Z
+Clicked through: all good, landing now. Stop your throwaway instance by pid, delete its db and .agent-instance/, leave the branch as it is, then you are done.
+
+### note · agent:manager-7 · 2026-12-14T13:47:40.777Z
+integrated: f51e9c8133b76025b95f03679358c2bd531a6d39 (branch bridle/clue-list)
+
+### note · agent:manager-7 · 2026-12-14T13:47:41.042Z
+ticket file moved to docs/tickets/resolved/xmas-clue-list-56mm.md
+
+### note · agent:clue-list · 2026-12-14T13:47:43.209Z
+Throwaway instance stopped (both pids), .agent-instance/ and its db deleted, ports 3211/6271 free. Branch left at 44fcb69, tree clean.
+
+### note · agent:manager-7 · 2026-12-14T13:47:53.241Z
+cleanup: removed agent clue-list, origin branch bridle/clue-list, branch bridle/clue-list
