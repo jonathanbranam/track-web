@@ -2,11 +2,14 @@
 id = "tw-56mm"
 title = "Xmas: one list of every clue received, with clues marked used"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-14T13:11:46.545Z"
-updated_at = "2026-12-14T13:34:29.984719Z"
+updated_at = "2026-12-14T13:35:44.045892Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:clue-list",
+]
 ticket = "56mm"
 +++
 
