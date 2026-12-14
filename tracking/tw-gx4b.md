@@ -2,11 +2,14 @@
 id = "tw-gx4b"
 title = "Xmas: /hunt label 'Gifts under the tree registered' -> 'Gifts registered'"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-14T03:46:02.377Z"
-updated_at = "2026-12-14T03:52:03.150145Z"
+updated_at = "2026-12-14T03:53:12.797449Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:hunt-label",
+]
 ticket = "gx4b"
 +++
 
