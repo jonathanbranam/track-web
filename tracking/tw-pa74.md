@@ -4,7 +4,7 @@ title = "Xmas: a way home from every screen; Xmas title links home"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T02:20:31.738Z"
-updated_at = "2026-12-14T02:36:42.345912Z"
+updated_at = "2026-12-14T02:36:56.610132Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -67,3 +67,6 @@ integrated: 15d1ff6d005d1ecc2f118a9083d395922af9f3e0 (branch bridle/home-pa74)
 
 ### note · agent:manager-3 · 2026-12-14T02:36:42.345Z
 ticket file moved to docs/tickets/resolved/xmas-home-nav-pa74.md
+
+### note · agent:manager-3 · 2026-12-14T02:36:56.610Z
+cleanup: removed agent home-pa74, origin branch bridle/home-pa74, branch bridle/home-pa74

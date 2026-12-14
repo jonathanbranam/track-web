@@ -2,9 +2,9 @@
 id = "tw-u5xq"
 title = "Xmas: development-only fake today (admin UI and API)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T02:31:11.700Z"
-updated_at = "2026-12-14T02:31:13.551713Z"
+updated_at = "2026-12-14T02:37:11.160288Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "u5xq"
