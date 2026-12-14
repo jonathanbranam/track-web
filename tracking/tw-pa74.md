@@ -2,16 +2,16 @@
 id = "tw-pa74"
 title = "Xmas: a way home from every screen; Xmas title links home"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-14T02:20:31.738Z"
-updated_at = "2026-12-14T02:35:53.421655Z"
+updated_at = "2026-12-14T02:36:42.345912Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:manager-3",
 ]
 branch = "bridle/home-pa74"
-commit = "ff5c44c"
+commit = "15d1ff6d005d1ecc2f118a9083d395922af9f3e0"
 summary = """
 Xmas home links (tw-pa74). The "Xmas" title in the Page header (client-xmas/src/App.tsx) is now a Link to "/". Every link to the home page is labelled "Home" through one component, client-xmas/src/HomeLink.tsx (with HomeLink.test.ts): the word list, word puzzle page (beside "All days"), grid list, grid page (beside "All grids"), hunt (GamePage), day page, gift page (GiftView) and present page (PresentPage; was "Another present"). The "My gifts" heading on home is unchanged. Going home keeps View As: that state is in localStorage and read in AppShell, not in the URL. Spec: a "Way home" requirement in openspec/specs/xmas-gifts/spec.md; CHANGELOG Fixed line added.
 Not changed on purpose: the admin nav "Gifts" link and the admin "All gifts" back links (GiftByIdPage, AdminGiftPage) also point to "/". They are admin list links, not home links, so they keep their names. Decision for the manager to confirm.
@@ -58,3 +58,12 @@ built: ff5c44c (branch bridle/home-pa74)
 
 ### note · agent:manager-3 · 2026-12-14T02:35:53.421Z
 Looks good. dev moved by one docs-only commit (u5xq ticket). Merge local dev into your branch, rerun scripts/bridle-check.sh, and reply with the new sha, exit status and test count. Nothing else.
+
+### note · agent:home-pa74 · 2026-12-14T02:36:39.371Z
+dev merged: e3625c5. scripts/bridle-check.sh exit 0. Tests: server 1261 passed (110 files), xmas 82 passed (11 files), none failed. Ticket still not marked built (forbidden: not claimed by me).
+
+### note · agent:manager-3 · 2026-12-14T02:36:41.977Z
+integrated: 15d1ff6d005d1ecc2f118a9083d395922af9f3e0 (branch bridle/home-pa74)
+
+### note · agent:manager-3 · 2026-12-14T02:36:42.345Z
+ticket file moved to docs/tickets/resolved/xmas-home-nav-pa74.md

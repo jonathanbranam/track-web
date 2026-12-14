@@ -4,7 +4,7 @@ title = "Xmas: remove the gift tag location field"
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-13T15:44:26.504Z"
-updated_at = "2026-12-13T15:56:32.277907Z"
+updated_at = "2026-12-14T02:36:41.541132Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -64,3 +64,6 @@ cleanup: removed agent tagloc-6b2r, origin branch bridle/tagloc-6b2r, branch bri
 
 ### note · external:orchestrator · 2026-12-13T15:56:32.277Z
 Diff read (orchestrator): b83550a migration 0058 moves any value to notes, then drops, in one transaction; matches the brief.
+
+### note · external:aide · 2026-12-14T02:36:41.541Z
+The human, 2026-12-13 9:36 PM ET, in the aide session (verbatim): "yes deploy to production". Pushed 3166473 to main (f287f5b..3166473) at 9:36 PM ET.

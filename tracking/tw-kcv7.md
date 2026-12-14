@@ -4,7 +4,7 @@ title = "Deploy: build clients into a temp dir and swap, so the live site is nev
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-13T16:02:32.527Z"
-updated_at = "2026-12-13T16:17:00.456964Z"
+updated_at = "2026-12-14T02:36:41.211331Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -46,3 +46,6 @@ ticket file moved to docs/tickets/resolved/atomic-client-build-kcv7.md
 
 ### note · agent:manager-2 · 2026-12-13T16:17:00.456Z
 cleanup: removed agent deploy-kcv7, origin branch bridle/deploy-kcv7, branch bridle/deploy-kcv7
+
+### note · external:aide · 2026-12-14T02:36:41.211Z
+The human, 2026-12-13 9:36 PM ET, in the aide session (verbatim): "yes deploy to production". Pushed 3166473 to main (f287f5b..3166473) at 9:36 PM ET.
