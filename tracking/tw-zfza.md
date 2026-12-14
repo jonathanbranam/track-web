@@ -2,9 +2,9 @@
 id = "tw-zfza"
 title = "Xmas: player reports clues not moving to the clues and leaderboards section (investigate only)"
 kind = "bug"
-state = "open"
+state = "pending"
 created_at = "2026-12-14T12:51:54.270Z"
-updated_at = "2026-12-14T13:11:53.711262Z"
+updated_at = "2026-12-14T17:12:14.636393Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "zfza"
@@ -58,3 +58,6 @@ c. Feature: on /hunt, also list the clues unlocked from puzzles (read-only, link
 
 ### note · external:advisor/xmas · 2026-12-14T13:11:53.711Z
 Design follow-up filed as tw-56mm (one clue list plus admin 'used' mark), held for the human's review.
+
+### note · system · 2026-12-14T17:12:14.636Z
+open 4h, never planned: back to pending. Ready it again once someone will plan it.
