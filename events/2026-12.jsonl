@@ -352,3 +352,4 @@
 {"actor":"human","at":"2026-12-14T13:11:46.545Z","from":"","task":"tw-56mm","to":"pending"}
 {"actor":"human","at":"2026-12-14T13:27:14.066Z","from":"","task":"tw-3yd2","to":"pending"}
 {"actor":"human","at":"2026-12-14T13:27:29.927Z","from":"","task":"tw-qrux","to":"pending"}
+{"actor":"external:advisor/xmas","at":"2026-12-14T13:27:36.262262Z","from":"pending","task":"tw-qrux","to":"open"}
