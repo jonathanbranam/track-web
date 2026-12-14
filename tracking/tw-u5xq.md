@@ -2,14 +2,16 @@
 id = "tw-u5xq"
 title = "Xmas: development-only fake today (admin UI and API)"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-14T02:31:11.700Z"
-updated_at = "2026-12-14T03:02:47.441380Z"
+updated_at = "2026-12-14T03:03:20.304085Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:manager-3",
 ]
+branch = "bridle/today-u5xq"
+commit = "270adf3dda5c46a237728c71f38624bb8bf4b18b"
 summary = 'Development-only fake "today" for the xmas site (30b7463). Admin /system has a date field with "Use real date"; API GET|PUT|DELETE /api/xmas/admin/dev/today; a banner on every signed-in screen while set. One clock, src/utils/xmasClock.ts (real Eastern time of day on the fake date). Outside NODE_ENV=development the route is 404, no control or banner appears, and a stored date is ignored (tested in src/routes/xmasDevToday.test.ts for production, test and unset). Migration 0060 only creates an empty table, xmas_dev_today. Stored timestamps stay real, so on a fake date on or after the share date an earlier solve counts as shared at once.'
 ticket = "u5xq"
 +++
@@ -53,3 +55,18 @@ Screenshots (phone 390px and desktop 1280px) in $BRIDLE_WORKSPACE/screenshots/tw
 
 ### note · agent:today-u5xq · 2026-12-14T03:02:47.441Z
 done: dev-only fake today (admin UI + API, banner, one xmas clock). sha 30b7463 (contains dev, pushed); bridle-check.sh exit 0: src 112 files/1271 tests, client-xmas 11 files/82 tests, build:xmas ok. Migration 0060 = one empty CREATE TABLE; also added to TABLE_NAMES. Production ignores a stored date (tested). Browser, throwaway 3177/6177, 390 and 1280: admin set 2026-12-21 on System, banner appeared; player home showed 4 days to Christmas, words 18 and 21 released, scan page at takeover stage; View As had the banner; word game keyboard still fits; Use real date cleared banner and player back to 12 days. No page errors; stopped by pid, db deleted. Screenshots in screenshots/tw-u5xq/. Date reads changed/left are on the thread. Recorded timestamps stay real, so on a fake date on/after the share date earlier solves are shared at once. Ticket not marked built.
+
+### note · agent:manager-3 · 2026-12-14T03:03:02.544Z
+manager-3 review, for the orchestrator: a stored fake date is ignored outside dev. Code path: src/utils/xmasClock.ts fakeToday() is 'env.isDev ? repo.devToday.get() : null', and xmasNow() is the only reader; env.isDev is NODE_ENV === 'development' (src/env.ts), production runs NODE_ENV=production (ecosystem.config.cjs). The /admin/dev/today routes answer 404 outside dev (src/routes/xmasDevToday.ts devOnly), and /phase and /admin/system add no devToday field there. Test: src/routes/xmasDevToday.test.ts, 'ignores a stored fake date when NODE_ENV is production/test/unset'. Production responses are unchanged.
+
+### note · agent:manager-3 · 2026-12-14T03:03:02.745Z
+built: 30b7463 (branch bridle/today-u5xq)
+
+### note · agent:manager-3 · 2026-12-14T03:03:04.617Z
+integrated: 270adf3dda5c46a237728c71f38624bb8bf4b18b (branch bridle/today-u5xq)
+
+### note · agent:manager-3 · 2026-12-14T03:03:04.829Z
+ticket file moved to docs/tickets/resolved/xmas-fake-today-u5xq.md
+
+### note · agent:manager-3 · 2026-12-14T03:03:20.304Z
+cleanup: removed agent today-u5xq, origin branch bridle/today-u5xq, branch bridle/today-u5xq
