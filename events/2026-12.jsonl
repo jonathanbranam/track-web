@@ -357,3 +357,4 @@
 {"actor":"external:orchestrator","at":"2026-12-14T13:34:29.984719Z","from":"open","task":"tw-56mm","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-14T13:34:30.030391Z","from":"open","task":"tw-qrux","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-14T13:34:30.076791Z","queue":"reprioritized"}
+{"actor":"agent:clue-list","at":"2026-12-14T13:45:06.346203Z","from":"claimed","task":"tw-56mm","to":"built"}

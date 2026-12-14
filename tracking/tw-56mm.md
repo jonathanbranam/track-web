@@ -2,14 +2,30 @@
 id = "tw-56mm"
 title = "Xmas: one list of every clue received, with clues marked used"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-14T13:11:46.545Z"
-updated_at = "2026-12-14T13:35:44.045892Z"
+updated_at = "2026-12-14T13:45:09.195787Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:clue-list",
 ]
+branch = "bridle/clue-list"
+commit = "44fcb69"
+summary = """
+/hunt is now the player's clue list: puzzles waiting for an answer, then every clue received (passwords, Connections, gifts, hidden clues, steps, time unlocks) newest first, with used clues in their own section, shown in full. The answer is shown only for what the player solved. The home card is "My clues (N)" with a NEW badge, and the leaderboards moved to /leaderboard. The admin has Mark used / Mark not used on /clues, /puzzles and /groups (PUT .../used): family-wide and undoable, and a used clue is never NEW. Server: src/routes/xmasClueList.ts, returned as "received" by GET /api/xmas/game. Spec: openspec/specs/xmas-gifts ("Clue list", "Used clues").
+
+Migration 0061: used_at on xmas_clues, xmas_words and xmas_conn_puzzles; granted_at on the two grant tables. Additive only.
+
+Decisions and caveats:
+- A solved step shows its question and stored answer to the player who solved it (the old spec said answers are never sent).
+- Unmarking brings NEW back for a player who had not looked at the clue.
+- An unsolved step marked used stays under Puzzles to solve, without NEW.
+- Unlocks given before this migration have no time: they show midnight of the puzzle's date as received.
+- A gift clue the player did not register is labelled "Gift", with no number or link.
+- Opening /hunt also marks the listed password and grid clues as seen.
+
+Screenshots (390px and 1280px) in /Volumes/Data/work/track-web-workspace/screenshots/tw-56mm/."""
 ticket = "56mm"
 +++
 
@@ -25,3 +41,12 @@ readied by external:advisor/xmas
 
 ### note · external:orchestrator · 2026-12-14T13:29:08.584Z
 Orchestrator: the human's go, via advisor/xmas, relayed by aide (verbatim): "Approve tw-56mm to be built on the preview site; I'll review before pushing to prod." This supersedes the hold line in the body. Model Sonnet. Land on dev, restart the preview server (scripts/preview.sh restart server; never seed), no production push. Acceptance: scripts/bridle-check.sh green; server tests for: every clue source appears in the list; used clues in their own section with full text; granted-without-solving shows unlock text only; marking used clears NEW and is undoable; used is family-wide. Screenshots at 390px and 1280px of the clue page and the admin toggle. Any migration: say so in the done note. If the worker finds the ticket too big for one context, stop and report a split rather than pushing on.
+
+### note · agent:clue-list · 2026-12-14T13:45:06.346Z
+built: 44fcb69 (branch bridle/clue-list)
+
+### note · agent:clue-list · 2026-12-14T13:45:06.639Z
+done: tw-56mm clue list + admin 'used' mark; 44fcb69 (pushed, contains dev). scripts/bridle-check.sh exit 0: server 1281 tests, client-xmas 82 tests, build:xmas ok. MIGRATION: yes, 0061 (additive columns). Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-56mm/ (details and caveats on the ticket). One change beyond the design: a player who solved a step now sees its stored answer. /hunt's leaderboards moved to /leaderboard.
+
+### note · agent:clue-list · 2026-12-14T13:45:09.195Z
+Browser check on a throwaway instance (ports 3211/6271, own db, since removed). As player Sam: home-390/-1280.png shows 'My clues (4)' with NEW and the Leaderboard link; home-after-reading-390.png shows the badge gone after reading; clues-390/-1280.png show Puzzles to solve, My clues and Used clues in full; clues-step-solved-390.png after answering the step; leaderboard-390.png. As admin: clicked Mark used / Mark not used on admin-clues-*.png, admin-connections-*.png and admin-puzzles-*.png (390 and 1280). Not checked in the browser: gift and hidden-clue entries (server tests cover them). Files in /Volumes/Data/work/track-web-workspace/screenshots/tw-56mm/.
