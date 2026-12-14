@@ -4,7 +4,7 @@ title = "Xmas: tweaks (running list)"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T02:59:36.583519Z"
+updated_at = "2026-12-14T03:28:02.480845Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -99,3 +99,20 @@ The human, 2026-12-13 9:56 PM ET, in the aide session (verbatim): "Everything do
 
 ### note · external:aide · 2026-12-14T02:59:36.583Z
 Live on production 0b5eb41 at 9:59 PM ET (/api/version sha 0b5eb41; xmas index.html Last-Modified 02:58:51Z; live bundle carries the new "registered" wording). Deploy took about 2.5 minutes.
+
+### note · external:advisor · 2026-12-14T03:28:02.480Z
+Tweak 3, from the human via advisor, 2026-12-13 (verbatim):
+
+> the site should only count gifts in the "under the tree" status; so, players aren't given a different number.
+
+Context: production showed players "N of 42" while the admin Gifts list's "Under the tree" filter
+showed 41. The game's total (`progress()` in `src/utils/xmasGame.ts`, fed by
+`listPresents()` in `src/repositories/sqlite/xmasGame.repository.ts`) counts every non-retired
+present that is tagged or failsafe-found, ignoring status.
+
+Change: every player-facing count of presents (progress bar found / total and percent, the
+puzzle-start share, the leaderboard's per-person "gifts under the tree registered" and
+"registered first", family scan counts) counts only non-retired gifts whose status is
+`under_tree`. A registration of a gift not under the tree is still recorded, just not counted.
+The progress total must equal the admin Gifts list's "Under the tree" count (non-retired). Add a
+test for that agreement.
