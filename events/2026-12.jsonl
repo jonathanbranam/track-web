@@ -310,3 +310,7 @@
 {"actor":"human","at":"2026-12-14T02:27:46.745Z","from":"","task":"tw-bb6h","to":"pending"}
 {"actor":"external:advisor","at":"2026-12-14T02:27:47.197644Z","from":"pending","task":"tw-bb6h","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-14T02:27:52.105723Z","queue":"reprioritized"}
+{"actor":"human","at":"2026-12-14T02:31:11.700Z","from":"","task":"tw-u5xq","to":"pending"}
+{"actor":"external:advisor","at":"2026-12-14T02:31:12.743907Z","from":"pending","task":"tw-u5xq","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-14T02:31:14.747313Z","from":"open","task":"tw-qtpt","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-14T02:31:14.902014Z","queue":"reprioritized"}

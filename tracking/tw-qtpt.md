@@ -2,9 +2,9 @@
 id = "tw-qtpt"
 title = "Xmas: name Connections grids by release date, not id"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T02:25:16.130Z"
-updated_at = "2026-12-14T02:25:16.886970Z"
+updated_at = "2026-12-14T02:31:14.747313Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "qtpt"
