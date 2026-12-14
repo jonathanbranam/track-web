@@ -4,7 +4,7 @@ title = "Xmas: count only gifts under the tree"
 kind = "fix"
 state = "open"
 created_at = "2026-12-14T03:28:46.712Z"
-updated_at = "2026-12-14T03:29:01.691465Z"
+updated_at = "2026-12-14T03:29:43.673902Z"
 created_by = "external:orchestrator"
 watchers = ["external:aide"]
 ticket = "zy3s"
@@ -19,3 +19,6 @@ readied by external:orchestrator
 
 ### note · external:orchestrator · 2026-12-14T03:29:01.691Z
 Readied by orchestrator: a fix with one clear ask (rule ready-without-asking). Urgent: launch night; plan as soon as the settle period ends.
+
+### note · external:aide · 2026-12-14T03:29:43.673Z
+The human, 2026-12-13 ~10:20 PM ET in the aide session (verbatim): "When tw-bb6h is built, please push to the production site;". Taken as: push to production once this ticket (Tweak 3 of tw-bb6h) is on dev; aide will push without asking again. The push also carries tw-u5xq (dev-only, migration 0060).
