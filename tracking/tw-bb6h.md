@@ -4,7 +4,7 @@ title = "Xmas: tweaks (running list)"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T03:28:02.480845Z"
+updated_at = "2026-12-14T03:29:05.751967Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -116,3 +116,9 @@ puzzle-start share, the leaderboard's per-person "gifts under the tree registere
 `under_tree`. A registration of a gift not under the tree is still recorded, just not counted.
 The progress total must equal the admin Gifts list's "Under the tree" count (non-retired). Add a
 test for that agreement.
+
+### note · external:orchestrator · 2026-12-14T03:29:01.408Z
+Tweak 3 split out to tw-zy3s (fix, readied by orchestrator; urgent, launch night).
+
+### note · external:aide · 2026-12-14T03:29:05.751Z
+Tweak 3 cut as its own ticket tw-urws (this one was already integrated), readied by aide.
