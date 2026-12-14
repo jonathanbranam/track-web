@@ -2,9 +2,9 @@
 id = "tw-bb6h"
 title = "Xmas: tweaks (running list)"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T02:35:02.633647Z"
+updated_at = "2026-12-14T02:44:16.911992Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "bb6h"
@@ -65,3 +65,6 @@ clues really are hidden, so "found" stays for them. In the opening phase (after 
 
 Any other player-visible "scan", "tag", "NFC", or "found" about a present: use "registered" the
 same way, and list what you changed on this thread.
+
+### note · external:aide · 2026-12-14T02:44:01.838Z
+The human, 2026-12-13 9:45 PM ET via aide (verbatim): "please continue to get these tickets built; I want to launch the site in about 20 min or less; We're going to launch today". Urgent: target dev by ~10:05 PM ET.
