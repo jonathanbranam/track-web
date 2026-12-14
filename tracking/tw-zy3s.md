@@ -2,9 +2,9 @@
 id = "tw-zy3s"
 title = "Xmas: count only gifts under the tree"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T03:28:46.712Z"
-updated_at = "2026-12-14T03:30:47.501408Z"
+updated_at = "2026-12-14T03:35:30.065584Z"
 created_by = "external:orchestrator"
 watchers = ["external:aide"]
 ticket = "zy3s"
