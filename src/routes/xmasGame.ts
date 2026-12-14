@@ -110,9 +110,10 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
           }
         })
 
-        // Presents in the order the family first found them.
+        // Gifts under the tree, in the order the family first found them.
         const people = family()
         const found = w.presents
+          .filter((p) => p.underTree)
           .flatMap((p) => {
             const first = p.scans.find((s) => w.family.includes(s.userId))
             return first ? [{ present: p, first }] : []
@@ -144,7 +145,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       router.get('/leaderboard', (c) => {
         const who = player(c)
         if (!who) return notPlayer(c)
-        const presents = repo.listPresents()
+        const presents = repo.listPresents().filter((p) => p.underTree)
         const players = family()
           .map(({ userId, name }) => ({ name, scans: presents.filter((p) => p.scans.some((s) => s.userId === userId)).length }))
           .sort((a, b) => b.scans - a.scans || a.name.localeCompare(b.name))

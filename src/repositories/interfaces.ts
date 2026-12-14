@@ -1209,7 +1209,8 @@ export interface XmasPresent {
   giftId: number
   paper: string | null
   failsafe: boolean
-  tagged: boolean
+  /** Only these are counted for players. */
+  underTree: boolean
   /** Oldest first. */
   scans: { userId: number; scannedAt: string }[]
 }

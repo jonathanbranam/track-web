@@ -33,6 +33,7 @@
 
 ### Fixed
 
+- Xmas: every count of presents players see (progress bar and percent, puzzle start, leaderboard and family totals) now counts only gifts whose status is Under the tree, so the total matches the admin Gifts list; other scans are still recorded (tw-zy3s).
 - Xmas Connections: players see grids by release day ("Sun, Dec 13", numbered "(1)", "(2)" when a day has two they can see), not "Grid {id}", on the list, the grid page, the NEW banner and the day page; the list is newest day first. The server computes the name in one place (tw-qtpt).
 - Xmas: a way home from every screen. The "Xmas" title links to the home page, and every link to it (the puzzle pages, lists, hunt, day page, gift and present pages) is labelled "Home" (it was "My gifts" or "Calendar"); the word and connections pages keep their list links. Going home keeps View As (tw-pa74).
 - Deploys no longer serve a half-built site: `scripts/build-deploy.sh` builds each client into a staging folder and swaps them into `dist` only after every build succeeds, and writes `version.json` at the end (tw-kcv7).

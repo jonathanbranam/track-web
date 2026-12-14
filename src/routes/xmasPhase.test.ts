@@ -53,7 +53,7 @@ describe('game phase', () => {
     app.route('/', createXmasRouter(repo(), sessionRepo, new SqliteApiTokenRepository(db)))
 
     ;[gift, place] = repo().createTags(2)
-    repo().createGift(gift, 'Sam', 'SECRET robot', 'gold stars')
+    repo().createGift(gift, 'Sam', 'SECRET robot', 'gold stars', { status: 'under_tree' })
     const clue = { label: 'SECRET', text: 'Look up', needsStart: false }
     await send(admin, 'POST', '/admin/game/clues', { ...clue, kind: 'place', tagId: place })
   })

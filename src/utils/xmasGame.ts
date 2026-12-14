@@ -30,12 +30,12 @@ export function isShared(solvedAt: string[], settings: XmasGameSettings, now: Da
   return solvedAt.some((at) => Math.max(Date.parse(at), from) + delay <= now.getTime())
 }
 
+/** The share of the gifts under the tree the family has registered. No other gift is counted. */
 export function progress(presents: XmasPresent[], family: number[]) {
   const found = (p: XmasPresent) => p.failsafe || p.scans.some((s) => family.includes(s.userId))
-  // An untagged present can't be scanned, so it only counts once found.
-  const inPlay = presents.filter((p) => p.tagged || found(p))
-  const count = inPlay.filter(found).length
-  return { found: count, total: inPlay.length, percent: inPlay.length ? Math.floor((100 * count) / inPlay.length) : 0 }
+  const counted = presents.filter((p) => p.underTree)
+  const count = counted.filter(found).length
+  return { found: count, total: counted.length, percent: counted.length ? Math.floor((100 * count) / counted.length) : 0 }
 }
 
 export interface ClueWorld {

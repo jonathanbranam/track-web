@@ -75,7 +75,7 @@ describe('game routes', () => {
     app.route('/', createXmasRouter(repo(), sessionRepo, new SqliteApiTokenRepository(db)))
 
     for (const [i, publicId] of repo().createTags(2).entries()) {
-      const made = repo().createGift(publicId, 'Kim', 'SECRET robot', ['gold stars', 'red stripes'][i])
+      const made = repo().createGift(publicId, 'Kim', 'SECRET robot', ['gold stars', 'red stripes'][i], { status: 'under_tree' })
       if (made.ok) gifts.push({ publicId, boxId: made.gift.boxId })
     }
     placeTag = repo().createTags(1)[0]
@@ -174,6 +174,35 @@ describe('game routes', () => {
     const res = await send(admin, 'POST', '/admin/game/failsafe', { boxId: gifts[0].boxId.toUpperCase() })
     expect(res.body.unlockedClue).toBe('first')
     expect(await texts(kim)).toContain('common')
+  })
+
+  it('counts only gifts under the tree, as the admin Gifts list does', async () => {
+    const before = await game(sam)
+    const [wrappedTag, retiredTag] = repo().createTags(2)
+    const made = (publicId: string | null, status: 'wrapped' | 'under_tree') => {
+      const res = repo().createGift(publicId, 'Kim', 'extra', null, { status })
+      if (!res.ok) throw new Error('gift not created')
+      return res.gift
+    }
+    made(wrappedTag, 'wrapped')
+    made(null, 'under_tree') // no tag yet, still under the tree
+    const retired = made(retiredTag, 'under_tree')
+    expect((await scan(sam, wrappedTag)).status).toBe(201)
+    expect((await scan(sam, retiredTag)).status).toBe(201)
+    expect((await send(admin, 'POST', `/admin/gifts/${retired.id}/retire`)).status).toBe(200)
+
+    const listed = (await send(admin, 'GET', '/admin/gifts')).body.gifts
+    const underTree = listed.filter((g: any) => g.status === 'under_tree' && !g.retired).length
+    const after = await game(sam)
+    expect(after.progress.total).toBe(underTree)
+    expect(after.progress.total).toBe(before.progress.total + 1)
+
+    // The scan of the wrapped gift is stored, and counted nowhere.
+    expect(db.prepare('SELECT COUNT(*) FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id WHERE g.public_id = ?').pluck().get(wrappedTag)).toBe(1)
+    expect(after.progress.found).toBe(before.progress.found)
+    expect(after.leaderboard).toEqual(before.leaderboard)
+    const open = (await send(sam, 'GET', '/leaderboard')).body.players
+    expect(open.find((p: any) => p.name === 'Sam').scans).toBe(before.leaderboard.players.find((p: any) => p.name === 'Sam').scans)
   })
 
   it('refuses steps that require each other', async () => {

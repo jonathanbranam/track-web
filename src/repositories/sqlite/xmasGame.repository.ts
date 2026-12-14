@@ -156,11 +156,11 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
   listPresents(): XmasPresent[] {
     const gifts = this.db
       .prepare(
-        `SELECT g.id AS giftId, g.paper, f.gift_id IS NOT NULL AS failsafe, g.public_id AS publicId
+        `SELECT g.id AS giftId, g.paper, f.gift_id IS NOT NULL AS failsafe, g.status = 'under_tree' AS underTree
            FROM xmas_gifts g LEFT JOIN xmas_gift_failsafes f ON f.gift_id = g.id
           WHERE g.retired_at IS NULL ORDER BY g.id`
       )
-      .all() as { giftId: number; paper: string | null; failsafe: number; publicId: string | null }[]
+      .all() as { giftId: number; paper: string | null; failsafe: number; underTree: number }[]
     const scans = this.db
       .prepare('SELECT gift_id AS giftId, user_id AS userId, scanned_at AS scannedAt FROM xmas_scans ORDER BY scanned_at, id')
       .all() as { giftId: number; userId: number; scannedAt: string }[]
@@ -168,7 +168,7 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
       giftId: g.giftId,
       paper: g.paper,
       failsafe: g.failsafe === 1,
-      tagged: g.publicId !== null,
+      underTree: g.underTree === 1,
       scans: scans.filter((s) => s.giftId === g.giftId).map(({ userId, scannedAt }) => ({ userId, scannedAt })),
     }))
   }

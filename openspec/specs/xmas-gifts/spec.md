@@ -585,7 +585,13 @@ The system SHALL count, per family member and Eastern date, visits (app opened),
 - **THEN** each family member's days are listed, newest first
 
 ### Requirement: Shared family progress
-Players SHALL see one progress figure for the family: presents any family member has scanned (or unlocked by box ID) out of presents that are not retired and are tagged or found. The puzzle SHALL start when the found share reaches the admin's percentage (default 80; 0 means at once) and SHALL stay started until the settings are saved again.
+Every count of presents shown to players SHALL count only gifts that are not retired and whose status is Under the tree (tw-zy3s): the progress bar, the share that starts the puzzle, the leaderboard (per person, family totals and the numbered first finds). A scan of any other gift SHALL still be recorded, and SHALL be counted once that gift is Under the tree. (The count of presents left to open is separate: see "Present opening".)
+
+Players SHALL see one progress figure for the family: of those gifts, how many any family member has scanned (or unlocked by box ID), out of all of them, tagged or not. The puzzle SHALL start when the found share reaches the admin's percentage (default 80; 0 means at once) and SHALL stay started until the settings are saved again.
+
+#### Scenario: A gift not under the tree
+- **WHEN** a player scans a Wrapped gift
+- **THEN** the scan is recorded and neither the progress bar nor the leaderboard counts it
 
 #### Scenario: Most presents found
 - **WHEN** the found share reaches the percentage
@@ -602,7 +608,7 @@ A player SHALL see a clue once its time and start locks are past and they have: 
 
 #### Scenario: Scanned before the date
 - **WHEN** a player scans a clue present before its date
-- **THEN** the scan counts toward progress and the clue appears when the date comes
+- **THEN** the scan counts toward progress (if the gift is under the tree) and the clue appears when the date comes
 
 ### Requirement: No gift details for players
 This requirement is relaxed only for a present unlocked for the viewer (every present while the phase is **Present opening**, else see "Unlocked early"), and only for the routes and screens of "Present opening": they MAY then see a present's box ID, wrapping paper, size and recipient. Its public ID, what it is, notes, status and scans SHALL never be shown, players MAY also see, in Present opening, the count of presents left to open, and for any present not unlocked for them nothing is relaxed.
@@ -682,7 +688,7 @@ The admin SHALL be able to unlock any clue for one family member or the family, 
 
 #### Scenario: Tag will not scan
 - **WHEN** the admin enters the box ID on the Clues screen
-- **THEN** progress counts the present and everybody has its clue
+- **THEN** progress counts the present (if under the tree) and everybody has its clue
 
 ### Requirement: Hunt page and leaderboard
 Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked clues and open steps, and a leaderboard: gifts under the tree registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked clues and newly open steps SHALL be announced by the banner until the player visits the page. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting.
