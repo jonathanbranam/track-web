@@ -314,3 +314,4 @@
 {"actor":"external:advisor","at":"2026-12-14T02:31:12.743907Z","from":"pending","task":"tw-u5xq","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-14T02:31:14.747313Z","from":"open","task":"tw-qtpt","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-14T02:31:14.902014Z","queue":"reprioritized"}
+{"actor":"agent:manager-3","at":"2026-12-14T02:35:48.110103Z","from":"claimed","task":"tw-pa74","to":"built"}
