@@ -5,15 +5,16 @@ import type {
   XmasGuess,
   XmasVisit,
   XmasWord,
+  XmasWordGrant,
   XmasWordMark,
 } from '../interfaces'
 
-type WordRow = Omit<XmasWord, 'rudyLies'> & { rudyLies: number }
+type WordRow = Omit<XmasWord, 'rudyLies' | 'used'> & { rudyLies: number; used: number }
 
-const WORD_SELECT = 'SELECT id, date, word, unlock, rudy_lies AS rudyLies FROM xmas_words'
+const WORD_SELECT = 'SELECT id, date, word, unlock, rudy_lies AS rudyLies, used_at IS NOT NULL AS used FROM xmas_words'
 const MARK_SELECT = 'SELECT word_id AS wordId, user_id AS userId, kind'
 
-const toWord = (row: WordRow): XmasWord => ({ ...row, rudyLies: row.rudyLies === 1 })
+const toWord = (row: WordRow): XmasWord => ({ ...row, rudyLies: row.rudyLies === 1, used: row.used === 1 })
 
 export class SqliteXmasWordRepository implements IXmasWordRepository {
   constructor(private db: Database.Database) {}
@@ -27,7 +28,7 @@ export class SqliteXmasWordRepository implements IXmasWordRepository {
     return row ? toWord(row) : null
   }
 
-  saveWord({ date, word, unlock, rudyLies }: Omit<XmasWord, 'id'>): boolean {
+  saveWord({ date, word, unlock, rudyLies }: Omit<XmasWord, 'id' | 'used'>): boolean {
     const old = this.getWord(date)
     if (
       old &&
@@ -43,6 +44,11 @@ export class SqliteXmasWordRepository implements IXmasWordRepository {
       )
       .run(date, word, unlock, rudyLies ? 1 : 0)
     return true
+  }
+
+  setUsed(id: number, used: boolean): boolean {
+    const sql = `UPDATE xmas_words SET used_at = CASE WHEN ? THEN COALESCE(used_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) END WHERE id = ?`
+    return this.db.prepare(sql).run(used ? 1 : 0, id).changes > 0
   }
 
   deleteWord(date: string): boolean {
@@ -73,12 +79,13 @@ export class SqliteXmasWordRepository implements IXmasWordRepository {
     this.db.prepare('INSERT INTO xmas_word_guesses (word_id, user_id, guess) VALUES (?, ?, ?)').run(wordId, userId, guess)
   }
 
-  listGrants(): XmasWordMark[] {
-    return this.db.prepare(`${MARK_SELECT} FROM xmas_word_grants`).all() as XmasWordMark[]
+  listGrants(): XmasWordGrant[] {
+    return this.db.prepare(`${MARK_SELECT}, granted_at AS grantedAt FROM xmas_word_grants`).all() as XmasWordGrant[]
   }
 
   grant(wordId: number, userIds: number[], kind: XmasGrantKind): void {
-    const insert = this.db.prepare('INSERT OR IGNORE INTO xmas_word_grants (word_id, user_id, kind) VALUES (?, ?, ?)')
+    const insert = this.db.prepare(`INSERT OR IGNORE INTO xmas_word_grants (word_id, user_id, kind, granted_at)
+      VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
     this.db.transaction(() => {
       for (const userId of userIds) insert.run(wordId, userId, kind)
     })()

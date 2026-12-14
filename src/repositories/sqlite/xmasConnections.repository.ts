@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3'
 import type {
   IXmasConnectionsRepository,
+  XmasConnGrant,
   XmasConnGuess,
   XmasConnMark,
   XmasConnPuzzle,
@@ -9,14 +10,16 @@ import type {
 
 const PUZZLE_SELECT = `
   SELECT id, release_date AS releaseDate, needs_start AS needsStart, unlock, retry_minutes AS retryMinutes,
-         word_groups AS groups, broken_word AS brokenWord
+         word_groups AS groups, broken_word AS brokenWord,
+         used_at IS NOT NULL AS used
     FROM xmas_conn_puzzles`
 
-type PuzzleRow = Omit<XmasConnPuzzle, 'needsStart' | 'groups'> & { needsStart: number; groups: string }
+type PuzzleRow = Omit<XmasConnPuzzle, 'needsStart' | 'groups' | 'used'> & { needsStart: number; groups: string; used: number }
 
 const toPuzzle = (row: PuzzleRow): XmasConnPuzzle => ({
   ...row,
   needsStart: row.needsStart === 1,
+  used: row.used === 1,
   groups: JSON.parse(row.groups),
 })
 
@@ -34,7 +37,7 @@ export class SqliteXmasConnectionsRepository implements IXmasConnectionsReposito
     return row ? toPuzzle(row) : null
   }
 
-  savePuzzle(id: number | null, puzzle: Omit<XmasConnPuzzle, 'id'>): boolean {
+  savePuzzle(id: number | null, puzzle: Omit<XmasConnPuzzle, 'id' | 'used'>): boolean {
     const groups = JSON.stringify(puzzle.groups)
     const values = [puzzle.releaseDate, puzzle.needsStart ? 1 : 0, puzzle.unlock, puzzle.retryMinutes, groups, puzzle.brokenWord]
     if (id === null) {
@@ -62,6 +65,11 @@ export class SqliteXmasConnectionsRepository implements IXmasConnectionsReposito
     return true
   }
 
+  setUsed(id: number, used: boolean): boolean {
+    const sql = `UPDATE xmas_conn_puzzles SET used_at = CASE WHEN ? THEN COALESCE(used_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) END WHERE id = ?`
+    return this.db.prepare(sql).run(used ? 1 : 0, id).changes > 0
+  }
+
   deletePuzzle(id: number): boolean {
     return this.db.prepare('DELETE FROM xmas_conn_puzzles WHERE id = ?').run(id).changes > 0
   }
@@ -82,12 +90,13 @@ export class SqliteXmasConnectionsRepository implements IXmasConnectionsReposito
       .run(puzzleId, userId, words && JSON.stringify(words), level)
   }
 
-  listGrants(): XmasConnMark[] {
-    return this.db.prepare(`${MARK_SELECT} FROM xmas_conn_grants`).all() as XmasConnMark[]
+  listGrants(): XmasConnGrant[] {
+    return this.db.prepare(`${MARK_SELECT}, granted_at AS grantedAt FROM xmas_conn_grants`).all() as XmasConnGrant[]
   }
 
   grant(puzzleId: number, userIds: number[], kind: XmasGrantKind): void {
-    const insert = this.db.prepare('INSERT OR IGNORE INTO xmas_conn_grants (puzzle_id, user_id, kind) VALUES (?, ?, ?)')
+    const insert = this.db.prepare(`INSERT OR IGNORE INTO xmas_conn_grants (puzzle_id, user_id, kind, granted_at)
+      VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
     this.db.transaction(() => {
       for (const userId of userIds) insert.run(puzzleId, userId, kind)
     })()

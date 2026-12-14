@@ -15,7 +15,7 @@ import {
   MIN_LENGTH,
   scoreGuess,
 } from '../utils/xmasWordGuess'
-import { isShared } from '../utils/xmasGame'
+import { earliest, easternTime, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 
 const letters = (min: number, max: number) =>
@@ -37,6 +37,7 @@ const unlockSchema = z.object({
   what: z.enum(['puzzle', 'clue']),
 })
 const guessSchema = z.object({ guess: z.string().trim().toLowerCase().max(20) })
+const usedSchema = z.object({ used: z.boolean() })
 const visitSchema = z.object({ opened: z.boolean() })
 const trialSchema = z.object({ guesses: z.array(guessSchema.shape.guess).max(MAX_GUESSES) })
 
@@ -44,6 +45,37 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
   zValidator('json', schema, (result, c) => {
     if (!result.success) return c.json({ error: result.error.issues[0].message }, 422)
   })
+
+// One player's standing on one word.
+export function wordStandingOf(xmasRepo: IXmasRepository, word: XmasWord, userId: number, guesses: XmasGuess[]) {
+  const family = xmasRepo.listFamily() ?? []
+  const mine = guesses.filter((g) => g.wordId === word.id && g.userId === userId)
+  const solve = mine.find((g) => g.guess === word.word)
+  const solved = !!solve
+  const grants = xmasRepo.words.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
+  const released = word.date <= easternDate(xmasNow(xmasRepo))
+  const playable = released || grants.some((g) => g.kind === 'puzzle')
+  // Down to the wire, one family member's solve gives everyone the clue.
+  const solves = guesses.filter(
+    (g) => g.wordId === word.id && g.guess === word.word && family.some((p) => p.userId === g.userId)
+  )
+  const shared =
+    word.unlock === null
+      ? null
+      : sharedAt(solves.map((g) => g.createdAt), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
+  const grant = grants.find((g) => g.kind === 'clue')
+  const granted = shared !== null || !!grant
+  return {
+    mine,
+    solved,
+    over: solved || mine.length >= MAX_GUESSES,
+    playable,
+    visible: playable || granted,
+    clue: solved || granted ? word.unlock : null,
+    /** When the player got it: their solve, else when it was given to them. */
+    receivedAt: solve?.createdAt ?? earliest(grant && (grant.grantedAt ?? easternTime(`${word.date}T00:00:00`)), shared),
+  }
+}
 
 export function addXmasWordRoutes(
   router: Hono<AppEnv>,
@@ -63,30 +95,8 @@ export function addXmasWordRoutes(
   }
   const notPlayer = (c: Context<AppEnv>) => c.json({ error: 'Only the family can play' }, 403)
 
-  // One player's standing on one word.
-  const standing = (word: XmasWord, userId: number, guesses: XmasGuess[]) => {
-    const mine = guesses.filter((g) => g.wordId === word.id && g.userId === userId)
-    const solved = mine.some((g) => g.guess === word.word)
-    const grants = repo.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
-    const released = word.date <= easternDate(xmasNow(xmasRepo))
-    const playable = released || grants.some((g) => g.kind === 'puzzle')
-    // Down to the wire, one family member's solve gives everyone the clue.
-    const solves = guesses.filter(
-      (g) => g.wordId === word.id && g.guess === word.word && family().some((p) => p.userId === g.userId)
-    )
-    const shared =
-      word.unlock !== null &&
-      isShared(solves.map((g) => g.createdAt), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
-    const granted = shared || grants.some((g) => g.kind === 'clue')
-    return {
-      mine,
-      solved,
-      over: solved || mine.length >= MAX_GUESSES,
-      playable,
-      visible: playable || granted,
-      clue: solved || granted ? word.unlock : null,
-    }
-  }
+  const standing = (word: XmasWord, userId: number, guesses: XmasGuess[]) =>
+    wordStandingOf(xmasRepo, word, userId, guesses)
 
   const solvedBy = (word: XmasWord, guesses: XmasGuess[]) =>
     family()
@@ -158,7 +168,7 @@ export function addXmasWordRoutes(
         playable: s.playable,
         hasClue: s.clue !== null,
         newPuzzle: s.playable && s.mine.length === 0 && unseen(word.id, 'puzzle'),
-        newClue: s.clue !== null && unseen(word.id, 'clue'),
+        newClue: !word.used && s.clue !== null && unseen(word.id, 'clue'),
         solvedBy: solvedBy(word, guesses),
       }
     })
@@ -275,6 +285,13 @@ export function addXmasWordRoutes(
     const ids = family().map((p) => p.userId).filter((id) => userId === 'family' || id === userId)
     if (ids.length === 0) return c.json({ error: 'No such player' }, 404)
     repo.grant(word.id, ids, what)
+    return c.json(adminWords())
+  })
+
+  router.put('/admin/words/:date/used', validate(usedSchema), (c) => {
+    const word = repo.getWord(c.req.param('date'))
+    if (!word) return noPuzzle(c)
+    repo.setUsed(word.id, c.req.valid('json').used)
     return c.json(adminWords())
   })
 

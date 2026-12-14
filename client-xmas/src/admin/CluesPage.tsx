@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import UsedToggle from './UsedToggle'
 import { adminApi, type AdminClue, type AdminGame, type ClueInput, type GameSettings } from './api'
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
@@ -140,8 +141,9 @@ function ClueForm({ game, form, setForm, onSave, onCancel }: {
   )
 }
 
-function ClueCard({ clue, onEdit, onDelete, onUnlock }: {
+function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
   clue: AdminClue
+  onUsed: (used: boolean) => void
   onEdit: () => void
   onDelete: () => void
   onUnlock: (userId: number | 'family') => void
@@ -180,6 +182,7 @@ function ClueCard({ clue, onEdit, onDelete, onUnlock }: {
         </select>
         <button className={button} onClick={() => onUnlock(who === 'family' ? 'family' : Number(who))}>Unlock</button>
       </div>
+      <UsedToggle used={clue.used} onToggle={onUsed} />
       <div className="flex gap-3 text-sm">
         <button className="underline" onClick={onEdit}>Edit</button>
         <button className="underline text-red-400" onClick={onDelete}>Delete</button>
@@ -276,6 +279,7 @@ export default function CluesPage() {
         <ClueCard
           key={clue.id}
           clue={clue}
+          onUsed={(used) => run(() => adminApi.setClueUsed(clue.id, used), used ? 'Marked used' : 'Marked not used')}
           onEdit={() => {
             setEditing({ id: clue.id, form: toForm(clue) })
             window.document.querySelector('h1')?.scrollIntoView()

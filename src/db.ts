@@ -1364,6 +1364,20 @@ export const MIGRATIONS: Migration[] = [
       db.exec('CREATE TABLE xmas_dev_today (id INTEGER PRIMARY KEY CHECK (id = 1), date TEXT NOT NULL)')
     },
   },
+  {
+    // The admin's family-wide "used" mark on each clue source, and when an
+    // unlock was given (for the player's clue list; older grants have none).
+    id: '0061_xmas_used_clues',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_clues ADD COLUMN used_at TEXT;
+        ALTER TABLE xmas_words ADD COLUMN used_at TEXT;
+        ALTER TABLE xmas_conn_puzzles ADD COLUMN used_at TEXT;
+        ALTER TABLE xmas_word_grants ADD COLUMN granted_at TEXT;
+        ALTER TABLE xmas_conn_grants ADD COLUMN granted_at TEXT;
+      `)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

@@ -9,9 +9,29 @@ export interface GameClue {
   isNew: boolean
 }
 
+/** One clue the player has received, from any source. */
+export interface ReceivedClue {
+  source: 'word' | 'connections' | 'hunt'
+  id: number
+  label: string
+  receivedAt: string
+  prompt: string | null
+  /** Only for what the player solved. */
+  answer: string | null
+  text: string | null
+  openBox: string | null
+  /** The page it came from. */
+  link: string | null
+  used: boolean
+  isNew: boolean
+}
+
 export interface Game {
   progress: { found: number; total: number; percent: number; startPercent: number; started: boolean }
+  /** The hunt's clues and open steps. */
   clues: GameClue[]
+  /** Every clue received, newest first. */
+  received: ReceivedClue[]
   leaderboard: {
     players: { name: string; scans: number; firsts: number }[]
     familyScans: number

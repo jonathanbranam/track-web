@@ -1050,6 +1050,8 @@ export interface XmasWord {
   /** The message, clue or code a solve unlocks. */
   unlock: string | null
   rudyLies: boolean
+  /** The family has moved past its clue; set only by the admin. */
+  used: boolean
 }
 
 export type XmasGrantKind = 'puzzle' | 'clue'
@@ -1067,6 +1069,12 @@ export interface XmasWordMark {
   kind: XmasGrantKind
 }
 
+/** An unlock the admin gave. */
+export interface XmasWordGrant extends XmasWordMark {
+  /** Null for one given before this was recorded. */
+  grantedAt: string | null
+}
+
 export interface XmasVisit {
   userId: number
   opened: boolean
@@ -1078,7 +1086,9 @@ export interface IXmasWordRepository {
   listWords(): XmasWord[]
   getWord(date: string): XmasWord | null
   /** Create or update the word for a date. False when it would change a word already guessed at. */
-  saveWord(word: Omit<XmasWord, 'id'>): boolean
+  saveWord(word: Omit<XmasWord, 'id' | 'used'>): boolean
+  /** False when there is no such word. */
+  setUsed(id: number, used: boolean): boolean
   /** With its guesses and unlocks. */
   deleteWord(date: string): boolean
   listCustomWords(): string[]
@@ -1086,7 +1096,7 @@ export interface IXmasWordRepository {
   /** Oldest first. */
   listGuesses(): XmasGuess[]
   addGuess(wordId: number, userId: number, guess: string): void
-  listGrants(): XmasWordMark[]
+  listGrants(): XmasWordGrant[]
   grant(wordId: number, userIds: number[], kind: XmasGrantKind): void
   listSeen(userId: number): XmasWordMark[]
   markSeen(wordId: number, userId: number, kind: XmasGrantKind): void
@@ -1113,6 +1123,8 @@ export interface XmasConnPuzzle {
   groups: XmasConnGroup[]
   /** The word whose tile is broken: never sent to a player until its group is found. */
   brokenWord: string | null
+  /** The family has moved past its clue; set only by the admin. */
+  used: boolean
 }
 
 export interface XmasConnGuess {
@@ -1131,18 +1143,24 @@ export interface XmasConnMark {
   kind: XmasGrantKind
 }
 
+export interface XmasConnGrant extends XmasConnMark {
+  grantedAt: string | null
+}
+
 export interface IXmasConnectionsRepository {
   /** In release order. */
   listPuzzles(): XmasConnPuzzle[]
   getPuzzle(id: number): XmasConnPuzzle | null
   /** Create (id null) or replace. False when it would change groups already guessed at. */
-  savePuzzle(id: number | null, puzzle: Omit<XmasConnPuzzle, 'id'>): boolean
+  savePuzzle(id: number | null, puzzle: Omit<XmasConnPuzzle, 'id' | 'used'>): boolean
+  /** False when there is no such puzzle. */
+  setUsed(id: number, used: boolean): boolean
   /** With its guesses and unlocks. */
   deletePuzzle(id: number): boolean
   /** Oldest first. */
   listGuesses(): XmasConnGuess[]
   addGuess(puzzleId: number, userId: number, words: string[] | null, level: number | null): void
-  listGrants(): XmasConnMark[]
+  listGrants(): XmasConnGrant[]
   grant(puzzleId: number, userIds: number[], kind: XmasGrantKind): void
   listSeen(userId: number): XmasConnMark[]
   markSeen(puzzleId: number, userId: number, kind: XmasGrantKind): void
@@ -1175,9 +1193,11 @@ export interface XmasClue {
   opensGiftId: number | null
   /** Per-player texts. */
   texts: { userId: number; text: string }[]
+  /** The family has moved past it; set only by the admin. */
+  used: boolean
 }
 
-export type XmasClueInput = Omit<XmasClue, 'id'>
+export type XmasClueInput = Omit<XmasClue, 'id' | 'used'>
 
 export type XmasFindSource = 'scan' | 'answer' | 'admin'
 
@@ -1226,6 +1246,8 @@ export interface IXmasGameRepository {
   getClue(id: number): XmasClue | null
   /** Create (id null) or replace a clue. False when its gift or tag is on another clue. */
   saveClue(id: number | null, clue: XmasClueInput): number | false
+  /** False when there is no such clue. */
+  setUsed(id: number, used: boolean): boolean
   deleteClue(id: number): boolean
   /** Oldest first. */
   listFinds(): XmasFind[]

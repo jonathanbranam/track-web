@@ -1,0 +1,145 @@
+// The player's list of every clue received (openspec/specs/xmas-gifts, "Clue
+// list"): solved passwords and grids, and unlocked hunt clues.
+import type { IXmasRepository, XmasClue } from '../repositories/interfaces'
+import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld } from '../utils/xmasGame'
+import { XMAS_CALENDAR_END } from '../utils/xmasCalendar'
+import { easternDate } from '../utils/xmasWordGuess'
+import { gridNamesFor, standingOf } from './xmasConnections'
+import { wordStandingOf } from './xmasWords'
+
+export interface ReceivedClue {
+  /** Which kind of thing it came from, and that thing's ID. */
+  source: 'word' | 'connections' | 'hunt'
+  id: number
+  label: string
+  receivedAt: string
+  /** The question of a step the player solved. */
+  prompt: string | null
+  /** Only for what the player solved: a clue given to them does not give it away. */
+  answer: string | null
+  text: string | null
+  /** The wrapping paper of a box that may now be opened. */
+  openBox: string | null
+  /** The page it came from. */
+  link: string | null
+  used: boolean
+  isNew: boolean
+}
+
+// '2026-12-13' as 'Dec 13'.
+const day = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
+
+/** Newest first. */
+export function receivedClues(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): ReceivedClue[] {
+  const list = [...words(xmasRepo, userId), ...grids(xmasRepo, world.started, userId), ...hunt(xmasRepo, world, userId)]
+  return list.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
+}
+
+function words(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
+  const guesses = xmasRepo.words.listGuesses()
+  const seen = xmasRepo.words.listSeen(userId)
+  return xmasRepo.words.listWords().flatMap((word): ReceivedClue[] => {
+    const s = wordStandingOf(xmasRepo, word, userId, guesses)
+    if (!s.solved && s.clue === null) return []
+    return [
+      {
+        source: 'word',
+        id: word.id,
+        label: `Password, ${day(word.date)}`,
+        receivedAt: s.receivedAt!,
+        prompt: null,
+        answer: s.solved ? word.word.toUpperCase() : null,
+        text: s.clue,
+        openBox: null,
+        link: `/words/${word.date}`,
+        used: word.used,
+        isNew: !word.used && s.clue !== null && !seen.some((m) => m.wordId === word.id && m.kind === 'clue'),
+      },
+    ]
+  })
+}
+
+function grids(xmasRepo: IXmasRepository, started: boolean, userId: number): ReceivedClue[] {
+  const isStarted = () => started
+  const names = gridNamesFor(xmasRepo, isStarted, userId)
+  const seen = xmasRepo.connections.listSeen(userId)
+  return xmasRepo.connections.listPuzzles().flatMap((puzzle): ReceivedClue[] => {
+    const s = standingOf(xmasRepo, isStarted, puzzle, userId)
+    const solved = s.solvedAt !== null
+    if (!solved && s.clue === null) return []
+    const part = names.get(puzzle.id)?.part
+    return [
+      {
+        source: 'connections',
+        id: puzzle.id,
+        label: `Connections, ${day(puzzle.releaseDate)}${part ? ` (${part})` : ''}`,
+        receivedAt: s.receivedAt!,
+        prompt: null,
+        answer: solved ? puzzle.groups.map((g) => `${g.name}: ${g.words.join(', ')}`).join('\n') : null,
+        text: s.clue,
+        openBox: null,
+        link: `/connections/${puzzle.id}`,
+        used: puzzle.used,
+        isNew: !puzzle.used && s.clue !== null && !seen.some((m) => m.puzzleId === puzzle.id && m.kind === 'clue'),
+      },
+    ]
+  })
+}
+
+function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): ReceivedClue[] {
+  const seen = xmasRepo.game.listSeen(userId)
+  // The player's own numbering of the gifts they registered, as on My gifts.
+  const mine = [...xmasRepo.listScanned(userId)].sort((a, b) => a.firstScannedAt.localeCompare(b.firstScannedAt))
+  const gifts = new Map(mine.map((g, i) => [xmasRepo.findScanned(userId, g.ref), { ref: g.ref, number: i + 1 }]))
+  const calendarStart = xmasRepo.calendar.getStart()
+  const today = easternDate(world.now)
+
+  const source = (clue: XmasClue): { label: string; link: string | null } => {
+    if (clue.kind === 'gift') {
+      const gift = gifts.get(clue.giftId)
+      return gift ? { label: `Gift ${gift.number}`, link: `/found/${gift.ref}` } : { label: 'Gift', link: null }
+    }
+    if (clue.kind === 'place') return { label: 'Hidden clue', link: null }
+    if (clue.kind === 'step') return { label: 'Step', link: null }
+    const date = clue.releaseAt?.slice(0, 10)
+    const onCalendar = !!date && date >= calendarStart && date <= today && date <= XMAS_CALENDAR_END
+    return { label: 'Unlocked', link: onCalendar ? `/day/${date}` : null }
+  }
+
+  return world.clues.flatMap((clue): ReceivedClue[] => {
+    if (clueState(world, clue, userId) !== 'unlocked') return []
+    const finds = world.finds.filter((f) => f.clueId === clue.id)
+    const solves =
+      clue.kind === 'gift'
+        ? (world.presents.find((p) => p.giftId === clue.giftId)?.scans ?? []).map((s) => ({ userId: s.userId, at: s.scannedAt }))
+        : finds.filter((f) => f.source !== 'admin').map((f) => ({ userId: f.userId, at: f.createdAt }))
+    const releaseAt = clue.releaseAt && easternTime(clue.releaseAt)
+    // Their own solve or the family's shared one, but not before the clue's time.
+    let got =
+      clue.kind === 'timed'
+        ? releaseAt
+        : earliest(
+            ...solves.filter((s) => s.userId === userId).map((s) => s.at),
+            sharedAt(solves.filter((s) => world.family.includes(s.userId)).map((s) => s.at), world.settings, world.now)
+          )
+    if (got && releaseAt && got < releaseAt) got = releaseAt
+    const given = finds.find((f) => f.userId === userId && f.source === 'admin')
+    const solvedStep = clue.kind === 'step' && finds.some((f) => f.userId === userId && f.source === 'answer')
+    const box = world.presents.find((p) => p.giftId === clue.opensGiftId)
+    return [
+      {
+        source: 'hunt',
+        id: clue.id,
+        ...source(clue),
+        receivedAt: earliest(got, given?.createdAt)!,
+        prompt: solvedStep ? clue.prompt : null,
+        answer: solvedStep ? clue.answer : null,
+        text: clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT,
+        openBox: box?.paper ?? null,
+        used: clue.used,
+        isNew: !clue.used && !seen.some((s) => s.clueId === clue.id && s.state === 'unlocked'),
+      },
+    ]
+  })
+}

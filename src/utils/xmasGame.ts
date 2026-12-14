@@ -25,10 +25,23 @@ export function isReleased(releaseAt: string | null, now: Date): boolean {
  * from the share date on, a delay after the solve (or after the date began).
  */
 export function isShared(solvedAt: string[], settings: XmasGameSettings, now: Date): boolean {
-  const from = fromZonedTime(`${settings.shareFrom}T00:00:00`, ZONE).getTime()
-  const delay = settings.shareDelayMinutes * 60_000
-  return solvedAt.some((at) => Math.max(Date.parse(at), from) + delay <= now.getTime())
+  return sharedAt(solvedAt, settings, now) !== null
 }
+
+/** When the first of these solves became the whole family's, or null if none has yet. */
+export function sharedAt(solvedAt: string[], settings: XmasGameSettings, now: Date): string | null {
+  const from = easternTime(`${settings.shareFrom}T00:00:00`)
+  const delay = settings.shareDelayMinutes * 60_000
+  const times = solvedAt.map((at) => Math.max(Date.parse(at), Date.parse(from)) + delay).filter((t) => t <= now.getTime())
+  return times.length ? new Date(Math.min(...times)).toISOString() : null
+}
+
+/** The earliest of some ISO times, ignoring missing ones. */
+export const earliest = (...times: (string | null | undefined)[]): string | null =>
+  times.filter((t): t is string => !!t).sort()[0] ?? null
+
+/** An Eastern 'YYYY-MM-DDTHH:mm' as ISO 8601 UTC. */
+export const easternTime = (local: string): string => fromZonedTime(local, ZONE).toISOString()
 
 /** The share of the gifts under the tree the family has registered. No other gift is counted. */
 export function progress(presents: XmasPresent[], family: number[]) {

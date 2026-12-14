@@ -670,7 +670,7 @@ A place tag SHALL be an xmas tag on a place clue instead of a gift. It SHALL NOT
 - **THEN** the find is recorded and the page says it is a clue tag, and whether it unlocked something
 
 ### Requirement: Typed steps
-A typed step SHALL have a question and an answer, and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Every attempt SHALL be recorded and counted per player on the Clues screen. Answers are never sent to players.
+A typed step SHALL have a question and an answer, and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Every attempt SHALL be recorded and counted per player on the Clues screen. A step's answer is sent only to a player who solved it, in their clue list.
 
 #### Scenario: Wrong answer
 - **WHEN** a player types a wrong answer
@@ -690,8 +690,34 @@ The admin SHALL be able to unlock any clue for one family member or the family, 
 - **WHEN** the admin enters the box ID on the Clues screen
 - **THEN** progress counts the present (if under the tree) and everybody has its clue
 
+### Requirement: Clue list
+While the games are on, `/hunt` SHALL show the progress bar and then: **Puzzles to solve** (hunt steps waiting for an answer, each with its answer box, shown only when there are some); **My clues** (every clue the player has received that is not used, newest first); and **Used clues** (every used one, newest first, in its own section below). A clue is a solved password, a solved Connections grid, or an unlocked hunt clue (gift scan, hidden place tag, time unlock, solved step), and also a password's or grid's unlock given to the player without solving. `GET /api/xmas/game` returns the list as `received`.
+
+Each clue SHALL show a source label ("Password, Dec 13", "Connections, Dec 12" with its number when the day has several, "Gift N" as numbered on My gifts or "Gift" for one the player has not registered, "Hidden clue", "Step", "Unlocked"), when it was received, the answer where there is one, the clue text, any box it says may be opened, and a link to the puzzle, gift or calendar day it came from, where it has one. A used clue SHALL show all of that in full, set apart only by its section and a "Used" label. The puzzle pages SHALL NOT change for a used clue.
+
+The answer SHALL be shown only for what the player solved: a password's word, a grid's groups with their words, or a step's question and answer. A clue given by the admin, or shared (see "Sharing near the end"), SHALL show only its unlock text; if a puzzle has no unlock text there is then nothing to list. A solved puzzle with no unlock text SHALL be listed with its answer alone.
+
+#### Scenario: Review what has been received
+- **WHEN** a player who solved yesterday's password and scanned a clue present opens `/hunt`
+- **THEN** both are listed under My clues, newest first, the password with its answer and unlock text
+
+#### Scenario: Given without solving
+- **WHEN** the admin gives a player a password's clue
+- **THEN** the list shows the unlock text and not the word
+
+### Requirement: Used clues
+The admin SHALL be able to mark any hunt clue, password or Connections grid used, and not used again, on its card on `/clues`, `/puzzles` or `/groups` (`PUT /api/xmas/admin/game/clues/:id/used`, `/words/:date/used`, `/connections/:id/used`, each `{ used }`). The mark SHALL be family-wide: it moves the clue to Used clues for every player who has it. It SHALL NOT change what anyone has unlocked or may play. A used clue SHALL never be NEW: no mark on `/hunt` or the password and Connections lists, and no banner or home badge. Editing or resetting play history SHALL keep the mark.
+
+#### Scenario: Retire a clue
+- **WHEN** the admin marks a password used
+- **THEN** every player who has its clue sees it under Used clues, and none sees it as new
+
+#### Scenario: Undo
+- **WHEN** the admin marks it not used
+- **THEN** it returns to My clues, new again for a player who had not looked at it
+
 ### Requirement: Hunt page and leaderboard
-Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked clues and open steps, and a leaderboard: gifts registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked clues and newly open steps SHALL be announced by the banner until the player visits the page. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting.
+The player home page SHALL link to `/hunt` with the progress bar and "My clues (N)", N the clues received and not used, with a NEW badge while any of them is new, and SHALL link to `/leaderboard` separately. `/leaderboard` SHALL show the overall completion table and the gift leaderboard: gifts registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked hunt clues and newly open steps SHALL be announced by the banner until the player visits `/hunt`. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting. Visiting `/hunt` SHALL also count the listed password and grid clues as seen.
 
 #### Scenario: A time unlock passes
 - **WHEN** the player next loads a page after the time
@@ -702,7 +728,7 @@ Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked c
 - **THEN** the banner says a puzzle step is waiting, not that something was unlocked
 
 ### Requirement: Puzzle leaderboards and overall completion
-While the games are on, `/words` SHALL show a Daily Word leaderboard and `/connections` a Connections leaderboard, and `/hunt` an overall completion table, each with every family member (`GET /api/xmas/boards`; 403 outside the games for players and View As, and for anyone outside the family). Only puzzles released to the whole family by now count: words dated today or earlier, grids whose release date has come and, if so marked, once the puzzle has started. A puzzle the admin opened early for someone counts from its release.
+While the games are on, `/words` SHALL show a Daily Word leaderboard and `/connections` a Connections leaderboard, and `/leaderboard` an overall completion table, each with every family member (`GET /api/xmas/boards`; 403 outside the games for players and View As, and for anyone outside the family). Only puzzles released to the whole family by now count: words dated today or earlier, grids whose release date has come and, if so marked, once the puzzle has started. A puzzle the admin opened early for someone counts from its release.
 
 Each board SHALL give per player: solved out of released; first solves (released puzzles they solved before anyone else in the family); and fewest mistakes (released puzzles they solved with no more mistakes than any other family solver). Ties all count. A word's mistakes are its wrong guesses; a grid's are the wrong guesses of every try up to the solve. A failed or unsolved puzzle counts for nothing.
 

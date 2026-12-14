@@ -24,6 +24,7 @@ import PuzzlesPage from './admin/PuzzlesPage'
 import ActivityPage from './admin/ActivityPage'
 import CluesPage from './admin/CluesPage'
 import GamePage from './game/GamePage'
+import LeaderboardPage from './game/LeaderboardPage'
 import ConnListPage from './connections/ConnListPage'
 import ConnGamePage from './connections/ConnGamePage'
 import DayPage from './calendar/DayPage'
@@ -188,6 +189,7 @@ function AppShell() {
         <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/day/:date" element={gated(<DayPage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />
+        <Route path="/leaderboard" element={gated(<LeaderboardPage viewAs={viewAs?.userId} />)} />
         <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
         <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/found/:ref" element={page(<FoundGiftPage key={pathname} viewAs={viewAs?.userId} />)} />

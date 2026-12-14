@@ -5835,6 +5835,23 @@ paths:
         "403": { description: "Not the admin" }
         "404": { description: "No such puzzle" }
 
+  /api/xmas/admin/words/{date}/used:
+    put:
+      tags: [Xmas]
+      summary: "Mark a password's clue used or not used, for the whole family (admin)"
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [used], properties: { used: { type: boolean } } }
+      responses:
+        '200': { description: 'The admin listing, each item with `used`' }
+        '401': { description: Not logged in }
+        '403': { description: Not the admin }
+        '404': { description: No such item }
+        '422': { description: Invalid input }
   /api/xmas/admin/words/{date}/trial:
     post:
       tags: [Xmas]
@@ -6036,6 +6053,23 @@ paths:
         "403": { description: "Not the admin" }
         "404": { description: "No such puzzle" }
 
+  /api/xmas/admin/connections/{id}/used:
+    put:
+      tags: [Xmas]
+      summary: "Mark a Connections grid's clue used or not used, for the whole family (admin)"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [used], properties: { used: { type: boolean } } }
+      responses:
+        '200': { description: 'The admin listing, each item with `used`' }
+        '401': { description: Not logged in }
+        '403': { description: Not the admin }
+        '404': { description: No such item }
+        '422': { description: Invalid input }
   /api/xmas/admin/connections/{id}/trial:
     post:
       tags: [Xmas]
@@ -6096,7 +6130,12 @@ paths:
   /api/xmas/game:
     get:
       tags: [Xmas]
-      summary: 'Family progress, own clues and open steps, leaderboard (no gift details)'
+      summary: 'Family progress, own clues and open steps, every clue received, leaderboard (no gift details)'
+      description: >-
+        `clues` are the hunt's unlocked clues and open steps. `received` lists every clue the player has,
+        newest first: `{ source: word|connections|hunt, id, label, receivedAt, prompt, answer, text, openBox,
+        link, used, isNew }`. `answer` (and a step's `prompt`) is null unless the player solved it.
+        A used clue is never new.
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:
@@ -6105,7 +6144,7 @@ paths:
   /api/xmas/game/seen:
     post:
       tags: [Xmas]
-      summary: 'Mark current clues and steps as seen'
+      summary: "Mark current clues and steps as seen, the passwords' and grids' listed clues too"
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:
@@ -6183,6 +6222,23 @@ paths:
       responses:
         '200': { description: OK }
         '403': { description: Not allowed }
+  /api/xmas/admin/game/clues/{id}/used:
+    put:
+      tags: [Xmas]
+      summary: "Mark a hunt clue used or not used, for the whole family (admin)"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [used], properties: { used: { type: boolean } } }
+      responses:
+        '200': { description: 'The admin listing, each item with `used`' }
+        '401': { description: Not logged in }
+        '403': { description: Not the admin }
+        '404': { description: No such item }
+        '422': { description: Invalid input }
   /api/xmas/admin/game/clues/{id}/tag:
     post:
       tags: [Xmas]

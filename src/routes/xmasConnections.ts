@@ -6,7 +6,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasConnGuess, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { board, gridNames, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
-import { isShared } from '../utils/xmasGame'
+import { earliest, easternTime, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { easternDate } from '../utils/xmasWordGuess'
 
@@ -28,17 +28,22 @@ export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, 
     return at ? [{ name: p.name, at }] : []
   })
   const grants = xmasRepo.connections.listGrants().filter((g) => g.puzzleId === puzzle.id && g.userId === userId)
+  const grant = grants.find((g) => g.kind === 'clue')
   const released = isReleasedGrid(xmasRepo, isStarted, puzzle)
   const playable = released || grants.some((g) => g.kind === 'puzzle')
   // Down to the wire, one family member's solve gives everyone the clue.
-  const shared = puzzle.unlock !== null && isShared(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
-  const granted = shared || grants.some((g) => g.kind === 'clue')
+  const shared =
+    puzzle.unlock === null ? null : sharedAt(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
+  const granted = shared !== null || !!grant
   return {
     ...mine,
     playable,
     visible: playable || granted,
     clue: mine.solvedAt || granted ? puzzle.unlock : null,
     solvedBy: solves.map((s) => s.name),
+    /** When the player got it: their solve, else when it was given to them. */
+    receivedAt:
+      mine.solvedAt ?? earliest(grant && (grant.grantedAt ?? easternTime(`${puzzle.releaseDate}T00:00:00`)), shared),
   }
 }
 
@@ -72,6 +77,7 @@ const unlockSchema = z.object({
   userId: z.union([z.number().int(), z.literal('family')]),
   what: z.enum(['puzzle', 'clue']),
 })
+const usedSchema = z.object({ used: z.boolean() })
 const guessSchema = z.object({ words: z.array(z.union([word, z.literal(LOST_TILE)])).length(4) })
 // Every guess of a trial so far, oldest first; null is a retry.
 const trialSchema = z.object({ guesses: z.array(guessSchema.shape.words.nullable()).max(500) })
@@ -190,7 +196,7 @@ export function addXmasConnectionsRoutes(
         playable: s.playable,
         hasClue: s.clue !== null,
         newPuzzle: s.playable && s.guesses === 0 && unseen(puzzle.id, 'puzzle'),
-        newClue: s.clue !== null && unseen(puzzle.id, 'clue'),
+        newClue: !puzzle.used && s.clue !== null && unseen(puzzle.id, 'clue'),
         solvedBy: s.solvedBy,
       }
     })
@@ -282,6 +288,10 @@ export function addXmasConnectionsRoutes(
   })
   router.delete('/admin/connections/:id', (c) =>
     repo.deletePuzzle(Number(c.req.param('id'))) ? c.json(adminPuzzles()) : noPuzzle(c)
+  )
+
+  router.put('/admin/connections/:id/used', validate(usedSchema), (c) =>
+    repo.setUsed(Number(c.req.param('id')), c.req.valid('json').used) ? c.json(adminPuzzles()) : noPuzzle(c)
   )
 
   // The admin's trial game on any date, in any phase. The page keeps the

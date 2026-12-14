@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
+import UsedToggle from './UsedToggle'
 import { adminApi, type AdminConnections, type AdminConnPuzzle } from './api'
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
@@ -16,8 +17,9 @@ const blank = () => ({
   brokenAt: null as number | null,
 })
 
-function PuzzleCard({ puzzle, onEdit, onDelete, onUnlock }: {
+function PuzzleCard({ puzzle, onUsed, onEdit, onDelete, onUnlock }: {
   puzzle: AdminConnPuzzle
+  onUsed: (used: boolean) => void
   onEdit: () => void
   onDelete: () => void
   onUnlock: (userId: number | 'family', what: 'puzzle' | 'clue') => void
@@ -61,6 +63,7 @@ function PuzzleCard({ puzzle, onEdit, onDelete, onUnlock }: {
           Give clue
         </button>
       </div>
+      <UsedToggle used={puzzle.used} onToggle={onUsed} />
       <Link to={`/groups/${puzzle.id}/try`} className="rounded-lg border border-gray-500 py-2 text-center text-sm font-semibold">Try it</Link>
       <div className="flex gap-3 text-sm">
         <button className="underline" onClick={onEdit}>Edit</button>
@@ -171,6 +174,7 @@ export default function ConnectionsPage() {
         <PuzzleCard
           key={puzzle.id}
           puzzle={puzzle}
+          onUsed={(used) => run(() => adminApi.setConnectionUsed(puzzle.id, used), used ? 'Marked used' : 'Marked not used')}
           onEdit={() => {
             const { id, releaseDate, needsStart, unlock, retryMinutes, groups, brokenWord } = puzzle
             const at = brokenWord === null ? -1 : groups.flatMap((g) => g.words).indexOf(brokenWord)

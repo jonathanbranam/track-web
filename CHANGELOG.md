@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas clue list: `/hunt` lists every clue a player has received (passwords, Connections, gifts, hidden clues, steps, time unlocks) with answers for what they solved, puzzles waiting for an answer first; the admin can mark any clue used (family-wide, undoable), which moves it to a Used clues section. The home card is now "My clues (N)" with a NEW badge, and the leaderboards moved to `/leaderboard`. Migration 0061 (tw-56mm).
 - Xmas leaderboards for the Daily Word (`/words`) and Connections (`/connections`): per player, puzzles solved of those released, first solves and fewest mistakes; the hunt page adds each player's overall percent of games solved and gifts registered (`GET /api/xmas/boards`) (tw-zwnv).
 - Xmas development-only fake today: on System, or with `GET|PUT|DELETE /api/xmas/admin/dev/today`, the admin can preview any date, with a banner on every screen while set; production ignores it. Migration 0060 adds an empty table (tw-u5xq).
 - Xmas advent calendar on the player home page while the games are on: the days to Christmas, showing which are locked, empty, not started, started or complete, each day with something opening a page of its Daily Word, Connections and time unlocks. The admin sets the first day on System; migration 0059 (tw-er4b).

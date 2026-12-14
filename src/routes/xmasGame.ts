@@ -8,6 +8,7 @@ import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../re
 import type { AppEnv } from '../types'
 import { clueState, normalizeAnswer, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
+import { receivedClues } from './xmasClueList'
 
 const optional = (max: number) => z.string().trim().max(max).nullish()
 const clueSchema = z.object({
@@ -33,6 +34,7 @@ const unlockSchema = z.object({ userId: z.union([z.number().int(), z.literal('fa
 const failsafeSchema = z.object({ boxId: z.string().trim().min(1).max(10) })
 const answerSchema = z.object({ answer: z.string().trim().min(1).max(100) })
 const tagSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
+const usedSchema = z.object({ used: z.boolean() })
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
   zValidator('json', schema, (result, c) => {
@@ -106,7 +108,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
             prompt: clue.kind === 'step' ? (clue.prompt ?? PLACEHOLDER_TEXT) : null,
             text: open ? (clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT) : null,
             openBox: box?.paper ?? null,
-            isNew: !seen.some((s) => s.clueId === clue.id && s.state === state),
+            isNew: !clue.used && !seen.some((s) => s.clueId === clue.id && s.state === state),
           }
         })
 
@@ -129,6 +131,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         return {
           progress: { ...progress(w.presents, w.family), startPercent: w.settings.startPercent, started: w.started },
           clues,
+          received: receivedClues(xmasRepo, w, userId),
           leaderboard: {
             players,
             familyScans: players.reduce((sum, p) => sum + p.scans, 0),
@@ -161,7 +164,13 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         const who = player(c)
         if (!who) return notPlayer(c)
         if (!who.viewing) {
-          repo.markSeen(who.userId, gameFor(who.userId).clues.map((q) => ({ clueId: q.id, state: q.state })))
+          const game = gameFor(who.userId)
+          repo.markSeen(who.userId, game.clues.map((q) => ({ clueId: q.id, state: q.state })))
+          // The clue list shows the puzzles' clues in full, so they are read too.
+          for (const { source, id } of game.received) {
+            if (source === 'word') xmasRepo.words.markSeen(id, who.userId, 'clue')
+            if (source === 'connections') xmasRepo.connections.markSeen(id, who.userId, 'clue')
+          }
         }
         return c.json({ ok: true })
       })
@@ -283,6 +292,10 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       })
       router.delete('/admin/game/clues/:id', (c) =>
         repo.deleteClue(Number(c.req.param('id'))) ? c.json(adminGame()) : noClue(c)
+      )
+
+      router.put('/admin/game/clues/:id/used', validate(usedSchema), (c) =>
+        repo.setUsed(Number(c.req.param('id')), c.req.valid('json').used) ? c.json(adminGame()) : noClue(c)
       )
 
       // Hide a scanned blank tag for a place clue.

@@ -104,6 +104,7 @@ export interface AdminWord {
   word: string
   unlock: string | null
   rudyLies: boolean
+  used: boolean
   players: WordPlayer[]
 }
 
@@ -154,6 +155,7 @@ export interface AdminClue {
   opensBoxId: string | null
   opensPaper: string | null
   texts: { userId: number; text: string }[]
+  used: boolean
   status: { userId: number; name: string; unlocked: boolean; attempts: number }[]
 }
 
@@ -176,6 +178,7 @@ export interface ConnInput {
 export interface AdminConnPuzzle extends Omit<ConnInput, 'unlock'> {
   id: number
   unlock: string | null
+  used: boolean
   players: { userId: number; name: string; tries: number; guesses: number; mistakes: number; solved: boolean; canPlay: boolean; hasClue: boolean }[]
 }
 
@@ -231,6 +234,9 @@ export const adminApi = {
   saveClue: (id: number | null, clue: ClueInput) =>
     id === null ? request<AdminGame>('/game/clues', 'POST', clue) : request<AdminGame>(`/game/clues/${id}`, 'PUT', clue),
   deleteClue: (id: number) => request<AdminGame>(`/game/clues/${id}`, 'DELETE'),
+  setClueUsed: (id: number, used: boolean) => request<AdminGame>(`/game/clues/${id}/used`, 'PUT', { used }),
+  setWordUsed: (date: string, used: boolean) => request<AdminWords>(`/words/${date}/used`, 'PUT', { used }),
+  setConnectionUsed: (id: number, used: boolean) => request<AdminConnections>(`/connections/${id}/used`, 'PUT', { used }),
   unlockClue: (id: number, userId: number | 'family') => request<AdminGame>(`/game/clues/${id}/unlock`, 'POST', { userId }),
   clueTag: (id: number, publicId: string) => request<AdminGame>(`/game/clues/${id}/tag`, 'POST', { publicId }),
   failsafe: (boxId: string) => request<AdminGame & { unlockedClue: string | null }>('/game/failsafe', 'POST', { boxId }),

@@ -32,10 +32,18 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <OpeningList viewAs={viewAs} opening={phase?.opening} />
       {live && game && (
-        <Link to="/hunt" className="block rounded-xl bg-gray-800 p-3">
-          <ProgressBar progress={game.progress} />
-          <div className="mt-2 underline">Clues and leaderboard</div>
-        </Link>
+        <>
+          <Link to="/hunt" className="block rounded-xl bg-gray-800 p-3">
+            <ProgressBar progress={game.progress} />
+            <div className="mt-2 flex items-center gap-2">
+              <span className="underline">My clues ({game.received.filter((c) => !c.used).length})</span>
+              {game.received.some((c) => c.isNew) && (
+                <span className="rounded bg-yellow-300 px-2 text-sm font-bold text-gray-900">NEW</span>
+              )}
+            </div>
+          </Link>
+          <Link to="/leaderboard" className="self-start underline">Leaderboard</Link>
+        </>
       )}
       {live && (
         <>

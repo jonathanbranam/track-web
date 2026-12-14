@@ -38,10 +38,12 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
     wordList(viewAs).then((r) => setPuzzles(r.puzzles), () => setPuzzles([]))
   }, [pathname, viewAs, games])
 
-  const fresh = puzzles.filter((p) => p.newPuzzle || p.newClue)
+  // The clue list shows new clues itself, and reading it clears them.
+  const onList = pathname === '/hunt'
+  const fresh = puzzles.filter((p) => p.newPuzzle || (p.newClue && !onList))
   // Not over a game: it would push the keyboard off a phone screen.
-  const hunt = notice !== null && pathname !== '/hunt'
-  const grids = boards.filter((p) => p.newPuzzle || p.newClue)
+  const hunt = notice !== null && !onList
+  const grids = boards.filter((p) => p.newPuzzle || (p.newClue && !onList))
   const playingOne = pathname.startsWith('/words/') || pathname.startsWith('/connections/')
   const presents = pathname.startsWith('/present/') ? 0 : unlocked.length
   if ((fresh.length === 0 && grids.length === 0 && !hunt && !presents) || playingOne) return null
@@ -66,7 +68,7 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
           to={`/connections/${p.id}`}
           className="block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white"
         >
-          NEW: {p.newClue ? 'a clue was unlocked' : "Rudy's files to untangle"} ({p.name}). Tap to open.
+          NEW: {p.newClue && !onList ? 'a clue was unlocked' : "Rudy's files to untangle"} ({p.name}). Tap to open.
         </Link>
       ))}
       {fresh.map((p) => (
@@ -75,7 +77,7 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
           to={`/words/${p.date}`}
           className="block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white"
         >
-          NEW: {p.newClue ? 'a clue was unlocked' : 'a password to crack'} ({puzzleDay(p.date)}). Tap to open.
+          NEW: {p.newClue && !onList ? 'a clue was unlocked' : 'a password to crack'} ({puzzleDay(p.date)}). Tap to open.
         </Link>
       ))}
     </div>

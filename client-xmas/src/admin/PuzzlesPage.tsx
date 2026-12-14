@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
+import UsedToggle from './UsedToggle'
 import { useDevToday } from '../devToday'
 import { adminApi, type AdminWord, type AdminWords } from './api'
 
@@ -8,8 +9,9 @@ const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
 const BLANK = { date: '', word: '', unlock: '', rudyLies: false }
 
 // One puzzle: where each player stands, and the admin's unlocks.
-function WordCard({ word, onEdit, onDelete, onUnlock }: {
+function WordCard({ word, onUsed, onEdit, onDelete, onUnlock }: {
   word: AdminWord
+  onUsed: (used: boolean) => void
   onEdit: () => void
   onDelete: () => void
   onUnlock: (userId: number | 'family', what: 'puzzle' | 'clue') => void
@@ -49,6 +51,7 @@ function WordCard({ word, onEdit, onDelete, onUnlock }: {
           Give clue
         </button>
       </div>
+      <UsedToggle used={word.used} onToggle={onUsed} />
       <Link to={`/puzzles/${word.date}/try`} className="rounded-lg border border-gray-500 py-2 text-center text-sm font-semibold">Try it</Link>
       <div className="flex gap-3 text-sm">
         <button className="underline" onClick={onEdit}>Edit</button>
@@ -126,6 +129,7 @@ export default function PuzzlesPage() {
         <WordCard
           key={word.date}
           word={word}
+          onUsed={(used) => run(() => adminApi.setWordUsed(word.date, used), used ? 'Marked used' : 'Marked not used')}
           onEdit={() => {
             setForm({ date: word.date, word: word.word, unlock: word.unlock ?? '', rudyLies: word.rudyLies })
             document.querySelector('form')?.scrollIntoView()

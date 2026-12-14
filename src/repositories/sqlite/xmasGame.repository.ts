@@ -12,11 +12,12 @@ import type {
 } from '../interfaces'
 import { XMAS_GAME_DEFAULTS } from '../../utils/xmasGame'
 
-type ClueRow = Omit<XmasClue, 'needsStart' | 'texts'> & { needsStart: number }
+type ClueRow = Omit<XmasClue, 'needsStart' | 'texts' | 'used'> & { needsStart: number; used: number }
 
 const CLUE_SELECT = `
   SELECT id, kind, label, text, prompt, answer, release_at AS releaseAt, needs_start AS needsStart,
-         requires_id AS requiresId, gift_id AS giftId, public_id AS publicId, opens_gift_id AS opensGiftId
+         requires_id AS requiresId, gift_id AS giftId, public_id AS publicId, opens_gift_id AS opensGiftId,
+         used_at IS NOT NULL AS used
     FROM xmas_clues`
 
 export class SqliteXmasGameRepository implements IXmasGameRepository {
@@ -57,6 +58,7 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
     return rows.map((row) => ({
       ...row,
       needsStart: row.needsStart === 1,
+      used: row.used === 1,
       texts: texts.filter((t) => t.clueId === row.id).map(({ userId, text }) => ({ userId, text })),
     }))
   }
@@ -109,6 +111,11 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
       for (const t of clue.texts) insert.run(clueId, t.userId, t.text)
       return clueId
     })()
+  }
+
+  setUsed(id: number, used: boolean): boolean {
+    const sql = `UPDATE xmas_clues SET used_at = CASE WHEN ? THEN COALESCE(used_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) END WHERE id = ?`
+    return this.db.prepare(sql).run(used ? 1 : 0, id).changes > 0
   }
 
   deleteClue(id: number): boolean {
