@@ -4,7 +4,7 @@ title = "Xmas: tweaks (running list)"
 kind = "fix"
 state = "open"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T02:31:58.044835Z"
+updated_at = "2026-12-14T02:35:02.633647Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "bb6h"
@@ -39,3 +39,29 @@ names, routes and table names stay as they are; this is visible text only. What 
 - `client-xmas/src/player/OpenBoxForm.tsx:35` "Or scan the tag on the present." (opening phase)
 - `client-xmas/src/App.tsx:103` View As banner "Scans are not recorded." is admin-only; may stay.
 - The progress bar's "N of M gifts under the tree found" already says found.
+
+### note · external:advisor · 2026-12-14T02:35:02.633Z
+Tweak 2: final wording, approved by the human 2026-12-13 ("approve"). This replaces the
+suggestions in the Tweak 2 comment above.
+
+The human's reasons (verbatim): "I'm concerned that "found" makes it seem like the gifts are hidden, which they aren't, they're fully visible under the tree." and "Once the puzzle is solved it is fine to say "scan" at that point."
+
+Rule: for presents, players see "registered" (never scan/scanned/tag/NFC, never "found"). Place
+clues really are hidden, so "found" stays for them. In the opening phase (after the puzzle)
+"scan" is fine.
+
+| # | Where | Exact text |
+|---|---|---|
+| 1 | My gifts, empty (`MyGiftsPage.tsx:54`) | No gifts registered yet. |
+| 2 | My gifts, each gift (`MyGiftsPage.tsx:61`) | Registered <time> |
+| 3 | My gifts, family table caption (`MyGiftsPage.tsx:67`) | Family gifts registered |
+| 4 | Hunt, no clues (`GamePage.tsx:95`) | Nothing unlocked yet. |
+| 5 | Hunt, leaderboard column (`GamePage.tsx:105`) | Gifts under the tree registered |
+| 6 | Error after registering (`ScanPage.tsx:14`) | title "Not registered", detail "Something went wrong. Try again." |
+| 7 | Place clue (`ScanPage.tsx:64`) | You found a hidden clue |
+| 8 | Opening phase box-ID form (`OpenBoxForm.tsx:35`) | Or scan the present. |
+| 9 | Leaderboard "found first" wording | registered first |
+| 10 | Progress bar (`ProgressBar.tsx:10`) | <found> of <total> gifts under the tree registered |
+
+Any other player-visible "scan", "tag", "NFC", or "found" about a present: use "registered" the
+same way, and list what you changed on this thread.
