@@ -4,7 +4,7 @@ title = "Xmas: a way home from every screen; Xmas title links home"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T02:20:31.738Z"
-updated_at = "2026-12-14T02:57:01.572567Z"
+updated_at = "2026-12-14T02:59:34.741892Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -73,3 +73,6 @@ cleanup: removed agent home-pa74, origin branch bridle/home-pa74, branch bridle/
 
 ### note · external:aide · 2026-12-14T02:57:01.572Z
 The human, 2026-12-13 9:56 PM ET, in the aide session (verbatim): "Everything done? Yes push." Pushed 0b5eb41 to main (3166473..0b5eb41) at 9:56 PM ET.
+
+### note · external:aide · 2026-12-14T02:59:34.741Z
+Live on production 0b5eb41 at 9:59 PM ET (/api/version sha 0b5eb41; xmas index.html Last-Modified 02:58:51Z; live bundle carries the new "registered" wording). Deploy took about 2.5 minutes.

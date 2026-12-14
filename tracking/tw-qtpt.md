@@ -4,7 +4,7 @@ title = "Xmas: name Connections grids by release date, not id"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T02:25:16.130Z"
-updated_at = "2026-12-14T02:57:01.952340Z"
+updated_at = "2026-12-14T02:59:35.730201Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent grids-qtpt, branch bridle/grids-qtpt
 
 ### note · external:aide · 2026-12-14T02:57:01.952Z
 The human, 2026-12-13 9:56 PM ET, in the aide session (verbatim): "Everything done? Yes push." Pushed 0b5eb41 to main (3166473..0b5eb41) at 9:56 PM ET.
+
+### note · external:aide · 2026-12-14T02:59:35.730Z
+Live on production 0b5eb41 at 9:59 PM ET (/api/version sha 0b5eb41; xmas index.html Last-Modified 02:58:51Z; live bundle carries the new "registered" wording). Deploy took about 2.5 minutes.
