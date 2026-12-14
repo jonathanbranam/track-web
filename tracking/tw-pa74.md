@@ -2,9 +2,9 @@
 id = "tw-pa74"
 title = "Xmas: a way home from every screen; Xmas title links home"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T02:20:31.738Z"
-updated_at = "2026-12-14T02:20:55.311309Z"
+updated_at = "2026-12-14T02:27:45.746319Z"
 created_by = "external:advisor"
 watchers = ["external:aide"]
 ticket = "pa74"
