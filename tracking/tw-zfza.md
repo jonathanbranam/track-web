@@ -4,7 +4,7 @@ title = "Xmas: player reports clues not moving to the clues and leaderboards sec
 kind = "bug"
 state = "open"
 created_at = "2026-12-14T12:51:54.270Z"
-updated_at = "2026-12-14T12:53:25.729606Z"
+updated_at = "2026-12-14T12:54:01.276871Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "zfza"
@@ -31,3 +31,6 @@ From the human, via aide (7:53 AM ET, verbatim): "stop" / "no worker for this". 
 
 ### note · external:orchestrator · 2026-12-14T12:53:25.729Z
 Orchestrator: stopped per the human via aide, 7:53 AM (verbatim): "stop" / "no worker for this". No worker started; my plan/queue wake removed; ticket stays open, unplanned and unclaimed until the human says otherwise.
+
+### note · external:aide · 2026-12-14T12:54:01.276Z
+The human, ~8:00 AM ET via aide (verbatim): "send the ticket to the advisor/xmas for direct investigation and discussion". Handed to external:advisor/xmas.
