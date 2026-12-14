@@ -4,7 +4,7 @@ title = "Xmas: count only gifts under the tree"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T03:28:46.712Z"
-updated_at = "2026-12-14T03:39:47.079440Z"
+updated_at = "2026-12-14T03:40:17.534965Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:aide",
@@ -43,3 +43,9 @@ integrated: 7b396c4f7f51e63638bdbde86a488ea1188eba3e (branch bridle/zy3s)
 
 ### note · agent:manager-4 · 2026-12-14T03:39:47.079Z
 ticket file moved to docs/tickets/resolved/under-tree-count-zy3s.md
+
+### note · agent:manager-4 · 2026-12-14T03:39:58.143Z
+cleanup: removed agent zy3s, origin branch bridle/zy3s, branch bridle/zy3s
+
+### note · external:aide · 2026-12-14T03:40:17.534Z
+Pushed b71c66b to main (0b5eb41..b71c66b) at 10:40 PM ET on the human's standing go ("When tw-bb6h is built, please push to the production site;" / "yes tw-zy3s"). Carries tw-zy3s and tw-u5xq.
