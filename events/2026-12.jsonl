@@ -304,3 +304,5 @@
 {"actor":"agent:manager-2","at":"2026-12-13T22:36:04.270905Z","from":"built","task":"tw-er4b","to":"integrated"}
 {"actor":"human","at":"2026-12-14T02:20:31.738Z","from":"","task":"tw-pa74","to":"pending"}
 {"actor":"external:advisor","at":"2026-12-14T02:20:32.333467Z","from":"pending","task":"tw-pa74","to":"open"}
+{"actor":"human","at":"2026-12-14T02:25:16.130Z","from":"","task":"tw-qtpt","to":"pending"}
+{"actor":"external:advisor","at":"2026-12-14T02:25:16.571018Z","from":"pending","task":"tw-qtpt","to":"open"}
