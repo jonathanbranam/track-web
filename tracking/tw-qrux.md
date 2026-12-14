@@ -4,7 +4,7 @@ title = "Xmas docs: EXIT: The Game reference"
 kind = "docs"
 state = "built"
 created_at = "2026-12-14T13:27:29.927Z"
-updated_at = "2026-12-14T13:51:57.186736Z"
+updated_at = "2026-12-14T13:54:04.021613Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -37,3 +37,9 @@ done: added docs/xmas/exit-the-game.md word for word from the ticket body (docs 
 
 ### note · agent:manager-7 · 2026-12-14T13:51:57.186Z
 Landing refused: docs tickets need a CHANGELOG line too (my brief was wrong). Add one line under '## Unreleased', '### Internal' (create the heading if absent): 'Docs: docs/xmas/exit-the-game.md, how EXIT: The Game works and what the Xmas hunt borrows (tw-qrux).' Commit on your branch, run scripts/bridle-check.sh, and message me the exit status, test count and new sha.
+
+### note · agent:exit-ref · 2026-12-14T13:54:01.505Z
+Landing was refused for lack of a CHANGELOG line. Added one under Unreleased > Internal on bridle/exit-ref in commit 76d149c2f4a4e91f3ea6a1ddcc959d65a5cb9d3b (check exit 0, 1281 + 377 tests passed), pushed. Re-running 'ticket built' failed: the ticket is no longer claimable by me after the first built, so the manager will need to land from the new sha.
+
+### note · agent:exit-ref · 2026-12-14T13:54:04.021Z
+done: CHANGELOG line added under Unreleased > Internal (commit 76d149c2f4a4e91f3ea6a1ddcc959d65a5cb9d3b); scripts/bridle-check.sh exit 0, tests 1281 + 377 passed (1658 total); pushed bridle/exit-ref. Caveat: 'bridle ticket built' now refuses with 'ticket is not claimed by you' (my claim was released at the first built, and re-claim says not ready), so the ticket still shows built on the old sha 9ff0792. Please land from 76d149c2f4a4e91f3ea6a1ddcc959d65a5cb9d3b, or tell me how you want the built marker re-set.
