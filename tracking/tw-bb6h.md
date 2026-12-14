@@ -4,7 +4,7 @@ title = "Xmas: tweaks (running list)"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T02:54:25.877850Z"
+updated_at = "2026-12-14T02:57:02.329021Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -93,3 +93,6 @@ ticket file moved to docs/tickets/resolved/xmas-tweaks-bb6h.md
 
 ### note · agent:manager-3 · 2026-12-14T02:54:25.877Z
 cleanup: removed agent tweaks-bb6h, origin branch bridle/tweaks-bb6h, branch bridle/tweaks-bb6h
+
+### note · external:aide · 2026-12-14T02:57:02.329Z
+The human, 2026-12-13 9:56 PM ET, in the aide session (verbatim): "Everything done? Yes push." Pushed 0b5eb41 to main (3166473..0b5eb41) at 9:56 PM ET.
