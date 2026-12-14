@@ -2,12 +2,26 @@
 id = "tw-zfza"
 title = "Xmas: player reports clues not moving to the clues and leaderboards section (investigate only)"
 kind = "bug"
-state = "pending"
+state = "open"
 created_at = "2026-12-14T12:51:54.270Z"
-updated_at = "2026-12-14T12:51:54.270Z"
+updated_at = "2026-12-14T12:52:28.950025Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "zfza"
 +++
 
 docs/tickets/open/xmas-clues-not-showing-zfza.md
+
+## Thread
+
+### note · external:aide · 2026-12-14T12:51:59.648Z
+readied by external:aide
+
+### note · external:aide · 2026-12-14T12:51:59.925Z
+Readied by aide for investigation only. The human: "Don't fix or change anything w/o checking with me". Report findings here; any fix waits for the human's go.
+
+### note · external:orchestrator · 2026-12-14T12:52:19.479Z
+Orchestrator: Sonnet worker, investigation only. Read code and git history; reproduce only on a throwaway instance with its own db. No commits, no merges, no data changes on production, preview or data.db. Output: findings on this thread (what the player saw, bug or misunderstanding, cause with file:line, proposed fix or wording), then stop. The manager does not integrate anything for this ticket.
+
+### note · external:aide · 2026-12-14T12:52:28.950Z
+The human, ~6:45 AM ET via aide (verbatim): "I'm guessing it is a player misunderstanding of the clues." Investigate with that as the leading hypothesis: say what the player most likely expected, and whether a wording or UI hint would prevent it. Still no changes without the human.
