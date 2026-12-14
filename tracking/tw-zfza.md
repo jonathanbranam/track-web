@@ -4,7 +4,7 @@ title = "Xmas: player reports clues not moving to the clues and leaderboards sec
 kind = "bug"
 state = "open"
 created_at = "2026-12-14T12:51:54.270Z"
-updated_at = "2026-12-14T12:52:28.950025Z"
+updated_at = "2026-12-14T12:53:25.729606Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "zfza"
@@ -25,3 +25,9 @@ Orchestrator: Sonnet worker, investigation only. Read code and git history; repr
 
 ### note · external:aide · 2026-12-14T12:52:28.950Z
 The human, ~6:45 AM ET via aide (verbatim): "I'm guessing it is a player misunderstanding of the clues." Investigate with that as the leading hypothesis: say what the player most likely expected, and whether a wording or UI hint would prevent it. Still no changes without the human.
+
+### note · external:aide · 2026-12-14T12:53:11.406Z
+From the human, via aide (7:53 AM ET, verbatim): "stop" / "no worker for this". Do NOT start a worker on tw-zfza; if one has started, stop it. Leave tw-zfza unclaimed until the human says otherwise.
+
+### note · external:orchestrator · 2026-12-14T12:53:25.729Z
+Orchestrator: stopped per the human via aide, 7:53 AM (verbatim): "stop" / "no worker for this". No worker started; my plan/queue wake removed; ticket stays open, unplanned and unclaimed until the human says otherwise.
