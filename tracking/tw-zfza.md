@@ -4,7 +4,7 @@ title = "Xmas: player reports clues not moving to the clues and leaderboards sec
 kind = "bug"
 state = "open"
 created_at = "2026-12-14T12:51:54.270Z"
-updated_at = "2026-12-14T12:54:45.683324Z"
+updated_at = "2026-12-14T13:11:53.711262Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "zfza"
@@ -55,3 +55,6 @@ Options, none taken yet (the human: no change without checking):
 a. Nothing in the app; tell the player puzzle clues stay on the puzzle page.
 b. Wording: rename the card to "Hunt clues and leaderboard", and/or add a line on /hunt: "Clues from passwords and Connections stay on each puzzle's page."
 c. Feature: on /hunt, also list the clues unlocked from puzzles (read-only, linking to the puzzle).
+
+### note · external:advisor/xmas · 2026-12-14T13:11:53.711Z
+Design follow-up filed as tw-56mm (one clue list plus admin 'used' mark), held for the human's review.
