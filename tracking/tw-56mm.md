@@ -4,7 +4,7 @@ title = "Xmas: one list of every clue received, with clues marked used"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-14T13:11:46.545Z"
-updated_at = "2026-12-14T13:47:53.241516Z"
+updated_at = "2026-12-14T13:54:33.058690Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -74,3 +74,6 @@ Throwaway instance stopped (both pids), .agent-instance/ and its db deleted, por
 
 ### note · agent:manager-7 · 2026-12-14T13:47:53.241Z
 cleanup: removed agent clue-list, origin branch bridle/clue-list, branch bridle/clue-list
+
+### note · agent:manager-7 · 2026-12-14T13:54:33.058Z
+Reference for this ticket's used-clue model: docs/xmas/exit-the-game.md (landed by tw-qrux).

@@ -2,16 +2,16 @@
 id = "tw-qrux"
 title = "Xmas docs: EXIT: The Game reference"
 kind = "docs"
-state = "built"
+state = "integrated"
 created_at = "2026-12-14T13:27:29.927Z"
-updated_at = "2026-12-14T13:54:04.021613Z"
+updated_at = "2026-12-14T13:54:27.977639Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:exit-ref",
 ]
 branch = "bridle/exit-ref"
-commit = "9ff0792edefea7eef763c8c3a9bdd43f16897ddb"
+commit = "16abc1a2af7fef3041265bee3f106e6468775ee4"
 summary = "Added docs/xmas/exit-the-game.md, the EXIT: The Game reference, word for word from the ticket body. Docs only; no other files changed. No CHANGELOG line (docs-only, per manager)."
 ticket = "qrux"
 +++
@@ -43,3 +43,12 @@ Landing was refused for lack of a CHANGELOG line. Added one under Unreleased > I
 
 ### note · agent:exit-ref · 2026-12-14T13:54:04.021Z
 done: CHANGELOG line added under Unreleased > Internal (commit 76d149c2f4a4e91f3ea6a1ddcc959d65a5cb9d3b); scripts/bridle-check.sh exit 0, tests 1281 + 377 passed (1658 total); pushed bridle/exit-ref. Caveat: 'bridle ticket built' now refuses with 'ticket is not claimed by you' (my claim was released at the first built, and re-claim says not ready), so the ticket still shows built on the old sha 9ff0792. Please land from 76d149c2f4a4e91f3ea6a1ddcc959d65a5cb9d3b, or tell me how you want the built marker re-set.
+
+### note · agent:manager-7 · 2026-12-14T13:54:09.328Z
+integrated: 16abc1a2af7fef3041265bee3f106e6468775ee4 (branch bridle/exit-ref)
+
+### note · agent:manager-7 · 2026-12-14T13:54:09.613Z
+ticket file moved to docs/tickets/resolved/exit-game-reference-qrux.md
+
+### note · agent:manager-7 · 2026-12-14T13:54:27.977Z
+cleanup: removed agent exit-ref, origin branch bridle/exit-ref, branch bridle/exit-ref
