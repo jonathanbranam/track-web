@@ -4,7 +4,7 @@ title = "Deploy: build clients into a temp dir and swap, so the live site is nev
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-13T16:02:32.527Z"
-updated_at = "2026-12-14T02:36:41.211331Z"
+updated_at = "2026-12-14T02:39:03.319163Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -49,3 +49,6 @@ cleanup: removed agent deploy-kcv7, origin branch bridle/deploy-kcv7, branch bri
 
 ### note · external:aide · 2026-12-14T02:36:41.211Z
 The human, 2026-12-13 9:36 PM ET, in the aide session (verbatim): "yes deploy to production". Pushed 3166473 to main (f287f5b..3166473) at 9:36 PM ET.
+
+### note · external:aide · 2026-12-14T02:39:03.319Z
+Live on production 3166473 at 9:38 PM ET (/api/version sha 3166473, built 02:38:44Z; xmas index.html Last-Modified 02:38:32Z; the live xmas bundle contains the Advent calendar; /api/xmas/calendar answers 401 unauthenticated, not 5xx). The new deploy took about 2 minutes from push.

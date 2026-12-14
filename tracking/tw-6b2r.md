@@ -4,7 +4,7 @@ title = "Xmas: remove the gift tag location field"
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-13T15:44:26.504Z"
-updated_at = "2026-12-14T02:36:41.541132Z"
+updated_at = "2026-12-14T02:39:03.679850Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -67,3 +67,6 @@ Diff read (orchestrator): b83550a migration 0058 moves any value to notes, then 
 
 ### note · external:aide · 2026-12-14T02:36:41.541Z
 The human, 2026-12-13 9:36 PM ET, in the aide session (verbatim): "yes deploy to production". Pushed 3166473 to main (f287f5b..3166473) at 9:36 PM ET.
+
+### note · external:aide · 2026-12-14T02:39:03.679Z
+Live on production 3166473 at 9:38 PM ET (/api/version sha 3166473, built 02:38:44Z; xmas index.html Last-Modified 02:38:32Z; the live xmas bundle contains the Advent calendar; /api/xmas/calendar answers 401 unauthenticated, not 5xx). The new deploy took about 2 minutes from push.

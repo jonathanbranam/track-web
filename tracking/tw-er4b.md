@@ -4,7 +4,7 @@ title = "Xmas: advent calendar on the player home page"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-13T22:20:01.417Z"
-updated_at = "2026-12-14T02:36:40.906177Z"
+updated_at = "2026-12-14T02:39:02.988031Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -69,3 +69,6 @@ cleanup: removed agent advent-er4b, origin branch bridle/advent-er4b, branch bri
 
 ### note · external:aide · 2026-12-14T02:36:40.906Z
 The human, 2026-12-13 9:36 PM ET, in the aide session (verbatim): "yes deploy to production". Pushed 3166473 to main (f287f5b..3166473) at 9:36 PM ET.
+
+### note · external:aide · 2026-12-14T02:39:02.988Z
+Live on production 3166473 at 9:38 PM ET (/api/version sha 3166473, built 02:38:44Z; xmas index.html Last-Modified 02:38:32Z; the live xmas bundle contains the Advent calendar; /api/xmas/calendar answers 401 unauthenticated, not 5xx). The new deploy took about 2 minutes from push.
