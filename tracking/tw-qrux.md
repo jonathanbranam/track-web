@@ -2,9 +2,9 @@
 id = "tw-qrux"
 title = "Xmas docs: EXIT: The Game reference"
 kind = "docs"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T13:27:29.927Z"
-updated_at = "2026-12-14T13:29:08.932386Z"
+updated_at = "2026-12-14T13:34:30.030391Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "qrux"
