@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import HomeLink from '../HomeLink'
+import { useBoards } from '../boards/useBoards'
 import { formatScanTime } from '../admin/logic'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue } from './api'
 import ProgressBar from './ProgressBar'
@@ -65,6 +66,7 @@ function Clue({ clue, viewAs, onGame }: { clue: GameClue; viewAs?: number; onGam
 export default function GamePage({ viewAs }: { viewAs?: number }) {
   const [game, setGame] = useState<Game>()
   const [error, setError] = useState('')
+  const boards = useBoards(viewAs)
   // One load per visit: a second one (StrictMode) could answer after /seen and drop the NEW marks.
   const loaded = useRef(false)
 
@@ -96,6 +98,30 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
       {clues.map((c) => (
         <Clue key={c.id} clue={c} viewAs={viewAs} onGame={setGame} />
       ))}
+
+      {boards && (
+        <>
+          <h1 className="font-semibold">Overall completion</h1>
+          <table className="w-full text-sm text-right">
+            <thead className="text-gray-400">
+              <tr>
+                <th className="text-left">Who</th>
+                <th>Games solved</th>
+                <th>Gifts registered</th>
+              </tr>
+            </thead>
+            <tbody>
+              {boards.overall.map((p, i) => (
+                <tr key={i} className="border-t border-gray-700">
+                  <td className="text-left">{p.name}</td>
+                  <td>{p.games}%</td>
+                  <td>{p.gifts}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
 
       <h1 className="font-semibold">Leaderboard</h1>
       <table className="w-full text-sm text-right">

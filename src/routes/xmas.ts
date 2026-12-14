@@ -15,6 +15,7 @@ import { addXmasDevTodayRoutes } from './xmasDevToday'
 import { addXmasWordRoutes } from './xmasWords'
 import { createXmasGame } from './xmasGame'
 import { addXmasConnectionsRoutes } from './xmasConnections'
+import { addXmasBoardRoutes } from './xmasBoards'
 import { addXmasResetRoutes } from './xmasReset'
 import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
@@ -152,7 +153,7 @@ export function createXmasRouter(
 
   // Unless the games are on (not before launch, nor in the opening phase), players
   // (and the admin viewing as one) are refused every game and clue route. Must be registered before those routes.
-  for (const path of ['/words/*', '/connections/*', '/game/*', '/calendar/*']) {
+  for (const path of ['/words/*', '/connections/*', '/game/*', '/calendar/*', '/boards/*']) {
     router.use(path, async (c, next) => {
       const asPlayer = c.get('userId') !== 1 || viewedPlayer(c) !== undefined
       if (asPlayer && !isLive()) return c.json({ error: 'Not open yet' }, 403)
@@ -216,6 +217,7 @@ export function createXmasRouter(
   addXmasWordRoutes(router, xmasRepo, viewedPlayer)
   game.addRoutes(router, viewedPlayer)
   addXmasConnectionsRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
+  addXmasBoardRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasResetRoutes(router, xmasRepo)
   addXmasDevTodayRoutes(router, xmasRepo)
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)

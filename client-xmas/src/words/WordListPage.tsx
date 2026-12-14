@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HomeLink from '../HomeLink'
+import Leaderboard from '../boards/Leaderboard'
+import { useBoards } from '../boards/useBoards'
 import { wordList, type PuzzleSummary } from './api'
 import { puzzleDay } from './logic'
 import './words.css'
@@ -15,6 +17,7 @@ function state(p: PuzzleSummary): string {
 export default function WordListPage({ viewAs }: { viewAs?: number }) {
   const [puzzles, setPuzzles] = useState<PuzzleSummary[]>()
   const [error, setError] = useState('')
+  const boards = useBoards(viewAs)
 
   useEffect(() => {
     wordList(viewAs).then((r) => setPuzzles(r.puzzles), (e: Error) => setError(e.message))
@@ -25,6 +28,7 @@ export default function WordListPage({ viewAs }: { viewAs?: number }) {
       <h1 className="wg-title">RUDY'S PASSWORDS</h1>
       <p className="text-sm text-gray-400">Rudy changes the password every night at midnight Eastern.</p>
       <HomeLink />
+      {boards && <Leaderboard board={boards.words} />}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!puzzles && !error && <p className="text-gray-400">Loading...</p>}
       {puzzles?.length === 0 && <p className="wg-rudy">RUDY: Nothing to crack yet. Come back soon.</p>}

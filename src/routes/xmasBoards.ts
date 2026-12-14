@@ -1,0 +1,92 @@
+// The puzzle leaderboards and overall completion (openspec/specs/xmas-gifts).
+// Mounted on the xmas router, which refuses /boards outside the games.
+import type { Context, Hono } from 'hono'
+import type { IXmasRepository } from '../repositories/interfaces'
+import type { AppEnv } from '../types'
+import { board } from '../utils/xmasConnections'
+import { xmasNow } from '../utils/xmasClock'
+import { easternDate } from '../utils/xmasWordGuess'
+import { isReleasedGrid } from './xmasConnections'
+
+type Solve = { userId: number; at: string; mistakes: number }
+
+const percent = (count: number, total: number) => (total ? Math.floor((100 * count) / total) : 0)
+
+export function addXmasBoardRoutes(
+  router: Hono<AppEnv>,
+  xmasRepo: IXmasRepository,
+  viewedPlayer: (c: Context<AppEnv>) => number | null | undefined,
+  isStarted: () => boolean
+) {
+  // Each released word's solves by the family.
+  const wordSolves = (family: number[]): Solve[][] => {
+    const today = easternDate(xmasNow(xmasRepo))
+    const guesses = xmasRepo.words.listGuesses()
+    return xmasRepo.words
+      .listWords()
+      .filter((word) => word.date <= today)
+      .map((word) =>
+        family.flatMap((userId) => {
+          const mine = guesses.filter((g) => g.wordId === word.id && g.userId === userId)
+          const wrong = mine.findIndex((g) => g.guess === word.word)
+          return wrong === -1 ? [] : [{ userId, at: mine[wrong].createdAt, mistakes: wrong }]
+        })
+      )
+  }
+
+  // Each released grid's solves by the family. Mistakes include earlier failed tries.
+  const gridSolves = (family: number[]): Solve[][] => {
+    const guesses = xmasRepo.connections.listGuesses()
+    return xmasRepo.connections
+      .listPuzzles()
+      .filter((puzzle) => isReleasedGrid(xmasRepo, isStarted, puzzle))
+      .map((puzzle) =>
+        family.flatMap((userId) => {
+          const s = board(guesses.filter((g) => g.puzzleId === puzzle.id && g.userId === userId))
+          return s.solvedAt ? [{ userId, at: s.solvedAt, mistakes: s.allMistakes }] : []
+        })
+      )
+  }
+
+  router.get('/boards', (c) => {
+    const people = xmasRepo.listFamily() ?? []
+    const viewed = viewedPlayer(c)
+    const caller = viewed === undefined ? c.get('userId') : viewed
+    if (!people.some((p) => p.userId === caller)) return c.json({ error: 'Only the family can play' }, 403)
+
+    const family = people.map((p) => p.userId)
+    const words = wordSolves(family)
+    const grids = gridSolves(family)
+
+    const standings = (puzzles: Solve[][]) => ({
+      released: puzzles.length,
+      players: people
+        .map(({ userId, name }) => {
+          const mine = puzzles.flatMap((solves) => {
+            const own = solves.find((s) => s.userId === userId)
+            return own ? [{ own, solves }] : []
+          })
+          return {
+            name,
+            solved: mine.length,
+            firsts: mine.filter(({ own, solves }) => solves.every((s) => own.at <= s.at)).length,
+            fewest: mine.filter(({ own, solves }) => solves.every((s) => own.mistakes <= s.mistakes)).length,
+          }
+        })
+        .sort((a, b) => b.solved - a.solved || b.firsts - a.firsts || b.fewest - a.fewest || a.name.localeCompare(b.name)),
+    })
+
+    // The same gifts as the progress bar counts.
+    const gifts = xmasRepo.game.listPresents().filter((p) => p.underTree)
+    const all = [...words, ...grids]
+    const overall = people
+      .map(({ userId, name }) => ({
+        name,
+        games: percent(all.filter((solves) => solves.some((s) => s.userId === userId)).length, all.length),
+        gifts: percent(gifts.filter((p) => p.scans.some((s) => s.userId === userId)).length, gifts.length),
+      }))
+      .sort((a, b) => b.games - a.games || b.gifts - a.gifts || a.name.localeCompare(b.name))
+
+    return c.json({ words: standings(words), connections: standings(grids), overall })
+  })
+}

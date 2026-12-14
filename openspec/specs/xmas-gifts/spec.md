@@ -701,6 +701,25 @@ Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked c
 - **WHEN** a step opens to a player and nothing new is unlocked
 - **THEN** the banner says a puzzle step is waiting, not that something was unlocked
 
+### Requirement: Puzzle leaderboards and overall completion
+While the games are on, `/words` SHALL show a Daily Word leaderboard and `/connections` a Connections leaderboard, and `/hunt` an overall completion table, each with every family member (`GET /api/xmas/boards`; 403 outside the games for players and View As, and for anyone outside the family). Only puzzles released to the whole family by now count: words dated today or earlier, grids whose release date has come and, if so marked, once the puzzle has started. A puzzle the admin opened early for someone counts from its release.
+
+Each board SHALL give per player: solved out of released; first solves (released puzzles they solved before anyone else in the family); and fewest mistakes (released puzzles they solved with no more mistakes than any other family solver). Ties all count. A word's mistakes are its wrong guesses; a grid's are the wrong guesses of every try up to the solve. A failed or unsolved puzzle counts for nothing.
+
+Overall completion SHALL give per player the percent of released words and grids together that they have solved, and the percent of the gifts under the tree (as counted by "Shared family progress") that they have registered themselves, both rounded down, 0 when there is nothing to count. No response SHALL contain a word, group or gift detail.
+
+#### Scenario: Progress
+- **WHEN** two words and one grid are released and a player has solved one word
+- **THEN** the word board shows them 1 of 2 and their overall games figure is 33%
+
+#### Scenario: Fewest mistakes
+- **WHEN** one player solves a word on the second guess and another solves it later on the first
+- **THEN** the first has the first solve and the other the fewest mistakes
+
+#### Scenario: Not yet released
+- **WHEN** a player has solved a puzzle the admin opened early
+- **THEN** no board counts it until its release
+
 ### Requirement: Advent calendar
 While the games are on, a player's home page SHALL show, above My gifts, a calendar of the days to Christmas (2026-12-25): weeks of Sunday to Saturday under a "N days until Christmas" heading, from the first day to the 25th, blank outside them. The admin SHALL set the first day on the System screen (`PUT /api/xmas/admin/calendar { start }`, from 2026-11-01 to 2026-12-25; default 2026-12-13); saving the other System settings SHALL NOT change it. In Pre-launch and Present opening there is no calendar and the server SHALL refuse (403) its routes; View As shows the viewed player's calendar.
 

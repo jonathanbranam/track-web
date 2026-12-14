@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas leaderboards for the Daily Word (`/words`) and Connections (`/connections`): per player, puzzles solved of those released, first solves and fewest mistakes; the hunt page adds each player's overall percent of games solved and gifts registered (`GET /api/xmas/boards`) (tw-zwnv).
 - Xmas development-only fake today: on System, or with `GET|PUT|DELETE /api/xmas/admin/dev/today`, the admin can preview any date, with a banner on every screen while set; production ignores it. Migration 0060 adds an empty table (tw-u5xq).
 - Xmas advent calendar on the player home page while the games are on: the days to Christmas, showing which are locked, empty, not started, started or complete, each day with something opening a page of its Daily Word, Connections and time unlocks. The admin sets the first day on System; migration 0059 (tw-er4b).
 - Xmas early unlock: the admin can unlock one present before Christmas (its recipient gets a "You have an unlocked present" banner, sees it in their list and can open it, in any phase) or mark it opened, and can give a present to Everyone. A warning about a still-locked present says only "another present" (tw-pw8m).

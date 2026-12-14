@@ -6079,6 +6079,20 @@ paths:
         "403": { description: "Not the admin" }
         "404": { description: "No such puzzle" }
 
+  /api/xmas/boards:
+    get:
+      tags: [Xmas]
+      summary: 'Daily Word and Connections leaderboards and overall completion (family, games on; honours viewAs)'
+      description: >-
+        Counts per family member over the puzzles released so far: solved, solved first, solved with the
+        fewest mistakes (ties all count). `overall` gives each member's percent of released puzzles solved
+        and percent of the gifts under the tree they registered. No words, groups or gift details.
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200': { description: '{ words: { released, players: [{ name, solved, firsts, fewest }] }, connections: { released, players }, overall: [{ name, games, gifts }] }' }
+        '401': { description: Not logged in }
+        '403': { description: Not family, or games not on }
   /api/xmas/game:
     get:
       tags: [Xmas]

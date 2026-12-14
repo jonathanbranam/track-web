@@ -15,6 +15,10 @@ const boardsOf = (xmasRepo: IXmasRepository, puzzleId: number) => {
   return (userId: number) => board(all.filter((g) => g.userId === userId))
 }
 
+// Out for the whole family: its day has come and, if it waits for the puzzle, that has started.
+export const isReleasedGrid = (xmasRepo: IXmasRepository, isStarted: () => boolean, puzzle: XmasConnPuzzle) =>
+  puzzle.releaseDate <= easternDate(xmasNow(xmasRepo)) && (!puzzle.needsStart || isStarted())
+
 // One player's standing on one puzzle.
 export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, puzzle: XmasConnPuzzle, userId: number) {
   const boardOf = boardsOf(xmasRepo, puzzle.id)
@@ -24,7 +28,7 @@ export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, 
     return at ? [{ name: p.name, at }] : []
   })
   const grants = xmasRepo.connections.listGrants().filter((g) => g.puzzleId === puzzle.id && g.userId === userId)
-  const released = puzzle.releaseDate <= easternDate(xmasNow(xmasRepo)) && (!puzzle.needsStart || isStarted())
+  const released = isReleasedGrid(xmasRepo, isStarted, puzzle)
   const playable = released || grants.some((g) => g.kind === 'puzzle')
   // Down to the wire, one family member's solve gives everyone the clue.
   const shared = puzzle.unlock !== null && isShared(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))

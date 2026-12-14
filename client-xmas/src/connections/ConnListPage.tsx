@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HomeLink from '../HomeLink'
+import Leaderboard from '../boards/Leaderboard'
+import { useBoards } from '../boards/useBoards'
 import { connList, type ConnSummary } from './api'
 import '../words/words.css'
 
@@ -14,6 +16,7 @@ function state(p: ConnSummary): string {
 export default function ConnListPage({ viewAs }: { viewAs?: number }) {
   const [puzzles, setPuzzles] = useState<ConnSummary[]>()
   const [error, setError] = useState('')
+  const boards = useBoards(viewAs)
 
   useEffect(() => {
     connList(viewAs).then((r) => setPuzzles(r.puzzles), (e: Error) => setError(e.message))
@@ -24,6 +27,7 @@ export default function ConnListPage({ viewAs }: { viewAs?: number }) {
       <h1 className="wg-title">RUDY'S FILES</h1>
       <p className="text-sm text-gray-400">Rudy has scrambled the files. Sort 16 words into four groups of four.</p>
       <HomeLink />
+      {boards && <Leaderboard board={boards.connections} />}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!puzzles && !error && <p className="text-gray-400">Loading...</p>}
       {puzzles?.length === 0 && <p className="wg-rudy">RUDY: No files for you yet. Come back later.</p>}
