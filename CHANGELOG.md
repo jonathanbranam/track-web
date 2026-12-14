@@ -29,6 +29,7 @@
 
 ### Internal
 
+- Docs: docs/xmas/exit-the-game.md, how EXIT: The Game works and what the Xmas hunt borrows (tw-qrux).
 - Every client's page title starts with "(dev)" on a Vite dev server (local dev and the preview), to tell its tabs from production's.
 - Preview data guard: `scripts/preview.sh seed` always refuses, `seed:xmas` refuses the preview database by any path, and the `dev-servers` rule forbids wiping or restoring over it without the human's confirmation (tw-ebhh).
 - Fixed a flaky xmasGame test: it searched response JSON for random 4-character gift IDs, which sometimes matched ordinary words; it now compares whole values (tw-vs6v).
