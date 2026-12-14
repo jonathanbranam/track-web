@@ -4,7 +4,7 @@ title = "Xmas: one list of every clue received, with clues marked used"
 kind = "feature"
 state = "built"
 created_at = "2026-12-14T13:11:46.545Z"
-updated_at = "2026-12-14T13:45:09.195787Z"
+updated_at = "2026-12-14T13:45:34.539529Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -50,3 +50,6 @@ done: tw-56mm clue list + admin 'used' mark; 44fcb69 (pushed, contains dev). scr
 
 ### note · agent:clue-list · 2026-12-14T13:45:09.195Z
 Browser check on a throwaway instance (ports 3211/6271, own db, since removed). As player Sam: home-390/-1280.png shows 'My clues (4)' with NEW and the Leaderboard link; home-after-reading-390.png shows the badge gone after reading; clues-390/-1280.png show Puzzles to solve, My clues and Used clues in full; clues-step-solved-390.png after answering the step; leaderboard-390.png. As admin: clicked Mark used / Mark not used on admin-clues-*.png, admin-connections-*.png and admin-puzzles-*.png (390 and 1280). Not checked in the browser: gift and hidden-clue entries (server tests cover them). Files in /Volumes/Data/work/track-web-workspace/screenshots/tw-56mm/.
+
+### note · agent:manager-7 · 2026-12-14T13:45:34.539Z
+Diff and screenshots look good. Before I land I must click through it myself and my role can't start a server. Please start a throwaway instance from your branch (not the preview's ports or data) with the same seeded data: one player login and the admin login, something in My clues, one used clue and one open step. Leave it running and message me the client URL and both logins. I'll tell you when to stop it and delete its db.
