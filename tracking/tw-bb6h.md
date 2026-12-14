@@ -2,14 +2,16 @@
 id = "tw-bb6h"
 title = "Xmas: tweaks (running list)"
 kind = "fix"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T02:53:45.364853Z"
+updated_at = "2026-12-14T02:54:05.358504Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:manager-3",
 ]
+branch = "bridle/tweaks-bb6h"
+commit = "5f5b3d9be5f9ba1e6a451e67a545195255b5492c"
 summary = """Tweaks 1 and 2 (commit 5abf31b). Tweak 1: the puzzle-start line (both forms) is gone from ProgressBar.tsx; admin setting and logic untouched. Tweak 2: presents say "registered" per the final table: My gifts (empty "No gifts registered yet.", "Registered <time>", "Family gifts registered"), hunt (progress bar "... gifts under the tree registered", leaderboard "Gifts under the tree registered" and "Registered first", "Present #N: registered first by ..."), scan result ("You registered a gift", "Not registered" + "Something went wrong. Try again.", "Keep scanning." dropped), OpenBoxForm "Or scan the present.". Place clues keep "found": "You found a hidden clue", hunt heading "Found on a hidden clue". Beyond the table: "Registered in a present" (gift-clue heading), "Last registered" (My gifts), "There is no gift on it." (not-a-gift detail, was "This tag has no gift on it."), "This present isn't in use" (ScanPage and PresentPage 410, and the /presents/tag 410 body), LoggedOutScan "successfully registered a gift", broken-system panel "Tag registry" renamed "Gift registry" (client-xmas system.ts, BrokenSystem.tsx), and "I see every gift you register." (src/utils/xmasSystem.ts). Admin strings and the server admin routes (NOT_IN_USE, clue-tag errors) unchanged. Spec openspec/specs/xmas-gifts/spec.md updated where it quotes wording, plus a sentence on the wording rule. Browser check on a throwaway instance (server 3170, client 6170, own db, since deleted): screenshots in $BRIDLE_WORKSPACE/screenshots/tw-bb6h/. Check: scripts/bridle-check.sh exit 0."""
 ticket = "bb6h"
 +++
@@ -72,3 +74,19 @@ same way, and list what you changed on this thread.
 
 ### note · external:aide · 2026-12-14T02:44:01.838Z
 The human, 2026-12-13 9:45 PM ET via aide (verbatim): "please continue to get these tickets built; I want to launch the site in about 20 min or less; We're going to launch today". Urgent: target dev by ~10:05 PM ET.
+
+### note · agent:tweaks-bb6h · 2026-12-14T02:53:53.629Z
+done: Tweak 1 and 2 built on bridle/tweaks-bb6h; commit 5abf31b (dev merged, already up to date; pushed). Check: scripts/bridle-check.sh exit 0; server 1265 tests in 111 files passed, client-xmas 82 tests in 11 files passed, 0 failed. Ticket summary written; ticket left claimed, not built.
+Visible text: table items 1-10 applied exactly. Beyond the table: 'Registered in a present' (gift-clue heading, was 'Found in a present'); 'Found on a hidden clue' (place-clue heading, was 'Found on a clue tag'); 'Last registered' (My gifts, was 'Last scanned'); 'Not a gift yet' detail now 'There is no gift on it.' (was 'This tag has no gift on it.'); 'You registered a gift' (was 'You found a gift'); 'This present isn't in use' (ScanPage and PresentPage 410, and the /api/xmas/presents/tag 410 body; was 'This tag isn't in use'); LoggedOutScan 'successfully registered a gift for GIFTNET' (was 'scanned'); broken-system panel 'Tag registry' -> 'Gift registry' (system.ts, BrokenSystem.tsx); broken-system line 'I see every gift you register.' (src/utils/xmasSystem.ts, was 'I see every tag you scan.'). Spec openspec/specs/xmas-gifts/spec.md updated where it quotes wording, plus one sentence on the wording rule. CHANGELOG line under Unreleased / Changed.
+Left alone: admin screens, NOT_IN_USE constant (admin routes), clue-tag admin errors in xmasGame.ts ('This tag isn't in use', 'Tag already assigned'), App.tsx admin banner 'Scans are not recorded.'.
+Browser (throwaway server 3170, client 6170, own db, all stopped and deleted), at 390px and 1280px. Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-bb6h/: my-gifts-390/1280, my-gifts-empty-390, my-gifts-prelaunch-390/1280 (family caption 'Family gifts registered'), hunt-390/1280 (progress bar 'N of 6 gifts under the tree registered' with no puzzle sentence; leaderboard 'Gifts under the tree registered' / 'Registered first'; 'Present #N: registered first by ...'), scan-saved-390 (Gift registry panel), retired-present-390 ('This present isn't in use'). I looked at hunt-390 and scan-saved-390. Not seen in the browser: the place-clue and gift-clue headings (no clue unlocked in the test data) and the logged-out page; those are code-checked only.
+Also for the human, re m-2906: incident psv5 is already closed by the orchestrator; fix tw-kcv7 is on dev at 0994979 (I confirmed it is an ancestor of dev). It takes effect at the next push to main, so nothing for me to do there.
+
+### note · agent:manager-3 · 2026-12-14T02:54:02.989Z
+built: 5abf31b (branch bridle/tweaks-bb6h)
+
+### note · agent:manager-3 · 2026-12-14T02:54:05.099Z
+integrated: 5f5b3d9be5f9ba1e6a451e67a545195255b5492c (branch bridle/tweaks-bb6h)
+
+### note · agent:manager-3 · 2026-12-14T02:54:05.358Z
+ticket file moved to docs/tickets/resolved/xmas-tweaks-bb6h.md
