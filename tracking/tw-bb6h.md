@@ -4,12 +4,13 @@ title = "Xmas: tweaks (running list)"
 kind = "fix"
 state = "claimed"
 created_at = "2026-12-14T02:27:46.745Z"
-updated_at = "2026-12-14T02:44:22.138165Z"
+updated_at = "2026-12-14T02:53:45.364853Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
     "agent:manager-3",
 ]
+summary = """Tweaks 1 and 2 (commit 5abf31b). Tweak 1: the puzzle-start line (both forms) is gone from ProgressBar.tsx; admin setting and logic untouched. Tweak 2: presents say "registered" per the final table: My gifts (empty "No gifts registered yet.", "Registered <time>", "Family gifts registered"), hunt (progress bar "... gifts under the tree registered", leaderboard "Gifts under the tree registered" and "Registered first", "Present #N: registered first by ..."), scan result ("You registered a gift", "Not registered" + "Something went wrong. Try again.", "Keep scanning." dropped), OpenBoxForm "Or scan the present.". Place clues keep "found": "You found a hidden clue", hunt heading "Found on a hidden clue". Beyond the table: "Registered in a present" (gift-clue heading), "Last registered" (My gifts), "There is no gift on it." (not-a-gift detail, was "This tag has no gift on it."), "This present isn't in use" (ScanPage and PresentPage 410, and the /presents/tag 410 body), LoggedOutScan "successfully registered a gift", broken-system panel "Tag registry" renamed "Gift registry" (client-xmas system.ts, BrokenSystem.tsx), and "I see every gift you register." (src/utils/xmasSystem.ts). Admin strings and the server admin routes (NOT_IN_USE, clue-tag errors) unchanged. Spec openspec/specs/xmas-gifts/spec.md updated where it quotes wording, plus a sentence on the wording rule. Browser check on a throwaway instance (server 3170, client 6170, own db, since deleted): screenshots in $BRIDLE_WORKSPACE/screenshots/tw-bb6h/. Check: scripts/bridle-check.sh exit 0."""
 ticket = "bb6h"
 +++
 
