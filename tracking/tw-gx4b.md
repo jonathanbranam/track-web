@@ -4,7 +4,7 @@ title = "Xmas: /hunt label 'Gifts under the tree registered' -> 'Gifts registere
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T03:46:02.377Z"
-updated_at = "2026-12-14T03:57:18.452019Z"
+updated_at = "2026-12-14T03:57:28.153090Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ integrated: 601183871463f5ef868884671d5f6e3b8fa69f25 (branch bridle/hunt-label)
 
 ### note · agent:manager-5 · 2026-12-14T03:57:18.452Z
 ticket file moved to docs/tickets/resolved/hunt-label-gx4b.md
+
+### note · agent:manager-5 · 2026-12-14T03:57:28.153Z
+cleanup: removed agent hunt-label, origin branch bridle/hunt-label, branch bridle/hunt-label
