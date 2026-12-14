@@ -150,7 +150,7 @@ export function addXmasPresentRoutes(
     if (who.refused) return who.refused
     const publicId = c.req.param('publicId')
     // As on a scan, a tag marked Not using says so.
-    if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: "This tag isn't in use" }, 410)
+    if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: "This present isn't in use" }, 410)
     const gift = unlockedPresent(xmasRepo.getGiftByPublicId(publicId), who.userId)
     return gift ? c.json({ present: present(gift, who.userId) }) : noPresent(c)
   })

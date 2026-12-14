@@ -79,7 +79,7 @@ export function recoveryBar(percent: number, label = `${percent}%`): string {
   return `${'█'.repeat(filled)}${'░'.repeat(10 - filled)} ${label}`
 }
 
-/** The Tag registry bar `tick` steps in; tick 0 is the still one. */
+/** The Gift registry bar `tick` steps in; tick 0 is the still one. */
 export function recoveryAt(stage: SystemPage['stage'], tick: number, random: () => number = Math.random): string {
   if (stage === 4) return recoveryBar(100)
   if (stage === 3) return recoveryBar(tick === 0 ? 20 : Math.floor(random() * 101), '??%')
@@ -90,7 +90,7 @@ export function statusPanels(stage: SystemPage['stage']): Panel[] {
   if (stage === 4) {
     return [
       { label: 'Recipient database', value: 'RESTORED' },
-      { label: 'Tag registry', value: recoveryAt(stage, 0) },
+      { label: 'Gift registry', value: recoveryAt(stage, 0) },
       { label: 'Gift assignment', value: 'ONLINE' },
     ]
   }
@@ -101,7 +101,7 @@ export function statusPanels(stage: SystemPage['stage']): Panel[] {
   }[stage]
   return [
     { label: 'Recipient database', value: values[0], bad: true },
-    { label: 'Tag registry', value: recoveryAt(stage, 0), bad: true },
+    { label: 'Gift registry', value: recoveryAt(stage, 0), bad: true },
     { label: 'Gift assignment', value: values[1], bad: true },
     { label: 'Last error', value: errorLine(stage, STILL_ERROR[stage], () => 0), bad: true },
   ]

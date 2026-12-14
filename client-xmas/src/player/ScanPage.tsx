@@ -8,10 +8,10 @@ import { useUnlockedPresent } from './useUnlockedPresent'
 import type { ScanOutcome } from './logic'
 
 const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
-  saved: { title: 'You found a gift', detail: 'It is on your list.' },
-  'not-a-gift': { title: 'Not a gift yet', detail: 'This tag has no gift on it.' },
-  'not-in-use': { title: "This tag isn't in use", detail: 'There is no gift on it.' },
-  error: { title: 'Scan not saved', detail: 'Something went wrong.' },
+  saved: { title: 'You registered a gift', detail: 'It is on your list.' },
+  'not-a-gift': { title: 'Not a gift yet', detail: 'There is no gift on it.' },
+  'not-in-use': { title: "This present isn't in use", detail: 'There is no gift on it.' },
+  error: { title: 'Not registered', detail: 'Something went wrong. Try again.' },
 }
 
 // What a player sees on scanning a tag. Mounting records the scan, unless the admin is viewing as.
@@ -61,7 +61,7 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
         <p className="text-gray-400">Loading...</p>
       ) : result?.place && !failed ? (
         <div>
-          <h1 className="text-xl font-bold">You found a clue tag</h1>
+          <h1 className="text-xl font-bold">You found a hidden clue</h1>
           <p className="mt-2 text-gray-400">{result.unlocked ? 'It unlocked something.' : 'Nothing opens yet. It is noted.'}</p>
         </div>
       ) : outcome === 'saved' && system ? (

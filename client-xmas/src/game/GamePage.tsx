@@ -5,8 +5,8 @@ import { getGame, markGameSeen, sendAnswer, type Game, type GameClue } from './a
 import ProgressBar from './ProgressBar'
 
 const HEADINGS: Record<GameClue['kind'], string> = {
-  gift: 'Found in a present',
-  place: 'Found on a clue tag',
+  gift: 'Registered in a present',
+  place: 'Found on a hidden clue',
   step: 'Puzzle step',
   timed: 'Unlocked',
 }
@@ -92,7 +92,7 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
       <HomeLink />
       <ProgressBar progress={game.progress} />
       <h1 className="font-semibold">My clues</h1>
-      {clues.length === 0 && <p className="text-gray-400">Nothing unlocked yet. Keep scanning.</p>}
+      {clues.length === 0 && <p className="text-gray-400">Nothing unlocked yet.</p>}
       {clues.map((c) => (
         <Clue key={c.id} clue={c} viewAs={viewAs} onGame={setGame} />
       ))}
@@ -102,8 +102,8 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
         <thead className="text-gray-400">
           <tr>
             <th className="text-left">Who</th>
-            <th>Gifts under the tree scanned</th>
-            <th>Found first</th>
+            <th>Gifts under the tree registered</th>
+            <th>Registered first</th>
           </tr>
         </thead>
         <tbody>
@@ -124,7 +124,7 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
       {firsts.length > 0 && (
         <ul className="text-sm text-gray-400">
           {[...firsts].reverse().map((f) => (
-            <li key={f.number}>Present #{f.number}: found first by {f.name}, {formatScanTime(f.at)}</li>
+            <li key={f.number}>Present #{f.number}: registered first by {f.name}, {formatScanTime(f.at)}</li>
           ))}
         </ul>
       )}

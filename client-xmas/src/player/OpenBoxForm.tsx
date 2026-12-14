@@ -32,7 +32,7 @@ export default function OpenBoxForm() {
           Find
         </button>
       </div>
-      <p className="text-sm text-gray-400">Or scan the tag on the present.</p>
+      <p className="text-sm text-gray-400">Or scan the present.</p>
     </form>
   )
 }

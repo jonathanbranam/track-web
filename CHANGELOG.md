@@ -19,6 +19,10 @@
 - Xmas wrapping papers: the nine canonical papers (mario santa, pastel trees, ...) are always offered with the papers on gifts; all paper names are stored lowercase, and migration 0053 lowercases existing ones (tw-cje9).
 - Xmas admin Gifts list: forgiving search (typos, "one punch"/"one-punch"/"onepunch", multi-word across fields incl. tag location, ranked results, box/tag ID jump), Enter opens the first match, clear button and "N of M" count, and the search and person filter are kept in the URL across Back (tw-dgth).
 
+### Changed
+
+- Xmas player wording: presents say "registered" (My gifts, the hunt leaderboard and progress bar, the scan result page, the logged-out page, the broken-system page's "Gift registry" panel) instead of scan/scanned/found/tag/NFC; place clues keep "found". The progress bar's "The puzzle starts at N%" sentence is gone (tw-bb6h).
+
 ### Internal
 
 - Every client's page title starts with "(dev)" on a Vite dev server (local dev and the preview), to tell its tabs from production's.

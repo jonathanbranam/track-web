@@ -11,7 +11,7 @@ export default function LoggedOutScan() {
         <h1 className="xb-title">GIFTNET</h1>
         <p className="xb-sub">Gift Assignment Service v2.4</p>
         <p className="xb-alert">
-          You&apos;ve successfully scanned a gift for GIFTNET but need to log in to track it.
+          You&apos;ve successfully registered a gift for GIFTNET but need to log in to track it.
         </p>
         <Link
           to="/login"

@@ -74,7 +74,7 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
     return (
       <div className="p-4 flex flex-col gap-3 items-center text-center">
         <h1 className="text-xl font-bold">
-          {present === 410 ? "This tag isn't in use" : 'boxId' in presentKey ? 'No present with that box ID' : 'Not a gift yet'}
+          {present === 410 ? "This present isn't in use" : 'boxId' in presentKey ? 'No present with that box ID' : 'Not a gift yet'}
         </h1>
         {'boxId' in presentKey && <p className="text-gray-400">Check the ID written on the box and try again.</p>}
         {back}

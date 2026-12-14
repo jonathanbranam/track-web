@@ -93,7 +93,7 @@ The admin SHALL be able to retire ("Not using") a blank tag, and to un-retire it
 
 #### Scenario: Open a retired tag
 - **WHEN** anyone opens a retired tag's URL
-- **THEN** a page says the tag isn't in use, and no scan is recorded
+- **THEN** a page says the present isn't in use, and no scan is recorded
 
 ### Requirement: Retire a present
 The admin SHALL be able to retire a gift and to un-retire it, with or without a tag. Retiring SHALL retire the gift's tag, if any (as for a blank tag: the public ID stays reserved and a player scan gets 410) and SHALL keep the gift, its box ID and its scans. A retired gift SHALL NOT be listed to players or in the admin's default Gifts list; the admin SHALL find it, marked retired, under Show retired and by box ID. Un-retiring SHALL restore the gift, its tag and its scans as before. Deleting a retired gift's tag removes everything, as for any tag.
@@ -365,7 +365,7 @@ A logged-in user SHALL be able to record a scan of an assigned tag and list the 
 - **THEN** the server responds 404 (410 for a retired tag) and records nothing
 
 ### Requirement: Player screens
-The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Except for a present unlocked for the viewer, neither SHALL show a public ID, box ID, recipient, note, status or notes, or any admin option; the wrapping paper SHALL be shown on the home page only. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern.
+The `client-xmas` app SHALL give a logged-in user other than the admin a gift page at `/g/<publicId>` and a home page listing the gifts they have scanned. Except for a present unlocked for the viewer, neither SHALL show a public ID, box ID, recipient, note, status or notes, or any admin option; the wrapping paper SHALL be shown on the home page only. Gifts SHALL be told apart by a number given in the order the user first scanned them, with times in US Eastern. Player-visible wording SHALL say "registered" for a present, never "scan", "scanned", "tag", "NFC" or "found" (a place clue, hidden under a present or elsewhere, keeps "found"); the opening phase may say "scan" (tw-bb6h).
 
 #### Scenario: Scan a gift's tag
 - **WHEN** a player opens a gift's tag URL
@@ -377,7 +377,7 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 
 #### Scenario: Scan before signing in
 - **WHEN** a logged-out user opens a tag URL
-- **THEN** a themed page says they scanned a gift for GIFTNET and need to log in to track it, with a Log in button to `/login`; it asks the server nothing about the gift and shows nothing of it
+- **THEN** a themed page says they registered a gift for GIFTNET and need to log in to track it, with a Log in button to `/login`; it asks the server nothing about the gift and shows nothing of it
 - **AND** when they then sign in they arrive at that tag's page and the scan is recorded
 - **AND** any other logged-out URL goes straight to `/login`
 
@@ -428,7 +428,7 @@ Every Christmas-site screen SHALL have a way back to the home page (`/`). The "X
 - **THEN** the player's home page opens, still viewing as that player with the banner shown
 
 ### Requirement: Broken-system page
-After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the names: the recipients (see "The family", without Everyone) and the admin's extra decoy names. It SHALL NOT depend on the scanned gift: a flickering recipient field shows any of those names or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list. The Recipient field SHALL change about every 1.2 seconds. The Tag registry panel SHALL be its label, a bar of ten blocks and a percentage: at stages 1 and 2 they climb, fall back and climb again from 61% and 34%, at stage 3 the bar jumps erratically beside `??%`, and at stage 4 it is full at 100%. Before stage 4 the Last error panel SHALL report the glitch that just fired, each kind (recipient change, title, panel tear, reboot, rogue line) with its own error number (the recipient's varies within one family), in the rogue AI's wording at stage 3; after another kind, recipient changes SHALL NOT replace it for about 1.2 seconds. No error line SHALL depend on or hint at a recipient or gift. With reduced motion preferred, and at stage 4, the bar is still at the stage's starting value and Last error is one fixed line.
+After a saved scan, the player's gift page SHALL show the gift tracking system as broken, under the software's name. It SHALL be built from `GET /api/xmas/system`, which takes no tag, gift or player and returns only the stage, the software name, the good AI's name, that stage's rogue AI lines and the names: the recipients (see "The family", without Everyone) and the admin's extra decoy names. It SHALL NOT depend on the scanned gift: a flickering recipient field shows any of those names or noise, never chosen by the real one. Effects SHALL be CSS and React only, readable on a phone, with no full-screen flashing; with reduced motion preferred nothing animates, reboots or flickers and the rogue lines are shown whole. If the request fails, the page still says the gift is on the list. The Recipient field SHALL change about every 1.2 seconds. The Gift registry panel SHALL be its label, a bar of ten blocks and a percentage: at stages 1 and 2 they climb, fall back and climb again from 61% and 34%, at stage 3 the bar jumps erratically beside `??%`, and at stage 4 it is full at 100%. Before stage 4 the Last error panel SHALL report the glitch that just fired, each kind (recipient change, title, panel tear, reboot, rogue line) with its own error number (the recipient's varies within one family), in the rogue AI's wording at stage 3; after another kind, recipient changes SHALL NOT replace it for about 1.2 seconds. No error line SHALL depend on or hint at a recipient or gift. With reduced motion preferred, and at stage 4, the bar is still at the stage's starting value and Last error is one fixed line.
 
 #### Scenario: Same page for any recipient
 - **WHEN** a gift's recipient changes
@@ -685,7 +685,7 @@ The admin SHALL be able to unlock any clue for one family member or the family, 
 - **THEN** progress counts the present and everybody has its clue
 
 ### Requirement: Hunt page and leaderboard
-Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked clues and open steps, and a leaderboard: gifts under the tree scanned and found first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked clues and newly open steps SHALL be announced by the banner until the player visits the page. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting.
+Players SHALL have a hunt page (`/hunt`) with the progress bar, their unlocked clues and open steps, and a leaderboard: gifts under the tree registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked clues and newly open steps SHALL be announced by the banner until the player visits the page. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting.
 
 #### Scenario: A time unlock passes
 - **WHEN** the player next loads a page after the time

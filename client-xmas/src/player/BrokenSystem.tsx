@@ -107,7 +107,7 @@ function Rogue({ lines, moving, report }: { lines: string[]; moving: boolean; re
   )
 }
 
-// The Tag registry's block bar, forever trying to recover.
+// The Gift registry's block bar, forever trying to recover.
 function Recovery({ stage, moving }: { stage: SystemPage['stage']; moving: boolean }) {
   const tick = useTick(900, moving)
   const [shown, setShown] = useState(() => recoveryAt(stage, 0))
@@ -178,7 +178,7 @@ export default function BrokenSystem({ page }: { page: SystemPage }) {
             {statusPanels(stage).map((panel) => (
               <div key={panel.label} className={panel.label === 'Last error' ? 'xb-panel xb-error' : 'xb-panel'}>
                 <span className="xb-label">{panel.label}</span>
-                {panel.label === 'Tag registry' ? (
+                {panel.label === 'Gift registry' ? (
                   <Recovery stage={stage} moving={moving} />
                 ) : (
                   <span className={panel.bad ? 'xb-bad' : 'xb-ok'}>
