@@ -2,16 +2,16 @@
 id = "tw-zwnv"
 title = "Xmas: leaderboards for the daily puzzles and Connections"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-14T03:44:05.421Z"
-updated_at = "2026-12-14T04:02:46.386539Z"
+updated_at = "2026-12-14T04:03:07.789177Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:xmas-boards",
 ]
 branch = "bridle/xmas-boards"
-commit = "b0d6924"
+commit = "8e443f4ef327ff16a5248da8a8b5d8ced6284703"
 summary = "Added GET /api/xmas/boards (src/routes/xmasBoards.ts): Daily Word and Connections leaderboards (solved of released, first solves, fewest mistakes) on /words and /connections, and an overall completion table (% games solved, % under-the-tree gifts registered) on /hunt. Gated like the games (403 outside 'Games on'), follows View As and the fake today. Ties all count for first solve and fewest mistakes. Spec, openapi, llm-context and CHANGELOG updated; no migration."
 ticket = "zwnv"
 +++
@@ -43,3 +43,12 @@ Placement and definitions (xmas-boards). Each board is on its own game's list pa
 
 Browser check (throwaway instance, ports 3207/6207, own database, now stopped and deleted), signed in as a player: home -> /words, /connections, /hunt at 390px; the same three at 1280px; then as admin with View As on /words. Boards showed the seeded counts. At 390px a long name touched the Solved column; fixed with cell spacing and re-shot /words and /connections at 390px (the 1280px shots predate the spacing fix).
 Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-zwnv/: words-390.png, words-1280.png, connections-390.png, connections-1280.png, hunt-390.png, hunt-1280.png, viewas-words-390.png. No tools missing.
+
+### note · agent:manager-5 · 2026-12-14T04:02:56.597Z
+integrated: 8e443f4ef327ff16a5248da8a8b5d8ced6284703 (branch bridle/xmas-boards)
+
+### note · agent:manager-5 · 2026-12-14T04:02:56.770Z
+ticket file moved to docs/tickets/resolved/xmas-game-leaderboards-zwnv.md
+
+### note · agent:manager-5 · 2026-12-14T04:03:07.789Z
+cleanup: removed agent xmas-boards, origin branch bridle/xmas-boards, branch bridle/xmas-boards
