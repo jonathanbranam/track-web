@@ -175,4 +175,21 @@ describe('connections routes', () => {
   it('takes no stand-in on a grid without a broken tile', async () => {
     expect((await guess(kim, 1, [LOST_TILE, A[1], A[2], A[3]])).status).toBe(422)
   })
+
+  it('names grids by release day, numbering several on one day in id order', async () => {
+    const before = (await send(admin, 'GET', '/admin/connections')).body.puzzles.map((p: any) => p.id)
+    // A second grid on the same day as puzzle 1 (2020-12-10).
+    const after = (await send(admin, 'POST', '/admin/connections', input)).body.puzzles.map((p: any) => p.id)
+    const second = after.find((id: number) => !before.includes(id))
+    const list = await send(sam, 'GET', '/connections')
+    const names = Object.fromEntries(list.body.puzzles.map((p: any) => [p.id, p.name]))
+    const sameDay = list.body.puzzles.filter((p: any) => p.name.startsWith('Thu, Dec 10')).map((p: any) => p.id)
+    expect(sameDay).toContain(1)
+    expect(sameDay).toContain(second)
+    // Numbered in id order, and the list's order agrees with the numbers.
+    expect(sameDay).toEqual([...sameDay].sort((a, b) => a - b))
+    expect(sameDay.map((id: number) => names[id])).toEqual(sameDay.map((_: number, i: number) => `Thu, Dec 10 (${i + 1})`))
+    expect((await send(sam, 'GET', `/connections/${second}`)).body.puzzle.name).toBe(names[second])
+    expect((await send(sam, 'GET', '/connections/1')).body.puzzle.name).toBe(names[1])
+  })
 })

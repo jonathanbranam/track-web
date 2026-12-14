@@ -113,7 +113,7 @@ describe('advent calendar', () => {
   it('lists what was released on a day, and only that', async () => {
     expect(await items('2026-12-14')).toEqual([
       { kind: 'word', status: 'new' },
-      { kind: 'connections', id: grid, status: 'new' },
+      { kind: 'connections', id: grid, part: null, status: 'new' },
     ])
     expect(await items('2026-12-15')).toEqual([{ kind: 'clue', status: 'new' }])
     // The grid waiting for presents and the clue due this evening are not out.
@@ -170,7 +170,7 @@ describe('advent calendar', () => {
 
   it('shows the waiting grid once enough presents are found', async () => {
     repo.game.markStarted()
-    expect(await items('2026-12-16')).toEqual([{ kind: 'connections', id: gatedGrid, status: 'new' }])
+    expect(await items('2026-12-16')).toEqual([{ kind: 'connections', id: gatedGrid, part: null, status: 'new' }])
   })
 
   it('answers the admin viewing as a player with that player, recording nothing', async () => {

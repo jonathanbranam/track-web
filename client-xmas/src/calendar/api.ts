@@ -13,7 +13,10 @@ export interface Calendar {
 
 export type ItemStatus = 'new' | 'started' | 'done'
 
-export type DayItem = { status: ItemStatus } & ({ kind: 'word' | 'clue' } | { kind: 'connections'; id: number })
+export type DayItem = { status: ItemStatus } & (
+  | { kind: 'word' | 'clue' }
+  | { kind: 'connections'; id: number; part: number | null }
+)
 
 async function request<T>(path: string, viewAs?: number): Promise<T> {
   const res = await fetch(`/api/xmas/calendar${path}${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })

@@ -28,6 +28,7 @@
 
 ### Fixed
 
+- Xmas Connections: players see grids by release day ("Sun, Dec 13", numbered "(1)", "(2)" when a day has two they can see), not "Grid {id}", on the list, the grid page, the NEW banner and the day page; the list is newest day first. The server computes the name in one place (tw-qtpt).
 - Xmas: a way home from every screen. The "Xmas" title links to the home page, and every link to it (the puzzle pages, lists, hunt, day page, gift and present pages) is labelled "Home" (it was "My gifts" or "Calendar"); the word and connections pages keep their list links. Going home keeps View As (tw-pa74).
 - Deploys no longer serve a half-built site: `scripts/build-deploy.sh` builds each client into a staging folder and swaps them into `dist` only after every build succeeds, and writes `version.json` at the end (tw-kcv7).
 - `openapi.yaml` parses again: the `/api/xmas/admin/papers` summary is quoted, so `GET /api/openapi.json` answers 200 instead of 404; a new test parses the file and checks the route (tw-cuh9).

@@ -28,7 +28,10 @@ describe('advent calendar', () => {
   it('counts down and links each item', () => {
     expect([12, 1, 0].map(countdown)).toEqual(['12 days until Christmas', '1 day until Christmas', 'Merry Christmas!'])
     expect(itemLink({ kind: 'word', status: 'new' }, '2026-12-13').to).toBe('/words/2026-12-13')
-    expect(itemLink({ kind: 'connections', id: 4, status: 'new' }, '2026-12-13').to).toBe('/connections/4')
+    expect(itemLink({ kind: 'connections', id: 4, part: null, status: 'new' }, '2026-12-13').to).toBe('/connections/4')
+    expect(itemLink({ kind: 'connections', id: 4, part: 2, status: 'new' }, '2026-12-13').name).toBe(
+      "Rudy's files (Connections) (2)"
+    )
     expect(itemLink({ kind: 'clue', status: 'new' }, '2026-12-13').to).toBe('/hunt')
   })
 })

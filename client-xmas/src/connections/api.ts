@@ -1,5 +1,7 @@
 export interface ConnSummary {
   id: number
+  /** The name players see: the release day, numbered when a day has several grids. */
+  name: string
   guesses: number
   solved: boolean
   failed: boolean
@@ -12,6 +14,8 @@ export interface ConnSummary {
 
 export interface ConnPuzzle {
   id: number
+  /** The name players see (see ConnSummary.name). */
+  name: string
   /** The words not yet grouped. */
   tiles: string[]
   /** The broken tile's stand-in among `tiles`, or null. */

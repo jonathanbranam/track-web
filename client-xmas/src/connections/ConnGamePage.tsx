@@ -187,7 +187,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
       {trial && <TrialBar onRestart={onRestart} />}
       <div className="flex items-baseline justify-between gap-2">
-        <h1 className="wg-title">GRID {puzzle.id}</h1>
+        <h1 className="wg-title">{puzzle.name}</h1>
         <div className="flex gap-3 shrink-0">
           <Link to={back} className="text-sm underline">All grids</Link>
           <HomeLink />

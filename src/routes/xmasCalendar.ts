@@ -10,11 +10,16 @@ import type { AppEnv } from '../types'
 import { datesFrom, daysBetween, isCalendarStart, XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { board } from '../utils/xmasConnections'
 import { clueState, type ClueWorld } from '../utils/xmasGame'
+import { gridNamesFor } from './xmasConnections'
 import { easternDate, MAX_GUESSES } from '../utils/xmasWordGuess'
 
 type Status = 'new' | 'started' | 'done'
 
-type Item = { date: string; status: Status } & ({ kind: 'word' | 'clue' } | { kind: 'connections'; id: number })
+type Item = { date: string; status: Status } & (
+  | { kind: 'word' | 'clue' }
+  // `part` numbers a grid among the others released that day (see gridNames), or null when it is alone.
+  | { kind: 'connections'; id: number; part: number | null }
+)
 
 const startSchema = z.object({ start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isCalendarStart) })
 
@@ -47,13 +52,14 @@ export function addXmasCalendarRoutes(
     const started = isStarted()
     const boards = xmasRepo.connections.listGuesses().filter((g) => g.userId === userId)
     const grants = xmasRepo.connections.listGrants().filter((g) => g.userId === userId && g.kind === 'puzzle')
+    const names = gridNamesFor(xmasRepo, isStarted, userId)
     const connections = xmasRepo.connections.listPuzzles().flatMap((puzzle): Item[] => {
       const date = puzzle.releaseDate
       const playable = !puzzle.needsStart || started || grants.some((g) => g.puzzleId === puzzle.id)
       if (date > today || !playable) return []
       const s = board(boards.filter((g) => g.puzzleId === puzzle.id))
       const status = statusOf(s.solvedAt !== null || s.failed, s.guesses > 0)
-      return [{ date, kind: 'connections', id: puzzle.id, status }]
+      return [{ date, kind: 'connections', id: puzzle.id, part: names.get(puzzle.id)?.part ?? null, status }]
     })
 
     // Only time unlocks have a date. One is done once the player has read it on the hunt page.

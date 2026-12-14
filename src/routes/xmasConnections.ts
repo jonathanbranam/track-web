@@ -5,9 +5,46 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasConnGuess, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { board, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
+import { board, gridNames, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
 import { isShared } from '../utils/xmasGame'
 import { easternDate } from '../utils/xmasWordGuess'
+
+const boardsOf = (xmasRepo: IXmasRepository, puzzleId: number) => {
+  const all = xmasRepo.connections.listGuesses().filter((g) => g.puzzleId === puzzleId)
+  return (userId: number) => board(all.filter((g) => g.userId === userId))
+}
+
+// One player's standing on one puzzle.
+export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, puzzle: XmasConnPuzzle, userId: number) {
+  const boardOf = boardsOf(xmasRepo, puzzle.id)
+  const mine = boardOf(userId)
+  const solves = (xmasRepo.listFamily() ?? []).flatMap((p) => {
+    const at = boardOf(p.userId).solvedAt
+    return at ? [{ name: p.name, at }] : []
+  })
+  const grants = xmasRepo.connections.listGrants().filter((g) => g.puzzleId === puzzle.id && g.userId === userId)
+  const released = puzzle.releaseDate <= easternDate() && (!puzzle.needsStart || isStarted())
+  const playable = released || grants.some((g) => g.kind === 'puzzle')
+  // Down to the wire, one family member's solve gives everyone the clue.
+  const shared = puzzle.unlock !== null && isShared(solves.map((s) => s.at), xmasRepo.game.getSettings(), new Date())
+  const granted = shared || grants.some((g) => g.kind === 'clue')
+  return {
+    ...mine,
+    playable,
+    visible: playable || granted,
+    clue: mine.solvedAt || granted ? puzzle.unlock : null,
+    solvedBy: solves.map((s) => s.name),
+  }
+}
+
+/**
+ * The names a player sees for the grids they can see (see gridNames). The one
+ * place the numbering is computed: every screen that names a grid reads it here.
+ */
+export function gridNamesFor(xmasRepo: IXmasRepository, isStarted: () => boolean, userId: number) {
+  const visible = xmasRepo.connections.listPuzzles().filter((p) => standingOf(xmasRepo, isStarted, p, userId).visible)
+  return gridNames(visible)
+}
 
 const word = z.string().trim().min(1).max(20)
 const puzzleSchema = z
@@ -61,34 +98,7 @@ export function addXmasConnectionsRoutes(
   const notPlayer = (c: Context<AppEnv>) => c.json({ error: 'Only the family can play' }, 403)
   const noPuzzle = (c: Context<AppEnv>) => c.json({ error: 'No such puzzle' }, 404)
 
-  const boardsOf = (puzzleId: number) => {
-    const all = repo.listGuesses().filter((g) => g.puzzleId === puzzleId)
-    return (userId: number) => board(all.filter((g) => g.userId === userId))
-  }
-
-  // One player's standing on one puzzle.
-  const standing = (puzzle: XmasConnPuzzle, userId: number) => {
-    const boardOf = boardsOf(puzzle.id)
-    const mine = boardOf(userId)
-    const solves = family().flatMap((p) => {
-      const at = boardOf(p.userId).solvedAt
-      return at ? [{ name: p.name, at }] : []
-    })
-    const grants = repo.listGrants().filter((g) => g.puzzleId === puzzle.id && g.userId === userId)
-    const released = puzzle.releaseDate <= easternDate() && (!puzzle.needsStart || isStarted())
-    const playable = released || grants.some((g) => g.kind === 'puzzle')
-    // Down to the wire, one family member's solve gives everyone the clue.
-    const shared =
-      puzzle.unlock !== null && isShared(solves.map((s) => s.at), xmasRepo.game.getSettings(), new Date())
-    const granted = shared || grants.some((g) => g.kind === 'clue')
-    return {
-      ...mine,
-      playable,
-      visible: playable || granted,
-      clue: mine.solvedAt || granted ? puzzle.unlock : null,
-      solvedBy: solves.map((s) => s.name),
-    }
-  }
+  const standing = (puzzle: XmasConnPuzzle, userId: number) => standingOf(xmasRepo, isStarted, puzzle, userId)
 
   // The board as a player sees it. A group is included only once they have found it.
   const tilesView = (puzzle: XmasConnPuzzle, userId: number, s: ReturnType<typeof board>) => {
@@ -124,6 +134,7 @@ export function addXmasConnectionsRoutes(
     const shown = tilesView(puzzle, userId, s)
     return {
       ...shown,
+      name: gridNamesFor(xmasRepo, isStarted, userId).get(puzzle.id)?.name ?? '',
       tiles: s.playable ? shown.tiles : [],
       playable: s.playable,
       clue: s.clue,
@@ -160,11 +171,14 @@ export function addXmasConnectionsRoutes(
     if (!who) return notPlayer(c)
     const seen = repo.listSeen(who.userId)
     const unseen = (id: number, kind: XmasGrantKind) => !seen.some((m) => m.puzzleId === id && m.kind === kind)
+    const names = gridNamesFor(xmasRepo, isStarted, who.userId)
     const puzzles = repo.listPuzzles().flatMap((puzzle) => {
       const s = standing(puzzle, who.userId)
       if (!s.visible) return []
       return {
         id: puzzle.id,
+        releaseDate: puzzle.releaseDate,
+        name: names.get(puzzle.id)?.name ?? '',
         guesses: s.guesses,
         solved: s.solvedAt !== null,
         failed: s.failed,
@@ -175,7 +189,9 @@ export function addXmasConnectionsRoutes(
         solvedBy: s.solvedBy,
       }
     })
-    return c.json({ puzzles: puzzles.reverse() })
+    // Newest release day first; the grids of one day in their numbered order.
+    puzzles.sort((a, b) => (a.releaseDate === b.releaseDate ? a.id - b.id : a.releaseDate < b.releaseDate ? 1 : -1))
+    return c.json({ puzzles: puzzles.map(({ releaseDate: _, ...p }) => p) })
   })
 
   // The puzzle in the path, if this player may see it.
@@ -292,6 +308,8 @@ export function addXmasConnectionsRoutes(
       result,
       puzzle: {
         ...tilesView(puzzle, userId, s),
+        // The admin sees every grid, so the number counts all of them on the day.
+        name: gridNames(repo.listPuzzles()).get(puzzle.id)?.name ?? '',
         playable: true,
         clue: s.solvedAt ? puzzle.unlock : null,
         solvedBy: [],

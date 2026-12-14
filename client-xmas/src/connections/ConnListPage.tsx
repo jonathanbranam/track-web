@@ -30,7 +30,7 @@ export default function ConnListPage({ viewAs }: { viewAs?: number }) {
       {puzzles?.map((p) => (
         <Link key={p.id} to={`/connections/${p.id}`} className="block rounded-xl bg-gray-800 p-3">
           <div className="flex justify-between gap-2">
-            <strong>Grid {p.id}</strong>
+            <strong>{p.name}</strong>
             <span className={p.solved ? 'text-green-400' : 'text-amber-300'}>
               {(p.newPuzzle || p.newClue) && 'NEW - '}
               {state(p)}

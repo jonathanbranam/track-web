@@ -66,7 +66,7 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
           to={`/connections/${p.id}`}
           className="block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white"
         >
-          NEW: {p.newClue ? 'a clue was unlocked' : "Rudy's files to untangle"} (grid {p.id}). Tap to open.
+          NEW: {p.newClue ? 'a clue was unlocked' : "Rudy's files to untangle"} ({p.name}). Tap to open.
         </Link>
       ))}
       {fresh.map((p) => (

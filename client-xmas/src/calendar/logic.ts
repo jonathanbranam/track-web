@@ -17,7 +17,10 @@ export const countdown = (daysLeft: number) =>
 
 export function itemLink(item: DayItem, date: string): { to: string; name: string } {
   if (item.kind === 'word') return { to: `/words/${date}`, name: "Rudy's password" }
-  if (item.kind === 'connections') return { to: `/connections/${item.id}`, name: "Rudy's files (Connections)" }
+  // Numbered like the grid's name when its day has several (see the server's gridNames).
+  if (item.kind === 'connections') {
+    return { to: `/connections/${item.id}`, name: `Rudy's files (Connections)${item.part ? ` (${item.part})` : ''}` }
+  }
   // Clues have no page of their own.
   return { to: '/hunt', name: 'A clue' }
 }

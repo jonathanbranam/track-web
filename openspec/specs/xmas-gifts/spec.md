@@ -552,6 +552,17 @@ The admin MAY mark one of a grid's 16 words as broken (off by default). Its tile
 - **WHEN** a player makes a fourth mistake
 - **THEN** the remaining groups are not revealed and they may try again
 
+### Requirement: Grid names
+Players SHALL see a Connections grid by its release day, written as the Daily Word's day ("Sun, Dec 13"), never by its database ID. When two or more grids the player can see share a release day, they SHALL be numbered within it, "Sun, Dec 13 (1)", "(2)", in ID order (grids have no release time). Only the grids the player can see count toward the numbers, so a grid they cannot see never shows in or changes a name. The name SHALL be the same on every player screen that names a grid: the list (`/connections`, newest day first, the grids of one day in their numbered order), the grid page title, the "NEW" banner, and the calendar day page's Connections entry (which reads "Rudy's files (Connections)" with the number added when its day has several). The server computes the name in one place and sends it. The admin screens keep the ID. The admin's "Try it" names a grid by the numbering over every grid on the day.
+
+#### Scenario: Two grids on one day
+- **WHEN** two grids released on Sun, Dec 13 are both visible to a player
+- **THEN** the list shows "Sun, Dec 13 (1)" above "Sun, Dec 13 (2)" in the list's order, the grid pages, banner and day page use the same names
+
+#### Scenario: A hidden grid on the same day
+- **WHEN** a second grid on the day is not visible to the player
+- **THEN** the visible grid is named "Sun, Dec 13" with no number, and nothing tells the player the hidden grid exists
+
 ### Requirement: New since last visit
 Every player page except a puzzle's own game screen (where it would push the keyboard off a phone) SHALL show a prominent banner for each puzzle that is playable, not guessed at and never opened by that player, and for each unlocked clue they have not been shown, linking to it.
 
