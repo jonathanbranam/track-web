@@ -4,7 +4,7 @@ title = "Xmas: leaderboards for the daily puzzles and Connections"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-14T03:44:05.421Z"
-updated_at = "2026-12-14T04:03:07.789177Z"
+updated_at = "2026-12-15T21:49:19.287067Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -52,3 +52,6 @@ ticket file moved to docs/tickets/resolved/xmas-game-leaderboards-zwnv.md
 
 ### note · agent:manager-5 · 2026-12-14T04:03:07.789Z
 cleanup: removed agent xmas-boards, origin branch bridle/xmas-boards, branch bridle/xmas-boards
+
+### note · external:aide · 2026-12-15T21:49:19.287Z
+The human, 2026-12-15 ~4:48 PM ET via aide: "I approve please push dev to main and publish". Pushed 6eaa760 to main (carries tw-gx4b, tw-zwnv, tw-56mm with migration 0061, tw-qrux); deploy running.

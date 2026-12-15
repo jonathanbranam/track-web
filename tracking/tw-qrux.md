@@ -4,7 +4,7 @@ title = "Xmas docs: EXIT: The Game reference"
 kind = "docs"
 state = "integrated"
 created_at = "2026-12-14T13:27:29.927Z"
-updated_at = "2026-12-14T13:54:27.977639Z"
+updated_at = "2026-12-15T21:49:19.821584Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -52,3 +52,6 @@ ticket file moved to docs/tickets/resolved/exit-game-reference-qrux.md
 
 ### note · agent:manager-7 · 2026-12-14T13:54:27.977Z
 cleanup: removed agent exit-ref, origin branch bridle/exit-ref, branch bridle/exit-ref
+
+### note · external:aide · 2026-12-15T21:49:19.821Z
+The human, 2026-12-15 ~4:48 PM ET via aide: "I approve please push dev to main and publish". Pushed 6eaa760 to main (carries tw-gx4b, tw-zwnv, tw-56mm with migration 0061, tw-qrux); deploy running.

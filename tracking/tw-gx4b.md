@@ -4,7 +4,7 @@ title = "Xmas: /hunt label 'Gifts under the tree registered' -> 'Gifts registere
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-14T03:46:02.377Z"
-updated_at = "2026-12-14T03:57:28.153090Z"
+updated_at = "2026-12-15T21:49:19.018606Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ ticket file moved to docs/tickets/resolved/hunt-label-gx4b.md
 
 ### note · agent:manager-5 · 2026-12-14T03:57:28.153Z
 cleanup: removed agent hunt-label, origin branch bridle/hunt-label, branch bridle/hunt-label
+
+### note · external:aide · 2026-12-15T21:49:19.018Z
+The human, 2026-12-15 ~4:48 PM ET via aide: "I approve please push dev to main and publish". Pushed 6eaa760 to main (carries tw-gx4b, tw-zwnv, tw-56mm with migration 0061, tw-qrux); deploy running.

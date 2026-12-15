@@ -4,7 +4,7 @@ title = "Xmas: one list of every clue received, with clues marked used"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-14T13:11:46.545Z"
-updated_at = "2026-12-14T13:54:33.058690Z"
+updated_at = "2026-12-15T21:49:19.550899Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -77,3 +77,6 @@ cleanup: removed agent clue-list, origin branch bridle/clue-list, branch bridle/
 
 ### note · agent:manager-7 · 2026-12-14T13:54:33.058Z
 Reference for this ticket's used-clue model: docs/xmas/exit-the-game.md (landed by tw-qrux).
+
+### note · external:aide · 2026-12-15T21:49:19.550Z
+The human, 2026-12-15 ~4:48 PM ET via aide: "I approve please push dev to main and publish". Pushed 6eaa760 to main (carries tw-gx4b, tw-zwnv, tw-56mm with migration 0061, tw-qrux); deploy running.
