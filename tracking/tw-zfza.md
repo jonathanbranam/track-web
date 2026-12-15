@@ -2,9 +2,9 @@
 id = "tw-zfza"
 title = "Xmas: player reports clues not moving to the clues and leaderboards section (investigate only)"
 kind = "bug"
-state = "pending"
+state = "dropped"
 created_at = "2026-12-14T12:51:54.270Z"
-updated_at = "2026-12-14T17:12:14.636393Z"
+updated_at = "2026-12-15T21:52:28.073933Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "zfza"
@@ -61,3 +61,6 @@ Design follow-up filed as tw-56mm (one clue list plus admin 'used' mark), held f
 
 ### note · system · 2026-12-14T17:12:14.636Z
 open 4h, never planned: back to pending. Ready it again once someone will plan it.
+
+### note · external:aide · 2026-12-15T21:52:28.073Z
+dropped: Closed by the human, 2026-12-15 via aide (verbatim): "yes close tw-zfza". Finding: a misunderstanding caused by the layout, not a bug; answered by tw-56mm (one clue list), live on production in 6eaa760.

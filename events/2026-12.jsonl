@@ -362,3 +362,4 @@
 {"actor":"agent:exit-ref","at":"2026-12-14T13:51:45.970739Z","from":"claimed","task":"tw-qrux","to":"built"}
 {"actor":"agent:manager-7","at":"2026-12-14T13:54:09.328831Z","from":"built","task":"tw-qrux","to":"integrated"}
 {"actor":"system","at":"2026-12-14T17:12:14.636393Z","from":"open","task":"tw-zfza","to":"pending"}
+{"actor":"external:aide","at":"2026-12-15T21:52:28.073933Z","from":"pending","task":"tw-zfza","to":"dropped"}
