@@ -54,11 +54,17 @@ export const sendGuess = async (date: string, guess: string, viewAs?: number) =>
 export interface WordPlay {
   load: () => Promise<Puzzle>
   guess: (guess: string) => Promise<Puzzle>
+  /** Absent where a failed game cannot be started over (View As, a trial). */
+  retry?: () => Promise<Puzzle>
 }
 
 export const livePlay = (date: string, viewAs?: number): WordPlay => ({
   load: () => getPuzzle(date, viewAs),
   guess: (guess) => sendGuess(date, guess, viewAs),
+  retry:
+    viewAs === undefined
+      ? async () => (await request<{ puzzle: Puzzle }>(`/words/${encodeURIComponent(date)}/retry`, undefined, {})).puzzle
+      : undefined,
 })
 
 /** The admin's trial: the guesses live here only, and the server writes nothing. */

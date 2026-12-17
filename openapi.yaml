@@ -5772,6 +5772,22 @@ paths:
         "409": { description: "The game is over" }
         "422": { description: "Wrong length or not a word" }
 
+  /api/xmas/words/{date}/retry:
+    post:
+      tags: [Xmas]
+      summary: Start a fresh board after using every guess without solving
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
+      responses:
+        "201": { description: "The puzzle, as for GET, with no guesses on the new board" }
+        "403": { description: "Not in the family, or the admin viewing as a player" }
+        "404": { description: "No such playable puzzle" }
+        "409": { description: "The game is running or solved" }
+
   /api/xmas/visits:
     post:
       tags: [Xmas]

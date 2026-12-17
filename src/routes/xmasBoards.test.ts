@@ -92,6 +92,29 @@ describe('xmas puzzle leaderboards', () => {
     for (const tag of [tags[0], tags[2]]) await send(sam, 'POST', '/scans', { publicId: tag })
   })
 
+  it('gives no first or fewest to a solve that came after a failed try', async () => {
+    await send(admin, 'PUT', '/admin/words/2020-12-09', { word: 'sleds' })
+    const board = async () => (await send(sam, 'GET', '/boards')).body.words.players
+    const before = await board()
+    const of = (players: any[], name: string) => players.find((p) => p.name === name)
+    for (let i = 0; i < 6; i++) await word(kim, '2020-12-09', 'books')
+    expect((await send(kim, 'POST', '/words/2020-12-09/retry')).status).toBe(201)
+    await word(kim, '2020-12-09', 'sleds')
+    let after = await board()
+    expect(of(after, 'Kim')).toEqual({ ...of(before, 'Kim'), solved: of(before, 'Kim').solved + 1 })
+    // A later solver without a failed try takes both, despite more mistakes than none.
+    await word(sam, '2020-12-09', 'books')
+    await word(sam, '2020-12-09', 'sleds')
+    after = await board()
+    expect(of(after, 'Sam')).toEqual({
+      name: 'Sam',
+      solved: of(before, 'Sam').solved + 1,
+      firsts: of(before, 'Sam').firsts + 1,
+      fewest: of(before, 'Sam').fewest + 1,
+    })
+    await send(admin, 'DELETE', '/admin/words/2020-12-09')
+  })
+
   it('counts each game over its released puzzles, with first solve and fewest mistakes', async () => {
     const { status, body } = await send(sam, 'GET', '/boards')
     expect(status).toBe(200)

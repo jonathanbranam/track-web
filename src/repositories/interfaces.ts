@@ -1093,9 +1093,12 @@ export interface IXmasWordRepository {
   deleteWord(date: string): boolean
   listCustomWords(): string[]
   setCustomWords(words: string[]): void
-  /** Oldest first. */
+  /** Oldest first, without retry markers. */
   listGuesses(): XmasGuess[]
   addGuess(wordId: number, userId: number, guess: string): void
+  /** How often the player started over after a failed try. A retry is stored as an empty guess. */
+  countRetries(wordId: number, userId: number): number
+  addRetry(wordId: number, userId: number): void
   listGrants(): XmasWordGrant[]
   grant(wordId: number, userIds: number[], kind: XmasGrantKind): void
   listSeen(userId: number): XmasWordMark[]

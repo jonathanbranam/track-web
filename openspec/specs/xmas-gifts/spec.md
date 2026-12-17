@@ -494,6 +494,14 @@ The family SHALL each play their own game of guessing a hidden word in 6 tries, 
 - **WHEN** a player's sixth guess is wrong
 - **THEN** the game is over for them and the word is not shown
 
+#### Scenario: Try again
+- **WHEN** a player who used all their guesses without solving presses "Try again"
+- **THEN** they get an empty board with all 6 tries at once, as often as they need; the failed guesses are kept, and a solve on a retry is a solve like any other except on the leaderboard
+
+#### Scenario: Nothing to retry
+- **WHEN** a retry is asked for while the game is running or solved, or by the admin viewing as a player
+- **THEN** the server refuses it
+
 #### Scenario: Not family
 - **WHEN** a user outside the family asks for the puzzles
 - **THEN** the server responds 403
@@ -730,7 +738,7 @@ The player home page SHALL link to `/hunt` with the progress bar and "My clues (
 ### Requirement: Puzzle leaderboards and overall completion
 While the games are on, `/words` SHALL show a Daily Word leaderboard and `/connections` a Connections leaderboard, and `/leaderboard` an overall completion table, each with every family member (`GET /api/xmas/boards`; 403 outside the games for players and View As, and for anyone outside the family). Only puzzles released to the whole family by now count: words dated today or earlier, grids whose release date has come and, if so marked, once the puzzle has started. A puzzle the admin opened early for someone counts from its release.
 
-Each board SHALL give per player: solved out of released; first solves (released puzzles they solved before anyone else in the family); and fewest mistakes (released puzzles they solved with no more mistakes than any other family solver). Ties all count. A word's mistakes are its wrong guesses; a grid's are the wrong guesses of every try up to the solve. A failed or unsolved puzzle counts for nothing.
+Each board SHALL give per player: solved out of released; first solves (released puzzles they solved before anyone else in the family); and fewest mistakes (released puzzles they solved with no more mistakes than any other family solver). Ties all count. A word's mistakes are its wrong guesses; a grid's are the wrong guesses of every try up to the solve. A failed or unsolved puzzle counts for nothing. A word solved after a failed try counts as solved, with the failed tries' guesses as mistakes, but earns neither first solve nor fewest mistakes: those go to the best solvers without a failed try, if any.
 
 Overall completion SHALL give per player the percent of released words and grids together that they have solved, and the percent of the gifts under the tree (as counted by "Shared family progress") that they have registered themselves, both rounded down, 0 when there is nothing to count. No response SHALL contain a word, group or gift detail.
 

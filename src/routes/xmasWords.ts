@@ -52,6 +52,8 @@ export function wordStandingOf(xmasRepo: IXmasRepository, word: XmasWord, userId
   const mine = guesses.filter((g) => g.wordId === word.id && g.userId === userId)
   const solve = mine.find((g) => g.guess === word.word)
   const solved = !!solve
+  // Every try before the current one used all its guesses; only those can be retried.
+  const current = mine.slice(xmasRepo.words.countRetries(word.id, userId) * MAX_GUESSES)
   const grants = xmasRepo.words.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
   const released = word.date <= easternDate(xmasNow(xmasRepo))
   const playable = released || grants.some((g) => g.kind === 'puzzle')
@@ -66,9 +68,12 @@ export function wordStandingOf(xmasRepo: IXmasRepository, word: XmasWord, userId
   const grant = grants.find((g) => g.kind === 'clue')
   const granted = shared !== null || !!grant
   return {
+    /** Every guess of every try. */
     mine,
+    /** The guesses of the try in progress, or of the last one. */
+    current,
     solved,
-    over: solved || mine.length >= MAX_GUESSES,
+    over: solved || current.length >= MAX_GUESSES,
     playable,
     visible: playable || granted,
     clue: solved || granted ? word.unlock : null,
@@ -135,7 +140,7 @@ export function addXmasWordRoutes(
       date: word.date,
       length: word.word.length,
       maxGuesses: MAX_GUESSES,
-      guesses: rows(word, userId, s.mine.map((g) => g.guess), s.over),
+      guesses: rows(word, userId, s.current.map((g) => g.guess), s.over),
       solved: s.solved,
       over: s.over,
       playable: s.playable,
@@ -162,7 +167,7 @@ export function addXmasWordRoutes(
       return {
         date: word.date,
         length: word.word.length,
-        tries: s.mine.length,
+        tries: s.current.length,
         solved: s.solved,
         over: s.over,
         playable: s.playable,
@@ -205,6 +210,20 @@ export function addXmasWordRoutes(
     if (error) return c.json({ error }, 422)
     repo.addGuess(word.id, who.userId, guess)
     markSeen(word, who.userId)
+    return c.json({ puzzle: puzzle(word, who.userId) }, 201)
+  })
+
+  // Start a fresh board after a failed try. The failed guesses stay, and count as mistakes.
+  router.post('/words/:date/retry', (c) => {
+    const who = player(c)
+    if (!who) return notPlayer(c)
+    if (who.viewing) return c.json({ error: 'Viewing as a player: guesses are not recorded' }, 403)
+    const word = find(c, who.userId)
+    if (!word) return noPuzzle(c)
+    const s = standing(word, who.userId, repo.listGuesses())
+    if (!s.playable) return noPuzzle(c)
+    if (s.solved || !s.over) return c.json({ error: 'There is nothing to retry' }, 409)
+    repo.addRetry(word.id, who.userId)
     return c.json({ puzzle: puzzle(word, who.userId) }, 201)
   })
 

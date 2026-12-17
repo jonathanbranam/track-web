@@ -5,10 +5,11 @@ import type { IXmasRepository } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { board } from '../utils/xmasConnections'
 import { xmasNow } from '../utils/xmasClock'
-import { easternDate } from '../utils/xmasWordGuess'
+import { easternDate, MAX_GUESSES } from '../utils/xmasWordGuess'
 import { isReleasedGrid } from './xmasConnections'
 
-type Solve = { userId: number; at: string; mistakes: number }
+/** `failed`: the solve came after a failed try, so it earns neither first nor fewest. */
+type Solve = { userId: number; at: string; mistakes: number; failed?: boolean }
 
 const percent = (count: number, total: number) => (total ? Math.floor((100 * count) / total) : 0)
 
@@ -29,7 +30,7 @@ export function addXmasBoardRoutes(
         family.flatMap((userId) => {
           const mine = guesses.filter((g) => g.wordId === word.id && g.userId === userId)
           const wrong = mine.findIndex((g) => g.guess === word.word)
-          return wrong === -1 ? [] : [{ userId, at: mine[wrong].createdAt, mistakes: wrong }]
+          return wrong === -1 ? [] : [{ userId, at: mine[wrong].createdAt, mistakes: wrong, failed: wrong >= MAX_GUESSES }]
         })
       )
   }
@@ -69,8 +70,8 @@ export function addXmasBoardRoutes(
           return {
             name,
             solved: mine.length,
-            firsts: mine.filter(({ own, solves }) => solves.every((s) => own.at <= s.at)).length,
-            fewest: mine.filter(({ own, solves }) => solves.every((s) => own.mistakes <= s.mistakes)).length,
+            firsts: mine.filter(({ own, solves }) => !own.failed && solves.every((s) => s.failed || own.at <= s.at)).length,
+            fewest: mine.filter(({ own, solves }) => !own.failed && solves.every((s) => s.failed || own.mistakes <= s.mistakes)).length,
           }
         })
         .sort((a, b) => b.solved - a.solved || b.firsts - a.firsts || b.fewest - a.fewest || a.name.localeCompare(b.name)),

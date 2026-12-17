@@ -46,7 +46,7 @@ export function addXmasCalendarRoutes(
     const words = xmasRepo.words.listWords().flatMap((word): Item[] => {
       if (word.date > today) return []
       const mine = guesses.filter((g) => g.wordId === word.id)
-      const over = mine.some((g) => g.guess === word.word) || mine.length >= MAX_GUESSES
+      const over = mine.some((g) => g.guess === word.word) || mine.length - xmasRepo.words.countRetries(word.id, userId) * MAX_GUESSES >= MAX_GUESSES
       return [{ date: word.date, kind: 'word', status: statusOf(over, mine.length > 0) }]
     })
 

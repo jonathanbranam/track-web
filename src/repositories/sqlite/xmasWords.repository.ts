@@ -70,13 +70,24 @@ export class SqliteXmasWordRepository implements IXmasWordRepository {
   listGuesses(): XmasGuess[] {
     return this.db
       .prepare(
-        'SELECT word_id AS wordId, user_id AS userId, guess, created_at AS createdAt FROM xmas_word_guesses ORDER BY id'
+        'SELECT word_id AS wordId, user_id AS userId, guess, created_at AS createdAt FROM xmas_word_guesses WHERE guess <> \'\' ORDER BY id'
       )
       .all() as XmasGuess[]
   }
 
   addGuess(wordId: number, userId: number, guess: string): void {
     this.db.prepare('INSERT INTO xmas_word_guesses (word_id, user_id, guess) VALUES (?, ?, ?)').run(wordId, userId, guess)
+  }
+
+  countRetries(wordId: number, userId: number): number {
+    return this.db
+      .prepare("SELECT count(*) FROM xmas_word_guesses WHERE word_id = ? AND user_id = ? AND guess = ''")
+      .pluck()
+      .get(wordId, userId) as number
+  }
+
+  addRetry(wordId: number, userId: number): void {
+    this.addGuess(wordId, userId, '')
   }
 
   listGrants(): XmasWordGrant[] {

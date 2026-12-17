@@ -47,6 +47,19 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     }
   }
 
+  const retry = async () => {
+    if (!play.retry || busy.current) return
+    busy.current = true
+    try {
+      setPuzzle(await play.retry())
+      setTyped('')
+      setMessage('')
+    } catch (err) {
+      setMessage((err as Error).message)
+    }
+    busy.current = false
+  }
+
   // A hardware keyboard works too.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,6 +110,13 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
         <div className="rounded-lg border border-green-500 p-3">
           <div className="text-sm text-gray-400">UNLOCKED</div>
           <div className="whitespace-pre-wrap break-words">{puzzle.clue}</div>
+        </div>
+      )}
+
+      {play.retry && puzzle.playable && puzzle.over && !puzzle.solved && (
+        <div className="text-center">
+          <button className="wg-key w-full" style={{ padding: '0 1rem' }} onClick={retry}>Try again</button>
+          {message && <p role="alert" className="mt-2 text-amber-300">{message}</p>}
         </div>
       )}
 

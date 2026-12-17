@@ -134,6 +134,38 @@ describe('word guess routes', () => {
     expect((await guess(kim, '2020-12-12', 'candy')).status).toBe(409)
   })
 
+  it('starts a fresh board after a failed try, and a solve then gives the clue', async () => {
+    await send(admin, 'PUT', '/admin/words/2020-12-14', { word: 'sleds', unlock: 'Under the stairs' })
+    const retry = (who: string, query = '') => send(who, 'POST', `/words/2020-12-14/retry${query}`)
+    expect((await retry(kim)).status).toBe(409)
+    // Six wrong guesses as they were stored before retries existed.
+    const wordId = db.prepare("SELECT id FROM xmas_words WHERE date = '2020-12-14'").pluck().get() as number
+    for (let i = 0; i < 6; i++) {
+      db.prepare('INSERT INTO xmas_word_guesses (word_id, user_id, guess) VALUES (?, ?, ?)').run(wordId, kimId, 'books')
+    }
+    expect((await retry(admin, `?viewAs=${kimId}`)).status).toBe(403)
+
+    let res = await retry(kim)
+    expect(res.status).toBe(201)
+    expect(res.body.puzzle).toMatchObject({ over: false, solved: false, guesses: [], clue: null })
+    expect((await retry(kim)).status).toBe(409)
+    const list = (await send(kim, 'GET', '/words')).body.puzzles
+    expect(list.find((p: any) => p.date === '2020-12-14')).toMatchObject({ tries: 0, over: false, newPuzzle: false })
+
+    for (let i = 0; i < 6; i++) expect((await guess(kim, '2020-12-14', 'books')).status).toBe(201)
+    res = await send(kim, 'GET', '/words/2020-12-14')
+    expect(res.body.puzzle).toMatchObject({ over: true, solved: false })
+    expect(JSON.stringify(res.body)).not.toContain('sleds')
+
+    expect((await retry(kim)).status).toBe(201)
+    res = await guess(kim, '2020-12-14', 'sleds')
+    expect(res.body.puzzle).toMatchObject({ solved: true, over: true, clue: 'Under the stairs', solvedBy: ['Kim'] })
+    expect(res.body.puzzle.guesses).toHaveLength(1)
+    expect((await retry(kim)).status).toBe(409)
+    expect(db.prepare("SELECT count(*) FROM xmas_word_guesses WHERE word_id = ? AND guess = 'books'").pluck().get(wordId)).toBe(12)
+    await send(admin, 'DELETE', '/admin/words/2020-12-14')
+  })
+
   it('lies once while the game runs, then shows the truth', async () => {
     await send(admin, 'PUT', '/admin/words/2020-12-13', { word: 'elves', rudyLies: true })
     const wordId = db.prepare("SELECT id FROM xmas_words WHERE date = '2020-12-13'").pluck().get() as number
