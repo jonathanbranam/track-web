@@ -4,7 +4,7 @@ title = "Xmas: retry a failed daily password, with a bad score for failing"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-17T01:22:32.521Z"
-updated_at = "2026-12-17T01:28:53.173428Z"
+updated_at = "2026-12-17T01:33:31.078050Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -12,6 +12,7 @@ watchers = [
 ]
 priority = "critical"
 priority_at = "2026-12-17T01:22:36.850001Z"
+summary = "Daily password: after all guesses are used a Try again button starts a fresh board (POST /api/xmas/words/:date/retry, no lockout, refused while running, solved or in View As). A retry is stored as an empty-string row in xmas_word_guesses, filtered out of listGuesses; no migration, no data fix, existing rows untouched, so earlier failed games are retryable. Failed guesses count as mistakes and a solve after a failed try earns no first or fewest."
 ticket = "7bug"
 +++
 
