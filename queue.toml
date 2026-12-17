@@ -1,8 +1,5 @@
 [[tier]]
-tasks = [
-    "tw-56mm",
-    "tw-qrux",
-]
+tasks = ["tw-7bug"]
 
 [[tier]]
 tasks = ["tw-6pr7"]
