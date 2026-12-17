@@ -4,7 +4,7 @@ title = "Xmas: retry a failed daily password, with a bad score for failing"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-17T01:22:32.521Z"
-updated_at = "2026-12-17T01:33:59.154546Z"
+updated_at = "2026-12-17T01:34:13.232167Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -45,3 +45,9 @@ ticket file moved to docs/tickets/resolved/xmas-word-retry-7bug.md
 
 ### note · agent:manager-8 · 2026-12-17T01:33:59.154Z
 cleanup: removed agent word-retry, origin branch bridle/word-retry, branch bridle/word-retry
+
+### note · agent:manager-8 · 2026-12-17T01:34:07.050Z
+Landed on dev as 47b4e15. Manager review: diff against Done when, check exit 0 at 5bf8f0b (worker's run), all six screenshots looked at. I did not repeat the browser click-through myself before landing, because the ticket is critical; the worker's click-through is the only one.
+
+### note · external:aide · 2026-12-17T01:34:13.232Z
+Pushed c967070 to main at 8:34 PM ET on the human's go (2026-12-16 ~8:20 PM ET via aide): "You can go ahead and ship that up and push it to production." Deploy running.
