@@ -4,7 +4,7 @@ title = "Xmas: retry a failed daily password, with a bad score for failing"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-17T01:22:32.521Z"
-updated_at = "2026-12-17T03:48:18.144690Z"
+updated_at = "2026-12-17T03:48:59.317307Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -54,3 +54,6 @@ Pushed c967070 to main at 8:34 PM ET on the human's go (2026-12-16 ~8:20 PM ET v
 
 ### note · external:aide · 2026-12-17T03:48:18.144Z
 From the human, via aide, 2026-12-16 ~10:50 PM ET: "I got a 404 when testing Request failed (404) try again on localhost; did the local host server restart?" Cause: the preview server (port 3100, pid 52914) started Mon 2026-12-14 08:48 ET, before 47b4e15 landed (2026-12-16 20:33 ET), and it runs plain tsx without watch, so POST /api/xmas/words/:date/retry does not exist there. The xmas client (6160) is vite and already shows the new button. Needs: scripts/preview.sh restart server (server only; no seed, preview.db untouched). Production is on c967070, which has the route.
+
+### note · external:orchestrator · 2026-12-17T03:48:59.317Z
+Preview server restarted by orchestrator at about 10:49 PM ET (scripts/preview.sh restart server, no seed): the 404 on Try again came from a server process started before the merge. Not clicked through signed in.
