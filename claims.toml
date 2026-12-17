@@ -1,4 +1,9 @@
 [[claim]]
+task = "tw-7bug"
+claimed_by = "agent:word-retry"
+claimed_at = "2026-12-17T01:28:51.965599Z"
+
+[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
