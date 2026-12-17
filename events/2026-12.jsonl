@@ -363,3 +363,5 @@
 {"actor":"agent:manager-7","at":"2026-12-14T13:54:09.328831Z","from":"built","task":"tw-qrux","to":"integrated"}
 {"actor":"system","at":"2026-12-14T17:12:14.636393Z","from":"open","task":"tw-zfza","to":"pending"}
 {"actor":"external:aide","at":"2026-12-15T21:52:28.073933Z","from":"pending","task":"tw-zfza","to":"dropped"}
+{"actor":"human","at":"2026-12-17T01:22:32.521Z","from":"","task":"tw-7bug","to":"pending"}
+{"actor":"external:aide","at":"2026-12-17T01:22:33.335351Z","from":"pending","task":"tw-7bug","to":"open"}
