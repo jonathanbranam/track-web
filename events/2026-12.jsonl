@@ -367,3 +367,5 @@
 {"actor":"external:aide","at":"2026-12-17T01:22:33.335351Z","from":"pending","task":"tw-7bug","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-17T01:27:33.725144Z","from":"open","task":"tw-7bug","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-17T01:27:33.778168Z","queue":"reprioritized"}
+{"actor":"agent:word-retry","at":"2026-12-17T01:33:32.818165Z","from":"claimed","task":"tw-7bug","to":"built"}
+{"actor":"agent:manager-8","at":"2026-12-17T01:33:49.017987Z","from":"built","task":"tw-7bug","to":"integrated"}
