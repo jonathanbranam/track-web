@@ -14,7 +14,30 @@ related: [tw-3yd2, tw-bwwd, tw-4ddp]
 
 ## The ask
 
-**Hold: design to be decided with the human.** Don't ready this ticket without their go.
+**Wanted live Saturday 2026-12-19.** The human gave the design answers and the launch date on 2026-12-18; build what "Decided" says. Where the sections below it differ, "Decided" wins.
+
+## Decided (2026-12-18)
+
+The human, verbatim, answering whether the words are the clue (1), whether lengths show from the start (2), and when it is for (3):
+
+> 1. Clue words are the clue. the clue text message contains a hint to understand the meaning behind the clue words. Same as today
+> 2. Let's add that as an optional Hint they can request.
+> 3. This is for the Xmas site but I want to launch the game tomorrow on schedule. We can alternate between connections spelling bee and other extra games but there will always be a daily wordle.
+
+> The system randomly shuffling is good but it really frustrates Esther so that is the first behavior that needs a flag for "make the game easier" - remove the random shuffling from connections and spelling bee and future similar games.
+
+What that means for the build:
+
+- **Clue:** the clue words are the clue. Finding all of them solves the puzzle and shows its unlock text, as in the other games; that text hints at what the words mean.
+- **Hint:** a button any player can press shows the lengths of the clue words not found yet. Lengths are not shown or sent before that. It costs nothing (advisor's assumption).
+- **Days:** puzzles are entered by date, and a day without one shows nothing. The human alternates this with Connections; Word Guess stays daily. No scheduling to build.
+- **Easier mode:** Rudy never rearranges the letters for a player with the flag from the xmas-easier-mode ticket. Whichever lands second connects the two; don't wait for it.
+
+**First version:** rules 1 to 6, the Snowflake look and name (idea A), the length hint, and the cosmetic glitches. Dropped: idea B, since its blanks would show the lengths and the unlock text does that job. Not now: C, D, E, Lost letter, Rudy lies. The human saw this first version suggested and didn't object; the dropping of B is the advisor's reading.
+
+**If time runs short,** cut in this order: cosmetic glitches, score, leaderboard. Never cut secrecy, the admin screen and API for entering puzzles, or "Try it": the human has to enter and check the first puzzle before it goes out.
+
+Production still needs the human's own go to push to main, as always.
 
 ### The human's words, 2026-12-18 (verbatim)
 
@@ -22,7 +45,7 @@ related: [tw-3yd2, tw-bwwd, tw-4ddp]
 
 > I'm trying to see if Spelling Bee would work - I think it could and we could have specific words that are clues and show "Found N of M clue words" for each day. We could also alter the game slightly to make it more "ours"; create a ticket and add the rules for the game to the ticket design and suggest ideas for minor changes and how the glitching would work
 
-What the human has set: a Spelling Bee style game on the xmas site, some of each day's words are clues, and the page shows "Found N of M clue words". Everything below is the advisor's proposal.
+First request: a Spelling Bee style game on the xmas site, some of each day's words are clues, and the page shows "Found N of M clue words". Everything from here down is the advisor's proposal, kept for reference.
 
 ## The original's rules (NYT Spelling Bee)
 
@@ -78,7 +101,7 @@ Rules 1 to 6, ideas A and B, and the cosmetic glitches. Leave C, D, E, Lost lett
 
 ## Building notes
 
-- **Secrecy:** no response to a player may hold an unfound clue word. The server judges every entry. It may send M, and the note with its blanks (lengths) if B is chosen.
+- **Secrecy:** no response to a player may hold an unfound clue word. The server judges every entry. It may send M, and the lengths once the player asks for the hint.
 - **Admin:** enter the letters, centre and clue words by date. Refuse a clue word the letters can't make. Clue words are accepted even when not in the dictionary (names, RUDY). Say whether any dictionary word uses all seven letters. Helpful: type the clue words and have it work out the letters and possible centres.
 - **Clue words are limited:** together they can use at most 7 different letters and must share one. Choose the words first, then the letters.
 - **Memory:** the production host has 1 GB. `isDictionaryWord` loads one word length at a time and keeps it; this game would touch many lengths. Consider working out a puzzle's accepted words once, when it is saved.
@@ -86,14 +109,6 @@ Rules 1 to 6, ideas A and B, and the cosmetic glitches. Leave C, D, E, Lost lett
 - **Fits the rest of the site like the other two games:** calendar day, NEW banner, activity counts, admin "Try it", sharing near the end, play-history reset, backup. No edits to letters or clue words once someone has played.
 - **Leaderboard:** "fewest mistakes" doesn't apply. Suggest solved, first solves and most words found. Overall completion would count these puzzles too.
 - Taunts should come through tw-bwwd's API if that lands first. Hints for flagged players are tw-3yd2; this game could join it later.
-
-## Questions for the human
-
-1. Are the clue words themselves the clue (idea B), or does finding them all unlock a clue text, or either per puzzle?
-2. Which of A to E, and is the suggested first version right?
-3. Should players see the clue words' lengths from the start?
-4. Every day, or only some days? And is it for this Christmas (the last puzzle day is 12/24)?
-5. Are Lost letter and Rudy lies wanted in the first version?
 
 ## Sources
 
