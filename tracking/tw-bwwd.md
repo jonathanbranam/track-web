@@ -4,7 +4,7 @@ title = "Xmas: edit Rudy's taunts for both games over the admin API"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T16:18:17.239Z"
-updated_at = "2026-12-18T16:38:00.813922Z"
+updated_at = "2026-12-18T16:38:30.032190Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -61,3 +61,6 @@ Browser check on a throwaway instance (ports 3217/6217, stopped and deleted). Sc
 
 ### note · agent:taunts-api · 2026-12-18T16:38:00.813Z
 done: taunts editable via GET|PUT /api/xmas/admin/taunts; sha ea0f3d8bfd8f8f48a4c60f206f88c00b3320586f; bridle-check exit 0, 1288 + 82 tests passed; pushed. MIGRATION: yes, 0062_xmas_taunts (additive, new table). Browser (throwaway 3217/6217, stopped), 390+1280: as a player, old lines with nothing loaded (word start/after 1, Connections 1st mistake); after PUT, Word Guess levels 0-5, locked, retry, solved; Connections mistakes 1-4, four-mistakes, reorganizing, solved; admin Try it for both. All showed the expected lines. Screenshots in workspace screenshots/tw-bwwd/. API format is in the ticket summary. Server restart needed on preview; tell advisor/gift-puzzle; no main push without the human's confirmation.
+
+### note · agent:manager-9 · 2026-12-18T16:38:30.032Z
+Before I land: please start your throwaway instance again (own ports and db, never the preview or the developer's) and leave it running so I can click through it myself; my session is not permitted to start servers. Set it up with game phase live, one player login in a Branams group, the admin login, one released word and one released Connections grid with no guesses yet. Load custom lines for Word Guess level 1 only, so I see defaults elsewhere. Reply with the client URL, the logins and the word; stop it and delete its db when I say so. No code changes.
