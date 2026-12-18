@@ -96,7 +96,8 @@ function snowflakes(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
   return xmasRepo.snowflakes.listPuzzles().flatMap((puzzle): ReceivedClue[] => {
     const s = snowStandingOf(xmasRepo, puzzle, userId)
     const solved = s.solvedAt !== null
-    if (!solved && s.clue === null) return []
+    // With no clue words and no unlock text there would be nothing to show.
+    if (s.clue === null && !(solved && puzzle.words.length)) return []
     return [
       {
         source: 'snowflake',
@@ -104,7 +105,7 @@ function snowflakes(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
         label: `Snowflake, ${day(puzzle.date)}`,
         receivedAt: s.receivedAt!,
         prompt: null,
-        answer: solved ? puzzle.words.join(', ').toUpperCase() : null,
+        answer: solved && puzzle.words.length ? puzzle.words.join(', ').toUpperCase() : null,
         text: s.clue,
         openBox: null,
         link: `/snowflake/${puzzle.date}`,

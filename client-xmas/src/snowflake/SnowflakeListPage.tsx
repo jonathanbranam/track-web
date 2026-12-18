@@ -19,7 +19,9 @@ export default function SnowflakeListPage({ viewAs }: { viewAs?: number }) {
   return (
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="wg-title">SNOWFLAKE</h1>
-      <p className="text-sm text-gray-400">Seven letters. Make words, and find the hidden clue words.</p>
+      <p className="text-sm text-gray-400">
+        Seven letters. {puzzles?.some((p) => p.total === 0) ? 'Make words.' : 'Make words, and find the hidden clue words.'}
+      </p>
       <HomeLink />
       {boards && (
         <Leaderboard board={boards.snowflakes} last={{ title: 'Words found', of: (p) => p.words }} />
@@ -36,7 +38,9 @@ export default function SnowflakeListPage({ viewAs }: { viewAs?: number }) {
               {p.solved ? 'Solved' : p.started ? 'In progress' : 'Not tried'}
             </span>
           </div>
-          <div className="text-sm text-gray-400">Found {p.found} of {p.total} clue words</div>
+          <div className="text-sm text-gray-400">
+            {p.total > 0 ? `Found ${p.found} of ${p.total} clue words` : `${p.score} of ${p.goal} points`}
+          </div>
         </Link>
       ))}
     </div>

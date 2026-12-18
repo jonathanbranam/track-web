@@ -68,7 +68,9 @@ describe('xmas snowflake', () => {
 
   it('sends a player no clue word or length until found or asked for', async () => {
     const list = await send(sam, 'GET', '/snowflakes')
-    expect(list.body.puzzles).toEqual([{ date: DAY, found: 0, total: 4, started: false, solved: false, newPuzzle: true, newClue: false }])
+    expect(list.body.puzzles).toEqual([
+      { date: DAY, found: 0, total: 4, score: 0, goal: null, started: false, solved: false, newPuzzle: true, newClue: false },
+    ])
     const { body } = await send(sam, 'GET', `/snowflakes/${DAY}`)
     expect(body.puzzle).toMatchObject({ centre: 'l', total: 4, clueWords: [], bonusWords: [], unlock: null, hint: null })
     expect(body.puzzle.outer.sort()).toEqual(['e', 'g', 'h', 'i', 's', 't'])
@@ -197,6 +199,62 @@ describe('xmas snowflake', () => {
     const opened = (await send(kim, 'GET', `/snowflakes/${date}`)).body.puzzle
     expect(opened).toMatchObject({ solved: false, unlock: 'Under the stairs', clueWords: [] })
     expect(JSON.stringify({ ...opened, taunts: null }).toLowerCase()).not.toContain('sleigh')
+    repo.snowflakes.deletePuzzle(date)
+  })
+
+  it('solves a puzzle with no clue words when the score reaches its goal', async () => {
+    const date = '2020-12-21'
+    const goalPuzzle = { letters: 'sleight', centre: 'l', words: [], goal: 12, unlock: 'In the loft' }
+    const put = (body: object) => send(admin, 'PUT', `/admin/snowflakes/${date}`, body)
+    expect((await put({ ...goalPuzzle, goal: null })).status).toBe(422)
+    expect((await put({ letters: 'sleight', centre: 'l', words: [] })).body.error).toBe('Give clue words or a points goal')
+    const worth = (await send(admin, 'GET', '/admin/snowflakes/points?letters=SLEIGHT&centre=l')).body.points
+    expect((await send(sam, 'GET', '/admin/snowflakes/points?letters=sleight&centre=l')).status).toBe(403)
+    const saved = (await put(goalPuzzle)).body.puzzles.find((p: any) => p.date === date)
+    expect(saved).toMatchObject({ words: [], goal: 12, points: worth })
+    expect(saved.players.every((p: any) => !p.solved)).toBe(true)
+
+    const view = async () => (await send(sam, 'GET', `/snowflakes/${date}`)).body.puzzle
+    const listed = async () => (await send(sam, 'GET', '/snowflakes')).body.puzzles.find((p: any) => p.date === date)
+    const activity = async () =>
+      (await send(admin, 'GET', '/admin/activity')).body.players.find((p: any) => p.name === 'Sam').days[0].solves
+    const solvesBefore = await activity()
+    expect(await view()).toMatchObject({ total: 0, goal: 12, score: 0, solved: false, unlock: null, solvedBy: [] })
+    expect(await listed()).toMatchObject({ score: 0, goal: 12, solved: false })
+    expect((await send(kim, 'GET', '/boards')).body.snowflakes.players.find((p: any) => p.name === 'Sam').solved).toBe(1)
+    expect((await send(sam, 'POST', `/snowflakes/${date}/hint`)).status).toBe(409)
+
+    // SLEIGH is 6 points and LIGHT 5: one short of the goal.
+    await send(sam, 'POST', `/snowflakes/${date}/guesses`, { word: 'sleigh' })
+    const short = (await send(sam, 'POST', `/snowflakes/${date}/guesses`, { word: 'light' })).body.puzzle
+    expect(short).toMatchObject({ score: 11, solved: false, unlock: null })
+    expect(await activity()).toBe(solvesBefore)
+    const done = (await send(sam, 'POST', `/snowflakes/${date}/guesses`, { word: 'hill' })).body.puzzle
+    expect(done).toMatchObject({ score: 12, solved: true, unlock: 'In the loft', solvedBy: ['Sam'] })
+    expect(await listed()).toMatchObject({ score: 12, solved: true })
+    expect((await send(kim, 'GET', '/boards')).body.snowflakes.players.find((p: any) => p.name === 'Sam').solved).toBe(2)
+    expect(await activity()).toBe(solvesBefore + 1)
+    const received = (await send(sam, 'GET', '/game')).body.received
+    expect(received.find((r: any) => r.link === `/snowflake/${date}`)).toMatchObject({ text: 'In the loft', answer: null })
+
+    // With no unlock text there is nothing to list.
+    await put({ ...goalPuzzle, unlock: null })
+    const after = (await send(sam, 'GET', '/game')).body.received
+    expect(after.some((r: any) => r.link === `/snowflake/${date}`)).toBe(false)
+
+    // The goal is locked like the letters once played.
+    expect((await put({ ...goalPuzzle, goal: 20 })).status).toBe(409)
+    expect((await put({ ...goalPuzzle, unlock: 'In the cellar' })).status).toBe(200)
+
+    const trial = await send(admin, 'POST', `/admin/snowflakes/${date}/trial`, { words: ['sleigh', 'light', 'hill'] })
+    expect(trial.body.puzzle).toMatchObject({ solved: true, score: 12, unlock: 'In the cellar' })
+    repo.snowflakes.deletePuzzle(date)
+  })
+
+  it('keeps no goal for a puzzle with clue words', async () => {
+    const date = '2020-12-22'
+    const res = await send(admin, 'PUT', `/admin/snowflakes/${date}`, { ...puzzle, goal: 50 })
+    expect(res.body.puzzles.find((p: any) => p.date === date).goal).toBeNull()
     repo.snowflakes.deletePuzzle(date)
   })
 

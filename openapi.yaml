@@ -5954,7 +5954,7 @@ paths:
       security:
         - cookieAuth: []
       responses:
-        "200": { description: "puzzles (date, found, total, started, solved, newPuzzle, newClue), newest first" }
+        "200": { description: "puzzles (date, found, total, score, goal (null with clue words), started, solved, newPuzzle, newClue), newest first" }
         "403": { description: "Not family, or the games are not on" }
 
   /api/xmas/snowflakes/{date}:
@@ -5969,7 +5969,7 @@ paths:
       responses:
         "200":
           description: >-
-            puzzle: date, centre, outer (6 letters), total, clueWords and bonusWords (the caller's finds only), blizzards, score
+            puzzle: date, centre, outer (6 letters), total, goal (the solving score when total is 0, else null), clueWords and bonusWords (the caller's finds only), blizzards, score
             (1 for a 4-letter word, 1 a letter for longer ones, 7 more for a Blizzard), solved,
             unlock (null until solved or shared near the end), hint (unfound clue word lengths, null until asked), taunts, solvedBy, easier
         "404": { description: "No such puzzle, or its day has not come" }
@@ -6001,6 +6001,7 @@ paths:
       responses:
         "200": { description: "puzzle, with hint" }
         "404": { description: "No such puzzle" }
+        "409": { description: "The puzzle has no clue words" }
 
   /api/xmas/admin/snowflakes:
     get:
@@ -6010,7 +6011,21 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "puzzles (date, letters, centre, words, unlock, bonusCount, blizzardWords: dictionary words using all seven, played, players)" }
+        "200": { description: "puzzles (date, letters, centre, words, goal, points: what all its words are worth, unlock, bonusCount, blizzardWords: dictionary words using all seven, played, players with found, bonus, score, solved, hint)" }
+
+  /api/xmas/admin/snowflakes/points:
+    get:
+      tags: [Xmas]
+      summary: What all the words of some letters are worth, to set a points goal by (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: letters, in: query, required: true, schema: { type: string }, description: Seven different letters }
+        - { name: centre, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "{ points }" }
+        "422": { description: "Bad letters or centre" }
 
   /api/xmas/admin/snowflakes/{date}:
     put:
@@ -6032,12 +6047,13 @@ paths:
               properties:
                 letters: { type: string, description: "Seven different letters, the centre among them" }
                 centre: { type: string, description: One of the letters }
-                words: { type: array, minItems: 1, maxItems: 30, items: { type: string }, description: "Clue words: 4 letters or more, using the centre and only these letters; need not be in the dictionary" }
+                words: { type: array, maxItems: 30, items: { type: string }, description: "Clue words, or empty for a points goal: 4 letters or more, using the centre and only these letters; need not be in the dictionary" }
+                goal: { type: integer, nullable: true, minimum: 1, maximum: 10000, description: "The score that solves a puzzle with no clue words; required then, ignored otherwise" }
                 unlock: { type: string, nullable: true, maxLength: 1000 }
       responses:
         "200": { description: "As the GET" }
         "409": { description: "Someone has played it: only the unlock may change" }
-        "422": { description: "Bad body, or a clue word the letters cannot make" }
+        "422": { description: "Bad body, neither clue words nor a goal, or a clue word the letters cannot make" }
     delete:
       tags: [Xmas]
       summary: Delete the puzzle and everyone's play on it (admin)

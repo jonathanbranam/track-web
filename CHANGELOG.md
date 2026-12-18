@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas Snowflake: a puzzle may have no clue words; it is then solved by reaching a points goal (admin-set, the form offers 50). (tw-2hj2)
 - Xmas Snowflake, part 2: a score, a leaderboard, cosmetic glitches, Rudy rearranging the letters when a player is idle (never in easier mode), and it now appears on the advent calendar, in the NEW banner, activity counts, overall completion, the clue list and end-of-season sharing. Migration 0065 (seen marks) (tw-bmwa).
 - Xmas Snowflake: a Spelling Bee style daily game with hidden clue words, a length hint, an unlock on solving, and an admin screen and API (`/api/xmas/admin/snowflakes`) with Try it; Rudy's taunts document gains an optional `snowflake` part. Migration 0064 adds three tables (tw-kcqy).
 - Xmas easier mode: the admin can make the games easier for a family member (System screen, or `PUT /api/xmas/admin/easier/:userId`); Rudy then never shuffles their Connections board on his own. Migration 0063 adds an empty table (tw-upws).

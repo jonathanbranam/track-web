@@ -4,7 +4,9 @@ import { puzzleDay } from '../words/logic'
 import { adminApi, type AdminSnowflake, type AdminSnowflakes } from './api'
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
-const BLANK = { date: '', letters: '', centre: '', words: '', unlock: '' }
+/** The goal offered for a puzzle with no clue words. Change it here; each puzzle keeps its own. */
+const DEFAULT_GOAL = 50
+const BLANK = { date: '', letters: '', centre: '', words: '', goal: String(DEFAULT_GOAL), unlock: '' }
 
 function SnowCard({ puzzle, onEdit, onDelete }: { puzzle: AdminSnowflake; onEdit: () => void; onDelete: () => void }) {
   return (
@@ -13,7 +15,11 @@ function SnowCard({ puzzle, onEdit, onDelete }: { puzzle: AdminSnowflake; onEdit
         <strong>{puzzleDay(puzzle.date)}</strong>
         <span className="font-mono uppercase">{puzzle.letters} (centre {puzzle.centre})</span>
       </div>
-      <div className="text-sm break-words">Clue words: <span className="uppercase">{puzzle.words.join(', ')}</span></div>
+      {puzzle.words.length > 0 ? (
+        <div className="text-sm break-words">Clue words: <span className="uppercase">{puzzle.words.join(', ')}</span></div>
+      ) : (
+        <div className="text-sm">No clue words. Goal: {puzzle.goal} points (all words are worth {puzzle.points})</div>
+      )}
       <div className="text-sm text-gray-400 whitespace-pre-wrap break-words">
         {puzzle.unlock ? `Unlocks: ${puzzle.unlock}` : 'No unlock'}
         {`\n${puzzle.bonusCount} bonus words accepted`}
@@ -24,7 +30,10 @@ function SnowCard({ puzzle, onEdit, onDelete }: { puzzle: AdminSnowflake; onEdit
       <ul className="text-sm">
         {puzzle.players.map((p) => (
           <li key={p.userId}>
-            {p.name}: {p.solved ? 'solved' : 'not solved'}, {p.found} of {puzzle.words.length} clue words, {p.bonus} bonus
+            {p.name}: {p.solved ? 'solved' : 'not solved'},{' '}
+            {puzzle.words.length > 0
+              ? `${p.found} of ${puzzle.words.length} clue words, ${p.bonus} bonus`
+              : `${p.score} of ${puzzle.goal} points, ${p.bonus} words`}
             {p.hint && ', asked for the hint'}
           </li>
         ))}
@@ -43,10 +52,27 @@ export default function SnowflakesPage() {
   const [data, setData] = useState<AdminSnowflakes>()
   const [form, setForm] = useState(BLANK)
   const [message, setMessage] = useState('')
+  const [points, setPoints] = useState<number>()
+  const wordList = form.words.split(/[\s,]+/).filter(Boolean)
+  const needsGoal = wordList.length === 0
 
   useEffect(() => {
     adminApi.snowflakes().then(setData, (e: Error) => setMessage(e.message))
   }, [])
+
+  // What the words are worth, once the letters are complete.
+  useEffect(() => {
+    setPoints(undefined)
+    const letters = form.letters.toLowerCase()
+    const centre = form.centre.toLowerCase()
+    const complete = /^[a-z]{7}$/.test(letters) && new Set(letters).size === 7 && centre.length === 1 && letters.includes(centre)
+    if (!needsGoal || !complete) return
+    let stale = false
+    adminApi.snowflakePoints(letters, centre).then((r) => !stale && setPoints(r.points), () => {})
+    return () => {
+      stale = true
+    }
+  }, [form.letters, form.centre, needsGoal])
 
   const run = async (action: () => Promise<AdminSnowflakes>, done: string) => {
     setMessage('')
@@ -62,10 +88,10 @@ export default function SnowflakesPage() {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
-    const { date, words, ...rest } = form
+    const { date, words, goal, ...rest } = form
     const existing = data?.puzzles.find((p) => p.date === date)
     if (existing && !window.confirm(`Replace the puzzle for ${puzzleDay(date)}?`)) return
-    const body = { ...rest, words: words.split(/[\s,]+/).filter(Boolean) }
+    const body = { ...rest, words: wordList, goal: needsGoal ? Number(goal) : null }
     if (await run(() => adminApi.saveSnowflake(date, body), `Saved ${puzzleDay(date)}`)) setForm(BLANK)
   }
 
@@ -88,9 +114,22 @@ export default function SnowflakesPage() {
           <input className={input} required pattern="[A-Za-z]" maxLength={1} autoCapitalize="none" autoCorrect="off" value={form.centre} onChange={(e) => setForm({ ...form, centre: e.target.value })} />
         </label>
         <label>
-          Clue words (one per line, 4 letters or more)
-          <textarea className={input} rows={5} required autoCapitalize="none" autoCorrect="off" value={form.words} onChange={(e) => setForm({ ...form, words: e.target.value })} />
+          Clue words (one per line, 4 letters or more; leave empty for a points goal)
+          <textarea className={input} rows={5} autoCapitalize="none" autoCorrect="off" value={form.words} onChange={(e) => setForm({ ...form, words: e.target.value })} />
         </label>
+        {needsGoal && (
+          <label>
+            Points goal (solves the puzzle)
+            <input className={input} type="number" required min={1} max={10000} value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })} />
+            {points === undefined ? (
+              <span className="block text-sm text-gray-400">Enter the letters to see what all the words are worth.</span>
+            ) : (
+              <span className={`block text-sm ${Number(form.goal) > points ? 'text-red-400' : 'text-gray-400'}`}>
+                All the words are worth {points} points{Number(form.goal) > points && ': this goal cannot be reached'}
+              </span>
+            )}
+          </label>
+        )}
         <label>
           Unlock shown on solving (optional)
           <textarea className={input} rows={3} maxLength={1000} value={form.unlock} onChange={(e) => setForm({ ...form, unlock: e.target.value })} />
@@ -105,8 +144,8 @@ export default function SnowflakesPage() {
           key={puzzle.date}
           puzzle={puzzle}
           onEdit={() => {
-            const { date, letters, centre, words, unlock } = puzzle
-            setForm({ date, letters, centre, words: words.join('\n'), unlock: unlock ?? '' })
+            const { date, letters, centre, words, goal, unlock } = puzzle
+            setForm({ date, letters, centre, words: words.join('\n'), goal: String(goal ?? DEFAULT_GOAL), unlock: unlock ?? '' })
             document.querySelector('form')?.scrollIntoView()
           }}
           onDelete={() => {

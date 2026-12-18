@@ -218,10 +218,18 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
       <p className="text-sm text-gray-400">
         {puzzleDay(puzzle.date)}. Words of 4 letters or more, always using the centre letter. Letters can repeat.
       </p>
-      <p className="font-bold text-center">
-        Found {puzzle.clueWords.length} of {puzzle.total} clue words
-      </p>
-      <p className="text-sm text-center">Score: {puzzle.score}</p>
+      {puzzle.total > 0 ? (
+        <>
+          <p className="font-bold text-center">
+            Found {puzzle.clueWords.length} of {puzzle.total} clue words
+          </p>
+          <p className="text-sm text-center">Score: {puzzle.score}</p>
+        </>
+      ) : (
+        <p className="font-bold text-center">
+          {puzzle.score} of {puzzle.goal} points
+        </p>
+      )}
 
       {puzzle.solved && <p className="wg-rudy">RUDY: {solvedLine}</p>}
       {puzzle.unlock && (
@@ -250,7 +258,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
         </button>
       </div>
 
-      {puzzle.hint === null && !puzzle.solved && (
+      {puzzle.total > 0 && puzzle.hint === null && !puzzle.solved && (
         <button className="self-center underline text-sm" disabled={viewAs !== undefined} onClick={askHint}>
           Hint: how long are the clue words?
         </button>

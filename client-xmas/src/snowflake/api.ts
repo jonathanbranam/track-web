@@ -5,6 +5,8 @@ export interface SnowPuzzle {
   outer: string[]
   /** How many clue words there are. */
   total: number
+  /** With no clue words, the score that solves it. */
+  goal: number | null
   /** Only the words this player has found. */
   clueWords: string[]
   bonusWords: string[]
@@ -26,6 +28,8 @@ export interface SnowSummary {
   date: string
   found: number
   total: number
+  score: number
+  goal: number | null
   started: boolean
   solved: boolean
   newPuzzle: boolean

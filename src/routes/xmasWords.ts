@@ -17,6 +17,7 @@ import {
 } from '../utils/xmasWordGuess'
 import { earliest, easternTime, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
+import { snowflakeSolvingIndex } from '../utils/xmasSnowflake'
 
 const letters = (min: number, max: number) =>
   z
@@ -364,12 +365,12 @@ export function addXmasWordRoutes(
       // A Snowflake counts as a game too; only accepted words are kept, so only those are guesses.
       for (const puzzle of xmasRepo.snowflakes.listPuzzles()) {
         const found = xmasRepo.snowflakes.listFinds(puzzle.date).filter((f) => f.userId === userId)
-        let left = puzzle.words.length
+        const solving = snowflakeSolvingIndex(puzzle, found.map((f) => f.word))
         for (const [i, f] of found.entries()) {
           const d = day(f.createdAt)
           d.guesses++
           if (i === 0) d.games++
-          if (puzzle.words.includes(f.word) && --left === 0) d.solves++
+          if (i === solving) d.solves++
         }
       }
       return { userId, name, days: [...days.values()].sort((a, b) => b.date.localeCompare(a.date)) }

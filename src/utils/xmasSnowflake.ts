@@ -19,6 +19,23 @@ export const snowflakeScore = (words: string[], letters: string) =>
   words.reduce((sum, w) => sum + (w.length === SNOW_MIN_LENGTH ? 1 : w.length) + (isBlizzard(w, letters) ? 7 : 0), 0)
 
 /**
+ * Which of one player's words, in the order found, solved the puzzle: the last
+ * clue word, or with no clue words the one that reached the goal. -1 if unsolved.
+ */
+export function snowflakeSolvingIndex(
+  puzzle: { letters: string; words: string[]; goal: number | null },
+  found: string[]
+): number {
+  const { letters, words, goal } = puzzle
+  if (words.length) {
+    let left = words.length
+    return found.findIndex((w) => words.includes(w) && --left === 0)
+  }
+  let score = 0
+  return goal === null ? -1 : found.findIndex((w) => (score += snowflakeScore([w], letters)) >= goal)
+}
+
+/**
  * Every dictionary word a puzzle accepts. Worked out once, when the puzzle is
  * saved, and nothing of the dictionary is kept: the server has little memory.
  */

@@ -8,26 +8,31 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasPlayer, XmasSnowflake } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { xmasNow } from '../utils/xmasClock'
-import { isBlizzard, snowflakeDictionaryWords, snowflakeFault, snowflakeScore, SNOW_MIN_LENGTH } from '../utils/xmasSnowflake'
+import { isBlizzard, snowflakeDictionaryWords, snowflakeFault, snowflakeScore, snowflakeSolvingIndex, SNOW_MIN_LENGTH } from '../utils/xmasSnowflake'
 import { sharedAt } from '../utils/xmasGame'
 import { easternDate } from '../utils/xmasWordGuess'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const lower = z.string().trim().toLowerCase()
+const lettersSchema = lower
+  .regex(/^[a-z]{7}$/, 'Seven letters')
+  .refine((l) => new Set(l).size === 7, 'The seven letters must all differ')
+const centreSchema = lower.regex(/^[a-z]$/, 'One letter')
+const pointsSchema = z.object({ letters: lettersSchema, centre: centreSchema })
 const puzzleSchema = z
   .object({
-    letters: lower
-      .regex(/^[a-z]{7}$/, 'Seven letters')
-      .refine((l) => new Set(l).size === 7, 'The seven letters must all differ'),
-    centre: lower.regex(/^[a-z]$/, 'One letter'),
+    letters: lettersSchema,
+    centre: centreSchema,
     words: z
       .array(lower.regex(/^[a-z]{1,30}$/, 'Letters only'))
-      .min(1)
       .max(30)
       .refine((w) => new Set(w).size === w.length, 'A clue word is listed twice'),
+    /** Only kept when there are no clue words. */
+    goal: z.number().int().min(1).max(10000).nullish(),
     unlock: z.string().trim().max(1000).nullish(),
   })
   .strict()
+  .refine((p) => p.words.length > 0 || p.goal != null, 'Give clue words or a points goal')
 const entry = z.string().trim().toLowerCase().min(1).max(40)
 const guessSchema = z.object({ word: entry })
 // Every entry of a trial so far, oldest first.
@@ -51,7 +56,7 @@ function judge(puzzle: XmasSnowflake, found: string[], word: string): XmasSnowfl
   return puzzle.accepted.includes(word) ? 'bonus' : 'unknown'
 }
 
-const solvedBy = (puzzle: XmasSnowflake, found: string[]) => puzzle.words.every((w) => found.includes(w))
+const solvedBy = (puzzle: XmasSnowflake, found: string[]) => snowflakeSolvingIndex(puzzle, found) !== -1
 
 // Out for the whole family: its day has come.
 export const isReleasedSnowflake = (xmasRepo: IXmasRepository, puzzle: XmasSnowflake) =>
@@ -61,9 +66,9 @@ export const isReleasedSnowflake = (xmasRepo: IXmasRepository, puzzle: XmasSnowf
 export function snowStandingOf(xmasRepo: IXmasRepository, puzzle: XmasSnowflake, userId: number) {
   const finds = xmasRepo.snowflakes.listFinds(puzzle.date)
   const solveOf = (id: number) => {
-    const clues = finds.filter((f) => f.userId === id && puzzle.words.includes(f.word))
-    // Finds are in order, so the last clue word's time is the solve's.
-    return clues.length === puzzle.words.length ? clues.at(-1)!.createdAt : null
+    // Finds are in order, so the solving word's time is the solve's.
+    const own = finds.filter((f) => f.userId === id)
+    return own[snowflakeSolvingIndex(puzzle, own.map((f) => f.word))]?.createdAt ?? null
   }
   const mine = finds.filter((f) => f.userId === userId)
   const solvedAt = solveOf(userId)
@@ -124,6 +129,8 @@ export function addXmasSnowflakeRoutes(
       outer: [...puzzle.letters].filter((l) => l !== puzzle.centre),
       /** How many clue words there are. */
       total: puzzle.words.length,
+      /** With no clue words, the score that solves it. */
+      goal: puzzle.goal,
       clueWords: found.filter((w) => puzzle.words.includes(w)),
       bonusWords: found.filter((w) => !puzzle.words.includes(w)),
       blizzards: found.filter((w) => isBlizzard(w, puzzle.letters)),
@@ -164,6 +171,8 @@ export function addXmasSnowflakeRoutes(
         date: puzzle.date,
         found: s.words.filter((w) => puzzle.words.includes(w)).length,
         total: puzzle.words.length,
+        score: snowflakeScore(s.words, puzzle.letters),
+        goal: puzzle.goal,
         started,
         solved: s.solvedAt !== null,
         newPuzzle: !started && !s.hinted && unseen(puzzle.date, 'puzzle'),
@@ -204,6 +213,7 @@ export function addXmasSnowflakeRoutes(
   router.post('/snowflakes/:date/hint', (c) => {
     const { refusal, puzzle, userId } = acting(c)
     if (refusal) return refusal
+    if (!puzzle.words.length) return c.json({ error: 'This one has no clue words' }, 409)
     repo.addHint(puzzle.date, userId)
     markSeen(puzzle, userId)
     return c.json({ puzzle: view(puzzle, userId) })
@@ -220,6 +230,8 @@ export function addXmasSnowflakeRoutes(
       bonusCount: accepted.filter((w) => !puzzle.words.includes(w)).length,
       /** Dictionary words using all seven letters. */
       blizzardWords: accepted.filter((w) => isBlizzard(w, puzzle.letters)),
+      /** What all its words are worth together. */
+      points: snowflakeScore([...new Set([...puzzle.words, ...accepted])], puzzle.letters),
       played: isPlayed(puzzle.date),
       players: family().map((p) => {
         const found = wordsOf(puzzle.date, p.userId)
@@ -227,6 +239,7 @@ export function addXmasSnowflakeRoutes(
           ...p,
           found: found.filter((w) => puzzle.words.includes(w)).length,
           bonus: found.filter((w) => !puzzle.words.includes(w)).length,
+          score: snowflakeScore(found, puzzle.letters),
           solved: solvedBy({ ...puzzle, accepted }, found),
           hint: repo.listHints(puzzle.date).some((h) => h.userId === p.userId),
         }
@@ -235,6 +248,18 @@ export function addXmasSnowflakeRoutes(
   })
 
   router.get('/admin/snowflakes', (c) => c.json(adminPuzzles()))
+
+  // What the words of a puzzle not yet saved are worth, to set its goal by.
+  router.get(
+    '/admin/snowflakes/points',
+    zValidator('query', pointsSchema, (result, c) => {
+      if (!result.success) return c.json({ error: result.error.issues[0].message }, 422)
+    }),
+    (c) => {
+      const { letters, centre } = c.req.valid('query')
+      return c.json({ points: snowflakeScore(snowflakeDictionaryWords(letters, centre), letters) })
+    }
+  )
 
   router.put('/admin/snowflakes/:date', validate(puzzleSchema), (c) => {
     const date = c.req.param('date')
@@ -249,10 +274,13 @@ export function addXmasSnowflakeRoutes(
     }
     const old = repo.getPuzzle(date)
     const same = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join()
-    if (old && isPlayed(date) && !(same([...old.letters], [...letters]) && old.centre === centre && same(old.words, words))) {
+    const goal = words.length ? null : c.req.valid('json').goal!
+    const unchanged = () =>
+      same([...old!.letters], [...letters]) && old!.centre === centre && same(old!.words, words) && old!.goal === goal
+    if (old && isPlayed(date) && !unchanged()) {
       return c.json({ error: 'Players have started this one: only the unlock text can change. Delete it to start over.' }, 409)
     }
-    repo.savePuzzle({ date, letters, centre, words, accepted: snowflakeDictionaryWords(letters, centre), unlock: unlock || null })
+    repo.savePuzzle({ date, letters, centre, words, goal, accepted: snowflakeDictionaryWords(letters, centre), unlock: unlock || null })
     return c.json(adminPuzzles())
   })
 

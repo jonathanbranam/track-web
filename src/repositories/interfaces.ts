@@ -1399,8 +1399,10 @@ export interface XmasSnowflake {
   /** The seven letters, lower case. */
   letters: string
   centre: string
-  /** The clue words. */
+  /** The clue words; may be none. */
   words: string[]
+  /** The score that solves a puzzle with no clue words, else null. */
+  goal: number | null
   /** The dictionary words these letters make. */
   accepted: string[]
   unlock: string | null

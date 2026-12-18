@@ -1443,6 +1443,13 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // The points that solve a Snowflake with no clue words; NULL for one with them.
+    id: '0066_xmas_snowflake_goal',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_snowflakes ADD COLUMN goal INTEGER')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {
