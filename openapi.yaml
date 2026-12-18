@@ -17,6 +17,10 @@ servers:
 
 components:
   securitySchemes:
+    xmasTerminalPass:
+      type: apiKey
+      in: cookie
+      name: xmas_terminal
     cookieAuth:
       type: apiKey
       in: cookie
@@ -5682,6 +5686,68 @@ paths:
       responses:
         "200": { description: "{ live: boolean, opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set" }
         "401": { description: Not logged in }
+
+  /api/xmas/terminal:
+    get:
+      summary: The GIFTNET Terminal's status board (display pass only; no session or token)
+      tags: [Xmas]
+      security:
+        - xmasTerminalPass: []
+      responses:
+        "200":
+          description: >
+            { phase, theme, stage, systemName, today, daysLeft, players: [{ name, gifts }],
+            remaining (opening only, else null), games (live only, else null):
+            { familySize, goodAiName, lines, progress: { found, total, percent },
+            calendar: [{ date, state: future|empty|open, done }],
+            leaderboard: [{ name, games, gifts }],
+            puzzles: [{ kind: word|connections|snowflake, part, solvers }],
+            clues: { found, latest: { name } or null, shared } } }.
+            Never a puzzle word, a clue some family member lacks, or a gift detail.
+        "401": { description: No pass, or it was disconnected }
+
+  /api/xmas/admin/terminal:
+    get:
+      summary: Whether a Terminal is connected (admin)
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ connectedAt } (null when none)" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+    post:
+      summary: Make this browser the Terminal (admin session cookie only); sets the pass, ends this session
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+      responses:
+        "200": { description: "{ connectedAt }; sets the xmas_terminal cookie and clears sid" }
+        "401": { description: Not logged in, or a token without a session }
+        "403": { description: Not the admin }
+    delete:
+      summary: Disconnect the Terminal (admin)
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ connectedAt: null }" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/terminal/board:
+    get:
+      summary: Preview of the Terminal's board (admin); same body as /api/xmas/terminal
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: The board }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
 
   /api/xmas/leaderboard:
     get:

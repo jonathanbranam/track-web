@@ -6,6 +6,7 @@ import CalendarStart from './CalendarStart'
 import DevToday from './DevToday'
 import EasierMode from './EasierMode'
 import RestoreSwitch from './RestoreSwitch'
+import TerminalSetting from './TerminalSetting'
 
 export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
 
@@ -164,6 +165,7 @@ export default function SystemSettingsPage() {
       </div>
       <CalendarStart />
       <EasierMode />
+      <TerminalSetting />
       <h1 className="font-semibold">Broken system page</h1>
       <p className="text-gray-400">Players see today: {STAGE_NAMES[stage - 1]}</p>
       <RestoreSwitch

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas GIFTNET Terminal, first version: a family status board for the TV at `/terminal` (days finished, leaderboard, today's solvers, gifts, clues, a line from Rudy or ELF). "Use this browser as the GIFTNET Terminal" on System gives that browser a display-only pass and signs it out; System can disconnect it or preview the board. New `GET /api/xmas/terminal` and `/api/xmas/admin/terminal` routes; migration 0069 (tw-qsrb).
 - Xmas: a "Restore the system" switch on System, with a confirm both ways (`PUT /api/xmas/admin/restored`). The system is no longer restored by date: the stage 4 date is gone, and migration 0068 drops a saved one (tw-pcv8).
 - Xmas Snowflake: the admin's words are now bonus words (5 extra points each, all needed to solve), some of which may be marked as clue words; other words are just accepted. Saved puzzles keep their words as clue words. The admin API gains `clues`, and `bonusCount` is now `regularCount`. Migration 0067 (tw-sjwj).
 - Xmas Snowflake: a puzzle may have no clue words; it is then solved by reaching a points goal (admin-set, the form offers 50). (tw-2hj2)

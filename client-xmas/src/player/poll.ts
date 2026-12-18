@@ -23,7 +23,7 @@ export function pollWhileVisible(run: () => void, ms: number = POLL_MS, page: Pa
 }
 
 /** What `load` answers, kept fresh. A failed refresh leaves the last answer. */
-export function usePolled<T>(load: () => Promise<T>, key?: unknown): { data?: T; error: string } {
+export function usePolled<T>(load: () => Promise<T>, key?: unknown, ms?: number): { data?: T; error: string } {
   const [data, setData] = useState<T>()
   const [error, setError] = useState('')
   useEffect(() => {
@@ -40,7 +40,7 @@ export function usePolled<T>(load: () => Promise<T>, key?: unknown): { data?: T;
         },
         (e: Error) => live && request === latest && setError(e.message)
       )
-    })
+    }, ms)
     return () => {
       live = false
       stop()

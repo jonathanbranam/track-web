@@ -25,6 +25,7 @@ import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { resetXmasHistory } from './xmasReset'
 import { SqliteXmasCalendarRepository } from './xmasCalendar.repository'
+import { SqliteXmasTerminalRepository } from './xmasTerminal.repository'
 import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
 import { SqliteXmasSnowflakeRepository } from './xmasSnowflake.repository'
 import { XMAS_DEFAULT_TAUNTS, type XmasTaunts } from '../../utils/xmasTaunts'
@@ -82,6 +83,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   readonly connections: SqliteXmasConnectionsRepository
   readonly snowflakes: SqliteXmasSnowflakeRepository
   readonly calendar: SqliteXmasCalendarRepository
+  readonly terminal: SqliteXmasTerminalRepository
   readonly devToday: SqliteXmasDevTodayRepository
 
   constructor(private db: Database.Database) {
@@ -90,6 +92,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     this.connections = new SqliteXmasConnectionsRepository(db)
     this.snowflakes = new SqliteXmasSnowflakeRepository(db)
     this.calendar = new SqliteXmasCalendarRepository(db)
+    this.terminal = new SqliteXmasTerminalRepository(db)
     this.devToday = new SqliteXmasDevTodayRepository(db)
   }
 

@@ -98,6 +98,7 @@ export const TABLE_NAMES = [
   'xmas_snowflake_finds',
   'xmas_snowflake_hints',
   'xmas_snowflake_seen',
+  'xmas_terminal',
 ] as const
 
 type Migration = {
@@ -1467,6 +1468,19 @@ export const MIGRATIONS: Migration[] = [
     id: '0068_xmas_restore_switch',
     up: (db) => {
       db.exec(`UPDATE xmas_settings SET data = json_remove(data, '$.stageDates.restored', '$.restored')`)
+    },
+  },
+  {
+    // The GIFTNET Terminal's display-only pass: one Terminal at a time, hash only.
+    id: '0069_xmas_terminal',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_terminal (
+          id         INTEGER PRIMARY KEY CHECK (id = 1),
+          pass_hash  TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        )
+      `)
     },
   },
 ]

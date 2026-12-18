@@ -288,6 +288,10 @@ export const adminApi = {
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
   setPhase: (phase: Phase) => request<{ settings: SystemSettings; stage: number }>('/phase', 'PUT', { phase }),
+  terminal: () => request<{ connectedAt: string | null }>('/terminal'),
+  /** Turns this browser into the Terminal and signs it out. */
+  connectTerminal: () => request<{ connectedAt: string }>('/terminal', 'POST'),
+  disconnectTerminal: () => request<{ connectedAt: null }>('/terminal', 'DELETE'),
   setRestored: (restored: boolean) => request<{ settings: SystemSettings; stage: number }>('/restored', 'PUT', { restored }),
   setTheme: (theme: Theme) => request<{ settings: SystemSettings; stage: number }>('/theme', 'PUT', { theme }),
   previewSystem: (stage: string) => request<SystemPage>(`/system/preview/${encodeURIComponent(stage)}`),

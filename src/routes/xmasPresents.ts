@@ -11,6 +11,13 @@ import { XMAS_EVERYONE, xmasRecipientLabel } from '../utils/xmasStatus'
 
 const openSchema = z.object({ wholeSet: z.boolean().default(false) })
 
+const waiting = (gift: XmasGift | null) => !!gift && !gift.retired && !gift.openedAt
+
+// What the lists and counts call a present still to open: wrapped up, so that
+// ideas not yet bought or wrapped don't inflate them, or unlocked on purpose.
+export const toOpen = (gift: XmasGift) =>
+  waiting(gift) && (gift.status === 'wrapped' || gift.status === 'under_tree' || gift.unlockedAt !== null)
+
 export function addXmasPresentRoutes(
   router: Hono<AppEnv>,
   xmasRepo: IXmasRepository,
@@ -48,15 +55,8 @@ export function addXmasPresentRoutes(
   // All a player is ever told about a present.
   const label = ({ boxId, paper, size, recipient }: XmasGift) => ({ boxId: boxId.toUpperCase(), paper, size, recipient })
 
-  const waiting = (gift: XmasGift | null) => !!gift && !gift.retired && !gift.openedAt
-
   /** The gifts of its open-together set still to be opened, without itself. */
   const mates = (gift: XmasGift) => gift.openWith.map((id) => xmasRepo.getGift(id)!).filter(waiting)
-
-  // What the lists and counts call a present still to open: wrapped up, so that
-  // ideas not yet bought or wrapped don't inflate them, or unlocked on purpose.
-  const toOpen = (gift: XmasGift) =>
-    waiting(gift) && (gift.status === 'wrapped' || gift.status === 'under_tree' || gift.unlockedAt !== null)
 
   /** The earlier gifts of its open-after chain, nearest first; retired ones are passed over. */
   const chain = (gift: XmasGift): XmasGift[] => {

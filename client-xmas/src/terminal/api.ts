@@ -1,0 +1,52 @@
+import type { Theme } from '../theme'
+
+export interface Puzzle {
+  kind: 'word' | 'connections' | 'snowflake'
+  /** Which grid, when the day has several. */
+  part: number | null
+  /** First solver first. */
+  solvers: string[]
+}
+
+export interface BoardDay {
+  date: string
+  state: 'future' | 'empty' | 'open'
+  /** How many of the family have finished it. */
+  done: number
+}
+
+/** What the server tells the TV (src/routes/xmasTerminal.ts). */
+export interface Board {
+  phase: 'prelaunch' | 'live' | 'opening'
+  theme: Theme
+  stage: 1 | 2 | 3 | 4
+  systemName: string
+  today: string
+  daysLeft: number
+  players: { name: string; gifts: number }[]
+  /** Presents still to open; only in present opening. */
+  remaining: number | null
+  /** Only while the games are on. */
+  games: null | {
+    familySize: number
+    progress: { found: number; total: number; percent: number }
+    calendar: BoardDay[]
+    leaderboard: { name: string; games: number; gifts: number }[]
+    puzzles: Puzzle[]
+    clues: { found: number; latest: { name: string | null } | null; shared: string[] }
+    goodAiName: string
+    lines: string[]
+  }
+}
+
+/** Null when this browser may not see the board: no pass, or it was disconnected. */
+export async function getBoard(preview: boolean): Promise<Board | null> {
+  const res = await fetch(preview ? '/api/xmas/admin/terminal/board' : '/api/xmas/terminal', {
+    credentials: 'include',
+    // A request that hangs must count as unreachable.
+    signal: AbortSignal.timeout(8000),
+  })
+  if (res.status === 401 || res.status === 403) return null
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return (await res.json()) as Board
+}

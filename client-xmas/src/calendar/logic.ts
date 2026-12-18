@@ -3,7 +3,7 @@ import type { CalendarDay, DayItem } from './api'
 const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay()
 
 /** The days as Sunday-to-Saturday rows, with null for the blanks before the first and after the last. */
-export function calendarCells(days: CalendarDay[]): (CalendarDay | null)[] {
+export function calendarCells<T extends { date: string }>(days: T[]): (T | null)[] {
   if (days.length === 0) return []
   const blanks = (length: number): null[] => Array.from({ length }, () => null)
   return [...blanks(weekday(days[0].date)), ...days, ...blanks(6 - weekday(days[days.length - 1].date))]

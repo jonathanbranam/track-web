@@ -35,6 +35,7 @@ import ConnAdminPage from './admin/ConnectionsPage'
 import OpeningPage from './admin/OpeningPage'
 import { useLive } from './player/usePhase'
 import { useTheme } from './theme'
+import TerminalPage from './terminal/TerminalPage'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 const giftIcon = (
@@ -217,9 +218,19 @@ function AppShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <AppShell />
-      </AuthProvider>
+      <Routes>
+        {/* The TV's status board: outside the sign-in, the header and the themed app. */}
+        <Route path="/terminal" element={<TerminalPage />} />
+        <Route path="/terminal/preview" element={<TerminalPage preview />} />
+        <Route
+          path="*"
+          element={
+            <AuthProvider>
+              <AppShell />
+            </AuthProvider>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   )
 }

@@ -28,6 +28,65 @@ const startSchema = z.object({ start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).re
 
 const statusOf = (done: boolean, started: boolean): Status => (done ? 'done' : started ? 'started' : 'new')
 
+// What has been released to this player, by the same rules as the games and clues.
+export function releasedItems(xmasRepo: IXmasRepository, isStarted: () => boolean, userId: number, today: string): Item[] {
+  const guesses = xmasRepo.words.listGuesses().filter((g) => g.userId === userId)
+  const words = xmasRepo.words.listWords().flatMap((word): Item[] => {
+    if (word.date > today) return []
+    const mine = guesses.filter((g) => g.wordId === word.id)
+    const over = mine.some((g) => g.guess === word.word) || mine.length - xmasRepo.words.countRetries(word.id, userId) * MAX_GUESSES >= MAX_GUESSES
+    return [{ date: word.date, kind: 'word', status: statusOf(over, mine.length > 0) }]
+  })
+
+  const started = isStarted()
+  const boards = xmasRepo.connections.listGuesses().filter((g) => g.userId === userId)
+  const grants = xmasRepo.connections.listGrants().filter((g) => g.userId === userId && g.kind === 'puzzle')
+  const names = gridNamesFor(xmasRepo, isStarted, userId)
+  const connections = xmasRepo.connections.listPuzzles().flatMap((puzzle): Item[] => {
+    const date = puzzle.releaseDate
+    const playable = !puzzle.needsStart || started || grants.some((g) => g.puzzleId === puzzle.id)
+    if (date > today || !playable) return []
+    const s = board(boards.filter((g) => g.puzzleId === puzzle.id))
+    const status = statusOf(s.solvedAt !== null || s.failed, s.guesses > 0)
+    return [{ date, kind: 'connections', id: puzzle.id, part: names.get(puzzle.id)?.part ?? null, status }]
+  })
+
+  // Only time unlocks have a date. One is done once the player has read it on the hunt page.
+  const world: ClueWorld = {
+    clues: xmasRepo.game.listClues(),
+    finds: xmasRepo.game.listFinds(),
+    presents: [],
+    settings: xmasRepo.game.getSettings(),
+    family: [],
+    started,
+    now: xmasNow(xmasRepo),
+  }
+  const seen = xmasRepo.game.listSeen(userId)
+  const clues = world.clues.flatMap((clue): Item[] => {
+    if (clue.kind !== 'timed' || !clue.releaseAt) return []
+    // Before 6 AM it is still the day before.
+    const date = xmasDate(new Date(easternTime(clue.releaseAt)))
+    if (date > today || clueState(world, clue, userId) !== 'unlocked') return []
+    const read = seen.some((s) => s.clueId === clue.id && s.state === 'unlocked')
+    return [{ date, kind: 'clue', status: statusOf(read, false) }]
+  })
+
+  const snowflakes = xmasRepo.snowflakes.listPuzzles().flatMap((puzzle): Item[] => {
+    if (puzzle.date > today) return []
+    const s = snowStandingOf(xmasRepo, puzzle, userId)
+    const status = statusOf(s.solvedAt !== null, s.words.length > 0 || s.hinted)
+    return [{ date: puzzle.date, kind: 'snowflake', status }]
+  })
+
+  return [...words, ...connections, ...snowflakes, ...clues]
+}
+
+export function dayState(items: Item[]) {
+  if (items.length === 0) return 'empty'
+  if (items.every((i) => i.status === 'done')) return 'done'
+  return items.every((i) => i.status === 'new') ? 'untouched' : 'partial'
+}
+
 export function addXmasCalendarRoutes(
   router: Hono<AppEnv>,
   xmasRepo: IXmasRepository,
@@ -42,70 +101,11 @@ export function addXmasCalendarRoutes(
   }
   const notPlayer = (c: Context<AppEnv>) => c.json({ error: 'Only the family can play' }, 403)
 
-  // What has been released to this player, by the same rules as the games and clues.
-  const released = (userId: number, today: string): Item[] => {
-    const guesses = xmasRepo.words.listGuesses().filter((g) => g.userId === userId)
-    const words = xmasRepo.words.listWords().flatMap((word): Item[] => {
-      if (word.date > today) return []
-      const mine = guesses.filter((g) => g.wordId === word.id)
-      const over = mine.some((g) => g.guess === word.word) || mine.length - xmasRepo.words.countRetries(word.id, userId) * MAX_GUESSES >= MAX_GUESSES
-      return [{ date: word.date, kind: 'word', status: statusOf(over, mine.length > 0) }]
-    })
-
-    const started = isStarted()
-    const boards = xmasRepo.connections.listGuesses().filter((g) => g.userId === userId)
-    const grants = xmasRepo.connections.listGrants().filter((g) => g.userId === userId && g.kind === 'puzzle')
-    const names = gridNamesFor(xmasRepo, isStarted, userId)
-    const connections = xmasRepo.connections.listPuzzles().flatMap((puzzle): Item[] => {
-      const date = puzzle.releaseDate
-      const playable = !puzzle.needsStart || started || grants.some((g) => g.puzzleId === puzzle.id)
-      if (date > today || !playable) return []
-      const s = board(boards.filter((g) => g.puzzleId === puzzle.id))
-      const status = statusOf(s.solvedAt !== null || s.failed, s.guesses > 0)
-      return [{ date, kind: 'connections', id: puzzle.id, part: names.get(puzzle.id)?.part ?? null, status }]
-    })
-
-    // Only time unlocks have a date. One is done once the player has read it on the hunt page.
-    const world: ClueWorld = {
-      clues: xmasRepo.game.listClues(),
-      finds: xmasRepo.game.listFinds(),
-      presents: [],
-      settings: xmasRepo.game.getSettings(),
-      family: [],
-      started,
-      now: xmasNow(xmasRepo),
-    }
-    const seen = xmasRepo.game.listSeen(userId)
-    const clues = world.clues.flatMap((clue): Item[] => {
-      if (clue.kind !== 'timed' || !clue.releaseAt) return []
-      // Before 6 AM it is still the day before.
-      const date = xmasDate(new Date(easternTime(clue.releaseAt)))
-      if (date > today || clueState(world, clue, userId) !== 'unlocked') return []
-      const read = seen.some((s) => s.clueId === clue.id && s.state === 'unlocked')
-      return [{ date, kind: 'clue', status: statusOf(read, false) }]
-    })
-
-    const snowflakes = xmasRepo.snowflakes.listPuzzles().flatMap((puzzle): Item[] => {
-      if (puzzle.date > today) return []
-      const s = snowStandingOf(xmasRepo, puzzle, userId)
-      const status = statusOf(s.solvedAt !== null, s.words.length > 0 || s.hinted)
-      return [{ date: puzzle.date, kind: 'snowflake', status }]
-    })
-
-    return [...words, ...connections, ...snowflakes, ...clues]
-  }
-
-  const dayState = (items: Item[]) => {
-    if (items.length === 0) return 'empty'
-    if (items.every((i) => i.status === 'done')) return 'done'
-    return items.every((i) => i.status === 'new') ? 'untouched' : 'partial'
-  }
-
   router.get('/calendar', (c) => {
     const userId = player(c)
     if (userId === null) return notPlayer(c)
     const today = xmasDate(xmasNow(xmasRepo))
-    const items = released(userId, today)
+    const items = releasedItems(xmasRepo, isStarted, userId, today)
     return c.json({
       today,
       end: XMAS_CALENDAR_END,
@@ -127,7 +127,7 @@ export function addXmasCalendarRoutes(
     if (!datesFrom(xmasRepo.calendar.getStart(), XMAS_CALENDAR_END).includes(date) || date > last) {
       return c.json({ error: 'No such day' }, 404)
     }
-    const items = released(userId, today)
+    const items = releasedItems(xmasRepo, isStarted, userId, today)
       .filter((i) => i.date === date)
       .map(({ date: _, ...item }) => item)
     return c.json({ date, items })

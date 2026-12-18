@@ -20,6 +20,7 @@ import { createOrbitalConfigsRouter } from './routes/orbitalConfigs'
 import { createOrbitalLevelsRouter } from './routes/orbitalLevels'
 import { createGamesRouter } from './routes/games'
 import { createXmasRouter, createXmasThemeRouter } from './routes/xmas'
+import { createXmasTerminalRouter } from './routes/xmasTerminal'
 import { createUsersRouter } from './routes/users'
 import { createInvitesRouter } from './routes/invites'
 import { createTagsRouter } from './routes/watch/tags'
@@ -147,6 +148,8 @@ export function createApp(
   // Christmas gift puzzle — admin routes additionally require user 1
   // The theme is public (the login screen uses it), so it is mounted before auth.
   app.route('/api/xmas', createXmasThemeRouter(xmasRepo))
+  // The Terminal's read route takes its display pass, not a session: before auth.
+  app.route('/api/xmas', createXmasTerminalRouter(xmasRepo))
   app.use('/api/xmas/*', authMiddleware)
   app.route('/api/xmas', createXmasRouter(xmasRepo, sessionRepo, tokenRepo))
 

@@ -65,6 +65,9 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
     !!clue && clueState(world(), clue, userId) === 'unlocked'
 
   return {
+    /** The clues, finds, presents and settings as they stand now. */
+    world,
+
     /** Whether enough presents have been found. */
     isStarted: (): boolean => world().started,
 

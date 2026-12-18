@@ -1287,6 +1287,16 @@ export interface IXmasCalendarRepository {
   saveStart(date: string): void
 }
 
+/** The GIFTNET Terminal's pass. At most one; only its hash is stored. */
+export interface IXmasTerminalRepository {
+  /** Replaces any earlier pass. */
+  savePass(hash: string): void
+  matches(hash: string): boolean
+  /** When the Terminal was connected (ISO 8601 UTC), or null. */
+  connectedAt(): string | null
+  disconnect(): void
+}
+
 export interface IXmasDevTodayRepository {
   /** The stored fake today (YYYY-MM-DD), or null. */
   get(): string | null
@@ -1311,6 +1321,7 @@ export interface IXmasRepository {
   readonly words: IXmasWordRepository
   /** The advent calendar's setting. */
   readonly calendar: IXmasCalendarRepository
+  readonly terminal: IXmasTerminalRepository
   /** The broken-system page settings; defaults until saved. */
   getSystemSettings(): XmasSystemSettings
   saveSystemSettings(settings: XmasSystemSettings): void

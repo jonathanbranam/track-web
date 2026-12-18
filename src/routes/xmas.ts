@@ -21,6 +21,7 @@ import { addXmasResetRoutes } from './xmasReset'
 import { addXmasTauntRoutes } from './xmasTaunts'
 import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
+import { addXmasTerminalRoutes } from './xmasTerminal'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -230,6 +231,7 @@ export function createXmasRouter(
   addXmasDevTodayRoutes(router, xmasRepo)
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
   addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
+  addXmasTerminalRoutes(router, xmasRepo, sessionRepo, game)
 
   router.get('/admin/system', (c) =>
     // `devToday` is there (null or a date) only in development: the page shows its control by it.

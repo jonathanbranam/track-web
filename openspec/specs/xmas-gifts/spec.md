@@ -876,3 +876,42 @@ Outside development these routes SHALL answer 404, the System screen SHALL show 
 - **WHEN** a fake date is stored and `NODE_ENV` is unset or `production`
 - **THEN** every response is as for the real date and the fake-date routes answer 404
 
+### Requirement: GIFTNET Terminal
+**App**: xmas
+
+A family status board SHALL be shown at `/terminal` on a browser that holds the
+display pass, for a TV in plain view. It takes no input, has no header or
+navigation, fits the window with a 5 percent margin without scrolling, and uses
+the player theme and system stage. It polls every 10 seconds; when the server
+can't be reached it keeps the last picture, marks it, and recovers by itself.
+At most one Terminal is connected.
+
+While the games are on it SHALL show the days until Christmas, the calendar with
+how many of the family have finished each day, the overall leaderboard, today's
+puzzles with who has solved each, the family's gift progress and each member's
+count, how many clues the family has found, who found the latest, the text of
+clues every member has, and now and then a typed line from Rudy (the current
+stage's lines) or ELF (built in, no hints). What does not fit takes turns in
+panels of about 20 seconds.
+
+The server SHALL build the board from an allow-list. It SHALL never carry a
+password, group, bonus or clue word, the text of a clue some family member lacks
+(or has with other text), or any gift detail. In pre-launch and present opening
+it carries only the look, the countdown and the gift counts already public then.
+
+#### Scenario: Making a Terminal
+- **WHEN** the admin confirms "Use this browser as the GIFTNET Terminal" on System
+- **THEN** the browser gets a display-only HttpOnly pass (only its hash is stored), its session is ended on the server and its cookie cleared, `/terminal` opens, full screen is asked for and the screen is kept awake where the browser allows
+- **AND** other devices stay signed in, and any earlier Terminal stops
+
+#### Scenario: The pass reads the Terminal only
+- **WHEN** the pass is sent to any admin or player route, or a session or API token to the Terminal's route
+- **THEN** it is refused
+
+#### Scenario: Disconnect
+- **WHEN** the admin disconnects the Terminal on System
+- **THEN** its pass no longer works and its screen shows only that it is not connected
+
+#### Scenario: Preview
+- **WHEN** the admin opens the preview link
+- **THEN** a normal tab shows the same board and the admin stays signed in
