@@ -14,11 +14,13 @@ related: []
 
 ## The ask
 
-A game for the GIFTNET Terminal (tw-34ny, xmas-big-screen): everyone scans the same item before the time runs out. The human likes it; the proposals marked below are waiting for their answer.
+A game for the GIFTNET Terminal (tw-34ny, xmas-big-screen): everyone scans the same item before the time runs out. Approved by the human, 2026-12-18. It needs tw-34ny's list of games, Remote and phones' page first.
 
 ### The human's words, 2026-12-18 (verbatim)
 
 > "Scan together" is good, so we're scanning one item. Again, I'm going to start saying "item" instead of "gift" because we could be scanning different things. We're scanning one item. Everybody has to get it to scan within the time limit.
+
+> I assumed scan together is where we've already figured out what to scan, and then there's a timer that starts, and we all have to scan it at the same time. Either way, it makes sense. The first scan triggers the timer. I think that's a good way to build it.
 
 Earlier: "a minute may be too short, scanning can be fiddly".
 
@@ -30,7 +32,7 @@ The rest is the advisor's design.
 
 **Playing:**
 
-- Proposed: the first scan starts the clock, so nobody loses time while they work out which item it is.
+- The first scan starts the clock. The start text may tell them the item or leave them to work it out; the human writes it.
 - Each player's name lights up when they scan. Scanning again does nothing.
 - Everyone lit before the time ends: finished.
 - Time runs out: the names go dark and Rudy gloats. The next scan starts a new try.
