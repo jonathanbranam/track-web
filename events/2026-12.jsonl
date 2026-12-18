@@ -371,3 +371,4 @@
 {"actor":"agent:manager-8","at":"2026-12-17T01:33:49.017987Z","from":"built","task":"tw-7bug","to":"integrated"}
 {"actor":"human","at":"2026-12-18T16:18:17.239Z","from":"","task":"tw-bwwd","to":"pending"}
 {"actor":"external:aide","at":"2026-12-18T16:18:24.033053Z","from":"pending","task":"tw-bwwd","to":"open"}
+{"actor":"agent:manager-9","at":"2026-12-18T16:26:20.559531Z","from":"open","task":"tw-bwwd","to":"planned"}

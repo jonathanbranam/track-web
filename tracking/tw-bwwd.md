@@ -2,9 +2,9 @@
 id = "tw-bwwd"
 title = "Xmas: edit Rudy's taunts for both games over the admin API"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T16:18:17.239Z"
-updated_at = "2026-12-18T16:20:25.097562Z"
+updated_at = "2026-12-18T16:26:20.559531Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "bwwd"
