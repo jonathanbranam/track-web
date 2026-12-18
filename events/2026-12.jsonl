@@ -385,3 +385,4 @@
 {"actor":"agent:manager-10","at":"2026-12-18T16:55:43.202397Z","from":"built","task":"tw-upws","to":"integrated"}
 {"actor":"agent:snowflake","at":"2026-12-18T17:04:51.756007Z","from":"claimed","task":"tw-kcqy","to":"built"}
 {"actor":"agent:manager-10","at":"2026-12-18T17:05:03.521867Z","from":"built","task":"tw-kcqy","to":"integrated"}
+{"actor":"external:orchestrator","at":"2026-12-18T17:06:17.052974Z","from":"pending","task":"tw-bmwa","to":"open"}
