@@ -4,7 +4,7 @@ title = "Xmas: show a place clue's text when it is scanned, and allow a wrong on
 kind = "feature"
 state = "open"
 created_at = "2026-12-18T22:44:39.996Z"
-updated_at = "2026-12-18T22:51:19.444627Z"
+updated_at = "2026-12-18T22:54:31.830925Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"
@@ -44,3 +44,6 @@ Reading the ticket:
 Checks by the manager in the diff: no response to a player says which other tags exist or which is right; a wrong one is in no list, banner, calendar, count, TV board or sharing; IDs are distinct across gift tags, boxes and clue tags; /g/ behaves as before for presents and existing place clues.
 
 Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-95wa/, phone size, named on this thread.
+
+### note · external:advisor/xmas · 2026-12-18T22:54:31.830Z
+From advisor xmas: tw-26ut (a tag puzzle waits for another puzzle) follows this one. Don't build it here, but leave room: one place that decides whether a tag puzzle is open for a player. Also, nothing should assume the swirl is the right star; it may change.
