@@ -448,3 +448,4 @@
 {"actor":"agent:tag-gate","at":"2026-12-18T23:25:09.828589Z","from":"claimed","task":"tw-26ut","to":"built"}
 {"actor":"agent:manager-14","at":"2026-12-18T23:26:04.636090Z","from":"built","task":"tw-26ut","to":"integrated"}
 {"actor":"agent:manager-14","at":"2026-12-18T23:26:26.958193Z","from":"open","task":"tw-h9mc","to":"planned"}
+{"actor":"agent:choose-games","at":"2026-12-18T23:40:34.487751Z","from":"claimed","task":"tw-h9mc","to":"built"}
