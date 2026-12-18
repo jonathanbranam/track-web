@@ -2,9 +2,9 @@
 id = "tw-pfvj"
 title = "Xmas Terminal game: everyone scans one item in time"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:12:04.273Z"
-updated_at = "2026-12-18T22:50:08.791748Z"
+updated_at = "2026-12-18T23:54:26.035633Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
