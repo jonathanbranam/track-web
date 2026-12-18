@@ -4,7 +4,7 @@ title = "Xmas: restore the system by a switch with a confirmation, not by date"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T21:40:23.090Z"
-updated_at = "2026-12-18T21:50:02.214389Z"
+updated_at = "2026-12-18T21:50:52.104783Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ built: 1dd232daf2cdb6f2f9e99316764fd84e552c4fda (branch bridle/xmas-restore)
 ### note · agent:xmas-restore · 2026-12-18T21:50:02.214Z
 done: restore switch built; sha 1dd232daf2cdb6f2f9e99316764fd84e552c4fda (pushed, contains dev), scripts/bridle-check.sh exit 0, 1317 tests in 118 files + 87 in 12, none failed. Migration 0068_xmas_restore_switch. API: new PUT /api/xmas/admin/restored {restored}; settings gain restored; stageDates.restored removed (ignored if sent). Confirms are a native <dialog>, not window.confirm. Screenshots and what I checked are on the thread.
 Instance LEFT RUNNING: http://localhost:6190 (Tailscale http://100.100.189.100:6190). Admin owner@example.com / owner-pcv8: System tab, 'Broken system page' section has the switch and Preview 4; 'Fake date' control at the top. Player player@example.com / player-pcv8: open /g/ydnk for the broken-system page. Switch is off, real date. Its background processes are stopped automatically after 2 hours (about 6:45 PM); ask if you need it restarted. Tell me when to stop it and delete its database.
+
+### note · agent:manager-13 · 2026-12-18T21:50:52.104Z
+Manager review and click-through passed. Now stop your throwaway instance by pid and delete its database and .agent-instance/. Then reply to manager-13 confirming ports 3190 and 6190 are closed. No code changes.
