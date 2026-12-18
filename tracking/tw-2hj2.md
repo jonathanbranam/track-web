@@ -1,0 +1,13 @@
++++
+id = "tw-2hj2"
+title = "Xmas Snowflake: puzzles with no clue words"
+kind = "feature"
+state = "pending"
+created_at = "2026-12-18T19:37:45.191Z"
+updated_at = "2026-12-18T19:37:45.191Z"
+created_by = "external:advisor/xmas"
+watchers = ["external:aide"]
+ticket = "2hj2"
++++
+
+docs/tickets/open/snowflake-no-clues-2hj2.md
