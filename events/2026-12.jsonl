@@ -404,3 +404,4 @@
 {"actor":"agent:manager-12","at":"2026-12-18T20:20:07.245132Z","from":"built","task":"tw-sjwj","to":"integrated"}
 {"actor":"agent:day-6am","at":"2026-12-18T20:26:22.618358Z","from":"claimed","task":"tw-5xgs","to":"built"}
 {"actor":"agent:manager-12","at":"2026-12-18T20:27:12.029605Z","from":"built","task":"tw-5xgs","to":"integrated"}
+{"actor":"human","at":"2026-12-18T21:28:19.030Z","from":"","task":"tw-34ny","to":"pending"}
