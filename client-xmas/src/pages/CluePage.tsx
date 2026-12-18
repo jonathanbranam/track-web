@@ -4,6 +4,8 @@ import { useAuth } from '@repo/auth'
 import { adminApi, type ClueTag, type TagPuzzle } from '../admin/api'
 import { isAdmin } from '../admin/logic'
 import HomeLink from '../HomeLink'
+import { usePhase } from '../player/usePhase'
+import GameScan from '../finale/GameScan'
 import { openClue, type ClueAnswer } from '../player/clueApi'
 import { forgetGiftPath } from '../returnPath'
 
@@ -11,9 +13,14 @@ import { forgetGiftPath } from '../returnPath'
 export default function CluePage({ viewAs }: { viewAs?: number }) {
   const { userId } = useAuth()
   const { publicId = '' } = useParams()
+  const phase = usePhase(viewAs)
   useEffect(() => forgetGiftPath(), [])
   if (userId === null) return <p className="p-4 text-center text-gray-400">Loading...</p>
-  return isAdmin(userId) && viewAs === undefined ? <AdminClueTag publicId={publicId} /> : <Answer publicId={publicId} viewAs={viewAs} />
+  if (isAdmin(userId) && viewAs === undefined) return <AdminClueTag publicId={publicId} />
+  if (!phase) return <p className="p-4 text-center text-gray-400">Loading...</p>
+  const answer = <Answer publicId={publicId} viewAs={viewAs} />
+  // The finale's running game has first say.
+  return phase.finale && viewAs === undefined ? <GameScan publicId={publicId}>{answer}</GameScan> : answer
 }
 
 function Answer({ publicId, viewAs }: { publicId: string; viewAs?: number }) {

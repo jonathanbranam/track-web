@@ -103,8 +103,8 @@ export function isAdmin(userId: number | null): boolean {
 }
 
 /** Tags free to write and put on a gift: no gift, and not retired. */
-export function blankTags<T extends { assigned: boolean; retired: boolean }>(tags: T[]): T[] {
-  return tags.filter((t) => !t.assigned && !t.retired)
+export function blankTags<T extends { assigned: boolean; retired: boolean; game?: boolean }>(tags: T[]): T[] {
+  return tags.filter((t) => !t.assigned && !t.retired && !t.game)
 }
 
 /** What NFC Tools takes: the URL without its protocol (it adds https:// itself). */

@@ -945,6 +945,8 @@ export interface XmasTag {
   assigned: boolean
   /** A place tag: on a clue, not a gift. */
   place: boolean
+  /** An item of a finale game: not free, whether or not it is on a gift. */
+  game: boolean
   /** Its URL is on a physical tag. */
   written: boolean
   /** "Not using": a blank tag, or a retired present's tag, kept so its ID is never issued again. */
@@ -1368,7 +1370,7 @@ export interface IXmasTerminalRepository {
   disconnect(): void
 }
 
-export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well'] as const
+export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well', 'scan-order'] as const
 export type XmasGameKind = (typeof XMAS_GAME_KINDS)[number]
 
 /** A game with no run has not been played. */
@@ -1409,6 +1411,8 @@ export interface XmasFinaleAction {
 
 /** The finale: its switch, its games in order and their runs. */
 export interface IXmasFinaleRepository {
+  /** Whether this tag (gift or clue) is an item of any game. */
+  usesTag(publicId: string): boolean
   isOn(): boolean
   /** Turning it off also returns to the status board; runs are kept. */
   setOn(on: boolean): void

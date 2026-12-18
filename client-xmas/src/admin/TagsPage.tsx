@@ -59,6 +59,7 @@ export default function TagsPage() {
   const shown = batch ? blank.filter((t) => batch.includes(t.publicId)) : blank
   const assigned = tags?.filter((t) => t.assigned && !t.place && !t.retired) ?? []
   const clueTags = tags?.filter((t) => t.place) ?? []
+  const gameTags = tags?.filter((t) => t.game && !t.assigned && !t.retired) ?? []
   // Written tags are on stickers: Delete all blank tags leaves them.
   const unwritten = blank.filter((t) => !t.written)
   const retired = tags?.filter((t) => t.retired) ?? []
@@ -166,6 +167,9 @@ export default function TagsPage() {
         </button>
       )}
       <TagList title="Tags with a gift" tags={assigned}>
+        {deleteButton}
+      </TagList>
+      <TagList title="Tags in a finale game" tags={gameTags}>
         {deleteButton}
       </TagList>
       <TagList title="Gift tags on place clues" tags={clueTags}>

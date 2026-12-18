@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFinaleStatus } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
+import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
@@ -34,6 +35,7 @@ const updateSchema = z.object({ kind: z.enum(XMAS_GAME_KINDS), ...fields }).part
 const orderSchema = z.object({ ids: z.array(z.number().int()) }).strict()
 const addTimeSchema = z.object({ step: z.number().int().min(0), endsAt: z.string().max(40) }).strict()
 const switchSchema = z.object({ on: z.boolean() }).strict()
+const markSchema = z.object({ right: z.number().int().min(0) }).strict()
 const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 
 const statusOf = ({ run }: XmasFinaleGame): XmasFinaleStatus => run?.status ?? 'not-played'
@@ -53,7 +55,7 @@ const ADD_TIME_MS = 30_000
 
 export function playContext(xmasRepo: IXmasRepository, game: XmasFinaleGame): PlayContext {
   const all = xmasRepo.finale.listActions(game.id)
-  return { game, family: xmasRepo.listFamily() ?? [], all, actions: all.filter((a) => a.step === game.run?.step) }
+  return { game, family: xmasRepo.listFamily() ?? [], elfName: xmasRepo.getSystemSettings().goodAiName, all, actions: all.filter((a) => a.step === game.run?.step) }
 }
 
 const deadline = (ctx: PlayContext, step: number) => {
@@ -84,6 +86,10 @@ export function catchUp(xmasRepo: IXmasRepository) {
 export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRepository) {
   const { finale } = xmasRepo
   const family = () => xmasRepo.listFamily() ?? []
+  const knownTag = (publicId: string) => {
+    const gift = xmasRepo.getTag(publicId)
+    return gift ? !gift.retired : !!xmasRepo.tags.getTag(publicId)
+  }
 
   // The first game in the list not yet played or skipped.
   const upNext = () => finale.listGames().find((g) => !g.run)
@@ -102,7 +108,17 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return { ...rounds.status(playContext(xmasRepo, shown.game)), endsAt: shown.game.run!.stepEndsAt }
   }
 
+  // For a scan-in-order game on the screen: how far it is, and the admin's label
+  // of the item that comes next.
+  const scan = () => {
+    const shown = finaleScreen(finale)
+    if (shown.screen !== 'game' || shown.game.kind !== 'scan-order') return null
+    const { items, right, tries } = orderState(playContext(xmasRepo, shown.game))
+    return { right, total: items.length, tries, next: items[right]?.label ?? null }
+  }
+
   const remote = () => ({
+    scan: scan(),
     on: finale.isOn(),
     round: round(),
     currentGameId: finale.currentGameId(),
@@ -155,7 +171,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   router.post('/admin/finale/games', validate(createSchema), (c) => {
     const { kind, settings, ...rest } = c.req.valid('json')
-    const parsed = parseGameSettings(kind, settings, family())
+    const parsed = parseGameSettings(kind, settings, family(), knownTag)
     if (!parsed.ok) return c.json({ error: parsed.error }, 422)
     return c.json({ game: adminGame(finale.createGame(kind, { ...rest, settings: parsed.settings })) }, 201)
   })
@@ -185,7 +201,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     }
     let next = game.settings
     if (settings !== undefined) {
-      const parsed = parseGameSettings(game.kind, settings, family())
+      const parsed = parseGameSettings(game.kind, settings, family(), knownTag)
       if (!parsed.ok) return c.json({ error: parsed.error }, 422)
       // The same settings sent back are no change.
       if (statusOf(game) === 'running' && JSON.stringify(parsed.settings) !== JSON.stringify(game.settings)) {
@@ -269,6 +285,21 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       const run = game.run!
       if (run.step !== step || run.stepEndsAt !== endsAt) return
       finale.setStep(game.id, step, new Date(Math.max(Date.now(), Date.parse(endsAt)) + ADD_TIME_MS).toISOString())
+    })
+  )
+
+  // Scan in order: counts the next item as done. `right` is what the Remote was
+  // showing, so a repeat or an old tap does nothing.
+  router.post('/admin/finale/games/:id/mark', validate(markSchema), (c) =>
+    action(c, (game, status) => {
+      if (game.kind !== 'scan-order') return 'This game has no items to mark'
+      if (status === 'solved') return
+      if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
+      const ctx = playContext(xmasRepo, game)
+      const { items, right } = orderState(ctx)
+      if (right !== c.req.valid('json').right || !items[right]) return
+      finale.addAction(game.id, ctx.all.length, c.get('userId'), MARKED + items[right].tag)
+      if (right + 1 === items.length) solveFinaleGame(xmasRepo, game)
     })
   )
 

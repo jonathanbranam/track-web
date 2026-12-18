@@ -26,7 +26,7 @@ interface Props {
 // Present opening: what a scan or a typed box ID lands on. Warnings never block;
 // opening anyway takes one confirm.
 export default function PresentPage({ presentKey, viewAs, otherwise, onManage }: Props) {
-  const [present, setPresent] = useState<Present | 404 | 410>()
+  const [present, setPresent] = useState<Present | 404 | 410 | 'idle'>()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -69,12 +69,12 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
     )
   }
 
-  if (present === 404 || present === 410) {
+  if (present === 404 || present === 410 || present === 'idle') {
     if (otherwise) return otherwise
     return (
       <div className="p-4 flex flex-col gap-3 items-center text-center">
         <h1 className="text-xl font-bold">
-          {present === 410 ? "This present isn't in use" : 'boxId' in presentKey ? 'No present with that box ID' : 'Not a gift yet'}
+          {present === 'idle' ? 'There is nothing here right now' : present === 410 ? "This present isn't in use" : 'boxId' in presentKey ? 'No present with that box ID' : 'Not a gift yet'}
         </h1>
         {'boxId' in presentKey && <p className="text-gray-400">Check the ID written on the box and try again.</p>}
         {back}

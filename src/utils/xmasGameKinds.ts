@@ -54,20 +54,43 @@ const howWell = (family: XmasPlayer[]) =>
     })
     .strict()
 
-const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[]) => z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>> = {
+const scanOrder = (knownTag: (publicId: string) => boolean) =>
+  z
+    .object({
+      items: z
+        .array(
+          z
+            .object({
+              tag: z.string().trim().toLowerCase().min(1).max(20).refine(knownTag, 'is not a tag in use'),
+              label: z.string().trim().min(1).max(100),
+            })
+            .strict()
+        )
+        .min(2, 'needs at least 2 items')
+        .max(50)
+        .refine((all) => new Set(all.map((i) => i.tag)).size === all.length, 'a tag can be listed only once'),
+    })
+    .strict()
+
+type Schema = z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>
+
+const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[], knownTag: (publicId: string) => boolean) => Schema> = {
   message: () => none,
   'roll-call': () => none,
   quiz: () => quiz,
   'how-well': howWell,
+  'scan-order': (_family, knownTag) => scanOrder(knownTag),
 }
 
 /** The settings as they are to be saved, or what is wrong with them. */
 export function parseGameSettings(
   kind: XmasGameKind,
   settings: unknown,
-  family: XmasPlayer[]
+  family: XmasPlayer[],
+  /** Whether this is a gift or clue tag in use. */
+  knownTag: (publicId: string) => boolean
 ): { ok: true; settings: Record<string, unknown> } | { ok: false; error: string } {
-  const result = SCHEMAS[kind](family).safeParse(settings)
+  const result = SCHEMAS[kind](family, knownTag).safeParse(settings)
   return result.success ? { ok: true, settings: result.data } : { ok: false, error: describeIssues(result.error, 'settings') }
 }
 

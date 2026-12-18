@@ -30,6 +30,8 @@ import { addXmasFinalePlayRoutes, playsFinale } from './xmasFinalePlay'
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
 const tagUrl = (publicId: string) => `${TAG_URL_BASE}${publicId}`
 const NOT_IN_USE = "This tag isn't in use"
+// A tag only a finale game uses, while it does not count.
+const IDLE = { error: 'There is nothing here right now', idle: true }
 
 const recipientSchema = z.string().trim().min(1).max(50).nullable().optional()
 const noteSchema = z.string().trim().max(200).nullable().optional()
@@ -203,6 +205,9 @@ export function createXmasRouter(
     return c.json(isLive() && game.giftUnlocked(giftId, userId) ? { unlocked: true } : {})
   })
 
+  const noGift = (c: Context<AppEnv>, publicId: string) =>
+    c.json(xmasRepo.finale.usesTag(publicId) ? IDLE : { error: 'No such gift' }, 404)
+
   router.post('/scans', validate(scanSchema), (c) => {
     const { publicId } = c.req.valid('json')
     const viewed = viewedPlayer(c)
@@ -214,7 +219,7 @@ export function createXmasRouter(
       if (gift) return c.json({ recorded: false, ...(isLive() && game.giftUnlocked(gift.id, viewed) && { unlocked: true }) })
       // A hidden tag is like any blank one until the games are on.
       const place = isLive() ? game.scanPlace(publicId, viewed, false) : null
-      return place ? c.json({ recorded: false, place: true, ...place }) : c.json({ error: 'No such gift' }, 404)
+      return place ? c.json({ recorded: false, place: true, ...place }) : noGift(c, publicId)
     }
     if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
     const userId = c.get('userId')
@@ -225,7 +230,7 @@ export function createXmasRouter(
     }
     // Not on a gift: it may be a tag hidden somewhere.
     const place = isLive() ? game.scanPlace(publicId, userId, true) : null
-    return place ? c.json({ place: true, ...place }, 201) : c.json({ error: 'No such gift' }, 404)
+    return place ? c.json({ place: true, ...place }, 201) : noGift(c, publicId)
   })
 
   // ── Admin routes (user 1: session cookie, or an API token for the gift-managing agent) ──
@@ -304,7 +309,7 @@ export function createXmasRouter(
 
   router.post('/admin/tags', validate(createTagsSchema), (c) => {
     const created = xmasRepo.createTags(c.req.valid('json').count)
-    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, place: false, written: false, retired: false, url: tagUrl(publicId) })) }, 201)
+    return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, place: false, written: false, retired: false, game: false, url: tagUrl(publicId) })) }, 201)
   })
 
   // For the Write tags page: stays the same tag until it is marked written.
@@ -329,6 +334,7 @@ export function createXmasRouter(
     return c.json({
       publicId: tag.publicId,
       retired: tag.retired,
+      ...(tag.game && { game: true }),
       gift: gift && adminGift(gift),
       ...(clue && { place: { clueId: clue.id, label: clue.label } }),
     })

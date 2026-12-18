@@ -22,7 +22,7 @@ export function numberGifts(gifts: ScannedGift[]): MyGift[] {
   return gifts.map((g) => ({ ...g, number: found.indexOf(g) + 1 }))
 }
 
-export type ScanOutcome = 'saved' | 'not-a-gift' | 'not-in-use'
+export type ScanOutcome = 'saved' | 'not-a-gift' | 'not-in-use' | 'idle'
 
 /** 200 is the admin viewing as a player (nothing recorded). 404 is a blank or unknown tag, 410 a retired one, 422 a URL too long to be one. Anything else failed. */
 export function scanOutcome(status: number): ScanOutcome {

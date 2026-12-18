@@ -309,7 +309,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         if (!clue || clue.kind !== 'place') return noClue(c)
         const tag = xmasRepo.getTag(c.req.valid('json').publicId)
         if (!tag) return c.json({ error: 'No such tag' }, 404)
-        if (tag.retired || tag.assigned) return c.json({ error: 'Tag already used' }, 409)
+        if (tag.retired || tag.assigned || tag.game) return c.json({ error: 'Tag already used' }, 409)
         repo.saveClue(clue.id, { ...clue, publicId: tag.publicId })
         xmasRepo.markWritten(tag.publicId)
         return c.json(adminGame())

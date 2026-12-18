@@ -15,6 +15,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
   const [picking, setPicking] = useState(false)
   // Set when the tag is a hidden clue tag.
   const [place, setPlace] = useState<{ clueId: number; label: string }>()
+  const [inGame, setInGame] = useState(false)
   const navigate = useNavigate()
   // Anything but an in-app link is the phone opening a tag.
   const scanned = !useLocation().state?.inApp
@@ -42,6 +43,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
       setArmed(tag.retired ? null : (await adminApi.armed()).armed)
       setRetired(tag.retired)
       setPlace(tag.place)
+      setInGame(!!tag.game)
       setGift(tag.gift)
     })
 
@@ -101,7 +103,14 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
         </div>
       )}
 
-      {gift === null && !place && !retired && armed && (
+      {gift === null && !retired && inGame && (
+        <div className="text-center">
+          <h1 className="text-xl font-bold">Finale game tag</h1>
+          <p className="mt-2 text-gray-400">It is an item in a finale game, so no present can go on it.</p>
+        </div>
+      )}
+
+      {gift === null && !place && !retired && !inGame && armed && (
         <div className="flex flex-col gap-3 text-center">
           <h1 className="text-xl font-bold">Link this tag to this gift?</h1>
           <p className="font-mono text-gray-300">Tag {publicId}</p>
@@ -119,7 +128,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
         </div>
       )}
 
-      {gift === null && !place && !retired && !armed && !picking && (
+      {gift === null && !place && !retired && !inGame && !armed && !picking && (
         <>
           <p className="text-gray-400 text-center">Blank tag. Pick a gift or create a new gift?</p>
           <button className="w-full py-8 rounded-xl bg-violet-600 text-2xl font-bold" onClick={() => setPicking(true)}>
@@ -131,7 +140,7 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
         </>
       )}
 
-      {gift === null && !place && !retired && !armed && picking && (
+      {gift === null && !place && !retired && !inGame && !armed && picking && (
         <PickGift publicId={publicId} onLinked={setGift} onCancel={() => setPicking(false)} />
       )}
 

@@ -955,7 +955,7 @@ it carries only the look, the countdown and the gift counts already public then.
 
 The admin (session or admin API token) SHALL keep an ordered list of finale games
 through `/api/xmas/admin/finale`. Each has a kind (`message`, `roll-call`, `quiz`,
-`how-well`), title, text, settings and a "restores the system" flag, off by
+`how-well`, `scan-order`), title, text, settings and a "restores the system" flag, off by
 default. The same kind MAY appear any number of times, each with its own
 progress. Settings SHALL be checked by kind and refused with a message naming
 what is wrong: `message` and `roll-call` take none; `quiz` takes 1-100
@@ -1067,3 +1067,44 @@ solved. A game finished early SHALL count only revealed questions.
 #### Scenario: Twice in one list
 - **WHEN** two quiz games are in the list
 - **THEN** each has its own answers and scores
+
+### Requirement: Finale scan in order
+**App**: xmas
+
+A `scan-order` game SHALL hold 2 or more items in their right order, each a
+different gift tag or clue tag with a label only the admin sees. An unknown or
+retired tag SHALL be refused on save. A blank tag used by any game SHALL NOT be
+offered for writing or for a new gift, or be removed by deleting all blank tags.
+
+While the game is running on the screen, a family player opening an item's page
+SHALL count as a scan, decided by the server, before anything else that page
+does: the next right item lights one more light, any other item of the game puts
+every light out, and the item just accepted does nothing. A tag not in the game
+SHALL behave as otherwise. A present scanned SHALL also be registered. The phone
+SHALL say right or wrong at once with a way to the game's page, and a reload
+SHALL NOT scan again. All lights lit SHALL solve the game. While the game is not
+running its tags behave as otherwise, and a tag only a game uses SHALL say there
+is nothing there right now.
+
+The TV and phones SHALL be sent only the title and start text, the number of
+items, the number right, the number of the try, and who scanned last and whether
+it was right: never the order, a label, a tag ID, the next item, or anything of a
+present. The admin SHALL be able to mark the next item done, start the game over
+or finish it.
+
+#### Scenario: Right order by anyone
+- **WHEN** different players open the items in their right order
+- **THEN** every light is lit and the game is solved
+
+#### Scenario: Wrong item
+- **WHEN** an item is opened out of order
+- **THEN** every light goes out and Rudy laughs on the TV
+
+#### Scenario: Two at once
+- **WHEN** the item just accepted is opened again
+- **THEN** nothing changes
+
+#### Scenario: Not running
+- **WHEN** an item is opened and its game is not running
+- **THEN** nothing is counted
+

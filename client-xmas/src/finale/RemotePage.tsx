@@ -4,7 +4,7 @@ import { remoteRequest, type RemoteGame, type RemoteView, type Status } from './
 
 const POLL_MS = 2_000
 
-const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know' }
+const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know', 'scan-order': 'Scan in order' }
 const STATUS_NAMES: Record<Status, string> = {
   'not-played': 'Not played',
   running: 'Running',
@@ -205,6 +205,24 @@ export default function RemotePage() {
             <p className="text-sm text-amber-300">Solving or finishing this game restores the system. Ending or skipping it does not.</p>
           )}
           {current.kind === 'message' && <MessageText key={current.id} game={current} busy={busy} save={(t) => saveText(current, t)} />}
+          {view.scan && (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-gray-300">
+                {view.scan.right} of {view.scan.total} done, try {view.scan.tries}
+                {currentRunning && view.scan.next && `. Next: ${view.scan.next}`}
+              </p>
+              {currentRunning && (
+                <button
+                  type="button"
+                  className={`${MAIN} py-3`}
+                  disabled={off}
+                  onClick={() => run(`/finale/games/${current.id}/mark`, 'POST', { right: view.scan!.right })}
+                >
+                  Mark the next item done
+                </button>
+              )}
+            </div>
+          )}
           {currentRunning && view.round && (
             <RoundControls
               round={view.round}

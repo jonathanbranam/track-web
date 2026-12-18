@@ -27,8 +27,8 @@ export async function recordScan(publicId: string, viewAs?: number): Promise<Sca
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ publicId }),
   })
-  const outcome = scanOutcome(res.status)
-  const body = (await res.json().catch(() => ({}))) as { place?: boolean; unlocked?: boolean }
+  const body = (await res.json().catch(() => ({}))) as { place?: boolean; unlocked?: boolean; idle?: boolean }
+  const outcome = body.idle ? 'idle' : scanOutcome(res.status)
   return { outcome, place: !!body.place, unlocked: !!body.unlocked }
 }
 
@@ -86,9 +86,10 @@ const presentUrl = (key: PresentKey, viewAs?: number, action = '') => {
   return `/api/xmas/presents/${path}${action}${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`
 }
 
-/** A status instead of a present: 404 none there, 410 a tag not in use. */
-export async function findPresent(key: PresentKey, viewAs?: number): Promise<Present | 404 | 410> {
+/** A status instead of a present: 404 none there, 410 a tag not in use, 'idle' a finale game's own tag. */
+export async function findPresent(key: PresentKey, viewAs?: number): Promise<Present | 404 | 410 | 'idle'> {
   const res = await fetch(presentUrl(key, viewAs), { credentials: 'include' })
+  if (res.status === 404 && ((await res.json().catch(() => ({}))) as { idle?: boolean }).idle) return 'idle'
   if (res.status === 404 || res.status === 410) return res.status
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   return ((await res.json()) as { present: Present }).present

@@ -1,6 +1,6 @@
 import type { Theme } from '../theme'
 
-export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well'
+export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well' | 'scan-order'
 
 /** What the TV is told of the finale (src/routes/xmasFinalePlay.ts). */
 export type TvFinale =
@@ -39,4 +39,23 @@ export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, va
   })
   // 404: the finale was switched off, which the next poll finds.
   if (!res.ok && res.status !== 404) throw new Error(`Request failed (${res.status})`)
+}
+
+/** What a tag's page is told while the finale is on. */
+export type TagScan =
+  | { counted: false }
+  | { counted: true; result: 'right' | 'wrong' | 'repeat'; game: Extract<PlayView, { screen: 'game' }> | { screen: 'watch' } }
+
+export async function scanTag(publicId: string): Promise<TagScan> {
+  const res = await fetch('/api/xmas/play/scan', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ publicId }),
+    signal: AbortSignal.timeout(8000),
+  })
+  // Switched off since the page was asked for.
+  if (res.status === 404) return { counted: false }
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return (await res.json()) as TagScan
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '@repo/auth'
+import GameScan from '../finale/GameScan'
 import AdminGiftPage from '../admin/AdminGiftPage'
 import { isAdmin } from '../admin/logic'
 import PresentPage from '../player/PresentPage'
@@ -21,9 +22,16 @@ export default function GiftPage({ viewAs }: { viewAs: ViewAs | null }) {
 
   const admin = isAdmin(userId) && !viewAs
   const adminPage = <AdminGiftPage key={publicId} publicId={publicId} />
+  // The finale's running game has first say on a tag a player opens.
+  const forGame = (page: React.ReactNode) =>
+    phase.finale && !admin && !viewAs ? (
+      <GameScan key={publicId} publicId={publicId}>{page}</GameScan>
+    ) : (
+      page
+    )
 
   if (phase.opening && !(admin && managing)) {
-    return (
+    return forGame(
       <PresentPage
         key={publicId}
         presentKey={{ publicId }}
@@ -35,5 +43,5 @@ export default function GiftPage({ viewAs }: { viewAs: ViewAs | null }) {
   }
   if (admin) return adminPage
 
-  return <ScanPage key={publicId} publicId={publicId} viewAs={viewAs?.userId} />
+  return forGame(<ScanPage key={publicId} publicId={publicId} viewAs={viewAs?.userId} />)
 }

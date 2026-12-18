@@ -162,7 +162,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   }
 
   nextUnwrittenClueTag(): string {
-    return this.db.transaction(() => this.tags.listTags().find((t) => !t.written)?.publicId ?? this.createClueTag())()
+    return this.db.transaction(() => this.tags.listTags().find((t) => !t.written && !this.finale.usesTag(t.publicId))?.publicId ?? this.createClueTag())()
   }
 
   listTags(): XmasTag[] {
@@ -177,14 +177,16 @@ export class SqliteXmasRepository implements IXmasRepository {
     const rows = this.db
       .prepare(
         `SELECT t.public_id AS publicId, g.id IS NOT NULL OR q.id IS NOT NULL AS assigned, q.id IS NOT NULL AS place,
-                t.written_at IS NOT NULL AS written, t.retired_at IS NOT NULL AS retired
+                t.written_at IS NOT NULL AS written, t.retired_at IS NOT NULL AS retired,
+                EXISTS (SELECT 1 FROM xmas_finale_games f, json_each(f.settings, '$.items') i
+                         WHERE json_extract(i.value, '$.tag') = t.public_id) AS game
            FROM xmas_tags t LEFT JOIN xmas_gifts g ON g.public_id = t.public_id
            LEFT JOIN xmas_clues q ON q.public_id = t.public_id
           ${publicId === undefined ? '' : 'WHERE t.public_id = ?'}
           ORDER BY t.rowid`
       )
-      .all(...(publicId === undefined ? [] : [publicId])) as { publicId: string; assigned: number; place: number; written: number; retired: number }[]
-    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1, place: r.place === 1, written: r.written === 1, retired: r.retired === 1 }))
+      .all(...(publicId === undefined ? [] : [publicId])) as { publicId: string; assigned: number; place: number; written: number; retired: number; game: number }[]
+    return rows.map((r) => ({ publicId: r.publicId, assigned: r.assigned === 1, place: r.place === 1, written: r.written === 1, retired: r.retired === 1, game: r.game === 1 }))
   }
 
   deleteTag(publicId: string): boolean {
@@ -202,14 +204,15 @@ export class SqliteXmasRepository implements IXmasRepository {
       .prepare(
         `DELETE FROM xmas_tags
           WHERE retired_at IS NULL AND written_at IS NULL AND public_id NOT IN (SELECT public_id FROM xmas_gifts WHERE public_id IS NOT NULL)
-            AND public_id NOT IN (SELECT public_id FROM xmas_clues WHERE public_id IS NOT NULL)`
+            AND public_id NOT IN (SELECT public_id FROM xmas_clues WHERE public_id IS NOT NULL)
+            AND public_id NOT IN (SELECT json_extract(i.value, '$.tag') FROM xmas_finale_games f, json_each(f.settings, '$.items') i)`
       )
       .run().changes
   }
 
   nextUnwrittenTag(): string {
     return this.db.transaction(() => {
-      const next = this.listTags().find((t) => !t.written && !t.assigned && !t.retired)
+      const next = this.listTags().find((t) => !t.written && !t.assigned && !t.retired && !t.game)
       return next?.publicId ?? this.createTags(1)[0]
     })()
   }
@@ -250,7 +253,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       if (!tag) return { ok: false, error: 'unknown-tag' }
       if (tag.retired) return { ok: false, error: 'tag-retired' }
       if (gift.publicId !== tag.publicId) {
-        if (tag.assigned) return { ok: false, error: 'tag-assigned' }
+        if (tag.assigned || tag.game) return { ok: false, error: 'tag-assigned' }
         this.db
           .prepare(
             `UPDATE xmas_gifts SET public_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
@@ -319,7 +322,7 @@ export class SqliteXmasRepository implements IXmasRepository {
         const found = this.getTag(tag)
         if (!found) return { ok: false, error: 'unknown-tag' }
         if (found.retired) return { ok: false, error: 'tag-retired' }
-        if (found.assigned) return { ok: false, error: 'tag-assigned' }
+        if (found.assigned || found.game) return { ok: false, error: 'tag-assigned' }
       }
       const id = this.insertGift(
         tag,

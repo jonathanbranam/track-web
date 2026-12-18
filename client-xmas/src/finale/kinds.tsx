@@ -4,6 +4,7 @@
 import type { ComponentType } from 'react'
 import type { Kind } from './api'
 import { RoundPhone, RoundTv } from './RoundViews'
+import { OrderPhone, OrderTv } from './ScanOrder'
 
 export interface TvProps {
   data: any
@@ -71,4 +72,5 @@ export const KIND_VIEWS: Partial<Record<Kind, KindViews>> = {
   'roll-call': { Tv: RollCallTv, Phone: RollCallPhone },
   quiz: { Tv: RoundTv, Phone: RoundPhone },
   'how-well': { Tv: RoundTv, Phone: RoundPhone },
+  'scan-order': { Tv: OrderTv, Phone: OrderPhone },
 }

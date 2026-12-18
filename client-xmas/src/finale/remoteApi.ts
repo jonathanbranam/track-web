@@ -20,6 +20,8 @@ export interface RemoteView {
   nextGameId: number | null
   screen: 'off' | 'begun' | 'board' | 'game'
   games: RemoteGame[]
+  /** A scan-in-order game on the screen; `next` is the admin's label. */
+  scan: null | { right: number; total: number; tries: number; next: string | null }
   /** Where the running game on the screen is, for a kind played in steps. */
   round: null | {
     phase: 'pick' | 'answer' | 'guess' | 'reveal' | 'final'

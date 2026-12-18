@@ -11,6 +11,7 @@ const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
   saved: { title: 'You registered a gift', detail: 'It is on your list.' },
   'not-a-gift': { title: 'Not a gift yet', detail: 'There is no gift on it.' },
   'not-in-use': { title: "This present isn't in use", detail: 'There is no gift on it.' },
+  idle: { title: 'There is nothing here right now', detail: '' },
   error: { title: 'Not registered', detail: 'Something went wrong. Try again.' },
 }
 

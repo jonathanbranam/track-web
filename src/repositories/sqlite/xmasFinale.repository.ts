@@ -45,6 +45,12 @@ const columns = ({ title, text, settings, restoreSystem }: XmasFinaleGameFields)
 export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   constructor(private db: Database.Database) {}
 
+  usesTag(publicId: string): boolean {
+    return !!this.db
+      .prepare(`SELECT 1 FROM xmas_finale_games g, json_each(g.settings, '$.items') i WHERE json_extract(i.value, '$.tag') = ?`)
+      .get(publicId.toLowerCase())
+  }
+
   isOn(): boolean {
     return this.db.prepare('SELECT is_on FROM xmas_finale WHERE id = 1').pluck().get() === 1
   }

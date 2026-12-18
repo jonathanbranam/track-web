@@ -4,6 +4,8 @@ import type { Status } from './logic'
 export interface Tag {
   publicId: string
   assigned: boolean
+  /** An item of a finale game. */
+  game: boolean
   /** On a clue, not a gift. */
   place: boolean
   written: boolean
@@ -360,7 +362,7 @@ export const adminApi = {
   tags: () => request<{ tags: Tag[] }>('/tags'),
   createTags: (count: number) => request<{ tags: Tag[] }>('/tags', 'POST', { count }),
   tag: (publicId: string) =>
-    request<{ publicId: string; retired: boolean; gift: Gift | null; place?: { clueId: number; label: string } }>(`/tags/${encodeURIComponent(publicId)}`),
+    request<{ publicId: string; retired: boolean; game?: boolean; gift: Gift | null; place?: { clueId: number; label: string } }>(`/tags/${encodeURIComponent(publicId)}`),
   deleteTag: (publicId: string) =>
     request<{ deleted: boolean }>(`/tags/${encodeURIComponent(publicId)}`, 'DELETE'),
   nextUnwrittenTag: () => request<{ publicId: string; url: string }>('/tags/next-unwritten', 'POST'),

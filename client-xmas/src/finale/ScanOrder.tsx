@@ -1,0 +1,71 @@
+// "Scan in order" on the TV and the phones; what `data` holds is
+// src/utils/xmasScanOrder.ts. It never says which thing is which.
+import type { PhoneProps, TvProps } from './kinds'
+import './finale.css'
+
+export interface OrderData {
+  text: string
+  total: number
+  right: number
+  tries: number
+  /** `name` is null when it was marked from the Remote. */
+  last: { name: string | null; result: 'right' | 'wrong' } | null
+  elf: string
+}
+
+const DONE = 'All lights green. You did it!'
+
+const lastLine = ({ last }: OrderData) =>
+  !last
+    ? null
+    : last.result === 'right'
+      ? `${last.name ?? 'Marked as done'}${last.name ? ': right!' : ''}`
+      : `${last.name}: wrong. Start again from the first.`
+
+function Lights({ total, right, className }: { total: number; right: number; className: string }) {
+  return (
+    <ol className={`lights ${className}`} aria-label={`${right} of ${total} right`}>
+      {Array.from({ length: total }, (_, i) => (
+        <li key={i} className={i < right ? 'light-on' : ''} />
+      ))}
+    </ol>
+  )
+}
+
+export function OrderTv({ data, solved }: TvProps) {
+  const d = data as OrderData
+  const wrong = d.last?.result === 'wrong' && !solved
+  return (
+    <>
+      {d.text && !d.last && !solved && <p className="tv-say tv-say-small">{d.text}</p>}
+      <Lights total={d.total} right={d.right} className="tv-lights" />
+      {solved ? (
+        <p className="tv-tally" role="status">{d.elf}: {DONE}</p>
+      ) : (
+        d.last && <p className={wrong ? 'tv-doing' : 'tv-tally'} role="status">{lastLine(d)}</p>
+      )}
+      {/* Keyed by the try, so he laughs again each time. */}
+      {wrong && <p key={d.tries} className="tv-laugh">RUDY: Ha! Ha! Ha!</p>}
+      <p>{d.right} of {d.total} - try {d.tries}</p>
+    </>
+  )
+}
+
+export function OrderPhone({ data, solved }: Pick<PhoneProps, 'data' | 'solved'>) {
+  const d = data as OrderData
+  return (
+    <>
+      {d.text && <p className="whitespace-pre-wrap">{d.text}</p>}
+      <Lights total={d.total} right={d.right} className="justify-center" />
+      {solved ? (
+        <p role="status" className="rounded-xl border-2 border-green-400 p-6 text-xl font-bold">{d.elf}: {DONE}</p>
+      ) : (
+        <>
+          {d.last && <p role="status" className="text-lg font-bold">{lastLine(d)}</p>}
+          <p>Find the next thing and scan it with your phone.</p>
+          <p className="text-sm text-gray-400">{d.right} of {d.total} - try {d.tries}</p>
+        </>
+      )}
+    </>
+  )
+}

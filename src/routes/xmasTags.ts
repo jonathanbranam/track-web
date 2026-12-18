@@ -72,7 +72,9 @@ export function addXmasTagRoutes(
     // Not in a puzzle, the games off, or not yet open for them: all the same to a player.
     if (!entry || settings.phase !== 'live' || !isTagPuzzleOpen(puzzle!, userId, xmasNow(xmasRepo), solvedCheck(xmasRepo, world()))) {
       if (record) tags.recordOpen(tag.publicId, userId, 'early')
-      return c.json({ result: 'early' as const, message: puzzle?.tooEarly || TOO_EARLY })
+      // A tag only a finale game uses says so, rather than that it is too early.
+      const idle = !entry && xmasRepo.finale.usesTag(tag.publicId)
+      return c.json({ result: 'early' as const, message: idle ? 'There is nothing here right now.' : puzzle?.tooEarly || TOO_EARLY })
     }
     const result = entry.correct ? ('right' as const) : ('wrong' as const)
     if (record) tags.recordOpen(tag.publicId, userId, result)

@@ -9,6 +9,8 @@ import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen } from '../utils/xmasFinaleKinds'
 import { catchUp, moveOn, playContext, solveFinaleGame } from './xmasFinale'
 
+const scanSchema = z.object({ publicId: z.string().trim().toLowerCase().min(1).max(20) }).strict()
+
 const actionSchema = z
   .object({
     gameId: z.number().int(),
@@ -67,12 +69,48 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   }
 }
 
+/**
+ * The one place where an opened tag counts for the running game. Null when it
+ * does not: no game on the screen is running, or the tag is not one of its items.
+ */
+export function countScan(xmasRepo: IXmasRepository, publicId: string, userId: number) {
+  catchUp(xmasRepo)
+  const shown = finaleScreen(xmasRepo.finale)
+  if (shown.screen !== 'game' || shown.game.run!.status !== 'running' || xmasRepo.getTag(publicId)?.retired) return null
+  const { game } = shown
+  const scans = FINALE_KINDS[game.kind]?.scans
+  const ctx = playContext(xmasRepo, game)
+  const counted = scans?.scan(ctx, publicId)
+  if (!scans || !counted) return null
+  if (counted.record !== undefined) {
+    xmasRepo.finale.addAction(game.id, ctx.all.length, userId, counted.record)
+    if (scans.solved(playContext(xmasRepo, game))) solveFinaleGame(xmasRepo, game)
+  }
+  return { result: counted.result, game: playerView(xmasRepo, userId) }
+}
+
 export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRepository) {
   // With the switch off, and to anyone who does not play, there is no such page.
   router.get('/play', (c) => {
     const userId = c.get('userId')
     return playsFinale(xmasRepo, userId) ? versioned(c, playerView(xmasRepo, userId)) : c.notFound()
   })
+
+  // A player opened a tag's page while the finale is on.
+  router.post(
+    '/play/scan',
+    async (c, next) => (playsFinale(xmasRepo, c.get('userId')) ? next() : c.notFound()),
+    zValidator('json', scanSchema),
+    (c) => {
+      const userId = c.get('userId')
+      const { publicId } = c.req.valid('json')
+      const counted = countScan(xmasRepo, publicId, userId)
+      if (!counted) return c.json({ counted: false as const })
+      // A present is registered as on any scan of it.
+      xmasRepo.recordScan(publicId, userId)
+      return c.json({ counted: true as const, ...counted })
+    }
+  )
 
   router.post(
     '/play',

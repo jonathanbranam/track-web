@@ -152,7 +152,9 @@ export function addXmasPresentRoutes(
     // As on a scan, a tag marked Not using says so.
     if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: "This present isn't in use" }, 410)
     const gift = unlockedPresent(xmasRepo.getGiftByPublicId(publicId), who.userId)
-    return gift ? c.json({ present: present(gift, who.userId) }) : noPresent(c)
+    if (gift) return c.json({ present: present(gift, who.userId) })
+    const onlyInGame = !xmasRepo.getGiftByPublicId(publicId) && xmasRepo.finale.usesTag(publicId)
+    return onlyInGame ? c.json({ error: 'There is nothing here right now', idle: true }, 404) : noPresent(c)
   })
 
   // A gift on the viewer's My gifts list, by its reference there.
