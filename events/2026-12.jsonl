@@ -427,3 +427,4 @@
 {"actor":"human","at":"2026-12-18T22:22:10.215Z","from":"","task":"tw-cr6w","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-18T22:22:51.268671Z","queue":"reprioritized"}
 {"actor":"agent:manager-14","at":"2026-12-18T22:26:36.388182Z","from":"open","task":"tw-34ny","to":"planned"}
+{"actor":"agent:bigscreen-a","at":"2026-12-18T22:33:28.815356Z","from":"claimed","task":"tw-34ny","to":"built"}

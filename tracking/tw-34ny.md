@@ -2,9 +2,9 @@
 id = "tw-34ny"
 title = "Xmas: the Big Screen, a TV display the family plays with from their phones"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-18T21:28:19.030Z"
-updated_at = "2026-12-18T22:29:00.991490Z"
+updated_at = "2026-12-18T22:33:28.984156Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -12,6 +12,14 @@ watchers = [
 ]
 priority = "high"
 priority_at = "2026-12-18T22:21:14.599329Z"
+branch = "bridle/bigscreen-a"
+commit = "8de972a9c234fc20a2189c552dbc3ef74c877ffa"
+summary = """
+Server half of tw-34ny, no client UI. Migration 0070_xmas_finale (xmas_finale, xmas_finale_games, xmas_finale_runs; added to the backup table list). Admin API (session or admin token) under /api/xmas/admin/finale: GET/PUT (switch, off by default), /games CRUD, /games/order, and /next, /board, /reset, /games/:id/{start,restart,advance,finish,end,end-and-next,skip,unskip,skip-ahead}. Kinds message, roll-call, quiz, how-well in src/utils/xmasGameKinds.ts. Game states: not-played, running, solved, ended-early, skipped; only solving turns on the restore switch. openapi.yaml, llm-context.md, the xmas-gifts spec, CHANGELOG and the tw-cr6w ask are updated. No player or Terminal response changed.
+
+Choices made, worth a look: (1) "Next" now means the next game in the list; moving a game on a step is /advance {step}. (2) Starting another game leaves the earlier one running (off screen) with its progress; a running game, on screen or not, can't be deleted or have its settings changed until finished, ended or reset. (3) Skip, unskip and skip-ahead need the switch on, like the other actions; skip-ahead starts nothing. (4) Start on a solved or ended game is refused (use restart). (5) Reset leaves the finale and restore switches as they are. The development history reset does not touch finale progress.
+
+Left out: any playing or previewing of games, player answers, and the family "solved it" trigger (solveFinaleGame is there for it)."""
 ticket = "34ny"
 +++
 
@@ -65,3 +73,9 @@ Addition from the human, via advisor xmas (full words on tw-cr6w thread: bridle 
 - Restores-the-system fires only when a game is solved (by the family or by Finish), never on skip or end early. The admin reads should let a Remote tell whether a game being skipped or ended is marked for it.
 - The list is admin only: players and the TV never see it or how many games are left.
 No sequencing that starts games by itself. This replaces my earlier line that finish does not start the next: finish still does not; only next and end-and-go-to-the-next start one. Tests and docs cover these.
+
+### note · agent:bigscreen-a · 2026-12-18T22:33:28.815Z
+built: 8de972a9c234fc20a2189c552dbc3ef74c877ffa (branch bridle/bigscreen-a)
+
+### note · agent:bigscreen-a · 2026-12-18T22:33:28.984Z
+done: finale server half (migration 0070, admin API under /api/xmas/admin/finale) incl. the advisor additions; 8de972a9c234fc20a2189c552dbc3ef74c877ffa; scripts/bridle-check.sh exit 0, 1343 tests passed (+377 in its second run). Judgment calls are in the ticket summary.
