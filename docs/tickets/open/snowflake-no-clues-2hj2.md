@@ -14,7 +14,7 @@ related: [tw-kcqy, tw-bmwa]
 
 ## The ask
 
-Let a Snowflake puzzle have no clue words. The human will tell us how such a day is finished (question below) before this is readied.
+Let a Snowflake puzzle have no clue words. Such a day is finished by reaching a points goal (see Decision).
 
 The human, 2026-12-18, after trying the game on the preview (verbatim, dictated; "slay" is the sample word SLEIGH):
 
@@ -37,9 +37,9 @@ The human, 2026-12-18, after trying the game on the preview (verbatim, dictated;
 - The admin form and API refuse a puzzle with neither clue words nor a goal. Show the total points the puzzle's words are worth next to the goal, so the admin doesn't set one nobody can reach.
 - Changing the goal after someone has played is refused, like the letters.
 
-## Question for the human
+## Decision
 
-On a day without clue words, what finishes the puzzle: a points goal (proposed), or nothing (it is just for points, and the calendar marks it done once played)?
+Asked whether days without clue words should have a points goal, the human said, 2026-12-18: "IDK really." So this goes ahead with the advisor's default, not a choice the human made: a points goal, prefilled with 50 (about ten 5-letter words), which the admin can change per puzzle. Keep it easy to change later.
 
 ## Done when
 
