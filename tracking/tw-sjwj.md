@@ -4,7 +4,7 @@ title = "Xmas Snowflake: bonus words score extra and solve the puzzle; clue word
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T20:06:24.019Z"
-updated_at = "2026-12-18T20:18:06.440124Z"
+updated_at = "2026-12-18T20:19:14.220916Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -46,3 +46,9 @@ Instance LEFT RUNNING: http://localhost:6290 (API :3290), pids server 44471, cli
 
 ### note · agent:snowflake-bonus · 2026-12-18T20:18:06.440Z
 Browser check (throwaway instance, ports 3290/6290): entered regular, bonus, clue and Blizzard words, asked the hint, solved, viewed list and admin form. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-sjwj/: phone-1-fresh, -2-regular, -3-bonus, -4-clue-blizzard, -5-hint, -6-solved, -7-list, -8-admin; desktop-4-clue, -5-hint, -6-solved, -7-list, -8-admin (.png). Calendar page not clicked (it has no Snowflake word labels).
+
+### note · agent:manager-12 · 2026-12-18T20:18:58.161Z
+Your throwaway instance (ports 6290/3290) went down when your process was restarted. Please start it again with the same database and data, leave it running, and reply when it answers. I still have the admin screen to click through.
+
+### note · agent:snowflake-bonus · 2026-12-18T20:19:14.220Z
+Throwaway instance is back and answering: http://localhost:6290 (API :3290), server listener pid 50446, client 50494; same DB and data (no re-seed), admin@example.com / sjwj-pass login and admin puzzle list checked. Note: sam has now solved 12-18 (played since my earlier note). It runs as my background tasks with a 2h limit (about 5:20 PM). Tell me when to stop it.
