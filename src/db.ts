@@ -1529,6 +1529,39 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // Tag puzzles that wait for another puzzle. The triggers drop a requirement
+    // whose puzzle is deleted, so a reused ID never takes its place. Needs no
+    // table of 0070 or 0071.
+    id: '0073_xmas_tag_opens_after',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_tag_puzzles ADD COLUMN opens_after_type TEXT;
+        ALTER TABLE xmas_tag_puzzles ADD COLUMN opens_after_id INTEGER;
+        ALTER TABLE xmas_tag_puzzles ADD COLUMN opens_after_lost INTEGER NOT NULL DEFAULT 0;
+        CREATE TRIGGER xmas_tag_gate_word AFTER DELETE ON xmas_words BEGIN
+          UPDATE xmas_tag_puzzles SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'word' AND opens_after_id = OLD.id;
+        END;
+        CREATE TRIGGER xmas_tag_gate_connections AFTER DELETE ON xmas_conn_puzzles BEGIN
+          UPDATE xmas_tag_puzzles SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'connections' AND opens_after_id = OLD.id;
+        END;
+        CREATE TRIGGER xmas_tag_gate_snowflake AFTER DELETE ON xmas_snowflakes BEGIN
+          UPDATE xmas_tag_puzzles SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'snowflake' AND opens_after_id = CAST(replace(OLD.date, '-', '') AS INTEGER);
+        END;
+        CREATE TRIGGER xmas_tag_gate_hunt AFTER DELETE ON xmas_clues BEGIN
+          UPDATE xmas_tag_puzzles SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'hunt' AND opens_after_id = OLD.id;
+        END;
+        CREATE TRIGGER xmas_tag_gate_tag AFTER DELETE ON xmas_tag_puzzles BEGIN
+          UPDATE xmas_tag_puzzles SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'tag' AND opens_after_id = OLD.id;
+        END;
+      `)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

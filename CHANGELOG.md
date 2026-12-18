@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas tag puzzles can "Open after" another puzzle: each player must first solve a password, Connections grid, Snowflake, hunt clue or other tag puzzle, and until then its tags answer as before the launch time. Migration 0073 (tw-26ut).
 - Xmas clue tags at `/c/<id>` and tag puzzles (screen Tag puzzles, API `/api/xmas/admin/tag-puzzles` and `/clue-tags`): a launch time and a message for each tag; a right one gives the player a clue, a wrong one gets a line from Rudy and is never a find. Write tags writes clue tags too. New place clues use these; the admin screens no longer put a gift tag on a place clue. Migration 0072 (tw-95wa).
 - Xmas GIFTNET Terminal, first version: a family status board for the TV at `/terminal` (days finished, leaderboard, today's solvers, gifts, clues, a line from Rudy or ELF). "Use this browser as the GIFTNET Terminal" on System gives that browser a display-only pass and signs it out; System can disconnect it or preview the board. New `GET /api/xmas/terminal` and `/api/xmas/admin/terminal` routes; migration 0069 (tw-qsrb).
 - Xmas: a "Restore the system" switch on System, with a confirm both ways (`PUT /api/xmas/admin/restored`). The system is no longer restored by date: the stage 4 date is gone, and migration 0068 drops a saved one (tw-pcv8).

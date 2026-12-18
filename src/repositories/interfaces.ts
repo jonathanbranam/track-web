@@ -1281,7 +1281,16 @@ export interface XmasPuzzleTagInput {
   used: boolean
 }
 
+/** A puzzle a tag puzzle waits for. A Snowflake's ID is its date as YYYYMMDD. */
+export interface XmasTagRequirement {
+  type: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'
+  id: number
+}
+
 export interface XmasTagPuzzleInput {
+  opensAfter: XmasTagRequirement | null
+  /** The required puzzle was deleted; stays until the admin next sets it. */
+  opensAfterLost: boolean
   name: string
   /** Eastern 'YYYY-MM-DDTHH:mm'. */
   launchAt: string

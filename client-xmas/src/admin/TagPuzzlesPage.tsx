@@ -13,13 +13,19 @@ const toForm = (p: TagPuzzle): TagPuzzleInput => ({
   name: p.name,
   launchAt: p.launchAt,
   tooEarly: p.tooEarly,
+  opensAfter: p.opensAfter,
   tags: p.tags.map(({ publicId, label, correct, message, used }) => ({ publicId, label, correct, message, used })),
 })
+
+type Options = Awaited<ReturnType<typeof adminApi.tagPuzzles>>['opensAfterOptions']
+const requirementKey = (r: TagPuzzleInput['opensAfter']) => (r ? `${r.type}:${r.id}` : '')
+const LOST = 'The puzzle this one waited for was deleted. It now waits for nothing.'
 
 // Tag puzzles: clue tags with a launch time and a message for each.
 export default function TagPuzzlesPage() {
   const [params, setParams] = useSearchParams()
   const [puzzles, setPuzzles] = useState<TagPuzzle[]>()
+  const [options, setOptions] = useState<Options>([])
   const [clueTags, setClueTags] = useState<ClueTag[]>([])
   const [error, setError] = useState('')
   const editing = params.get('puzzle')
@@ -28,6 +34,7 @@ export default function TagPuzzlesPage() {
     Promise.all([adminApi.tagPuzzles(), adminApi.clueTags()]).then(
       ([p, t]) => {
         setPuzzles(p.puzzles)
+        setOptions(p.opensAfterOptions)
         setClueTags(t.tags)
       },
       (e: Error) => setError(e.message)
@@ -45,7 +52,7 @@ export default function TagPuzzlesPage() {
   }
   const puzzle = puzzles.find((p) => String(p.id) === editing)
   if (editing === 'new' || puzzle) {
-    return <PuzzleForm key={editing} puzzle={puzzle} add={params.get('add')} onDone={done} />
+    return <PuzzleForm key={editing} puzzle={puzzle} options={options} add={params.get('add')} onDone={done} />
   }
 
   return (
@@ -60,6 +67,8 @@ export default function TagPuzzlesPage() {
           <span className="block text-sm text-gray-400">
             Launches {p.launchAt.replace('T', ' ')}, {p.tags.length} {p.tags.length === 1 ? 'tag' : 'tags'}
           </span>
+          {p.opensAfterLabel && <span className="block text-sm text-gray-400">Opens after {p.opensAfterLabel}</span>}
+          {p.opensAfterLost && <span className="block text-sm text-amber-300">{LOST}</span>}
         </button>
       ))}
       {clueTags.length > 0 && (
@@ -78,9 +87,9 @@ export default function TagPuzzlesPage() {
   )
 }
 
-function PuzzleForm({ puzzle, add, onDone }: { puzzle?: TagPuzzle; add: string | null; onDone: () => void }) {
+function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; options: Options; add: string | null; onDone: () => void }) {
   const [form, setForm] = useState<TagPuzzleInput>(() => {
-    const saved = puzzle ? toForm(puzzle) : { name: '', launchAt: '', tooEarly: null, tags: [] }
+    const saved = puzzle ? toForm(puzzle) : { name: '', launchAt: '', tooEarly: null, opensAfter: null, tags: [] }
     return add && !saved.tags.some((t) => t.publicId === add) ? { ...saved, tags: [...saved.tags, newTag(add)] } : saved
   })
   const [typed, setTyped] = useState('')
@@ -148,6 +157,41 @@ function PuzzleForm({ puzzle, add, onDone }: { puzzle?: TagPuzzle; add: string |
         Launch time (Eastern)
         <input className={input} type="datetime-local" required value={form.launchAt} onChange={(e) => set({ launchAt: e.target.value.slice(0, 16) })} />
       </label>
+      <label>
+        Opens after (optional)
+        <select
+          className={input}
+          value={requirementKey(form.opensAfter)}
+          onChange={(e) => {
+            const found = options.find((o) => requirementKey(o) === e.target.value)
+            set({ opensAfter: found ? { type: found.type, id: found.id } : null })
+          }}
+        >
+          <option value="">Nothing: the launch time only</option>
+          {options
+            .filter((o) => !(o.type === 'tag' && o.id === puzzle?.id))
+            .map((o) => (
+              <option key={requirementKey(o)} value={requirementKey(o)}>{o.label}</option>
+            ))}
+        </select>
+      </label>
+      {puzzle?.opensAfterLost && <p role="alert" className="text-amber-300">{LOST}</p>}
+      {puzzle && puzzle.players.length > 0 && (
+        <section aria-label="Open for" className="rounded-xl bg-gray-800 p-3 text-sm">
+          <h2 className="font-semibold">As saved, for each player</h2>
+          {puzzle.opensAfterLabel && <p className="text-gray-400">Waits for {puzzle.opensAfterLabel}</p>}
+          <ul>
+            {puzzle.players.map((p) => (
+              <li key={p.userId} className="flex justify-between gap-2">
+                <span>{p.name}</span>
+                <span className={p.open ? 'text-green-400' : 'text-amber-300'}>
+                  {p.open ? 'Open' : p.waiting ? 'Closed: not solved yet' : 'Closed until launch'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <label>
         Too-early message (optional)
         <textarea
