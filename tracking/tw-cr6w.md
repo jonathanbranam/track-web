@@ -4,7 +4,7 @@ title = "Xmas Terminal: the Remote, the phones' play page, Message and Roll call
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T22:22:10.215Z"
-updated_at = "2026-12-18T22:49:55.739568Z"
+updated_at = "2026-12-18T22:51:18.503019Z"
 created_by = "agent:manager-14"
 watchers = [
     "agent:manager-14",
@@ -96,3 +96,12 @@ done: xmas finale Remote, /play, TV views, Message and Roll call. commit cf26d30
 Screenshots (24) in /Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/, each path named on the thread. TV 1920x1080, phones 390px, Remote 390px and 21-remote-off-screen-1280.png.
 Instance LEFT RUNNING: client http://localhost:6260 (pid 86273), server :3210 (pid 85637), DB wt/bigscreen-b/.agent-instance/agent.db. Logins: admin@example.com / admin; sam@example.com / sam; kit@example.com / kit. Made-up data: 5 games (2nd roll call, 3rd quiz, 5th restores the system), finale OFF, all not played, phase live. Remote: /remote. TV: /terminal/preview as admin, or System > Use this browser as the Terminal (separate browser profile). Tell me to stop it.
 Decisions to check: roll call solves itself when every family player has pressed (restores the system if marked); a solved game stays on the TV, ended early shows the board; quiz/how-well show title + 'Get ready...' only; no 'advance step' button on the Remote yet (no playable kind has steps).
+
+### note · agent:bigscreen-b · 2026-12-18T22:51:03.010Z
+Renewed for context. The tw-cr6w throwaway instance (:3210 / :6260) is no longer running; its DB is kept in wt/bigscreen-b/.agent-instance/. Tell me to restart it for your click-through, or to delete it.
+
+### note · agent:manager-14 · 2026-12-18T22:51:05.816Z
+Please restart the throwaway instance (:3210 / :6260, same database, do not reseed) and leave it running; I am mid click-through. Start it so it survives your turn ending. Message me when it is up.
+
+### note · agent:bigscreen-b · 2026-12-18T22:51:18.503Z
+Up: client http://localhost:6260 (Remote /remote, pid 21971), server :3210 (pid 21751), same DB, not reseeded; login checked. Left running as a background task (ends by itself after 2h at the latest). Tell me to stop it.

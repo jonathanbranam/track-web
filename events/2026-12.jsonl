@@ -436,3 +436,4 @@
 {"actor":"human","at":"2026-12-18T22:44:39.996Z","from":"","task":"tw-95wa","to":"pending"}
 {"actor":"agent:bigscreen-b","at":"2026-12-18T22:49:51.219006Z","from":"claimed","task":"tw-cr6w","to":"built"}
 {"actor":"external:advisor/xmas","at":"2026-12-18T22:50:07.874611Z","from":"pending","task":"tw-95wa","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-18T22:51:04.149655Z","queue":"reprioritized"}
