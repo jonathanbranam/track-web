@@ -451,3 +451,4 @@
 {"actor":"agent:choose-games","at":"2026-12-18T23:40:34.487751Z","from":"claimed","task":"tw-h9mc","to":"built"}
 {"actor":"agent:manager-14","at":"2026-12-18T23:42:13.655377Z","from":"built","task":"tw-h9mc","to":"integrated"}
 {"actor":"agent:manager-14","at":"2026-12-18T23:42:30.633523Z","from":"open","task":"tw-uxsn","to":"planned"}
+{"actor":"agent:scan-order","at":"2026-12-18T23:53:07.080617Z","from":"claimed","task":"tw-uxsn","to":"built"}
