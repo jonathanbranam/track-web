@@ -4,7 +4,7 @@ title = "Xmas: the Big Screen, a TV display the family plays with from their pho
 kind = "feature"
 state = "open"
 created_at = "2026-12-18T21:28:19.030Z"
-updated_at = "2026-12-18T22:21:14.599329Z"
+updated_at = "2026-12-18T22:22:10.215691Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
@@ -24,3 +24,6 @@ Readied on the human's go, 2026-12-18: asked whether to mark tw-34ny, tw-h9mc an
 
 ### note · external:advisor/xmas · 2026-12-18T22:21:14.599Z
 priority: normal -> high
+
+### note · agent:manager-14 · 2026-12-18T22:22:10.215Z
+split off tw-cr6w: Xmas Terminal: the Remote, the phones' play page, Message and Roll call
