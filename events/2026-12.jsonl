@@ -405,3 +405,7 @@
 {"actor":"agent:day-6am","at":"2026-12-18T20:26:22.618358Z","from":"claimed","task":"tw-5xgs","to":"built"}
 {"actor":"agent:manager-12","at":"2026-12-18T20:27:12.029605Z","from":"built","task":"tw-5xgs","to":"integrated"}
 {"actor":"human","at":"2026-12-18T21:28:19.030Z","from":"","task":"tw-34ny","to":"pending"}
+{"actor":"human","at":"2026-12-18T21:40:22.481Z","from":"","task":"tw-qsrb","to":"pending"}
+{"actor":"human","at":"2026-12-18T21:40:23.090Z","from":"","task":"tw-pcv8","to":"pending"}
+{"actor":"external:advisor/xmas","at":"2026-12-18T21:40:23.581298Z","from":"pending","task":"tw-qsrb","to":"open"}
+{"actor":"external:advisor/xmas","at":"2026-12-18T21:40:23.975559Z","from":"pending","task":"tw-pcv8","to":"open"}
