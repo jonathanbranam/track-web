@@ -1,6 +1,6 @@
 ---
 id: tw-34ny
-title: "Xmas: the Big Screen, a TV display the family plays with from their phones"
+title: "Xmas: the GIFTNET Terminal, a TV display the family plays with from their phones"
 kind: feature
 created: 2026-12-18
 created_by: external:advisor/xmas
@@ -34,31 +34,42 @@ related: []
 
 Everything below is the advisor's proposal.
 
-## Name
+## Decided so far (2026-12-18)
 
-"System" is taken: the admin already has a System screen at `/system`. Proposed: **the Big Screen** for us and the code (`/screen`), while the TV itself presents as Rudy's **GIFTNET** terminal. Other options: Mainframe, Main Terminal, Mission Control.
+- **Name: the GIFTNET Terminal.** The human: "You said the GiftNet terminal. That's perfect. I think that's what we call it." Route `/terminal`. ("System" is already the admin settings page.)
+- **The human runs it and doesn't play:** "probably I'm just running it and not playing because I can't very well play a game that I know the answer to." A skill-based game could be different; none is planned.
+- **A button on the human's login, not a separate login:** "The choice we've had here is better to have it be a button." They are sending another advisor's notes (gift-puzzle), which add ideas and "don't override what we've discussed here".
+- **Still open:** how the human gets back to admin on that browser: sign in again (proposed), or a PIN. They asked how logging out would work; see the next sections.
 
 ## The parts
 
 | Part | Where | What it does |
 |---|---|---|
-| Big Screen | `/screen` on the TV's browser | Shows the current scene. Takes no input. |
+| Terminal | `/terminal` on the TV's browser | Shows the current scene. Takes no input. |
 | Remote | `/remote`, admin only, on the human's phone | Picks the scene, starts, pauses, next, blank, start over. |
 | Phones | `/play` for the family | Shows what this player can do now, or "look at the TV". |
 | Server | the existing Hono app and SQLite | Holds the one true state. Everything else asks it. |
 
 **Scenes:** the TV always shows one scene (idle, a message, a quiz, a puzzle). A scene is one module with the same few pieces: what the TV sees, what a given player sees, what a player may do, how time moves it on, a TV component and a phone component. A new game is a new scene, with no change to the plumbing.
 
-## Putting a browser in Big Screen mode
+## Putting a browser in Terminal mode
 
-1. The human signs in on the laptop or iPad and presses "Use this browser as the Big Screen" on the System screen.
-2. The server gives that browser a screen-only pass and **ends the admin login in it**. The pass can only read what the TV shows.
+1. The human signs in on the laptop or iPad and presses "Use this browser as the Terminal" on the System screen.
+2. The server gives that browser a display-only pass and **ends the admin login in it**. The pass can only read what the TV shows.
 3. The page fills the window, asks for full screen, keeps the display awake and unlocks sound. Browsers allow these only after a press, and this is the one press.
 4. The human can end the pass from the Remote. Using that browser as admin again means signing in again.
 
+What that means in the browser: today it holds one cookie, `sid`, the key to the human's account. The button's request, in one step, checks that key is the admin's, makes a new random pass, stores its hash, sends the pass back as a second cookie, deletes that `sid` session on the server and clears the cookie. The browser is left holding only the pass.
+
+- **Only the admin can make a pass**, so finding the `/terminal` address is no use: without a pass it shows nothing.
+- **Other devices are not affected.** The human's phone has its own session and stays signed in, which is what runs the Remote.
+- **Getting back in:** open the normal sign-in page in that browser and sign in as usual.
+- **Tip:** do this in a separate browser profile or a private window, so the laptop's everyday browser stays signed in to everything.
+- **If a PIN is wanted instead:** the server would mark the admin session locked, refuse it everything but the terminal, and unlock it on the PIN, with limited tries. It works, but it is more to build, and the account's key stays in the living room.
+
 **Why not stay signed in as admin:** that browser sits in the living room, and the admin pages show what every gift is and who it is for. One swipe back would show them. The `sid` cookie covers all of `*.branam.us`, so ending it signs that browser out of the other apps too.
 
-The pass: a random token in its own HttpOnly cookie for the xmas host only, stored as a hash, as sessions are. It is accepted by the screen route and nothing else.
+The pass: a random token in its own HttpOnly cookie for the xmas host only, stored as a hash, as sessions are. It is accepted by the terminal route and nothing else.
 
 ## Live updates: polling
 
@@ -79,9 +90,9 @@ The pass: a random token in its own HttpOnly cookie for the xmas host only, stor
 
 ## Data
 
-- `xmas_screen`: one row with the scene, its step, its settings and state (JSON), the version and when the step ends.
-- `xmas_screen_actions`: what each player did (run, step, user, value, time), one per player and step unless the scene allows more.
-- `xmas_screen_passes`: hashed passes, when made, last seen, ended.
+- `xmas_terminal`: one row with the scene, its step, its settings and state (JSON), the version and when the step ends.
+- `xmas_terminal_actions`: what each player did (run, step, user, value, time), one per player and step unless the scene allows more.
+- `xmas_terminal_passes`: hashed passes, when made, last seen, ended.
 
 One display and one scene at a time. No rooms or join codes: the family is already signed in. The `game_rooms` tables in the games app solve a different problem and aren't reused.
 
@@ -101,12 +112,12 @@ One display and one scene at a time. No rooms or join codes: the family is alrea
 
 ## First version (this ticket)
 
-1. Big Screen mode, the pass, the Remote, and the phones' `/play` page with a banner that sends players there when a scene wants them.
+1. Terminal mode, the pass, the Remote, and the phones' `/play` page with a banner that sends players there when a scene wants them.
 2. Three scenes: **Idle** (GIFTNET status and lines from Rudy), **Message** (text typed on the Remote) and **Roll call** (everyone presses a button on their phone and their name lights up on the TV).
 
 Roll call is the test: if it feels right in the living room, the plumbing is ready for real games. It should work in both the live and the present-opening phases.
 
-Admin can preview the TV view in a normal tab without turning the browser into the Big Screen.
+Admin can preview the TV view in a normal tab without turning the browser into the Terminal.
 
 ## Games after that, each its own ticket
 
@@ -117,7 +128,6 @@ Admin can preview the TV view in a normal tab without turning the browser into t
 
 ## Questions for the human
 
-1. Is "the Big Screen" the name?
+1. Is signing in again on that browser fine, or is a PIN wanted?
 2. When is the finale, and which game matters most for it?
 3. Will anyone without an account play (grandparents, guests)? They would need a join code.
-4. Does the human play too, or only run it from the Remote?
