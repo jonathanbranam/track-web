@@ -23,6 +23,7 @@ import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
 import { addXmasTerminalRoutes } from './xmasTerminal'
 import { addXmasFinaleRoutes } from './xmasFinale'
+import { addXmasFinalePlayRoutes, playsFinale } from './xmasFinalePlay'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -172,8 +173,16 @@ export function createXmasRouter(
   router.get('/phase', (c) => {
     // For the banner on every screen; the field is absent without a fake date.
     const devToday = fakeToday(xmasRepo)
-    return c.json({ live: isLive(), opening: xmasRepo.getSystemSettings().phase === 'opening', ...(devToday && { devToday }) })
+    return c.json({
+      live: isLive(),
+      opening: xmasRepo.getSystemSettings().phase === 'opening',
+      ...(devToday && { devToday }),
+      // Absent unless the finale is on and the caller plays in it.
+      ...(playsFinale(xmasRepo, c.get('userId')) && { finale: true }),
+    })
   })
+
+  addXmasFinalePlayRoutes(router, xmasRepo)
 
   router.get('/system', (c) => c.json(systemPage(todayStage())))
 

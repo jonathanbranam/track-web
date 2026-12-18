@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import DevTodayBanner from './DevTodayBanner'
@@ -33,10 +33,17 @@ import SnowAdminPage from './admin/SnowflakesPage'
 import DayPage from './calendar/DayPage'
 import ConnAdminPage from './admin/ConnectionsPage'
 import OpeningPage from './admin/OpeningPage'
-import { useLive } from './player/usePhase'
+import { useLive, usePhase } from './player/usePhase'
+import { usePolled } from './player/poll'
+import { getPhase } from './player/api'
 import { useTheme } from './theme'
 import TerminalPage from './terminal/TerminalPage'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
+
+// The finale's screens are fetched only when wanted.
+const RemotePage = lazy(() => import('./finale/RemotePage'))
+const PlayPage = lazy(() => import('./finale/PlayPage'))
+const FinaleBanner = lazy(() => import('./finale/FinaleBanner'))
 
 const giftIcon = (
   <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -53,6 +60,30 @@ function Gated({ viewAs, children }: { viewAs?: number; children: React.ReactNod
   if (isAdmin(userId) && viewAs === undefined) return children
   if (live === undefined) return null
   return live ? children : <Navigate to="/" replace />
+}
+
+// Looks like any unknown address unless the server says the finale is on.
+function Play() {
+  const phase = usePhase()
+  if (phase === undefined) return null
+  return phase.finale ? (
+    <Suspense fallback={null}>
+      <PlayPage />
+    </Suspense>
+  ) : (
+    <Navigate to="/" replace />
+  )
+}
+
+// Asked every few seconds, so a phone left open hears that the finale has begun.
+function PlayBanner() {
+  const { pathname } = useLocation()
+  const { data } = usePolled(() => getPhase(), pathname, 10_000)
+  return data?.finale && pathname !== '/play' ? (
+    <Suspense fallback={null}>
+      <FinaleBanner />
+    </Suspense>
+  ) : null
 }
 
 // Remounting the game is how a trial starts over.
@@ -94,6 +125,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/tags" className={navClass}>Tags</NavLink>
               <NavLink to="/write" className={navClass}>Write</NavLink>
               <NavLink to="/system" className={navClass}>System</NavLink>
+              <NavLink to="/remote" className={navClass}>Remote</NavLink>
               <NavLink to="/opening" className={navClass}>Opening</NavLink>
               <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
               <NavLink to="/clues" className={navClass}>Clues</NavLink>
@@ -116,6 +148,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
         )}
         <DevTodayBanner />
         <div className="flex-1 min-h-0 overflow-auto">
+          {userId !== null && !isAdmin(userId) && <PlayBanner />}
           {userId !== null && <Banner viewAs={viewAs?.userId} player={!isAdmin(userId) || !!viewAs} />}
           {children}
         </div>
@@ -194,6 +227,10 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && (
           <Route path="/snowflakes/:date/try" element={page(<Trial>{(restart) => <SnowflakePage trial onRestart={restart} />}</Trial>)} />
         )}
+        {isAdmin(userId) && !viewAs && (
+          <Route path="/remote" element={page(<Suspense fallback={null}><RemotePage /></Suspense>)} />
+        )}
+        <Route path="/play" element={page(<Play />)} />
         <Route path="/snowflake" element={gated(<SnowflakeListPage viewAs={viewAs?.userId} />)} />
         <Route path="/snowflake/:date" element={gated(<SnowflakePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />

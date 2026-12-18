@@ -1,0 +1,28 @@
+/* The finale's TV views, inside the Terminal's .tv frame (terminal.css). */
+.tv-scene { align-items: center; justify-content: center; gap: 0.8em; text-align: center; overflow: hidden; }
+.tv .tv-heading { font-size: 2.6em; margin: 0; overflow-wrap: anywhere; }
+.tv-say {
+  font-size: 2em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  min-height: 0;
+  max-width: 100%;
+}
+.tv-say-small { font-size: 1.3em; }
+.tv-tally { font-size: 1.6em; font-weight: 700; color: var(--term-ok); }
+.tv-roll { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8em; width: 100%; }
+.tv-roll li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 10em;
+  max-width: 100%;
+  padding: 0.6em;
+  border: 3px solid var(--tile-border);
+  border-radius: 0.5em;
+  color: var(--term-muted);
+  font-size: 1.4em;
+}
+.tv-roll li span:first-child { max-width: 100%; font-size: 1.2em; font-weight: 700; }
+.tv-roll li.tv-roll-here { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-fg); box-shadow: 0 0 1em var(--hit-border); }

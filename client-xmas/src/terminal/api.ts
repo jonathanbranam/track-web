@@ -1,3 +1,4 @@
+import type { TvScreen } from '../finale/api'
 import type { Theme } from '../theme'
 
 export interface Puzzle {
@@ -17,6 +18,8 @@ export interface BoardDay {
 
 /** What the server tells the TV (src/routes/xmasTerminal.ts). */
 export interface Board {
+  /** Only while the finale is on and the board is asked for. */
+  finale?: { screen: 'board' }
   phase: 'prelaunch' | 'live' | 'opening'
   theme: Theme
   stage: 1 | 2 | 3 | 4
@@ -40,7 +43,7 @@ export interface Board {
 }
 
 /** Null when this browser may not see the board: no pass, or it was disconnected. */
-export async function getBoard(preview: boolean): Promise<Board | null> {
+export async function getBoard(preview: boolean): Promise<Board | TvScreen | null> {
   const res = await fetch(preview ? '/api/xmas/admin/terminal/board' : '/api/xmas/terminal', {
     credentials: 'include',
     // A request that hangs must count as unreachable.
@@ -48,5 +51,5 @@ export async function getBoard(preview: boolean): Promise<Board | null> {
   })
   if (res.status === 401 || res.status === 403) return null
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
-  return (await res.json()) as Board
+  return (await res.json()) as Board | TvScreen
 }

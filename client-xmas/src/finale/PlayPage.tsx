@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import { usePolled } from '../player/poll'
+import { getPlay, sendAction, type PlayView } from './api'
+import { KIND_VIEWS } from './kinds'
+
+const WATCHING_MS = 10_000
+const PLAYING_MS = 2_000
+
+/** The family's phones during the finale: what they can do now, or look at the TV. */
+export default function PlayPage() {
+  // Bumped to ask again at once.
+  const [round, setRound] = useState(0)
+  const [ms, setMs] = useState(PLAYING_MS)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
+  const { data, error } = usePolled(
+    async () => {
+      const view = await getPlay()
+      // Slower while there is nothing to do, but soon enough to catch the next game.
+      setMs(view?.screen === 'game' && !view.solved ? PLAYING_MS : WATCHING_MS / 2)
+      return view
+    },
+    `${round}:${ms}`,
+    ms
+  )
+
+  if (data === null) return <Navigate to="/" replace />
+  if (data === undefined) return <p className="p-4">{error ? 'Waiting for signal...' : 'Connecting...'}</p>
+
+  const send = async (view: Extract<PlayView, { screen: 'game' }>, value: string) => {
+    setBusy(true)
+    setFailed('')
+    try {
+      await sendAction(view, value)
+    } catch {
+      setFailed("That didn't get through. Try again.")
+    }
+    setBusy(false)
+    setRound((n) => n + 1)
+  }
+
+  const Game = data.screen === 'game' ? KIND_VIEWS[data.kind]?.Phone : undefined
+  return (
+    <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
+      {data.screen === 'game' && Game ? (
+        <>
+          <h1 className="text-2xl font-bold">{data.title}</h1>
+          <Game key={`${data.gameId}:${data.run}:${data.step}`} data={data.data} solved={data.solved} busy={busy} send={(value) => send(data, value)} />
+        </>
+      ) : (
+        <p className="py-12 text-2xl font-bold">Look at the TV.</p>
+      )}
+      {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
+    </main>
+  )
+}

@@ -1,0 +1,276 @@
+import { useState } from 'react'
+import { usePolled } from '../player/poll'
+import { remoteRequest, type RemoteGame, type RemoteView, type Status } from './remoteApi'
+
+const POLL_MS = 2_000
+
+const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know' }
+const STATUS_NAMES: Record<Status, string> = {
+  'not-played': 'Not played',
+  running: 'Running',
+  solved: 'Solved',
+  'ended-early': 'Ended early',
+  skipped: 'Skipped',
+}
+const STATUS_COLORS: Record<Status, string> = {
+  'not-played': 'bg-gray-700',
+  running: 'bg-blue-700',
+  solved: 'bg-green-700',
+  'ended-early': 'bg-amber-700',
+  skipped: 'bg-gray-600',
+}
+
+const PLAIN = 'rounded-lg bg-gray-700 px-3 py-2 disabled:opacity-40'
+const MAIN = 'rounded-lg bg-violet-600 px-3 py-2 font-semibold disabled:opacity-40'
+const GOOD = 'rounded-lg bg-green-700 px-3 py-2 font-semibold text-white disabled:opacity-40'
+const BAD = 'rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-40'
+
+const over = (game: RemoteGame) => game.status === 'solved' || game.status === 'ended-early'
+
+const Badge = ({ status }: { status: Status }) => (
+  <span className={`rounded px-2 py-0.5 text-xs text-white ${STATUS_COLORS[status]}`}>{STATUS_NAMES[status]}</span>
+)
+
+const load = async () => {
+  const [view, pass] = await Promise.all([
+    remoteRequest<RemoteView>('/finale'),
+    remoteRequest<{ connectedAt: string | null }>('/terminal'),
+  ])
+  return { view, connectedAt: pass.connectedAt }
+}
+
+// The words of a message game, typed or changed while it is up or before.
+function MessageText({ game, save, busy }: { game: RemoteGame; save: (text: string) => void; busy: boolean }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const text = draft ?? game.text
+  return (
+    <div className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1 text-sm text-gray-300">
+        Words on the TV
+        <textarea
+          className="rounded-lg border border-gray-600 bg-gray-900 p-2 text-base text-white"
+          rows={3}
+          maxLength={2000}
+          value={text}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      </label>
+      <button type="button" className={`${PLAIN} self-start`} disabled={busy || text.trim() === game.text} onClick={() => save(text)}>
+        Save words
+      </button>
+    </div>
+  )
+}
+
+/** The finale's Remote: the switch, what the TV shows and the list of games. */
+export default function RemotePage() {
+  const [round, setRound] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const { data, error } = usePolled(load, round, POLL_MS)
+
+  if (!data) return <p className="p-4">{error || 'Loading...'}</p>
+  const { view, connectedAt } = data
+  const { on, games, screen } = view
+  const current = games.find((g) => g.id === view.currentGameId)
+  const next = games.find((g) => g.id === view.nextGameId)
+  const offScreen = games.filter((g) => g.status === 'running' && g.id !== view.currentGameId)
+  const currentRunning = current?.status === 'running'
+
+  const run = async (path: string, method = 'POST', body?: unknown) => {
+    setBusy(true)
+    setMessage('')
+    try {
+      await remoteRequest(path, method, body)
+    } catch (e) {
+      setMessage((e as Error).message)
+    }
+    setRound((n) => n + 1)
+    setBusy(false)
+  }
+  const act = (game: RemoteGame, what: string) => run(`/finale/games/${game.id}/${what}`)
+  const ask = (question: string, then: () => void) => window.confirm(question) && then()
+
+  const notRestored = (game: RemoteGame, doing: string) => `"${game.title}" restores the system when solved. ${doing} will NOT restore it.`
+  const finish = (game: RemoteGame) =>
+    game.restoreSystem ? ask(`Finish "${game.title}" as solved? This RESTORES THE SYSTEM.`, () => act(game, 'finish')) : act(game, 'finish')
+  const end = (game: RemoteGame, what: 'end' | 'end-and-next') =>
+    game.restoreSystem ? ask(`${notRestored(game, 'Ending it early')} End it?`, () => act(game, what)) : act(game, what)
+  const skip = (game: RemoteGame) =>
+    game.restoreSystem ? ask(`${notRestored(game, 'Skipping it')} Skip it?`, () => act(game, 'skip')) : act(game, 'skip')
+  const skipAhead = (game: RemoteGame) => {
+    const marked = games.slice(0, games.indexOf(game)).find((g) => g.status === 'not-played' && g.restoreSystem)
+    return marked ? ask(`${notRestored(marked, 'Skipping it')} Skip ahead?`, () => act(game, 'skip-ahead')) : act(game, 'skip-ahead')
+  }
+  const restart = (game: RemoteGame) => ask(`Start "${game.title}" over? Its progress is lost.`, () => act(game, 'restart'))
+  const move = (from: number, to: number) => {
+    const ids = games.map((g) => g.id)
+    ids.splice(to, 0, ...ids.splice(from, 1))
+    run('/finale/games/order', 'PUT', { ids })
+  }
+  const saveText = (game: RemoteGame, text: string) => run(`/finale/games/${game.id}`, 'PUT', { text })
+  const off = busy || !on
+
+  const onTv =
+    screen === 'off'
+      ? 'the status board (the finale is off)'
+      : screen === 'begun'
+        ? '"The finale has begun"'
+        : screen === 'board'
+          ? 'the status board'
+          : `"${current?.title}"`
+
+  return (
+    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-4">
+      <h1 className="text-xl font-bold">Remote</h1>
+      <label className={`flex items-center gap-3 rounded-lg border-2 p-3 ${on ? 'border-green-400 bg-green-900' : 'border-gray-600 bg-gray-800'}`}>
+        <input
+          type="checkbox"
+          role="switch"
+          className="size-5"
+          checked={on}
+          disabled={busy}
+          onChange={() =>
+            ask(
+              on
+                ? 'Turn the finale off? Phones lose it and the TV goes back to the status board. Progress is kept.'
+                : 'Start the finale? Phones get the banner and the TV says it has begun. No game starts.',
+              () => run('/finale', 'PUT', { on: !on })
+            )
+          }
+        />
+        <span>
+          <span className="block font-semibold">The finale is {on ? 'on' : 'off'}</span>
+          <span className="block text-sm text-gray-300">{on ? 'The family can play.' : 'The family sees nothing of it.'}</span>
+        </span>
+      </label>
+
+      <p>
+        On the TV: <strong>{onTv}</strong>
+      </p>
+      {(message || error) && (
+        <p role="alert" className="sticky top-0 z-10 rounded-lg bg-amber-400 p-3 text-gray-900">
+          {message || `Not up to date: ${error}`}
+        </p>
+      )}
+
+      {offScreen.map((game) => (
+        <section key={game.id} className="flex flex-col gap-2 rounded-lg border-2 border-amber-400 p-3">
+          <p className="font-semibold text-amber-300">Still running, NOT on the TV: {game.title}</p>
+          <p className="text-sm text-gray-300">Next never goes back to it.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={MAIN} disabled={off} onClick={() => act(game, 'start')}>Back to it</button>
+            <button type="button" className={GOOD} disabled={off} onClick={() => finish(game)}>Finish (solved)</button>
+            <button type="button" className={BAD} disabled={off} onClick={() => end(game, 'end')}>End early</button>
+          </div>
+        </section>
+      ))}
+
+      {on && current && (
+        <section aria-label="Current game" className="flex flex-col gap-3 rounded-lg border-2 border-blue-400 bg-gray-800 p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-bold">{current.title}</h2>
+            <Badge status={current.status} />
+            <span className="text-sm text-gray-300">{KIND_NAMES[current.kind]}</span>
+          </div>
+          {!current.playable && <p className="text-sm text-amber-300">This kind can't be played yet: the TV shows only its title.</p>}
+          {current.restoreSystem && (
+            <p className="text-sm text-amber-300">Solving or finishing this game restores the system. Ending or skipping it does not.</p>
+          )}
+          {current.kind === 'message' && <MessageText key={current.id} game={current} busy={busy} save={(t) => saveText(current, t)} />}
+          {currentRunning && (
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className={GOOD} disabled={off} onClick={() => finish(current)}>Finish (solved)</button>
+              <button type="button" className={BAD} disabled={off} onClick={() => end(current, 'end')}>End early</button>
+              <button type="button" className={`${BAD} col-span-2`} disabled={off} onClick={() => end(current, 'end-and-next')}>
+                End and go to the next
+              </button>
+            </div>
+          )}
+          <button type="button" className={`${PLAIN} self-start`} disabled={off} onClick={() => restart(current)}>Start over</button>
+        </section>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <button type="button" className={`${MAIN} py-4 text-lg`} disabled={off || !next || currentRunning} onClick={() => run('/finale/next')}>
+          {next ? `Next: ${next.title}` : 'No more games to play'}
+        </button>
+        {on && currentRunning && next && <p className="text-sm text-gray-400">Next waits until the game on the TV is over.</p>}
+        <button type="button" className={PLAIN} disabled={off || screen === 'board'} onClick={() => run('/finale/board')}>
+          Show the status board
+        </button>
+      </div>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">Games, in order</h2>
+        {games.length === 0 && <p className="text-gray-400">No games yet. They are built through the admin API.</p>}
+        <ol className="flex flex-col gap-2">
+          {games.map((game, i) => (
+            <li key={game.id} className={`flex flex-col gap-2 rounded-lg border p-3 ${game.id === view.currentGameId ? 'border-blue-400' : 'border-gray-700'}`}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold break-words">{i + 1}. {game.title}</p>
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-gray-400">
+                    <Badge status={game.status} />
+                    {KIND_NAMES[game.kind]}
+                    {!game.playable && <span className="text-amber-300">not playable yet</span>}
+                    {game.restoreSystem && <span className="text-amber-300">restores the system</span>}
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <button type="button" className={PLAIN} aria-label={`Move ${game.title} up`} disabled={busy || i === 0} onClick={() => move(i, i - 1)}>Up</button>
+                  <button type="button" className={PLAIN} aria-label={`Move ${game.title} down`} disabled={busy || i === games.length - 1} onClick={() => move(i, i + 1)}>Down</button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 text-sm">
+                {over(game) && <button type="button" className={PLAIN} disabled={off} onClick={() => restart(game)}>Start over</button>}
+                {(game.status === 'not-played' || game.status === 'skipped') && (
+                  <>
+                    <button type="button" className={MAIN} disabled={off} onClick={() => act(game, 'start')}>Start</button>
+                    {game.status === 'skipped' ? (
+                      <button type="button" className={PLAIN} disabled={off} onClick={() => act(game, 'unskip')}>Bring back</button>
+                    ) : (
+                      <button type="button" className={PLAIN} disabled={off} onClick={() => skip(game)}>Skip</button>
+                    )}
+                    {game.id !== view.nextGameId && (
+                      <button type="button" className={PLAIN} disabled={off} onClick={() => skipAhead(game)}>Skip to here</button>
+                    )}
+                  </>
+                )}
+              </div>
+              {game.kind === 'message' && game.id !== view.currentGameId && (
+                <details>
+                  <summary className="text-sm text-gray-300">Words</summary>
+                  <MessageText game={game} busy={busy} save={(t) => saveText(game, t)} />
+                </details>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="flex flex-col gap-2 border-t border-gray-700 pt-4">
+        <a href="/terminal/preview" target="_blank" rel="noreferrer" className="rounded-lg border border-gray-600 px-3 py-2 text-center">
+          Preview the TV in a new tab
+        </a>
+        <button
+          type="button"
+          className={BAD}
+          disabled={busy}
+          onClick={() => ask('Start everything over? Every game goes back to not played.', () => run('/finale/reset'))}
+        >
+          Start everything over
+        </button>
+        <p className="text-sm text-gray-400">{connectedAt ? 'A TV is connected.' : 'No TV is connected.'}</p>
+        <button
+          type="button"
+          className={PLAIN}
+          disabled={busy || !connectedAt}
+          onClick={() => ask('End the TV pass? The TV goes blank.', () => run('/terminal', 'DELETE'))}
+        >
+          End the TV pass
+        </button>
+      </section>
+    </main>
+  )
+}

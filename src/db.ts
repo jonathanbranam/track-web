@@ -102,6 +102,7 @@ export const TABLE_NAMES = [
   'xmas_finale_games',
   'xmas_finale_runs',
   'xmas_finale',
+  'xmas_finale_actions',
 ] as const
 
 type Migration = {
@@ -1513,6 +1514,24 @@ export const MIGRATIONS: Migration[] = [
           is_on           INTEGER NOT NULL DEFAULT 0,
           current_game_id INTEGER REFERENCES xmas_finale_games(id) ON DELETE SET NULL
         );
+      `)
+    },
+  },
+  {
+    // What each player did in a finale game's run (cleared with the run), and
+    // whether the human has asked the TV for the status board.
+    id: '0071_xmas_finale_actions',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_finale_actions (
+          game_id INTEGER NOT NULL REFERENCES xmas_finale_runs(game_id) ON DELETE CASCADE,
+          step    INTEGER NOT NULL,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          value   TEXT NOT NULL,
+          at      TEXT NOT NULL,
+          PRIMARY KEY (game_id, step, user_id)
+        );
+        ALTER TABLE xmas_finale ADD COLUMN board INTEGER NOT NULL DEFAULT 0;
       `)
     },
   },

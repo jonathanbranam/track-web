@@ -967,3 +967,39 @@ only when a marked game is solved. All state survives a server restart.
 - **WHEN** a game marked "restores the system" is skipped or ended early
 - **THEN** the restore switch is left as it was
 
+### Requirement: Finale screens and play
+**App**: xmas
+
+While the finale is on, the admin SHALL run it from `/remote` (switch, list,
+current game, every Remote action, a message's words, the status board, start
+everything over, ending the TV pass). The Remote SHALL show any game still
+running off screen with a way back to it or to end it, and SHALL say when
+skipping or ending a game that restores the system. The Terminal and its admin
+preview SHALL show that the finale has begun (until a game is started), the game
+on the screen (a solved one stays), or the status board (when asked for, or after
+a game is ended early). Family players SHALL get a banner to `/play`, which
+offers what they can do now or says to look at the TV. Players and the TV SHALL
+NOT be told the list, how many games are left, or anything of a game not on the
+screen; `quiz` and `how-well` are not playable yet and SHALL show no question,
+choice or answer. The server is the one truth: screens poll, repeated or old
+taps change nothing, and no background timer runs.
+
+While the finale is off, nothing a player or the Terminal is sent SHALL mention
+it, and `/play` SHALL behave as an unknown address.
+
+#### Scenario: Message
+- **WHEN** a message game is on the screen and its words are changed on the Remote
+- **THEN** the TV shows the new words
+
+#### Scenario: Roll call
+- **WHEN** a family player presses their button, in the live or opening phase
+- **THEN** their name lights up on the TV
+- **AND** when every family player has pressed, the game is solved
+
+#### Scenario: Restart mid-game
+- **WHEN** the server restarts while a game is running
+- **THEN** the game and what players have done are as before
+
+#### Scenario: Off
+- **WHEN** the finale is off and a player asks for `/play`
+- **THEN** they are sent home as from any unknown address

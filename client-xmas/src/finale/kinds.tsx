@@ -1,0 +1,71 @@
+// The screens of each playable game kind, matching the server's
+// src/utils/xmasFinaleKinds.ts, which says what `data` holds. A kind with no
+// entry can't be played yet: the TV shows its title and nothing else.
+import type { ComponentType } from 'react'
+import type { Kind } from './api'
+
+interface TvProps {
+  data: any
+  solved: boolean
+}
+
+interface PhoneProps extends TvProps {
+  /** Send this player's action for the step on show. */
+  send: (value: string) => void
+  busy: boolean
+}
+
+interface KindViews {
+  Tv: ComponentType<TvProps>
+  Phone: ComponentType<PhoneProps>
+}
+
+function MessageTv({ data }: TvProps) {
+  return <p className="tv-say">{data.text}</p>
+}
+
+function MessagePhone() {
+  return <p className="text-lg">Look at the TV.</p>
+}
+
+function RollCallTv({ data, solved }: TvProps) {
+  const players = data.players as { name: string; here: boolean }[]
+  return (
+    <>
+      {data.text && <p className="tv-say tv-say-small">{data.text}</p>}
+      <p className="tv-tally" role="status">
+        {solved ? 'Everyone is here!' : `${players.filter((p) => p.here).length} of ${players.length} here`}
+      </p>
+      <ul className="tv-roll">
+        {players.map((p) => (
+          <li key={p.name} className={p.here ? 'tv-roll-here' : ''}>
+            <span className="tv-name">{p.name}</span>
+            <span>{p.here ? 'HERE' : '...'}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function RollCallPhone({ data, solved, send, busy }: PhoneProps) {
+  return (
+    <>
+      {data.text && <p className="whitespace-pre-wrap">{data.text}</p>}
+      {data.here || solved ? (
+        <p role="status" className="rounded-xl border-2 border-green-400 p-6 text-xl font-bold">
+          {solved ? 'Everyone is here!' : "You're in. Watch your name light up on the TV."}
+        </p>
+      ) : (
+        <button type="button" className="rounded-2xl bg-red-700 py-12 text-3xl font-bold text-white disabled:opacity-50" disabled={busy} onClick={() => send('here')}>
+          I'm here
+        </button>
+      )}
+    </>
+  )
+}
+
+export const KIND_VIEWS: Partial<Record<Kind, KindViews>> = {
+  message: { Tv: MessageTv, Phone: MessagePhone },
+  'roll-call': { Tv: RollCallTv, Phone: RollCallPhone },
+}

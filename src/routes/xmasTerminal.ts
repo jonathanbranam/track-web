@@ -2,7 +2,7 @@
 // The TV is in plain view of everyone, so the board is built field by field from
 // an allow-list: never a password, group, bonus or clue word, a clue that some
 // family member lacks, or anything about a gift but the public counts.
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
 import { createRequireAdminMiddleware } from '../middleware/auth'
 import type { ISessionRepository, IXmasRepository, XmasPlayer } from '../repositories/interfaces'
@@ -20,6 +20,7 @@ import { receivedClues } from './xmasClueList'
 import { isReleasedGrid } from './xmasConnections'
 import { createXmasGame } from './xmasGame'
 import { toOpen } from './xmasPresents'
+import { tvFinale, versioned } from './xmasFinalePlay'
 import { isReleasedSnowflake, snowStandingOf } from './xmasSnowflake'
 
 export const TERMINAL_COOKIE = 'xmas_terminal'
@@ -149,6 +150,17 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
   }
 }
 
+// The board as it is, until the finale is on: then what the finale has on the
+// screen, with the board's figures only when the board is showing.
+function sendTerminal(c: Context<AppEnv>, xmasRepo: IXmasRepository, game: Game) {
+  const finale = tvFinale(xmasRepo)
+  if (!finale) return c.json(terminalBoard(xmasRepo, game))
+  if (finale.screen === 'board') return versioned(c, { ...terminalBoard(xmasRepo, game), finale })
+  const settings = xmasRepo.getSystemSettings()
+  const { theme, systemName } = settings
+  return versioned(c, { theme, systemName, stage: xmasStage(xmasDate(xmasNow(xmasRepo)), settings), finale })
+}
+
 /** The pass's one route. Mount before auth: a session or API token is no use here. */
 export function createXmasTerminalRouter(xmasRepo: IXmasRepository) {
   const router = new Hono<AppEnv>()
@@ -157,7 +169,7 @@ export function createXmasTerminalRouter(xmasRepo: IXmasRepository) {
     c.header('Cache-Control', 'no-store')
     const pass = getCookie(c, TERMINAL_COOKIE)
     if (!pass || !xmasRepo.terminal.matches(hashSessionToken(pass))) return c.json({ error: 'Unauthorized' }, 401)
-    return c.json(terminalBoard(xmasRepo, game))
+    return sendTerminal(c, xmasRepo, game)
   })
   return router
 }
@@ -191,5 +203,5 @@ export function addXmasTerminalRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRepos
   })
 
   // The same board in an ordinary admin tab.
-  router.get('/admin/terminal/board', (c) => c.json(terminalBoard(xmasRepo, game)))
+  router.get('/admin/terminal/board', (c) => sendTerminal(c, xmasRepo, game))
 }

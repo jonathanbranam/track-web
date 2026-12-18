@@ -1335,6 +1335,12 @@ export interface IXmasFinaleRepository {
   /** The game the TV shows, or null for the status board. */
   currentGameId(): number | null
   setCurrent(gameId: number | null): void
+  /** Whether the human asked for the status board since the last game was put up. */
+  boardShown(): boolean
+  showBoard(): void
+  /** One per player and step: a repeat changes nothing. */
+  addAction(gameId: number, step: number, userId: number, value: string): void
+  listActions(gameId: number, step: number): { userId: number; value: string }[]
   listGames(): XmasFinaleGame[]
   getGame(id: number): XmasFinaleGame | null
   /** Adds at the end of the list. */

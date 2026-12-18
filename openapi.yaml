@@ -5703,8 +5703,45 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ live: boolean, opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set" }
+        "200": { description: "{ live: boolean, opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set. finale: true only while the finale is on and the caller is a family player" }
         "401": { description: Not logged in }
+
+  /api/xmas/play:
+    get:
+      summary: What this family player's phone can do in the finale (poll; ETag)
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ screen: watch } or { screen: game, gameId, run, step, kind, title, solved, data } (data by kind: message {}, roll-call { text, here })" }
+        "304": { description: Unchanged since the If-None-Match ETag }
+        "401": { description: Not logged in }
+        "404": { description: "The finale is off, or the caller is not a family player" }
+    post:
+      summary: A player's action in the game on the screen; repeats and old taps change nothing
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [gameId, run, step, value]
+              properties:
+                gameId: { type: integer }
+                run: { type: string, description: "As GET gave it" }
+                step: { type: integer }
+                value: { type: string, description: 'roll-call: "here"' }
+      responses:
+        "200": { description: "The player's view now (see GET)" }
+        "400": { description: Bad body }
+        "401": { description: Not logged in }
+        "404": { description: "The finale is off, or the caller is not a family player" }
 
   /api/xmas/terminal:
     get:
@@ -5723,6 +5760,12 @@ paths:
             puzzles: [{ kind: word|connections|snowflake, part, solvers }],
             clues: { found, latest: { name } or null, shared } } }.
             Never a puzzle word, a clue some family member lacks, or a gift detail.
+            While the finale is on the answer has a finale field and an ETag (If-None-Match gives 304):
+            finale { screen: board } adds to the board above; otherwise the body is only
+            { theme, stage, systemName, finale }, with finale { screen: begun } or
+            { screen: game, kind, title, solved, data } (data by kind: message { text },
+            roll-call { text, players: [{ name, here }] }, null for a kind not yet playable).
+        "304": { description: Unchanged (finale on only) }
         "401": { description: No pass, or it was disconnected }
 
   /api/xmas/admin/terminal:
@@ -5776,7 +5819,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ on, currentGameId (null: the TV shows the status board), nextGameId (first not-played, or null), games: [{ id, kind, title, restoreSystem, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }] } in play order" }
+        "200": { description: "{ on, currentGameId (null: no game is on the screen), screen: off|begun|board|game (what the TV shows), nextGameId (first not-played, or null), games: [{ id, kind, title, text, playable, restoreSystem, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }] } in play order" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
     put:

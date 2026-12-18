@@ -51,7 +51,8 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
     this.db
       .prepare(
         `INSERT INTO xmas_finale (id, is_on) VALUES (1, @on) ON CONFLICT(id) DO UPDATE SET
-           is_on = @on, current_game_id = CASE WHEN @on = 1 THEN current_game_id END`
+           is_on = @on, current_game_id = CASE WHEN @on = 1 THEN current_game_id END,
+           board = CASE WHEN @on = 1 THEN board ELSE 0 END`
       )
       .run({ on: on ? 1 : 0 })
   }
@@ -63,9 +64,31 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   setCurrent(gameId: number | null): void {
     this.db
       .prepare(
-        'INSERT INTO xmas_finale (id, current_game_id) VALUES (1, @gameId) ON CONFLICT(id) DO UPDATE SET current_game_id = @gameId'
+        'INSERT INTO xmas_finale (id, current_game_id) VALUES (1, @gameId) ON CONFLICT(id) DO UPDATE SET current_game_id = @gameId, board = 0'
       )
       .run({ gameId })
+  }
+
+  boardShown(): boolean {
+    return this.db.prepare('SELECT board FROM xmas_finale WHERE id = 1').pluck().get() === 1
+  }
+
+  showBoard(): void {
+    this.db
+      .prepare('INSERT INTO xmas_finale (id, board) VALUES (1, 1) ON CONFLICT(id) DO UPDATE SET current_game_id = NULL, board = 1')
+      .run()
+  }
+
+  addAction(gameId: number, step: number, userId: number, value: string): void {
+    this.db
+      .prepare('INSERT OR IGNORE INTO xmas_finale_actions (game_id, step, user_id, value, at) VALUES (?, ?, ?, ?, ?)')
+      .run(gameId, step, userId, value, new Date().toISOString())
+  }
+
+  listActions(gameId: number, step: number): { userId: number; value: string }[] {
+    return this.db
+      .prepare('SELECT user_id AS userId, value FROM xmas_finale_actions WHERE game_id = ? AND step = ? ORDER BY at')
+      .all(gameId, step) as { userId: number; value: string }[]
   }
 
   listGames(): XmasFinaleGame[] {
@@ -103,9 +126,12 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   }
 
   startRun(gameId: number): void {
-    this.db
-      .prepare("INSERT OR REPLACE INTO xmas_finale_runs (game_id, status, step, started_at) VALUES (?, 'running', 0, ?)")
-      .run(gameId, new Date().toISOString())
+    this.db.transaction(() => {
+      this.db.prepare('DELETE FROM xmas_finale_actions WHERE game_id = ?').run(gameId)
+      this.db
+        .prepare("INSERT OR REPLACE INTO xmas_finale_runs (game_id, status, step, started_at) VALUES (?, 'running', 0, ?)")
+        .run(gameId, new Date().toISOString())
+    })()
   }
 
   advanceRun(gameId: number): void {
@@ -129,7 +155,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   clearRuns(): void {
     this.db.transaction(() => {
       this.db.prepare('DELETE FROM xmas_finale_runs').run()
-      this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL').run()
+      this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL, board = 0').run()
     })()
   }
 }

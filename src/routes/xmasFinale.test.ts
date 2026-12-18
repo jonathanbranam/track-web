@@ -313,20 +313,127 @@ describe('the finale', () => {
     expect((await send('GET', '/api/xmas/terminal', undefined, { Cookie: pass })).status).toBe(200)
   })
 
-  it.each(['prelaunch', 'live', 'opening'] as const)('tells players and the TV nothing of it (%s)', async (phase) => {
-    repo.saveSystemSettings({ ...repo.getSystemSettings(), phase })
-    const seen = async () => {
-      const out: string[] = []
-      for (const path of ['/phase', '/system', '/scans', '/game', '/leaderboard', '/presents', '/theme']) {
-        out.push(await (await send('GET', `/api/xmas${path}`, undefined, { Cookie: sam })).text())
-      }
-      out.push(await (await send('GET', '/api/xmas/admin/terminal/board')).text())
-      return out
+  const playerSees = async () => {
+    const out: string[] = []
+    for (const path of ['/phase', '/system', '/scans', '/game', '/leaderboard', '/presents', '/theme', '/play']) {
+      const res = await send('GET', `/api/xmas${path}`, undefined, { Cookie: sam })
+      out.push(`${res.status} ${await res.text()}`)
     }
-    const before = await seen()
-    const game = await create({ kind: 'quiz', title: 'ZEBRAQUIZ', text: 'OKAPI', settings: { questions: [{ ...question, correct: 0 }] } })
+    out.push(await (await send('GET', '/api/xmas/admin/terminal/board')).text())
+    return out
+  }
+
+  it.each(['prelaunch', 'live', 'opening'] as const)('tells players and the TV nothing while off (%s)', async (phase) => {
+    repo.saveSystemSettings({ ...repo.getSystemSettings(), phase })
+    const before = await playerSees()
+    const game = await create({ kind: 'roll-call', title: 'ZEBRA', text: 'OKAPI' })
     await turn(true)
     await act(game.id, 'start')
-    expect(await seen()).toEqual(before)
+    await turn(false)
+    expect(await playerSees()).toEqual(before)
+    expect(before.join()).not.toContain('finale')
+    const action = { gameId: game.id, run: 'x', step: 0, value: 'here' }
+    for (const body of [action, {}]) expect((await send('POST', '/api/xmas/play', body, { Cookie: sam })).status).toBe(404)
+  })
+
+  // ── Playing ──
+
+  const PLAY = '/api/xmas/play'
+  const phone = async (cookie = sam) => (await send('GET', PLAY, undefined, { Cookie: cookie })).json() as Promise<any>
+  const tv = async () => (await json('GET', '/api/xmas/admin/terminal/board')).finale
+  const press = (view: any, cookie = sam) =>
+    send('POST', PLAY, { gameId: view.gameId, run: view.run, step: view.step, value: 'here' }, { Cookie: cookie })
+  const kit = () => `sid=${createTestSession(new SqliteSessionRepository(db), kitId)}`
+
+  it('shows the TV that it has begun, the game on screen, and the board when asked', async () => {
+    const game = await message('Listen', { text: 'first words' })
+    await turn(true)
+    expect((await json('GET', '/api/xmas/admin/terminal/board')).finale).toEqual({ screen: 'begun' })
+    expect((await view()).screen).toBe('begun')
+    expect(await phone()).toEqual({ screen: 'watch' })
+    expect((await (await send('GET', '/api/xmas/phase', undefined, { Cookie: sam })).json() as any).finale).toBe(true)
+
+    await act(game.id, 'start')
+    expect(await tv()).toEqual({ screen: 'game', kind: 'message', title: 'Listen', solved: false, data: { text: 'first words' } })
+    // The words can be changed while it is up.
+    expect((await send('PUT', `${GAMES}/${game.id}`, { text: 'new words' })).status).toBe(200)
+    expect((await tv()).data).toEqual({ text: 'new words' })
+
+    await json('POST', `${ADMIN}/board`)
+    const board = await json('GET', '/api/xmas/admin/terminal/board')
+    expect(board.finale).toEqual({ screen: 'board' })
+    expect(board.players).toHaveLength(2)
+    await act(game.id, 'start')
+    await act(game.id, 'end')
+    expect(await tv()).toEqual({ screen: 'board' })
+    expect((await view()).screen).toBe('board')
+    await json('POST', `${ADMIN}/reset`)
+    expect(await tv()).toEqual({ screen: 'begun' })
+  })
+
+  it('plays roll call: names light up, repeats and old taps do nothing, a restart keeps it', async () => {
+    const game = await create({ kind: 'roll-call', title: 'Here?', restoreSystem: true })
+    await turn(true)
+    await act(game.id, 'start')
+    const first = await phone()
+    expect(first).toMatchObject({ screen: 'game', kind: 'roll-call', solved: false, data: { here: false } })
+    for (let i = 0; i < 2; i++) expect((await press(first)).status).toBe(200)
+    start()
+    expect(await phone()).toMatchObject({ data: { here: true } })
+    const here = async () => (await tv()).data.players.map((p: any) => [p.name, p.here])
+    expect(await here()).toEqual([['Kit', false], ['Sam', true]])
+
+    // Start over clears it; a tap from the earlier run is ignored.
+    await new Promise((r) => setTimeout(r, 2))
+    await act(game.id, 'restart')
+    await press(first)
+    expect(await here()).toEqual([['Kit', false], ['Sam', false]])
+
+    const again = await phone()
+    await press(again)
+    await turn(false)
+    expect((await press(again, kit())).status).toBe(404)
+    await turn(true)
+    await act(game.id, 'start')
+    expect(await here()).toEqual([['Kit', false], ['Sam', true]])
+    expect(repo.getSystemSettings().restored).toBeFalsy()
+
+    // Everyone in: solved, which restores the system for a marked game.
+    await press(again, kit())
+    expect(await phone()).toMatchObject({ solved: true })
+    expect((await tv()).solved).toBe(true)
+    expect(await statuses()).toEqual([['solved', 0]])
+    expect(repo.getSystemSettings().restored).toBe(true)
+    await json('POST', `${ADMIN}/reset`)
+    expect(db.prepare('SELECT COUNT(*) FROM xmas_finale_actions').pluck().get()).toBe(0)
+  })
+
+  it('sends no unplayed game and no quiz content to a phone or the TV', async () => {
+    const game = await create({
+      kind: 'quiz', title: 'QUIZTITLE', text: 'OKAPI',
+      settings: { questions: [{ text: 'ZEBRAQ', choices: ['EMU', 'YAK'], correct: 0 }] },
+    })
+    await create({ kind: 'message', title: 'LATER', text: 'SECRETTEXT' })
+    await turn(true)
+    await act(game.id, 'start')
+    const seen = (await playerSees()).join()
+    for (const hidden of ['OKAPI', 'ZEBRAQ', 'EMU', 'YAK', 'LATER', 'SECRETTEXT']) expect(seen).not.toContain(hidden)
+    expect(await tv()).toEqual({ screen: 'game', kind: 'quiz', title: 'QUIZTITLE', solved: false, data: null })
+    expect(await phone()).toEqual({ screen: 'watch' })
+  })
+
+  it('answers an unchanged poll with 304, and gives the pass the same view', async () => {
+    const game = await message()
+    await turn(true)
+    await act(game.id, 'start')
+    const first = await send('GET', PLAY, undefined, { Cookie: sam })
+    const same = await send('GET', PLAY, undefined, { Cookie: sam, 'If-None-Match': first.headers.get('ETag')! })
+    expect(same.status).toBe(304)
+    const pass = (await send('POST', '/api/xmas/admin/terminal')).headers
+      .getSetCookie().find((h) => h.startsWith('xmas_terminal='))!.split(';')[0]
+    const screen = (await (await send('GET', '/api/xmas/terminal', undefined, { Cookie: pass })).json()) as any
+    expect(screen.finale).toMatchObject({ screen: 'game', title: 'Hello' })
+    expect((await send('GET', PLAY, undefined, { Cookie: pass })).status).toBe(401)
+    expect((await send('POST', PLAY, {}, { Cookie: pass })).status).toBe(401)
   })
 })

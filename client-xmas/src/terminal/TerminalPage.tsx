@@ -1,11 +1,18 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { usePolled } from '../player/poll'
 import { useTheme } from '../theme'
-import { getBoard } from './api'
+import type { TvScreen } from '../finale/api'
+import { getBoard, type Board as BoardData } from './api'
 import Board from './Board'
 import './terminal.css'
 
+// Fetched only once the finale is on.
+const TvFinale = lazy(() => import('../finale/TvFinale'))
+
 const POLL_MS = 10_000
+// While the finale is on: fast for a game, gentler for the board.
+const FINALE_MS = 1_000
+const FINALE_BOARD_MS = 3_000
 
 // Where the browser allows it (a secure page), the screen does not sleep. The
 // lock is lost whenever the page is hidden, so it is taken again on return.
@@ -35,7 +42,16 @@ function useWakeLock() {
 
 /** The GIFTNET Terminal (`preview`: the admin looking at it in an ordinary tab). */
 export default function TerminalPage({ preview = false }: { preview?: boolean }) {
-  const { data, error } = usePolled(() => getBoard(preview), preview, POLL_MS)
+  const [ms, setMs] = useState(POLL_MS)
+  const { data, error } = usePolled(
+    async () => {
+      const next = await getBoard(preview)
+      setMs(!next?.finale ? POLL_MS : next.finale.screen === 'board' ? FINALE_BOARD_MS : FINALE_MS)
+      return next
+    },
+    `${preview}:${ms}`,
+    ms
+  )
   const fallback = useTheme()
   const theme = data?.theme ?? fallback
   useEffect(() => {
@@ -46,7 +62,14 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
   }, [theme])
   useWakeLock()
 
-  if (data) return <Board board={data} offline={!!error} />
+  if (data && (!data.finale || data.finale.screen === 'board')) return <Board board={data as BoardData} offline={!!error} />
+  if (data) {
+    return (
+      <Suspense fallback={<main className="tv" />}>
+        <TvFinale screen={data as TvScreen} offline={!!error} />
+      </Suspense>
+    )
+  }
   return (
     <main className="tv tv-blank">
       <h1 className="tv-title">GIFTNET</h1>

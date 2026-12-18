@@ -28,13 +28,16 @@ export function usePolled<T>(load: () => Promise<T>, key?: unknown, ms?: number)
   const [error, setError] = useState('')
   useEffect(() => {
     let live = true
-    // Only the latest request may answer, so a slow one can't put an old count back.
+    // An answer older than one already taken is dropped, so a slow one can't put
+    // an old count back. One merely slower than the next poll still counts.
     let latest = 0
+    let answered = 0
     const stop = pollWhileVisible(() => {
       const request = ++latest
       load().then(
         (next) => {
-          if (!live || request !== latest) return
+          if (!live || request < answered) return
+          answered = request
           setData(() => next)
           setError('')
         },

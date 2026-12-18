@@ -6,6 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFinaleStatus } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
+import { FINALE_KINDS, finaleScreen } from '../utils/xmasFinaleKinds'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
@@ -61,10 +62,14 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     on: finale.isOn(),
     currentGameId: finale.currentGameId(),
     nextGameId: upNext()?.id ?? null,
+    // What the TV shows.
+    screen: finaleScreen(finale).screen,
     games: finale.listGames().map((game) => ({
       id: game.id,
       kind: game.kind,
       title: game.title,
+      text: game.text,
+      playable: game.kind in FINALE_KINDS,
       restoreSystem: game.restoreSystem,
       status: statusOf(game),
       step: game.run?.step ?? null,
@@ -89,7 +94,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   })
 
   router.post('/admin/finale/board', (c) => {
-    finale.setCurrent(null)
+    finale.showBoard()
     return c.json(remote())
   })
 

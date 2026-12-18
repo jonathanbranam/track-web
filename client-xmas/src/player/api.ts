@@ -14,6 +14,8 @@ export interface ScanResult {
 export interface Phase {
   live: boolean
   opening: boolean
+  /** Set only while the finale is on, for those who play it. */
+  finale?: boolean
   /** Development only, while a fake today is set. */
   devToday?: string
 }
