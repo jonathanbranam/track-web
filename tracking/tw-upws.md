@@ -2,11 +2,14 @@
 id = "tw-upws"
 title = "Xmas: easier mode, a per-player flag that stops Rudy's shuffling"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T16:41:26.168Z"
-updated_at = "2026-12-18T16:47:38.626399Z"
+updated_at = "2026-12-18T16:49:01.737673Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:easier-mode",
+]
 priority = "urgent"
 priority_at = "2026-12-18T16:41:26.383881Z"
 ticket = "upws"
