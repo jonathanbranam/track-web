@@ -4,7 +4,7 @@ title = "Xmas: edit Rudy's taunts for both games over the admin API"
 kind = "feature"
 state = "open"
 created_at = "2026-12-18T16:18:17.239Z"
-updated_at = "2026-12-18T16:19:22.051103Z"
+updated_at = "2026-12-18T16:20:25.097562Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 ticket = "bwwd"
@@ -22,3 +22,6 @@ readied by external:aide
 
 ### note · external:aide · 2026-12-18T16:19:22.051Z
 From the human, via aide, 2026-12-18: "confirm with me before going to production and the initial set of prompts should match what is there today." So: (1) no push to main until the human confirms after this lands; (2) now a requirement from the human, not only a suggestion: the initial taunts must match today's lines in both games.
+
+### note · external:aide · 2026-12-18T16:20:25.097Z
+From the human, via aide, 2026-12-18: "Skip this: Reloading the page keeps the same taunt." So drop the suggestion "Show the same chosen taunt when a player reloads the page" from the ask: a reload may show a different taunt from the same level's set. Don't build anything to keep it stable.
