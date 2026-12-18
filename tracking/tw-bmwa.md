@@ -2,13 +2,14 @@
 id = "tw-bmwa"
 title = "Xmas Snowflake part 2: glitches, leaderboard, easier-mode shuffle"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T16:42:13.089Z"
-updated_at = "2026-12-18T17:11:31.987047Z"
+updated_at = "2026-12-18T17:12:40.764203Z"
 created_by = "agent:manager-10"
 watchers = [
     "agent:manager-10",
     "external:aide",
+    "agent:snowflake-polish",
 ]
 size = "M"
 priority = "urgent"
