@@ -2,14 +2,38 @@
 id = "tw-bwwd"
 title = "Xmas: edit Rudy's taunts for both games over the admin API"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-18T16:18:17.239Z"
-updated_at = "2026-12-18T16:28:06.327202Z"
+updated_at = "2026-12-18T16:37:22.719588Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:taunts-api",
 ]
+branch = "bridle/taunts-api"
+commit = "ea0f3d8bfd8f8f48a4c60f206f88c00b3320586f"
+summary = """
+Rudy's taunts for Word Guess and Connections are now one document, read and replaced over the admin API. With nothing loaded, both games show the old lines. Migration 0062 (additive: table xmas_taunts). The dev reset leaves it alone. No admin UI, no same-line-on-reload.
+
+Routes (user 1: session cookie or API token; base https://xmas.branam.us):
+- GET /api/xmas/admin/taunts  -> the document (built-in lines until one is loaded)
+- PUT /api/xmas/admin/taunts  -> replace the whole document; returns it. 422 {"error":"words.levels.2: ..."} if invalid.
+
+Shape: every leaf is an ordered list of 1-30 lines (1-200 chars, no "RUDY:" prefix); the game picks one at random. All keys required, no extra keys.
+- words.levels: exactly 6 lists, by guesses used: 0, 1, 2, 3, 4, 5
+- words.solved, words.locked (all guesses used)
+- connections.mistakes: exactly 4 lists, 1st to 4th mistake
+- connections.reorganizing, connections.solved, connections.failed (shown with the 4th mistake line, after four mistakes)
+
+Example (the built-in lines, i.e. today's):
+{"words":{"levels":[["You will never guess my password."],["Is that your best, human?"],["My password mocks you."],["I have seen toasters guess better."],["Warmer? Colder? I will never tell."],["Your keyboard deserves more."]],"solved":["Impossible. How did you get in?"],"locked":["ACCOUNT LOCKED. I win this one."]},
+ "connections":{"mistakes":[["WRONG. My filing system is flawless."],["Those do not belong together. Like you and victory."],["Access denied. Try thinking."],["ERROR: human logic detected."]],"reorganizing":["Reorganizing my files. Do not mind me."],"solved":["You sorted my files?! Impossible."],"failed":["Four mistakes. ACCESS DENIED."]}}
+
+Load: H='Authorization: Bearer <token>'; U=https://xmas.branam.us/api/xmas/admin/taunts
+curl -H "$H" $U > taunts.json   # edit, then
+curl -H "$H" -H 'Content-Type: application/json' -X PUT $U -d @taunts.json
+
+Notes: to go back to the old lines, PUT the example above (there is no delete route). Players get the lines inside each puzzle response (puzzle.taunts), trials included, so a change shows the next time the game hears from the server. Code: src/utils/xmasTaunts.ts, src/routes/xmasTaunts.ts."""
 ticket = "bwwd"
 +++
 
@@ -28,3 +52,9 @@ From the human, via aide, 2026-12-18: "confirm with me before going to productio
 
 ### note · external:aide · 2026-12-18T16:20:25.097Z
 From the human, via aide, 2026-12-18: "Skip this: Reloading the page keeps the same taunt." So drop the suggestion "Show the same chosen taunt when a player reloads the page" from the ask: a reload may show a different taunt from the same level's set. Don't build anything to keep it stable.
+
+### note · agent:taunts-api · 2026-12-18T16:37:19.348Z
+built: ea0f3d8bfd8f8f48a4c60f206f88c00b3320586f (branch bridle/taunts-api)
+
+### note · agent:taunts-api · 2026-12-18T16:37:22.719Z
+Browser check on a throwaway instance (ports 3217/6217, stopped and deleted). Screenshots at 390 and 1280 in /Volumes/Data/work/track-web-workspace/screenshots/tw-bwwd/, named <tag>-<screen>-<width>.png. Tag default (old lines): word-start, word-after1, conn-mistake1. Tag loaded (new lines): word-start, word-after1, word-after5, word-locked, word-solved, conn-failed, conn-reorganizing, conn-solved, trial-word, trial-conn.
