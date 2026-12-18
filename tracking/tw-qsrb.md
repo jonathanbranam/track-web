@@ -2,9 +2,9 @@
 id = "tw-qsrb"
 title = "Xmas: GIFTNET Terminal, first version: a family status board for the TV"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T21:40:22.481Z"
-updated_at = "2026-12-18T21:40:23.581298Z"
+updated_at = "2026-12-18T21:51:16.364451Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
