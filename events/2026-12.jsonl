@@ -425,3 +425,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-18T22:21:04.304483Z","from":"pending","task":"tw-h9mc","to":"open"}
 {"actor":"external:advisor/xmas","at":"2026-12-18T22:21:04.861128Z","from":"pending","task":"tw-ub5a","to":"open"}
 {"actor":"human","at":"2026-12-18T22:22:10.215Z","from":"","task":"tw-cr6w","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-18T22:22:51.268671Z","queue":"reprioritized"}
