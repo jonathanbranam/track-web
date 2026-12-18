@@ -2,11 +2,14 @@
 id = "tw-2hj2"
 title = "Xmas Snowflake: puzzles with no clue words"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T19:37:45.191Z"
-updated_at = "2026-12-18T19:45:03.264652Z"
+updated_at = "2026-12-18T19:46:19.426956Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:snow-noclue",
+]
 ticket = "2hj2"
 +++
 
