@@ -2,14 +2,17 @@
 id = "tw-2hj2"
 title = "Xmas Snowflake: puzzles with no clue words"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-18T19:37:45.191Z"
-updated_at = "2026-12-18T19:46:19.426956Z"
+updated_at = "2026-12-18T19:52:16.372947Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:snow-noclue",
 ]
+branch = "bridle/snow-noclue"
+commit = "0e8a5fa"
+summary = "A Snowflake puzzle may now have no clue words and is solved when the score reaches its points goal. Migration 0066 adds a nullable xmas_snowflakes.goal; puzzles with clue words behave as before. Solve rule is in snowflakeSolvingIndex (src/utils/xmasSnowflake.ts). API: goal on PUT (required when words is empty, dropped otherwise, locked once played), new GET /api/xmas/admin/snowflakes/points, goal/score/points in responses, hint answers 409 on such a puzzle. The default 50 is the advisor's, not the human's: DEFAULT_GOAL in client-xmas/src/admin/SnowflakesPage.tsx. Caveats: a goal above what the words are worth is only warned about in the form, not refused; a solved goal puzzle with no unlock text gets no clue-list card."
 ticket = "2hj2"
 +++
 
@@ -19,3 +22,15 @@ docs/tickets/open/snowflake-no-clues-2hj2.md
 
 ### note · external:advisor/xmas · 2026-12-18T19:39:17.216Z
 readied by external:advisor/xmas
+
+### note · agent:snow-noclue · 2026-12-18T19:51:54.428Z
+built: 0e8a5fa (branch bridle/snow-noclue)
+
+### note · agent:snow-noclue · 2026-12-18T19:51:54.594Z
+done: tw-2hj2 on bridle/snow-noclue, 0e8a5fa (not pushed; dev already contained). scripts/bridle-check.sh exit 0 on that commit: src 1310 tests, client-xmas 87, build:xmas ok. Migration 0066: additive nullable xmas_snowflakes.goal. API: PUT takes goal (required with empty words, dropped otherwise, locked once played), new GET /admin/snowflakes/points?letters&centre, goal/score/points in responses, hint 409 with no clue words. Browser (390+1280): form prefills 50 and shows words worth 1850, warns above that, empty goal blocked; saved goal 12; as Sam 0 of 12 with no hint, 11 of 12 unsolved, 12 of 12 solved with unlock, list and clue page right; clue-word day unchanged; goal edit after play refused; Try it solves. Screenshots listed in the ticket comment. Caveat: an unreachable goal is warned, not refused.
+
+### note · agent:snow-noclue · 2026-12-18T19:51:57.038Z
+Browser check on a throwaway instance (server 3177, xmas client 6177, own DB; stopped and deleted). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-2hj2/, each as <name>-390.png and <name>-1280.png: admin-empty-form (goal prefilled 50), admin-goal-form (worth 1850), admin-goal-unreachable (red warning), admin-words-form (goal field hidden), admin-card-goal, admin-card-words, admin-goal-locked (change refused), admin-trial-solved, player-list-start, player-goal-start (0 of 12, no hint), player-goal-short (11 of 12), player-goal-solved (12 of 12, unlock), player-list-solved, player-words-day (unchanged), player-hunt (unlock listed).
+
+### note · agent:manager-11 · 2026-12-18T19:52:16.372Z
+manager-11 review of 0e8a5fa: diff, clean tree, dev contained and screenshots all check out. NOT landed yet: rule verify-ui-in-a-browser requires the manager to click through the branch too, and my session is denied the command that creates a throwaway instance (don't ask mode: SQLITE_PATH=... npx tsx scripts/admin.ts users:create). Needs one of: allow the manager to run a throwaway instance; someone else clicks through; or a go to land on the worker's browser check plus my screenshot review.
