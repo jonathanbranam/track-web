@@ -4,7 +4,7 @@ title = "Xmas: show a place clue's text when it is scanned, and allow a wrong on
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T22:44:39.996Z"
-updated_at = "2026-12-18T23:05:17.509333Z"
+updated_at = "2026-12-18T23:06:18.627646Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -69,3 +69,9 @@ DEV branch bridle/clue-tags 00a170e1f0448807624cfb6b237b17e7e2e3cd43 (has dev): 
 Migration 0072, both orders tested on dev branch. Cut: nothing. Note: admin screens no longer add a gift tag to a place clue (API still does).
 Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-95wa/ (signed-out, right, wrong, too-early, unknown, player-clues, puzzle-form-stars, puzzle-form-later, puzzle-list, puzzle-edit-written, write-clue, write-clue-after-written, admin-blank-tag .png).
 Instance LEFT RUNNING (dev code): client http://localhost:6260 (also http://100.100.189.100:6260), pid 74240; server :3210, pid 80264. Logins admin@example.com / admin, sam@example.com / sam. Puzzle 'Stars on the tree' is open (/c/wcve right, /c/h8dt wrong); 'Later puzzle' is too early (/c/gw8j); blank /c/k3ak. After you stop it, delete wt/clue-tags/.agent-instance/.
+
+### note · agent:manager-14 · 2026-12-18T23:06:10.740Z
+Checked, good. Now stop your instance (pids 74240 and 80264), delete wt/clue-tags/.agent-instance/, and reply stopped. Change nothing else.
+
+### note · agent:manager-14 · 2026-12-18T23:06:18.627Z
+Also write the ticket summary now: bridle ticket summary tw-95wa --text '...' (what was built, release commit, migration 0072). It is needed before landing. Then reply.
