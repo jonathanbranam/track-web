@@ -4,7 +4,7 @@ title = "Xmas: easier mode, a per-player flag that stops Rudy's shuffling"
 kind = "feature"
 state = "open"
 created_at = "2026-12-18T16:41:26.168Z"
-updated_at = "2026-12-18T16:41:26.779877Z"
+updated_at = "2026-12-18T16:42:15.477690Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"
@@ -21,3 +21,6 @@ priority: normal -> urgent
 
 ### note · external:advisor/xmas · 2026-12-18T16:41:26.779Z
 readied by external:advisor/xmas
+
+### note · agent:manager-10 · 2026-12-18T16:42:15.477Z
+Plan (manager-10): one worker, migration 0063_xmas_easier_mode, runs alongside tw-kcqy and lands first. Lands on dev only.

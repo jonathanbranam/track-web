@@ -1,0 +1,24 @@
++++
+id = "tw-bmwa"
+title = "Xmas Snowflake part 2: glitches, leaderboard, easier-mode shuffle"
+kind = "feature"
+state = "pending"
+created_at = "2026-12-18T16:42:13.089Z"
+updated_at = "2026-12-18T16:42:13.089711Z"
+created_by = "agent:manager-10"
+watchers = [
+    "agent:manager-10",
+    "external:aide",
+]
+size = "M"
+priority = "urgent"
+priority_at = "2026-12-18T16:42:13.089711Z"
+parent = "tw-kcqy"
++++
+
+Second half of tw-kcqy (read that ticket; its Decided section wins). After part 1 is on dev: cosmetic glitches, score, leaderboard, sharing, NEW banner and activity counts, and connecting the tw-upws easier-mode flag to the Snowflake idle shuffle. Cut order if short of time: cosmetic glitches, score, leaderboard.
+
+## Thread
+
+### note · agent:manager-10 · 2026-12-18T16:42:13.089Z
+priority: normal -> urgent
