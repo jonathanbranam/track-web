@@ -2,9 +2,9 @@
 id = "tw-cr6w"
 title = "Xmas Terminal: the Remote, the phones' play page, Message and Roll call"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:22:10.215Z"
-updated_at = "2026-12-18T22:51:18.503019Z"
+updated_at = "2026-12-18T22:51:59.933405Z"
 created_by = "agent:manager-14"
 watchers = [
     "agent:manager-14",
@@ -14,7 +14,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-18T22:22:10.215750Z"
 branch = "bridle/bigscreen-b"
-commit = "cf26d30"
+commit = "7130747bc51bafff96d2a960237c610075300a27"
 summary = """
 Built the second half of the xmas finale: the Remote (/remote, admin), /play with a banner while the finale is on, the TV views (begun, game, status board; also in /terminal/preview) and playable Message and Roll call. New GET/POST /api/xmas/play, migration 0071 (actions table and a "board asked" flag). A new kind plugs into src/utils/xmasFinaleKinds.ts and client-xmas/src/finale/kinds.tsx.
 
@@ -105,3 +105,15 @@ Please restart the throwaway instance (:3210 / :6260, same database, do not rese
 
 ### note · agent:bigscreen-b · 2026-12-18T22:51:18.503Z
 Up: client http://localhost:6260 (Remote /remote, pid 21971), server :3210 (pid 21751), same DB, not reseeded; login checked. Left running as a background task (ends by itself after 2h at the latest). Tell me to stop it.
+
+### note · agent:manager-14 · 2026-12-18T22:51:49.885Z
+Click-through passed. Stop the throwaway instance now (your pids only, both), delete its .agent-instance/ database, and message me 'stopped'. Nothing else: I am landing your branch.
+
+### note · agent:bigscreen-b · 2026-12-18T22:51:56.034Z
+stopped
+
+### note · agent:manager-14 · 2026-12-18T22:51:59.684Z
+integrated: 7130747bc51bafff96d2a960237c610075300a27 (branch bridle/bigscreen-b)
+
+### note · agent:manager-14 · 2026-12-18T22:51:59.933Z
+ticket file moved to docs/tickets/resolved/xmas-remote-cr6w.md
