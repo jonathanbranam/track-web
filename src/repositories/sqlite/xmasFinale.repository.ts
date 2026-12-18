@@ -1,0 +1,135 @@
+import type Database from 'better-sqlite3'
+import type {
+  IXmasFinaleRepository,
+  XmasFinaleGame,
+  XmasFinaleGameFields,
+  XmasFinaleRun,
+  XmasGameKind,
+} from '../interfaces'
+
+interface Row {
+  id: number
+  kind: XmasGameKind
+  title: string
+  text: string
+  settings: string
+  restore_system: number
+  status: XmasFinaleRun['status'] | null
+  step: number
+  started_at: string | null
+  finished_at: string | null
+}
+
+const GAMES = `SELECT g.id, g.kind, g.title, g.text, g.settings, g.restore_system, r.status, r.step, r.started_at, r.finished_at
+  FROM xmas_finale_games g LEFT JOIN xmas_finale_runs r ON r.game_id = g.id`
+
+const toGame = (row: Row): XmasFinaleGame => ({
+  id: row.id,
+  kind: row.kind,
+  title: row.title,
+  text: row.text,
+  settings: JSON.parse(row.settings),
+  restoreSystem: row.restore_system === 1,
+  run: row.status === null ? null : { status: row.status, step: row.step, startedAt: row.started_at, finishedAt: row.finished_at },
+})
+
+const columns = ({ title, text, settings, restoreSystem }: XmasFinaleGameFields) => ({
+  title,
+  text,
+  settings: JSON.stringify(settings),
+  restore: restoreSystem ? 1 : 0,
+})
+
+export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
+  constructor(private db: Database.Database) {}
+
+  isOn(): boolean {
+    return this.db.prepare('SELECT is_on FROM xmas_finale WHERE id = 1').pluck().get() === 1
+  }
+
+  setOn(on: boolean): void {
+    this.db
+      .prepare(
+        `INSERT INTO xmas_finale (id, is_on) VALUES (1, @on) ON CONFLICT(id) DO UPDATE SET
+           is_on = @on, current_game_id = CASE WHEN @on = 1 THEN current_game_id END`
+      )
+      .run({ on: on ? 1 : 0 })
+  }
+
+  currentGameId(): number | null {
+    return (this.db.prepare('SELECT current_game_id FROM xmas_finale WHERE id = 1').pluck().get() as number | null | undefined) ?? null
+  }
+
+  setCurrent(gameId: number | null): void {
+    this.db
+      .prepare(
+        'INSERT INTO xmas_finale (id, current_game_id) VALUES (1, @gameId) ON CONFLICT(id) DO UPDATE SET current_game_id = @gameId'
+      )
+      .run({ gameId })
+  }
+
+  listGames(): XmasFinaleGame[] {
+    return (this.db.prepare(`${GAMES} ORDER BY g.position, g.id`).all() as Row[]).map(toGame)
+  }
+
+  getGame(id: number): XmasFinaleGame | null {
+    const row = this.db.prepare(`${GAMES} WHERE g.id = ?`).get(id) as Row | undefined
+    return row ? toGame(row) : null
+  }
+
+  createGame(kind: XmasGameKind, fields: XmasFinaleGameFields): XmasFinaleGame {
+    const { lastInsertRowid } = this.db
+      .prepare(
+        `INSERT INTO xmas_finale_games (kind, title, text, settings, restore_system, position)
+         VALUES (@kind, @title, @text, @settings, @restore, (SELECT COALESCE(MAX(position), 0) + 1 FROM xmas_finale_games))`
+      )
+      .run({ kind, ...columns(fields) })
+    return this.getGame(Number(lastInsertRowid))!
+  }
+
+  updateGame(id: number, fields: XmasFinaleGameFields): void {
+    this.db
+      .prepare('UPDATE xmas_finale_games SET title = @title, text = @text, settings = @settings, restore_system = @restore WHERE id = @id')
+      .run({ id, ...columns(fields) })
+  }
+
+  deleteGame(id: number): void {
+    this.db.prepare('DELETE FROM xmas_finale_games WHERE id = ?').run(id)
+  }
+
+  reorder(ids: number[]): void {
+    const update = this.db.prepare('UPDATE xmas_finale_games SET position = ? WHERE id = ?')
+    this.db.transaction(() => ids.forEach((id, i) => update.run(i + 1, id)))()
+  }
+
+  startRun(gameId: number): void {
+    this.db
+      .prepare("INSERT OR REPLACE INTO xmas_finale_runs (game_id, status, step, started_at) VALUES (?, 'running', 0, ?)")
+      .run(gameId, new Date().toISOString())
+  }
+
+  advanceRun(gameId: number): void {
+    this.db.prepare('UPDATE xmas_finale_runs SET step = step + 1 WHERE game_id = ?').run(gameId)
+  }
+
+  endRun(gameId: number, status: 'solved' | 'ended-early'): void {
+    this.db
+      .prepare('UPDATE xmas_finale_runs SET status = ?, finished_at = ? WHERE game_id = ?')
+      .run(status, new Date().toISOString(), gameId)
+  }
+
+  skip(gameId: number): void {
+    this.db.prepare("INSERT OR IGNORE INTO xmas_finale_runs (game_id, status) VALUES (?, 'skipped')").run(gameId)
+  }
+
+  unskip(gameId: number): void {
+    this.db.prepare("DELETE FROM xmas_finale_runs WHERE game_id = ? AND status = 'skipped'").run(gameId)
+  }
+
+  clearRuns(): void {
+    this.db.transaction(() => {
+      this.db.prepare('DELETE FROM xmas_finale_runs').run()
+      this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL').run()
+    })()
+  }
+}

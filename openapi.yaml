@@ -30,6 +30,25 @@ components:
       scheme: bearer
 
   schemas:
+    XmasFinaleSettings:
+      description: >
+        By kind. message and roll-call: {} (a message's words are the game's text).
+        quiz: { questions: 1-100 of { text, choices: 2-10 different strings, correct: index into choices from 0 }, timeLimitSeconds?: 5-3600 }.
+        how-well: { questions: 1-100 of { text, choices: 2-10 different strings, subject: a family player's userId (GET /api/xmas/admin/players) or "everybody" }, timeLimitSeconds? }.
+        Unknown keys are refused.
+      type: object
+    XmasFinaleGame:
+      type: object
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [message, roll-call, quiz, how-well] }
+        title: { type: string }
+        text: { type: string }
+        settings: { $ref: '#/components/schemas/XmasFinaleSettings' }
+        restoreSystem: { type: boolean }
+        status: { type: string, enum: [not-played, running, solved, ended-early, skipped] }
+        run: { type: object, nullable: true, description: "{ status, step, startedAt, finishedAt }" }
+        subjects: { type: array, description: "how-well only: questions each family player is the subject of", items: { type: object, properties: { userId: { type: integer }, name: { type: string }, questions: { type: integer } } } }
     XmasTauntSet:
       type: array
       minItems: 1
@@ -5746,6 +5765,328 @@ paths:
         - bearerAuth: []
       responses:
         "200": { description: The board }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale:
+    get:
+      summary: "The finale's Remote view (admin)"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ on, currentGameId (null: the TV shows the status board), nextGameId (first not-played, or null), games: [{ id, kind, title, restoreSystem, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }] } in play order" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+    put:
+      summary: "The finale switch, off by default; on starts no game, off returns to the board and keeps progress"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [on], properties: { on: { type: boolean } } }
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/board:
+    post:
+      summary: "Show the status board; games keep their progress"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/reset:
+    post:
+      summary: "Start everything over: clears every game's progress and skips, keeps the games"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/next:
+    post:
+      summary: "Start the first not-played game; nothing happens while the game on screen is running"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games:
+    get:
+      summary: "Every finale game in play order"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ games: [XmasFinaleGame] }" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+    post:
+      summary: "Add a game at the end of the list"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              required: [kind, title]
+              additionalProperties: false
+              properties:
+                kind: { type: string, enum: [message, roll-call, quiz, how-well] }
+                title: { type: string, maxLength: 100 }
+                text: { type: string, maxLength: 2000 }
+                settings: { $ref: '#/components/schemas/XmasFinaleSettings' }
+                restoreSystem: { type: boolean, description: "Solving the game turns on the restore switch" }
+      responses:
+        "201": { description: "{ game: XmasFinaleGame }" }
+        "422": { description: "Bad fields or settings; error names them" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/order:
+    put:
+      summary: "Reorder the games; ids must list every game once"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: integer } } } }
+      responses:
+        "200": { description: "{ games }" }
+        "422": { description: "Not every game once" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: "One game"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ game: XmasFinaleGame }" }
+        "404": { description: "No such game" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+    put:
+      summary: "Change a game; fields left out are kept"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              additionalProperties: false
+              properties:
+                kind: { type: string, description: "Only the game's own kind; it can't be changed" }
+                title: { type: string, maxLength: 100 }
+                text: { type: string, maxLength: 2000 }
+                settings: { $ref: '#/components/schemas/XmasFinaleSettings' }
+                restoreSystem: { type: boolean, description: "Solving the game turns on the restore switch" }
+      responses:
+        "200": { description: "{ game }" }
+        "404": { description: "No such game" }
+        "409": { description: "Running: its settings can't change" }
+        "422": { description: "Bad fields or settings" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+    delete:
+      summary: "Delete a game and its progress"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ games }" }
+        "404": { description: "No such game" }
+        "409": { description: "Running" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/start:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Play this game now; resumes it if it was left running. Solved or ended early: use restart"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/restart:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Start over: a fresh run of this game, shown on the TV"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/advance:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Move the game on screen to its next step"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [step], properties: { step: { type: integer, description: "The step now showing; a stale one does nothing" } } }
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/finish:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Count the running game as solved; turns on the restore switch if marked. Starts nothing"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/end:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "End the running game early; never restores. Starts nothing"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/end-and-next:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "End the game on screen early and start the next not-played one"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/skip:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Skip a game that has not been played"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/unskip:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Bring a skipped game back"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/skip-ahead:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Skip every not-played game before this one and bring it back if skipped; starts nothing"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
 

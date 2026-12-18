@@ -915,3 +915,55 @@ it carries only the look, the countdown and the gift counts already public then.
 #### Scenario: Preview
 - **WHEN** the admin opens the preview link
 - **THEN** a normal tab shows the same board and the admin stays signed in
+
+### Requirement: Finale games
+**App**: xmas
+
+The admin (session or admin API token) SHALL keep an ordered list of finale games
+through `/api/xmas/admin/finale`. Each has a kind (`message`, `roll-call`, `quiz`,
+`how-well`), title, text, settings and a "restores the system" flag, off by
+default. The same kind MAY appear any number of times, each with its own
+progress. Settings SHALL be checked by kind and refused with a message naming
+what is wrong: `message` and `roll-call` take none; `quiz` takes 1-100
+questions, each with 2-10 different choices and the index of the right one;
+`how-well` takes questions each with 2-10 choices and a subject that is one
+family player or everybody, one game mixing both. Both MAY set a time limit. The
+admin read of a `how-well` game SHALL say how many questions each player is the
+subject of. A running game SHALL NOT be deleted or have its settings changed.
+
+#### Scenario: An agent builds a game
+- **WHEN** an admin API token creates, changes, reorders or deletes games
+- **THEN** the list changes as asked, and bad settings are refused
+
+#### Scenario: A player asks
+- **WHEN** a player or the Terminal's pass calls a finale route
+- **THEN** it is refused
+- **AND** no player or Terminal response mentions the finale or any game
+
+### Requirement: Finale switch and Remote actions
+**App**: xmas
+
+The finale switch SHALL be off until the admin turns it on; no date or timer
+SHALL set it, and turning it on SHALL start no game. While off, no game action
+SHALL work; turning it off returns to the status board and keeps progress. Each
+game is not played, running, solved, ended early or skipped. No game SHALL start
+by itself. The admin SHALL be able to start any game, play the next one (the
+first not played or skipped), start a game over, move it a step on, finish it
+(solved), end it early, end it and start the next, skip it and bring it back,
+skip ahead to it, show the status board and start everything over (all progress
+cleared, games kept). Each action sent twice SHALL be harmless. Reordering and
+skipping SHALL NOT disturb a running game. The restore switch SHALL be turned on
+only when a marked game is solved. All state survives a server restart.
+
+#### Scenario: Before the switch
+- **WHEN** the finale is off and a game is started
+- **THEN** it is refused and nothing changes
+
+#### Scenario: Next
+- **WHEN** the admin asks for the next game after one is over
+- **THEN** the first game not yet played or skipped starts, and asking again does nothing
+
+#### Scenario: Ended early
+- **WHEN** a game marked "restores the system" is skipped or ended early
+- **THEN** the restore switch is left as it was
+

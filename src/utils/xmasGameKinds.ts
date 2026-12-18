@@ -1,0 +1,87 @@
+// The registry of finale game kinds: what each one's settings may hold. A new
+// kind is added to XMAS_GAME_KINDS (repositories/interfaces) and here.
+import { z } from 'zod'
+import type { XmasGameKind, XmasPlayer } from '../repositories/interfaces'
+
+const MAX_QUESTIONS = 100
+
+const choices = z
+  .array(z.string().trim().min(1).max(100))
+  .min(2, 'needs at least 2 choices')
+  .max(10, 'takes at most 10 choices')
+  .refine((all) => new Set(all.map((c) => c.toLowerCase())).size === all.length, 'choices must differ')
+
+const prompt = z.string().trim().min(1).max(300)
+const timeLimitSeconds = z.number().int().min(5).max(3600).optional()
+
+const questions = <T extends z.ZodTypeAny>(question: T) =>
+  z.array(question).min(1, 'needs at least 1 question').max(MAX_QUESTIONS)
+
+const none = z.object({}).strict()
+
+const quiz = z
+  .object({
+    questions: questions(
+      z
+        .object({ text: prompt, choices, correct: z.number().int().min(0) })
+        .strict()
+        .refine((q) => q.correct < q.choices.length, { message: 'is not one of the choices', path: ['correct'] })
+    ),
+    timeLimitSeconds,
+  })
+  .strict()
+
+const howWell = (family: XmasPlayer[]) =>
+  z
+    .object({
+      questions: questions(
+        z
+          .object({
+            text: prompt,
+            choices,
+            // One family player's account ID, or each of them in turn.
+            subject: z.union([z.literal('everybody'), z.number().int()], {
+              errorMap: () => ({ message: 'must be a family player\'s userId or "everybody"' }),
+            }),
+          })
+          .strict()
+          .refine((q) => q.subject === 'everybody' || family.some((p) => p.userId === q.subject), {
+            message: 'is not a family player (see GET /api/xmas/admin/players)',
+            path: ['subject'],
+          })
+      ),
+      timeLimitSeconds,
+    })
+    .strict()
+
+const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[]) => z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>> = {
+  message: () => none,
+  'roll-call': () => none,
+  quiz: () => quiz,
+  'how-well': howWell,
+}
+
+/** The settings as they are to be saved, or what is wrong with them. */
+export function parseGameSettings(
+  kind: XmasGameKind,
+  settings: unknown,
+  family: XmasPlayer[]
+): { ok: true; settings: Record<string, unknown> } | { ok: false; error: string } {
+  const result = SCHEMAS[kind](family).safeParse(settings)
+  return result.success ? { ok: true, settings: result.data } : { ok: false, error: describeIssues(result.error, 'settings') }
+}
+
+/** One readable line: `settings.questions.0.choices: needs at least 2 choices; ...` */
+export function describeIssues(error: z.ZodError, root?: string): string {
+  return error.issues.map((i) => `${[root, ...i.path].filter((p) => p !== undefined).join('.') || 'body'}: ${i.message}`).join('; ')
+}
+
+/** How many questions each family player is the subject of ("how-well" only). */
+export function subjectCounts(settings: Record<string, unknown>, family: XmasPlayer[]) {
+  const asked = (settings as { questions: { subject: number | 'everybody' }[] }).questions
+  return family.map(({ userId, name }) => ({
+    userId,
+    name,
+    questions: asked.filter((q) => q.subject === 'everybody' || q.subject === userId).length,
+  }))
+}

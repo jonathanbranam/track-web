@@ -1297,6 +1297,65 @@ export interface IXmasTerminalRepository {
   disconnect(): void
 }
 
+export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well'] as const
+export type XmasGameKind = (typeof XMAS_GAME_KINDS)[number]
+
+/** A game with no run has not been played. */
+export type XmasFinaleStatus = 'not-played' | 'running' | 'solved' | 'ended-early' | 'skipped'
+
+/** How far one finale game has got. ISO 8601 UTC times, null for a game skipped unplayed. */
+export interface XmasFinaleRun {
+  status: Exclude<XmasFinaleStatus, 'not-played'>
+  step: number
+  startedAt: string | null
+  finishedAt: string | null
+}
+
+export interface XmasFinaleGameFields {
+  title: string
+  text: string
+  /** Checked against the kind's schema (utils/xmasGameKinds) before it is saved. */
+  settings: Record<string, unknown>
+  /** Finishing the game turns on the restore switch. */
+  restoreSystem: boolean
+}
+
+export interface XmasFinaleGame extends XmasFinaleGameFields {
+  id: number
+  kind: XmasGameKind
+  /** Null until played or skipped. */
+  run: XmasFinaleRun | null
+}
+
+/** The finale: its switch, its games in order and their runs. */
+export interface IXmasFinaleRepository {
+  isOn(): boolean
+  /** Turning it off also returns to the status board; runs are kept. */
+  setOn(on: boolean): void
+  /** The game the TV shows, or null for the status board. */
+  currentGameId(): number | null
+  setCurrent(gameId: number | null): void
+  listGames(): XmasFinaleGame[]
+  getGame(id: number): XmasFinaleGame | null
+  /** Adds at the end of the list. */
+  createGame(kind: XmasGameKind, fields: XmasFinaleGameFields): XmasFinaleGame
+  updateGame(id: number, fields: XmasFinaleGameFields): void
+  deleteGame(id: number): void
+  /** `ids` is every game, in the new order. */
+  reorder(ids: number[]): void
+  /** A fresh run at step 0, replacing any earlier one. */
+  startRun(gameId: number): void
+  advanceRun(gameId: number): void
+  /** Closes a started run. */
+  endRun(gameId: number, status: 'solved' | 'ended-early'): void
+  /** For a game not yet played; one already skipped stays so. */
+  skip(gameId: number): void
+  /** Back to not played; other runs are left alone. */
+  unskip(gameId: number): void
+  /** Forget every run and show the status board; the games stay. */
+  clearRuns(): void
+}
+
 export interface IXmasDevTodayRepository {
   /** The stored fake today (YYYY-MM-DD), or null. */
   get(): string | null
@@ -1322,6 +1381,7 @@ export interface IXmasRepository {
   /** The advent calendar's setting. */
   readonly calendar: IXmasCalendarRepository
   readonly terminal: IXmasTerminalRepository
+  readonly finale: IXmasFinaleRepository
   /** The broken-system page settings; defaults until saved. */
   getSystemSettings(): XmasSystemSettings
   saveSystemSettings(settings: XmasSystemSettings): void

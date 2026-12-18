@@ -1,0 +1,332 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createHash } from 'crypto'
+import { Hono } from 'hono'
+import Database from 'better-sqlite3'
+import { migrate } from '../db'
+import { createTestSession } from '../test-utils/db'
+import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.repository'
+import { SqliteSessionRepository } from '../repositories/sqlite/session.repository'
+import { SqliteSocialRepository } from '../repositories/sqlite/social.repository'
+import { SqliteUserRepository } from '../repositories/sqlite/user.repository'
+import { createXmasRouter, createXmasThemeRouter } from './xmas'
+import { createXmasTerminalRouter } from './xmasTerminal'
+import { createAuthMiddleware } from '../middleware/auth'
+import type { AppEnv } from '../types'
+
+const ADMIN = '/api/xmas/admin/finale'
+const GAMES = `${ADMIN}/games`
+
+describe('the finale', () => {
+  let db: Database.Database
+  let app: Hono<AppEnv>
+  let repo: SqliteXmasRepository
+  let admin: string
+  let sam: string
+  let samId: number
+  let kitId: number
+
+  // A new app on the same database, as after a server restart.
+  const start = () => {
+    repo = new SqliteXmasRepository(db)
+    const sessions = new SqliteSessionRepository(db)
+    const tokens = new SqliteApiTokenRepository(db)
+    app = new Hono<AppEnv>()
+    app.route('/api/xmas', createXmasThemeRouter(repo))
+    app.route('/api/xmas', createXmasTerminalRouter(repo))
+    app.use('/api/xmas/*', createAuthMiddleware(tokens, sessions))
+    app.route('/api/xmas', createXmasRouter(repo, sessions, tokens))
+  }
+
+  beforeEach(() => {
+    db = new Database(':memory:')
+    db.pragma('foreign_keys = ON')
+    migrate(db)
+    const users = new SqliteUserRepository(db)
+    users.upsert('owner@example.com', 'x')
+    ;[samId, kitId] = ['Sam', 'Kit'].map((name) => users.createUser(`${name}@example.com`, 'x', name).id)
+    const social = new SqliteSocialRepository(db)
+    const group = social.createGroup('Branams', null, 1)
+    for (const id of [samId, kitId]) social.addMember(group.id, id)
+    const sessions = new SqliteSessionRepository(db)
+    admin = `sid=${createTestSession(sessions, 1)}`
+    sam = `sid=${createTestSession(sessions, samId)}`
+    new SqliteApiTokenRepository(db).create({
+      userId: 1, tokenHash: createHash('sha256').update('agent').digest('hex'), label: 'agent', expiresAt: '2099-01-01T00:00:00.000Z',
+    })
+    start()
+  })
+
+  const send = (method: string, path: string, body?: unknown, headers: Record<string, string> = { Cookie: admin }) =>
+    app.request(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  const json = async (method: string, path: string, body?: unknown) => (await send(method, path, body)).json() as Promise<any>
+  const create = async (body: object) => {
+    const res = await send('POST', GAMES, body)
+    expect(res.status).toBe(201)
+    return ((await res.json()) as any).game
+  }
+  const message = (title = 'Hello', extra: object = {}) => create({ kind: 'message', title, ...extra })
+  const question = { text: 'Coffee?', choices: ['Mocha', 'Latte'] }
+  const quiz = () => create({ kind: 'quiz', title: 'Quiz', settings: { questions: [{ ...question, correct: 1 }] } })
+  const turn = (on: boolean) => json('PUT', ADMIN, { on })
+  const act = (id: number, what: string, body?: unknown) => send('POST', `${GAMES}/${id}/${what}`, body)
+  const view = () => json('GET', ADMIN)
+  const statuses = async () => (await view()).games.map((g: any) => [g.status, g.step])
+
+  it('builds, reads, changes, reorders and deletes games, by session or admin token', async () => {
+    const token = { Authorization: 'Bearer agent' }
+    const made = await send('POST', GAMES, { kind: 'roll-call', title: 'Here?' }, token)
+    expect(made.status).toBe(201)
+    const roll = ((await made.json()) as any).game
+    expect(roll).toMatchObject({ kind: 'roll-call', text: '', settings: {}, restoreSystem: false, status: 'not-played', run: null })
+    const q = await quiz()
+
+    const changed = await send('PUT', `${GAMES}/${roll.id}`, { title: 'Present?', restoreSystem: true }, token)
+    expect(((await changed.json()) as any).game).toMatchObject({ title: 'Present?', restoreSystem: true })
+    expect((await json('GET', `${GAMES}/${q.id}`)).game.settings.questions).toHaveLength(1)
+
+    expect((await send('PUT', `${GAMES}/order`, { ids: [q.id, roll.id] }, token)).status).toBe(200)
+    expect((await json('GET', GAMES)).games.map((g: any) => g.id)).toEqual([q.id, roll.id])
+    for (const ids of [[q.id], [q.id, q.id], [q.id, roll.id, 99]]) {
+      expect((await send('PUT', `${GAMES}/order`, { ids })).status).toBe(422)
+    }
+
+    expect((await send('DELETE', `${GAMES}/${roll.id}`, undefined, token)).status).toBe(200)
+    expect((await send('GET', `${GAMES}/${roll.id}`)).status).toBe(404)
+    expect((await send('GET', ADMIN, undefined, token)).status).toBe(200)
+  })
+
+  it('refuses bad settings with a message naming what is wrong', async () => {
+    const q = (extra: object) => ({ kind: 'quiz', title: 'Q', settings: { questions: [{ ...question, ...extra }] } })
+    const how = (extra: object) => ({ kind: 'how-well', title: 'H', settings: { questions: [{ ...question, ...extra }] } })
+    const eleven = Array.from({ length: 11 }, (_, i) => `c${i}`)
+    for (const [body, wrong] of [
+      [{ kind: 'bingo', title: 'B' }, 'kind'],
+      [{ kind: 'message', title: '' }, 'title'],
+      [{ kind: 'message', title: 'M', settings: { colour: 1 } }, 'colour'],
+      [{ kind: 'quiz', title: 'Q' }, 'settings.questions'],
+      [q({}), 'settings.questions.0.correct'],
+      [q({ correct: 2 }), 'not one of the choices'],
+      [q({ correct: 0, choices: ['a'] }), 'at least 2'],
+      [q({ correct: 0, choices: eleven }), 'at most 10'],
+      [q({ correct: 0, choices: ['a', 'A'] }), 'differ'],
+      [how({}), 'settings.questions.0.subject'],
+      [how({ subject: 1 }), 'not a family player'],
+      [how({ subject: 'Sam' }), 'userId'],
+      [{ ...how({ subject: samId }), settings: { questions: [{ ...question, subject: samId }], timeLimitSeconds: 0 } }, 'timeLimitSeconds'],
+    ] as const) {
+      const res = await send('POST', GAMES, body)
+      expect(res.status, wrong).toBe(422)
+      expect(((await res.json()) as any).error).toContain(wrong)
+    }
+    const made = await quiz()
+    expect((await send('PUT', `${GAMES}/${made.id}`, { settings: { questions: [] } })).status).toBe(422)
+    expect((await send('PUT', `${GAMES}/${made.id}`, { kind: 'message' })).status).toBe(422)
+    expect((await json('GET', GAMES)).games).toHaveLength(1)
+  })
+
+  it('counts the questions each player is the subject of', async () => {
+    const game = await create({
+      kind: 'how-well',
+      title: 'How well',
+      settings: {
+        timeLimitSeconds: 60,
+        questions: [{ ...question, subject: samId }, { ...question, subject: samId }, { ...question, subject: 'everybody' }],
+      },
+    })
+    expect((await json('GET', `${GAMES}/${game.id}`)).game.subjects).toEqual([
+      { userId: kitId, name: 'Kit', questions: 1 },
+      { userId: samId, name: 'Sam', questions: 3 },
+    ])
+  })
+
+  it('starts nothing while the switch is off', async () => {
+    const game = await message()
+    expect(await view()).toMatchObject({ on: false, currentGameId: null })
+    for (const what of ['start', 'restart', 'finish', 'end', 'end-and-next', 'skip', 'unskip', 'skip-ahead']) expect((await act(game.id, what)).status, what).toBe(409)
+    expect((await act(game.id, 'advance', { step: 0 })).status).toBe(409)
+    expect((await send('POST', `${ADMIN}/next`)).status).toBe(409)
+    expect(await statuses()).toEqual([['not-played', null]])
+    // Turning it on starts nothing.
+    expect(await turn(true)).toMatchObject({ on: true, currentGameId: null })
+    expect(await statuses()).toEqual([['not-played', null]])
+  })
+
+  it('runs games in any order, each with its own progress, and repeats are harmless', async () => {
+    const first = await message('one')
+    const second = await message('two')
+    await turn(true)
+    for (let i = 0; i < 2; i++) expect((await act(second.id, 'start')).status).toBe(200)
+    for (let i = 0; i < 2; i++) await act(second.id, 'advance', { step: 0 })
+    expect(await statuses()).toEqual([['not-played', null], ['running', 1]])
+
+    // Same kind, its own run; going back resumes the other.
+    await act(first.id, 'start')
+    expect((await act(second.id, 'advance', { step: 1 })).status).toBe(409)
+    await act(second.id, 'start')
+    expect(await view()).toMatchObject({ currentGameId: second.id })
+    expect(await statuses()).toEqual([['running', 0], ['running', 1]])
+
+    for (let i = 0; i < 2; i++) expect((await act(second.id, 'finish')).status).toBe(200)
+    // Finishing starts no other game.
+    expect(await view()).toMatchObject({ currentGameId: second.id })
+    expect((await act(second.id, 'start')).status).toBe(409)
+    expect((await act(second.id, 'advance', { step: 1 })).status).toBe(409)
+
+    for (let i = 0; i < 2; i++) await act(second.id, 'restart')
+    expect(await statuses()).toEqual([['running', 0], ['running', 0]])
+    for (let i = 0; i < 2; i++) expect((await json('POST', `${ADMIN}/board`)).currentGameId).toBeNull()
+    expect(await statuses()).toEqual([['running', 0], ['running', 0]])
+
+    for (let i = 0; i < 2; i++) await json('POST', `${ADMIN}/reset`)
+    expect(await view()).toMatchObject({ on: true, currentGameId: null })
+    expect(await statuses()).toEqual([['not-played', null], ['not-played', null]])
+  })
+
+  it('keeps a running game from being deleted or having its settings changed', async () => {
+    const game = await quiz()
+    await turn(true)
+    await act(game.id, 'start')
+    const other = { questions: [{ ...question, correct: 0 }] }
+    for (const res of [await send('PUT', `${GAMES}/${game.id}`, { settings: other }), await send('DELETE', `${GAMES}/${game.id}`)]) {
+      expect(res.status).toBe(409)
+      expect(((await res.json()) as any).error).toContain('running')
+    }
+    // Still running when the board is shown or the switch is off.
+    await turn(false)
+    expect((await send('DELETE', `${GAMES}/${game.id}`)).status).toBe(409)
+    // The title, and the same settings sent back, are fine.
+    expect((await send('PUT', `${GAMES}/${game.id}`, { title: 'New', settings: game.settings })).status).toBe(200)
+    await turn(true)
+    await act(game.id, 'finish')
+    expect((await send('PUT', `${GAMES}/${game.id}`, { settings: other })).status).toBe(200)
+    expect((await send('DELETE', `${GAMES}/${game.id}`)).status).toBe(200)
+    expect((await view()).currentGameId).toBeNull()
+  })
+
+  it('returns to the board when switched off, keeping progress, over a restart', async () => {
+    const game = await message()
+    await turn(true)
+    await act(game.id, 'start')
+    await act(game.id, 'advance', { step: 0 })
+    start()
+    expect(await view()).toMatchObject({ on: true, currentGameId: game.id })
+    expect(await statuses()).toEqual([['running', 1]])
+    expect(await turn(false)).toMatchObject({ on: false, currentGameId: null })
+    start()
+    expect(await statuses()).toEqual([['running', 1]])
+    await turn(true)
+    expect((await view()).currentGameId).toBeNull()
+  })
+
+  const next = () => json('POST', `${ADMIN}/next`)
+  const four = async () => {
+    const games = []
+    for (const title of ['a', 'b', 'c', 'd']) games.push(await message(title))
+    await turn(true)
+    return games.map((g) => g.id as number)
+  }
+  const names = async () => (await view()).games.map((g: any) => g.status)
+
+  it('plays the prepared order with Next, passing over skipped games', async () => {
+    const [a, b, c, d] = await four()
+    for (let i = 0; i < 2; i++) expect(await next()).toMatchObject({ currentGameId: a, nextGameId: b })
+    for (let i = 0; i < 2; i++) expect((await act(b, 'skip')).status).toBe(200)
+    expect((await view()).nextGameId).toBe(c)
+    for (let i = 0; i < 2; i++) await act(b, 'unskip')
+    expect((await view()).nextGameId).toBe(b)
+    await act(b, 'skip')
+    expect((await act(a, 'skip')).status).toBe(409)
+
+    await act(a, 'finish')
+    for (let i = 0; i < 2; i++) await next()
+    expect(await view()).toMatchObject({ currentGameId: c })
+    expect(await names()).toEqual(['solved', 'skipped', 'running', 'not-played'])
+
+    for (let i = 0; i < 2; i++) expect((await act(c, 'end-and-next')).status).toBe(200)
+    expect(await view()).toMatchObject({ currentGameId: d, nextGameId: null })
+    expect(await names()).toEqual(['solved', 'skipped', 'ended-early', 'running'])
+
+    for (let i = 0; i < 2; i++) expect((await act(d, 'end')).status).toBe(200)
+    expect(await next()).toMatchObject({ currentGameId: d })
+    expect((await act(d, 'finish')).status).toBe(409)
+    expect((await act(a, 'end')).status).toBe(409)
+    // A skipped game can still be played.
+    await act(b, 'start')
+    expect(await names()).toEqual(['solved', 'running', 'ended-early', 'ended-early'])
+  })
+
+  it('skips ahead and reorders without disturbing the running game', async () => {
+    const [a, b, c, d] = await four()
+    await act(b, 'start')
+    await act(b, 'advance', { step: 0 })
+    for (let i = 0; i < 2; i++) expect((await act(d, 'skip-ahead')).status).toBe(200)
+    expect(await view()).toMatchObject({ currentGameId: b, nextGameId: d })
+    expect(await statuses()).toEqual([['skipped', 0], ['running', 1], ['skipped', 0], ['not-played', null]])
+
+    await send('PUT', `${GAMES}/order`, { ids: [d, c, b, a] })
+    expect(await view()).toMatchObject({ currentGameId: b, nextGameId: d })
+    expect((await view()).games[2]).toMatchObject({ id: b, status: 'running', step: 1 })
+  })
+
+  it('turns on the restore switch only when a marked game is solved', async () => {
+    const plain = await message()
+    const marked = await message('end', { restoreSystem: true })
+    const restored = () => repo.getSystemSettings().restored
+    await turn(true)
+    await act(plain.id, 'start')
+    await act(plain.id, 'finish')
+    await act(marked.id, 'skip')
+    await act(marked.id, 'start')
+    await act(marked.id, 'end')
+    await act(marked.id, 'restart')
+    await act(marked.id, 'end-and-next')
+    expect(restored()).toBe(false)
+    await act(marked.id, 'restart')
+    await act(marked.id, 'finish')
+    expect(restored()).toBe(true)
+    // The human turns it off again; a repeated Finish leaves it off.
+    await send('PUT', '/api/xmas/admin/restored', { restored: false })
+    await act(marked.id, 'finish')
+    expect(restored()).toBe(false)
+  })
+
+  it('is refused to players, anonymous callers and the TV pass', async () => {
+    const game = await message()
+    const pass = (await send('POST', '/api/xmas/admin/terminal')).headers
+      .getSetCookie().find((h) => h.startsWith('xmas_terminal='))!.split(';')[0]
+    for (const [method, path] of [
+      ['GET', ADMIN], ['PUT', ADMIN], ['POST', `${ADMIN}/board`], ['POST', `${ADMIN}/reset`],
+      ['GET', GAMES], ['POST', GAMES], ['PUT', `${GAMES}/order`],
+      ['GET', `${GAMES}/${game.id}`], ['PUT', `${GAMES}/${game.id}`], ['DELETE', `${GAMES}/${game.id}`],
+      ['POST', `${ADMIN}/next`],
+      ...['start', 'advance', 'restart', 'finish', 'end', 'end-and-next', 'skip', 'unskip', 'skip-ahead'].map((what) => ['POST', `${GAMES}/${game.id}/${what}`]),
+    ]) {
+      expect((await send(method, path, undefined, { Cookie: sam })).status, `${method} ${path}`).toBe(403)
+      expect((await send(method, path, undefined, {})).status, `${method} ${path}`).toBe(401)
+      expect((await send(method, path, undefined, { Cookie: pass })).status, `${method} ${path}`).toBe(401)
+    }
+    expect((await send('GET', '/api/xmas/terminal', undefined, { Cookie: pass })).status).toBe(200)
+  })
+
+  it.each(['prelaunch', 'live', 'opening'] as const)('tells players and the TV nothing of it (%s)', async (phase) => {
+    repo.saveSystemSettings({ ...repo.getSystemSettings(), phase })
+    const seen = async () => {
+      const out: string[] = []
+      for (const path of ['/phase', '/system', '/scans', '/game', '/leaderboard', '/presents', '/theme']) {
+        out.push(await (await send('GET', `/api/xmas${path}`, undefined, { Cookie: sam })).text())
+      }
+      out.push(await (await send('GET', '/api/xmas/admin/terminal/board')).text())
+      return out
+    }
+    const before = await seen()
+    const game = await create({ kind: 'quiz', title: 'ZEBRAQUIZ', text: 'OKAPI', settings: { questions: [{ ...question, correct: 0 }] } })
+    await turn(true)
+    await act(game.id, 'start')
+    expect(await seen()).toEqual(before)
+  })
+})

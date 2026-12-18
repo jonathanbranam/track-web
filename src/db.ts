@@ -99,6 +99,9 @@ export const TABLE_NAMES = [
   'xmas_snowflake_hints',
   'xmas_snowflake_seen',
   'xmas_terminal',
+  'xmas_finale_games',
+  'xmas_finale_runs',
+  'xmas_finale',
 ] as const
 
 type Migration = {
@@ -1480,6 +1483,36 @@ export const MIGRATIONS: Migration[] = [
           pass_hash  TEXT NOT NULL,
           created_at TEXT NOT NULL
         )
+      `)
+    },
+  },
+  {
+    // The Christmas Eve finale: its switch (no row means off), the list of games
+    // and each game's own run. A game with no run has not been played.
+    id: '0070_xmas_finale',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_finale_games (
+          id             INTEGER PRIMARY KEY AUTOINCREMENT,
+          kind           TEXT NOT NULL,
+          title          TEXT NOT NULL,
+          text           TEXT NOT NULL DEFAULT '',
+          settings       TEXT NOT NULL DEFAULT '{}',
+          position       INTEGER NOT NULL,
+          restore_system INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE xmas_finale_runs (
+          game_id     INTEGER PRIMARY KEY REFERENCES xmas_finale_games(id) ON DELETE CASCADE,
+          status      TEXT NOT NULL CHECK (status IN ('running', 'solved', 'ended-early', 'skipped')),
+          step        INTEGER NOT NULL DEFAULT 0,
+          started_at  TEXT,
+          finished_at TEXT
+        );
+        CREATE TABLE xmas_finale (
+          id              INTEGER PRIMARY KEY CHECK (id = 1),
+          is_on           INTEGER NOT NULL DEFAULT 0,
+          current_game_id INTEGER REFERENCES xmas_finale_games(id) ON DELETE SET NULL
+        );
       `)
     },
   },
