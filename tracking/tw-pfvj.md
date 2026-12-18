@@ -2,11 +2,14 @@
 id = "tw-pfvj"
 title = "Xmas Terminal game: everyone scans one item in time"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T22:12:04.273Z"
-updated_at = "2026-12-18T23:54:26.035633Z"
+updated_at = "2026-12-18T23:55:34.478880Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:scan-together",
+]
 priority = "high"
 priority_at = "2026-12-18T22:21:14.684681Z"
 ticket = "pfvj"
