@@ -14,7 +14,7 @@ related: []
 
 ## The ask
 
-A game for the GIFTNET Terminal (tw-34ny, xmas-big-screen): a clue shows on the screen, and the first person to scan the thing it points to wins. The idea is the human's; they have not yet said to build it, so don't ready this without their go.
+A game for the GIFTNET Terminal (tw-34ny, xmas-big-screen): a clue shows on the screen, and the first person to scan the thing it points to wins. The idea is the human's, and they gave the go on 2026-12-18.
 
 ### The human's words, 2026-12-18 (verbatim)
 

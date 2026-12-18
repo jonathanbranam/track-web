@@ -14,7 +14,7 @@ related: []
 
 ## The ask
 
-**Hold: design to be agreed with the human.** Don't ready this ticket without their go.
+The human gave the go on 2026-12-18 for the quiz and How well do you know (styles 1 and 2). Don't build the vote (style 3) or the later ideas here.
 
 A family of games for the GIFTNET Terminal (tw-34ny, xmas-big-screen): something shows on the TV and the phones, everyone chooses an answer, and that does something.
 
@@ -51,7 +51,7 @@ Every style shares one round: prompt on the TV, everyone answers on their phone,
    - Proposed: the subject scores nothing on their own question. The admin API's answer for a game says how many questions each player is the subject of, so the human can keep it even.
 3. **Vote:** "Who is most likely to...", with the family's names as the choices. No right answer; the TV shows the split.
 
-Build 1 and 2 first.
+Build 1 and 2 only.
 
 ## Later ideas, not planned
 
@@ -65,3 +65,8 @@ Build 1 and 2 first.
 - A round ends when everyone has answered, or when its time is up (a setting; the Remote can end it or add time).
 - These games don't have to advance the story: "restores the system" stays off.
 - Questions and choices are loaded through the admin API, as the game's settings.
+
+## Done when
+
+- Tests: the subject's pick is never sent to the TV or another phone before the reveal, nor a quiz's right answer; scoring and the leaderboard; a question for one person and one going around everybody in the same game; the subject can't guess on their own question; a late answer; a missing player doesn't block the round (the Remote ends it); the game used twice in one list.
+- Checked in a browser at TV and phone sizes, screenshots named on this thread. Docs and spec updated. On dev and the preview; production needs the human's go.

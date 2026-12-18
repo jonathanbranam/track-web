@@ -14,7 +14,7 @@ related: []
 
 ## The ask
 
-**Hold: design to be agreed with the human.** Don't ready this ticket without their go. This ticket is the foundation; each game on it gets its own ticket.
+The human gave the go on 2026-12-18 (below). This ticket is the foundation; each game on it gets its own ticket.
 
 ### The human's words, 2026-12-18 (verbatim)
 
@@ -57,12 +57,27 @@ What that means here:
 - **Each game is its own ticket:** scan in order (approved), scan together, choose an answer.
 - **Between games the TV shows the status board** (tw-qsrb, built) in place of the Idle scene.
 
+### The finale switch, and the go
+
+> The finale is going to be Christmas Eve, which is 6 days away. We have plenty of time to build all of this. What's going to take longer than building is actually designing and deciding all the questions and things.
+
+> The finale should only turn on when I turn it on. Have I said that already? It's a switch to start the finale. Nothing starts that doesn't start on a timer. [The advisor reads this as: nothing starts by itself on a timer.]
+
+> Do I think you have enough context to build the final screen game on top of what we have already in the GiftNet terminal? Yes.
+
+- **Start the finale** is a switch on the Remote with a confirmation, and can be turned off again. No date or timer sets it.
+- **Until it is on**, no game can start, and nothing a player can open or fetch mentions the finale, the Remote or any game: no banner, and `/play` looks like any unknown page. The TV shows the status board as it does today. The admin can build, read and preview games.
+- **Turning it on starts no game.** The TV says the finale has begun, the phones get the banner to `/play`, and the human starts the first game.
+- **Turning it off** goes back to the status board and keeps all progress.
+- Timers exist only inside a game the human has started (scan together, a question's time).
+- A "start everything over" on the Remote clears all games' progress, with a confirmation, for after a rehearsal. It keeps the games themselves.
+
 ## Decided so far (2026-12-18)
 
 - **Name: the GIFTNET Terminal.** The human: "You said the GiftNet terminal. That's perfect. I think that's what we call it." Route `/terminal`. ("System" is already the admin settings page.)
 - **The human runs it and doesn't play:** "probably I'm just running it and not playing because I can't very well play a game that I know the answer to." A skill-based game could be different; none is planned.
 - **A button on the human's login, not a separate login:** "The choice we've had here is better to have it be a button." They are sending another advisor's notes (gift-puzzle), which add ideas and "don't override what we've discussed here".
-- **Still open:** how the human gets back to admin on that browser: sign in again (proposed), or a PIN. They asked how logging out would work; see the next sections.
+- **Getting back to admin** on that browser is signing in again, as built in tw-qsrb. No PIN.
 
 - **Built first, as its own ticket (tw-qsrb, xmas-terminal-board):** Terminal mode and a family status board. This ticket then covers the Remote, the phones' page, scenes and roll call. Where "First version" below differs, this wins.
 - **Restoring the system:** the date goes away and the human gets a switch with a confirmation (tw-pcv8, xmas-restore-switch). The finale's last step may turn the same switch on.
@@ -170,13 +185,19 @@ Ideas sent at the human's request (message m-3456). The human: "I think the tech
 
 - **Scans feed the scene.** A present scan while a scene is listening also counts as that player's action in it, through the normal scan page. The TV shows the player and right or wrong, never whose gift it is.
 - **The Remote can also** send a hint to the TV, skip a step and mark a step done (the override).
-- **Finishing can restore the system.** Today stage 4 (restored) comes only by date, 12/25 at 6 AM, whether or not the finale is solved. The last step needs to set it, and the date must not get there first. Present opening stays the human's own switch, with a button on the Remote.
+- **Finishing can restore the system.** Stage 4 (restored) is now only the human's switch (tw-pcv8); a game marked for it turns on the same switch when finished. Present opening stays the human's own switch, with a button on the Remote.
 
 For scanning together, start with 3 minutes, changeable on the Remote while it runs.
 
-## Questions for the human
+## Settled, or assumed
 
-1. Is signing in again on that browser fine, or is a PIN wanted?
-2. When is the finale (Christmas Eve was the earlier plan), and which of these steps must it have?
-3. Will anyone without an account play (grandparents, guests)? They would need a join code.
-4. Does the Terminal first appear at the finale, or a day or two early with Rudy on it?
+- The finale is Christmas Eve, 2026-12-24.
+- Everyone who plays has an account. No join codes (asked twice, not answered; assumed).
+- The status board may be on the TV before the finale.
+
+## Done when
+
+- Tests: the switch (nothing starts or shows before it); building, changing and reordering games through the API, with a session and with an admin token; two games of one kind with separate progress; the Remote's actions, sent twice; a server restart in the middle of a game; a player can't reach the Remote or the admin API; the TV's pass still only reads; no unplayed game's content in any TV or player response.
+- Roll call and Message played in a browser with a TV page, a Remote and at least two players. Screenshots of the Remote, the TV and a phone named on this thread: the human has not seen the Remote yet.
+- `openapi.yaml`, `llm-context.md` and the xmas-gifts spec updated. The API for building games is written so that an agent with an admin token can use it from the docs alone.
+- On dev and the preview; production needs the human's go.
