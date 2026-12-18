@@ -388,3 +388,4 @@
 {"actor":"external:orchestrator","at":"2026-12-18T17:06:17.052974Z","from":"pending","task":"tw-bmwa","to":"open"}
 {"actor":"agent:manager-10","at":"2026-12-18T17:11:31.987047Z","from":"open","task":"tw-bmwa","to":"planned"}
 {"actor":"agent:snowflake-polish","at":"2026-12-18T17:18:43.692288Z","from":"claimed","task":"tw-bmwa","to":"built"}
+{"actor":"agent:manager-10","at":"2026-12-18T17:18:53.896767Z","from":"built","task":"tw-bmwa","to":"integrated"}
