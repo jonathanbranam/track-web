@@ -2,11 +2,14 @@
 id = "tw-uxsn"
 title = "Xmas Terminal game: scan the items in the right order"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T22:12:13.907Z"
-updated_at = "2026-12-18T23:42:30.633523Z"
+updated_at = "2026-12-18T23:43:45.220233Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:scan-order",
+]
 priority = "high"
 priority_at = "2026-12-18T22:21:14.642568Z"
 ticket = "uxsn"
