@@ -2,9 +2,9 @@
 id = "tw-34ny"
 title = "Xmas: the Big Screen, a TV display the family plays with from their phones"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T21:28:19.030Z"
-updated_at = "2026-12-18T22:22:10.215691Z"
+updated_at = "2026-12-18T22:26:36.388182Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
