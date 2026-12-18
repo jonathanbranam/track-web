@@ -410,3 +410,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-18T21:40:23.581298Z","from":"pending","task":"tw-qsrb","to":"open"}
 {"actor":"external:advisor/xmas","at":"2026-12-18T21:40:23.975559Z","from":"pending","task":"tw-pcv8","to":"open"}
 {"actor":"agent:manager-13","at":"2026-12-18T21:45:40.349916Z","from":"open","task":"tw-pcv8","to":"planned"}
+{"actor":"agent:xmas-restore","at":"2026-12-18T21:50:02.044905Z","from":"claimed","task":"tw-pcv8","to":"built"}
