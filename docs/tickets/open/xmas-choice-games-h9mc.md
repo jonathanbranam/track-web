@@ -47,8 +47,8 @@ Every style shares one round: prompt on the TV, everyone answers on their phone,
 1. **Quiz:** choices with one right answer. Five questions, a point each, a leaderboard, the end.
 2. **How well do you know...** (agreed): each question has a list of choices loaded ahead of time (2 to 10). One player, the subject, picks their own answer first, on their phone. Then everyone else guesses what they picked. Reveal, then a point for each right guess.
    - While the subject picks, the TV says who is choosing and shows the question and choices. It never shows the pick before the reveal, and the other phones are not sent it.
-   - Proposed: a question either names its subject or is asked about each player in turn, so a few questions make a whole game.
-   - Proposed: the subject scores nothing on their own question. Asked about everyone in turn, that is even.
+   - Each question is one of two sorts (agreed): for one named person, or going around everybody, asked about each player in turn. One game can mix them. The human expects most to be for one person: "What coffee flavor is your favorite?" only works for Tiffany.
+   - Proposed: the subject scores nothing on their own question. The admin API's answer for a game says how many questions each player is the subject of, so the human can keep it even.
 3. **Vote:** "Who is most likely to...", with the family's names as the choices. No right answer; the TV shows the split.
 
 Build 1 and 2 first.
