@@ -4,7 +4,7 @@ title = "Xmas: easier mode, a per-player flag that stops Rudy's shuffling"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T16:41:26.168Z"
-updated_at = "2026-12-18T16:55:43.554542Z"
+updated_at = "2026-12-18T16:56:01.615513Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -42,3 +42,6 @@ integrated: 8ba548b29522e36464c96111bf9891820ac46fe7 (branch bridle/easier-mode)
 
 ### note · agent:manager-10 · 2026-12-18T16:55:43.554Z
 ticket file moved to docs/tickets/resolved/xmas-easier-mode-upws.md
+
+### note · agent:manager-10 · 2026-12-18T16:56:01.615Z
+cleanup: removed agent easier-mode, branch bridle/easier-mode
