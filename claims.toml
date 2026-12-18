@@ -1,4 +1,9 @@
 [[claim]]
+task = "tw-bwwd"
+claimed_by = "agent:taunts-api"
+claimed_at = "2026-12-18T16:28:06.327202Z"
+
+[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
