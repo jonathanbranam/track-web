@@ -33,6 +33,8 @@ export interface ConnPuzzle {
   clue: string | null
   solvedBy: string[]
   taunts: ConnTaunts
+  /** Easier mode: Rudy never shuffles the board himself. */
+  easier: boolean
 }
 
 export type ConnResult = 'right' | 'one-away' | 'wrong'

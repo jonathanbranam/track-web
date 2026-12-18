@@ -32,6 +32,7 @@ const CONTENT = [
   'xmas_clues',
   'xmas_clue_texts',
   'xmas_settings',
+  'xmas_easier_mode',
 ]
 
 describe('xmas development reset', () => {
@@ -86,6 +87,7 @@ describe('xmas development reset', () => {
     app.use('/api/xmas/*', createAuthMiddleware(tokenRepo, sessionRepo))
     app.route('/api/xmas', createXmasRouter(repo, sessionRepo, tokenRepo))
 
+    repo.setEasier(samId, true)
     for (const publicId of repo.createTags(2)) {
       const made = repo.createGift(publicId, 'Kim', 'robot', 'gold stars')
       if (made.ok) gifts.push({ id: made.gift.id, publicId, boxId: made.gift.boxId })

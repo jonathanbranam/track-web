@@ -172,6 +172,27 @@ describe('connections routes', () => {
     expect(off.body.puzzles.find((p: any) => p.id === id).brokenWord).toBeNull()
   })
 
+  it('marks easier mode on that player\'s own board only, set by the admin', async () => {
+    const easier = async (who: string) => (await send(who, 'GET', '/connections/1')).body.puzzle.easier
+    expect((await send(sam, 'GET', '/admin/easier')).status).toBe(403)
+    expect((await send(sam, 'PUT', `/admin/easier/${samId}`, { easier: true })).status).toBe(403)
+    expect((await send(admin, 'PUT', '/admin/easier/999', { easier: true })).status).toBe(404)
+    expect(await easier(sam)).toBe(false)
+
+    const on = await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: true })
+    expect(on.body.players).toEqual([
+      expect.objectContaining({ name: 'Kim', easier: false }),
+      { name: 'Sam', userId: samId, easier: true },
+    ])
+    expect(await easier(sam)).toBe(true)
+    expect(await easier(kim)).toBe(false)
+    expect((await send(admin, 'GET', `/connections/1?viewAs=${samId}`)).body.puzzle.easier).toBe(true)
+    expect(JSON.stringify((await send(kim, 'GET', '/connections/1')).body)).not.toContain('"easier":true')
+
+    await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: false })
+    expect(await easier(sam)).toBe(false)
+  })
+
   it('takes no stand-in on a grid without a broken tile', async () => {
     expect((await guess(kim, 1, [LOST_TILE, A[1], A[2], A[3]])).status).toBe(422)
   })

@@ -219,6 +219,8 @@ export interface OpeningPerson {
   next: (PresentRef & { waitsFor: PresentRef | null }) | null
 }
 
+export type EasierPlayers = { players: (Family['players'][number] & { easier: boolean })[] }
+
 export const adminApi = {
   opening: () => request<{ remaining: number; people: OpeningPerson[] }>('/opening'),
   connections: () => request<AdminConnections>('/connections'),
@@ -257,6 +259,8 @@ export const adminApi = {
   setTheme: (theme: Theme) => request<{ settings: SystemSettings; stage: number }>('/theme', 'PUT', { theme }),
   previewSystem: (stage: string) => request<SystemPage>(`/system/preview/${encodeURIComponent(stage)}`),
   players: () => request<Family>('/players'),
+  easier: () => request<EasierPlayers>('/easier'),
+  setEasier: (userId: number, easier: boolean) => request<EasierPlayers>(`/easier/${userId}`, 'PUT', { easier }),
   calendar: () => request<{ start: string }>('/calendar'),
   saveCalendar: (start: string) => request<{ start: string }>('/calendar', 'PUT', { start }),
   tags: () => request<{ tags: Tag[] }>('/tags'),

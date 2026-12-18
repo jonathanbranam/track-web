@@ -541,7 +541,7 @@ The admin SHALL have a "Try it" button on each word (`/puzzles`) and each grid (
 ### Requirement: Connections mini game
 The family SHALL each play their own Connections puzzles: 16 words in a 4x4 grid, in four named groups of four, easiest to hardest by color. A player picks four and submits; a right group locks in as a colored row with its name, a wrong one costs one of four mistakes, and "one away" is said when three are right. Shuffle and deselect SHALL be offered. After four mistakes the player may try again from a full board, after the puzzle's wait (default none). The page shows who in the family solved it. No response to a player SHALL contain a group they have not found (also after failing, or when its unlock is shared). Glitches are cosmetic: a tile garbles briefly, a wrong guess shudders the grid with a Rudy comment, a shuffle sometimes scatters and returns, and now and then one tile shows static, labelled TAP TO REPAIR, until tapped; with reduced motion preferred, the animated and random effects are off, except Rudy's shuffle, which then happens without animation.
 
-Rudy SHALL also shuffle the grid himself from time to time, with a line from him and a slower scatter than the Shuffle button's, on an idle timer that every interaction starts again: 35 to 65 seconds after the last one, not while the page is hidden, and not once the player has done nothing for 3 minutes. Picked words stay picked, and it never costs a mistake. Whenever tiles move (Rudy's shuffle, the Shuffle button, a found group leaving or returning), taps and clicks on tiles SHALL be ignored from just before the move until 500 ms after it, and so is a press that began before or during that time, however late it is released. A trial game behaves the same.
+Rudy SHALL also shuffle the grid himself from time to time, with a line from him and a slower scatter than the Shuffle button's, on an idle timer that every interaction starts again: 35 to 65 seconds after the last one, never for a player in easier mode, not while the page is hidden, and not once the player has done nothing for 3 minutes. Picked words stay picked, and it never costs a mistake. Whenever tiles move (Rudy's shuffle, the Shuffle button, a found group leaving or returning), taps and clicks on tiles SHALL be ignored from just before the move until 500 ms after it, and so is a press that began before or during that time, however late it is released. A trial game behaves the same.
 
 A puzzle SHALL open at midnight Eastern on its release date and, if so marked, once the puzzle has started. It MAY carry an unlock, shown to its solver, shared per "Sharing near the end", and given by the admin like a word's (see "Clue unlocks and admin override"). The admin SHALL enter, edit and delete puzzles on `/groups`, see attempts, guesses, mistakes and solves per person, and open a puzzle early or give its unlock to one or all. Groups with guesses SHALL NOT be changed. Players list them on `/connections`; the new-since-last-visit banner and activity counts include them. Nothing is recorded while viewing as a player.
 
@@ -570,6 +570,17 @@ The admin MAY mark one of a grid's 16 words as broken (off by default). Its tile
 #### Scenario: Four mistakes
 - **WHEN** a player makes a fourth mistake
 - **THEN** the remaining groups are not revealed and they may try again
+
+### Requirement: Easier mode
+The admin SHALL be able to turn a "make the game easier" setting on or off for each family member, on the System screen and over the admin API; it is off by default and stored by account ID. It is general, not specific to one game: every game that shuffles on its own SHALL NOT do so for a player in easier mode, and other easier behaviour added later SHALL use this same setting. Its first effect is that Rudy's idle shuffle never runs in Connections; the Shuffle button, its occasional scatter and the other glitches stay. The player is not told, nothing shows it to other players, View As shows the viewed player's setting, and resetting play history leaves it.
+
+#### Scenario: An idle board in easier mode
+- **WHEN** a player in easier mode leaves the visible board alone
+- **THEN** the tiles do not move
+
+#### Scenario: Everyone else
+- **WHEN** another player leaves their board alone
+- **THEN** Rudy shuffles it as before
 
 ### Requirement: Grid names
 Players SHALL see a Connections grid by its release day, written as the Daily Word's day ("Sun, Dec 13"), never by its database ID. When two or more grids the player can see share a release day, they SHALL be numbered within it, "Sun, Dec 13 (1)", "(2)", in ID order (grids have no release time). Only the grids the player can see count toward the numbers, so a grid they cannot see never shows in or changes a name. The name SHALL be the same on every player screen that names a grid: the list (`/connections`, newest day first, the grids of one day in their numbered order), the grid page title, the "NEW" banner, and the calendar day page's Connections entry (which reads "Rudy's files (Connections)" with the number added when its day has several). The server computes the name in one place and sends it. The admin screens keep the ID. The admin's "Try it" names a grid by the numbering over every grid on the day.

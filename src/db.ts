@@ -93,6 +93,7 @@ export const TABLE_NAMES = [
   'xmas_calendar',
   'xmas_dev_today',
   'xmas_taunts',
+  'xmas_easier_mode',
 ] as const
 
 type Migration = {
@@ -1384,6 +1385,14 @@ export const MIGRATIONS: Migration[] = [
     id: '0062_xmas_taunts',
     up: (db) => {
       db.exec('CREATE TABLE xmas_taunts (id INTEGER PRIMARY KEY CHECK (id = 1), doc TEXT NOT NULL)')
+    },
+  },
+  {
+    // Players the admin has made the games easier for: a row means on. A
+    // setting, not play history.
+    id: '0063_xmas_easier_mode',
+    up: (db) => {
+      db.exec('CREATE TABLE xmas_easier_mode (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)')
     },
   },
 ]

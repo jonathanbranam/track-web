@@ -1376,6 +1376,13 @@ export interface IXmasRepository {
   recordScan(publicId: string, userId: number): XmasScannedGift | null
   /** Members of the group named "Branams" (or "Branam", any case) except user 1, by name; null when there is no such group. */
   listFamily(): XmasPlayer[] | null
+  /**
+   * Easier mode: the admin's per-player "make the game easier" setting. General:
+   * every game that would shuffle on its own, or otherwise make things harder,
+   * asks this.
+   */
+  isEasier(userId: number): boolean
+  setEasier(userId: number, easier: boolean): void
   /** Names a gift can be for: the family, the admin (user 1) and the dogs. */
   listRecipients(): string[]
   /** Unlock a present for its recipient, keeping an earlier unlock's time, or lock it again. */

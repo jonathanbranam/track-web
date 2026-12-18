@@ -454,6 +454,17 @@ export class SqliteXmasRepository implements IXmasRepository {
     })()
   }
 
+  isEasier(userId: number): boolean {
+    return this.db.prepare('SELECT 1 FROM xmas_easier_mode WHERE user_id = ?').get(userId) !== undefined
+  }
+
+  setEasier(userId: number, easier: boolean): void {
+    const sql = easier
+      ? 'INSERT OR IGNORE INTO xmas_easier_mode (user_id) VALUES (?)'
+      : 'DELETE FROM xmas_easier_mode WHERE user_id = ?'
+    this.db.prepare(sql).run(userId)
+  }
+
   listFamily(): XmasPlayer[] | null {
     // Group names are not unique: the admin's own group wins, then the oldest.
     const groupId = this.db

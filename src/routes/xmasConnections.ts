@@ -151,6 +151,8 @@ export function addXmasConnectionsRoutes(
       clue: s.clue,
       solvedBy: s.solvedBy,
       taunts: xmasRepo.getTaunts().connections,
+      /** This player's own easier mode: no shuffle of Rudy's. */
+      easier: xmasRepo.isEasier(userId),
     }
   }
 
@@ -329,6 +331,7 @@ export function addXmasConnectionsRoutes(
         playable: true,
         clue: s.solvedAt ? puzzle.unlock : null,
         solvedBy: [],
+        easier: false,
         taunts: xmasRepo.getTaunts().connections,
       },
     })

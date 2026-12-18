@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AWAY_MS, IDLE_MS, IDLE_SPREAD_MS, SETTLE_MS, garble, idleShuffler, keepOrder, shuffle, tapGuard, tileFontSize } from './logic'
+import { AWAY_MS, IDLE_MS, IDLE_SPREAD_MS, SETTLE_MS, garble, idleShuffler, keepOrder, rudyShuffles, shuffle, tapGuard, tileFontSize } from './logic'
 
 describe('connections helpers', () => {
   it('shuffles without losing words', () => {
@@ -92,5 +92,20 @@ describe('idle shuffler', () => {
     idle.stop()
     vi.advanceTimersByTime(AWAY_MS)
     expect(act).not.toHaveBeenCalled()
+  })
+})
+
+describe('rudyShuffles', () => {
+  const inPlay = { playable: true, solved: false, failed: false, easier: false }
+
+  it('runs on a game in play, never in easier mode', () => {
+    expect(rudyShuffles(inPlay)).toBe(true)
+    expect(rudyShuffles({ ...inPlay, easier: true })).toBe(false)
+  })
+
+  it('stops with the game', () => {
+    for (const over of [{ playable: false }, { solved: true }, { failed: true }]) {
+      expect(rudyShuffles({ ...inPlay, ...over })).toBe(false)
+    }
   })
 })

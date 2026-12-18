@@ -67,6 +67,10 @@ export const IDLE_SPREAD_MS = 30_000
 /** With no interaction for this long the player is away, and he stops. */
 export const AWAY_MS = 180_000
 
+/** Whether Rudy's own idle shuffle runs: only on a game in play, and never in easier mode. */
+export const rudyShuffles = (p: { playable: boolean; solved: boolean; failed: boolean; easier: boolean }) =>
+  p.playable && !p.solved && !p.failed && !p.easier
+
 /**
  * Calls `act` from time to time while the player is there but not doing anything. `touch` on
  * every interaction and visibility change starts the wait again.

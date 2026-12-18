@@ -95,6 +95,8 @@ const systemSchema = z.object({
   decoyNames: z.array(z.string().trim().min(1).max(50)).max(100),
 })
 
+const easierSchema = z.object({ easier: z.boolean() })
+
 // Box IDs are shown in capitals, to be copied by hand.
 const adminGift = (gift: XmasGift) => ({
   ...gift,
@@ -256,6 +258,20 @@ export function createXmasRouter(
   router.get('/admin/players', (c) => {
     const family = xmasRepo.listFamily()
     return c.json({ groupFound: family !== null, players: family ?? [], recipients: xmasRepo.listRecipients() })
+  })
+
+  // Easier mode per family member. Only the admin sees the whole list.
+  const easierPlayers = () => ({
+    players: (xmasRepo.listFamily() ?? []).map((p) => ({ ...p, easier: xmasRepo.isEasier(p.userId) })),
+  })
+
+  router.get('/admin/easier', (c) => c.json(easierPlayers()))
+
+  router.put('/admin/easier/:userId', validate(easierSchema), (c) => {
+    const player = xmasRepo.listFamily()?.find((p) => String(p.userId) === c.req.param('userId'))
+    if (!player) return c.json({ error: 'No such player' }, 404)
+    xmasRepo.setEasier(player.userId, c.req.valid('json').easier)
+    return c.json(easierPlayers())
   })
 
   router.get('/admin/tags', (c) =>

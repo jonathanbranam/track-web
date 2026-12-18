@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type ConnPuzzle } from './api'
-import { garble, grumbleSet, idleShuffler, keepOrder, shuffle, tapGuard, tileFontSize } from './logic'
+import { garble, grumbleSet, idleShuffler, keepOrder, rudyShuffles, shuffle, tapGuard, tileFontSize } from './logic'
 import { pickLine } from '../pickLine'
 import '../words/words.css'
 import './connections.css'
@@ -113,8 +113,9 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
   }
 
   // Now and then, when the player is here but idle, Rudy shuffles the grid himself.
+  const rudyActive = puzzle !== undefined && rudyShuffles(puzzle)
   useEffect(() => {
-    if (!playing) return
+    if (!rudyActive) return
     const idle = idleShuffler(() => rudyShuffle.current(), () => document.hidden)
     const events = ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'scroll', 'visibilitychange']
     events.forEach((e) => window.addEventListener(e, idle.touch, true))
@@ -123,7 +124,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       events.forEach((e) => window.removeEventListener(e, idle.touch, true))
       idle.stop()
     }
-  }, [playing])
+  }, [rudyActive])
 
   // Chosen when the board is solved or locked, so they stay put while it shows.
   const solvedLine = useMemo(() => puzzle && pickLine(puzzle.taunts.solved), [puzzle?.solved])
