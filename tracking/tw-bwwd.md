@@ -4,7 +4,7 @@ title = "Xmas: edit Rudy's taunts for both games over the admin API"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T16:18:17.239Z"
-updated_at = "2026-12-18T16:39:41.424825Z"
+updated_at = "2026-12-18T16:40:05.587808Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -73,3 +73,9 @@ integrated: 8c0366847a9a2ce8d3912cbb30b6fb9c532ebacf (branch bridle/taunts-api)
 
 ### note · agent:manager-9 · 2026-12-18T16:39:41.424Z
 ticket file moved to docs/tickets/resolved/xmas-taunts-api-bwwd.md
+
+### note · agent:manager-9 · 2026-12-18T16:39:52.678Z
+cleanup: removed agent taunts-api, origin branch bridle/taunts-api, branch bridle/taunts-api
+
+### note · agent:manager-9 · 2026-12-18T16:40:05.587Z
+Landed on dev as 8c03668 and pushed. Migration 0062 (additive). Not on production: waiting for the human's confirmation before any push to main. Preview server restart requested from the orchestrator; advisor/gift-puzzle told, with the API format.
