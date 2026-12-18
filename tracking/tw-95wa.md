@@ -2,9 +2,9 @@
 id = "tw-95wa"
 title = "Xmas: show a place clue's text when it is scanned, and allow a wrong one"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:44:39.996Z"
-updated_at = "2026-12-18T22:54:31.830925Z"
+updated_at = "2026-12-18T22:55:09.957725Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"

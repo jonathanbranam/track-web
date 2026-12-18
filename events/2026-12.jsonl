@@ -441,3 +441,4 @@
 {"actor":"human","at":"2026-12-18T22:54:30.605Z","from":"","task":"tw-26ut","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-18T22:54:31.088049Z","from":"pending","task":"tw-26ut","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-18T22:54:42.147764Z","queue":"reprioritized"}
+{"actor":"agent:manager-14","at":"2026-12-18T22:55:09.957725Z","from":"open","task":"tw-95wa","to":"planned"}
