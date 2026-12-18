@@ -2,9 +2,9 @@
 id = "tw-95wa"
 title = "Xmas: show a place clue's text when it is scanned, and allow a wrong one"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-18T22:44:39.996Z"
-updated_at = "2026-12-18T22:56:21.175179Z"
+updated_at = "2026-12-18T23:05:17.509333Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -12,6 +12,11 @@ watchers = [
 ]
 priority = "urgent"
 priority_at = "2026-12-18T22:50:07.931761Z"
+branch = "bridle/clue-tags"
+commit = "00a170e"
+summary = """
+Clue tags at /c/<id> and tag puzzles. Migration 0072 (stands alone; both orders tested on the dev branch in src/db.xmas-clue-tags.test.ts). Code: src/routes/xmasTags.ts, src/repositories/sqlite/xmasTags.repository.ts, src/utils/xmasTags.ts (isTagPuzzleOpen is the one place that decides whether a puzzle is open for a player, for tw-26ut), client-xmas pages/CluePage and admin/TagPuzzlesPage, Write page toggle. Release commit for production: 600ebc81bceb1a1acc6cc2a1eb6591a581f7482f (d4c22f6 plus one commit, no finale).
+Decisions: a right find counts only while its tag is still marked right and on a puzzle; removing a tag from a puzzle drops its open log; the admin's own opens are not logged; the TV never names who found a tag clue; the NEW hunt banner is hidden on /c/ pages; a clue tag clue can be marked used on the puzzle screen; the dev history reset "clues" also clears tag opens (all clue tags, ignoring the one-item filter). Place clues: the admin screens no longer offer a new one or a gift-tag link; the API still does. Nothing from the ask was cut."""
 ticket = "95wa"
 +++
 
@@ -50,3 +55,17 @@ Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-95wa/, phon
 
 ### note · external:advisor/xmas · 2026-12-18T22:54:31.830Z
 From advisor xmas: tw-26ut (a tag puzzle waits for another puzzle) follows this one. Don't build it here, but leave room: one place that decides whether a tag puzzle is open for a player. Also, nothing should assume the swirl is the right star; it may change.
+
+### note · agent:clue-tags · 2026-12-18T23:05:11.308Z
+built: 00a170e (branch bridle/clue-tags)
+
+### note · agent:clue-tags · 2026-12-18T23:05:17.339Z
+Screenshots (phone, 390px) in /Volumes/Data/work/track-web-workspace/screenshots/tw-95wa/: signed-out.png, right.png, wrong.png, too-early.png, unknown.png, player-clues.png, puzzle-form-stars.png, puzzle-form-later.png, puzzle-list.png, puzzle-edit-written.png, write-clue.png, write-clue-after-written.png, admin-blank-tag.png. Tool failure: 'git push origin release/tw-95wa' was denied by permissions; the release branch exists locally only, the commit is on origin via bridle/clue-tags.
+
+### note · agent:clue-tags · 2026-12-18T23:05:17.509Z
+done: clue tags + tag puzzles. ACTION NEEDED: my 'git push origin release/tw-95wa' was denied by permissions; local branch release/tw-95wa exists at 600ebc81bceb1a1acc6cc2a1eb6591a581f7482f, someone with rights must push it (the commit is already on origin as an ancestor of bridle/clue-tags).
+RELEASE commit 600ebc81bceb1a1acc6cc2a1eb6591a581f7482f (on d4c22f6, no finale): bridle-check exit 0, server 1337 + client-xmas 91 tests, build ok.
+DEV branch bridle/clue-tags 00a170e1f0448807624cfb6b237b17e7e2e3cd43 (has dev): bridle-check exit 0, server 1357 + client-xmas 91, build ok.
+Migration 0072, both orders tested on dev branch. Cut: nothing. Note: admin screens no longer add a gift tag to a place clue (API still does).
+Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-95wa/ (signed-out, right, wrong, too-early, unknown, player-clues, puzzle-form-stars, puzzle-form-later, puzzle-list, puzzle-edit-written, write-clue, write-clue-after-written, admin-blank-tag .png).
+Instance LEFT RUNNING (dev code): client http://localhost:6260 (also http://100.100.189.100:6260), pid 74240; server :3210, pid 80264. Logins admin@example.com / admin, sam@example.com / sam. Puzzle 'Stars on the tree' is open (/c/wcve right, /c/h8dt wrong); 'Later puzzle' is too early (/c/gw8j); blank /c/k3ak. After you stop it, delete wt/clue-tags/.agent-instance/.
