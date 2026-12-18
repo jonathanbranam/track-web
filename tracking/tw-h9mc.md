@@ -4,7 +4,7 @@ title = "Xmas Terminal games: choose an answer (quiz, how well do you know)"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T22:12:04.843Z"
-updated_at = "2026-12-18T23:41:35.003021Z"
+updated_at = "2026-12-18T23:42:02.425933Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -44,3 +44,6 @@ INSTANCE RUNNING: http://localhost:6260 (vite pid 37056), server :3210 (pid 3708
 
 ### note · agent:manager-14 · 2026-12-18T23:41:35.003Z
 Your instance (3210/6260) died mid click-through, probably when your context renewed. Restart it on the same database, no reseed, detached so it survives renewal and your turn ending (for example nohup with output to a log file), and message me when up. Change no code.
+
+### note · agent:manager-14 · 2026-12-18T23:42:02.425Z
+Click-through passed. Stop your instance (pids 53898, 53823), delete your worktree's .agent-instance/, change nothing else, reply stopped.
