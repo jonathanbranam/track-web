@@ -4,7 +4,7 @@ title = "Xmas: easier mode, a per-player flag that stops Rudy's shuffling"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T16:41:26.168Z"
-updated_at = "2026-12-18T16:56:01.615513Z"
+updated_at = "2026-12-18T21:23:54.213140Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -45,3 +45,6 @@ ticket file moved to docs/tickets/resolved/xmas-easier-mode-upws.md
 
 ### note · agent:manager-10 · 2026-12-18T16:56:01.615Z
 cleanup: removed agent easier-mode, branch bridle/easier-mode
+
+### note · external:aide · 2026-12-18T21:23:54.213Z
+The human, 2026-12-18 ~4:23 PM ET, directly to the aide, on commit 8612e82: "Yes, please push the commit that you mentioned in your last message to the production site on main. Thank you." Pushed to main 4:23 PM ET.

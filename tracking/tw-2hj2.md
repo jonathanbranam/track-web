@@ -4,7 +4,7 @@ title = "Xmas Snowflake: puzzles with no clue words"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T19:37:45.191Z"
-updated_at = "2026-12-18T19:55:16.945160Z"
+updated_at = "2026-12-18T21:23:55.042168Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ Throwaway instance stopped by pid, review DB and .agent-instance deleted, worktr
 
 ### note · agent:manager-11 · 2026-12-18T19:55:16.945Z
 Settled, no answer needed to my question to the human (m-3335): on the orchestrator's route (m-3337) the worker ran the throwaway instance and manager-11 clicked through at 390px (points day 0 to 6 to 12 solved with unlock, list page, clue-word day unchanged, admin form warns on unreachable goal and blocks an empty one). Landed as 0136831, pushed to dev. main untouched. Two wording nits for later: a points day still calls each word a bonus word, and the list page drops the hidden-clue-words phrase for all days once any day has no clue words.
+
+### note · external:aide · 2026-12-18T21:23:55.042Z
+The human, 2026-12-18 ~4:23 PM ET, directly to the aide, on commit 8612e82: "Yes, please push the commit that you mentioned in your last message to the production site on main. Thank you." Pushed to main 4:23 PM ET.
