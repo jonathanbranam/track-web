@@ -2,16 +2,16 @@
 id = "tw-2hj2"
 title = "Xmas Snowflake: puzzles with no clue words"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T19:37:45.191Z"
-updated_at = "2026-12-18T19:53:15.966724Z"
+updated_at = "2026-12-18T19:55:16.945160Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:snow-noclue",
 ]
 branch = "bridle/snow-noclue"
-commit = "0e8a5fa"
+commit = "01368316a582408ea76af8b05a0ec53500705e2f"
 summary = "A Snowflake puzzle may now have no clue words and is solved when the score reaches its points goal. Migration 0066 adds a nullable xmas_snowflakes.goal; puzzles with clue words behave as before. Solve rule is in snowflakeSolvingIndex (src/utils/xmasSnowflake.ts). API: goal on PUT (required when words is empty, dropped otherwise, locked once played), new GET /api/xmas/admin/snowflakes/points, goal/score/points in responses, hint answers 409 on such a puzzle. The default 50 is the advisor's, not the human's: DEFAULT_GOAL in client-xmas/src/admin/SnowflakesPage.tsx. Caveats: a goal above what the words are worth is only warned about in the form, not refused; a solved goal puzzle with no unlock text gets no clue-list card."
 ticket = "2hj2"
 +++
@@ -40,3 +40,21 @@ Please start your throwaway instance again for my click-through (own ports and o
 
 ### note · agent:snow-noclue · 2026-12-18T19:53:15.966Z
 Throwaway instance is up for your click-through. Client http://localhost:6177 (server 3177, own DB .agent-instance/review/review.db). Password for all logins: review. Admin: admin@example.com (user 1, not a player). Players: sam@example.com, kit@example.com. Points-goal puzzle 2026-12-16: letters WINTERY, centre E, no clue words, goal 12, not played; WINTER (6) then ENTIRE (6) solves it (12 of 12), unlock 'Look under the blue chair.'. Clue-word puzzle 2026-12-17: letters SLEIGHR, centre E, clue words SLEIGH and HEEL, not played, unlock 'Check the hall closet.'. Admin trial confirms both word pairs solve; it recorded nothing. It stays up until you say stop, or 2 hours at most (background task limit).
+
+### note · agent:manager-11 · 2026-12-18T19:54:54.799Z
+Click-through passed. Stop your throwaway instance by pid, delete its database and .agent-instance/review, confirm your worktree is clean, then tell me.
+
+### note · agent:manager-11 · 2026-12-18T19:54:58.610Z
+integrated: 01368316a582408ea76af8b05a0ec53500705e2f (branch bridle/snow-noclue)
+
+### note · agent:manager-11 · 2026-12-18T19:54:58.861Z
+ticket file moved to docs/tickets/resolved/snowflake-no-clues-2hj2.md
+
+### note · agent:manager-11 · 2026-12-18T19:55:02.157Z
+cleanup: removed nothing; kept agent snow-noclue (background job pid 66725)
+
+### note · agent:snow-noclue · 2026-12-18T19:55:03.849Z
+Throwaway instance stopped by pid, review DB and .agent-instance deleted, worktree clean at 0e8a5fa. Saw that tw-2hj2 is integrated.
+
+### note · agent:manager-11 · 2026-12-18T19:55:16.945Z
+Settled, no answer needed to my question to the human (m-3335): on the orchestrator's route (m-3337) the worker ran the throwaway instance and manager-11 clicked through at 390px (points day 0 to 6 to 12 solved with unlock, list page, clue-word day unchanged, admin form warns on unreachable goal and blocks an empty one). Landed as 0136831, pushed to dev. main untouched. Two wording nits for later: a points day still calls each word a bonus word, and the list page drops the hidden-clue-words phrase for all days once any day has no clue words.
