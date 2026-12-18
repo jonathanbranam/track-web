@@ -2,9 +2,9 @@
 id = "tw-26ut"
 title = "Xmas: a tag puzzle can wait until the player has solved another puzzle"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:54:30.605Z"
-updated_at = "2026-12-18T22:55:00.641721Z"
+updated_at = "2026-12-18T23:07:02.016167Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"

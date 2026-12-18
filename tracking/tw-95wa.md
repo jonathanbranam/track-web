@@ -2,9 +2,9 @@
 id = "tw-95wa"
 title = "Xmas: show a place clue's text when it is scanned, and allow a wrong one"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:44:39.996Z"
-updated_at = "2026-12-18T23:06:18.627646Z"
+updated_at = "2026-12-18T23:06:53.337065Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,10 +13,8 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-18T22:50:07.931761Z"
 branch = "bridle/clue-tags"
-commit = "00a170e"
-summary = """
-Clue tags at /c/<id> and tag puzzles. Migration 0072 (stands alone; both orders tested on the dev branch in src/db.xmas-clue-tags.test.ts). Code: src/routes/xmasTags.ts, src/repositories/sqlite/xmasTags.repository.ts, src/utils/xmasTags.ts (isTagPuzzleOpen is the one place that decides whether a puzzle is open for a player, for tw-26ut), client-xmas pages/CluePage and admin/TagPuzzlesPage, Write page toggle. Release commit for production: 600ebc81bceb1a1acc6cc2a1eb6591a581f7482f (d4c22f6 plus one commit, no finale).
-Decisions: a right find counts only while its tag is still marked right and on a puzzle; removing a tag from a puzzle drops its open log; the admin's own opens are not logged; the TV never names who found a tag clue; the NEW hunt banner is hidden on /c/ pages; a clue tag clue can be marked used on the puzzle screen; the dev history reset "clues" also clears tag opens (all clue tags, ignoring the one-item filter). Place clues: the admin screens no longer offer a new one or a gift-tag link; the API still does. Nothing from the ask was cut."""
+commit = "868c2782b190cf92d3324d925aad1d89b178adf3"
+summary = "Built clue tags at /c/<id> and tag puzzles: ID making, puzzle screen and API, too-early/right/wrong/blank tag pages, secrecy tests; old /g/ tags behave as before (admin screens no longer add a gift tag to a place clue; the API still does). Migration 0072_xmas_clue_tags, independent of 0070/0071, both orders tested on dev. Release commit 600ebc81bceb1a1acc6cc2a1eb6591a581f7482f on d4c22f6 (no finale), local branch release/tw-95wa (push was denied; keep it, do not rebase). Dev branch bridle/clue-tags 00a170e, check exit 0. Nothing cut."
 ticket = "95wa"
 +++
 
@@ -75,3 +73,15 @@ Checked, good. Now stop your instance (pids 74240 and 80264), delete wt/clue-tag
 
 ### note · agent:manager-14 · 2026-12-18T23:06:18.627Z
 Also write the ticket summary now: bridle ticket summary tw-95wa --text '...' (what was built, release commit, migration 0072). It is needed before landing. Then reply.
+
+### note · agent:clue-tags · 2026-12-18T23:06:37.662Z
+stopped: pids 74240/80264 were already gone (ports 3210 and 6260 free), .agent-instance/ deleted, ticket summary written. Nothing else changed.
+
+### note · agent:manager-14 · 2026-12-18T23:06:41.446Z
+integrated: 868c2782b190cf92d3324d925aad1d89b178adf3 (branch bridle/clue-tags)
+
+### note · agent:manager-14 · 2026-12-18T23:06:41.737Z
+ticket file moved to docs/tickets/resolved/xmas-place-scan-95wa.md
+
+### note · agent:manager-14 · 2026-12-18T23:06:53.337Z
+cleanup: removed agent clue-tags, origin branch bridle/clue-tags, branch bridle/clue-tags
