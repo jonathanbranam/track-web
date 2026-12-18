@@ -94,6 +94,9 @@ export const TABLE_NAMES = [
   'xmas_dev_today',
   'xmas_taunts',
   'xmas_easier_mode',
+  'xmas_snowflakes',
+  'xmas_snowflake_finds',
+  'xmas_snowflake_hints',
 ] as const
 
 type Migration = {
@@ -1393,6 +1396,36 @@ export const MIGRATIONS: Migration[] = [
     id: '0063_xmas_easier_mode',
     up: (db) => {
       db.exec('CREATE TABLE xmas_easier_mode (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)')
+    },
+  },
+  {
+    // Snowflake: puzzles by date (content), with the dictionary words each one
+    // accepts worked out when saved; finds and hints are play history.
+    id: '0064_xmas_snowflake',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_snowflakes (
+          date     TEXT PRIMARY KEY,
+          letters  TEXT NOT NULL,
+          centre   TEXT NOT NULL,
+          words    TEXT NOT NULL,
+          accepted TEXT NOT NULL,
+          unlock   TEXT
+        );
+        CREATE TABLE xmas_snowflake_finds (
+          id         INTEGER PRIMARY KEY,
+          date       TEXT NOT NULL REFERENCES xmas_snowflakes(date) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          word       TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          UNIQUE (date, user_id, word)
+        );
+        CREATE TABLE xmas_snowflake_hints (
+          date    TEXT NOT NULL REFERENCES xmas_snowflakes(date) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          PRIMARY KEY (date, user_id)
+        );
+      `)
     },
   },
 ]

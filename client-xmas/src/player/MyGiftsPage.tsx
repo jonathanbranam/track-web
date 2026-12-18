@@ -53,6 +53,9 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
           <Link to="/connections" className="rounded-xl border border-green-700 bg-gray-800 p-3 font-mono text-green-300">
             &gt; Untangle Rudy's files (Connections)
           </Link>
+          <Link to="/snowflake" className="rounded-xl border border-green-700 bg-gray-800 p-3 font-mono text-green-300">
+            &gt; Catch Rudy's Snowflake
+          </Link>
         </>
       )}
       {live && <AdventCalendar viewAs={viewAs} />}

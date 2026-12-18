@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas Snowflake: a Spelling Bee style daily game with hidden clue words, a length hint, an unlock on solving, and an admin screen and API (`/api/xmas/admin/snowflakes`) with Try it; Rudy's taunts document gains an optional `snowflake` part. Migration 0064 adds three tables (tw-kcqy).
 - Xmas easier mode: the admin can make the games easier for a family member (System screen, or `PUT /api/xmas/admin/easier/:userId`); Rudy then never shuffles their Connections board on his own. Migration 0063 adds an empty table (tw-upws).
 - Xmas: Rudy's taunts in Word Guess (a set of lines per number of guesses used) and Connections can be read and replaced with `GET|PUT /api/xmas/admin/taunts`; nothing changes until new lines are loaded. Migration 0062 adds an empty table (tw-bwwd).
 - Xmas daily password: a player who has used all their guesses gets a "Try again" button for a fresh board, also on games failed before this shipped. A solve after a failed try unlocks the clue but earns no first or fewest on the leaderboard (tw-7bug).

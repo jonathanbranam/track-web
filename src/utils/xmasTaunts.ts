@@ -1,9 +1,14 @@
-// Rudy's lines in the Word Guess and Connections games. The admin replaces the
+// Rudy's lines in the Word Guess, Connections and Snowflake games. The admin replaces the
 // whole document over the API; until then the games show these defaults.
 import { z } from 'zod'
 
 /** One set of lines; the game shows one of them. */
 const set = z.array(z.string().trim().min(1).max(200)).min(1).max(30)
+
+const SNOWFLAKE_DEFAULTS = {
+  wrong: ['That is not in my files.', 'Frozen out. Try again.', 'Nice try, snowbird.'],
+  solved: ['You melted my code! Impossible.'],
+}
 
 export const xmasTauntsSchema = z
   .object({
@@ -24,6 +29,8 @@ export const xmasTauntsSchema = z
         failed: set,
       })
       .strict(),
+    // Optional, so a document written before Snowflake still loads.
+    snowflake: z.object({ wrong: set, solved: set }).strict().default(SNOWFLAKE_DEFAULTS),
   })
   .strict()
 
@@ -53,4 +60,5 @@ export const XMAS_DEFAULT_TAUNTS: XmasTaunts = {
     solved: ['You sorted my files?! Impossible.'],
     failed: ['Four mistakes. ACCESS DENIED.'],
   },
+  snowflake: SNOWFLAKE_DEFAULTS,
 }

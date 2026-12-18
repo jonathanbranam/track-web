@@ -221,7 +221,27 @@ export interface OpeningPerson {
 
 export type EasierPlayers = { players: (Family['players'][number] & { easier: boolean })[] }
 
+export interface AdminSnowflake {
+  date: string
+  letters: string
+  centre: string
+  words: string[]
+  unlock: string | null
+  bonusCount: number
+  blizzardWords: string[]
+  played: boolean
+  players: { userId: number; name: string; found: number; bonus: number; solved: boolean; hint: boolean }[]
+}
+
+export interface AdminSnowflakes {
+  puzzles: AdminSnowflake[]
+}
+
 export const adminApi = {
+  snowflakes: () => request<AdminSnowflakes>('/snowflakes'),
+  saveSnowflake: (date: string, body: { letters: string; centre: string; words: string[]; unlock: string }) =>
+    request<AdminSnowflakes>(`/snowflakes/${date}`, 'PUT', body),
+  deleteSnowflake: (date: string) => request<AdminSnowflakes>(`/snowflakes/${date}`, 'DELETE'),
   opening: () => request<{ remaining: number; people: OpeningPerson[] }>('/opening'),
   connections: () => request<AdminConnections>('/connections'),
   saveConnection: (id: number | null, body: ConnInput) =>

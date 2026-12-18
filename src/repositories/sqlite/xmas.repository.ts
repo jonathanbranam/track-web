@@ -26,6 +26,7 @@ import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { resetXmasHistory } from './xmasReset'
 import { SqliteXmasCalendarRepository } from './xmasCalendar.repository'
 import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
+import { SqliteXmasSnowflakeRepository } from './xmasSnowflake.repository'
 import { XMAS_DEFAULT_TAUNTS, type XmasTaunts } from '../../utils/xmasTaunts'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, XMAS_EVERYONE, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
@@ -79,6 +80,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   readonly words: SqliteXmasWordRepository
   readonly game: SqliteXmasGameRepository
   readonly connections: SqliteXmasConnectionsRepository
+  readonly snowflakes: SqliteXmasSnowflakeRepository
   readonly calendar: SqliteXmasCalendarRepository
   readonly devToday: SqliteXmasDevTodayRepository
 
@@ -86,6 +88,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     this.words = new SqliteXmasWordRepository(db)
     this.game = new SqliteXmasGameRepository(db)
     this.connections = new SqliteXmasConnectionsRepository(db)
+    this.snowflakes = new SqliteXmasSnowflakeRepository(db)
     this.calendar = new SqliteXmasCalendarRepository(db)
     this.devToday = new SqliteXmasDevTodayRepository(db)
   }
@@ -96,7 +99,8 @@ export class SqliteXmasRepository implements IXmasRepository {
 
   getTaunts(): XmasTaunts {
     const doc = this.db.prepare('SELECT doc FROM xmas_taunts WHERE id = 1').pluck().get() as string | undefined
-    return doc ? (JSON.parse(doc) as XmasTaunts) : XMAS_DEFAULT_TAUNTS
+    // A document saved before a game existed takes that game's default lines.
+    return doc ? { ...XMAS_DEFAULT_TAUNTS, ...(JSON.parse(doc) as Partial<XmasTaunts>) } : XMAS_DEFAULT_TAUNTS
   }
 
   saveTaunts(taunts: XmasTaunts): void {

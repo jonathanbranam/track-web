@@ -514,7 +514,7 @@ On a day the admin turns it on, one tile in one of a player's first three guesse
 - **THEN** the tile shows its true mark and is ringed
 
 ### Requirement: Editable taunts
-Rudy's lines in Word Guess and Connections SHALL be content the admin (user 1, session cookie or API token) reads and replaces as one document with `GET|PUT /api/xmas/admin/taunts`. Each entry is an ordered set of 1 to 30 lines of 1 to 200 characters, and the game shows one of the set's lines. Word Guess has a set for each number of guesses used (before the first, then after 1 to 5), one when solved and one when locked. Connections has a set for each mistake (first to fourth), and one each for Rudy reorganizing the grid, a solved grid and four mistakes. A document that is incomplete or has other keys SHALL be refused. With nothing loaded, both games SHALL show the built-in lines. Lines MAY change at any time, also after players have guessed; a game shows the new ones the next time it hears from the server. A reload need not show the same line. A trial game shows the same lines. The play-history reset SHALL NOT remove them.
+Rudy's lines in Word Guess, Connections and Snowflake SHALL be content the admin (user 1, session cookie or API token) reads and replaces as one document with `GET|PUT /api/xmas/admin/taunts`. Each entry is an ordered set of 1 to 30 lines of 1 to 200 characters, and the game shows one of the set's lines. Word Guess has a set for each number of guesses used (before the first, then after 1 to 5), one when solved and one when locked. Connections has a set for each mistake (first to fourth), and one each for Rudy reorganizing the grid, a solved grid and four mistakes. Snowflake has a set for a refused word and one for a solve; a document without them SHALL be accepted and takes the built-in lines. A document that is incomplete or has other keys SHALL be refused. With nothing loaded, both games SHALL show the built-in lines. Lines MAY change at any time, also after players have guessed; a game shows the new ones the next time it hears from the server. A reload need not show the same line. A trial game shows the same lines. The play-history reset SHALL NOT remove them.
 
 #### Scenario: Nothing loaded
 - **WHEN** no document has been loaded
@@ -523,6 +523,23 @@ Rudy's lines in Word Guess and Connections SHALL be content the admin (user 1, s
 #### Scenario: A level's set
 - **WHEN** the set for five guesses used holds several lines
 - **THEN** a player with one guess left sees one of them
+
+### Requirement: Snowflake
+The family SHALL each play their own Snowflake puzzles, one per date, opening at midnight Eastern on that date and staying playable; a date without one shows nothing. Seven different letters are shown as hexagons, one in the centre and six around it. An entry counts when it has 4 letters or more, uses the centre letter and only the seven (repeats allowed), and is a clue word or a dictionary word. Clue words are chosen by the admin and count even when not in the dictionary; other accepted words are bonus words. The page shows "Found N of M clue words", lists the player's clue words apart from their bonus words, and marks a word using all seven letters as a Blizzard. A refused entry costs nothing and says why. Finding all M solves the puzzle and shows its unlock text, if any. A Hint button any player may press shows the lengths of the clue words not yet found. The outer letters move only on the player's Shuffle button. The server SHALL judge every entry, and no response to a player SHALL contain a clue word they have not found, or a clue word's length before they ask for the hint. One player's words are never shown to another; the page names who has solved it.
+
+The admin SHALL enter a puzzle by date (letters, centre, clue words, unlock), on a screen or over the API. A clue word the letters cannot make SHALL be refused. The admin is shown the dictionary words using all seven letters. Once a player has found a word or asked for the hint, only the unlock text may change; the puzzle may be deleted. "Try it" plays any puzzle without saving anything. Resetting play history clears finds and hints and keeps puzzles. Players are refused while the games are not on, and View As records nothing.
+
+#### Scenario: Secrecy
+- **WHEN** a player opens a puzzle they have not played
+- **THEN** they receive the letters and the number of clue words, and no clue word or length
+
+#### Scenario: Solved
+- **WHEN** a player enters the last clue word
+- **THEN** the puzzle is solved and its unlock text is shown
+
+#### Scenario: Impossible clue word
+- **WHEN** the admin saves a clue word that lacks the centre letter
+- **THEN** it is refused and nothing is saved
 
 ### Requirement: Clue unlocks and admin override
 A word MAY carry an unlock text. Solving SHALL show it to the solver only, until it is shared (see "Sharing near the end"). The admin SHALL be able to give any word's clue, or open any puzzle before its date, to one family member or all current ones, solved or not. A grant is not taken back.
@@ -794,7 +811,7 @@ No calendar response SHALL contain a word, group, answer, clue text or the admin
 - **THEN** the server responds 404
 
 ### Requirement: Development-only reset of play history
-`POST /api/xmas/admin/dev/reset` `{ who, what, item? }` SHALL clear play history so puzzles can be replayed, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development` (unset included). `who` is a family member's or the admin's user ID, or `"family"` for everyone's history. `what` is `"all"` or any of `scans`, `words` (guesses, seen), `connections` (guesses with retries, seen), `clues` (finds from scans and answers, attempts, seen), `unlocks` (word and grid grants, admin clue finds, and for `"family"` only the box-ID failsafes), `visits` and `opened` (the gifts' "opened" time and user, for gifts that user opened). `item` MAY limit it to one gift by box ID (scans, clues, unlocks, opened), word by date (words, unlocks), grid by ID (connections, unlocks) or clue by ID (clues, unlocks). It SHALL answer the rows removed per kind, in one transaction. An unknown player or item, a kind the item has nothing of, or a malformed body SHALL be refused with nothing removed. Removing scans or failsafes SHALL also un-start the puzzle, which starts again by itself if enough presents are still found. It SHALL never change content (beyond clearing "opened"): gifts, tags, words, grids, clues and their texts, settings or the game phase.
+`POST /api/xmas/admin/dev/reset` `{ who, what, item? }` SHALL clear play history so puzzles can be replayed, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development` (unset included). `who` is a family member's or the admin's user ID, or `"family"` for everyone's history. `what` is `"all"` or any of `scans`, `words` (guesses, seen), `connections` (guesses with retries, seen), `snowflakes` (words found, hints asked), `clues` (finds from scans and answers, attempts, seen), `unlocks` (word and grid grants, admin clue finds, and for `"family"` only the box-ID failsafes), `visits` and `opened` (the gifts' "opened" time and user, for gifts that user opened). `item` MAY limit it to one gift by box ID (scans, clues, unlocks, opened), word by date (words, unlocks), grid by ID (connections, unlocks) or clue by ID (clues, unlocks). It SHALL answer the rows removed per kind, in one transaction. An unknown player or item, a kind the item has nothing of, or a malformed body SHALL be refused with nothing removed. Removing scans or failsafes SHALL also un-start the puzzle, which starts again by itself if enough presents are still found. It SHALL never change content (beyond clearing "opened"): gifts, tags, words, grids, clues and their texts, settings or the game phase.
 
 #### Scenario: Replay after a reset
 - **WHEN** in development the admin resets `"all"` for one player, who then scans a gift again

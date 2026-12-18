@@ -37,6 +37,14 @@ components:
       additionalProperties: false
       required: [words, connections]
       properties:
+        snowflake:
+          type: object
+          description: Optional on write; the built-in lines when left out
+          additionalProperties: false
+          required: [wrong, solved]
+          properties:
+            wrong: { $ref: "#/components/schemas/XmasTauntSet" }
+            solved: { $ref: "#/components/schemas/XmasTauntSet" }
         words:
           type: object
           additionalProperties: false
@@ -5939,6 +5947,124 @@ paths:
         "403": { description: "Not the admin" }
         "404": { description: "No such puzzle or player" }
 
+  /api/xmas/snowflakes:
+    get:
+      tags: [Xmas]
+      summary: Snowflake puzzles whose day has come, with the caller's progress (family)
+      security:
+        - cookieAuth: []
+      responses:
+        "200": { description: "puzzles (date, found, total, started, solved), newest first" }
+        "403": { description: "Not family, or the games are not on" }
+
+  /api/xmas/snowflakes/{date}:
+    get:
+      tags: [Xmas]
+      summary: One Snowflake puzzle as the caller sees it (family)
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: Admin only }
+      responses:
+        "200":
+          description: >-
+            puzzle: date, centre, outer (6 letters), total, clueWords and bonusWords (the caller's finds only), blizzards, solved,
+            unlock (null until solved), hint (unfound clue word lengths, null until asked), taunts, solvedBy, easier
+        "404": { description: "No such puzzle, or its day has not come" }
+
+  /api/xmas/snowflakes/{date}/guesses:
+    post:
+      tags: [Xmas]
+      summary: Enter a word; the server judges it (family)
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [word], properties: { word: { type: string, maxLength: 40 } } } } }
+      responses:
+        "200": { description: "result (clue, bonus, short, letters, centre, found or unknown) and puzzle" }
+        "403": { description: "Not family, viewing as a player, or the games are not on" }
+        "404": { description: "No such puzzle" }
+
+  /api/xmas/snowflakes/{date}/hint:
+    post:
+      tags: [Xmas]
+      summary: Ask for the lengths of the clue words not found yet (family)
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      responses:
+        "200": { description: "puzzle, with hint" }
+        "404": { description: "No such puzzle" }
+
+  /api/xmas/admin/snowflakes:
+    get:
+      tags: [Xmas]
+      summary: All Snowflake puzzles with each player's progress (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "puzzles (date, letters, centre, words, unlock, bonusCount, blizzardWords: dictionary words using all seven, played, players)" }
+
+  /api/xmas/admin/snowflakes/{date}:
+    put:
+      tags: [Xmas]
+      summary: Create or replace the puzzle for a date (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [letters, centre, words]
+              properties:
+                letters: { type: string, description: "Seven different letters, the centre among them" }
+                centre: { type: string, description: One of the letters }
+                words: { type: array, minItems: 1, maxItems: 30, items: { type: string }, description: "Clue words: 4 letters or more, using the centre and only these letters; need not be in the dictionary" }
+                unlock: { type: string, nullable: true, maxLength: 1000 }
+      responses:
+        "200": { description: "As the GET" }
+        "409": { description: "Someone has played it: only the unlock may change" }
+        "422": { description: "Bad body, or a clue word the letters cannot make" }
+    delete:
+      tags: [Xmas]
+      summary: Delete the puzzle and everyone's play on it (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      responses:
+        "200": { description: "As the GET" }
+        "404": { description: "No such puzzle" }
+
+  /api/xmas/admin/snowflakes/{date}/trial:
+    post:
+      tags: [Xmas]
+      summary: Try a puzzle, writing nothing (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [words], properties: { words: { type: array, items: { type: string }, description: "Every entry so far" }, hint: { type: boolean } } } } }
+      responses:
+        "200": { description: "result of the last entry, and puzzle" }
+        "404": { description: "No such puzzle" }
+
   /api/xmas/admin/taunts:
     get:
       tags: [Xmas]
@@ -6430,7 +6556,7 @@ paths:
                     - { type: string, enum: [all] }
                     - type: array
                       minItems: 1
-                      items: { type: string, enum: [scans, words, connections, clues, unlocks, visits, opened] }
+                      items: { type: string, enum: [scans, words, connections, snowflakes, clues, unlocks, visits, opened] }
                 item:
                   description: 'Limit to one item. gift: scans, clues, unlocks, opened; word: words, unlocks; grid: connections, unlocks; clue: clues, unlocks'
                   oneOf:

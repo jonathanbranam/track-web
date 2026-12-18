@@ -27,6 +27,9 @@ import GamePage from './game/GamePage'
 import LeaderboardPage from './game/LeaderboardPage'
 import ConnListPage from './connections/ConnListPage'
 import ConnGamePage from './connections/ConnGamePage'
+import SnowflakeListPage from './snowflake/SnowflakeListPage'
+import SnowflakePage from './snowflake/SnowflakePage'
+import SnowAdminPage from './admin/SnowflakesPage'
 import DayPage from './calendar/DayPage'
 import ConnAdminPage from './admin/ConnectionsPage'
 import OpeningPage from './admin/OpeningPage'
@@ -94,6 +97,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
               <NavLink to="/clues" className={navClass}>Clues</NavLink>
               <NavLink to="/groups" className={navClass}>Connections</NavLink>
+              <NavLink to="/snowflakes" className={navClass}>Snowflake</NavLink>
               <NavLink to="/activity" className={navClass}>Activity</NavLink>
             </nav>
           )}
@@ -185,6 +189,12 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && (
           <Route path="/groups/:id/try" element={page(<Trial>{(restart) => <ConnGamePage trial onRestart={restart} />}</Trial>)} />
         )}
+        {isAdmin(userId) && !viewAs && <Route path="/snowflakes" element={page(<SnowAdminPage />)} />}
+        {isAdmin(userId) && !viewAs && (
+          <Route path="/snowflakes/:date/try" element={page(<Trial>{(restart) => <SnowflakePage trial onRestart={restart} />}</Trial>)} />
+        )}
+        <Route path="/snowflake" element={gated(<SnowflakeListPage viewAs={viewAs?.userId} />)} />
+        <Route path="/snowflake/:date" element={gated(<SnowflakePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />
         <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/day/:date" element={gated(<DayPage key={pathname} viewAs={viewAs?.userId} />)} />

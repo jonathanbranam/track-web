@@ -1270,7 +1270,7 @@ export interface XmasImportSplit {
 }
 
 /** The kinds of play history a development reset can clear (openspec/specs/xmas-gifts). */
-export const XMAS_RESET_KINDS = ['scans', 'words', 'connections', 'clues', 'unlocks', 'visits', 'opened'] as const
+export const XMAS_RESET_KINDS = ['scans', 'words', 'connections', 'snowflakes', 'clues', 'unlocks', 'visits', 'opened'] as const
 export type XmasResetKind = (typeof XMAS_RESET_KINDS)[number]
 
 export interface XmasReset {
@@ -1306,6 +1306,7 @@ export interface IXmasRepository {
   readonly game: IXmasGameRepository
   /** The Connections mini game. */
   readonly connections: IXmasConnectionsRepository
+  readonly snowflakes: IXmasSnowflakeRepository
   /** The daily Word Guess and visit tracking. */
   readonly words: IXmasWordRepository
   /** The advent calendar's setting. */
@@ -1391,4 +1392,39 @@ export interface IXmasRepository {
   listScanned(userId: number): XmasMyGift[]
   /** The gift ID behind a `ref` on that user's list; null when it is not on it. For the server only. */
   findScanned(userId: number, ref: number): number | null
+}
+
+export interface XmasSnowflake {
+  date: string
+  /** The seven letters, lower case. */
+  letters: string
+  centre: string
+  /** The clue words. */
+  words: string[]
+  /** The dictionary words these letters make. */
+  accepted: string[]
+  unlock: string | null
+}
+
+export interface XmasSnowflakeFind {
+  date: string
+  userId: number
+  word: string
+  createdAt: string
+}
+
+export interface XmasSnowflakeHint {
+  date: string
+  userId: number
+}
+
+export interface IXmasSnowflakeRepository {
+  listPuzzles(): XmasSnowflake[]
+  getPuzzle(date: string): XmasSnowflake | null
+  savePuzzle(puzzle: XmasSnowflake): void
+  deletePuzzle(date: string): boolean
+  listFinds(date: string): XmasSnowflakeFind[]
+  addFind(date: string, userId: number, word: string): void
+  listHints(date: string): XmasSnowflakeHint[]
+  addHint(date: string, userId: number): void
 }

@@ -1,0 +1,21 @@
+/* Seven hexagons: one in the middle, six around it. */
+.sf-flake { position: relative; width: min(100%, 17rem); aspect-ratio: 1; margin: 0 auto; }
+.sf-hex {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1.1547;
+  transform: translate(-50%, -50%);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: var(--key-bg);
+  color: var(--color-white);
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sf-hex:active { filter: brightness(1.3); }
+.sf-centre { background: var(--hit-bg); color: var(--hit-fg); }
+.sf-entry { min-height: 2.5rem; font-size: 1.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; overflow-wrap: anywhere; }
+.sf-entry .sf-mid { color: var(--hit-border); }

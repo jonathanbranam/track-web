@@ -1,0 +1,60 @@
+import type Database from 'better-sqlite3'
+import type { IXmasSnowflakeRepository, XmasSnowflake, XmasSnowflakeFind, XmasSnowflakeHint } from '../interfaces'
+
+const PUZZLE_SELECT = 'SELECT date, letters, centre, words, accepted, unlock FROM xmas_snowflakes'
+const FIND_SELECT = 'SELECT date, user_id AS userId, word, created_at AS createdAt FROM xmas_snowflake_finds'
+
+type PuzzleRow = Omit<XmasSnowflake, 'words' | 'accepted'> & { words: string; accepted: string }
+
+const toPuzzle = (row: PuzzleRow): XmasSnowflake => ({
+  ...row,
+  words: JSON.parse(row.words),
+  accepted: JSON.parse(row.accepted),
+})
+
+export class SqliteXmasSnowflakeRepository implements IXmasSnowflakeRepository {
+  constructor(private db: Database.Database) {}
+
+  listPuzzles(): XmasSnowflake[] {
+    return (this.db.prepare(`${PUZZLE_SELECT} ORDER BY date DESC`).all() as PuzzleRow[]).map(toPuzzle)
+  }
+
+  getPuzzle(date: string): XmasSnowflake | null {
+    const row = this.db.prepare(`${PUZZLE_SELECT} WHERE date = ?`).get(date) as PuzzleRow | undefined
+    return row ? toPuzzle(row) : null
+  }
+
+  savePuzzle(p: XmasSnowflake): void {
+    this.db
+      .prepare(
+        `INSERT INTO xmas_snowflakes (date, letters, centre, words, accepted, unlock) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(date) DO UPDATE SET letters = excluded.letters, centre = excluded.centre,
+           words = excluded.words, accepted = excluded.accepted, unlock = excluded.unlock`
+      )
+      .run(p.date, p.letters, p.centre, JSON.stringify(p.words), JSON.stringify(p.accepted), p.unlock)
+  }
+
+  deletePuzzle(date: string): boolean {
+    return this.db.prepare('DELETE FROM xmas_snowflakes WHERE date = ?').run(date).changes > 0
+  }
+
+  listFinds(date: string): XmasSnowflakeFind[] {
+    return this.db.prepare(`${FIND_SELECT} WHERE date = ? ORDER BY id`).all(date) as XmasSnowflakeFind[]
+  }
+
+  addFind(date: string, userId: number, word: string): void {
+    this.db
+      .prepare('INSERT OR IGNORE INTO xmas_snowflake_finds (date, user_id, word) VALUES (?, ?, ?)')
+      .run(date, userId, word)
+  }
+
+  listHints(date: string): XmasSnowflakeHint[] {
+    return this.db
+      .prepare('SELECT date, user_id AS userId FROM xmas_snowflake_hints WHERE date = ?')
+      .all(date) as XmasSnowflakeHint[]
+  }
+
+  addHint(date: string, userId: number): void {
+    this.db.prepare('INSERT OR IGNORE INTO xmas_snowflake_hints (date, user_id) VALUES (?, ?)').run(date, userId)
+  }
+}
