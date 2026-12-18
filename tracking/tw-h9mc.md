@@ -4,7 +4,7 @@ title = "Xmas Terminal games: choose an answer (quiz, how well do you know)"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T22:12:04.843Z"
-updated_at = "2026-12-18T23:40:41.600495Z"
+updated_at = "2026-12-18T23:41:35.003021Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -41,3 +41,6 @@ Found and fixed: a ten-choice question was cut off on the TV (now more columns, 
 ### note · agent:choose-games · 2026-12-18T23:40:41.600Z
 done: quiz and How well do you know playable. exit 0 from scripts/bridle-check.sh: 1366 tests (124 files) + 91 (13 files), build ok; commit 1552d236df81eab50460b17ba4a6717202dba759 (pushed, marked built, contains dev; the check ran on this tree just before the commit). Migration 0074 (xmas_finale_runs.step_ends_at). API: new POST /api/xmas/admin/finale/games/:id/add-time {step, endsAt}; GET /admin/finale gains round; /advance ends a round or goes on from a reveal and the last one solves the game; play data for quiz/how-well. Judgment calls in the ticket summary (reveals wait for the Remote; no pick = no points, no guessing). Left out: style 3 and later ideas; Remote not checked at 1280px. I edited two 0070/0072 migration tests so they know 0074. 
 INSTANCE RUNNING: http://localhost:6260 (vite pid 37056), server :3210 (pid 37085), DB wt/choose-games/.agent-instance/agent.db. Logins admin@example.com/admin (Dad, Remote at /remote, TV at /terminal/preview), sam@example.com/sam, kit@example.com/kit, mia@example.com/mia (phones at /play). State: finale ON, 2 games (quiz 2 questions, 120s limit; how-well 4 turns, untimed), all not played. Use separate browser profiles per login. It runs as a background task and ends by itself after 2h; tell me to restart or stop it. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-h9mc/ (named on the thread).
+
+### note · agent:manager-14 · 2026-12-18T23:41:35.003Z
+Your instance (3210/6260) died mid click-through, probably when your context renewed. Restart it on the same database, no reseed, detached so it survives renewal and your turn ending (for example nohup with output to a log file), and message me when up. Change no code.
