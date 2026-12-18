@@ -1450,6 +1450,17 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE xmas_snowflakes ADD COLUMN goal INTEGER')
     },
   },
+  {
+    // `words` are now the bonus words; `clues` are those of them that are clue
+    // words. Puzzles already saved had only clue words.
+    id: '0067_xmas_snowflake_clues',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_snowflakes ADD COLUMN clues TEXT NOT NULL DEFAULT '[]';
+        UPDATE xmas_snowflakes SET clues = words;
+      `)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

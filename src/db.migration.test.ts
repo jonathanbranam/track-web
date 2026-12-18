@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest'
 import Database from 'better-sqlite3'
 import { MIGRATIONS, migrate } from './db'
 import { SqliteSessionRepository } from './repositories/sqlite/session.repository'
+import { SqliteXmasRepository } from './repositories/sqlite/xmas.repository'
+import { snowStandingOf } from './routes/xmasSnowflake'
+import { snowflakeScore } from './utils/xmasSnowflake'
 
 // Drives the migration list by hand so we can seed legacy `game_scenarios` /
 // `game_unit_defs` rows *before* the 0034 rename runs, then assert the rebuild
@@ -220,5 +223,43 @@ describe('0056 xmas gift opening migration', () => {
     expect(db.prepare('SELECT * FROM xmas_gifts').get()).toEqual({
       ...before, size: null, open_after: null, opened_at: null, opened_by: null,
     })
+  })
+})
+
+describe('0067 Snowflake clue words migration', () => {
+  it('keeps a saved puzzle and its play, every word a clue and bonus word', () => {
+    const db = new Database(':memory:')
+    db.pragma('foreign_keys = ON')
+    runThrough(db, '0066_xmas_snowflake_goal')
+    const date = '2020-12-19'
+    const words = ['trouble', 'robot', 'rebel', 'reboot']
+    const userId = Number(db.prepare("INSERT INTO users (email, password_hash) VALUES ('a@example.com', 'x')").run().lastInsertRowid)
+    const save = db.prepare(
+      'INSERT INTO xmas_snowflakes (date, letters, centre, words, goal, accepted, unlock) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    )
+    save.run(date, 'trouble', 'r', JSON.stringify(words), null, JSON.stringify(['rout', 'robot']), 'Under the bed')
+    save.run('2020-12-20', 'sleight', 'l', '[]', 40, '["hill"]', null)
+    const find = db.prepare('INSERT INTO xmas_snowflake_finds (date, user_id, word) VALUES (?, ?, ?)')
+    for (const word of ['robot', 'rout']) find.run(date, userId, word)
+    db.prepare('INSERT INTO xmas_snowflake_hints (date, user_id) VALUES (?, ?)').run(date, userId)
+    db.prepare("INSERT INTO xmas_snowflake_seen (date, user_id, kind) VALUES (?, ?, 'puzzle')").run(date, userId)
+
+    runOnly(db, '0067_xmas_snowflake_clues')
+
+    const repo = new SqliteXmasRepository(db)
+    const puzzle = repo.snowflakes.getPuzzle(date)!
+    expect(puzzle).toEqual({ date, letters: 'trouble', centre: 'r', words, clues: words, goal: null, accepted: ['rout', 'robot'], unlock: 'Under the bed' })
+    expect(repo.snowflakes.getPuzzle('2020-12-20')).toMatchObject({ words: [], clues: [], goal: 40 })
+    expect(repo.snowflakes.listSeen(userId)).toEqual([{ date, kind: 'puzzle' }])
+
+    const before = snowStandingOf(repo, puzzle, userId)
+    expect(before).toMatchObject({ words: ['robot', 'rout'], hinted: true, solvedAt: null, clue: null })
+    // ROBOT 5 + 5 as a bonus word, ROUT 1.
+    expect(snowflakeScore(before.words, puzzle.letters, puzzle.words)).toBe(11)
+
+    for (const word of ['trouble', 'rebel', 'reboot']) repo.snowflakes.addFind(date, userId, word)
+    expect(snowStandingOf(repo, puzzle, userId)).toMatchObject({ clue: 'Under the bed' })
+    expect(snowStandingOf(repo, puzzle, userId).solvedAt).not.toBeNull()
+    db.close()
   })
 })

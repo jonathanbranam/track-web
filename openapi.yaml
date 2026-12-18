@@ -5954,7 +5954,7 @@ paths:
       security:
         - cookieAuth: []
       responses:
-        "200": { description: "puzzles (date, found, total, score, goal (null with clue words), started, solved, newPuzzle, newClue), newest first" }
+        "200": { description: "puzzles (date, found (bonus words found), total (bonus words), score, goal (null with bonus words), started, solved, newPuzzle, newClue), newest first" }
         "403": { description: "Not family, or the games are not on" }
 
   /api/xmas/snowflakes/{date}:
@@ -5969,9 +5969,9 @@ paths:
       responses:
         "200":
           description: >-
-            puzzle: date, centre, outer (6 letters), total, goal (the solving score when total is 0, else null), clueWords and bonusWords (the caller's finds only), blizzards, score
-            (1 for a 4-letter word, 1 a letter for longer ones, 7 more for a Blizzard), solved,
-            unlock (null until solved or shared near the end), hint (unfound clue word lengths, null until asked), taunts, solvedBy, easier
+            puzzle: date, centre, outer (6 letters), total (how many bonus words), goal (the solving score when total is 0, else null), bonusWords (bonus words found), clueWords (those of bonusWords that are clue words), regularWords (other words found), all the caller's finds only, blizzards, score
+            (1 for a 4-letter word, 1 a letter for longer ones, 7 more for a Blizzard, 5 more for a bonus word, clue words included), solved (every bonus word found, or the goal reached),
+            unlock (null until solved or shared near the end), hint (unfound bonus word lengths, null until asked), taunts, solvedBy, easier
         "404": { description: "No such puzzle, or its day has not come" }
 
   /api/xmas/snowflakes/{date}/guesses:
@@ -5986,14 +5986,14 @@ paths:
         required: true
         content: { application/json: { schema: { type: object, required: [word], properties: { word: { type: string, maxLength: 40 } } } } }
       responses:
-        "200": { description: "result (clue, bonus, short, letters, centre, found or unknown) and puzzle" }
+        "200": { description: "result (clue, bonus, word (a regular word), short, letters, centre, found or unknown) and puzzle" }
         "403": { description: "Not family, viewing as a player, or the games are not on" }
         "404": { description: "No such puzzle" }
 
   /api/xmas/snowflakes/{date}/hint:
     post:
       tags: [Xmas]
-      summary: Ask for the lengths of the clue words not found yet (family)
+      summary: Ask for the lengths of the bonus words not found yet (family)
       security:
         - cookieAuth: []
       parameters:
@@ -6001,7 +6001,7 @@ paths:
       responses:
         "200": { description: "puzzle, with hint" }
         "404": { description: "No such puzzle" }
-        "409": { description: "The puzzle has no clue words" }
+        "409": { description: "The puzzle has no bonus words" }
 
   /api/xmas/admin/snowflakes:
     get:
@@ -6011,7 +6011,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "puzzles (date, letters, centre, words, goal, points: what all its words are worth, unlock, bonusCount, blizzardWords: dictionary words using all seven, played, players with found, bonus, score, solved, hint)" }
+        "200": { description: "puzzles (date, letters, centre, words: the bonus words, clues: those of them that are clue words, goal, points: what all its words are worth, unlock, regularCount: dictionary words that are not bonus words, blizzardWords: dictionary words using all seven, played, players with found (bonus words), regular, score, solved, hint)" }
 
   /api/xmas/admin/snowflakes/points:
     get:
@@ -6047,13 +6047,14 @@ paths:
               properties:
                 letters: { type: string, description: "Seven different letters, the centre among them" }
                 centre: { type: string, description: One of the letters }
-                words: { type: array, maxItems: 30, items: { type: string }, description: "Clue words, or empty for a points goal: 4 letters or more, using the centre and only these letters; need not be in the dictionary" }
-                goal: { type: integer, nullable: true, minimum: 1, maximum: 10000, description: "The score that solves a puzzle with no clue words; required then, ignored otherwise" }
+                words: { type: array, maxItems: 30, items: { type: string }, description: "Bonus words (clue words included), or empty for a points goal: 4 letters or more, using the centre and only these letters; need not be in the dictionary" }
+                clues: { type: array, maxItems: 30, items: { type: string }, description: "Which of words are clue words. Left out, the existing puzzle's marks are kept (none for a new one)" }
+                goal: { type: integer, nullable: true, minimum: 1, maximum: 10000, description: "The score that solves a puzzle with no bonus words; required then, ignored otherwise" }
                 unlock: { type: string, nullable: true, maxLength: 1000 }
       responses:
         "200": { description: "As the GET" }
         "409": { description: "Someone has played it: only the unlock may change" }
-        "422": { description: "Bad body, neither clue words nor a goal, or a clue word the letters cannot make" }
+        "422": { description: "Bad body, neither bonus words nor a goal, a bonus word the letters cannot make, or a clue word not among the bonus words" }
     delete:
       tags: [Xmas]
       summary: Delete the puzzle and everyone's play on it (admin)

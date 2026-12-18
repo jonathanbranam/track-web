@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas Snowflake: the admin's words are now bonus words (5 extra points each, all needed to solve), some of which may be marked as clue words; other words are just accepted. Saved puzzles keep their words as clue words. The admin API gains `clues`, and `bonusCount` is now `regularCount`. Migration 0067 (tw-sjwj).
 - Xmas Snowflake: a puzzle may have no clue words; it is then solved by reaching a points goal (admin-set, the form offers 50). (tw-2hj2)
 - Xmas Snowflake, part 2: a score, a leaderboard, cosmetic glitches, Rudy rearranging the letters when a player is idle (never in easier mode), and it now appears on the advent calendar, in the NEW banner, activity counts, overall completion, the clue list and end-of-season sharing. Migration 0065 (seen marks) (tw-bmwa).
 - Xmas Snowflake: a Spelling Bee style daily game with hidden clue words, a length hint, an unlock on solving, and an admin screen and API (`/api/xmas/admin/snowflakes`) with Try it; Rudy's taunts document gains an optional `snowflake` part. Migration 0064 adds three tables (tw-kcqy).

@@ -3,18 +3,20 @@ export interface SnowPuzzle {
   centre: string
   /** The six letters around it. */
   outer: string[]
-  /** How many clue words there are. */
+  /** How many bonus words there are. */
   total: number
-  /** With no clue words, the score that solves it. */
+  /** With no bonus words, the score that solves it. */
   goal: number | null
   /** Only the words this player has found. */
-  clueWords: string[]
   bonusWords: string[]
+  /** Which of the bonus words found are clue words. */
+  clueWords: string[]
+  regularWords: string[]
   blizzards: string[]
   score: number
   solved: boolean
   unlock: string | null
-  /** Lengths of the clue words still to find, once asked for. */
+  /** Lengths of the bonus words still to find, once asked for. */
   hint: number[] | null
   taunts: { wrong: string[]; solved: string[] }
   solvedBy: string[]
@@ -22,7 +24,7 @@ export interface SnowPuzzle {
   easier: boolean
 }
 
-export type SnowResult = 'clue' | 'bonus' | 'short' | 'letters' | 'centre' | 'found' | 'unknown'
+export type SnowResult = 'clue' | 'bonus' | 'word' | 'short' | 'letters' | 'centre' | 'found' | 'unknown'
 
 export interface SnowSummary {
   date: string

@@ -225,16 +225,18 @@ export interface AdminSnowflake {
   date: string
   letters: string
   centre: string
+  /** The bonus words, clue words among them. */
   words: string[]
-  /** The score that solves it when there are no clue words. */
+  clues: string[]
+  /** The score that solves it when there are no bonus words. */
   goal: number | null
   /** What all its words are worth together. */
   points: number
   unlock: string | null
-  bonusCount: number
+  regularCount: number
   blizzardWords: string[]
   played: boolean
-  players: { userId: number; name: string; found: number; bonus: number; score: number; solved: boolean; hint: boolean }[]
+  players: { userId: number; name: string; found: number; regular: number; score: number; solved: boolean; hint: boolean }[]
 }
 
 export interface AdminSnowflakes {
@@ -243,7 +245,7 @@ export interface AdminSnowflakes {
 
 export const adminApi = {
   snowflakes: () => request<AdminSnowflakes>('/snowflakes'),
-  saveSnowflake: (date: string, body: { letters: string; centre: string; words: string[]; goal: number | null; unlock: string }) =>
+  saveSnowflake: (date: string, body: { letters: string; centre: string; words: string[]; clues: string[]; goal: number | null; unlock: string }) =>
     request<AdminSnowflakes>(`/snowflakes/${date}`, 'PUT', body),
   snowflakePoints: (letters: string, centre: string) =>
     request<{ points: number }>(`/snowflakes/points?${new URLSearchParams({ letters, centre })}`),

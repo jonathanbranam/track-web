@@ -1,7 +1,7 @@
 // Snowflake, the seven-letter word game (openspec/specs/xmas-gifts). Mounted on
 // the xmas router, whose admin middleware covers the /admin routes here. No
-// response to a player may hold a clue word they have not found, or its length
-// until they ask for the hint.
+// response to a player may hold a bonus or clue word they have not found, its
+// length until they ask for the hint, or which of the two it is.
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
@@ -26,13 +26,15 @@ const puzzleSchema = z
     words: z
       .array(lower.regex(/^[a-z]{1,30}$/, 'Letters only'))
       .max(30)
-      .refine((w) => new Set(w).size === w.length, 'A clue word is listed twice'),
-    /** Only kept when there are no clue words. */
+      .refine((w) => new Set(w).size === w.length, 'A bonus word is listed twice'),
+    /** Which of the words are clue words. Left out, the puzzle's marks are kept. */
+    clues: z.array(lower).max(30).optional(),
+    /** Only kept when there are no bonus words. */
     goal: z.number().int().min(1).max(10000).nullish(),
     unlock: z.string().trim().max(1000).nullish(),
   })
   .strict()
-  .refine((p) => p.words.length > 0 || p.goal != null, 'Give clue words or a points goal')
+  .refine((p) => p.words.length > 0 || p.goal != null, 'Give bonus words or a points goal')
 const entry = z.string().trim().toLowerCase().min(1).max(40)
 const guessSchema = z.object({ word: entry })
 // Every entry of a trial so far, oldest first.
@@ -45,16 +47,19 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
     return c.json({ error: path.length ? `${path.join('.')}: ${message}` : message }, 422)
   })
 
-export type XmasSnowflakeResult = 'clue' | 'bonus' | 'short' | 'letters' | 'centre' | 'found' | 'unknown'
+export type XmasSnowflakeResult = 'clue' | 'bonus' | 'word' | 'short' | 'letters' | 'centre' | 'found' | 'unknown'
 
 /** Judges one entry against what has been found. */
 function judge(puzzle: XmasSnowflake, found: string[], word: string): XmasSnowflakeResult {
   const fault = snowflakeFault(word, puzzle.letters, puzzle.centre)
   if (fault) return fault
   if (found.includes(word)) return 'found'
-  if (puzzle.words.includes(word)) return 'clue'
-  return puzzle.accepted.includes(word) ? 'bonus' : 'unknown'
+  if (puzzle.clues.includes(word)) return 'clue'
+  if (puzzle.words.includes(word)) return 'bonus'
+  return puzzle.accepted.includes(word) ? 'word' : 'unknown'
 }
+
+const isAccepted = (result: XmasSnowflakeResult) => result === 'clue' || result === 'bonus' || result === 'word'
 
 const solvedBy = (puzzle: XmasSnowflake, found: string[]) => snowflakeSolvingIndex(puzzle, found) !== -1
 
@@ -127,14 +132,16 @@ export function addXmasSnowflakeRoutes(
       date: puzzle.date,
       centre: puzzle.centre,
       outer: [...puzzle.letters].filter((l) => l !== puzzle.centre),
-      /** How many clue words there are. */
+      /** How many bonus words there are. */
       total: puzzle.words.length,
-      /** With no clue words, the score that solves it. */
+      /** With no bonus words, the score that solves it. */
       goal: puzzle.goal,
-      clueWords: found.filter((w) => puzzle.words.includes(w)),
-      bonusWords: found.filter((w) => !puzzle.words.includes(w)),
+      bonusWords: found.filter((w) => puzzle.words.includes(w)),
+      /** Which of the bonus words found are clue words. */
+      clueWords: found.filter((w) => puzzle.clues.includes(w)),
+      regularWords: found.filter((w) => !puzzle.words.includes(w)),
       blizzards: found.filter((w) => isBlizzard(w, puzzle.letters)),
-      score: snowflakeScore(found, puzzle.letters),
+      score: snowflakeScore(found, puzzle.letters, puzzle.words),
       solved,
       unlock: solved ? puzzle.unlock : null,
       // In size order, so they say nothing of which word is which.
@@ -171,7 +178,7 @@ export function addXmasSnowflakeRoutes(
         date: puzzle.date,
         found: s.words.filter((w) => puzzle.words.includes(w)).length,
         total: puzzle.words.length,
-        score: snowflakeScore(s.words, puzzle.letters),
+        score: snowflakeScore(s.words, puzzle.letters, puzzle.words),
         goal: puzzle.goal,
         started,
         solved: s.solvedAt !== null,
@@ -205,7 +212,7 @@ export function addXmasSnowflakeRoutes(
     if (refusal) return refusal
     const { word } = c.req.valid('json')
     const result = judge(puzzle, wordsOf(puzzle.date, userId), word)
-    if (result === 'clue' || result === 'bonus') repo.addFind(puzzle.date, userId, word)
+    if (isAccepted(result)) repo.addFind(puzzle.date, userId, word)
     markSeen(puzzle, userId)
     return c.json({ result, puzzle: view(puzzle, userId) })
   })
@@ -213,7 +220,7 @@ export function addXmasSnowflakeRoutes(
   router.post('/snowflakes/:date/hint', (c) => {
     const { refusal, puzzle, userId } = acting(c)
     if (refusal) return refusal
-    if (!puzzle.words.length) return c.json({ error: 'This one has no clue words' }, 409)
+    if (!puzzle.words.length) return c.json({ error: 'This one has no bonus words' }, 409)
     repo.addHint(puzzle.date, userId)
     markSeen(puzzle, userId)
     return c.json({ puzzle: view(puzzle, userId) })
@@ -226,20 +233,20 @@ export function addXmasSnowflakeRoutes(
   const adminPuzzles = () => ({
     puzzles: repo.listPuzzles().map(({ accepted, ...puzzle }) => ({
       ...puzzle,
-      /** Dictionary words accepted as well as the clue words. */
-      bonusCount: accepted.filter((w) => !puzzle.words.includes(w)).length,
+      /** Dictionary words accepted as well as the bonus words. */
+      regularCount: accepted.filter((w) => !puzzle.words.includes(w)).length,
       /** Dictionary words using all seven letters. */
       blizzardWords: accepted.filter((w) => isBlizzard(w, puzzle.letters)),
       /** What all its words are worth together. */
-      points: snowflakeScore([...new Set([...puzzle.words, ...accepted])], puzzle.letters),
+      points: snowflakeScore([...new Set([...puzzle.words, ...accepted])], puzzle.letters, puzzle.words),
       played: isPlayed(puzzle.date),
       players: family().map((p) => {
         const found = wordsOf(puzzle.date, p.userId)
         return {
           ...p,
           found: found.filter((w) => puzzle.words.includes(w)).length,
-          bonus: found.filter((w) => !puzzle.words.includes(w)).length,
-          score: snowflakeScore(found, puzzle.letters),
+          regular: found.filter((w) => !puzzle.words.includes(w)).length,
+          score: snowflakeScore(found, puzzle.letters, puzzle.words),
           solved: solvedBy({ ...puzzle, accepted }, found),
           hint: repo.listHints(puzzle.date).some((h) => h.userId === p.userId),
         }
@@ -273,14 +280,17 @@ export function addXmasSnowflakeRoutes(
       return c.json({ error: `Not possible with these letters: ${list.join(', ')}` }, 422)
     }
     const old = repo.getPuzzle(date)
+    const given = c.req.valid('json').clues
+    if (given?.some((w) => !words.includes(w))) return c.json({ error: 'Every clue word must be one of the bonus words' }, 422)
+    const clues = [...new Set(given ?? old?.clues.filter((w) => words.includes(w)) ?? [])]
     const same = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join()
     const goal = words.length ? null : c.req.valid('json').goal!
     const unchanged = () =>
-      same([...old!.letters], [...letters]) && old!.centre === centre && same(old!.words, words) && old!.goal === goal
+      same([...old!.letters], [...letters]) && old!.centre === centre && same(old!.words, words) && same(old!.clues, clues) && old!.goal === goal
     if (old && isPlayed(date) && !unchanged()) {
       return c.json({ error: 'Players have started this one: only the unlock text can change. Delete it to start over.' }, 409)
     }
-    repo.savePuzzle({ date, letters, centre, words, goal, accepted: snowflakeDictionaryWords(letters, centre), unlock: unlock || null })
+    repo.savePuzzle({ date, letters, centre, words, clues, goal, accepted: snowflakeDictionaryWords(letters, centre), unlock: unlock || null })
     return c.json(adminPuzzles())
   })
 
@@ -298,7 +308,7 @@ export function addXmasSnowflakeRoutes(
     let result: XmasSnowflakeResult | null = null
     for (const word of words) {
       result = judge(puzzle, found, word)
-      if (result === 'clue' || result === 'bonus') found.push(word)
+      if (isAccepted(result)) found.push(word)
     }
     return c.json({ result, puzzle: { ...boardView(puzzle, found, hint), solvedBy: [], easier: false } })
   })

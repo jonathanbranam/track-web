@@ -14,13 +14,25 @@ export function snowflakeFault(word: string, letters: string, centre: string): '
 /** A Blizzard uses all seven letters. */
 export const isBlizzard = (word: string, letters: string) => [...letters].every((l) => word.includes(l))
 
-/** 1 point for a 4-letter word, 1 per letter for longer ones, and 7 more for a Blizzard. */
-export const snowflakeScore = (words: string[], letters: string) =>
-  words.reduce((sum, w) => sum + (w.length === SNOW_MIN_LENGTH ? 1 : w.length) + (isBlizzard(w, letters) ? 7 : 0), 0)
+export const SNOW_BONUS_POINTS = 5
+
+/**
+ * 1 point for a 4-letter word, 1 per letter for longer ones, 7 more for a
+ * Blizzard and 5 more for one of the puzzle's bonus words.
+ */
+export const snowflakeScore = (words: string[], letters: string, bonus: string[] = []) =>
+  words.reduce(
+    (sum, w) =>
+      sum +
+      (w.length === SNOW_MIN_LENGTH ? 1 : w.length) +
+      (isBlizzard(w, letters) ? 7 : 0) +
+      (bonus.includes(w) ? SNOW_BONUS_POINTS : 0),
+    0
+  )
 
 /**
  * Which of one player's words, in the order found, solved the puzzle: the last
- * clue word, or with no clue words the one that reached the goal. -1 if unsolved.
+ * bonus word, or with no bonus words the one that reached the goal. -1 if unsolved.
  */
 export function snowflakeSolvingIndex(
   puzzle: { letters: string; words: string[]; goal: number | null },

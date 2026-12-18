@@ -116,7 +116,8 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
       const shout = word.toUpperCase()
       const blizzard = next.blizzards.includes(word) ? 'BLIZZARD! ' : ''
       if (result === 'clue') setMessage(`${blizzard}${shout} is a clue word!`)
-      else if (result === 'bonus') setMessage(`${blizzard}${shout} is a bonus word.`)
+      else if (result === 'bonus') setMessage(`${blizzard}${shout} is a bonus word!`)
+      else if (result === 'word') setMessage(`${blizzard}${shout}: +${next.score - puzzle.score}`)
       else {
         setMessage(`${refusal(result, next.centre)} RUDY: ${pickLine(next.taunts.wrong)}`)
         if (!calm()) {
@@ -191,18 +192,16 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
     )
   }
   const button = 'flex-1 rounded-lg border border-gray-500 py-3 font-bold disabled:opacity-40'
-  const list = (title: string, words: string[]) => (
-    <div>
-      <h2 className="text-sm text-gray-400">{title}</h2>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 uppercase">
-        {words.map((word) => (
-          <li key={word} className={puzzle.blizzards.includes(word) ? 'font-bold' : ''}>
-            {word}
-            {puzzle.blizzards.includes(word) && ' *'}
-          </li>
-        ))}
-      </ul>
-    </div>
+  const list = (label: string, words: string[]) => (
+    <ul aria-label={label} className="flex flex-wrap gap-x-3 gap-y-1 uppercase">
+      {words.map((word) => (
+        <li key={word} className={puzzle.blizzards.includes(word) ? 'font-bold' : ''}>
+          {word}
+          {puzzle.blizzards.includes(word) && ' *'}
+          {puzzle.clueWords.includes(word) && <span className="normal-case text-sm text-amber-300"> (clue)</span>}
+        </li>
+      ))}
+    </ul>
   )
 
   return (
@@ -221,7 +220,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
       {puzzle.total > 0 ? (
         <>
           <p className="font-bold text-center">
-            Found {puzzle.clueWords.length} of {puzzle.total} clue words
+            Found {puzzle.bonusWords.length} of {puzzle.total} bonus words
           </p>
           <p className="text-sm text-center">Score: {puzzle.score}</p>
         </>
@@ -260,15 +259,24 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
 
       {puzzle.total > 0 && puzzle.hint === null && !puzzle.solved && (
         <button className="self-center underline text-sm" disabled={viewAs !== undefined} onClick={askHint}>
-          Hint: how long are the clue words?
+          Hint: how long are the bonus words?
         </button>
       )}
       {puzzle.hint && puzzle.hint.length > 0 && (
-        <p className="text-center text-sm">Clue words still hidden have {puzzle.hint.join(', ')} letters.</p>
+        <p className="text-center text-sm">Bonus words still hidden have {puzzle.hint.join(', ')} letters.</p>
       )}
 
-      {puzzle.clueWords.length > 0 && list('Clue words', puzzle.clueWords)}
-      {puzzle.bonusWords.length > 0 && list(`Bonus words (${puzzle.bonusWords.length})`, puzzle.bonusWords)}
+      {puzzle.bonusWords.length > 0 && (
+        <div>
+          <h2 className="text-sm text-gray-400">Bonus words</h2>
+          {list('Bonus words', puzzle.bonusWords)}
+        </div>
+      )}
+      {puzzle.regularWords.length > 0 && (
+        <div className={puzzle.bonusWords.length > 0 ? 'border-t border-gray-700 pt-3' : ''}>
+          {list('Words', puzzle.regularWords)}
+        </div>
+      )}
       {puzzle.blizzards.length > 0 && <p className="text-sm text-gray-400">* Blizzard: uses all seven letters.</p>}
       {puzzle.solvedBy.length > 0 && <p className="text-sm">Solved by: {puzzle.solvedBy.join(', ')}</p>}
     </div>

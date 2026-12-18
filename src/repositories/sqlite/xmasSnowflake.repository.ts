@@ -8,14 +8,15 @@ import type {
   XmasSnowflakeSeen,
 } from '../interfaces'
 
-const PUZZLE_SELECT = 'SELECT date, letters, centre, words, goal, accepted, unlock FROM xmas_snowflakes'
+const PUZZLE_SELECT = 'SELECT date, letters, centre, words, clues, goal, accepted, unlock FROM xmas_snowflakes'
 const FIND_SELECT = 'SELECT date, user_id AS userId, word, created_at AS createdAt FROM xmas_snowflake_finds'
 
-type PuzzleRow = Omit<XmasSnowflake, 'words' | 'accepted'> & { words: string; accepted: string }
+type PuzzleRow = Omit<XmasSnowflake, 'words' | 'clues' | 'accepted'> & { words: string; clues: string; accepted: string }
 
 const toPuzzle = (row: PuzzleRow): XmasSnowflake => ({
   ...row,
   words: JSON.parse(row.words),
+  clues: JSON.parse(row.clues),
   accepted: JSON.parse(row.accepted),
 })
 
@@ -34,11 +35,11 @@ export class SqliteXmasSnowflakeRepository implements IXmasSnowflakeRepository {
   savePuzzle(p: XmasSnowflake): void {
     this.db
       .prepare(
-        `INSERT INTO xmas_snowflakes (date, letters, centre, words, goal, accepted, unlock) VALUES (?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO xmas_snowflakes (date, letters, centre, words, clues, goal, accepted, unlock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(date) DO UPDATE SET letters = excluded.letters, centre = excluded.centre,
-           words = excluded.words, goal = excluded.goal, accepted = excluded.accepted, unlock = excluded.unlock`
+           words = excluded.words, clues = excluded.clues, goal = excluded.goal, accepted = excluded.accepted, unlock = excluded.unlock`
       )
-      .run(p.date, p.letters, p.centre, JSON.stringify(p.words), p.goal, JSON.stringify(p.accepted), p.unlock)
+      .run(p.date, p.letters, p.centre, JSON.stringify(p.words), JSON.stringify(p.clues), p.goal, JSON.stringify(p.accepted), p.unlock)
   }
 
   deletePuzzle(date: string): boolean {

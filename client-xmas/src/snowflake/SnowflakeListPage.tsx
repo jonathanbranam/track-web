@@ -20,7 +20,7 @@ export default function SnowflakeListPage({ viewAs }: { viewAs?: number }) {
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="wg-title">SNOWFLAKE</h1>
       <p className="text-sm text-gray-400">
-        Seven letters. {puzzles?.some((p) => p.total === 0) ? 'Make words.' : 'Make words, and find the hidden clue words.'}
+        Seven letters. {puzzles?.some((p) => p.total === 0) ? 'Make words.' : 'Make words, and find the hidden bonus words.'}
       </p>
       <HomeLink />
       {boards && (
@@ -39,7 +39,7 @@ export default function SnowflakeListPage({ viewAs }: { viewAs?: number }) {
             </span>
           </div>
           <div className="text-sm text-gray-400">
-            {p.total > 0 ? `Found ${p.found} of ${p.total} clue words` : `${p.score} of ${p.goal} points`}
+            {p.total > 0 ? `Found ${p.found} of ${p.total} bonus words` : `${p.score} of ${p.goal} points`}
           </div>
         </Link>
       ))}

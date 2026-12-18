@@ -28,7 +28,13 @@ describe('xmas snowflake', () => {
 
   const DAY = '2020-12-19'
   // ZYGOTE is not makeable; GLEETS is made up, so not in the dictionary.
-  const puzzle = { letters: 'SLEIGHT', centre: 'l', words: ['Sleigh', 'LIGHT', 'gleets', 'sleight'], unlock: 'Look in the sled' }
+  const puzzle = {
+    letters: 'SLEIGHT',
+    centre: 'l',
+    words: ['Sleigh', 'LIGHT', 'gleets', 'sleight'],
+    clues: ['GLEETS', 'sleight'],
+    unlock: 'Look in the sled',
+  }
   const guess = async (cookie: string, word: string) => (await send(cookie, 'POST', `/snowflakes/${DAY}/guesses`, { word })).body
 
   beforeAll(() => {
@@ -63,16 +69,17 @@ describe('xmas snowflake', () => {
     const saved = (await send(admin, 'PUT', `/admin/snowflakes/${DAY}`, puzzle)).body.puzzles[0]
     expect(saved).toMatchObject({ date: DAY, letters: 'sleight', words: ['sleigh', 'light', 'gleets', 'sleight'], played: false })
     expect(saved.blizzardWords).toContain('sleight')
-    expect(saved.bonusCount).toBeGreaterThan(50)
+    expect(saved).toMatchObject({ clues: ['gleets', 'sleight'] })
+    expect(saved.regularCount).toBeGreaterThan(50)
   })
 
-  it('sends a player no clue word or length until found or asked for', async () => {
+  it('sends a player no bonus or clue word, kind or length until found or asked for', async () => {
     const list = await send(sam, 'GET', '/snowflakes')
     expect(list.body.puzzles).toEqual([
       { date: DAY, found: 0, total: 4, score: 0, goal: null, started: false, solved: false, newPuzzle: true, newClue: false },
     ])
     const { body } = await send(sam, 'GET', `/snowflakes/${DAY}`)
-    expect(body.puzzle).toMatchObject({ centre: 'l', total: 4, clueWords: [], bonusWords: [], unlock: null, hint: null })
+    expect(body.puzzle).toMatchObject({ centre: 'l', total: 4, clueWords: [], bonusWords: [], regularWords: [], unlock: null, hint: null })
     expect(body.puzzle.outer.sort()).toEqual(['e', 'g', 'h', 'i', 's', 't'])
     const sent = JSON.stringify([list.body, { ...body.puzzle, taunts: null }]).toLowerCase()
     for (const word of ['sleigh', 'light', 'gleets', 'sled']) expect(sent).not.toContain(word)
@@ -85,17 +92,19 @@ describe('xmas snowflake', () => {
     }
     expect((await guess(sam, 'Gleets')).result).toBe('clue')
     expect((await guess(sam, 'gleets')).result).toBe('found')
-    const bonus = await guess(sam, 'hill')
-    expect(bonus.result).toBe('bonus')
-    expect(bonus.puzzle).toMatchObject({ clueWords: ['gleets'], bonusWords: ['hill'], solved: false, unlock: null })
+    const regular = await guess(sam, 'hill')
+    expect(regular.result).toBe('word')
+    expect(regular.puzzle).toMatchObject({ clueWords: ['gleets'], bonusWords: ['gleets'], regularWords: ['hill'], solved: false, unlock: null })
     // Another player sees none of it.
     expect((await send(kim, 'GET', `/snowflakes/${DAY}`)).body.puzzle).toMatchObject({ clueWords: [], bonusWords: [] })
   })
 
   it('gives the unfound lengths once asked, and the unlock once solved', async () => {
     expect((await send(sam, 'POST', `/snowflakes/${DAY}/hint`)).body.puzzle.hint).toEqual([5, 6, 7])
-    await guess(sam, 'sleigh')
+    expect((await guess(sam, 'sleigh')).result).toBe('bonus')
     await guess(sam, 'light')
+    // Every clue word but one is not enough: all the bonus words are needed.
+    expect((await send(sam, 'GET', `/snowflakes/${DAY}`)).body.puzzle).toMatchObject({ solved: false, unlock: null })
     const { puzzle: done } = await guess(sam, 'sleight')
     expect(done).toMatchObject({ solved: true, unlock: 'Look in the sled', hint: [], blizzards: ['sleight'], solvedBy: ['Sam'] })
   })
@@ -103,7 +112,7 @@ describe('xmas snowflake', () => {
   it('locks the letters and words once played, but not the unlock text', async () => {
     const put = (body: object) => send(admin, 'PUT', `/admin/snowflakes/${DAY}`, body)
     expect((await put({ ...puzzle, centre: 'e' })).status).toBe(422)
-    expect((await put({ ...puzzle, words: ['sleigh'] })).status).toBe(409)
+    expect((await put({ ...puzzle, words: ['sleigh'], clues: [] })).status).toBe(409)
     const changed = await put({ ...puzzle, unlock: 'New text' })
     expect(changed.status).toBe(200)
     expect(changed.body.puzzles[0]).toMatchObject({ unlock: 'New text', played: true })
@@ -113,7 +122,7 @@ describe('xmas snowflake', () => {
     const before = repo.snowflakes.listFinds(DAY).length
     const trial = await send(admin, 'POST', `/admin/snowflakes/${DAY}/trial`, { words: ['sleigh', 'hill', 'eight'], hint: true })
     expect(trial.body.result).toBe('centre')
-    expect(trial.body.puzzle).toMatchObject({ clueWords: ['sleigh'], bonusWords: ['hill'], hint: [5, 6, 7] })
+    expect(trial.body.puzzle).toMatchObject({ clueWords: [], bonusWords: ['sleigh'], regularWords: ['hill'], hint: [5, 6, 7] })
     expect(repo.snowflakes.listFinds(DAY)).toHaveLength(before)
   })
 
@@ -137,9 +146,9 @@ describe('xmas snowflake', () => {
     expect((await send(admin, 'PUT', '/admin/taunts', loaded)).status).toBe(200)
   })
 
-  it('scores 1 for four letters, 1 a letter for more and 7 extra for a Blizzard', async () => {
-    // GLEETS 6, SLEIGH 6, LIGHT 5, SLEIGHT 7 + 7, HILL 1.
-    expect((await send(sam, 'GET', `/snowflakes/${DAY}`)).body.puzzle.score).toBe(32)
+  it('scores regular words, 5 extra for a bonus or clue word and 7 for a Blizzard', async () => {
+    // Bonus and clue words: GLEETS 6+5, SLEIGH 6+5, LIGHT 5+5, SLEIGHT 7+7+5. Regular HILL 1.
+    expect((await send(sam, 'GET', `/snowflakes/${DAY}`)).body.puzzle.score).toBe(52)
     expect((await send(kim, 'GET', `/snowflakes/${DAY}`)).body.puzzle.score).toBe(0)
   })
 
@@ -183,7 +192,7 @@ describe('xmas snowflake', () => {
 
   it('marks a puzzle NEW until opened, and shares the unlock near the end', async () => {
     const date = '2020-12-20'
-    await send(admin, 'PUT', `/admin/snowflakes/${date}`, { ...puzzle, words: ['sleigh'], unlock: 'Under the stairs' })
+    await send(admin, 'PUT', `/admin/snowflakes/${date}`, { ...puzzle, words: ['sleigh'], clues: [], unlock: 'Under the stairs' })
     const mine = async () => (await send(kim, 'GET', '/snowflakes')).body.puzzles.find((p: any) => p.date === date)
     expect(await mine()).toMatchObject({ newPuzzle: true, newClue: false })
     await send(kim, 'GET', `/snowflakes/${date}`)
@@ -207,7 +216,7 @@ describe('xmas snowflake', () => {
     const goalPuzzle = { letters: 'sleight', centre: 'l', words: [], goal: 12, unlock: 'In the loft' }
     const put = (body: object) => send(admin, 'PUT', `/admin/snowflakes/${date}`, body)
     expect((await put({ ...goalPuzzle, goal: null })).status).toBe(422)
-    expect((await put({ letters: 'sleight', centre: 'l', words: [] })).body.error).toBe('Give clue words or a points goal')
+    expect((await put({ letters: 'sleight', centre: 'l', words: [] })).body.error).toBe('Give bonus words or a points goal')
     const worth = (await send(admin, 'GET', '/admin/snowflakes/points?letters=SLEIGHT&centre=l')).body.points
     expect((await send(sam, 'GET', '/admin/snowflakes/points?letters=sleight&centre=l')).status).toBe(403)
     const saved = (await put(goalPuzzle)).body.puzzles.find((p: any) => p.date === date)
@@ -251,7 +260,22 @@ describe('xmas snowflake', () => {
     repo.snowflakes.deletePuzzle(date)
   })
 
-  it('keeps no goal for a puzzle with clue words', async () => {
+  it('solves a puzzle with bonus words and no clue words by finding them', async () => {
+    const date = '2020-12-23'
+    const body = { letters: 'sleight', centre: 'l', words: ['sleigh', 'light'], unlock: 'Attic' }
+    const put = (extra: object) => send(admin, 'PUT', `/admin/snowflakes/${date}`, { ...body, ...extra })
+    expect((await put({ clues: ['hill'] })).status).toBe(422)
+    expect((await put({})).body.puzzles.find((p: any) => p.date === date)).toMatchObject({ clues: [], goal: null })
+    const post = async (word: string) => (await send(sam, 'POST', `/snowflakes/${date}/guesses`, { word })).body
+    expect((await post('sleigh')).result).toBe('bonus')
+    expect((await post('light')).puzzle).toMatchObject({ solved: true, unlock: 'Attic', clueWords: [] })
+    // The clue marks are locked once played; left out, they stay as they are.
+    expect((await put({ clues: ['light'] })).status).toBe(409)
+    expect((await put({ unlock: 'Loft' })).status).toBe(200)
+    repo.snowflakes.deletePuzzle(date)
+  })
+
+  it('keeps no goal for a puzzle with bonus words', async () => {
     const date = '2020-12-22'
     const res = await send(admin, 'PUT', `/admin/snowflakes/${date}`, { ...puzzle, goal: 50 })
     expect(res.body.puzzles.find((p: any) => p.date === date).goal).toBeNull()
