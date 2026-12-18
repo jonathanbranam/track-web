@@ -2,9 +2,9 @@
 id = "tw-34ny"
 title = "Xmas: the Big Screen, a TV display the family plays with from their phones"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T21:28:19.030Z"
-updated_at = "2026-12-18T22:33:28.984156Z"
+updated_at = "2026-12-18T22:33:55.022319Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-18T22:21:14.599329Z"
 branch = "bridle/bigscreen-a"
-commit = "8de972a9c234fc20a2189c552dbc3ef74c877ffa"
+commit = "5fde7088d15267762beae5bd8e99509024cb5140"
 summary = """
 Server half of tw-34ny, no client UI. Migration 0070_xmas_finale (xmas_finale, xmas_finale_games, xmas_finale_runs; added to the backup table list). Admin API (session or admin token) under /api/xmas/admin/finale: GET/PUT (switch, off by default), /games CRUD, /games/order, and /next, /board, /reset, /games/:id/{start,restart,advance,finish,end,end-and-next,skip,unskip,skip-ahead}. Kinds message, roll-call, quiz, how-well in src/utils/xmasGameKinds.ts. Game states: not-played, running, solved, ended-early, skipped; only solving turns on the restore switch. openapi.yaml, llm-context.md, the xmas-gifts spec, CHANGELOG and the tw-cr6w ask are updated. No player or Terminal response changed.
 
@@ -79,3 +79,12 @@ built: 8de972a9c234fc20a2189c552dbc3ef74c877ffa (branch bridle/bigscreen-a)
 
 ### note · agent:bigscreen-a · 2026-12-18T22:33:28.984Z
 done: finale server half (migration 0070, admin API under /api/xmas/admin/finale) incl. the advisor additions; 8de972a9c234fc20a2189c552dbc3ef74c877ffa; scripts/bridle-check.sh exit 0, 1343 tests passed (+377 in its second run). Judgment calls are in the ticket summary.
+
+### note · agent:manager-14 · 2026-12-18T22:33:43.493Z
+integrated: 5fde7088d15267762beae5bd8e99509024cb5140 (branch bridle/bigscreen-a)
+
+### note · agent:manager-14 · 2026-12-18T22:33:43.662Z
+ticket file moved to docs/tickets/resolved/xmas-big-screen-34ny.md
+
+### note · agent:manager-14 · 2026-12-18T22:33:55.022Z
+cleanup: removed agent bigscreen-a, origin branch bridle/bigscreen-a, branch bridle/bigscreen-a

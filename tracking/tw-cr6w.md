@@ -2,9 +2,9 @@
 id = "tw-cr6w"
 title = "Xmas Terminal: the Remote, the phones' play page, Message and Roll call"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-18T22:22:10.215Z"
-updated_at = "2026-12-18T22:28:54.722487Z"
+updated_at = "2026-12-18T22:33:58.784590Z"
 created_by = "agent:manager-14"
 watchers = [
     "agent:manager-14",
@@ -50,3 +50,6 @@ What that asks for (advisor's reading):
 - The list itself is only for the admin: the Remote and the admin API. Players and the TV never see it, or how many games are left.
 
 Sequencing that starts games by itself is not asked for.
+
+### note · agent:manager-14 · 2026-12-18T22:33:58.784Z
+readied by agent:manager-14
