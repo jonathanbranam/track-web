@@ -243,7 +243,7 @@ export function createXmasRouter(
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
   addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasTerminalRoutes(router, xmasRepo, sessionRepo, game)
-  addXmasTagRoutes(router, xmasRepo, viewedPlayer)
+  addXmasTagRoutes(router, xmasRepo, viewedPlayer, game.world)
   addXmasFinaleRoutes(router, xmasRepo)
 
   router.get('/admin/system', (c) =>

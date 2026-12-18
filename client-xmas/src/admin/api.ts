@@ -270,7 +270,13 @@ export interface AdminPuzzleTag extends PuzzleTagInput {
   opens: { userId: number; userName: string; outcome: 'early' | 'right' | 'wrong'; openedAt: string }[]
 }
 
+export interface TagRequirement {
+  type: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'
+  id: number
+}
+
 export interface TagPuzzleInput {
+  opensAfter: TagRequirement | null
   name: string
   /** Eastern 'YYYY-MM-DDTHH:mm'. */
   launchAt: string
@@ -280,6 +286,10 @@ export interface TagPuzzleInput {
 
 export interface TagPuzzle extends Omit<TagPuzzleInput, 'tags'> {
   id: number
+  /** The puzzle it waited for was deleted. */
+  opensAfterLost: boolean
+  opensAfterLabel: string | null
+  players: { userId: number; name: string; open: boolean; waiting: boolean }[]
   tags: AdminPuzzleTag[]
 }
 
@@ -289,7 +299,7 @@ export const adminApi = {
   clueTagById: (publicId: string) => request<ClueTag>(`/clue-tags/${encodeURIComponent(publicId)}`),
   nextUnwrittenClueTag: () => request<ClueTag>('/clue-tags/next-unwritten', 'POST'),
   markClueTagWritten: (publicId: string) => request<{ ok: boolean }>(`/clue-tags/${encodeURIComponent(publicId)}/written`, 'POST'),
-  tagPuzzles: () => request<{ puzzles: TagPuzzle[] }>('/tag-puzzles'),
+  tagPuzzles: () => request<{ puzzles: TagPuzzle[]; opensAfterOptions: (TagRequirement & { label: string })[] }>('/tag-puzzles'),
   saveTagPuzzle: (id: number | null, puzzle: TagPuzzleInput) =>
     id === null
       ? request<{ puzzles: TagPuzzle[] }>('/tag-puzzles', 'POST', puzzle)

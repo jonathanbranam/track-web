@@ -7199,7 +7199,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ puzzles }" }
+        "200": { description: "{ puzzles, opensAfterOptions: [{ type, id, label }] }; each puzzle has opensAfter, opensAfterLabel, opensAfterLost and players: [{ userId, name, open, waiting }]" }
     post:
       summary: Create a tag puzzle
       tags: [Xmas]
@@ -7217,6 +7217,14 @@ paths:
                 name: { type: string, description: Admin only }
                 launchAt: { type: string, description: "Eastern, YYYY-MM-DDTHH:mm" }
                 tooEarly: { type: string, nullable: true }
+                opensAfter:
+                  type: object
+                  nullable: true
+                  description: "Puzzle the player must have solved first (pick from opensAfterOptions). On PUT, left out keeps it, null clears it."
+                  required: [type, id]
+                  properties:
+                    type: { type: string, enum: [word, connections, snowflake, hunt, tag] }
+                    id: { type: integer, description: "A Snowflake's is its date as YYYYMMDD" }
                 tags:
                   type: array
                   items:
@@ -7231,7 +7239,7 @@ paths:
       responses:
         "201": { description: "{ id, puzzles }" }
         "409": { description: "A tag is on another puzzle" }
-        "422": { description: "Invalid body or unknown clue tag" }
+        "422": { description: "Invalid body, unknown clue tag, unknown required puzzle, or a loop" }
   /api/xmas/admin/tag-puzzles/{id}:
     put:
       summary: Replace a tag puzzle and its tags

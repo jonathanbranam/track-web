@@ -10,6 +10,7 @@ import { createAuthMiddleware } from '../middleware/auth'
 import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import { tooClose } from '../utils/xmasIds'
 import { TOO_EARLY } from '../utils/xmasTags'
+import { solvedCheck } from './xmasOpensAfter'
 import { hashSessionToken, mintSessionToken } from '../utils/session'
 import type { AppEnv } from '../types'
 
@@ -193,5 +194,95 @@ describe('clue tags and tag puzzles', () => {
     await ok(token, 'DELETE', `/admin/tag-puzzles/${puzzleId}`)
     expect(repo().tags.listOpens().filter((o) => o.publicId === right)).toEqual([])
     expect(repo().tags.getTag(right)).not.toBeNull()
+  })
+
+  it('waits for another puzzle, per player, and forgets an early open', async () => {
+    at(AFTER)
+    const save = (who: Record<string, string>, id: number, opensAfter: object | null | undefined) =>
+      send(who, 'PUT', `/admin/tag-puzzles/${id}`, { ...puzzleBody(), ...(opensAfter !== undefined && { opensAfter }) })
+    repo().connections.savePuzzle(null, {
+      releaseDate: '2026-12-19',
+      needsStart: false,
+      unlock: null,
+      retryMinutes: 0,
+      brokenWord: null,
+      groups: ['a', 'b', 'c', 'd'].map((g) => ({ name: g, words: [1, 2, 3, 4].map((n) => `${g}${n}`) })),
+    })
+    const grid = repo().connections.listPuzzles()[0].id
+    // Put on a puzzle already in use.
+    puzzleId = (await ok(token, 'POST', '/admin/tag-puzzles', puzzleBody())).id
+    await ok(token, 'PUT', `/admin/tag-puzzles/${puzzleId}`, { ...puzzleBody(), opensAfter: { type: 'connections', id: grid } })
+    const early = { result: 'early', message: TOO_EARLY }
+    at(BEFORE)
+    const notLaunched = (await open(sam, right)).body
+    at(AFTER)
+    for (const id of [right, wrong]) expect((await open(sam, id)).body).toEqual(notLaunched)
+    expect(notLaunched).toEqual(early)
+    expect(await received(sam)).toEqual([])
+    // Left out of a save, the requirement stays.
+    expect((await save(token, puzzleId, undefined)).body.puzzles[0].opensAfter).toEqual({ type: 'connections', id: grid })
+
+    repo().connections.grant(grid, [samId], 'clue')
+    expect(await received(sam)).toEqual([])
+    expect((await open(sam, right)).body.result).toBe('right')
+    expect((await open(kim, right)).body).toEqual(early)
+    const [seen] = (await ok(token, 'GET', '/admin/tag-puzzles')).puzzles
+    expect(seen.opensAfterLabel).toBe('Connections, Dec 19')
+    expect(seen.players.filter((p: any) => p.name !== 'owner').map((p: any) => [p.name, p.open])).toEqual(
+      expect.arrayContaining([['Sam', true], ['Kim', false]])
+    )
+
+    // Deleting the required puzzle drops the requirement and warns the admin.
+    repo().connections.deletePuzzle(grid)
+    const [after] = (await ok(token, 'GET', '/admin/tag-puzzles')).puzzles
+    expect(after).toMatchObject({ opensAfter: null, opensAfterLost: true })
+    expect((await open(kim, wrong)).body.result).toBe('wrong')
+    expect((await save(token, puzzleId, null)).body.puzzles[0].opensAfterLost).toBe(false)
+  })
+
+  it('counts each kind of requirement: own solve, admin-given, shared', async () => {
+    const world = createXmasGame(repo()).world
+    const solved = (type: any, id: number, who: number) => solvedCheck(repo(), world())({ type, id }, who)
+    const kimId = userRepo.findByEmail('kim@example.com')!.id
+    at(AFTER)
+
+    repo().words.saveWord({ date: '2026-12-19', word: 'tree', unlock: null, rudyLies: false })
+    const word = repo().words.getWord('2026-12-19')!.id
+    expect(solved('word', word, samId)).toBe(false)
+    repo().words.addGuess(word, samId, 'tree')
+    expect(solved('word', word, samId)).toBe(true)
+    expect(solved('word', word, kimId)).toBe(false)
+
+    repo().snowflakes.savePuzzle({ date: '2026-12-19', letters: 'abcdefg', centre: 'a', words: ['abcd'], clues: [], goal: 1, unlock: null, accepted: ['abcd'] })
+    expect(solved('snowflake', 20261219, samId)).toBe(false)
+    repo().snowflakes.addFind('2026-12-19', samId, 'abcd')
+    expect(solved('snowflake', 20261219, samId)).toBe(true)
+    expect(solved('snowflake', 20261219, kimId)).toBe(false)
+
+    await ok(token, 'POST', '/admin/game/clues', { kind: 'place', label: 'Attic' })
+    const clue = repo().game.listClues().find((c) => c.label === 'Attic')!.id
+    expect(solved('hunt', clue, samId)).toBe(false)
+    repo().game.addFinds(clue, [samId], 'admin')
+    expect(solved('hunt', clue, samId)).toBe(true)
+    expect(solved('hunt', clue, kimId)).toBe(false)
+
+    const star = (await ok(token, 'GET', '/admin/tag-puzzles')).puzzles[0].id
+    expect(solved('tag', star, samId)).toBe(true)
+
+    // From the share date, one player's solve counts for the family.
+    at('2026-12-23T12:00:00Z')
+    for (const [type, id] of [['word', word], ['snowflake', 20261219], ['tag', star]] as const) {
+      expect(solved(type, id, kimId), type).toBe(true)
+    }
+  })
+
+  it('refuses a loop and a requirement that is not there', async () => {
+    const [first] = (await ok(token, 'GET', '/admin/tag-puzzles')).puzzles
+    const body = { name: 'Next', launchAt: LAUNCH, opensAfter: { type: 'tag', id: first.id } }
+    const next = (await ok(token, 'POST', '/admin/tag-puzzles', body)).id
+    const loop = (id: number) => send(token, 'PUT', `/admin/tag-puzzles/${first.id}`, { ...puzzleBody(), opensAfter: { type: 'tag', id } })
+    expect((await loop(next)).status).toBe(422)
+    expect((await loop(first.id)).status).toBe(422)
+    expect((await send(token, 'POST', '/admin/tag-puzzles', { ...body, opensAfter: { type: 'word', id: 999 } })).status).toBe(422)
   })
 })

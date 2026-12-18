@@ -770,6 +770,16 @@ The admin (session or API token) SHALL create, change and delete tag puzzles: a 
 
 A signed-out visitor to `/c/<id>` is asked to log in and returns to the same page, in words that do not call it a gift. Before the launch time, when the games are off, and for a clue tag in no puzzle, the page SHALL show only the too-early message, and nothing is recorded for the player (no find, clue or progress). From the launch time, whether or not the hunt has started, a right tag SHALL show its message at once, spoken by ELF (the good AI's name), and the clue is the player's: in their clue list with the same text, label "Hidden clue". A wrong tag SHALL show its message at once, spoken by Rudy, any number of times, and is never a find: not in the clue list, banner, calendar, counts, TV board or sharing. No response to a player SHALL say which other tags exist or which is right. A right one is shared from the share date as other clues are. The TV board counts it but never names who found it. View As shows what that player would get and records nothing; the admin's own opens record nothing. The admin sees per tag who opened it and when (right, wrong and too early). Player wording never says "tag" or "scan". One function decides whether a puzzle is open for a player.
 
+A tag puzzle MAY "open after" one password, Connections grid, Snowflake, hunt clue or other tag puzzle; a loop SHALL be refused. It is then open for a player only when the launch time has passed and that player has solved it: by their own solve (of a tag puzzle, a right tag opened), or given to them by the admin, or shared with the family from the share date. Until then every tag in it, right or wrong, SHALL answer exactly as before the launch time, nothing SHALL say what it waits for, and the open is not kept as a find. It may be set, changed or cleared at any time; a clue a player already has stays in their list, and sharing a right one is not held back by it. Deleting the required puzzle removes the requirement and warns the admin. The admin sees what each puzzle waits for and, per player, whether it is open.
+
+#### Scenario: Waiting for another puzzle
+- **WHEN** a player who has not solved the required puzzle opens a right tag, after the launch time
+- **THEN** they see the too-early message, and have to open it again after solving
+
+#### Scenario: One player's solve
+- **WHEN** one player solves the required puzzle before the share date
+- **THEN** it opens for that player only
+
 #### Scenario: Too early
 - **WHEN** a player opens a tag before the launch time
 - **THEN** they see the too-early message, and have to open it again later

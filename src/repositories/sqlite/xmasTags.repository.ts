@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3'
-import type { IXmasTagRepository, XmasClueTag, XmasTagOpen, XmasTagOutcome, XmasTagPuzzle, XmasTagPuzzleInput } from '../interfaces'
+import type { IXmasTagRepository, XmasClueTag, XmasTagOpen, XmasTagOutcome, XmasTagPuzzle, XmasTagPuzzleInput, XmasTagRequirement } from '../interfaces'
 
 interface TagRow {
   id: number
@@ -38,10 +38,19 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
   listPuzzles(): XmasTagPuzzle[] {
     const tags = this.db.prepare('SELECT * FROM xmas_puzzle_tags ORDER BY id').all() as TagRow[]
     const puzzles = this.db
-      .prepare('SELECT id, name, launch_at AS launchAt, too_early AS tooEarly FROM xmas_tag_puzzles ORDER BY id')
-      .all() as Omit<XmasTagPuzzle, 'tags'>[]
-    return puzzles.map((p) => ({
+      .prepare(
+        `SELECT id, name, launch_at AS launchAt, too_early AS tooEarly, opens_after_type AS type,
+                opens_after_id AS requiredId, opens_after_lost AS lost FROM xmas_tag_puzzles ORDER BY id`
+      )
+      .all() as (Pick<XmasTagPuzzle, 'id' | 'name' | 'launchAt' | 'tooEarly'> & {
+      type: XmasTagRequirement['type'] | null
+      requiredId: number
+      lost: number
+    })[]
+    return puzzles.map(({ type, requiredId, lost, ...p }) => ({
       ...p,
+      opensAfter: type && { type, id: requiredId },
+      opensAfterLost: lost === 1,
       tags: tags
         .filter((t) => t.puzzle_id === p.id)
         .map((t) => ({
@@ -55,7 +64,7 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
     }))
   }
 
-  savePuzzle(id: number | null, { name, launchAt, tooEarly, tags }: XmasTagPuzzleInput): number {
+  savePuzzle(id: number | null, { name, launchAt, tooEarly, opensAfter, opensAfterLost, tags }: XmasTagPuzzleInput): number {
     return this.db.transaction(() => {
       let puzzleId = id
       if (puzzleId === null) {
@@ -66,6 +75,9 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
       } else {
         this.db.prepare('UPDATE xmas_tag_puzzles SET name = ?, launch_at = ?, too_early = ? WHERE id = ?').run(name, launchAt, tooEarly, puzzleId)
       }
+      this.db
+        .prepare('UPDATE xmas_tag_puzzles SET opens_after_type = ?, opens_after_id = ?, opens_after_lost = ? WHERE id = ?')
+        .run(opensAfter?.type ?? null, opensAfter?.id ?? null, opensAfterLost ? 1 : 0, puzzleId)
       const before = this.db.prepare('SELECT public_id FROM xmas_puzzle_tags WHERE puzzle_id = ?').pluck().all(puzzleId) as string[]
       for (const gone of before.filter((b) => !tags.some((t) => t.publicId === b))) this.dropTag(gone)
       // An upsert keeps a tag's row, and with it what each player has read.

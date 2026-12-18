@@ -4,7 +4,7 @@ import type { IXmasRepository, XmasClue } from '../repositories/interfaces'
 import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld } from '../utils/xmasGame'
 import { XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { xmasDate } from '../utils/xmasDay'
-import { isTagPuzzleOpen, tagMessage } from '../utils/xmasTags'
+import { isTagPuzzleLaunched, tagMessage } from '../utils/xmasTags'
 import { gridNamesFor, standingOf } from './xmasConnections'
 import { snowStandingOf } from './xmasSnowflake'
 import { wordStandingOf } from './xmasWords'
@@ -29,7 +29,7 @@ export interface ReceivedClue {
 }
 
 // '2026-12-13' as 'Dec 13'.
-const day = (date: string) =>
+export const day = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
 
 /** Newest first. */
@@ -180,7 +180,8 @@ function tagClues(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): 
   const opens = xmasRepo.tags.listOpens().filter((o) => o.outcome === 'right')
   const seen = xmasRepo.tags.listSeen(userId)
   return xmasRepo.tags.listPuzzles().flatMap((puzzle) =>
-    isTagPuzzleOpen(puzzle, userId, world.now)
+    // What a player already has stays theirs, whatever the puzzle waits for now.
+    isTagPuzzleLaunched(puzzle, world.now)
       ? puzzle.tags.flatMap((tag): ReceivedClue[] => {
           if (!tag.correct) return []
           const solves = opens.filter((o) => o.publicId === tag.publicId)
