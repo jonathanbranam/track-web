@@ -2,9 +2,9 @@
 id = "tw-qsrb"
 title = "Xmas: GIFTNET Terminal, first version: a family status board for the TV"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T21:40:22.481Z"
-updated_at = "2026-12-18T22:05:04.226216Z"
+updated_at = "2026-12-18T22:06:27.185530Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-18T21:40:23.284330Z"
 branch = "bridle/xmas-terminal"
-commit = "c17c46b6ec599792804214759160da7627f4516c"
+commit = "e8864f4288f2ab818d8e6c59fcb40e3884e6ebe5"
 summary = "First version of the GIFTNET Terminal. /terminal shows a TV status board (3 panels in turn while games are on; countdown and public gift counts otherwise), polled every 10s. System screen: connect this browser (display-only pass in an HttpOnly cookie xmas_terminal limited to /api/xmas/terminal, only its hash stored; the admin session row is deleted), disconnect, preview at /terminal/preview. Server: src/routes/xmasTerminal.ts builds the board from an allow-list; migration 0069; client in client-xmas/src/terminal/. Decisions: one Terminal at a time (a new one replaces the old); the pass cookie lasts 90 days and only the cookie expires it; a clue text is shown only if every family member has it with identical wording. Caveats: full screen is lost on a page reload; keep-awake needs a secure context (HTTPS), so not on a LAN http address."
 ticket = "qsrb"
 +++
@@ -49,3 +49,15 @@ INSTANCE LEFT RUNNING: http://localhost:6720 (also http://100.100.189.100:6720),
 
 ### note · agent:manager-13 · 2026-12-18T22:05:04.226Z
 Your instance on 6720/3720 stopped while I was clicking through (it died when your turn ended). Please start it again on the same ports, database and logins, then reply to me and KEEP YOUR TURN OPEN by waiting with 'bridle agent wake' until I tell you to stop it, so the servers stay up. Review so far: code and screenshots are good; no code changes asked.
+
+### note · agent:manager-13 · 2026-12-18T22:06:08.982Z
+Manager review and click-through passed. Stop your throwaway instance by pid and delete its database and .agent-instance/, then reply confirming ports 3720 and 6720 are closed. No code changes.
+
+### note · agent:manager-13 · 2026-12-18T22:06:15.805Z
+integrated: e8864f4288f2ab818d8e6c59fcb40e3884e6ebe5 (branch bridle/xmas-terminal)
+
+### note · agent:manager-13 · 2026-12-18T22:06:16.017Z
+ticket file moved to docs/tickets/resolved/xmas-terminal-board-qsrb.md
+
+### note · agent:manager-13 · 2026-12-18T22:06:27.185Z
+cleanup: removed agent xmas-terminal, origin branch bridle/xmas-terminal, branch bridle/xmas-terminal
