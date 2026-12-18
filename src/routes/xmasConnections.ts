@@ -6,9 +6,9 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasConnGuess, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { board, gridNames, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
-import { earliest, easternTime, sharedAt } from '../utils/xmasGame'
+import { earliest, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
-import { easternDate } from '../utils/xmasWordGuess'
+import { xmasDate, xmasDayStart } from '../utils/xmasDay'
 
 const boardsOf = (xmasRepo: IXmasRepository, puzzleId: number) => {
   const all = xmasRepo.connections.listGuesses().filter((g) => g.puzzleId === puzzleId)
@@ -17,7 +17,7 @@ const boardsOf = (xmasRepo: IXmasRepository, puzzleId: number) => {
 
 // Out for the whole family: its day has come and, if it waits for the puzzle, that has started.
 export const isReleasedGrid = (xmasRepo: IXmasRepository, isStarted: () => boolean, puzzle: XmasConnPuzzle) =>
-  puzzle.releaseDate <= easternDate(xmasNow(xmasRepo)) && (!puzzle.needsStart || isStarted())
+  puzzle.releaseDate <= xmasDate(xmasNow(xmasRepo)) && (!puzzle.needsStart || isStarted())
 
 // One player's standing on one puzzle.
 export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, puzzle: XmasConnPuzzle, userId: number) {
@@ -43,7 +43,7 @@ export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, 
     solvedBy: solves.map((s) => s.name),
     /** When the player got it: their solve, else when it was given to them. */
     receivedAt:
-      mine.solvedAt ?? earliest(grant && (grant.grantedAt ?? easternTime(`${puzzle.releaseDate}T00:00:00`)), shared),
+      mine.solvedAt ?? earliest(grant && (grant.grantedAt ?? xmasDayStart(puzzle.releaseDate)), shared),
   }
 }
 

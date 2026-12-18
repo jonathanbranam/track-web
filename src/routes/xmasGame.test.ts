@@ -22,8 +22,8 @@ describe('game rules', () => {
   it('shares from the share date, after the delay', () => {
     const at = (now: string, solved: string) => isShared([solved], XMAS_GAME_DEFAULTS, new Date(now))
     expect(at('2026-12-22T20:00:00Z', '2026-12-20T00:00:00Z')).toBe(false)
-    expect(at('2026-12-23T05:06:00Z', '2026-12-20T00:00:00Z')).toBe(false)
-    expect(at('2026-12-23T05:07:00Z', '2026-12-20T00:00:00Z')).toBe(true)
+    expect(at('2026-12-23T11:06:00Z', '2026-12-20T00:00:00Z')).toBe(false)
+    expect(at('2026-12-23T11:07:00Z', '2026-12-20T00:00:00Z')).toBe(true)
     expect(at('2026-12-24T12:06:00Z', '2026-12-24T12:00:00Z')).toBe(false)
   })
 })

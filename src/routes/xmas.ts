@@ -8,8 +8,8 @@ import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasStatus, XMAS_EVERYONE, XMAS_STATUSES } from '../utils/xmasStatus'
 import { XMAS_PHASES, XMAS_STAGES, XMAS_THEMES, xmasStage, type XmasStage } from '../utils/xmasSystem'
-import { getTodayDateString } from '../utils/date'
 import { fakeToday, xmasNow } from '../utils/xmasClock'
+import { xmasDate } from '../utils/xmasDay'
 import { env } from '../env'
 import { addXmasDevTodayRoutes } from './xmasDevToday'
 import { addXmasWordRoutes } from './xmasWords'
@@ -148,7 +148,7 @@ export function createXmasRouter(
       names: [...new Set([...xmasRepo.listRecipients().filter((n) => n !== XMAS_EVERYONE), ...decoyNames])],
     }
   }
-  const todayStage = () => xmasStage(getTodayDateString(xmasNow(xmasRepo)), xmasRepo.getSystemSettings().stageDates)
+  const todayStage = () => xmasStage(xmasDate(xmasNow(xmasRepo)), xmasRepo.getSystemSettings().stageDates)
 
   const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
 

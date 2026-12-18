@@ -31,6 +31,7 @@
 
 ### Changed
 
+- Xmas: a new day starts at 6 AM Eastern instead of midnight, for puzzles, the calendar, sharing, system stages (was 4 AM) and the one-scan-per-day rule (was 4 AM). The admin words API gains `today`. The time app is unchanged (tw-5xgs).
 - Xmas hunt page wording: the leaderboard column says "Gifts registered" and the progress bar "N of M gifts registered" (was "under the tree registered"); counts unchanged (tw-gx4b).
 - Xmas player wording: presents say "registered" (My gifts, the hunt leaderboard and progress bar, the scan result page, the logged-out page, the broken-system page's "Gift registry" panel) instead of scan/scanned/found/tag/NFC; place clues keep "found". The progress bar's "The puzzle starts at N%" sentence is gone (tw-bb6h).
 

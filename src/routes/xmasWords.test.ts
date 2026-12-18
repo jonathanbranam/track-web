@@ -5,7 +5,8 @@ import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
 import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.repository'
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
-import { easternDate, isDictionaryWord, lieAbout, liePosition, scoreGuess } from '../utils/xmasWordGuess'
+import { isDictionaryWord, lieAbout, liePosition, scoreGuess } from '../utils/xmasWordGuess'
+import { xmasDate } from '../utils/xmasDay'
 import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import type { AppEnv } from '../types'
 
@@ -22,9 +23,16 @@ describe('word guess rules', () => {
     }
   })
 
-  it('turns over at midnight Eastern', () => {
-    expect(easternDate(new Date('2026-12-11T04:59:00Z'))).toBe('2026-12-10')
-    expect(easternDate(new Date('2026-12-11T05:00:00Z'))).toBe('2026-12-11')
+  it('turns over at 6 AM by the Eastern clock, across clock changes too', () => {
+    const day = (iso: string) => xmasDate(new Date(iso))
+    expect(day('2026-12-11T05:00:00Z')).toBe('2026-12-10')
+    expect(day('2026-12-11T10:59:00Z')).toBe('2026-12-10')
+    expect(day('2026-12-11T11:00:00Z')).toBe('2026-12-11')
+    // Clocks go forward on 2026-03-08 and back on 2026-11-01.
+    expect(day('2026-03-08T09:59:00Z')).toBe('2026-03-07')
+    expect(day('2026-03-08T10:00:00Z')).toBe('2026-03-08')
+    expect(day('2026-11-01T10:59:00Z')).toBe('2026-10-31')
+    expect(day('2026-11-01T11:00:00Z')).toBe('2026-11-01')
   })
 
   it('knows plurals and past tenses', () => {
@@ -195,7 +203,7 @@ describe('word guess routes', () => {
     await send(sam, 'POST', '/visits', { opened: false })
     const { body } = await send(admin, 'GET', '/admin/activity')
     const days = body.players.find((p: any) => p.name === 'Sam').days
-    expect(days).toEqual([{ date: easternDate(), visits: 1, views: 2, games: 2, guesses: 7, solves: 2 }])
+    expect(days).toEqual([{ date: xmasDate(), visits: 1, views: 2, games: 2, guesses: 7, solves: 2 }])
   })
 
   it('deletes a puzzle with its guesses', async () => {

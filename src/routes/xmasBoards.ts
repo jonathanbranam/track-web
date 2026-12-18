@@ -5,7 +5,8 @@ import type { IXmasRepository } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { board } from '../utils/xmasConnections'
 import { xmasNow } from '../utils/xmasClock'
-import { easternDate, MAX_GUESSES } from '../utils/xmasWordGuess'
+import { xmasDate } from '../utils/xmasDay'
+import { MAX_GUESSES } from '../utils/xmasWordGuess'
 import { isReleasedGrid } from './xmasConnections'
 import { isReleasedSnowflake, snowStandingOf } from './xmasSnowflake'
 
@@ -22,7 +23,7 @@ export function addXmasBoardRoutes(
 ) {
   // Each released word's solves by the family.
   const wordSolves = (family: number[]): Solve[][] => {
-    const today = easternDate(xmasNow(xmasRepo))
+    const today = xmasDate(xmasNow(xmasRepo))
     const guesses = xmasRepo.words.listGuesses()
     return xmasRepo.words
       .listWords()

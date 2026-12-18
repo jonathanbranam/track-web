@@ -2,21 +2,20 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
 import UsedToggle from './UsedToggle'
-import { useDevToday } from '../devToday'
 import { adminApi, type AdminWord, type AdminWords } from './api'
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
 const BLANK = { date: '', word: '', unlock: '', rudyLies: false }
 
 // One puzzle: where each player stands, and the admin's unlocks.
-function WordCard({ word, onUsed, onEdit, onDelete, onUnlock }: {
+function WordCard({ word, today, onUsed, onEdit, onDelete, onUnlock }: {
   word: AdminWord
+  today: string
   onUsed: (used: boolean) => void
   onEdit: () => void
   onDelete: () => void
   onUnlock: (userId: number | 'family', what: 'puzzle' | 'clue') => void
 }) {
-  const devToday = useDevToday()
   const [who, setWho] = useState('family')
   const target = who === 'family' ? 'family' : Number(who)
 
@@ -35,7 +34,7 @@ function WordCard({ word, onUsed, onEdit, onDelete, onUnlock }: {
           <li key={p.userId}>
             {p.name}: {p.solved ? 'solved' : 'not solved'}, {p.guesses} guesses
             {p.hasClue && !p.solved && ', has clue'}
-            {p.canPlay && word.date > (devToday ?? new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) && ', opened early'}
+            {p.canPlay && word.date > today && ', opened early'}
           </li>
         ))}
       </ul>
@@ -129,6 +128,7 @@ export default function PuzzlesPage() {
         <WordCard
           key={word.date}
           word={word}
+          today={data.today}
           onUsed={(used) => run(() => adminApi.setWordUsed(word.date, used), used ? 'Marked used' : 'Marked not used')}
           onEdit={() => {
             setForm({ date: word.date, word: word.word, unlock: word.unlock ?? '', rudyLies: word.rudyLies })

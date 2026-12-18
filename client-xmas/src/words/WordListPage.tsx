@@ -26,7 +26,7 @@ export default function WordListPage({ viewAs }: { viewAs?: number }) {
   return (
     <div className="wg p-3 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="wg-title">RUDY'S PASSWORDS</h1>
-      <p className="text-sm text-gray-400">Rudy changes the password every night at midnight Eastern.</p>
+      <p className="text-sm text-gray-400">Rudy changes the password every morning at 6 AM Eastern.</p>
       <HomeLink />
       {boards && <Leaderboard board={boards.words} last={{ title: 'Fewest mistakes', of: (p) => p.fewest }} />}
       {error && <p role="alert" className="text-red-400">{error}</p>}

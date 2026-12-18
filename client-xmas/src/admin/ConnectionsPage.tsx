@@ -148,7 +148,7 @@ export default function ConnectionsPage() {
           </select>
         </label>
         <label>
-          Release date (midnight Eastern)
+          Release date (from 6 AM Eastern)
           <input className={input} type="date" required value={form.releaseDate} onChange={(e) => setForm({ ...form, releaseDate: e.target.value })} />
         </label>
         <label className="flex items-center gap-2">

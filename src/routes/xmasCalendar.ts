@@ -9,11 +9,12 @@ import type { IXmasRepository } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { datesFrom, daysBetween, isCalendarStart, XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { board } from '../utils/xmasConnections'
-import { clueState, type ClueWorld } from '../utils/xmasGame'
+import { clueState, easternTime, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { gridNamesFor } from './xmasConnections'
 import { snowStandingOf } from './xmasSnowflake'
-import { easternDate, MAX_GUESSES } from '../utils/xmasWordGuess'
+import { xmasDate } from '../utils/xmasDay'
+import { MAX_GUESSES } from '../utils/xmasWordGuess'
 
 type Status = 'new' | 'started' | 'done'
 
@@ -77,7 +78,8 @@ export function addXmasCalendarRoutes(
     const seen = xmasRepo.game.listSeen(userId)
     const clues = world.clues.flatMap((clue): Item[] => {
       if (clue.kind !== 'timed' || !clue.releaseAt) return []
-      const date = clue.releaseAt.slice(0, 10)
+      // Before 6 AM it is still the day before.
+      const date = xmasDate(new Date(easternTime(clue.releaseAt)))
       if (date > today || clueState(world, clue, userId) !== 'unlocked') return []
       const read = seen.some((s) => s.clueId === clue.id && s.state === 'unlocked')
       return [{ date, kind: 'clue', status: statusOf(read, false) }]
@@ -102,7 +104,7 @@ export function addXmasCalendarRoutes(
   router.get('/calendar', (c) => {
     const userId = player(c)
     if (userId === null) return notPlayer(c)
-    const today = easternDate(xmasNow(xmasRepo))
+    const today = xmasDate(xmasNow(xmasRepo))
     const items = released(userId, today)
     return c.json({
       today,
@@ -118,7 +120,7 @@ export function addXmasCalendarRoutes(
   router.get('/calendar/:date', (c) => {
     const userId = player(c)
     if (userId === null) return notPlayer(c)
-    const today = easternDate(xmasNow(xmasRepo))
+    const today = xmasDate(xmasNow(xmasRepo))
     const date = c.req.param('date')
     // A future day answers like one that is not on the calendar.
     const last = today < XMAS_CALENDAR_END ? today : XMAS_CALENDAR_END

@@ -1,6 +1,7 @@
 // Rules of the game engine: when a clue is unlocked, and for whom.
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import type { XmasClue, XmasFind, XmasGameSettings, XmasPresent } from '../repositories/interfaces'
+import { xmasDayStart } from './xmasDay'
 
 const ZONE = 'America/New_York'
 
@@ -30,7 +31,7 @@ export function isShared(solvedAt: string[], settings: XmasGameSettings, now: Da
 
 /** When the first of these solves became the whole family's, or null if none has yet. */
 export function sharedAt(solvedAt: string[], settings: XmasGameSettings, now: Date): string | null {
-  const from = easternTime(`${settings.shareFrom}T00:00:00`)
+  const from = xmasDayStart(settings.shareFrom)
   const delay = settings.shareDelayMinutes * 60_000
   const times = solvedAt.map((at) => Math.max(Date.parse(at), Date.parse(from)) + delay).filter((t) => t <= now.getTime())
   return times.length ? new Date(Math.min(...times)).toISOString() : null

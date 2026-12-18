@@ -1,7 +1,6 @@
 // Rules of the daily Word Guess: scoring, Rudy's lie and the dictionary.
 import { createHash } from 'crypto'
 import { readFileSync } from 'fs'
-import { formatInTimeZone } from 'date-fns-tz'
 
 export const MAX_GUESSES = 6
 export const MIN_LENGTH = 3
@@ -9,11 +8,6 @@ export const MAX_LENGTH = 8
 
 /** hit: right place. near: in the word, wrong place. miss: not in the word. */
 export type LetterMark = 'hit' | 'near' | 'miss'
-
-/** The calendar date in US Eastern (a new puzzle at midnight, not the app's 4 AM day). */
-export function easternDate(at: Date = new Date()): string {
-  return formatInTimeZone(at, 'America/New_York', 'yyyy-MM-dd')
-}
 
 export function scoreGuess(guess: string, word: string): LetterMark[] {
   const marks: LetterMark[] = Array(guess.length).fill('miss')

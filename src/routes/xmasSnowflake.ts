@@ -10,7 +10,7 @@ import type { AppEnv } from '../types'
 import { xmasNow } from '../utils/xmasClock'
 import { isBlizzard, snowflakeDictionaryWords, snowflakeFault, snowflakeScore, snowflakeSolvingIndex, SNOW_MIN_LENGTH } from '../utils/xmasSnowflake'
 import { sharedAt } from '../utils/xmasGame'
-import { easternDate } from '../utils/xmasWordGuess'
+import { xmasDate } from '../utils/xmasDay'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const lower = z.string().trim().toLowerCase()
@@ -65,7 +65,7 @@ const solvedBy = (puzzle: XmasSnowflake, found: string[]) => snowflakeSolvingInd
 
 // Out for the whole family: its day has come.
 export const isReleasedSnowflake = (xmasRepo: IXmasRepository, puzzle: XmasSnowflake) =>
-  puzzle.date <= easternDate(xmasNow(xmasRepo))
+  puzzle.date <= xmasDate(xmasNow(xmasRepo))
 
 // One player's standing on one puzzle.
 export function snowStandingOf(xmasRepo: IXmasRepository, puzzle: XmasSnowflake, userId: number) {

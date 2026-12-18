@@ -181,17 +181,17 @@ describe('xmas routes', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       // Far future, so scans the other tests make at the real time never share these days.
-      // 2099-12-10 03:30 ET and 05:00 ET are different project days (boundary 4 AM ET).
-      vi.setSystemTime(new Date('2099-12-10T08:30:00Z')) // 3:30 AM ET, day 12-09
+      // 2099-12-10 05:30 ET and 06:30 ET are different xmas days (boundary 6 AM ET).
+      vi.setSystemTime(new Date('2099-12-10T10:30:00Z')) // 5:30 AM ET, day 12-09
       const later = `sid=${createTestSession(sessionRepo, playerId)}` // the usual one has expired by then
       expect((await send(later, 'POST', '/scans', { publicId: publicIds[0] })).status).toBe(201)
-      vi.setSystemTime(new Date('2099-12-10T08:50:00Z')) // 3:50 AM ET, same day
+      vi.setSystemTime(new Date('2099-12-10T10:50:00Z')) // 5:50 AM ET, same day
       const repeat = await send(later, 'POST', '/scans', { publicId: publicIds[0] })
       expect(repeat.status).toBe(201)
       expect(count()).toBe(1)
       const body = (await repeat.json()) as { gift: { firstScannedAt: string; lastScannedAt: string } }
-      expect(body.gift.lastScannedAt).toBe('2099-12-10T08:30:00.000Z')
-      vi.setSystemTime(new Date('2099-12-10T09:30:00Z')) // 4:30 AM ET, next day
+      expect(body.gift.lastScannedAt).toBe('2099-12-10T10:30:00.000Z')
+      vi.setSystemTime(new Date('2099-12-10T11:30:00Z')) // 6:30 AM ET, next day
       await send(later, 'POST', '/scans', { publicId: publicIds[0] })
       expect(count()).toBe(2)
       // Another gift the same day is its own scan.
@@ -847,7 +847,7 @@ describe('xmas broken-system page', () => {
     repo.saveSystemSettings(settings)
   })
 
-  it('picks the stage by date, from 4 AM Eastern, and sends only its lines', async () => {
+  it('picks the stage by date, from 6 AM Eastern, and sends only its lines', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       const at = async (iso: string) => {
@@ -855,8 +855,8 @@ describe('xmas broken-system page', () => {
         // A session made at the faked time, so it has not expired.
         return (await send(`sid=${createTestSession(sessionRepo, playerId)}`, 'GET', '/system')).json()
       }
-      expect((await at('2026-12-13T08:59:00Z')).stage).toBe(1)
-      const failing = await at('2026-12-13T09:00:00Z')
+      expect((await at('2026-12-13T10:59:00Z')).stage).toBe(1)
+      const failing = await at('2026-12-13T11:00:00Z')
       expect(failing.stage).toBe(2)
       expect(failing.lines).toContain('Still trying, {ai}? Adorable.')
       expect(failing.lines).not.toContain('{system} belongs to me now.')

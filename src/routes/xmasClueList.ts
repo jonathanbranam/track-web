@@ -3,7 +3,7 @@
 import type { IXmasRepository, XmasClue } from '../repositories/interfaces'
 import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld } from '../utils/xmasGame'
 import { XMAS_CALENDAR_END } from '../utils/xmasCalendar'
-import { easternDate } from '../utils/xmasWordGuess'
+import { xmasDate } from '../utils/xmasDay'
 import { gridNamesFor, standingOf } from './xmasConnections'
 import { snowStandingOf } from './xmasSnowflake'
 import { wordStandingOf } from './xmasWords'
@@ -122,7 +122,7 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
   const mine = [...xmasRepo.listScanned(userId)].sort((a, b) => a.firstScannedAt.localeCompare(b.firstScannedAt))
   const gifts = new Map(mine.map((g, i) => [xmasRepo.findScanned(userId, g.ref), { ref: g.ref, number: i + 1 }]))
   const calendarStart = xmasRepo.calendar.getStart()
-  const today = easternDate(world.now)
+  const today = xmasDate(world.now)
 
   const source = (clue: XmasClue): { label: string; link: string | null } => {
     if (clue.kind === 'gift') {
@@ -131,7 +131,7 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
     }
     if (clue.kind === 'place') return { label: 'Hidden clue', link: null }
     if (clue.kind === 'step') return { label: 'Step', link: null }
-    const date = clue.releaseAt?.slice(0, 10)
+    const date = clue.releaseAt && xmasDate(new Date(easternTime(clue.releaseAt)))
     const onCalendar = !!date && date >= calendarStart && date <= today && date <= XMAS_CALENDAR_END
     return { label: 'Unlocked', link: onCalendar ? `/day/${date}` : null }
   }

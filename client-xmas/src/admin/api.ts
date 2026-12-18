@@ -109,6 +109,8 @@ export interface AdminWord {
 }
 
 export interface AdminWords {
+  /** The server's xmas date. */
+  today: string
   words: AdminWord[]
   customWords: string[]
 }

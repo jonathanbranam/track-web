@@ -197,7 +197,7 @@ export default function SystemSettingsPage() {
           </label>
         ))}
         <p className="text-sm text-gray-400">
-          A stage begins at 4 AM Eastern. Rogue AI lines: one per line; {'{ai}'} is the good AI, {'{system}'} the software.
+          A stage begins at 6 AM Eastern. Rogue AI lines: one per line; {'{ai}'} is the good AI, {'{system}'} the software.
         </p>
         {LINE_STAGES.map((n) => (
           <label key={n}>

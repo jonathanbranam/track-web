@@ -158,12 +158,12 @@ describe('advent calendar', () => {
     }
   })
 
-  it('turns the day over at Eastern midnight, like the Daily Word', async () => {
-    vi.setSystemTime(new Date('2026-12-17T04:59:00Z'))
+  it('turns the day over at 6 AM Eastern, like the Daily Word', async () => {
+    vi.setSystemTime(new Date('2026-12-17T10:59:00Z'))
     expect((await states())['12-17']).toBe('future')
     // The evening clue is out by now.
     expect(await items('2026-12-16')).toEqual([{ kind: 'clue', status: 'new' }])
-    vi.setSystemTime(new Date('2026-12-17T05:00:00Z'))
+    vi.setSystemTime(new Date('2026-12-17T11:00:00Z'))
     expect((await states())['12-17']).toBe('empty')
     vi.setSystemTime(new Date('2026-12-16T14:00:00Z'))
   })

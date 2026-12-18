@@ -137,6 +137,16 @@ describe('xmas development-only fake today', () => {
     vi.setSystemTime(new Date(REAL))
   })
 
+  it('means the fake day itself in the small hours', async () => {
+    // 3 AM Eastern, real: still the 14th, and a fake day is still that day.
+    vi.setSystemTime(new Date('2026-12-15T08:00:00.000Z'))
+    expect(await seen()).toEqual(onThe14th)
+    await admin(PATH, 'PUT', { date: '2026-12-21' })
+    expect(xmasNow(repo).toISOString()).toBe('2026-12-22T08:00:00.000Z')
+    expect(await seen()).toMatchObject({ stage: 3, today: '2026-12-21', calendarToday: '2026-12-21', daysLeft: 4 })
+    vi.setSystemTime(new Date(REAL))
+  })
+
   it('refuses a bad date and a player', async () => {
     for (const body of [{ date: '2026-02-30' }, { date: 'tomorrow' }, {}, { date: '2026-12-20', x: 1 }]) {
       expect((await call(PATH, 'PUT', body)).status).toBe(422)
@@ -161,5 +171,37 @@ describe('xmas development-only fake today', () => {
     expect((await call(PATH, 'DELETE')).status).toBe(404)
     // Nothing was changed either.
     expect(repo.devToday.get()).toBe('2026-12-21')
+  })
+
+  it('opens the password, a grid, a snowflake, the calendar day and a stage at 6 AM Eastern', async () => {
+    const date = '2026-12-20'
+    repo.words.saveWord({ date, word: 'snowy', unlock: null, rudyLies: false })
+    db.prepare('INSERT INTO xmas_conn_puzzles (release_date, needs_start, word_groups) VALUES (?, 0, ?)').run(date, '[]')
+    await admin(`/api/xmas/admin/snowflakes/${date}`, 'PUT', {
+      letters: 'sleight', centre: 'l', words: ['sleigh'], clues: [], unlock: 'x',
+    })
+    const at = async (iso: string) => {
+      vi.setSystemTime(new Date(iso))
+      return {
+        ...(await seen()),
+        snowflakes: (await sam('/api/xmas/snowflakes')).body.puzzles.length,
+      }
+    }
+    expect(await at('2026-12-20T10:59:00.000Z')).toMatchObject({
+      stage: 2, today: '2026-12-19', words: ['2026-12-18', '2026-12-14'], grids: 1, snowflakes: 0, calendarToday: '2026-12-19',
+    })
+    expect(await at('2026-12-20T11:00:00.000Z')).toMatchObject({
+      stage: 3, today: date, words: [date, '2026-12-18', '2026-12-14'], grids: 2, snowflakes: 1, calendarToday: date,
+    })
+    vi.setSystemTime(new Date(REAL))
+  })
+
+  it('puts a time unlock from before 6 AM on the day before', async () => {
+    db.prepare("UPDATE xmas_clues SET release_at = '2026-12-19T05:59'").run()
+    vi.setSystemTime(new Date('2026-12-20T15:00:00.000Z'))
+    const kinds = async (date: string) => (await sam(`/api/xmas/calendar/${date}`)).body.items.map((i: any) => i.kind)
+    expect(await kinds('2026-12-18')).toContain('clue')
+    expect(await kinds('2026-12-19')).not.toContain('clue')
+    vi.setSystemTime(new Date(REAL))
   })
 })

@@ -6,7 +6,6 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasGrantKind, XmasGuess, XmasPlayer, XmasWord } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import {
-  easternDate,
   isDictionaryWord,
   lieAbout,
   liePosition,
@@ -15,7 +14,8 @@ import {
   MIN_LENGTH,
   scoreGuess,
 } from '../utils/xmasWordGuess'
-import { earliest, easternTime, sharedAt } from '../utils/xmasGame'
+import { xmasDate, xmasDayStart } from '../utils/xmasDay'
+import { earliest, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { snowflakeSolvingIndex } from '../utils/xmasSnowflake'
 
@@ -56,7 +56,7 @@ export function wordStandingOf(xmasRepo: IXmasRepository, word: XmasWord, userId
   // Every try before the current one used all its guesses; only those can be retried.
   const current = mine.slice(xmasRepo.words.countRetries(word.id, userId) * MAX_GUESSES)
   const grants = xmasRepo.words.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
-  const released = word.date <= easternDate(xmasNow(xmasRepo))
+  const released = word.date <= xmasDate(xmasNow(xmasRepo))
   const playable = released || grants.some((g) => g.kind === 'puzzle')
   // Down to the wire, one family member's solve gives everyone the clue.
   const solves = guesses.filter(
@@ -79,7 +79,7 @@ export function wordStandingOf(xmasRepo: IXmasRepository, word: XmasWord, userId
     visible: playable || granted,
     clue: solved || granted ? word.unlock : null,
     /** When the player got it: their solve, else when it was given to them. */
-    receivedAt: solve?.createdAt ?? earliest(grant && (grant.grantedAt ?? easternTime(`${word.date}T00:00:00`)), shared),
+    receivedAt: solve?.createdAt ?? earliest(grant && (grant.grantedAt ?? xmasDayStart(word.date)), shared),
   }
 }
 
@@ -179,7 +179,7 @@ export function addXmasWordRoutes(
         solvedBy: solvedBy(word, guesses),
       }
     })
-    return c.json({ today: easternDate(xmasNow(xmasRepo)), puzzles: puzzles.reverse() })
+    return c.json({ today: xmasDate(xmasNow(xmasRepo)), puzzles: puzzles.reverse() })
   })
 
   // The word for a date, if this player may see it.
@@ -241,6 +241,7 @@ export function addXmasWordRoutes(
   const adminWords = () => {
     const guesses = repo.listGuesses()
     return {
+      today: xmasDate(xmasNow(xmasRepo)),
       words: repo.listWords().map((word) => ({
         ...word,
         players: family().map((p) => {
@@ -322,7 +323,7 @@ export function addXmasWordRoutes(
     return c.json(adminWords())
   })
 
-  // Per family member and Eastern date, newest first.
+  // Per family member and xmas date (from 6 AM Eastern), newest first.
   router.get('/admin/activity', (c) => {
     const visits = repo.listVisits()
     const guesses = repo.listGuesses()
@@ -330,7 +331,7 @@ export function addXmasWordRoutes(
     const players = family().map(({ userId, name }) => {
       const days = new Map<string, { date: string; visits: number; views: number; games: number; guesses: number; solves: number }>()
       const day = (at: string) => {
-        const date = easternDate(new Date(at))
+        const date = xmasDate(new Date(at))
         let found = days.get(date)
         if (!found) days.set(date, (found = { date, visits: 0, views: 0, games: 0, guesses: 0, solves: 0 }))
         return found
