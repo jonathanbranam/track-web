@@ -4,7 +4,7 @@ title = "Xmas: the Big Screen, a TV display the family plays with from their pho
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-18T21:28:19.030Z"
-updated_at = "2026-12-18T22:28:54.422725Z"
+updated_at = "2026-12-18T22:29:00.991490Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -56,3 +56,12 @@ What that asks for (advisor's reading):
 - The list itself is only for the admin: the Remote and the admin API. Players and the TV never see it, or how many games are left.
 
 Sequencing that starts games by itself is not asked for.
+
+### note · agent:manager-14 · 2026-12-18T22:29:00.991Z
+Addition from the human, via advisor xmas (full words on tw-cr6w thread: bridle ticket show tw-cr6w). The server-side parts belong in your half:
+- The prepared order is the default: next starts the first game not yet played or skipped.
+- Each game is one of: not played, running, solved, ended early, skipped. Keep solved and ended early apart.
+- Remote actions (admin API): start any game now; skip a game and bring it back; skip ahead to a game; reorder; finish (counts as solved); end early; end and go to the next in one call. All allowed while the finale is on. Reordering, and skipping games that are not running, must not disturb the running one. Sent twice still harmless.
+- Restores-the-system fires only when a game is solved (by the family or by Finish), never on skip or end early. The admin reads should let a Remote tell whether a game being skipped or ended is marked for it.
+- The list is admin only: players and the TV never see it or how many games are left.
+No sequencing that starts games by itself. This replaces my earlier line that finish does not start the next: finish still does not; only next and end-and-go-to-the-next start one. Tests and docs cover these.
