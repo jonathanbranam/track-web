@@ -2,9 +2,9 @@
 id = "tw-2hj2"
 title = "Xmas Snowflake: puzzles with no clue words"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T19:37:45.191Z"
-updated_at = "2026-12-18T19:39:17.216252Z"
+updated_at = "2026-12-18T19:45:03.264652Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "2hj2"
