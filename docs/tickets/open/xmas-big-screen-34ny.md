@@ -126,8 +126,29 @@ Admin can preview the TV view in a normal tab without turning the browser into t
 - **Rudy's reactor:** everyone must hold their button within the same 10 seconds. Feels live, and 2 seconds of delay doesn't hurt it.
 - **Vote:** the family picks what happens next.
 
+## The finale: notes from advisor gift-puzzle (2026-12-18)
+
+Ideas sent at the human's request (message m-3456). The human: "I think the technical implementation may differ in a few ways, but the idea is the same." What is agreed above wins.
+
+**What the finale is (from the human):** the last puzzle. Solving it restores access to the gift system, and nothing the players do earlier can. The human keeps an override but expects to give hints instead. Mechanisms they like:
+
+- a different clue for each person, which the family must combine;
+- presents scanned in the right order, by anyone, with a confirmation of the order;
+- everyone scanning the same present close together in time ("a minute may be too short, scanning can be fiddly").
+
+**What the TV could show (gift-puzzle's ideas):** who just scanned; one light turning green per right scan, and Rudy laughing and the row going dark on a wrong one; a countdown for the scan-together step; a slot per person that fills with their piece; Rudy more nervous as they get closer; at the end Rudy shutting down, ELF back and the system restoring live.
+
+**How it fits this design (advisor xmas):** each mechanism is a scene, and these come before the quiz if the finale needs them. The foundation needs three things for them:
+
+- **Scans feed the scene.** A present scan while a scene is listening also counts as that player's action in it, through the normal scan page. The TV shows the player and right or wrong, never whose gift it is.
+- **The Remote can also** send a hint to the TV, skip a step and mark a step done (the override).
+- **Finishing can restore the system.** Today stage 4 (restored) comes only by date, 12/25 at 6 AM, whether or not the finale is solved. The last step needs to set it, and the date must not get there first. Present opening stays the human's own switch, with a button on the Remote.
+
+For scanning together, start with 3 minutes, changeable on the Remote while it runs.
+
 ## Questions for the human
 
 1. Is signing in again on that browser fine, or is a PIN wanted?
-2. When is the finale, and which game matters most for it?
+2. When is the finale (Christmas Eve was the earlier plan), and which of these steps must it have?
 3. Will anyone without an account play (grandparents, guests)? They would need a join code.
+4. Does the Terminal first appear at the finale, or a day or two early with Rudy on it?
