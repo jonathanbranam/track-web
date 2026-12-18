@@ -375,3 +375,6 @@
 {"actor":"human","at":"2026-12-18T16:35:13.820Z","from":"","task":"tw-kcqy","to":"pending"}
 {"actor":"agent:taunts-api","at":"2026-12-18T16:37:19.348844Z","from":"claimed","task":"tw-bwwd","to":"built"}
 {"actor":"agent:manager-9","at":"2026-12-18T16:39:41.199055Z","from":"built","task":"tw-bwwd","to":"integrated"}
+{"actor":"human","at":"2026-12-18T16:41:26.168Z","from":"","task":"tw-upws","to":"pending"}
+{"actor":"external:advisor/xmas","at":"2026-12-18T16:41:26.779877Z","from":"pending","task":"tw-upws","to":"open"}
+{"actor":"external:advisor/xmas","at":"2026-12-18T16:41:27.092100Z","from":"pending","task":"tw-kcqy","to":"open"}
