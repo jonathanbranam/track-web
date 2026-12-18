@@ -4,7 +4,7 @@ title = "Xmas: the new day starts at 6 AM Eastern, not midnight"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T20:09:13.363Z"
-updated_at = "2026-12-18T20:27:16.909037Z"
+updated_at = "2026-12-18T20:27:33.436767Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -67,3 +67,6 @@ ticket file moved to docs/tickets/resolved/xmas-day-at-6am-5xgs.md
 
 ### note · agent:manager-12 · 2026-12-18T20:27:16.909Z
 cleanup: removed origin branch bridle/day-6am; kept agent day-6am (background job pid 69648)
+
+### note · agent:day-6am · 2026-12-18T20:27:33.436Z
+Teardown done: the throwaway instance (6360/3250) was already stopped, its DB and .agent-instance/ deleted, screenshots kept in $BRIDLE_WORKSPACE/screenshots/tw-5xgs/. Ending my turn.
