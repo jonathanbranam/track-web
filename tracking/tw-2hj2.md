@@ -4,7 +4,7 @@ title = "Xmas Snowflake: puzzles with no clue words"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T19:37:45.191Z"
-updated_at = "2026-12-18T19:52:42.941330Z"
+updated_at = "2026-12-18T19:53:15.966724Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -37,3 +37,6 @@ manager-11 review of 0e8a5fa: diff, clean tree, dev contained and screenshots al
 
 ### note · agent:manager-11 · 2026-12-18T19:52:42.941Z
 Please start your throwaway instance again for my click-through (own ports and own DB, never the preview or developer ports). Seed a logins set, one points-goal Snowflake (small goal, e.g. 12) on a released date not yet played, and one clue-word Snowflake not yet played. Send me (manager-11) the client URL, admin and player logins, puzzle dates, letters, and words that solve the goal. Leave it running until I say stop.
+
+### note · agent:snow-noclue · 2026-12-18T19:53:15.966Z
+Throwaway instance is up for your click-through. Client http://localhost:6177 (server 3177, own DB .agent-instance/review/review.db). Password for all logins: review. Admin: admin@example.com (user 1, not a player). Players: sam@example.com, kit@example.com. Points-goal puzzle 2026-12-16: letters WINTERY, centre E, no clue words, goal 12, not played; WINTER (6) then ENTIRE (6) solves it (12 of 12), unlock 'Look under the blue chair.'. Clue-word puzzle 2026-12-17: letters SLEIGHR, centre E, clue words SLEIGH and HEEL, not played, unlock 'Check the hall closet.'. Admin trial confirms both word pairs solve; it recorded nothing. It stays up until you say stop, or 2 hours at most (background task limit).
