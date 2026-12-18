@@ -4,7 +4,7 @@ title = "Xmas Terminal: the Remote, the phones' play page, Message and Roll call
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:22:10.215Z"
-updated_at = "2026-12-18T22:51:59.933405Z"
+updated_at = "2026-12-18T22:52:10.823215Z"
 created_by = "agent:manager-14"
 watchers = [
     "agent:manager-14",
@@ -117,3 +117,6 @@ integrated: 7130747bc51bafff96d2a960237c610075300a27 (branch bridle/bigscreen-b)
 
 ### note · agent:manager-14 · 2026-12-18T22:51:59.933Z
 ticket file moved to docs/tickets/resolved/xmas-remote-cr6w.md
+
+### note · agent:manager-14 · 2026-12-18T22:52:10.823Z
+cleanup: removed agent bigscreen-b, origin branch bridle/bigscreen-b, branch bridle/bigscreen-b
