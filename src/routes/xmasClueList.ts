@@ -5,11 +5,12 @@ import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type Clue
 import { XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { easternDate } from '../utils/xmasWordGuess'
 import { gridNamesFor, standingOf } from './xmasConnections'
+import { snowStandingOf } from './xmasSnowflake'
 import { wordStandingOf } from './xmasWords'
 
 export interface ReceivedClue {
-  /** Which kind of thing it came from, and that thing's ID. */
-  source: 'word' | 'connections' | 'hunt'
+  /** Which kind of thing it came from, and that thing's ID (a Snowflake's date as YYYYMMDD). */
+  source: 'word' | 'connections' | 'snowflake' | 'hunt'
   id: number
   label: string
   receivedAt: string
@@ -32,7 +33,7 @@ const day = (date: string) =>
 
 /** Newest first. */
 export function receivedClues(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): ReceivedClue[] {
-  const list = [...words(xmasRepo, userId), ...grids(xmasRepo, world.started, userId), ...hunt(xmasRepo, world, userId)]
+  const list = [...words(xmasRepo, userId), ...grids(xmasRepo, world.started, userId), ...snowflakes(xmasRepo, userId), ...hunt(xmasRepo, world, userId)]
   return list.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
 }
 
@@ -82,6 +83,33 @@ function grids(xmasRepo: IXmasRepository, started: boolean, userId: number): Rec
         link: `/connections/${puzzle.id}`,
         used: puzzle.used,
         isNew: !puzzle.used && s.clue !== null && !seen.some((m) => m.puzzleId === puzzle.id && m.kind === 'clue'),
+      },
+    ]
+  })
+}
+
+const snowClueId = (date: string) => Number(date.replaceAll('-', ''))
+export const snowClueDate = (id: number) => String(id).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3')
+
+function snowflakes(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
+  const seen = xmasRepo.snowflakes.listSeen(userId)
+  return xmasRepo.snowflakes.listPuzzles().flatMap((puzzle): ReceivedClue[] => {
+    const s = snowStandingOf(xmasRepo, puzzle, userId)
+    const solved = s.solvedAt !== null
+    if (!solved && s.clue === null) return []
+    return [
+      {
+        source: 'snowflake',
+        id: snowClueId(puzzle.date),
+        label: `Snowflake, ${day(puzzle.date)}`,
+        receivedAt: s.receivedAt!,
+        prompt: null,
+        answer: solved ? puzzle.words.join(', ').toUpperCase() : null,
+        text: s.clue,
+        openBox: null,
+        link: `/snowflake/${puzzle.date}`,
+        used: false,
+        isNew: s.clue !== null && !seen.some((m) => m.date === puzzle.date && m.kind === 'clue'),
       },
     ]
   })

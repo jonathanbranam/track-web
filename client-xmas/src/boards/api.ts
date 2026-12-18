@@ -1,11 +1,12 @@
-export interface Board {
+export interface Board<P = { fewest: number }> {
   released: number
-  players: { name: string; solved: number; firsts: number; fewest: number }[]
+  players: ({ name: string; solved: number; firsts: number } & P)[]
 }
 
 export interface Boards {
   words: Board
   connections: Board
+  snowflakes: Board<{ words: number }>
   overall: { name: string; games: number; gifts: number }[]
 }
 

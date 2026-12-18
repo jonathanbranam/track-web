@@ -8,7 +8,8 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasPlayer, XmasSnowflake } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { xmasNow } from '../utils/xmasClock'
-import { isBlizzard, snowflakeDictionaryWords, snowflakeFault, SNOW_MIN_LENGTH } from '../utils/xmasSnowflake'
+import { isBlizzard, snowflakeDictionaryWords, snowflakeFault, snowflakeScore, SNOW_MIN_LENGTH } from '../utils/xmasSnowflake'
+import { sharedAt } from '../utils/xmasGame'
 import { easternDate } from '../utils/xmasWordGuess'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -52,6 +53,41 @@ function judge(puzzle: XmasSnowflake, found: string[], word: string): XmasSnowfl
 
 const solvedBy = (puzzle: XmasSnowflake, found: string[]) => puzzle.words.every((w) => found.includes(w))
 
+// Out for the whole family: its day has come.
+export const isReleasedSnowflake = (xmasRepo: IXmasRepository, puzzle: XmasSnowflake) =>
+  puzzle.date <= easternDate(xmasNow(xmasRepo))
+
+// One player's standing on one puzzle.
+export function snowStandingOf(xmasRepo: IXmasRepository, puzzle: XmasSnowflake, userId: number) {
+  const finds = xmasRepo.snowflakes.listFinds(puzzle.date)
+  const solveOf = (id: number) => {
+    const clues = finds.filter((f) => f.userId === id && puzzle.words.includes(f.word))
+    // Finds are in order, so the last clue word's time is the solve's.
+    return clues.length === puzzle.words.length ? clues.at(-1)!.createdAt : null
+  }
+  const mine = finds.filter((f) => f.userId === userId)
+  const solvedAt = solveOf(userId)
+  const solves = (xmasRepo.listFamily() ?? []).flatMap((p) => {
+    const at = solveOf(p.userId)
+    return at ? [{ name: p.name, at }] : []
+  })
+  // Down to the wire, one family member's solve gives everyone the unlock.
+  const shared =
+    puzzle.unlock === null
+      ? null
+      : sharedAt(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
+  return {
+    words: mine.map((f) => f.word),
+    finds: mine,
+    solvedAt,
+    hinted: xmasRepo.snowflakes.listHints(puzzle.date).some((h) => h.userId === userId),
+    clue: solvedAt || shared ? puzzle.unlock : null,
+    solvedBy: solves.map((s) => s.name),
+    /** When the player got the unlock: their solve, else when it was shared. */
+    receivedAt: solvedAt ?? shared,
+  }
+}
+
 export function addXmasSnowflakeRoutes(
   router: Hono<AppEnv>,
   xmasRepo: IXmasRepository,
@@ -70,7 +106,7 @@ export function addXmasSnowflakeRoutes(
   const notPlayer = (c: Context<AppEnv>) => c.json({ error: 'Only the family can play' }, 403)
   const noPuzzle = (c: Context<AppEnv>) => c.json({ error: 'No such puzzle' }, 404)
 
-  const isReleased = (puzzle: XmasSnowflake) => puzzle.date <= easternDate(xmasNow(xmasRepo))
+  const isReleased = (puzzle: XmasSnowflake) => isReleasedSnowflake(xmasRepo, puzzle)
   const released = (c: Context<AppEnv>) => {
     const puzzle = repo.getPuzzle(c.req.param('date')!)
     return puzzle && isReleased(puzzle) ? puzzle : null
@@ -91,6 +127,7 @@ export function addXmasSnowflakeRoutes(
       clueWords: found.filter((w) => puzzle.words.includes(w)),
       bonusWords: found.filter((w) => !puzzle.words.includes(w)),
       blizzards: found.filter((w) => isBlizzard(w, puzzle.letters)),
+      score: snowflakeScore(found, puzzle.letters),
       solved,
       unlock: solved ? puzzle.unlock : null,
       // In size order, so they say nothing of which word is which.
@@ -99,24 +136,38 @@ export function addXmasSnowflakeRoutes(
     }
   }
 
-  const view = (puzzle: XmasSnowflake, userId: number) => ({
-    ...boardView(puzzle, wordsOf(puzzle.date, userId), repo.listHints(puzzle.date).some((h) => h.userId === userId)),
-    solvedBy: family().filter((p) => solvedBy(puzzle, wordsOf(puzzle.date, p.userId))).map((p) => p.name),
-    /** Easier mode: nothing shuffles by itself. */
-    easier: xmasRepo.isEasier(userId),
-  })
+  const view = (puzzle: XmasSnowflake, userId: number) => {
+    const s = snowStandingOf(xmasRepo, puzzle, userId)
+    return {
+      ...boardView(puzzle, s.words, s.hinted),
+      unlock: s.clue,
+      solvedBy: s.solvedBy,
+      /** Easier mode: nothing shuffles by itself. */
+      easier: xmasRepo.isEasier(userId),
+    }
+  }
+
+  const markSeen = (puzzle: XmasSnowflake, userId: number) => {
+    repo.markSeen(puzzle.date, userId, 'puzzle')
+    if (snowStandingOf(xmasRepo, puzzle, userId).clue !== null) repo.markSeen(puzzle.date, userId, 'clue')
+  }
 
   router.get('/snowflakes', (c) => {
     const who = player(c)
     if (!who) return notPlayer(c)
+    const seen = repo.listSeen(who.userId)
+    const unseen = (date: string, kind: 'puzzle' | 'clue') => !seen.some((m) => m.date === date && m.kind === kind)
     const puzzles = repo.listPuzzles().filter(isReleased).map((puzzle) => {
-      const found = wordsOf(puzzle.date, who.userId)
+      const s = snowStandingOf(xmasRepo, puzzle, who.userId)
+      const started = s.words.length > 0
       return {
         date: puzzle.date,
-        found: found.filter((w) => puzzle.words.includes(w)).length,
+        found: s.words.filter((w) => puzzle.words.includes(w)).length,
         total: puzzle.words.length,
-        started: found.length > 0,
-        solved: solvedBy(puzzle, found),
+        started,
+        solved: s.solvedAt !== null,
+        newPuzzle: !started && !s.hinted && unseen(puzzle.date, 'puzzle'),
+        newClue: s.clue !== null && unseen(puzzle.date, 'clue'),
       }
     })
     return c.json({ puzzles })
@@ -126,7 +177,9 @@ export function addXmasSnowflakeRoutes(
     const who = player(c)
     if (!who) return notPlayer(c)
     const puzzle = released(c)
-    return puzzle ? c.json({ puzzle: view(puzzle, who.userId) }) : noPuzzle(c)
+    if (!puzzle) return noPuzzle(c)
+    if (!who.viewing) markSeen(puzzle, who.userId)
+    return c.json({ puzzle: view(puzzle, who.userId) })
   })
 
   // A puzzle the caller may act on, or the refusal.
@@ -144,6 +197,7 @@ export function addXmasSnowflakeRoutes(
     const { word } = c.req.valid('json')
     const result = judge(puzzle, wordsOf(puzzle.date, userId), word)
     if (result === 'clue' || result === 'bonus') repo.addFind(puzzle.date, userId, word)
+    markSeen(puzzle, userId)
     return c.json({ result, puzzle: view(puzzle, userId) })
   })
 
@@ -151,6 +205,7 @@ export function addXmasSnowflakeRoutes(
     const { refusal, puzzle, userId } = acting(c)
     if (refusal) return refusal
     repo.addHint(puzzle.date, userId)
+    markSeen(puzzle, userId)
     return c.json({ puzzle: view(puzzle, userId) })
   })
 

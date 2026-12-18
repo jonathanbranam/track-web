@@ -5721,7 +5721,7 @@ paths:
         - { name: date, in: path, required: true, schema: { type: string, format: date } }
         - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
       responses:
-        "200": { description: "{ date, items: [{ kind: word|connections|clue, id (connections only), status: new|started|done }] }" }
+        "200": { description: "{ date, items: [{ kind: word|connections|snowflake|clue, id (connections only), status: new|started|done }] }" }
         "401": { description: Not logged in }
         "403": { description: "Not in the family, or games not on" }
         "404": { description: "No such day (off the calendar or in the future)" }
@@ -5954,7 +5954,7 @@ paths:
       security:
         - cookieAuth: []
       responses:
-        "200": { description: "puzzles (date, found, total, started, solved), newest first" }
+        "200": { description: "puzzles (date, found, total, started, solved, newPuzzle, newClue), newest first" }
         "403": { description: "Not family, or the games are not on" }
 
   /api/xmas/snowflakes/{date}:
@@ -5969,8 +5969,9 @@ paths:
       responses:
         "200":
           description: >-
-            puzzle: date, centre, outer (6 letters), total, clueWords and bonusWords (the caller's finds only), blizzards, solved,
-            unlock (null until solved), hint (unfound clue word lengths, null until asked), taunts, solvedBy, easier
+            puzzle: date, centre, outer (6 letters), total, clueWords and bonusWords (the caller's finds only), blizzards, score
+            (1 for a 4-letter word, 1 a letter for longer ones, 7 more for a Blizzard), solved,
+            unlock (null until solved or shared near the end), hint (unfound clue word lengths, null until asked), taunts, solvedBy, easier
         "404": { description: "No such puzzle, or its day has not come" }
 
   /api/xmas/snowflakes/{date}/guesses:
@@ -6312,15 +6313,15 @@ paths:
   /api/xmas/boards:
     get:
       tags: [Xmas]
-      summary: 'Daily Word and Connections leaderboards and overall completion (family, games on; honours viewAs)'
+      summary: 'Daily Word, Connections and Snowflake leaderboards and overall completion (family, games on; honours viewAs)'
       description: >-
         Counts per family member over the puzzles released so far: solved, solved first, solved with the
-        fewest mistakes (ties all count). `overall` gives each member's percent of released puzzles solved
+        fewest mistakes (ties all count); `snowflakes` gives words found instead of fewest mistakes. `overall` gives each member's percent of released puzzles solved
         and percent of the gifts under the tree they registered. No words, groups or gift details.
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:
-        '200': { description: '{ words: { released, players: [{ name, solved, firsts, fewest }] }, connections: { released, players }, overall: [{ name, games, gifts }] }' }
+        '200': { description: '{ words: { released, players: [{ name, solved, firsts, fewest }] }, connections: { released, players }, snowflakes: { released, players: [{ name, solved, firsts, words }] }, overall: [{ name, games, gifts }] }' }
         '401': { description: Not logged in }
         '403': { description: Not family, or games not on }
   /api/xmas/game:
@@ -6329,7 +6330,7 @@ paths:
       summary: 'Family progress, own clues and open steps, every clue received, leaderboard (no gift details)'
       description: >-
         `clues` are the hunt's unlocked clues and open steps. `received` lists every clue the player has,
-        newest first: `{ source: word|connections|hunt, id, label, receivedAt, prompt, answer, text, openBox,
+        newest first: `{ source: word|connections|snowflake|hunt, id (a Snowflake's date as YYYYMMDD), label, receivedAt, prompt, answer, text, openBox,
         link, used, isNew }`. `answer` (and a step's `prompt`) is null unless the player solved it.
         A used clue is never new.
       parameters:
@@ -6340,7 +6341,7 @@ paths:
   /api/xmas/game/seen:
     post:
       tags: [Xmas]
-      summary: "Mark current clues and steps as seen, the passwords' and grids' listed clues too"
+      summary: "Mark current clues and steps as seen, the passwords', grids' and Snowflakes' listed clues too"
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:

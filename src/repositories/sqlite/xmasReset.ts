@@ -38,6 +38,7 @@ const TARGETS: Record<XmasResetKind, Target[]> = {
   snowflakes: [
     { table: 'xmas_snowflake_finds', items: {} },
     { table: 'xmas_snowflake_hints', items: {} },
+    { table: 'xmas_snowflake_seen', items: {} },
   ],
   clues: [
     { table: 'xmas_clue_finds', where: "source IN ('scan', 'answer')", items: clue },

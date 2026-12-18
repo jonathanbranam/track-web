@@ -8,7 +8,7 @@ import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../re
 import type { AppEnv } from '../types'
 import { clueState, normalizeAnswer, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
-import { receivedClues } from './xmasClueList'
+import { receivedClues, snowClueDate } from './xmasClueList'
 
 const optional = (max: number) => z.string().trim().max(max).nullish()
 const clueSchema = z.object({
@@ -170,6 +170,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
           for (const { source, id } of game.received) {
             if (source === 'word') xmasRepo.words.markSeen(id, who.userId, 'clue')
             if (source === 'connections') xmasRepo.connections.markSeen(id, who.userId, 'clue')
+            if (source === 'snowflake') xmasRepo.snowflakes.markSeen(snowClueDate(id), who.userId, 'clue')
           }
         }
         return c.json({ ok: true })

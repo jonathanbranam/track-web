@@ -14,7 +14,7 @@ export interface Calendar {
 export type ItemStatus = 'new' | 'started' | 'done'
 
 export type DayItem = { status: ItemStatus } & (
-  | { kind: 'word' | 'clue' }
+  | { kind: 'word' | 'clue' | 'snowflake' }
   | { kind: 'connections'; id: number; part: number | null }
 )
 

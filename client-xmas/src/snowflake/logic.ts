@@ -9,6 +9,9 @@ export function refusal(result: SnowResult, centre: string): string {
   return 'Not a word I know.'
 }
 
+/** Whether Rudy's own idle shuffle runs: only on an unsolved game, and never in easier mode. */
+export const rudyShuffles = (p: { solved: boolean; easier: boolean }) => !p.solved && !p.easier
+
 export function shuffled<T>(items: T[], random = Math.random): T[] {
   const out = [...items]
   for (let i = out.length - 1; i > 0; i--) {

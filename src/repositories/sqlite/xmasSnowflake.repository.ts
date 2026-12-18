@@ -1,5 +1,12 @@
 import type Database from 'better-sqlite3'
-import type { IXmasSnowflakeRepository, XmasSnowflake, XmasSnowflakeFind, XmasSnowflakeHint } from '../interfaces'
+import type {
+  IXmasSnowflakeRepository,
+  XmasGrantKind,
+  XmasSnowflake,
+  XmasSnowflakeFind,
+  XmasSnowflakeHint,
+  XmasSnowflakeSeen,
+} from '../interfaces'
 
 const PUZZLE_SELECT = 'SELECT date, letters, centre, words, accepted, unlock FROM xmas_snowflakes'
 const FIND_SELECT = 'SELECT date, user_id AS userId, word, created_at AS createdAt FROM xmas_snowflake_finds'
@@ -56,5 +63,17 @@ export class SqliteXmasSnowflakeRepository implements IXmasSnowflakeRepository {
 
   addHint(date: string, userId: number): void {
     this.db.prepare('INSERT OR IGNORE INTO xmas_snowflake_hints (date, user_id) VALUES (?, ?)').run(date, userId)
+  }
+
+  listSeen(userId: number): XmasSnowflakeSeen[] {
+    return this.db
+      .prepare('SELECT date, kind FROM xmas_snowflake_seen WHERE user_id = ?')
+      .all(userId) as XmasSnowflakeSeen[]
+  }
+
+  markSeen(date: string, userId: number, kind: XmasGrantKind): void {
+    this.db
+      .prepare('INSERT OR IGNORE INTO xmas_snowflake_seen (date, user_id, kind) VALUES (?, ?, ?)')
+      .run(date, userId, kind)
   }
 }

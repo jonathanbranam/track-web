@@ -28,7 +28,7 @@ export default function WordListPage({ viewAs }: { viewAs?: number }) {
       <h1 className="wg-title">RUDY'S PASSWORDS</h1>
       <p className="text-sm text-gray-400">Rudy changes the password every night at midnight Eastern.</p>
       <HomeLink />
-      {boards && <Leaderboard board={boards.words} />}
+      {boards && <Leaderboard board={boards.words} last={{ title: 'Fewest mistakes', of: (p) => p.fewest }} />}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!puzzles && !error && <p className="text-gray-400">Loading...</p>}
       {puzzles?.length === 0 && <p className="wg-rudy">RUDY: Nothing to crack yet. Come back soon.</p>}

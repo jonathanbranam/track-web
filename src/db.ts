@@ -97,6 +97,7 @@ export const TABLE_NAMES = [
   'xmas_snowflakes',
   'xmas_snowflake_finds',
   'xmas_snowflake_hints',
+  'xmas_snowflake_seen',
 ] as const
 
 type Migration = {
@@ -1424,6 +1425,20 @@ export const MIGRATIONS: Migration[] = [
           date    TEXT NOT NULL REFERENCES xmas_snowflakes(date) ON DELETE CASCADE,
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
           PRIMARY KEY (date, user_id)
+        );
+      `)
+    },
+  },
+  {
+    // Which Snowflake puzzles and unlocks each player has looked at, for NEW.
+    id: '0065_xmas_snowflake_seen',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_snowflake_seen (
+          date    TEXT NOT NULL REFERENCES xmas_snowflakes(date) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          kind    TEXT NOT NULL CHECK (kind IN ('puzzle', 'clue')),
+          PRIMARY KEY (date, user_id, kind)
         );
       `)
     },

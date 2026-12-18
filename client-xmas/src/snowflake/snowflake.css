@@ -17,5 +17,10 @@
 }
 .sf-hex:active { filter: brightness(1.3); }
 .sf-centre { background: var(--hit-bg); color: var(--hit-fg); }
+.sf-hex.cn-static { background: repeating-linear-gradient(115deg, var(--key-bg) 0 2px, var(--term-bg) 2px 4px, var(--term-muted) 4px 5px); }
+.sf-sliding .sf-hex { transition: left 0.9s, top 0.9s; }
+@media (prefers-reduced-motion: reduce) {
+  .sf-sliding .sf-hex { transition: none; }
+}
 .sf-entry { min-height: 2.5rem; font-size: 1.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; overflow-wrap: anywhere; }
 .sf-entry .sf-mid { color: var(--hit-border); }

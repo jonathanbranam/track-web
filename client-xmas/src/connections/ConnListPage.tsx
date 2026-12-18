@@ -27,7 +27,7 @@ export default function ConnListPage({ viewAs }: { viewAs?: number }) {
       <h1 className="wg-title">RUDY'S FILES</h1>
       <p className="text-sm text-gray-400">Rudy has scrambled the files. Sort 16 words into four groups of four.</p>
       <HomeLink />
-      {boards && <Leaderboard board={boards.connections} />}
+      {boards && <Leaderboard board={boards.connections} last={{ title: 'Fewest mistakes', of: (p) => p.fewest }} />}
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!puzzles && !error && <p className="text-gray-400">Loading...</p>}
       {puzzles?.length === 0 && <p className="wg-rudy">RUDY: No files for you yet. Come back later.</p>}

@@ -1427,4 +1427,11 @@ export interface IXmasSnowflakeRepository {
   addFind(date: string, userId: number, word: string): void
   listHints(date: string): XmasSnowflakeHint[]
   addHint(date: string, userId: number): void
+  listSeen(userId: number): XmasSnowflakeSeen[]
+  markSeen(date: string, userId: number, kind: XmasGrantKind): void
+}
+
+export interface XmasSnowflakeSeen {
+  date: string
+  kind: XmasGrantKind
 }

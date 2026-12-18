@@ -4,6 +4,7 @@ import { connList, type ConnSummary } from '../connections/api'
 import { getGame } from '../game/api'
 import { huntNotice } from '../game/logic'
 import { myPresents, type PresentRef } from '../player/api'
+import { snowList, type SnowSummary } from '../snowflake/api'
 import { wordList, type PuzzleSummary } from './api'
 import { puzzleDay } from './logic'
 
@@ -17,6 +18,7 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
 
   const [notice, setNotice] = useState<string | null>(null)
   const [boards, setBoards] = useState<ConnSummary[]>([])
+  const [flakes, setFlakes] = useState<SnowSummary[]>([])
   const [unlocked, setUnlocked] = useState<PresentRef[]>([])
 
   useEffect(() => {
@@ -30,11 +32,13 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
       setNotice(null)
       setBoards([])
       setPuzzles([])
+      setFlakes([])
       return
     }
     getGame(viewAs).then((r) => setNotice(huntNotice(r.clues)), () => setNotice(null))
     // A non-family login is refused: no banner.
     connList(viewAs).then((r) => setBoards(r.puzzles), () => setBoards([]))
+    snowList(viewAs).then((r) => setFlakes(r.puzzles), () => setFlakes([]))
     wordList(viewAs).then((r) => setPuzzles(r.puzzles), () => setPuzzles([]))
   }, [pathname, viewAs, games])
 
@@ -44,9 +48,10 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
   // Not over a game: it would push the keyboard off a phone screen.
   const hunt = notice !== null && !onList
   const grids = boards.filter((p) => p.newPuzzle || (p.newClue && !onList))
-  const playingOne = pathname.startsWith('/words/') || pathname.startsWith('/connections/')
+  const snow = flakes.filter((p) => p.newPuzzle || (p.newClue && !onList))
+  const playingOne = pathname.startsWith('/snowflake/') || pathname.startsWith('/words/') || pathname.startsWith('/connections/')
   const presents = pathname.startsWith('/present/') ? 0 : unlocked.length
-  if ((fresh.length === 0 && grids.length === 0 && !hunt && !presents) || playingOne) return null
+  if ((fresh.length === 0 && grids.length === 0 && snow.length === 0 && !hunt && !presents) || playingOne) return null
   return (
     <div role="status" className="m-3 flex flex-col gap-2">
       {presents > 0 && (
@@ -69,6 +74,15 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
           className="block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white"
         >
           NEW: {p.newClue && !onList ? 'a clue was unlocked' : "Rudy's files to untangle"} ({p.name}). Tap to open.
+        </Link>
+      ))}
+      {snow.map((p) => (
+        <Link
+          key={`snow-${p.date}`}
+          to={`/snowflake/${p.date}`}
+          className="block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white"
+        >
+          NEW: {p.newClue && !onList ? 'a clue was unlocked' : "Rudy's Snowflake"} ({puzzleDay(p.date)}). Tap to open.
         </Link>
       ))}
       {fresh.map((p) => (

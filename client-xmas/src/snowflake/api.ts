@@ -9,6 +9,7 @@ export interface SnowPuzzle {
   clueWords: string[]
   bonusWords: string[]
   blizzards: string[]
+  score: number
   solved: boolean
   unlock: string | null
   /** Lengths of the clue words still to find, once asked for. */
@@ -27,6 +28,8 @@ export interface SnowSummary {
   total: number
   started: boolean
   solved: boolean
+  newPuzzle: boolean
+  newClue: boolean
 }
 
 async function request<T>(url: string, body?: unknown): Promise<T> {

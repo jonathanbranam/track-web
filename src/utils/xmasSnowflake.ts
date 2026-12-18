@@ -14,6 +14,10 @@ export function snowflakeFault(word: string, letters: string, centre: string): '
 /** A Blizzard uses all seven letters. */
 export const isBlizzard = (word: string, letters: string) => [...letters].every((l) => word.includes(l))
 
+/** 1 point for a 4-letter word, 1 per letter for longer ones, and 7 more for a Blizzard. */
+export const snowflakeScore = (words: string[], letters: string) =>
+  words.reduce((sum, w) => sum + (w.length === SNOW_MIN_LENGTH ? 1 : w.length) + (isBlizzard(w, letters) ? 7 : 0), 0)
+
 /**
  * Every dictionary word a puzzle accepts. Worked out once, when the puzzle is
  * saved, and nothing of the dictionary is kept: the server has little memory.

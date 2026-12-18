@@ -12,12 +12,13 @@ import { board } from '../utils/xmasConnections'
 import { clueState, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { gridNamesFor } from './xmasConnections'
+import { snowStandingOf } from './xmasSnowflake'
 import { easternDate, MAX_GUESSES } from '../utils/xmasWordGuess'
 
 type Status = 'new' | 'started' | 'done'
 
 type Item = { date: string; status: Status } & (
-  | { kind: 'word' | 'clue' }
+  | { kind: 'word' | 'clue' | 'snowflake' }
   // `part` numbers a grid among the others released that day (see gridNames), or null when it is alone.
   | { kind: 'connections'; id: number; part: number | null }
 )
@@ -82,7 +83,14 @@ export function addXmasCalendarRoutes(
       return [{ date, kind: 'clue', status: statusOf(read, false) }]
     })
 
-    return [...words, ...connections, ...clues]
+    const snowflakes = xmasRepo.snowflakes.listPuzzles().flatMap((puzzle): Item[] => {
+      if (puzzle.date > today) return []
+      const s = snowStandingOf(xmasRepo, puzzle, userId)
+      const status = statusOf(s.solvedAt !== null, s.words.length > 0 || s.hinted)
+      return [{ date: puzzle.date, kind: 'snowflake', status }]
+    })
+
+    return [...words, ...connections, ...snowflakes, ...clues]
   }
 
   const dayState = (items: Item[]) => {

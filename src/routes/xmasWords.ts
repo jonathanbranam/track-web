@@ -361,6 +361,17 @@ export function addXmasWordRoutes(
         solvedGroups.set(g.puzzleId, found)
         if (!found.has(g.level) && found.add(g.level).size === 4) d.solves++
       }
+      // A Snowflake counts as a game too; only accepted words are kept, so only those are guesses.
+      for (const puzzle of xmasRepo.snowflakes.listPuzzles()) {
+        const found = xmasRepo.snowflakes.listFinds(puzzle.date).filter((f) => f.userId === userId)
+        let left = puzzle.words.length
+        for (const [i, f] of found.entries()) {
+          const d = day(f.createdAt)
+          d.guesses++
+          if (i === 0) d.games++
+          if (puzzle.words.includes(f.word) && --left === 0) d.solves++
+        }
+      }
       return { userId, name, days: [...days.values()].sort((a, b) => b.date.localeCompare(a.date)) }
     })
     return c.json({ players })

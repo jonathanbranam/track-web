@@ -68,7 +68,7 @@ describe('xmas snowflake', () => {
 
   it('sends a player no clue word or length until found or asked for', async () => {
     const list = await send(sam, 'GET', '/snowflakes')
-    expect(list.body.puzzles).toEqual([{ date: DAY, found: 0, total: 4, started: false, solved: false }])
+    expect(list.body.puzzles).toEqual([{ date: DAY, found: 0, total: 4, started: false, solved: false, newPuzzle: true, newClue: false }])
     const { body } = await send(sam, 'GET', `/snowflakes/${DAY}`)
     expect(body.puzzle).toMatchObject({ centre: 'l', total: 4, clueWords: [], bonusWords: [], unlock: null, hint: null })
     expect(body.puzzle.outer.sort()).toEqual(['e', 'g', 'h', 'i', 's', 't'])
@@ -133,6 +133,71 @@ describe('xmas snowflake', () => {
     expect((await send(sam, 'GET', `/snowflakes/${DAY}`)).body.puzzle.taunts).toEqual(XMAS_DEFAULT_TAUNTS.snowflake)
     expect(xmasTauntsSchema.parse(loaded).snowflake).toEqual(XMAS_DEFAULT_TAUNTS.snowflake)
     expect((await send(admin, 'PUT', '/admin/taunts', loaded)).status).toBe(200)
+  })
+
+  it('scores 1 for four letters, 1 a letter for more and 7 extra for a Blizzard', async () => {
+    // GLEETS 6, SLEIGH 6, LIGHT 5, SLEIGHT 7 + 7, HILL 1.
+    expect((await send(sam, 'GET', `/snowflakes/${DAY}`)).body.puzzle.score).toBe(32)
+    expect((await send(kim, 'GET', `/snowflakes/${DAY}`)).body.puzzle.score).toBe(0)
+  })
+
+  it('tells the game who is in easier mode, so Rudy leaves their letters alone', async () => {
+    const easier = async (cookie: string, query = '') => (await send(cookie, 'GET', `/snowflakes/${DAY}${query}`)).body.puzzle.easier
+    expect((await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: true })).status).toBe(200)
+    expect(await easier(sam)).toBe(true)
+    expect(await easier(kim)).toBe(false)
+    expect(await easier(admin, `?viewAs=${samId}`)).toBe(true)
+    await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: false })
+  })
+
+  it('counts in the calendar, activity and leaderboard, with no words in them', async () => {
+    const day = await send(sam, 'GET', `/calendar/2020-12-19`)
+    repo.calendar.saveStart('2026-12-13')
+    const boards = (await send(kim, 'GET', '/boards')).body
+    expect(boards.snowflakes.released).toBe(1)
+    expect(boards.snowflakes.players.find((p: any) => p.name === 'Sam')).toEqual({ name: 'Sam', solved: 1, firsts: 1, words: 5 })
+    expect(boards.overall.find((p: any) => p.name === 'Sam').games).toBe(100)
+    const activity = (await send(admin, 'GET', '/admin/activity')).body.players.find((p: any) => p.name === 'Sam').days[0]
+    expect(activity).toMatchObject({ games: 1, guesses: 5, solves: 1 })
+    expect(JSON.stringify([boards, activity, day.body]).toLowerCase()).not.toMatch(/sleigh|light|gleets|hill/)
+  })
+
+  it('puts a puzzle on its calendar day with how far the player got', async () => {
+    const date = '2026-12-14'
+    await send(admin, 'PUT', `/admin/snowflakes/${date}`, puzzle)
+    db.prepare("INSERT INTO xmas_dev_today (id, date) VALUES (1, '2026-12-15')").run()
+    const env = process.env.NODE_ENV
+    process.env.NODE_ENV = 'development'
+    try {
+      expect((await send(kim, 'GET', `/calendar/${date}`)).body.items).toEqual([{ kind: 'snowflake', status: 'new' }])
+      await send(kim, 'POST', `/snowflakes/${date}/hint`)
+      expect((await send(kim, 'GET', `/calendar/${date}`)).body.items).toEqual([{ kind: 'snowflake', status: 'started' }])
+    } finally {
+      process.env.NODE_ENV = env
+      db.prepare('DELETE FROM xmas_dev_today').run()
+      repo.snowflakes.deletePuzzle(date)
+    }
+  })
+
+  it('marks a puzzle NEW until opened, and shares the unlock near the end', async () => {
+    const date = '2020-12-20'
+    await send(admin, 'PUT', `/admin/snowflakes/${date}`, { ...puzzle, words: ['sleigh'], unlock: 'Under the stairs' })
+    const mine = async () => (await send(kim, 'GET', '/snowflakes')).body.puzzles.find((p: any) => p.date === date)
+    expect(await mine()).toMatchObject({ newPuzzle: true, newClue: false })
+    await send(kim, 'GET', `/snowflakes/${date}`)
+    expect(await mine()).toMatchObject({ newPuzzle: false, newClue: false })
+
+    repo.game.saveSettings({ ...repo.game.getSettings(), shareFrom: '2020-01-01', shareDelayMinutes: 0 })
+    await send(sam, 'POST', `/snowflakes/${date}/guesses`, { word: 'sleigh' })
+    expect(await mine()).toMatchObject({ solved: false, newClue: true })
+    const received = (await send(kim, 'GET', '/game')).body.received.find((r: any) => r.source === 'snowflake')
+    expect(received).toMatchObject({ text: 'Under the stairs', answer: null, isNew: true, link: `/snowflake/${date}` })
+    await send(kim, 'POST', '/game/seen')
+    expect(await mine()).toMatchObject({ newClue: false })
+    const opened = (await send(kim, 'GET', `/snowflakes/${date}`)).body.puzzle
+    expect(opened).toMatchObject({ solved: false, unlock: 'Under the stairs', clueWords: [] })
+    expect(JSON.stringify({ ...opened, taunts: null }).toLowerCase()).not.toContain('sleigh')
+    repo.snowflakes.deletePuzzle(date)
   })
 
   it('clears play, never puzzles, on a history reset', () => {
