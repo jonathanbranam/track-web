@@ -5714,7 +5714,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ screen: watch } or { screen: game, gameId, run, step, kind, title, solved, data } (data by kind: message {}, roll-call { text, here })" }
+        "200": { description: "{ screen: watch } or { screen: game, gameId, run, step, kind, title, solved, data } (data by kind: message {}, roll-call { text, here }; quiz and how-well { phase: pick|answer|guess|reveal, number, total, question, choices, subject (name or null), isSubject, mine (own choice index or null), canAnswer and secondsLeft (null: untimed) before the reveal, answer (index, null if the subject made no pick) at the reveal only } or { phase: final, scores: [{ name, points }] })" }
         "304": { description: Unchanged since the If-None-Match ETag }
         "401": { description: Not logged in }
         "404": { description: "The finale is off, or the caller is not a family player" }
@@ -5736,7 +5736,7 @@ paths:
                 gameId: { type: integer }
                 run: { type: string, description: "As GET gave it" }
                 step: { type: integer }
-                value: { type: string, description: 'roll-call: "here"' }
+                value: { type: string, description: 'roll-call: "here"; quiz and how-well: the choice index, from "0"' }
       responses:
         "200": { description: "The player's view now (see GET)" }
         "400": { description: Bad body }
@@ -5819,7 +5819,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ on, currentGameId (null: no game is on the screen), screen: off|begun|board|game (what the TV shows), nextGameId (first not-played, or null), games: [{ id, kind, title, text, playable, restoreSystem, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }] } in play order" }
+        "200": { description: "{ on, currentGameId (null: no game is on the screen), screen: off|begun|board|game (what the TV shows), nextGameId (first not-played, or null), games: [{ id, kind, title, text, playable, restoreSystem, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }], round: null | { phase, number, total, waiting: [names], endsAt (null: untimed) } for a running quiz or how-well on the screen } in play order" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
     put:
@@ -6020,7 +6020,7 @@ paths:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer } }
     post:
-      summary: "Move the game on screen to its next step"
+      summary: "Move the game on screen to its next step (quiz, how-well: end the round early, or go on from a reveal; the step after the last reveal solves the game)"
       tags: [Xmas]
       security:
         - cookieAuth: []
@@ -6030,6 +6030,27 @@ paths:
         content:
           application/json:
             schema: { type: object, required: [step], properties: { step: { type: integer, description: "The step now showing; a stale one does nothing" } } }
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/add-time:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Add 30 seconds to the timed round on the screen"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [step, endsAt], properties: { step: { type: integer }, endsAt: { type: string, description: "round.endsAt as shown; a stale one adds nothing" } } }
       responses:
         "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
         "404": { description: "No such game" }

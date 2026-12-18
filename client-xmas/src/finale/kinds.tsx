@@ -3,13 +3,14 @@
 // entry can't be played yet: the TV shows its title and nothing else.
 import type { ComponentType } from 'react'
 import type { Kind } from './api'
+import { RoundPhone, RoundTv } from './RoundViews'
 
-interface TvProps {
+export interface TvProps {
   data: any
   solved: boolean
 }
 
-interface PhoneProps extends TvProps {
+export interface PhoneProps extends TvProps {
   /** Send this player's action for the step on show. */
   send: (value: string) => void
   busy: boolean
@@ -68,4 +69,6 @@ function RollCallPhone({ data, solved, send, busy }: PhoneProps) {
 export const KIND_VIEWS: Partial<Record<Kind, KindViews>> = {
   message: { Tv: MessageTv, Phone: MessagePhone },
   'roll-call': { Tv: RollCallTv, Phone: RollCallPhone },
+  quiz: { Tv: RoundTv, Phone: RoundPhone },
+  'how-well': { Tv: RoundTv, Phone: RoundPhone },
 }

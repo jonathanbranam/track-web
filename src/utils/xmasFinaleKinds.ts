@@ -2,13 +2,16 @@
 // and what a player may do. A kind with no entry here can't be played yet, and
 // nothing of its settings is ever sent. Its screens are in
 // client-xmas/src/finale/kinds.tsx. Add a field only if the whole family may see it.
-import type { IXmasFinaleRepository, XmasFinaleGame, XmasGameKind, XmasPlayer } from '../repositories/interfaces'
+import type { IXmasFinaleRepository, XmasFinaleAction, XmasFinaleGame, XmasGameKind, XmasPlayer } from '../repositories/interfaces'
+import { howWellKind, quizKind } from './xmasFinaleRounds'
 
 export interface PlayContext {
   game: XmasFinaleGame
   family: XmasPlayer[]
   /** This run's actions at its current step. */
-  actions: { userId: number; value: string }[]
+  actions: XmasFinaleAction[]
+  /** This run's actions at every step. */
+  all: XmasFinaleAction[]
 }
 
 export interface FinaleKind {
@@ -16,10 +19,24 @@ export interface FinaleKind {
   player(ctx: PlayContext, userId: number): Record<string, unknown>
   /** What a player may do, for the kinds that take anything. */
   act?: {
-    accepts(value: string): boolean
+    accepts(ctx: PlayContext, userId: number, value: string): boolean
     /** Asked after each action: the family has solved the game. */
-    solved(ctx: PlayContext): boolean
+    solved?(ctx: PlayContext): boolean
   }
+  /** For the kinds played in steps. Reaching the final step solves the game. */
+  rounds?: FinaleRounds
+}
+
+export interface FinaleRounds {
+  /** The step that follows the current one. */
+  next(ctx: PlayContext): number
+  isFinal(ctx: PlayContext, step: number): boolean
+  /** How long a step takes answers, or undefined when it is not timed. */
+  seconds(ctx: PlayContext, step: number): number | undefined
+  /** Everyone who can answer the current step has. */
+  complete(ctx: PlayContext): boolean
+  /** For the Remote: where the game is. Never an answer. */
+  status(ctx: PlayContext): { phase: string; number: number; total: number; waiting: string[] }
 }
 
 const here = ({ actions }: PlayContext, userId: number) => actions.some((a) => a.userId === userId)
@@ -36,10 +53,12 @@ export const FINALE_KINDS: Partial<Record<XmasGameKind, FinaleKind>> = {
     }),
     player: (ctx, userId) => ({ text: ctx.game.text, here: here(ctx, userId) }),
     act: {
-      accepts: (value) => value === 'here',
+      accepts: (_ctx, _userId, value) => value === 'here',
       solved: (ctx) => ctx.family.every(({ userId }) => here(ctx, userId)),
     },
   },
+  quiz: quizKind,
+  'how-well': howWellKind,
 }
 
 export type FinaleScreen = { screen: 'begun' | 'board' } | { screen: 'game'; game: XmasFinaleGame }

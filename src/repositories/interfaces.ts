@@ -1378,6 +1378,8 @@ export type XmasFinaleStatus = 'not-played' | 'running' | 'solved' | 'ended-earl
 export interface XmasFinaleRun {
   status: Exclude<XmasFinaleStatus, 'not-played'>
   step: number
+  /** When the step stops taking answers; null when it is not timed. */
+  stepEndsAt: string | null
   startedAt: string | null
   finishedAt: string | null
 }
@@ -1398,6 +1400,13 @@ export interface XmasFinaleGame extends XmasFinaleGameFields {
   run: XmasFinaleRun | null
 }
 
+/** What one player did at one step of a game's run. */
+export interface XmasFinaleAction {
+  step: number
+  userId: number
+  value: string
+}
+
 /** The finale: its switch, its games in order and their runs. */
 export interface IXmasFinaleRepository {
   isOn(): boolean
@@ -1411,7 +1420,7 @@ export interface IXmasFinaleRepository {
   showBoard(): void
   /** One per player and step: a repeat changes nothing. */
   addAction(gameId: number, step: number, userId: number, value: string): void
-  listActions(gameId: number, step: number): { userId: number; value: string }[]
+  listActions(gameId: number): XmasFinaleAction[]
   listGames(): XmasFinaleGame[]
   getGame(id: number): XmasFinaleGame | null
   /** Adds at the end of the list. */
@@ -1421,8 +1430,8 @@ export interface IXmasFinaleRepository {
   /** `ids` is every game, in the new order. */
   reorder(ids: number[]): void
   /** A fresh run at step 0, replacing any earlier one. */
-  startRun(gameId: number): void
-  advanceRun(gameId: number): void
+  startRun(gameId: number, stepEndsAt: string | null): void
+  setStep(gameId: number, step: number, stepEndsAt: string | null): void
   /** Closes a started run. */
   endRun(gameId: number, status: 'solved' | 'ended-early'): void
   /** For a game not yet played; one already skipped stays so. */

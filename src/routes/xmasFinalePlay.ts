@@ -4,10 +4,10 @@ import { createHash } from 'crypto'
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
+import type { IXmasRepository } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
-import { solveFinaleGame } from './xmasFinale'
+import { FINALE_KINDS, finaleScreen } from '../utils/xmasFinaleKinds'
+import { catchUp, moveOn, playContext, solveFinaleGame } from './xmasFinale'
 
 const actionSchema = z
   .object({
@@ -32,14 +32,9 @@ export function playsFinale(xmasRepo: IXmasRepository, userId: number): boolean 
   return xmasRepo.finale.isOn() && !!xmasRepo.listFamily()?.some((p) => p.userId === userId)
 }
 
-const context = (xmasRepo: IXmasRepository, game: XmasFinaleGame): PlayContext => ({
-  game,
-  family: xmasRepo.listFamily() ?? [],
-  actions: xmasRepo.finale.listActions(game.id, game.run!.step),
-})
-
 /** What the TV is told, or null while the finale is off. */
 export function tvFinale(xmasRepo: IXmasRepository) {
+  catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen === 'off') return null
   if (shown.screen !== 'game') return { screen: shown.screen }
@@ -49,12 +44,13 @@ export function tvFinale(xmasRepo: IXmasRepository) {
     kind: game.kind,
     title: game.title,
     solved: game.run!.status === 'solved',
-    data: FINALE_KINDS[game.kind]?.tv(context(xmasRepo, game)) ?? null,
+    data: FINALE_KINDS[game.kind]?.tv(playContext(xmasRepo, game)) ?? null,
   }
 }
 
 // A player hears of the game on the screen only, and only of a playable kind.
 function playerView(xmasRepo: IXmasRepository, userId: number) {
+  catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
   const kind = shown.screen === 'game' ? FINALE_KINDS[shown.game.kind] : undefined
   if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const }
@@ -67,7 +63,7 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
     kind: game.kind,
     title: game.title,
     solved: game.run!.status === 'solved',
-    data: kind.player(context(xmasRepo, game), userId),
+    data: kind.player(playContext(xmasRepo, game), userId),
   }
 }
 
@@ -85,13 +81,17 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
     (c) => {
       const userId = c.get('userId')
       const { gameId, run, step, value } = c.req.valid('json')
+      catchUp(xmasRepo)
       const shown = finaleScreen(xmasRepo.finale)
       if (shown.screen === 'game' && shown.game.id === gameId) {
         const { game } = shown
         const act = FINALE_KINDS[game.kind]?.act
-        if (act?.accepts(value) && game.run!.status === 'running' && game.run!.startedAt === run && game.run!.step === step) {
+        const current = game.run!.status === 'running' && game.run!.startedAt === run && game.run!.step === step
+        if (current && act?.accepts(playContext(xmasRepo, game), userId, value)) {
           xmasRepo.finale.addAction(gameId, step, userId, value)
-          if (act.solved(context(xmasRepo, game))) solveFinaleGame(xmasRepo, game)
+          const after = playContext(xmasRepo, game)
+          if (act.solved?.(after)) solveFinaleGame(xmasRepo, game)
+          else if (FINALE_KINDS[game.kind]?.rounds?.complete(after)) moveOn(xmasRepo, game)
         }
       }
       return c.json(playerView(xmasRepo, userId))

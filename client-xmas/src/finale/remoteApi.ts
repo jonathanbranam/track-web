@@ -11,6 +11,7 @@ export interface RemoteGame {
   playable: boolean
   restoreSystem: boolean
   status: Status
+  step: number | null
 }
 
 export interface RemoteView {
@@ -19,6 +20,15 @@ export interface RemoteView {
   nextGameId: number | null
   screen: 'off' | 'begun' | 'board' | 'game'
   games: RemoteGame[]
+  /** Where the running game on the screen is, for a kind played in steps. */
+  round: null | {
+    phase: 'pick' | 'answer' | 'guess' | 'reveal' | 'final'
+    number: number
+    total: number
+    /** Who has still to answer. */
+    waiting: string[]
+    endsAt: string | null
+  }
 }
 
 export async function remoteRequest<T = unknown>(path: string, method = 'GET', body?: unknown): Promise<T> {

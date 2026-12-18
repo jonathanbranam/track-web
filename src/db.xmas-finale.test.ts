@@ -11,7 +11,8 @@ describe('0070 xmas finale migration', () => {
     const db = new Database(':memory:')
     migrate(db)
     db.exec('DROP TABLE xmas_finale; DROP TABLE xmas_finale_runs; DROP TABLE xmas_finale_games')
-    db.prepare('DELETE FROM schema_migrations WHERE id = ?').run(ID)
+    // 0074 adds a column to a table dropped here, so it runs again too.
+    db.prepare('DELETE FROM schema_migrations WHERE id IN (?, ?)').run(ID, '0074_xmas_finale_step_time')
     // A database already in play.
     const repo = new SqliteXmasRepository(db)
     repo.saveSystemSettings({ ...XMAS_SYSTEM_DEFAULTS, phase: 'live' })

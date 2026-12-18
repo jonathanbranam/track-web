@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFinaleStatus } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { FINALE_KINDS, finaleScreen } from '../utils/xmasFinaleKinds'
+import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
@@ -32,6 +32,7 @@ const createSchema = z
   .strict()
 const updateSchema = z.object({ kind: z.enum(XMAS_GAME_KINDS), ...fields }).partial().strict()
 const orderSchema = z.object({ ids: z.array(z.number().int()) }).strict()
+const addTimeSchema = z.object({ step: z.number().int().min(0), endsAt: z.string().max(40) }).strict()
 const switchSchema = z.object({ on: z.boolean() }).strict()
 const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 
@@ -46,6 +47,40 @@ export function solveFinaleGame(xmasRepo: IXmasRepository, game: XmasFinaleGame)
   xmasRepo.finale.endRun(game.id, 'solved')
 }
 
+/** A step counts answers that arrive this long after its time is up. */
+export const LATE_MS = 1500
+const ADD_TIME_MS = 30_000
+
+export function playContext(xmasRepo: IXmasRepository, game: XmasFinaleGame): PlayContext {
+  const all = xmasRepo.finale.listActions(game.id)
+  return { game, family: xmasRepo.listFamily() ?? [], all, actions: all.filter((a) => a.step === game.run?.step) }
+}
+
+const deadline = (ctx: PlayContext, step: number) => {
+  const seconds = FINALE_KINDS[ctx.game.kind]?.rounds?.seconds(ctx, step)
+  return seconds === undefined ? null : new Date(Date.now() + seconds * 1000).toISOString()
+}
+
+/** Moves a running game a step on. */
+export function moveOn(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  const ctx = playContext(xmasRepo, game)
+  const rounds = FINALE_KINDS[game.kind]?.rounds
+  const step = rounds ? rounds.next(ctx) : game.run!.step + 1
+  const final = !!rounds?.isFinal(ctx, step)
+  xmasRepo.finale.setStep(game.id, step, final ? null : deadline(ctx, step))
+  if (final) solveFinaleGame(xmasRepo, game)
+}
+
+// There is no timer: whoever asks next moves a step on when its time is up.
+export function catchUp(xmasRepo: IXmasRepository) {
+  const shown = finaleScreen(xmasRepo.finale)
+  if (shown.screen !== 'game') return
+  const { run } = shown.game
+  if (run!.status === 'running' && run!.stepEndsAt && Date.now() > Date.parse(run!.stepEndsAt) + LATE_MS) {
+    moveOn(xmasRepo, shown.game)
+  }
+}
+
 export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRepository) {
   const { finale } = xmasRepo
   const family = () => xmasRepo.listFamily() ?? []
@@ -53,13 +88,23 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   // The first game in the list not yet played or skipped.
   const upNext = () => finale.listGames().find((g) => !g.run)
   const play = (game: XmasFinaleGame) => {
-    finale.startRun(game.id)
+    finale.startRun(game.id, deadline(playContext(xmasRepo, { ...game, run: null }), 0))
     finale.setCurrent(game.id)
   }
 
   // The Remote's view, and the answer to each of its actions.
+  // How the game on the screen is going, for a kind played in steps.
+  const round = () => {
+    const shown = finaleScreen(finale)
+    if (shown.screen !== 'game' || shown.game.run!.status !== 'running') return null
+    const rounds = FINALE_KINDS[shown.game.kind]?.rounds
+    if (!rounds) return null
+    return { ...rounds.status(playContext(xmasRepo, shown.game)), endsAt: shown.game.run!.stepEndsAt }
+  }
+
   const remote = () => ({
     on: finale.isOn(),
+    round: round(),
     currentGameId: finale.currentGameId(),
     nextGameId: upNext()?.id ?? null,
     // What the TV shows.
@@ -85,7 +130,10 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   const found = (c: Context<AppEnv>) => finale.getGame(Number(c.req.param('id')))
   const noGame = (c: Context<AppEnv>) => c.json({ error: 'No such game' }, 404)
 
-  router.get('/admin/finale', (c) => c.json(remote()))
+  router.get('/admin/finale', (c) => {
+    catchUp(xmasRepo)
+    return c.json(remote())
+  })
 
   // Turning it on starts nothing; turning it off shows the board and keeps progress.
   router.put('/admin/finale', validate(switchSchema), (c) => {
@@ -167,6 +215,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return error ? c.json({ error }, 409) : c.json(remote())
   }
   const action = (c: Context<AppEnv>, act: (game: XmasFinaleGame, status: XmasFinaleStatus) => string | void) => {
+    catchUp(xmasRepo)
     const game = found(c)
     return game ? whenOn(c, () => act(game, statusOf(game))) : noGame(c)
   }
@@ -190,7 +239,11 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   router.post('/admin/finale/games/:id/start', (c) =>
     action(c, (game, status) => {
       if (over(status)) return OVER
-      if (status === 'running') finale.setCurrent(game.id)
+      if (status === 'running') {
+        // Back from off the screen, the step gets its full time again.
+        if (!isCurrent(game)) finale.setStep(game.id, game.run!.step, deadline(playContext(xmasRepo, game), game.run!.step))
+        finale.setCurrent(game.id)
+      }
       else play(game)
     })
   )
@@ -200,8 +253,22 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   // `step` is the one the Remote was showing, so a repeat or an old tap does nothing.
   router.post('/admin/finale/games/:id/advance', validate(advanceSchema), (c) =>
     action(c, (game, status) => {
+      const { step } = c.req.valid('json')
+      // A repeat of the tap that reached the last step.
+      if (status === 'solved' && step < game.run!.step) return
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
-      if (game.run!.step === c.req.valid('json').step) finale.advanceRun(game.id)
+      if (game.run!.step === step) moveOn(xmasRepo, game)
+    })
+  )
+
+  // `endsAt` is the end the Remote was showing, so a repeat adds nothing.
+  router.post('/admin/finale/games/:id/add-time', validate(addTimeSchema), (c) =>
+    action(c, (game, status) => {
+      if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
+      const { step, endsAt } = c.req.valid('json')
+      const run = game.run!
+      if (run.step !== step || run.stepEndsAt !== endsAt) return
+      finale.setStep(game.id, step, new Date(Math.max(Date.now(), Date.parse(endsAt)) + ADD_TIME_MS).toISOString())
     })
   )
 

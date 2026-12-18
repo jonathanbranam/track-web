@@ -982,7 +982,7 @@ SHALL set it, and turning it on SHALL start no game. While off, no game action
 SHALL work; turning it off returns to the status board and keeps progress. Each
 game is not played, running, solved, ended early or skipped. No game SHALL start
 by itself. The admin SHALL be able to start any game, play the next one (the
-first not played or skipped), start a game over, move it a step on, finish it
+first not played or skipped), start a game over, move it a step on, add time to a timed round, finish it
 (solved), end it early, end it and start the next, skip it and bring it back,
 skip ahead to it, show the status board and start everything over (all progress
 cleared, games kept). Each action sent twice SHALL be harmless. Reordering and
@@ -1014,8 +1014,7 @@ on the screen (a solved one stays), or the status board (when asked for, or afte
 a game is ended early). Family players SHALL get a banner to `/play`, which
 offers what they can do now or says to look at the TV. Players and the TV SHALL
 NOT be told the list, how many games are left, or anything of a game not on the
-screen; `quiz` and `how-well` are not playable yet and SHALL show no question,
-choice or answer. The server is the one truth: screens poll, repeated or old
+screen. The server is the one truth: screens poll, repeated or old
 taps change nothing, and no background timer runs.
 
 While the finale is off, nothing a player or the Terminal is sent SHALL mention
@@ -1037,3 +1036,34 @@ it, and `/play` SHALL behave as an unknown address.
 #### Scenario: Off
 - **WHEN** the finale is off and a player asks for `/play`
 - **THEN** they are sent home as from any unknown address
+
+### Requirement: Finale quiz and How well do you know
+**App**: xmas
+
+A `quiz` and a `how-well` game SHALL be played one question at a time: the TV
+shows the question, choices, who has answered (never what) and any time left;
+everyone who may answer chooses once on their phone; a reveal shows the answer,
+who chose what and the scores. In `how-well` the subject picks first and then
+everyone else guesses the pick; a question for `everybody` is asked about each
+family player in turn. A right answer SHALL score one point, with nothing for
+speed, and the subject SHALL NOT guess or score on their own question. Until its
+reveal, a quiz's right answer SHALL NOT be sent to the TV or any phone, and a
+subject's pick SHALL NOT be sent to the TV or any other phone.
+
+A round SHALL end when everyone who may answer has, or when its time limit (if
+set) is up, an answer up to 1.5 seconds late still counting; the admin SHALL be
+able to end it early or add 30 seconds. The admin SHALL move on from a reveal.
+After the last one the TV and phones SHALL show the leaderboard and the game is
+solved. A game finished early SHALL count only revealed questions.
+
+#### Scenario: A missing player
+- **WHEN** a player never answers and the admin ends the round
+- **THEN** the reveal is shown and that player scores nothing for it
+
+#### Scenario: No pick
+- **WHEN** the subject's round ends with no pick
+- **THEN** the reveal says so, nobody scores, and there is no guessing
+
+#### Scenario: Twice in one list
+- **WHEN** two quiz games are in the list
+- **THEN** each has its own answers and scores

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale: the quiz and How well do you know can be played, on the TV and phones. Rounds end when everyone has answered or time is up; the Remote can end a round, add 30 seconds and move on; a leaderboard ends the game. New `POST /api/xmas/admin/finale/games/:id/add-time`; migration 0074 (tw-h9mc).
 - Xmas tag puzzles can "Open after" another puzzle: each player must first solve a password, Connections grid, Snowflake, hunt clue or other tag puzzle, and until then its tags answer as before the launch time. Migration 0073 (tw-26ut).
 - Xmas clue tags at `/c/<id>` and tag puzzles (screen Tag puzzles, API `/api/xmas/admin/tag-puzzles` and `/clue-tags`): a launch time and a message for each tag; a right one gives the player a clue, a wrong one gets a line from Rudy and is never a find. Write tags writes clue tags too. New place clues use these; the admin screens no longer put a gift tag on a place clue. Migration 0072 (tw-95wa).
 - Xmas finale, screens and play: the admin's Remote (`/remote`), the family's `/play` page with a banner while the finale is on, TV views (finale begun, the game on screen, the board when asked), and playable Message and Roll call. Nothing of it shows while the switch is off. New `GET|POST /api/xmas/play`; migration 0071 (tw-cr6w).

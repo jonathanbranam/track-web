@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createHash } from 'crypto'
 import { Hono } from 'hono'
 import Database from 'better-sqlite3'
@@ -408,8 +408,9 @@ describe('the finale', () => {
     expect(db.prepare('SELECT COUNT(*) FROM xmas_finale_actions').pluck().get()).toBe(0)
   })
 
-  it('sends no unplayed game and no quiz content to a phone or the TV', async () => {
-    const game = await create({
+  it('sends no unplayed game to a phone or the TV', async () => {
+    const game = await message('Now')
+    await create({
       kind: 'quiz', title: 'QUIZTITLE', text: 'OKAPI',
       settings: { questions: [{ text: 'ZEBRAQ', choices: ['EMU', 'YAK'], correct: 0 }] },
     })
@@ -417,9 +418,179 @@ describe('the finale', () => {
     await turn(true)
     await act(game.id, 'start')
     const seen = (await playerSees()).join()
-    for (const hidden of ['OKAPI', 'ZEBRAQ', 'EMU', 'YAK', 'LATER', 'SECRETTEXT']) expect(seen).not.toContain(hidden)
-    expect(await tv()).toEqual({ screen: 'game', kind: 'quiz', title: 'QUIZTITLE', solved: false, data: null })
-    expect(await phone()).toEqual({ screen: 'watch' })
+    for (const hidden of ['QUIZTITLE', 'OKAPI', 'ZEBRAQ', 'EMU', 'YAK', 'LATER', 'SECRETTEXT']) expect(seen).not.toContain(hidden)
+  })
+
+  // ── Choosing an answer ──
+
+  const choose = (view: any, choice: number, cookie = sam) =>
+    send('POST', PLAY, { gameId: view.gameId, run: view.run, step: view.step, value: String(choice) }, { Cookie: cookie })
+  // Each plays what their own phone shows now.
+  const both = async (samChoice: number, kitChoice: number) => {
+    await choose(await phone(sam), samChoice, sam)
+    await choose(await phone(kit()), kitChoice, kit())
+  }
+  const advance = async (id: number) => act(id, 'advance', { step: (await view()).games.find((g: any) => g.id === id).step })
+  const points = (data: any) => data.scores.map((s: any) => [s.name, s.points])
+  const questions = [
+    { text: 'Q1', choices: ['a', 'b'], correct: 1 },
+    { text: 'Q2', choices: ['c', 'd', 'e'], correct: 2 },
+  ]
+
+  it('plays a quiz: the right answer only at the reveal, scores, the leaderboard at the end', async () => {
+    const game = await create({ kind: 'quiz', title: 'Quiz', restoreSystem: true, settings: { questions } })
+    await turn(true)
+    await act(game.id, 'start')
+
+    const first = await phone()
+    await choose(first, 5) // not a choice
+    await choose(first, 1)
+    await choose(first, 0) // the first answer stands
+    expect((await view()).round).toMatchObject({ phase: 'answer', number: 1, total: 2, waiting: ['Kit'] })
+    for (const seen of [await tv(), await phone(), await phone(kit())]) {
+      expect(seen.data).not.toHaveProperty('answer')
+      expect(seen.data).not.toHaveProperty('scores')
+      expect(JSON.stringify(seen)).not.toContain('correct')
+    }
+    expect((await tv()).data.players).toEqual([{ name: 'Kit', answered: false }, { name: 'Sam', answered: true }])
+    expect((await phone(kit())).data.mine).toBeNull()
+
+    // Everyone has answered: the reveal comes by itself.
+    await choose(await phone(kit()), 0, kit())
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', answer: 1, answers: [{ name: 'Kit', choice: 0 }, { name: 'Sam', choice: 1 }] })
+    expect(points((await tv()).data)).toEqual([['Sam', 1], ['Kit', 0]])
+    expect((await phone()).data).toMatchObject({ answer: 1, mine: 1 })
+
+    await advance(game.id)
+    await both(2, 2)
+    expect(points((await tv()).data)).toEqual([['Sam', 2], ['Kit', 1]])
+    expect(repo.getSystemSettings().restored).toBe(false)
+
+    const last = { step: (await view()).games[0].step }
+    for (let i = 0; i < 2; i++) expect((await act(game.id, 'advance', last)).status).toBe(200)
+    expect(await tv()).toMatchObject({ solved: true, data: { phase: 'final' } })
+    expect(points((await phone()).data)).toEqual([['Sam', 2], ['Kit', 1]])
+    expect((await statuses())[0][0]).toBe('solved')
+    expect(repo.getSystemSettings().restored).toBe(true)
+  })
+
+  it('asks how well you know: the pick is hidden until the reveal and the subject cannot guess', async () => {
+    const game = await create({
+      kind: 'how-well',
+      title: 'How well',
+      settings: {
+        questions: [
+          { text: 'One', choices: ['w', 'x', 'y', 'z'], subject: samId },
+          { text: 'All', choices: ['m', 'n'], subject: 'everybody' },
+        ],
+      },
+    })
+    await turn(true)
+    await act(game.id, 'start')
+
+    expect((await phone(kit())).data).toMatchObject({ phase: 'pick', canAnswer: false, subject: 'Sam', total: 3 })
+    await choose(await phone(kit()), 0, kit()) // not Kit's to pick
+    expect((await tv()).data.players).toEqual([{ name: 'Sam', answered: false }])
+    await choose(await phone(), 3)
+
+    // Guessing: the pick is in no answer but the subject's own.
+    const guessing = await phone(kit())
+    expect(guessing.data).toMatchObject({ phase: 'guess', canAnswer: true, mine: null })
+    expect(guessing.data).not.toHaveProperty('answer')
+    const onTv = await tv()
+    expect(onTv.data).not.toHaveProperty('answer')
+    expect(onTv.data).not.toHaveProperty('answers')
+    expect(onTv.data.players).toEqual([{ name: 'Kit', answered: false }])
+    expect((await phone()).data).toMatchObject({ isSubject: true, canAnswer: false })
+    await choose(await phone(), 3) // the subject can't guess
+    expect((await phone(kit())).data.phase).toBe('guess')
+
+    await choose(guessing, 3, kit())
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', answer: 3, answers: [{ name: 'Kit', choice: 3 }] })
+    expect(points((await tv()).data)).toEqual([['Kit', 1], ['Sam', 0]])
+
+    // Everybody: Kit's turn (family order), then Sam's.
+    await advance(game.id)
+    expect((await tv()).data).toMatchObject({ phase: 'pick', subject: 'Kit', number: 2 })
+    await choose(await phone(kit()), 0, kit())
+    expect((await tv()).data).not.toHaveProperty('answer')
+    await choose(await phone(), 1) // wrong
+    await advance(game.id)
+    await choose(await phone(), 1)
+    await choose(await phone(kit()), 1, kit())
+    expect(points((await tv()).data)).toEqual([['Kit', 2], ['Sam', 0]])
+    await advance(game.id)
+    expect(await tv()).toMatchObject({ solved: true, data: { phase: 'final' } })
+  })
+
+  it('lets the Remote end a round with a player missing, or with no pick', async () => {
+    const game = await create({
+      kind: 'how-well',
+      title: 'How well',
+      settings: { questions: [{ ...question, subject: samId }, { ...question, subject: kitId }] },
+    })
+    await turn(true)
+    await act(game.id, 'start')
+    // No pick: straight to a reveal with nothing to show, and no points.
+    await advance(game.id)
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', answer: null, answers: [] })
+    await advance(game.id)
+    await choose(await phone(kit()), 0, kit())
+    await advance(game.id) // Sam never guesses
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', answer: 0, answers: [{ name: 'Sam', choice: null }] })
+    expect(points((await tv()).data)).toEqual([['Kit', 0], ['Sam', 0]])
+  })
+
+  it('keeps unrevealed answers out of the scores when finished early', async () => {
+    const game = await create({ kind: 'quiz', title: 'Quiz', settings: { questions } })
+    await turn(true)
+    await act(game.id, 'start')
+    await choose(await phone(), 1)
+    await act(game.id, 'finish')
+    expect(points((await tv()).data)).toEqual([['Kit', 0], ['Sam', 0]])
+  })
+
+  it('ends a timed round, counting a slightly late answer and not a later one; time can be added', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const at = (seconds: number) => vi.setSystemTime(new Date(Date.UTC(2026, 11, 24, 20, 0, seconds)))
+      at(0)
+      const game = await create({ kind: 'quiz', title: 'Quiz', settings: { questions, timeLimitSeconds: 10 } })
+      await turn(true)
+      await act(game.id, 'start')
+      const first = await phone()
+      expect(first.data.secondsLeft).toBe(10)
+
+      const { endsAt } = (await view()).round
+      for (let i = 0; i < 2; i++) await act(game.id, 'add-time', { step: 0, endsAt })
+      expect((await phone()).data.secondsLeft).toBe(40)
+
+      at(41) // within the grace
+      await choose(first, 1)
+      expect((await phone()).data).toMatchObject({ phase: 'answer', mine: 1 })
+      at(42)
+      await choose(first, 0, kit())
+      expect((await tv()).data).toMatchObject({ phase: 'reveal', answers: [{ name: 'Kit', choice: null }, { name: 'Sam', choice: 1 }] })
+      // The reveal waits for the human.
+      at(59)
+      expect((await tv()).data.phase).toBe('reveal')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps two quizzes in one list apart, and a restart of one clears it', async () => {
+    const [a, b] = [await create({ kind: 'quiz', title: 'A', settings: { questions } }), await create({ kind: 'quiz', title: 'B', settings: { questions } })]
+    await turn(true)
+    await act(a.id, 'start')
+    await both(1, 1)
+    await act(a.id, 'finish')
+    await act(b.id, 'start')
+    expect((await phone()).data).toMatchObject({ phase: 'answer', mine: null })
+    await both(0, 0)
+    expect(points((await tv()).data)).toEqual([['Kit', 0], ['Sam', 0]])
+    await act(a.id, 'restart')
+    expect((await phone()).data).toMatchObject({ phase: 'answer', mine: null })
   })
 
   it('answers an unchanged poll with 304, and gives the pass the same view', async () => {

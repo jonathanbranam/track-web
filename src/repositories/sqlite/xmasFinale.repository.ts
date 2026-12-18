@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3'
 import type {
   IXmasFinaleRepository,
+  XmasFinaleAction,
   XmasFinaleGame,
   XmasFinaleGameFields,
   XmasFinaleRun,
@@ -16,11 +17,12 @@ interface Row {
   restore_system: number
   status: XmasFinaleRun['status'] | null
   step: number
+  step_ends_at: string | null
   started_at: string | null
   finished_at: string | null
 }
 
-const GAMES = `SELECT g.id, g.kind, g.title, g.text, g.settings, g.restore_system, r.status, r.step, r.started_at, r.finished_at
+const GAMES = `SELECT g.id, g.kind, g.title, g.text, g.settings, g.restore_system, r.status, r.step, r.step_ends_at, r.started_at, r.finished_at
   FROM xmas_finale_games g LEFT JOIN xmas_finale_runs r ON r.game_id = g.id`
 
 const toGame = (row: Row): XmasFinaleGame => ({
@@ -30,7 +32,7 @@ const toGame = (row: Row): XmasFinaleGame => ({
   text: row.text,
   settings: JSON.parse(row.settings),
   restoreSystem: row.restore_system === 1,
-  run: row.status === null ? null : { status: row.status, step: row.step, startedAt: row.started_at, finishedAt: row.finished_at },
+  run: row.status === null ? null : { status: row.status, step: row.step, stepEndsAt: row.step_ends_at, startedAt: row.started_at, finishedAt: row.finished_at },
 })
 
 const columns = ({ title, text, settings, restoreSystem }: XmasFinaleGameFields) => ({
@@ -85,10 +87,10 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
       .run(gameId, step, userId, value, new Date().toISOString())
   }
 
-  listActions(gameId: number, step: number): { userId: number; value: string }[] {
+  listActions(gameId: number): XmasFinaleAction[] {
     return this.db
-      .prepare('SELECT user_id AS userId, value FROM xmas_finale_actions WHERE game_id = ? AND step = ? ORDER BY at')
-      .all(gameId, step) as { userId: number; value: string }[]
+      .prepare('SELECT step, user_id AS userId, value FROM xmas_finale_actions WHERE game_id = ? ORDER BY at')
+      .all(gameId) as XmasFinaleAction[]
   }
 
   listGames(): XmasFinaleGame[] {
@@ -125,17 +127,17 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
     this.db.transaction(() => ids.forEach((id, i) => update.run(i + 1, id)))()
   }
 
-  startRun(gameId: number): void {
+  startRun(gameId: number, stepEndsAt: string | null): void {
     this.db.transaction(() => {
       this.db.prepare('DELETE FROM xmas_finale_actions WHERE game_id = ?').run(gameId)
       this.db
-        .prepare("INSERT OR REPLACE INTO xmas_finale_runs (game_id, status, step, started_at) VALUES (?, 'running', 0, ?)")
-        .run(gameId, new Date().toISOString())
+        .prepare("INSERT OR REPLACE INTO xmas_finale_runs (game_id, status, step, step_ends_at, started_at) VALUES (?, 'running', 0, ?, ?)")
+        .run(gameId, stepEndsAt, new Date().toISOString())
     })()
   }
 
-  advanceRun(gameId: number): void {
-    this.db.prepare('UPDATE xmas_finale_runs SET step = step + 1 WHERE game_id = ?').run(gameId)
+  setStep(gameId: number, step: number, stepEndsAt: string | null): void {
+    this.db.prepare('UPDATE xmas_finale_runs SET step = ?, step_ends_at = ? WHERE game_id = ?').run(step, stepEndsAt, gameId)
   }
 
   endRun(gameId: number, status: 'solved' | 'ended-early'): void {

@@ -26,3 +26,52 @@
 }
 .tv-roll li span:first-child { max-width: 100%; font-size: 1.2em; font-weight: 700; }
 .tv-roll li.tv-roll-here { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-fg); box-shadow: 0 0 1em var(--hit-border); }
+
+/* A question and its choices: smaller, so ten of them fit under it. */
+.tv-scene:has(.tv-question, .tv-board) { gap: 0.5em; }
+.tv-scene:has(.tv-question, .tv-board) .tv-heading { font-size: 1.5em; }
+.tv-question { font-size: 1.7em; font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
+.tv-doing { font-size: 1.25em; color: var(--term-warn); font-weight: 700; }
+.tv-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4em; width: 100%; }
+.tv-choices li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.8em;
+  padding: 0.25em 0.6em;
+  border: 3px solid var(--tile-border);
+  border-radius: 0.4em;
+  font-size: 1.2em;
+  overflow-wrap: anywhere;
+}
+.tv-choices li.tv-right { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-fg); font-weight: 700; }
+.tv-choices li.tv-wrong { color: var(--term-muted); }
+.tv-who { font-size: 0.75em; font-style: italic; }
+.tv-waiting { display: flex; align-items: center; justify-content: center; gap: 1em; }
+.tv-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5em; }
+.tv-chips li { padding: 0.15em 0.6em; border: 2px solid var(--tile-border); border-radius: 1em; color: var(--term-muted); }
+.tv-chips li.tv-chip-in { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-fg); }
+.tv-clock { font-size: 1.8em; font-weight: 700; color: var(--term-ok); }
+.tv-scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.2em; font-weight: 700; }
+.tv-board { width: min(100%, 24em); font-size: 1.5em; min-height: 0; overflow: hidden; }
+.tv-board li { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 0.5em; text-align: left; border-bottom: 1px dashed var(--tile-border); }
+.tv-board li.tv-first { color: var(--term-ok); font-weight: 700; }
+/* A question needs the room the footer and a large header would take. */
+.tv:has(.tv-question) { grid-template-rows: auto minmax(0, 1fr); }
+.tv:has(.tv-question) footer { display: none; }
+.tv:has(.tv-question) .tv-title { font-size: 1.5em; }
+.tv-choices-many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* The question and its choices, fitted to what is left under the title. */
+.tv-round {
+  flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 0.5em;
+}
+.tv-round > * { flex-shrink: 0; max-width: 100%; }

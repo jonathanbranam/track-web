@@ -31,6 +31,33 @@ const Badge = ({ status }: { status: Status }) => (
   <span className={`rounded px-2 py-0.5 text-xs text-white ${STATUS_COLORS[status]}`}>{STATUS_NAMES[status]}</span>
 )
 
+// The running game's step: who is still to answer, and moving it on.
+function RoundControls({ round, now, move, addTime, disabled }: {
+  round: NonNullable<RemoteView['round']>
+  now: number
+  move: () => void
+  addTime: () => void
+  disabled: boolean
+}) {
+  const reveal = round.phase === 'reveal'
+  const left = round.endsAt ? Math.max(0, Math.ceil((Date.parse(round.endsAt) - now) / 1000)) : null
+  const label = !reveal
+    ? round.phase === 'pick' ? 'End round (skip this question)' : 'End round and reveal'
+    : round.number < round.total ? 'Next question' : 'Final scores'
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-gray-300">
+        Question {round.number} of {round.total}: {reveal ? 'revealed' : `waiting for ${round.waiting.join(', ')}`}
+        {left !== null && `, about ${left}s left`}
+      </p>
+      <button type="button" className={`${MAIN} py-3`} disabled={disabled} onClick={move}>{label}</button>
+      {round.endsAt && (
+        <button type="button" className={PLAIN} disabled={disabled} onClick={addTime}>Add 30 seconds</button>
+      )}
+    </div>
+  )
+}
+
 const load = async () => {
   const [view, pass] = await Promise.all([
     remoteRequest<RemoteView>('/finale'),
@@ -178,6 +205,15 @@ export default function RemotePage() {
             <p className="text-sm text-amber-300">Solving or finishing this game restores the system. Ending or skipping it does not.</p>
           )}
           {current.kind === 'message' && <MessageText key={current.id} game={current} busy={busy} save={(t) => saveText(current, t)} />}
+          {currentRunning && view.round && (
+            <RoundControls
+              round={view.round}
+              now={Date.now()}
+              disabled={off}
+              move={() => run(`/finale/games/${current.id}/advance`, 'POST', { step: current.step })}
+              addTime={() => run(`/finale/games/${current.id}/add-time`, 'POST', { step: current.step, endsAt: view.round!.endsAt })}
+            />
+          )}
           {currentRunning && (
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className={GOOD} disabled={off} onClick={() => finish(current)}>Finish (solved)</button>

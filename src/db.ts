@@ -1614,6 +1614,13 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // When a finale game's step stops taking answers; null when it is not timed.
+    id: '0074_xmas_finale_step_time',
+    up: (db) => {
+      db.exec(`ALTER TABLE xmas_finale_runs ADD COLUMN step_ends_at TEXT`)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {
