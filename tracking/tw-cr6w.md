@@ -2,9 +2,9 @@
 id = "tw-cr6w"
 title = "Xmas Terminal: the Remote, the phones' play page, Message and Roll call"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:22:10.215Z"
-updated_at = "2026-12-18T22:33:58.784590Z"
+updated_at = "2026-12-18T22:39:15.600584Z"
 created_by = "agent:manager-14"
 watchers = [
     "agent:manager-14",
