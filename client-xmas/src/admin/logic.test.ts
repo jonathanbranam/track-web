@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary, boxLabel, openAfterChoices } from './logic'
+import { parseClueInput, retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary, boxLabel, openAfterChoices } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -311,5 +311,14 @@ describe('URL params for the Gifts list', () => {
     expect(retiredParam(null)).toBe(false)
     expect(retiredParam('0')).toBe(false)
     expect(retiredParam('true')).toBe(false)
+  })
+})
+
+describe('parseClueInput', () => {
+  it('takes a bare ID or a /c/ link, never a gift link', () => {
+    expect(parseClueInput(' DJXA ')).toBe('djxa')
+    expect(parseClueInput('https://xmas.branam.us/c/djxa')).toBe('djxa')
+    expect(parseClueInput('xmas.branam.us/c/djxa')).toBe('djxa')
+    expect(parseClueInput('https://xmas.branam.us/g/djxa')).toBeNull()
   })
 })

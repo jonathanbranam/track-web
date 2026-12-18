@@ -11,7 +11,7 @@ export interface GameClue {
 
 /** One clue the player has received, from any source. */
 export interface ReceivedClue {
-  source: 'word' | 'connections' | 'snowflake' | 'hunt'
+  source: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'
   id: number
   label: string
   receivedAt: string

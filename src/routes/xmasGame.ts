@@ -174,6 +174,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
             if (source === 'word') xmasRepo.words.markSeen(id, who.userId, 'clue')
             if (source === 'connections') xmasRepo.connections.markSeen(id, who.userId, 'clue')
             if (source === 'snowflake') xmasRepo.snowflakes.markSeen(snowClueDate(id), who.userId, 'clue')
+            if (source === 'tag') xmasRepo.tags.markSeen(id, who.userId)
           }
         }
         return c.json({ ok: true })

@@ -35,7 +35,14 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
       setFlakes([])
       return
     }
-    getGame(viewAs).then((r) => setNotice(huntNotice(r.clues)), () => setNotice(null))
+    getGame(viewAs).then(
+      (r) => {
+        // Clues from the tag puzzles are announced like the hunt's own.
+        const tags = r.received.filter((c) => c.source === 'tag').map((c) => ({ state: 'unlocked' as const, isNew: c.isNew }))
+        setNotice(huntNotice([...r.clues, ...tags]))
+      },
+      () => setNotice(null)
+    )
     // A non-family login is refused: no banner.
     connList(viewAs).then((r) => setBoards(r.puzzles), () => setBoards([]))
     snowList(viewAs).then((r) => setFlakes(r.puzzles), () => setFlakes([]))
@@ -46,7 +53,8 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
   const onList = pathname === '/hunt'
   const fresh = puzzles.filter((p) => p.newPuzzle || (p.newClue && !onList))
   // Not over a game: it would push the keyboard off a phone screen.
-  const hunt = notice !== null && !onList
+  // Not on a clue's own page: an earlier notice there would read as that clue's doing.
+  const hunt = notice !== null && !onList && !pathname.startsWith('/c/')
   const grids = boards.filter((p) => p.newPuzzle || (p.newClue && !onList))
   const snow = flakes.filter((p) => p.newPuzzle || (p.newClue && !onList))
   const playingOne = pathname.startsWith('/snowflake/') || pathname.startsWith('/words/') || pathname.startsWith('/connections/')

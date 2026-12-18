@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { adminApi, type Armed, type Gift } from './api'
 import GiftDetail from './GiftDetail'
-import PlaceTag from './PlaceTag'
 import PickGift from './PickGift'
 
 // What the admin sees on scanning a tag: New present for a blank one, else the gift.
@@ -129,7 +128,6 @@ export default function AdminGiftPage({ publicId }: { publicId: string }) {
           <button className="w-full py-8 rounded-xl bg-green-700 text-2xl font-bold disabled:opacity-50" disabled={busy} onClick={create}>
             New present
           </button>
-          <PlaceTag publicId={publicId} onLinked={load} />
         </>
       )}
 

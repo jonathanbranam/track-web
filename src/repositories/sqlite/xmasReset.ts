@@ -44,6 +44,8 @@ const TARGETS: Record<XmasResetKind, Target[]> = {
     { table: 'xmas_clue_finds', where: "source IN ('scan', 'answer')", items: clue },
     { table: 'xmas_clue_attempts', items: clue },
     { table: 'xmas_clue_seen', items: clue },
+    { table: 'xmas_tag_opens', items: {} },
+    { table: 'xmas_tag_seen', items: {} },
   ],
   unlocks: [
     { table: 'xmas_word_grants', items: word },

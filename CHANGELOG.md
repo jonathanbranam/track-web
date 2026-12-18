@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas clue tags at `/c/<id>` and tag puzzles (screen Tag puzzles, API `/api/xmas/admin/tag-puzzles` and `/clue-tags`): a launch time and a message for each tag; a right one gives the player a clue, a wrong one gets a line from Rudy and is never a find. Write tags writes clue tags too. New place clues use these; the admin screens no longer put a gift tag on a place clue. Migration 0072 (tw-95wa).
 - Xmas finale, screens and play: the admin's Remote (`/remote`), the family's `/play` page with a banner while the finale is on, TV views (finale begun, the game on screen, the board when asked), and playable Message and Roll call. Nothing of it shows while the switch is off. New `GET|POST /api/xmas/play`; migration 0071 (tw-cr6w).
 - Xmas finale, server side: an admin API under `/api/xmas/admin/finale` to build an ordered list of games (message, roll call, quiz, how well do you know), a finale switch that is off by default, and the Remote's actions (start, next, start over, finish, end early, skip, status board, start everything over). No screens or playing yet. Migration 0070 (tw-34ny).
 - Xmas GIFTNET Terminal, first version: a family status board for the TV at `/terminal` (days finished, leaderboard, today's solvers, gifts, clues, a line from Rudy or ELF). "Use this browser as the GIFTNET Terminal" on System gives that browser a display-only pass and signs it out; System can disconnect it or preview the board. New `GET /api/xmas/terminal` and `/api/xmas/admin/terminal` routes; migration 0069 (tw-qsrb).

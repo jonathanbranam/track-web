@@ -758,6 +758,30 @@ A place tag SHALL be an xmas tag on a place clue instead of a gift. It SHALL NOT
 - **WHEN** a player opens its URL
 - **THEN** the find is recorded and the page says it is a clue tag, and whether it unlocked something
 
+### Requirement: Clue tags
+A clue tag is a second kind of tag, for things that are not presents, with the URL `https://xmas.branam.us/c/<id>`; `/g/` is for gift tags. Its ID is app-made, with the length and letters of a gift tag ID, and differs in at least 2 positions from every gift tag ID, box ID and other clue tag ID, so no ID is ever both. `/g/<clue tag id>` and `/c/<gift tag id>` SHALL answer as an unknown ID. The Write tags page SHALL also write clue tags (next unwritten ID, Copy, Written), apart from gift tags, and a clue tag is never offered for a present. The admin MAY type or paste only an ID the app made. Place clues already on a `/g/` tag keep working; the admin screens no longer put a new one on a gift tag (the API still can).
+
+#### Scenario: Wrong prefix
+- **WHEN** a clue tag's ID is opened under `/g/`, or a gift tag's under `/c/`
+- **THEN** the answer is the one for an unknown ID
+
+### Requirement: Tag puzzles
+The admin (session or API token) SHALL create, change and delete tag puzzles: a name (admin only), a launch time (Eastern, required), an optional too-early message (default "You haven't unlocked this yet. Try again later."), and its tags, each a clue tag ID on no other puzzle with a private label, right or wrong, a message and a used mark. A tag removed from a puzzle, or whose puzzle is deleted, stays a clue tag and loses its log. An admin who opens a blank clue tag's URL picks a puzzle for it; one in use goes to its puzzle.
+
+A signed-out visitor to `/c/<id>` is asked to log in and returns to the same page, in words that do not call it a gift. Before the launch time, when the games are off, and for a clue tag in no puzzle, the page SHALL show only the too-early message, and nothing is recorded for the player (no find, clue or progress). From the launch time, whether or not the hunt has started, a right tag SHALL show its message at once, spoken by ELF (the good AI's name), and the clue is the player's: in their clue list with the same text, label "Hidden clue". A wrong tag SHALL show its message at once, spoken by Rudy, any number of times, and is never a find: not in the clue list, banner, calendar, counts, TV board or sharing. No response to a player SHALL say which other tags exist or which is right. A right one is shared from the share date as other clues are. The TV board counts it but never names who found it. View As shows what that player would get and records nothing; the admin's own opens record nothing. The admin sees per tag who opened it and when (right, wrong and too early). Player wording never says "tag" or "scan". One function decides whether a puzzle is open for a player.
+
+#### Scenario: Too early
+- **WHEN** a player opens a tag before the launch time
+- **THEN** they see the too-early message, and have to open it again later
+
+#### Scenario: Wrong
+- **WHEN** a player opens a wrong tag, after the share date too
+- **THEN** they see its message and nothing appears in any list, count or board
+
+#### Scenario: Right
+- **WHEN** one player opens a right tag before the share date
+- **THEN** only that player has the clue
+
 ### Requirement: Typed steps
 A typed step SHALL have a question and an answer, and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Every attempt SHALL be recorded and counted per player on the Clues screen. A step's answer is sent only to a player who solved it, in their clue list.
 
@@ -766,7 +790,7 @@ A typed step SHALL have a question and an answer, and MAY require another clue t
 - **THEN** they are told so and may try again
 
 ### Requirement: Sharing near the end
-From the admin's share date (default 2026-12-23, 6 AM Eastern), anything one family member has solved (present scan, place tag, step, password, Connections grid, Snowflake) SHALL unlock for the whole family after the admin's delay (default 7 minutes). A solve made earlier is shared the delay after that date begins. Locks by date, time and puzzle start still apply.
+From the admin's share date (default 2026-12-23, 6 AM Eastern), anything one family member has solved (present scan, place tag, right clue tag, step, password, Connections grid, Snowflake) SHALL unlock for the whole family after the admin's delay (default 7 minutes). A solve made earlier is shared the delay after that date begins. Locks by date, time and puzzle start still apply.
 
 #### Scenario: A solve on the 24th
 - **WHEN** one player solves something and the delay passes
@@ -780,7 +804,7 @@ The admin SHALL be able to unlock any clue for one family member or the family, 
 - **THEN** progress counts the present (if under the tree) and everybody has its clue
 
 ### Requirement: Clue list
-While the games are on, `/hunt` SHALL show the progress bar and then: **Puzzles to solve** (hunt steps waiting for an answer, each with its answer box, shown only when there are some); **My clues** (every clue the player has received that is not used, newest first); and **Used clues** (every used one, newest first, in its own section below). A clue is a solved password, a solved Connections grid, a solved Snowflake that has an unlock text (answer: its bonus words, none for a puzzle without them; label "Snowflake, Dec 19"; a Snowflake has no used mark), or an unlocked hunt clue (gift scan, hidden place tag, time unlock, solved step), and also a password's, grid's or Snowflake's unlock given or shared to the player without solving. `GET /api/xmas/game` returns the list as `received`.
+While the games are on, `/hunt` SHALL show the progress bar and then: **Puzzles to solve** (hunt steps waiting for an answer, each with its answer box, shown only when there are some); **My clues** (every clue the player has received that is not used, newest first); and **Used clues** (every used one, newest first, in its own section below). A clue is a solved password, a solved Connections grid, a solved Snowflake that has an unlock text (answer: its bonus words, none for a puzzle without them; label "Snowflake, Dec 19"; a Snowflake has no used mark), or an unlocked hunt clue (gift scan, hidden place tag, time unlock, solved step), or a right clue tag ("Hidden clue"), and also a password's, grid's or Snowflake's unlock given or shared to the player without solving. `GET /api/xmas/game` returns the list as `received`.
 
 Each clue SHALL show a source label ("Password, Dec 13", "Connections, Dec 12" with its number when the day has several, "Gift N" as numbered on My gifts or "Gift" for one the player has not registered, "Hidden clue", "Step", "Unlocked"), when it was received, the answer where there is one, the clue text, any box it says may be opened, and a link to the puzzle, gift or calendar day it came from, where it has one. A used clue SHALL show all of that in full, set apart only by its section and a "Used" label. The puzzle pages SHALL NOT change for a used clue.
 

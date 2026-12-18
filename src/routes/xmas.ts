@@ -22,6 +22,7 @@ import { addXmasTauntRoutes } from './xmasTaunts'
 import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
 import { addXmasTerminalRoutes } from './xmasTerminal'
+import { addXmasTagRoutes } from './xmasTags'
 import { addXmasFinaleRoutes } from './xmasFinale'
 import { addXmasFinalePlayRoutes, playsFinale } from './xmasFinalePlay'
 
@@ -242,6 +243,7 @@ export function createXmasRouter(
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
   addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasTerminalRoutes(router, xmasRepo, sessionRepo, game)
+  addXmasTagRoutes(router, xmasRepo, viewedPlayer)
   addXmasFinaleRoutes(router, xmasRepo)
 
   router.get('/admin/system', (c) =>

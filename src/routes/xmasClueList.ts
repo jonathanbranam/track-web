@@ -4,13 +4,14 @@ import type { IXmasRepository, XmasClue } from '../repositories/interfaces'
 import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld } from '../utils/xmasGame'
 import { XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { xmasDate } from '../utils/xmasDay'
+import { isTagPuzzleOpen, tagMessage } from '../utils/xmasTags'
 import { gridNamesFor, standingOf } from './xmasConnections'
 import { snowStandingOf } from './xmasSnowflake'
 import { wordStandingOf } from './xmasWords'
 
 export interface ReceivedClue {
   /** Which kind of thing it came from, and that thing's ID (a Snowflake's date as YYYYMMDD). */
-  source: 'word' | 'connections' | 'snowflake' | 'hunt'
+  source: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'
   id: number
   label: string
   receivedAt: string
@@ -33,7 +34,7 @@ const day = (date: string) =>
 
 /** Newest first. */
 export function receivedClues(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): ReceivedClue[] {
-  const list = [...words(xmasRepo, userId), ...grids(xmasRepo, world.started, userId), ...snowflakes(xmasRepo, userId), ...hunt(xmasRepo, world, userId)]
+  const list = [...words(xmasRepo, userId), ...grids(xmasRepo, world.started, userId), ...snowflakes(xmasRepo, userId), ...hunt(xmasRepo, world, userId), ...tagClues(xmasRepo, world, userId)]
   return list.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
 }
 
@@ -171,4 +172,39 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
       },
     ]
   })
+}
+
+// A right clue tag: to the player who opened it, and from the share date to the
+// family. A wrong one is never here, however often it was opened.
+function tagClues(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): ReceivedClue[] {
+  const opens = xmasRepo.tags.listOpens().filter((o) => o.outcome === 'right')
+  const seen = xmasRepo.tags.listSeen(userId)
+  return xmasRepo.tags.listPuzzles().flatMap((puzzle) =>
+    isTagPuzzleOpen(puzzle, userId, world.now)
+      ? puzzle.tags.flatMap((tag): ReceivedClue[] => {
+          if (!tag.correct) return []
+          const solves = opens.filter((o) => o.publicId === tag.publicId)
+          const got = earliest(
+            ...solves.filter((o) => o.userId === userId).map((o) => o.openedAt),
+            sharedAt(solves.filter((o) => world.family.includes(o.userId)).map((o) => o.openedAt), world.settings, world.now)
+          )
+          if (!got) return []
+          return [
+            {
+              source: 'tag',
+              id: tag.id,
+              label: 'Hidden clue',
+              receivedAt: got,
+              prompt: null,
+              answer: null,
+              text: tagMessage(tag),
+              openBox: null,
+              link: null,
+              used: tag.used,
+              isNew: !tag.used && !seen.includes(tag.id),
+            },
+          ]
+        })
+      : []
+  )
 }
