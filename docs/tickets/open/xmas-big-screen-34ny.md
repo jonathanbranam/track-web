@@ -41,6 +41,10 @@ Everything below is the advisor's proposal.
 - **A button on the human's login, not a separate login:** "The choice we've had here is better to have it be a button." They are sending another advisor's notes (gift-puzzle), which add ideas and "don't override what we've discussed here".
 - **Still open:** how the human gets back to admin on that browser: sign in again (proposed), or a PIN. They asked how logging out would work; see the next sections.
 
+- **Built first, as its own ticket (tw-qsrb, xmas-terminal-board):** Terminal mode and a family status board. This ticket then covers the Remote, the phones' page, scenes and roll call. Where "First version" below differs, this wins.
+- **Restoring the system:** the date goes away and the human gets a switch with a confirmation (tw-pcv8, xmas-restore-switch). The finale's last step may turn the same switch on.
+- **The good AI is ELF** (the default name in the settings); Rudy and ELF both speak on the TV.
+
 ## The parts
 
 | Part | Where | What it does |
