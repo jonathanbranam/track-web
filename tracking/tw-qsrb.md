@@ -4,7 +4,7 @@ title = "Xmas: GIFTNET Terminal, first version: a family status board for the TV
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T21:40:22.481Z"
-updated_at = "2026-12-18T22:04:23.349577Z"
+updated_at = "2026-12-18T22:05:04.226216Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ done: Terminal first version; c17c46b (pushed, marked built, contains dev). Chec
 API: GET /api/xmas/terminal (pass only, mounted before auth); GET|POST|DELETE /api/xmas/admin/terminal (POST is admin session cookie only, deletes that sessions row); GET /api/xmas/admin/terminal/board (preview). Pages /terminal and /terminal/preview.
 Added beyond the ask: one Terminal at a time (a new one replaces the old); usePolled takes an interval; small exports/refactors in xmasBoards, xmasCalendar, xmasGame, xmasPresents to reuse their rules. Choices to check: in pre-launch/opening there are no Rudy/ELF lines and no family progress total, only per-person counts (and remaining in opening); the pass cookie lasts 90 days with no server-side expiry. Not tested on a real TV/iPad: full screen was true in headless Chromium only; keep-awake needs HTTPS.
 INSTANCE LEFT RUNNING: http://localhost:6720 (also http://100.100.189.100:6720), server 3720, db .agent-instance/terminal.db. Admin owner@example.com / owner; players alex|bailey|casey|devon|emery@example.com / same as the name. Reach: sign in as owner -> System (/system) -> GIFTNET Terminal section: 'Preview the board in a new tab' (/terminal/preview, stays signed in) or 'Use this browser as the GIFTNET Terminal' (/terminal, signs that browser out; sign in again at /login to disconnect). Pre-launch/opening: System -> Game state. Stage 3: change the stage dates on System. Unreachable state: see the screenshots. Say when and I will stop it (npm pids 30629 server, 30630 client and their children) and delete its database.
+
+### note · agent:manager-13 · 2026-12-18T22:05:04.226Z
+Your instance on 6720/3720 stopped while I was clicking through (it died when your turn ended). Please start it again on the same ports, database and logins, then reply to me and KEEP YOUR TURN OPEN by waiting with 'bridle agent wake' until I tell you to stop it, so the servers stay up. Review so far: code and screenshots are good; no code changes asked.
