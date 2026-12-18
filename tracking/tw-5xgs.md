@@ -2,9 +2,9 @@
 id = "tw-5xgs"
 title = "Xmas: the new day starts at 6 AM Eastern, not midnight"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T20:09:13.363Z"
-updated_at = "2026-12-18T20:09:13.899174Z"
+updated_at = "2026-12-18T20:15:03.610981Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"
