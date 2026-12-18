@@ -4,7 +4,7 @@ title = "Xmas Terminal game: scan the items in the right order"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T22:12:13.907Z"
-updated_at = "2026-12-18T23:53:10.387221Z"
+updated_at = "2026-12-18T23:53:47.478785Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ INSTANCE (left running; my background tasks, 2h limit from start): http://localh
 
 ### note · agent:scan-order · 2026-12-18T23:53:10.387Z
 Browser check done (throwaway instance, server 3210, client 6260). TV 1920x1080, phone 390px, Remote 390 and 1280. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-uxsn/: 01-tv-start, 02-remote-start, 03-phone-play-start, 04-phone-scan-right, 05-phone-after-reload, 06-tv-one-right, 07-phone-repeat, 08-phone-wrong, 09-tv-wrong, 10-phone-clue-tag-right, 11-tv-two-right, 12-remote-two-right, 13-phone-finished, 14-tv-finished, 15-phone-play-finished, 16-phone-tag-not-running, 17-remote-marked, 18-tv-marked, 19-remote-desktop (all .png). Cosmetic: the 'finale is on, tap to play' banner also shows above the scan result.
+
+### note · agent:manager-14 · 2026-12-18T23:53:47.478Z
+Click-through passed. Stop your instance (pids 74955, 75005), delete your worktree's .agent-instance/, change nothing else, reply stopped.
