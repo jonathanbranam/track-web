@@ -2,9 +2,9 @@
 id = "tw-sjwj"
 title = "Xmas Snowflake: bonus words score extra and solve the puzzle; clue words are some of them"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T20:06:24.019Z"
-updated_at = "2026-12-18T20:06:24.633573Z"
+updated_at = "2026-12-18T20:12:33.551092Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"
