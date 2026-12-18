@@ -2,9 +2,9 @@
 id = "tw-uxsn"
 title = "Xmas Terminal game: scan the items in the right order"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:12:13.907Z"
-updated_at = "2026-12-18T22:50:08.502547Z"
+updated_at = "2026-12-18T23:42:30.633523Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"

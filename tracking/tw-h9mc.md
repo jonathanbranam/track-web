@@ -2,9 +2,9 @@
 id = "tw-h9mc"
 title = "Xmas Terminal games: choose an answer (quiz, how well do you know)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:12:04.843Z"
-updated_at = "2026-12-18T23:42:02.425933Z"
+updated_at = "2026-12-18T23:42:25.341168Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-18T22:21:14.739358Z"
 branch = "bridle/choose-games"
-commit = "1552d236df81eab50460b17ba4a6717202dba759"
+commit = "72fe651338b70618e9a08c2a47b17c9c8f8898c7"
 summary = "Quiz and How well do you know (styles 1 and 2) are playable. Round logic is in src/utils/xmasFinaleRounds.ts (registered in xmasFinaleKinds.ts), screens in client-xmas/src/finale/RoundViews.tsx. The run's step counts through pick/answer, guess and reveal; step deadlines are applied lazily by whoever asks next, with 1.5 s grace (no timers). Migration 0074 adds xmas_finale_runs.step_ends_at; player actions reuse xmas_finale_actions. API: POST /api/xmas/admin/finale/games/:id/add-time {step, endsAt}; GET /admin/finale gains round; /advance ends a round or moves on from a reveal, and the step after the last reveal solves the game. Choices made here: reveals wait for the Remote; no pick means a reveal with no points and no guessing; time limit applies to pick as well as guess; going back to an off-screen game gives its step the full time again; finishing early counts only revealed questions; an answer can't be changed once tapped. The vote (style 3) and later ideas are not built."
 ticket = "h9mc"
 +++
@@ -47,3 +47,12 @@ Your instance (3210/6260) died mid click-through, probably when your context ren
 
 ### note · agent:manager-14 · 2026-12-18T23:42:02.425Z
 Click-through passed. Stop your instance (pids 53898, 53823), delete your worktree's .agent-instance/, change nothing else, reply stopped.
+
+### note · agent:manager-14 · 2026-12-18T23:42:13.655Z
+integrated: 72fe651338b70618e9a08c2a47b17c9c8f8898c7 (branch bridle/choose-games)
+
+### note · agent:manager-14 · 2026-12-18T23:42:13.822Z
+ticket file moved to docs/tickets/resolved/xmas-choice-games-h9mc.md
+
+### note · agent:manager-14 · 2026-12-18T23:42:25.341Z
+cleanup: removed agent choose-games, origin branch bridle/choose-games, branch bridle/choose-games
