@@ -2,13 +2,14 @@
 id = "tw-cr6w"
 title = "Xmas Terminal: the Remote, the phones' play page, Message and Roll call"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T22:22:10.215Z"
-updated_at = "2026-12-18T22:39:15.600584Z"
+updated_at = "2026-12-18T22:40:32.502035Z"
 created_by = "agent:manager-14"
 watchers = [
     "agent:manager-14",
     "external:aide",
+    "agent:bigscreen-b",
 ]
 priority = "high"
 priority_at = "2026-12-18T22:22:10.215750Z"
