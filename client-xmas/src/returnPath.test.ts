@@ -12,6 +12,8 @@ describe('returnPath', () => {
   beforeEach(() => data.clear())
 
   it('keeps a gift path until forgotten', () => {
+    rememberGiftPath('/c/abcd', store)
+    expect(pendingGiftPath(store)).toBe('/c/abcd')
     rememberGiftPath('/g/abcd', store)
     expect(pendingGiftPath(store)).toBe('/g/abcd')
     forgetGiftPath(store)

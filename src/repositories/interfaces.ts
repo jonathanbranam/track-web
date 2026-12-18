@@ -1270,6 +1270,68 @@ export interface XmasImportSplit {
 }
 
 /** The kinds of play history a development reset can clear (openspec/specs/xmas-gifts). */
+export type XmasTagOutcome = 'early' | 'right' | 'wrong'
+
+export interface XmasPuzzleTagInput {
+  publicId: string
+  /** The admin's private name for it. */
+  label: string
+  correct: boolean
+  message: string
+  used: boolean
+}
+
+export interface XmasTagPuzzleInput {
+  name: string
+  /** Eastern 'YYYY-MM-DDTHH:mm'. */
+  launchAt: string
+  tooEarly: string | null
+  tags: XmasPuzzleTagInput[]
+}
+
+export interface XmasPuzzleTag extends XmasPuzzleTagInput {
+  id: number
+}
+
+export interface XmasTagPuzzle extends Omit<XmasTagPuzzleInput, 'tags'> {
+  id: number
+  tags: XmasPuzzleTag[]
+}
+
+export interface XmasClueTag {
+  publicId: string
+  written: boolean
+}
+
+export interface XmasTagOpen {
+  publicId: string
+  userId: number
+  userName: string
+  outcome: XmasTagOutcome
+  openedAt: string
+}
+
+/** Clue tags (`/c/<id>`) and tag puzzles. IDs are stored lowercase. */
+export interface IXmasTagRepository {
+  listTags(): XmasClueTag[]
+  getTag(publicId: string): XmasClueTag | null
+  /** False when there is no such clue tag. */
+  markWritten(publicId: string): boolean
+  listPuzzles(): XmasTagPuzzle[]
+  /**
+   * Create (null id) or replace a puzzle and its whole set of tags, whose IDs
+   * must be clue tags on no other puzzle. A tag left out loses its open log.
+   * Returns the puzzle's ID.
+   */
+  savePuzzle(id: number | null, puzzle: XmasTagPuzzleInput): number
+  deletePuzzle(id: number): boolean
+  listOpens(): XmasTagOpen[]
+  recordOpen(publicId: string, userId: number, outcome: XmasTagOutcome): void
+  /** The puzzle-tag IDs this player has read in their clue list. */
+  listSeen(userId: number): number[]
+  markSeen(tagId: number, userId: number): void
+}
+
 export const XMAS_RESET_KINDS = ['scans', 'words', 'connections', 'snowflakes', 'clues', 'unlocks', 'visits', 'opened'] as const
 export type XmasResetKind = (typeof XMAS_RESET_KINDS)[number]
 
@@ -1322,6 +1384,12 @@ export interface IXmasRepository {
   /** The advent calendar's setting. */
   readonly calendar: IXmasCalendarRepository
   readonly terminal: IXmasTerminalRepository
+  /** Clue tags and tag puzzles. */
+  readonly tags: IXmasTagRepository
+  /** New clue tag IDs, distinct from every gift tag ID, box ID and clue tag ID. */
+  createClueTag(): string
+  /** The next clue tag to write: the oldest unwritten, or a new one. */
+  nextUnwrittenClueTag(): string
   /** The broken-system page settings; defaults until saved. */
   getSystemSettings(): XmasSystemSettings
   saveSystemSettings(settings: XmasSystemSettings): void

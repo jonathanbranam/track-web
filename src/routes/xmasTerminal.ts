@@ -34,13 +34,13 @@ type Game = Pick<ReturnType<typeof createXmasGame>, 'world' | 'isStarted'>
 // Each distinct clue any family member has: how many, who got the newest one
 // first, and the texts that every member has, word for word.
 function clueSummary(xmasRepo: IXmasRepository, world: ClueWorld, people: XmasPlayer[]) {
-  const clues = new Map<string, { userId: number; at: string; text: string }[]>()
+  const clues = new Map<string, { userId: number; at: string; text: string; anonymous: boolean }[]>()
   for (const { userId } of people) {
     for (const { source, id, text, receivedAt } of receivedClues(xmasRepo, world, userId)) {
       // A solve with nothing to read is not a clue.
       if (text === null) continue
       const key = `${source}:${id}`
-      clues.set(key, [...(clues.get(key) ?? []), { userId, at: receivedAt, text }])
+      clues.set(key, [...(clues.get(key) ?? []), { userId, at: receivedAt, text, anonymous: source === 'tag' }])
     }
   }
   const all = [...clues.values()]
@@ -56,8 +56,9 @@ function clueSummary(xmasRepo: IXmasRepository, world: ClueWorld, people: XmasPl
   const newest = all[0]
   return {
     found: all.length,
-    // No name when several got it at once (a timed clue, or a shared solve).
-    latest: newest ? { name: newest.first.length === 1 ? people.find((p) => p.userId === newest.first[0].userId)!.name : null } : null,
+    // No name when several got it at once (a timed clue, or a shared solve), nor
+    // ever for a clue tag, so the TV does not say who has been looking where.
+    latest: newest ? { name: newest.first.length === 1 && !newest.first[0].anonymous ? people.find((p) => p.userId === newest.first[0].userId)!.name : null } : null,
     shared: shared.slice(0, SHARED_CLUES),
   }
 }

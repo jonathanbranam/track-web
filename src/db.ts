@@ -99,6 +99,11 @@ export const TABLE_NAMES = [
   'xmas_snowflake_hints',
   'xmas_snowflake_seen',
   'xmas_terminal',
+  'xmas_clue_tags',
+  'xmas_tag_puzzles',
+  'xmas_puzzle_tags',
+  'xmas_tag_opens',
+  'xmas_tag_seen',
 ] as const
 
 type Migration = {
@@ -1480,6 +1485,47 @@ export const MIGRATIONS: Migration[] = [
           pass_hash  TEXT NOT NULL,
           created_at TEXT NOT NULL
         )
+      `)
+    },
+  },
+  {
+    // Clue tags (`/c/<id>`) and tag puzzles. Stands alone: it depends on no
+    // table of 0070 or 0071, which may run after it.
+    id: '0072_xmas_clue_tags',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_clue_tags (
+          public_id  TEXT NOT NULL PRIMARY KEY,
+          written_at TEXT,
+          created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE TABLE xmas_tag_puzzles (
+          id        INTEGER PRIMARY KEY AUTOINCREMENT,
+          name      TEXT NOT NULL,
+          launch_at TEXT NOT NULL,
+          too_early TEXT
+        );
+        CREATE TABLE xmas_puzzle_tags (
+          id        INTEGER PRIMARY KEY AUTOINCREMENT,
+          puzzle_id INTEGER NOT NULL REFERENCES xmas_tag_puzzles(id) ON DELETE CASCADE,
+          public_id TEXT NOT NULL UNIQUE REFERENCES xmas_clue_tags(public_id),
+          label     TEXT NOT NULL,
+          correct   INTEGER NOT NULL,
+          message   TEXT NOT NULL,
+          used      INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE xmas_tag_opens (
+          id        INTEGER PRIMARY KEY AUTOINCREMENT,
+          public_id TEXT NOT NULL REFERENCES xmas_clue_tags(public_id),
+          user_id   INTEGER NOT NULL,
+          outcome   TEXT NOT NULL,
+          opened_at TEXT NOT NULL
+        );
+        CREATE TABLE xmas_tag_seen (
+          tag_id  INTEGER NOT NULL REFERENCES xmas_puzzle_tags(id) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL,
+          PRIMARY KEY (tag_id, user_id)
+        );
       `)
     },
   },

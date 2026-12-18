@@ -247,7 +247,54 @@ export interface AdminSnowflakes {
   puzzles: AdminSnowflake[]
 }
 
+export interface ClueTag {
+  publicId: string
+  url: string
+  written: boolean
+  puzzleId: number | null
+  puzzleName: string | null
+  label: string | null
+}
+
+export interface PuzzleTagInput {
+  publicId: string
+  label: string
+  correct: boolean
+  message: string
+  used: boolean
+}
+
+export interface AdminPuzzleTag extends PuzzleTagInput {
+  url: string
+  written: boolean
+  opens: { userId: number; userName: string; outcome: 'early' | 'right' | 'wrong'; openedAt: string }[]
+}
+
+export interface TagPuzzleInput {
+  name: string
+  /** Eastern 'YYYY-MM-DDTHH:mm'. */
+  launchAt: string
+  tooEarly: string | null
+  tags: PuzzleTagInput[]
+}
+
+export interface TagPuzzle extends Omit<TagPuzzleInput, 'tags'> {
+  id: number
+  tags: AdminPuzzleTag[]
+}
+
 export const adminApi = {
+  clueTags: () => request<{ tags: ClueTag[] }>('/clue-tags'),
+  newClueTag: () => request<ClueTag>('/clue-tags', 'POST'),
+  clueTagById: (publicId: string) => request<ClueTag>(`/clue-tags/${encodeURIComponent(publicId)}`),
+  nextUnwrittenClueTag: () => request<ClueTag>('/clue-tags/next-unwritten', 'POST'),
+  markClueTagWritten: (publicId: string) => request<{ ok: boolean }>(`/clue-tags/${encodeURIComponent(publicId)}/written`, 'POST'),
+  tagPuzzles: () => request<{ puzzles: TagPuzzle[] }>('/tag-puzzles'),
+  saveTagPuzzle: (id: number | null, puzzle: TagPuzzleInput) =>
+    id === null
+      ? request<{ puzzles: TagPuzzle[] }>('/tag-puzzles', 'POST', puzzle)
+      : request<{ puzzles: TagPuzzle[] }>(`/tag-puzzles/${id}`, 'PUT', puzzle),
+  deleteTagPuzzle: (id: number) => request<{ puzzles: TagPuzzle[] }>(`/tag-puzzles/${id}`, 'DELETE'),
   snowflakes: () => request<AdminSnowflakes>('/snowflakes'),
   saveSnowflake: (date: string, body: { letters: string; centre: string; words: string[]; clues: string[]; goal: number | null; unlock: string }) =>
     request<AdminSnowflakes>(`/snowflakes/${date}`, 'PUT', body),

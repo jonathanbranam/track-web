@@ -1,0 +1,119 @@
+import type Database from 'better-sqlite3'
+import type { IXmasTagRepository, XmasClueTag, XmasTagOpen, XmasTagOutcome, XmasTagPuzzle, XmasTagPuzzleInput } from '../interfaces'
+
+interface TagRow {
+  id: number
+  puzzle_id: number
+  public_id: string
+  label: string
+  correct: number
+  message: string
+  used: number
+}
+
+export class SqliteXmasTagRepository implements IXmasTagRepository {
+  constructor(private db: Database.Database) {}
+
+  listTags(): XmasClueTag[] {
+    const rows = this.db
+      .prepare('SELECT public_id AS publicId, written_at IS NOT NULL AS written FROM xmas_clue_tags ORDER BY rowid')
+      .all() as { publicId: string; written: number }[]
+    return rows.map((r) => ({ publicId: r.publicId, written: r.written === 1 }))
+  }
+
+  getTag(publicId: string): XmasClueTag | null {
+    const id = publicId.toLowerCase()
+    return this.listTags().find((t) => t.publicId === id) ?? null
+  }
+
+  markWritten(publicId: string): boolean {
+    const tag = this.getTag(publicId)
+    if (!tag) return false
+    this.db
+      .prepare(`UPDATE xmas_clue_tags SET written_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE public_id = ? AND written_at IS NULL`)
+      .run(tag.publicId)
+    return true
+  }
+
+  listPuzzles(): XmasTagPuzzle[] {
+    const tags = this.db.prepare('SELECT * FROM xmas_puzzle_tags ORDER BY id').all() as TagRow[]
+    const puzzles = this.db
+      .prepare('SELECT id, name, launch_at AS launchAt, too_early AS tooEarly FROM xmas_tag_puzzles ORDER BY id')
+      .all() as Omit<XmasTagPuzzle, 'tags'>[]
+    return puzzles.map((p) => ({
+      ...p,
+      tags: tags
+        .filter((t) => t.puzzle_id === p.id)
+        .map((t) => ({
+          id: t.id,
+          publicId: t.public_id,
+          label: t.label,
+          correct: t.correct === 1,
+          message: t.message,
+          used: t.used === 1,
+        })),
+    }))
+  }
+
+  savePuzzle(id: number | null, { name, launchAt, tooEarly, tags }: XmasTagPuzzleInput): number {
+    return this.db.transaction(() => {
+      let puzzleId = id
+      if (puzzleId === null) {
+        puzzleId = Number(
+          this.db.prepare('INSERT INTO xmas_tag_puzzles (name, launch_at, too_early) VALUES (?, ?, ?)').run(name, launchAt, tooEarly)
+            .lastInsertRowid
+        )
+      } else {
+        this.db.prepare('UPDATE xmas_tag_puzzles SET name = ?, launch_at = ?, too_early = ? WHERE id = ?').run(name, launchAt, tooEarly, puzzleId)
+      }
+      const before = this.db.prepare('SELECT public_id FROM xmas_puzzle_tags WHERE puzzle_id = ?').pluck().all(puzzleId) as string[]
+      for (const gone of before.filter((b) => !tags.some((t) => t.publicId === b))) this.dropTag(gone)
+      // An upsert keeps a tag's row, and with it what each player has read.
+      const put = this.db.prepare(
+        `INSERT INTO xmas_puzzle_tags (puzzle_id, public_id, label, correct, message, used) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(public_id) DO UPDATE SET label = excluded.label, correct = excluded.correct,
+           message = excluded.message, used = excluded.used`
+      )
+      for (const t of tags) put.run(puzzleId, t.publicId, t.label, t.correct ? 1 : 0, t.message, t.used ? 1 : 0)
+      return puzzleId
+    })()
+  }
+
+  deletePuzzle(id: number): boolean {
+    return this.db.transaction(() => {
+      const ids = this.db.prepare('SELECT public_id FROM xmas_puzzle_tags WHERE puzzle_id = ?').pluck().all(id) as string[]
+      for (const publicId of ids) this.dropTag(publicId)
+      return this.db.prepare('DELETE FROM xmas_tag_puzzles WHERE id = ?').run(id).changes > 0
+    })()
+  }
+
+  // Takes a tag off its puzzle. The ID stays a clue tag: it is on a physical thing.
+  private dropTag(publicId: string): void {
+    this.db.prepare('DELETE FROM xmas_tag_opens WHERE public_id = ?').run(publicId)
+    this.db.prepare('DELETE FROM xmas_puzzle_tags WHERE public_id = ?').run(publicId)
+  }
+
+  listOpens(): XmasTagOpen[] {
+    return this.db
+      .prepare(
+        `SELECT o.public_id AS publicId, o.user_id AS userId, COALESCE(u.display_name, u.email) AS userName,
+                o.outcome, o.opened_at AS openedAt
+           FROM xmas_tag_opens o JOIN users u ON u.id = o.user_id ORDER BY o.id`
+      )
+      .all() as XmasTagOpen[]
+  }
+
+  recordOpen(publicId: string, userId: number, outcome: XmasTagOutcome): void {
+    this.db
+      .prepare('INSERT INTO xmas_tag_opens (public_id, user_id, outcome, opened_at) VALUES (?, ?, ?, ?)')
+      .run(publicId.toLowerCase(), userId, outcome, new Date().toISOString())
+  }
+
+  listSeen(userId: number): number[] {
+    return this.db.prepare('SELECT tag_id FROM xmas_tag_seen WHERE user_id = ?').pluck().all(userId) as number[]
+  }
+
+  markSeen(tagId: number, userId: number): void {
+    this.db.prepare('INSERT OR IGNORE INTO xmas_tag_seen (tag_id, user_id) VALUES (?, ?)').run(tagId, userId)
+  }
+}

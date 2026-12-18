@@ -66,7 +66,8 @@ function ClueForm({ game, form, setForm, onSave, onCancel }: {
       <label>
         Kind
         <select className={input} value={form.kind} onChange={(e) => set({ kind: e.target.value as ClueInput['kind'] })}>
-          {Object.entries(KINDS).map(([kind, name]) => <option key={kind} value={kind}>{name}</option>)}
+          {/* New place clues are tag puzzles; an old one keeps its kind. */}
+          {Object.entries(KINDS).filter(([kind]) => kind !== 'place' || form.kind === 'place').map(([kind, name]) => <option key={kind} value={kind}>{name}</option>)}
         </select>
       </label>
       <label>
@@ -81,7 +82,7 @@ function ClueForm({ game, form, setForm, onSave, onCancel }: {
       )}
       {form.kind === 'place' && (
         <label>
-          Tag ID or URL (or leave empty and scan a blank tag later)
+          Tag ID or URL
           <input className={input} autoCapitalize="none" autoCorrect="off" value={form.tagId} onChange={(e) => set({ tagId: e.target.value })} />
         </label>
       )}

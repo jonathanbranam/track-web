@@ -1,0 +1,155 @@
+// Clue tags (`/c/<id>`) and tag puzzles (openspec/specs/xmas-gifts). Mounted on
+// the xmas router, whose admin middleware covers the /admin routes here. A
+// player's answer is about the one ID they opened: never another tag, the
+// puzzle, or which one is right.
+import type { Context, Hono } from 'hono'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
+import type { IXmasRepository, XmasTagPuzzle } from '../repositories/interfaces'
+import type { AppEnv } from '../types'
+import { xmasNow } from '../utils/xmasClock'
+import { isTagPuzzleOpen, tagMessage, TOO_EARLY } from '../utils/xmasTags'
+
+// Always the production host: these URLs are written onto physical tags.
+const clueUrl = (publicId: string) => `https://xmas.branam.us/c/${publicId}`
+const NOTHING_HERE = 'Nothing here'
+
+const puzzleSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  launchAt: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$/, 'Use YYYY-MM-DDTHH:mm, Eastern'),
+  tooEarly: z.string().trim().max(500).nullish(),
+  tags: z
+    .array(
+      z
+        .object({
+          publicId: z.string().trim().toLowerCase().min(1).max(20),
+          label: z.string().trim().max(100).default(''),
+          correct: z.boolean(),
+          message: z.string().trim().max(1000).default(''),
+          used: z.boolean().default(false),
+        })
+        .strict()
+    )
+    .max(50)
+    .default([]),
+})
+
+type PuzzleBody = z.infer<typeof puzzleSchema>
+
+const validatePuzzle = zValidator('json', puzzleSchema, (result, c) => {
+  if (!result.success) return c.json({ error: result.error.flatten() }, 422)
+})
+
+export function addXmasTagRoutes(
+  router: Hono<AppEnv>,
+  xmasRepo: IXmasRepository,
+  viewedPlayer: (c: Context<AppEnv>) => number | null | undefined
+) {
+  const tags = xmasRepo.tags
+
+  // ── Player ──
+
+  // Opening a clue tag. The admin, and View As, get the answer with nothing recorded.
+  router.post('/clue-tags/:publicId', (c) => {
+    const viewed = viewedPlayer(c)
+    if (viewed === null) return c.json({ error: 'No such player' }, 400)
+    const tag = tags.getTag(c.req.param('publicId'))
+    if (!tag) return c.json({ error: NOTHING_HERE }, 404)
+    const userId = viewed ?? c.get('userId')
+    const record = viewed === undefined && userId !== 1
+    const settings = xmasRepo.getSystemSettings()
+    const puzzle = tags.listPuzzles().find((p) => p.tags.some((t) => t.publicId === tag.publicId))
+    const entry = puzzle?.tags.find((t) => t.publicId === tag.publicId)
+
+    // Not in a puzzle, the games off, or before its time: all the same to a player.
+    if (!entry || settings.phase !== 'live' || !isTagPuzzleOpen(puzzle!, userId, xmasNow(xmasRepo))) {
+      if (record) tags.recordOpen(tag.publicId, userId, 'early')
+      return c.json({ result: 'early' as const, message: puzzle?.tooEarly || TOO_EARLY })
+    }
+    const result = entry.correct ? ('right' as const) : ('wrong' as const)
+    if (record) tags.recordOpen(tag.publicId, userId, result)
+    return c.json({ result, speaker: entry.correct ? settings.goodAiName : 'RUDY', message: tagMessage(entry) })
+  })
+
+  // ── Admin ──
+
+  const adminPuzzles = () => {
+    const opens = tags.listOpens()
+    const written = new Map(tags.listTags().map((t) => [t.publicId, t.written]))
+    return {
+      puzzles: xmasRepo.tags.listPuzzles().map((puzzle) => ({
+        ...puzzle,
+        tags: puzzle.tags.map(({ id: _, ...tag }) => ({
+          ...tag,
+          url: clueUrl(tag.publicId),
+          written: written.get(tag.publicId) ?? false,
+          opens: opens.filter((o) => o.publicId === tag.publicId).map(({ publicId: __, ...o }) => o),
+        })),
+      })),
+    }
+  }
+
+  // A clue tag with where it is, for the lists and for an admin who opened one.
+  const describe = (tag: { publicId: string; written: boolean }, puzzles: XmasTagPuzzle[]) => {
+    const puzzle = puzzles.find((p) => p.tags.some((t) => t.publicId === tag.publicId))
+    return {
+      ...tag,
+      url: clueUrl(tag.publicId),
+      puzzleId: puzzle?.id ?? null,
+      puzzleName: puzzle?.name ?? null,
+      label: puzzle?.tags.find((t) => t.publicId === tag.publicId)!.label ?? null,
+    }
+  }
+  const oneTag = (publicId: string) => describe(tags.getTag(publicId)!, tags.listPuzzles())
+
+  router.get('/admin/clue-tags', (c) => {
+    const puzzles = tags.listPuzzles()
+    return c.json({ tags: tags.listTags().map((t) => describe(t, puzzles)) })
+  })
+
+  router.post('/admin/clue-tags', (c) => c.json(oneTag(xmasRepo.createClueTag()), 201))
+
+  router.post('/admin/clue-tags/next-unwritten', (c) => c.json(oneTag(xmasRepo.nextUnwrittenClueTag())))
+
+  router.get('/admin/clue-tags/:publicId', (c) => {
+    const tag = tags.getTag(c.req.param('publicId'))
+    return tag ? c.json(describe(tag, tags.listPuzzles())) : c.json({ error: 'No such clue tag' }, 404)
+  })
+
+  router.post('/admin/clue-tags/:publicId/written', (c) =>
+    tags.markWritten(c.req.param('publicId')) ? c.json({ ok: true }) : c.json({ error: 'No such clue tag' }, 404)
+  )
+
+  router.get('/admin/tag-puzzles', (c) => c.json(adminPuzzles()))
+
+  const save = (c: Context<AppEnv>, id: number | null, body: PuzzleBody) => {
+    const others = tags.listPuzzles().filter((p) => p.id !== id)
+    const seen = new Set<string>()
+    for (const { publicId } of body.tags) {
+      if (!tags.getTag(publicId)) return c.json({ error: `No such clue tag: ${publicId}` }, 422)
+      if (seen.has(publicId)) return c.json({ error: `Listed twice: ${publicId}` }, 422)
+      const other = others.find((p) => p.tags.some((t) => t.publicId === publicId))
+      if (other) return c.json({ error: `${publicId} is already in "${other.name}"` }, 409)
+      seen.add(publicId)
+    }
+    const saved = tags.savePuzzle(id, { ...body, tooEarly: body.tooEarly || null })
+    return c.json({ id: saved, ...adminPuzzles() }, id === null ? 201 : 200)
+  }
+
+  const existing = (c: Context<AppEnv>) => tags.listPuzzles().find((p) => String(p.id) === c.req.param('id'))?.id
+  const noPuzzle = (c: Context<AppEnv>) => c.json({ error: 'No such puzzle' }, 404)
+
+  router.post('/admin/tag-puzzles', validatePuzzle, (c) => save(c, null, c.req.valid('json')))
+
+  router.put('/admin/tag-puzzles/:id', validatePuzzle, (c) => {
+    const id = existing(c)
+    return id === undefined ? noPuzzle(c) : save(c, id, c.req.valid('json'))
+  })
+
+  router.delete('/admin/tag-puzzles/:id', (c) => {
+    const id = existing(c)
+    if (id === undefined) return noPuzzle(c)
+    tags.deletePuzzle(id)
+    return c.json(adminPuzzles())
+  })
+}

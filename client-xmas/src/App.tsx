@@ -4,6 +4,8 @@ import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from 
 import DevTodayBanner from './DevTodayBanner'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
+import CluePage from './pages/CluePage'
+import TagPuzzlesPage from './admin/TagPuzzlesPage'
 import LoggedOutScan from './player/LoggedOutScan'
 import FoundGiftPage from './player/FoundGiftPage'
 import PresentPage from './player/PresentPage'
@@ -99,6 +101,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/clues" className={navClass}>Clues</NavLink>
               <NavLink to="/groups" className={navClass}>Connections</NavLink>
               <NavLink to="/snowflakes" className={navClass}>Snowflake</NavLink>
+              <NavLink to="/tag-puzzles" className={navClass}>Tag puzzles</NavLink>
               <NavLink to="/activity" className={navClass}>Activity</NavLink>
             </nav>
           )}
@@ -181,6 +184,7 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/opening" element={page(<OpeningPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/tag-puzzles" element={page(<TagPuzzlesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/groups" element={page(<ConnAdminPage />)} />}
@@ -208,6 +212,10 @@ function AppShell() {
         <Route
           path="/g/:publicId"
           element={!loading && !userId ? <LoggedOutScan /> : page(<GiftPage viewAs={viewAs} />)}
+        />
+        <Route
+          path="/c/:publicId"
+          element={!loading && !userId ? <LoggedOutScan clue /> : page(<CluePage key={pathname} viewAs={viewAs?.userId} />)}
         />
         <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
       </Routes>

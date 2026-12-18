@@ -26,6 +26,7 @@ import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { resetXmasHistory } from './xmasReset'
 import { SqliteXmasCalendarRepository } from './xmasCalendar.repository'
 import { SqliteXmasTerminalRepository } from './xmasTerminal.repository'
+import { SqliteXmasTagRepository } from './xmasTags.repository'
 import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
 import { SqliteXmasSnowflakeRepository } from './xmasSnowflake.repository'
 import { XMAS_DEFAULT_TAUNTS, type XmasTaunts } from '../../utils/xmasTaunts'
@@ -84,6 +85,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   readonly snowflakes: SqliteXmasSnowflakeRepository
   readonly calendar: SqliteXmasCalendarRepository
   readonly terminal: SqliteXmasTerminalRepository
+  readonly tags: SqliteXmasTagRepository
   readonly devToday: SqliteXmasDevTodayRepository
 
   constructor(private db: Database.Database) {
@@ -93,6 +95,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     this.snowflakes = new SqliteXmasSnowflakeRepository(db)
     this.calendar = new SqliteXmasCalendarRepository(db)
     this.terminal = new SqliteXmasTerminalRepository(db)
+    this.tags = new SqliteXmasTagRepository(db)
     this.devToday = new SqliteXmasDevTodayRepository(db)
   }
 
@@ -124,10 +127,10 @@ export class SqliteXmasRepository implements IXmasRepository {
       .run(JSON.stringify(settings))
   }
 
-  // Public and box IDs share one space: no ID may be close to any other.
+  // Public, box and clue tag IDs share one space: no ID may be close to any other.
   private allIds(): string[] {
     return this.db
-      .prepare('SELECT public_id AS id FROM xmas_tags UNION ALL SELECT box_id FROM xmas_gifts')
+      .prepare('SELECT public_id AS id FROM xmas_tags UNION ALL SELECT box_id FROM xmas_gifts UNION ALL SELECT public_id FROM xmas_clue_tags')
       .pluck()
       .all() as string[]
   }
@@ -145,6 +148,18 @@ export class SqliteXmasRepository implements IXmasRepository {
       }
       return created
     })()
+  }
+
+  createClueTag(): string {
+    return this.db.transaction(() => {
+      const id = generateXmasId(this.allIds())
+      this.db.prepare('INSERT INTO xmas_clue_tags (public_id) VALUES (?)').run(id)
+      return id
+    })()
+  }
+
+  nextUnwrittenClueTag(): string {
+    return this.db.transaction(() => this.tags.listTags().find((t) => !t.written)?.publicId ?? this.createClueTag())()
   }
 
   listTags(): XmasTag[] {

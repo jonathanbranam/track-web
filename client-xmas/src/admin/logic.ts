@@ -323,3 +323,11 @@ export async function retryQuietly(fn: () => Promise<unknown>, delays: number[] 
     }
   }
 }
+
+const CLUE_LINK = /^(?:https:\/\/)?xmas\.branam\.us\/c\/([a-z0-9]+)\/?$/
+
+/** A clue ID typed or pasted: bare, or its /c/ link. Null when it is neither. */
+export function parseClueInput(input: string): string | null {
+  const text = input.trim().toLowerCase()
+  return CLUE_LINK.exec(text)?.[1] ?? (BARE_TAG_ID.test(text) ? text : null)
+}

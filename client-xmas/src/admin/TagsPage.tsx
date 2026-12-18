@@ -168,7 +168,7 @@ export default function TagsPage() {
       <TagList title="Tags with a gift" tags={assigned}>
         {deleteButton}
       </TagList>
-      <TagList title="Clue tags" tags={clueTags}>
+      <TagList title="Gift tags on place clues" tags={clueTags}>
         {deleteButton}
       </TagList>
       <TagList title="Not using" tags={retiredBlank}>
