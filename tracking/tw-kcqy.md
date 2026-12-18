@@ -2,9 +2,9 @@
 id = "tw-kcqy"
 title = "Xmas: Snowflake, a Spelling Bee style game with clue words"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T16:35:13.820Z"
-updated_at = "2026-12-18T16:42:14.926590Z"
+updated_at = "2026-12-18T16:47:38.872183Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"

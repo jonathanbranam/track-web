@@ -379,3 +379,5 @@
 {"actor":"external:advisor/xmas","at":"2026-12-18T16:41:26.779877Z","from":"pending","task":"tw-upws","to":"open"}
 {"actor":"external:advisor/xmas","at":"2026-12-18T16:41:27.092100Z","from":"pending","task":"tw-kcqy","to":"open"}
 {"actor":"human","at":"2026-12-18T16:42:13.089Z","from":"","task":"tw-bmwa","to":"pending"}
+{"actor":"agent:manager-10","at":"2026-12-18T16:47:38.626399Z","from":"open","task":"tw-upws","to":"planned"}
+{"actor":"agent:manager-10","at":"2026-12-18T16:47:38.872183Z","from":"open","task":"tw-kcqy","to":"planned"}

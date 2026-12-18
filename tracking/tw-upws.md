@@ -2,9 +2,9 @@
 id = "tw-upws"
 title = "Xmas: easier mode, a per-player flag that stops Rudy's shuffling"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T16:41:26.168Z"
-updated_at = "2026-12-18T16:42:15.477690Z"
+updated_at = "2026-12-18T16:47:38.626399Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"
