@@ -34,6 +34,29 @@ related: []
 
 Everything below is the advisor's proposal.
 
+## Decisions, 2026-12-18 evening (these win over anything below)
+
+The human's words:
+
+> I don't understand what "combine the clues" means. [...] let's put that off for now.
+
+> let's build the solution such that we could use each of these games more than once.
+
+> Let's make sure there's a page, a site page on the site, that can do scanning in order, and that the API lets me build the games. The order of the games as well is something that should be controlled through the API.
+
+> I think the remote, I guess, allows me to switch. I haven't seen the real design on the remote, but we haven't really figured out all the games yet, so I'm not too worried about that. Let's work through the games one by one.
+
+What that means here:
+
+- **Games are a list, not fixed scenes.** Each entry is a game of some kind (scan in order, scan together, a quiz) with its own title, text and settings. The same kind can be in the list any number of times, each with its own progress.
+- **The admin API builds it:** create, read, change, delete and reorder the games, with an admin session or admin API token. Bad settings are refused with a clear message. A game that is running can't be deleted or have its settings changed.
+- **The Remote runs it:** the list in order, the current game, Start, Next, Start over, Finish, and Show the status board. Any game can be started out of order. Finishing a game doesn't start the next: the TV waits for the human.
+- **A game may restore the system when finished** (a setting on the game, off by default). It turns on the same switch as tw-pcv8.
+- **"Item", not "gift":** what is scanned is any tag, on a present or anything else.
+- **Combine the clues is put off.** Don't design for it.
+- **Each game is its own ticket:** scan in order (approved), scan together, choose an answer.
+- **Between games the TV shows the status board** (tw-qsrb, built) in place of the Idle scene.
+
 ## Decided so far (2026-12-18)
 
 - **Name: the GIFTNET Terminal.** The human: "You said the GiftNet terminal. That's perfect. I think that's what we call it." Route `/terminal`. ("System" is already the admin settings page.)
@@ -117,7 +140,8 @@ One display and one scene at a time. No rooms or join codes: the family is alrea
 ## First version (this ticket)
 
 1. Terminal mode, the pass, the Remote, and the phones' `/play` page with a banner that sends players there when a scene wants them.
-2. Three scenes: **Idle** (GIFTNET status and lines from Rudy), **Message** (text typed on the Remote) and **Roll call** (everyone presses a button on their phone and their name lights up on the TV).
+2. The list of games, its admin API and the Remote (see Decisions, above).
+3. Two simple kinds to prove it: **Message** (text typed on the Remote) and **Roll call** (everyone presses a button on their phone and their name lights up on the TV).
 
 Roll call is the test: if it feels right in the living room, the plumbing is ready for real games. It should work in both the live and the present-opening phases.
 

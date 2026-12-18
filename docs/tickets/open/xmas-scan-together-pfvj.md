@@ -26,7 +26,7 @@ The rest is the advisor's design.
 
 ## What to build
 
-**The game's settings** (admin API, as one game in the list; usable more than once): a title, the text at the start, the item (a tag, as in xmas-scan-order), the time limit (3 minutes unless set) and who must take part (the whole family unless set, not the admin).
+**The game's settings** (admin API, as one game in the list; usable more than once): a title, the text at the start, the item (a tag, as in tw-uxsn, xmas-scan-order), the time limit (3 minutes unless set) and who must take part (the whole family unless set, not the admin).
 
 **Playing:**
 
