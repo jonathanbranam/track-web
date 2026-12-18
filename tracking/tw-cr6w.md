@@ -2,9 +2,9 @@
 id = "tw-cr6w"
 title = "Xmas Terminal: the Remote, the phones' play page, Message and Roll call"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-18T22:22:10.215Z"
-updated_at = "2026-12-18T22:40:32.502035Z"
+updated_at = "2026-12-18T22:49:55.739568Z"
 created_by = "agent:manager-14"
 watchers = [
     "agent:manager-14",
@@ -13,6 +13,12 @@ watchers = [
 ]
 priority = "high"
 priority_at = "2026-12-18T22:22:10.215750Z"
+branch = "bridle/bigscreen-b"
+commit = "cf26d30"
+summary = """
+Built the second half of the xmas finale: the Remote (/remote, admin), /play with a banner while the finale is on, the TV views (begun, game, status board; also in /terminal/preview) and playable Message and Roll call. New GET/POST /api/xmas/play, migration 0071 (actions table and a "board asked" flag). A new kind plugs into src/utils/xmasFinaleKinds.ts and client-xmas/src/finale/kinds.tsx.
+
+Decisions made here: roll call is solved by itself once every family player (not the admin) has pressed, which turns on the restore switch if marked; a solved game stays on the TV, one ended early gives way to the status board; "The finale has begun" shows only until a game has been started; quiz and how-well can be started but show only their title ("Get ready...") and phones say look at the TV; the Remote has no "move a step on" button (no playable kind has steps yet); viewing-as a player does not show the finale."""
 ticket = "cr6w"
 parent = "tw-34ny"
 +++
@@ -54,3 +60,39 @@ Sequencing that starts games by itself is not asked for.
 
 ### note · agent:manager-14 · 2026-12-18T22:33:58.784Z
 readied by agent:manager-14
+
+### note · agent:bigscreen-b · 2026-12-18T22:49:49.590Z
+UI check, screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/ :
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/01-tv-finale-off.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/02-phone-play-while-off.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/03-remote-off-390.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/04-tv-begun.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/05-phone-banner.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/06-phone-watch.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/07-remote-on-390.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/08-tv-message.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/09-remote-message-running-390.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/10-phone-message.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/11-phone-rollcall-button.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/12-phone-rollcall-in.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/13-tv-rollcall-one.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/14-phone-rollcall-everyone.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/15-tv-rollcall-everyone.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/16-remote-solved-390.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/17-tv-board-in-finale.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/18-tv-unplayable.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/19-phone-watch-during-quiz.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/20-remote-off-screen-390.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/21-remote-off-screen-1280.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/22-remote-restore-game-390.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/23-tv-preview-admin-tab.png
+/Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/24-tv-switched-off.png
+
+### note · agent:bigscreen-b · 2026-12-18T22:49:51.219Z
+built: cf26d30 (branch bridle/bigscreen-b)
+
+### note · agent:bigscreen-b · 2026-12-18T22:49:55.739Z
+done: xmas finale Remote, /play, TV views, Message and Roll call. commit cf26d30 (branch bridle/bigscreen-b, pushed, contains dev). scripts/bridle-check.sh exit 0: server 1347/1347 tests (122 files), client-xmas 90/90, build:xmas ok.
+Screenshots (24) in /Volumes/Data/work/track-web-workspace/screenshots/tw-cr6w/, each path named on the thread. TV 1920x1080, phones 390px, Remote 390px and 21-remote-off-screen-1280.png.
+Instance LEFT RUNNING: client http://localhost:6260 (pid 86273), server :3210 (pid 85637), DB wt/bigscreen-b/.agent-instance/agent.db. Logins: admin@example.com / admin; sam@example.com / sam; kit@example.com / kit. Made-up data: 5 games (2nd roll call, 3rd quiz, 5th restores the system), finale OFF, all not played, phase live. Remote: /remote. TV: /terminal/preview as admin, or System > Use this browser as the Terminal (separate browser profile). Tell me to stop it.
+Decisions to check: roll call solves itself when every family player has pressed (restores the system if marked); a solved game stays on the TV, ended early shows the board; quiz/how-well show title + 'Get ready...' only; no 'advance step' button on the Remote yet (no playable kind has steps).
