@@ -2,9 +2,9 @@
 id = "tw-bmwa"
 title = "Xmas Snowflake part 2: glitches, leaderboard, easier-mode shuffle"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T16:42:13.089Z"
-updated_at = "2026-12-18T17:06:17.052974Z"
+updated_at = "2026-12-18T17:11:31.987047Z"
 created_by = "agent:manager-10"
 watchers = [
     "agent:manager-10",
