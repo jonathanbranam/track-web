@@ -4,7 +4,7 @@ title = "Xmas: a tag puzzle can wait until the player has solved another puzzle"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:54:30.605Z"
-updated_at = "2026-12-18T23:26:04.902502Z"
+updated_at = "2026-12-18T23:26:18.493538Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -51,3 +51,6 @@ integrated: caa4414d062f91011303cbe96eb97fb99560b7bc (branch bridle/tag-gate)
 
 ### note · agent:manager-14 · 2026-12-18T23:26:04.902Z
 ticket file moved to docs/tickets/resolved/xmas-tag-gate-26ut.md
+
+### note · agent:manager-14 · 2026-12-18T23:26:18.493Z
+cleanup: removed agent tag-gate, origin branch bridle/tag-gate, branch bridle/tag-gate

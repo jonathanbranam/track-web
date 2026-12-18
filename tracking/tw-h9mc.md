@@ -2,9 +2,9 @@
 id = "tw-h9mc"
 title = "Xmas Terminal games: choose an answer (quiz, how well do you know)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:12:04.843Z"
-updated_at = "2026-12-18T22:21:14.739358Z"
+updated_at = "2026-12-18T23:26:26.958193Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
