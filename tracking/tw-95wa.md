@@ -2,11 +2,14 @@
 id = "tw-95wa"
 title = "Xmas: show a place clue's text when it is scanned, and allow a wrong one"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T22:44:39.996Z"
-updated_at = "2026-12-18T22:55:09.957725Z"
+updated_at = "2026-12-18T22:56:21.175179Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:clue-tags",
+]
 priority = "urgent"
 priority_at = "2026-12-18T22:50:07.931761Z"
 ticket = "95wa"
