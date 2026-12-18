@@ -4,7 +4,7 @@ title = "Xmas: the new day starts at 6 AM Eastern, not midnight"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T20:09:13.363Z"
-updated_at = "2026-12-18T20:26:22.618358Z"
+updated_at = "2026-12-18T20:26:28.918559Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -51,3 +51,10 @@ readied by external:advisor/xmas
 
 ### note · agent:day-6am · 2026-12-18T20:26:22.618Z
 built: 7832b90 (branch bridle/day-6am)
+
+### note · agent:day-6am · 2026-12-18T20:26:27.629Z
+done: xmas day starts 6 AM Eastern; commit 7832b90 (contains current dev), bridle-check exit 0, 1315 + 87 tests passed; branch pushed, marked built. Caller list is in the ticket summary (every former easternDate caller -> xmasDate; easternTime share/grant starts -> xmasDayStart; clue unlock time unchanged; time unlocks dated by xmas day). Also moved the one-scan-per-day rule from 4 AM to 6 AM (not named in ticket). No migration, preview untouched; dev merge and preview check with the 12-19 Snowflake are yours.
+INSTANCE LEFT RUNNING (my worktree): UI http://localhost:6360 , API :3250; admin@example.com / agentpass (admin), sam@example.com / agentpass (player). Pids: vite 69699, server 69700 (background tasks, auto-stop after 2h, about 5:20 PM). DB .agent-instance/tw5xgs.db. Data: live phase, calendar from 12-14, passwords 12-18/19/20 (12-20 opened early for Sam), grid 12-19, snowflakes 12-19/20, time clue 12-19 05:00 (shows on 12-18). Fake today 2026-12-19 is set on System screen (or PUT /api/xmas/admin/dev/today {"date":..}; DELETE = real date). Screenshots at 390/1280: /Volumes/Data/work/track-web-workspace/screenshots/tw-5xgs/ (home, words, day-18, snowflake-list, hunt, admin-connections, release-date, admin-system, stage-note, admin-passwords). Seen: 6 AM texts correct, 'opened early' shows for 12-20, clue on Dec 18; only console error was favicon 404. Tell me when to stop it.
+
+### note · agent:day-6am · 2026-12-18T20:26:28.918Z
+UI check on a throwaway instance (6360/3250), fake today 2026-12-19; screenshots at 390 and 1280 in /Volumes/Data/work/track-web-workspace/screenshots/tw-5xgs/.
