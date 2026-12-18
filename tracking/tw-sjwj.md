@@ -2,11 +2,14 @@
 id = "tw-sjwj"
 title = "Xmas Snowflake: bonus words score extra and solve the puzzle; clue words are some of them"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T20:06:24.019Z"
-updated_at = "2026-12-18T20:12:33.551092Z"
+updated_at = "2026-12-18T20:13:59.654410Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:snowflake-bonus",
+]
 priority = "urgent"
 priority_at = "2026-12-18T20:06:24.339188Z"
 ticket = "sjwj"
