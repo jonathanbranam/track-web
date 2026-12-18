@@ -2,11 +2,14 @@
 id = "tw-kcqy"
 title = "Xmas: Snowflake, a Spelling Bee style game with clue words"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T16:35:13.820Z"
-updated_at = "2026-12-18T16:47:38.872183Z"
+updated_at = "2026-12-18T16:58:01.446722Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:snowflake",
+]
 priority = "urgent"
 priority_at = "2026-12-18T16:41:26.434617Z"
 ticket = "kcqy"
