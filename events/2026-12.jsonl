@@ -446,3 +446,4 @@
 {"actor":"agent:manager-14","at":"2026-12-18T23:06:41.446729Z","from":"built","task":"tw-95wa","to":"integrated"}
 {"actor":"agent:manager-14","at":"2026-12-18T23:07:02.016167Z","from":"open","task":"tw-26ut","to":"planned"}
 {"actor":"agent:tag-gate","at":"2026-12-18T23:25:09.828589Z","from":"claimed","task":"tw-26ut","to":"built"}
+{"actor":"agent:manager-14","at":"2026-12-18T23:26:04.636090Z","from":"built","task":"tw-26ut","to":"integrated"}

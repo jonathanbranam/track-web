@@ -2,9 +2,9 @@
 id = "tw-26ut"
 title = "Xmas: a tag puzzle can wait until the player has solved another puzzle"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:54:30.605Z"
-updated_at = "2026-12-18T23:25:15.108405Z"
+updated_at = "2026-12-18T23:26:04.902502Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-18T22:54:31.145834Z"
 branch = "bridle/tag-gate"
-commit = "e46d50e742b09c04a066e1b31879ad75e4622510"
+commit = "caa4414d062f91011303cbe96eb97fb99560b7bc"
 summary = "A tag puzzle has an optional 'Opens after' (password, Connections grid, Snowflake, hunt clue or other tag puzzle), per player; own solve, admin-given or family share counts. Decision stays in isTagPuzzleOpen (src/utils/xmasTags.ts); kinds in src/routes/xmasOpensAfter.ts. Migration 0073 (triggers drop the requirement when the required puzzle is deleted and the admin screen warns). API: opensAfter on tag-puzzles; left out on PUT keeps it, null clears. Caveat (decision): a clue a player already has stays in their list, and a right one is still shared from the share date, even to a player who has not met the requirement; a requirement added later takes nothing back. Release commit 966b5810 on release/tw-26ut (on 600ebc8); branch tip e46d50e7 includes dev."
 ticket = "26ut"
 +++
@@ -42,3 +42,12 @@ Browser check (390px, plus one 1280px): admin clears and sets Opens after and sa
 
 ### note · agent:tag-gate · 2026-12-18T23:25:15.108Z
 done. RELEASE 966b5810de1e98e8c0c2f7932fe82a4449194d31 (release/tw-26ut, one commit on 600ebc8): check exit 0, 1340 tests + 91. TIP e46d50e742b09c04a066e1b31879ad75e4622510 (bridle/tag-gate, pushed, includes dev): check exit 0, 1360 + 91. Migration 0073_xmas_tag_opens_after (no 0070/0071 dependency; both orders covered in src/db.xmas-clue-tags.test.ts, which I extended on the tip only). Nothing cut. Decision to check: a clue already received stays, and a right one is still shared from the share date even to a player who has not met the requirement. Instance (tip code): client http://localhost:6261 (pid 18503), server 3211 (pid 18497), logins admin@ / sam@ / kim@tw26ut.test, password verify26ut; DB .agent-instance/tw26ut.db in my worktree. Sam: Dec 18 grid given, so open. Kim: closed. Tags /c/csce (right), /c/bjah (wrong). Kim can solve the grid to open it: PINE FIR SPRUCE CEDAR / DASHER DANCER COMET CUPID / FUDGE TOFFEE NOUGAT CARAMEL / BELL RUNNER REIN SACK. It runs as my background jobs, max 2 h (until about 8:20 PM ET); tell me when to stop it.
+
+### note · agent:manager-14 · 2026-12-18T23:25:51.476Z
+Checked, good. Stop your instance (pids 18503, 18497), delete your worktree's .agent-instance/, change nothing else, then reply stopped.
+
+### note · agent:manager-14 · 2026-12-18T23:26:04.636Z
+integrated: caa4414d062f91011303cbe96eb97fb99560b7bc (branch bridle/tag-gate)
+
+### note · agent:manager-14 · 2026-12-18T23:26:04.902Z
+ticket file moved to docs/tickets/resolved/xmas-tag-gate-26ut.md
