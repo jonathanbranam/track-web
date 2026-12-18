@@ -5,6 +5,7 @@ import { adminApi, type Phase, type SystemSettings } from './api'
 import CalendarStart from './CalendarStart'
 import DevToday from './DevToday'
 import EasierMode from './EasierMode'
+import RestoreSwitch from './RestoreSwitch'
 
 export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
 
@@ -18,7 +19,6 @@ const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
 const DATES = [
   ['failing', 'Stage 2 (failing) starts'],
   ['takeover', 'Stage 3 (takeover) starts'],
-  ['restored', 'Stage 4 (restored) starts'],
 ] as const
 const LINE_STAGES = [1, 2, 3] as const
 
@@ -166,6 +166,14 @@ export default function SystemSettingsPage() {
       <EasierMode />
       <h1 className="font-semibold">Broken system page</h1>
       <p className="text-gray-400">Players see today: {STAGE_NAMES[stage - 1]}</p>
+      <RestoreSwitch
+        restored={settings.restored}
+        onSaved={(r) => {
+          // Only the switch and the stage, so unsaved edits in the form stay.
+          setSettings({ ...settings, restored: r.settings.restored })
+          setStage(r.stage)
+        }}
+      />
       <div className="grid grid-cols-2 gap-2">
         {STAGE_NAMES.map((name, i) => (
           <Link key={name} to={`/system/preview/${i + 1}`} className="py-2 rounded-lg bg-violet-600 text-center">

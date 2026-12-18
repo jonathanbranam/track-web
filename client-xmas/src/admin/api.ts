@@ -85,7 +85,9 @@ export interface SystemSettings {
   decoyNames: string[]
   systemName: string
   goodAiName: string
-  stageDates: { failing: string; takeover: string; restored: string }
+  stageDates: { failing: string; takeover: string }
+  /** Set only by its own switch. */
+  restored: boolean
   lines: { 1: string[]; 2: string[]; 3: string[] }
 }
 
@@ -286,6 +288,7 @@ export const adminApi = {
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
   setPhase: (phase: Phase) => request<{ settings: SystemSettings; stage: number }>('/phase', 'PUT', { phase }),
+  setRestored: (restored: boolean) => request<{ settings: SystemSettings; stage: number }>('/restored', 'PUT', { restored }),
   setTheme: (theme: Theme) => request<{ settings: SystemSettings; stage: number }>('/theme', 'PUT', { theme }),
   previewSystem: (stage: string) => request<SystemPage>(`/system/preview/${encodeURIComponent(stage)}`),
   players: () => request<Family>('/players'),

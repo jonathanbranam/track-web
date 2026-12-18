@@ -18,8 +18,10 @@ export interface XmasSystemSettings {
   theme: XmasTheme
   systemName: string
   goodAiName: string
-  /** Eastern YYYY-MM-DD on which stages 2, 3 and 4 begin. Stage 1 runs until the first. */
-  stageDates: { failing: string; takeover: string; restored: string }
+  /** Eastern YYYY-MM-DD on which stages 2 and 3 begin. Stage 1 runs until the first. */
+  stageDates: { failing: string; takeover: string }
+  /** The admin's "Restore the system" switch: stage 4. No date ever sets it. */
+  restored: boolean
   /** Rogue AI lines for stages 1 to 3. `{ai}` and `{system}` stand for the names. */
   lines: { 1: string[]; 2: string[]; 3: string[] }
   /** Extra names the flickering Recipient field cycles through. Never recipients. */
@@ -31,7 +33,8 @@ export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
   theme: 'crt-red',
   systemName: 'GIFTNET',
   goodAiName: 'ELF',
-  stageDates: { failing: '2026-12-13', takeover: '2026-12-20', restored: '2026-12-25' },
+  stageDates: { failing: '2026-12-13', takeover: '2026-12-20' },
+  restored: false,
   lines: {
     1: [],
     2: ['Still trying, {ai}? Adorable.', 'I moved a few records. You will not mind.'],
@@ -45,8 +48,8 @@ export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
 }
 
 /** `today` and the dates are YYYY-MM-DD, so they compare as strings. */
-export function xmasStage(today: string, dates: XmasSystemSettings['stageDates']): XmasStage {
-  if (today >= dates.restored) return 4
+export function xmasStage(today: string, { stageDates: dates, restored }: XmasSystemSettings): XmasStage {
+  if (restored) return 4
   if (today >= dates.takeover) return 3
   if (today >= dates.failing) return 2
   return 1

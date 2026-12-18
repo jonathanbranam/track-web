@@ -1461,6 +1461,14 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // The system is restored by the admin's switch only, never by date: drop the
+    // saved stage 4 date, so it starts off.
+    id: '0068_xmas_restore_switch',
+    up: (db) => {
+      db.exec(`UPDATE xmas_settings SET data = json_remove(data, '$.stageDates.restored', '$.restored')`)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

@@ -5577,11 +5577,10 @@ paths:
                 goodAiName: { type: string, maxLength: 40 }
                 stageDates:
                   type: object
-                  description: Dates stages 2 to 4 begin, in order
+                  description: Dates stages 2 and 3 begin, in order. Stage 4 has no date (see /api/xmas/admin/restored)
                   properties:
                     failing: { type: string, format: date }
                     takeover: { type: string, format: date }
-                    restored: { type: string, format: date }
                 lines:
                   type: object
                   description: Rogue AI lines by stage
@@ -5620,6 +5619,28 @@ paths:
         "401": { description: Not logged in }
         "403": { description: Not the admin }
         "404": { description: No such stage }
+
+  /api/xmas/admin/restored:
+    put:
+      summary: Restore the system, stage 4 (admin). Off by default; no date sets it
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [restored]
+              properties:
+                restored: { type: boolean }
+      responses:
+        "200": { description: "settings (with restored) and stage" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+        "422": { description: Invalid }
 
   /api/xmas/theme:
     get:

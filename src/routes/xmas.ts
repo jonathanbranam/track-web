@@ -90,11 +90,13 @@ const systemSchema = z.object({
   systemName,
   goodAiName: systemName,
   stageDates: z
-    .object({ failing: stageDate, takeover: stageDate, restored: stageDate })
-    .refine((d) => d.failing <= d.takeover && d.takeover <= d.restored, 'Stage dates are out of order'),
+    .object({ failing: stageDate, takeover: stageDate })
+    .refine((d) => d.failing <= d.takeover, 'Stage dates are out of order'),
   lines: z.object({ 1: stageLines, 2: stageLines, 3: stageLines }),
   decoyNames: z.array(z.string().trim().min(1).max(50)).max(100),
 })
+
+const restoredSchema = z.object({ restored: z.boolean() })
 
 const easierSchema = z.object({ easier: z.boolean() })
 
@@ -148,7 +150,7 @@ export function createXmasRouter(
       names: [...new Set([...xmasRepo.listRecipients().filter((n) => n !== XMAS_EVERYONE), ...decoyNames])],
     }
   }
-  const todayStage = () => xmasStage(xmasDate(xmasNow(xmasRepo)), xmasRepo.getSystemSettings().stageDates)
+  const todayStage = () => xmasStage(xmasDate(xmasNow(xmasRepo)), xmasRepo.getSystemSettings())
 
   const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
 
@@ -235,9 +237,9 @@ export function createXmasRouter(
   )
 
   router.put('/admin/system', validate(systemSchema), (c) => {
-    // The phase and theme have their own switches; saving the form leaves them alone.
-    const { phase, theme } = xmasRepo.getSystemSettings()
-    xmasRepo.saveSystemSettings({ ...c.req.valid('json'), phase, theme })
+    // The phase, theme and restore have their own switches; saving the form leaves them alone.
+    const { phase, theme, restored } = xmasRepo.getSystemSettings()
+    xmasRepo.saveSystemSettings({ ...c.req.valid('json'), phase, theme, restored })
     return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
   })
 
@@ -246,12 +248,17 @@ export function createXmasRouter(
     return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
   })
 
-  // Any stage as players would see it, whatever the date.
+  router.put('/admin/restored', validate(restoredSchema), (c) => {
+    xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), ...c.req.valid('json') })
+    return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
+  })
+
   router.put('/admin/theme', validate(themeSchema), (c) => {
     xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), ...c.req.valid('json') })
     return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
   })
 
+  // Any stage as players would see it, whatever the date or the switch.
   router.get('/admin/system/preview/:stage', (c) => {
     const stage = XMAS_STAGES.find((s) => String(s) === c.req.param('stage'))
     return stage ? c.json(systemPage(stage)) : c.json({ error: 'No such stage' }, 404)

@@ -79,6 +79,7 @@ describe('xmas routes', () => {
       ['GET', '/admin/players'],
       ['GET', '/admin/system'],
       ['PUT', '/admin/system', {}],
+      ['PUT', '/admin/restored', { restored: true }],
       ['GET', '/admin/system/preview/3'],
       ['GET', '/admin/tags'],
       ['POST', '/admin/tags', {}],
@@ -861,10 +862,44 @@ describe('xmas broken-system page', () => {
       expect(failing.lines).toContain('Still trying, {ai}? Adorable.')
       expect(failing.lines).not.toContain('{system} belongs to me now.')
       expect((await at('2026-12-21T12:00:00Z')).stage).toBe(3)
-      expect(await at('2026-12-26T12:00:00Z')).toMatchObject({ stage: 4, lines: [] })
+      for (const later of ['2026-12-25T11:00:00Z', '2026-12-26T12:00:00Z', '2027-06-01T12:00:00Z'])
+        expect((await at(later)).stage).toBe(3)
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('is restored by the admin switch only, on any date', async () => {
+    const restore = (cookie: string, restored: unknown) => send(cookie, 'PUT', '/admin/restored', { restored })
+    const { settings } = await (await send(admin, 'GET', '/admin/system')).json()
+    expect(settings.restored).toBe(false)
+    expect((await restore(player, true)).status).toBe(403)
+    expect((await restore(admin, 'yes')).status).toBe(422)
+    expect(repo.getSystemSettings().restored).toBe(false)
+
+    expect(await (await restore(admin, true)).json()).toMatchObject({ stage: 4, settings: { restored: true } })
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      for (const iso of ['2026-12-01T12:00:00Z', '2026-12-26T12:00:00Z']) {
+        vi.setSystemTime(new Date(iso))
+        const cookie = `sid=${createTestSession(sessionRepo, playerId)}`
+        expect(await (await send(cookie, 'GET', '/system')).json()).toMatchObject({ stage: 4, lines: [] })
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+    // Saving the form leaves the switch alone, whatever it sends.
+    expect((await send(admin, 'PUT', '/admin/system', { ...settings, restored: false })).status).toBe(200)
+    expect((await system()).stage).toBe(4)
+    expect((await restore(admin, false)).status).toBe(200)
+    expect((await system()).stage).not.toBe(4)
+
+    // A form loaded before the change still sends a stage 4 date: saved, and dropped.
+    const old = { ...settings, restored: true, stageDates: { ...settings.stageDates, restored: '2026-01-01' } }
+    expect((await send(admin, 'PUT', '/admin/system', old)).status).toBe(200)
+    expect(repo.getSystemSettings()).toMatchObject({ restored: false, stageDates: settings.stageDates })
+    expect(repo.getSystemSettings().stageDates).not.toHaveProperty('restored')
+    expect((await system()).stage).not.toBe(4)
   })
 
   it('lets the admin edit the settings and preview any stage', async () => {
@@ -878,8 +913,11 @@ describe('xmas broken-system page', () => {
       lines: ['Mine now.'],
     })
     expect((await send(admin, 'GET', '/admin/system/preview/5')).status).toBe(404)
+    // Previewing stage 4 restores nothing.
+    expect(await (await send(admin, 'GET', '/admin/system/preview/4')).json()).toMatchObject({ stage: 4, lines: [] })
+    expect(repo.getSystemSettings().restored).toBe(false)
 
-    const backwards = { ...changed, stageDates: { failing: '2026-12-20', takeover: '2026-12-13', restored: '2026-12-25' } }
+    const backwards = { ...changed, stageDates: { failing: '2026-12-20', takeover: '2026-12-13' } }
     expect((await send(admin, 'PUT', '/admin/system', backwards)).status).toBe(422)
     expect((await send(admin, 'PUT', '/admin/system', { ...changed, goodAiName: ' ' })).status).toBe(422)
   })

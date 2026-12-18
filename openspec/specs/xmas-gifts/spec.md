@@ -442,14 +442,29 @@ After a saved scan, the player's gift page SHALL show the gift tracking system a
 - **THEN** `GET /api/xmas/system` returns the same response
 
 ### Requirement: Stages by date
-There SHALL be four stages: 1 glitching (jitter, swapped letters, scan lines, an error code), 2 failing (more of it, a failed panel and periodic reboots), 3 takeover (a watching eye, the rogue AI in control) and 4 restored (a clean page; the owner reveal is not part of it). Stages 2, 3 and 4 SHALL begin on admin-set dates (defaults 2026-12-13, 12-20, 12-25) at 6 AM Eastern. Rogue AI lines for stages 1 to 3 type out on the page (stage 1 has none by default); `{ai}` and `{system}` stand for the names.
+There SHALL be four stages: 1 glitching (jitter, swapped letters, scan lines, an error code), 2 failing (more of it, a failed panel and periodic reboots), 3 takeover (a watching eye, the rogue AI in control) and 4 restored (a clean page; the owner reveal is not part of it). Stages 2 and 3 SHALL begin on admin-set dates (defaults 2026-12-13, 12-20) at 6 AM Eastern. Stage 4 SHALL have no date: players see it only while the admin's "Restore the system" switch is on, and stage 3 lasts until then. Rogue AI lines for stages 1 to 3 type out on the page (stage 1 has none by default); `{ai}` and `{system}` stand for the names.
 
 #### Scenario: A stage begins
 - **WHEN** it is 6 AM Eastern on the takeover date
 - **THEN** players see stage 3 with its lines only
 
+#### Scenario: No date restores the system
+- **WHEN** it is 2026-12-25 or later and the switch is off
+- **THEN** players see stage 3, also where a stage 4 date was saved before the switch existed
+
+### Requirement: Restore the system
+The System screen SHALL have a "Restore the system" switch, off by default, showing its state. Turning it on SHALL ask to confirm, saying what players will see; turning it off SHALL ask too. It SHALL be set only by `PUT /api/xmas/admin/restored { restored }` (admin only), so saving the other System settings SHALL NOT change it. While on, players see stage 4 on any date.
+
+#### Scenario: Turned on
+- **WHEN** the admin turns the switch on in early December and confirms
+- **THEN** players see stage 4
+
+#### Scenario: Confirm refused
+- **WHEN** the admin cancels the confirmation
+- **THEN** nothing changes
+
 ### Requirement: Broken-system settings and preview
-The admin SHALL have a System screen (`/system`) to edit the software name (default GIFTNET), the good AI name (default ELF), the three stage dates (in order), the rogue AI lines by stage and the extra decoy names (a default Christmas-and-computer themed list, all removable; decoys are never offered as recipients), and SHALL be able to preview any stage (`/system/preview/<stage>`) with the saved settings without changing dates.
+The admin SHALL have a System screen (`/system`) to edit the software name (default GIFTNET), the good AI name (default ELF), the stage 2 and 3 dates (in order), the rogue AI lines by stage and the extra decoy names (a default Christmas-and-computer themed list, all removable; decoys are never offered as recipients), and SHALL be able to preview any stage (`/system/preview/<stage>`) with the saved settings without changing dates or restoring the system.
 
 #### Scenario: Preview
 - **WHEN** the admin previews stage 3 in early December
