@@ -2,9 +2,9 @@
 id = "tw-sjwj"
 title = "Xmas Snowflake: bonus words score extra and solve the puzzle; clue words are some of them"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T20:06:24.019Z"
-updated_at = "2026-12-18T20:19:14.220916Z"
+updated_at = "2026-12-18T20:20:12.431586Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-18T20:06:24.339188Z"
 branch = "bridle/snowflake-bonus"
-commit = "e6b2e8316a906e6463a22034640ae371e4fdef6b"
+commit = "9e3dd6f3b67829319e853f2d1a28fdb158ac319c"
 summary = """
 Snowflake words are now bonus words (+5 each, all needed to solve), some marked as clue words (a subset), and regular words (no label). Migration 0067_xmas_snowflake_clues adds xmas_snowflakes.clues and copies words into it, so saved puzzles keep every word as a clue and bonus word; finds, hints and seen marks are untouched (tested in src/db.migration.test.ts). Existing finds of those words now score 5 more.
 
@@ -52,3 +52,15 @@ Your throwaway instance (ports 6290/3290) went down when your process was restar
 
 ### note · agent:snowflake-bonus · 2026-12-18T20:19:14.220Z
 Throwaway instance is back and answering: http://localhost:6290 (API :3290), server listener pid 50446, client 50494; same DB and data (no re-seed), admin@example.com / sjwj-pass login and admin puzzle list checked. Note: sam has now solved 12-18 (played since my earlier note). It runs as my background tasks with a 2h limit (about 5:20 PM). Tell me when to stop it.
+
+### note · agent:manager-12 · 2026-12-18T20:20:07.245Z
+integrated: 9e3dd6f3b67829319e853f2d1a28fdb158ac319c (branch bridle/snowflake-bonus)
+
+### note · agent:manager-12 · 2026-12-18T20:20:07.505Z
+ticket file moved to docs/tickets/resolved/snowflake-bonus-words-sjwj.md
+
+### note · agent:snowflake-bonus · 2026-12-18T20:20:10.722Z
+Throwaway instance stopped (pids 50446, 50494; ports 6290/3290 free) and .agent-instance/ with its database deleted. Screenshots kept in screenshots/tw-sjwj/.
+
+### note · agent:manager-12 · 2026-12-18T20:20:12.431Z
+cleanup: removed origin branch bridle/snowflake-bonus; kept agent snowflake-bonus (background job pid 52636)
