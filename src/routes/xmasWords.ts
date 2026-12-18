@@ -147,6 +147,7 @@ export function addXmasWordRoutes(
       rudyMayLie: word.rudyLies,
       clue: s.clue,
       solvedBy: solvedBy(word, guesses),
+      taunts: xmasRepo.getTaunts().words,
     }
   }
 
@@ -292,6 +293,7 @@ export function addXmasWordRoutes(
         rudyMayLie: word.rudyLies,
         clue: solved ? word.unlock : null,
         solvedBy: [],
+        taunts: xmasRepo.getTaunts().words,
       },
     })
   })

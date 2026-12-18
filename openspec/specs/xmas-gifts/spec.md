@@ -513,6 +513,17 @@ On a day the admin turns it on, one tile in one of a player's first three guesse
 - **WHEN** the player solves after being lied to
 - **THEN** the tile shows its true mark and is ringed
 
+### Requirement: Editable taunts
+Rudy's lines in Word Guess and Connections SHALL be content the admin (user 1, session cookie or API token) reads and replaces as one document with `GET|PUT /api/xmas/admin/taunts`. Each entry is an ordered set of 1 to 30 lines of 1 to 200 characters, and the game shows one of the set's lines. Word Guess has a set for each number of guesses used (before the first, then after 1 to 5), one when solved and one when locked. Connections has a set for each mistake (first to fourth), and one each for Rudy reorganizing the grid, a solved grid and four mistakes. A document that is incomplete or has other keys SHALL be refused. With nothing loaded, both games SHALL show the built-in lines. Lines MAY change at any time, also after players have guessed; a game shows the new ones the next time it hears from the server. A reload need not show the same line. A trial game shows the same lines. The play-history reset SHALL NOT remove them.
+
+#### Scenario: Nothing loaded
+- **WHEN** no document has been loaded
+- **THEN** each level and event shows its built-in line, and reading the taunts returns those lines
+
+#### Scenario: A level's set
+- **WHEN** the set for five guesses used holds several lines
+- **THEN** a player with one guess left sees one of them
+
 ### Requirement: Clue unlocks and admin override
 A word MAY carry an unlock text. Solving SHALL show it to the solver only, until it is shared (see "Sharing near the end"). The admin SHALL be able to give any word's clue, or open any puzzle before its date, to one family member or all current ones, solved or not. A grant is not taken back.
 

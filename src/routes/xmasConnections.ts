@@ -150,6 +150,7 @@ export function addXmasConnectionsRoutes(
       playable: s.playable,
       clue: s.clue,
       solvedBy: s.solvedBy,
+      taunts: xmasRepo.getTaunts().connections,
     }
   }
 
@@ -328,6 +329,7 @@ export function addXmasConnectionsRoutes(
         playable: true,
         clue: s.solvedAt ? puzzle.unlock : null,
         solvedBy: [],
+        taunts: xmasRepo.getTaunts().connections,
       },
     })
   })

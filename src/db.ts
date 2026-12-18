@@ -92,6 +92,7 @@ export const TABLE_NAMES = [
   'xmas_conn_seen',
   'xmas_calendar',
   'xmas_dev_today',
+  'xmas_taunts',
 ] as const
 
 type Migration = {
@@ -1376,6 +1377,13 @@ export const MIGRATIONS: Migration[] = [
         ALTER TABLE xmas_word_grants ADD COLUMN granted_at TEXT;
         ALTER TABLE xmas_conn_grants ADD COLUMN granted_at TEXT;
       `)
+    },
+  },
+  {
+    // Rudy's taunts as one JSON document; no row means the built-in lines.
+    id: '0062_xmas_taunts',
+    up: (db) => {
+      db.exec('CREATE TABLE xmas_taunts (id INTEGER PRIMARY KEY CHECK (id = 1), doc TEXT NOT NULL)')
     },
   },
 ]

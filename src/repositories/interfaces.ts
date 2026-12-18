@@ -1,3 +1,4 @@
+import type { XmasTaunts } from '../utils/xmasTaunts'
 import type { XmasStatus } from '../utils/xmasStatus'
 import type { XmasSystemSettings } from '../utils/xmasSystem'
 export interface User {
@@ -1299,6 +1300,9 @@ export interface IXmasRepository {
   /** Delete play history, never content, all or nothing; returns the rows removed per kind asked for. */
   resetHistory(reset: XmasReset): Partial<Record<XmasResetKind, number>>
   /** The game engine: shared progress and clues. */
+  /** Rudy's taunts: the loaded ones, else the built-in lines. */
+  getTaunts(): XmasTaunts
+  saveTaunts(taunts: XmasTaunts): void
   readonly game: IXmasGameRepository
   /** The Connections mini game. */
   readonly connections: IXmasConnectionsRepository

@@ -26,6 +26,7 @@ import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { resetXmasHistory } from './xmasReset'
 import { SqliteXmasCalendarRepository } from './xmasCalendar.repository'
 import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
+import { XMAS_DEFAULT_TAUNTS, type XmasTaunts } from '../../utils/xmasTaunts'
 import { generateXmasId } from '../../utils/xmasIds'
 import { XMAS_DOGS, XMAS_EVERYONE, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
 import { splitDuplicateGifts } from '../../utils/xmasImport'
@@ -91,6 +92,17 @@ export class SqliteXmasRepository implements IXmasRepository {
 
   resetHistory(reset: XmasReset) {
     return resetXmasHistory(this.db, reset)
+  }
+
+  getTaunts(): XmasTaunts {
+    const doc = this.db.prepare('SELECT doc FROM xmas_taunts WHERE id = 1').pluck().get() as string | undefined
+    return doc ? (JSON.parse(doc) as XmasTaunts) : XMAS_DEFAULT_TAUNTS
+  }
+
+  saveTaunts(taunts: XmasTaunts): void {
+    this.db
+      .prepare('INSERT INTO xmas_taunts (id, doc) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET doc = excluded.doc')
+      .run(JSON.stringify(taunts))
   }
 
   getSystemSettings(): XmasSystemSettings {

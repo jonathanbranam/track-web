@@ -1,3 +1,5 @@
+import type { ConnTaunts } from './logic'
+
 export interface ConnSummary {
   id: number
   /** The name players see: the release day, numbered when a day has several grids. */
@@ -30,6 +32,7 @@ export interface ConnPuzzle {
   playable: boolean
   clue: string | null
   solvedBy: string[]
+  taunts: ConnTaunts
 }
 
 export type ConnResult = 'right' | 'one-away' | 'wrong'

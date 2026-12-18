@@ -24,17 +24,17 @@ export function puzzleDay(date: string): string {
   })
 }
 
-const TAUNTS = [
-  'Is that your best, human?',
-  'My password mocks you.',
-  'I have seen toasters guess better.',
-  'Warmer? Colder? I will never tell.',
-  'Your keyboard deserves more.',
-  'Tick tock. Christmas is mine.',
-]
+/** Rudy's lines, as the server sends them with a puzzle. */
+export interface WordTaunts {
+  /** By guesses used: before the first, then after 1 to 5. */
+  levels: string[][]
+  solved: string[]
+  locked: string[]
+}
 
-export function taunt(tries: number, solved: boolean, over: boolean): string {
-  if (solved) return 'Impossible. How did you get in?'
-  if (over) return 'ACCOUNT LOCKED. I win this one.'
-  return tries === 0 ? 'You will never guess my password.' : TAUNTS[(tries - 1) % TAUNTS.length]
+/** The set of lines for where the game stands. */
+export function tauntSet(taunts: WordTaunts, tries: number, solved: boolean, over: boolean): string[] {
+  if (solved) return taunts.solved
+  if (over) return taunts.locked
+  return taunts.levels[Math.min(tries, taunts.levels.length - 1)]
 }

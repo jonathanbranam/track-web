@@ -1,4 +1,4 @@
-import type { Mark } from './logic'
+import type { Mark, WordTaunts } from './logic'
 
 export interface PuzzleSummary {
   date: string
@@ -25,6 +25,7 @@ export interface Puzzle {
   rudyMayLie: boolean
   clue: string | null
   solvedBy: string[]
+  taunts: WordTaunts
 }
 
 const url = (path: string, viewAs?: number) =>

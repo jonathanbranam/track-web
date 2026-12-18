@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas: Rudy's taunts in Word Guess (a set of lines per number of guesses used) and Connections can be read and replaced with `GET|PUT /api/xmas/admin/taunts`; nothing changes until new lines are loaded. Migration 0062 adds an empty table (tw-bwwd).
 - Xmas daily password: a player who has used all their guesses gets a "Try again" button for a fresh board, also on games failed before this shipped. A solve after a failed try unlocks the clue but earns no first or fewest on the leaderboard (tw-7bug).
 - Xmas clue list: `/hunt` lists every clue a player has received (passwords, Connections, gifts, hidden clues, steps, time unlocks) with answers for what they solved, puzzles waiting for an answer first; the admin can mark any clue used (family-wide, undoable), which moves it to a Used clues section. The home card is now "My clues (N)" with a NEW badge, and the leaderboards moved to `/leaderboard`. Migration 0061 (tw-56mm).
 - Xmas leaderboards for the Daily Word (`/words`) and Connections (`/connections`): per player, puzzles solved of those released, first solves and fewest mistakes; the hunt page adds each player's overall percent of games solved and gifts registered (`GET /api/xmas/boards`) (tw-zwnv).

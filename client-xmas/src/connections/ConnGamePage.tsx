@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type ConnPuzzle } from './api'
-import { garble, grumble, idleShuffler, keepOrder, shuffle, tapGuard, tileFontSize } from './logic'
+import { garble, grumbleSet, idleShuffler, keepOrder, shuffle, tapGuard, tileFontSize } from './logic'
+import { pickLine } from '../pickLine'
 import '../words/words.css'
 import './connections.css'
 
@@ -106,7 +107,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
 
   const rudyShuffle = useRef(() => {})
   rudyShuffle.current = () => {
-    setMessage('RUDY: Reorganizing my files. Do not mind me.')
+    if (puzzle) setMessage(`RUDY: ${pickLine(puzzle.taunts.reorganizing)}`)
     if (calm()) move(RUDY_LEAD_MS, 0, 0)
     else move(RUDY_LEAD_MS, RUDY_SCATTER_MS, RUDY_SLIDE_MS)
   }
@@ -123,6 +124,10 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       idle.stop()
     }
   }, [playing])
+
+  // Chosen when the board is solved or locked, so they stay put while it shows.
+  const solvedLine = useMemo(() => puzzle && pickLine(puzzle.taunts.solved), [puzzle?.solved])
+  const failedLine = useMemo(() => puzzle && pickLine(puzzle.taunts.failed), [puzzle?.failed])
 
   if (!puzzle) {
     return (
@@ -158,7 +163,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       else {
         setShudder(true)
         setTimeout(() => setShudder(false), 500)
-        setMessage(`${result === 'one-away' ? 'One away... ' : ''}RUDY: ${grumble(next.mistakes)}`)
+        setMessage(`${result === 'one-away' ? 'One away... ' : ''}RUDY: ${pickLine(grumbleSet(next.taunts, next.mistakes))}`)
         if (next.failed) setPicked([])
       }
       show(next)
@@ -194,7 +199,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
         </div>
       </div>
       {playing && <p className="text-sm text-gray-400">Find four groups of four.</p>}
-      {puzzle.solved && <p className="wg-rudy">RUDY: You sorted my files?! Impossible.</p>}
+      {puzzle.solved && <p className="wg-rudy">RUDY: {solvedLine}</p>}
 
       {puzzle.clue && (
         <div className="rounded-lg border border-green-500 p-3">
@@ -274,7 +279,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       )}
       {puzzle.failed && (
         <>
-          <p className="wg-rudy">RUDY: Four mistakes. ACCESS DENIED.</p>
+          <p className="wg-rudy">RUDY: {failedLine}</p>
           <button className={`${button} flex-none bg-green-700`} disabled={wait > 0 || busy || viewAs !== undefined} onClick={retry}>
             {wait > 0 ? `Try again in ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}` : 'Try again'}
           </button>

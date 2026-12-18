@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type Puzzle } from './api'
-import { letterMarks, puzzleDay, taunt, type Mark } from './logic'
+import { letterMarks, puzzleDay, tauntSet, type Mark } from './logic'
+import { pickLine } from '../pickLine'
 import './words.css'
 
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
@@ -72,6 +73,12 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  // A new line with each change to the game, not with each key typed.
+  const taunt = useMemo(
+    () => puzzle && pickLine(tauntSet(puzzle.taunts, puzzle.guesses.length, puzzle.solved, puzzle.over)),
+    [puzzle]
+  )
+
   if (!puzzle) {
     return (
       <div className="p-4 text-center">
@@ -104,7 +111,7 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
         {puzzleDay(puzzle.date)}: {puzzle.length} letters, {puzzle.maxGuesses} tries.
         {puzzle.rudyMayLie && !puzzle.over && ' Warning: Rudy may lie about one letter today.'}
       </p>
-      <p className="wg-rudy" aria-live="polite">RUDY: {taunt(puzzle.guesses.length, puzzle.solved, puzzle.over)}</p>
+      <p className="wg-rudy" aria-live="polite">RUDY: {taunt}</p>
 
       {puzzle.clue && (
         <div className="rounded-lg border border-green-500 p-3">

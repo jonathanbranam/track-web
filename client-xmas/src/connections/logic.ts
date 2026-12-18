@@ -28,14 +28,18 @@ export function tileFontSize(word: string): string {
   return `min(0.95rem, ${(34 / Math.max(longest, 1)).toFixed(2)}vw)`
 }
 
-const GRUMBLES = [
-  'WRONG. My filing system is flawless.',
-  'Those do not belong together. Like you and victory.',
-  'Access denied. Try thinking.',
-  'ERROR: human logic detected.',
-]
+/** Rudy's lines, as the server sends them with a puzzle. */
+export interface ConnTaunts {
+  /** By mistakes made: the first to the fourth. */
+  mistakes: string[][]
+  reorganizing: string[]
+  solved: string[]
+  failed: string[]
+}
 
-export const grumble = (mistakes: number) => GRUMBLES[(Math.max(mistakes, 1) - 1) % GRUMBLES.length]
+/** The set of lines for the latest mistake. */
+export const grumbleSet = (taunts: ConnTaunts, mistakes: number) =>
+  taunts.mistakes[Math.min(Math.max(mistakes, 1), taunts.mistakes.length) - 1]
 
 /** Taps stay ignored this long after tiles stop moving. */
 export const SETTLE_MS = 500
