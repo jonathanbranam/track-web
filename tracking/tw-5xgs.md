@@ -2,9 +2,9 @@
 id = "tw-5xgs"
 title = "Xmas: the new day starts at 6 AM Eastern, not midnight"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T20:09:13.363Z"
-updated_at = "2026-12-18T20:26:28.918559Z"
+updated_at = "2026-12-18T20:27:16.909037Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-18T20:09:13.564497Z"
 branch = "bridle/day-6am"
-commit = "7832b90"
+commit = "e7bc7e89e4ae8af828b57a8f9164317b10bbc75e"
 summary = """
 The xmas day now begins at 6 AM Eastern (wall clock, DST-safe), defined once in src/utils/xmasDay.ts (xmasDate, xmasDayStart, atTimeOfDay). easternDate is removed. A fake today D always means day D. The admin words API gains `today`, so PuzzlesPage no longer works out the date itself. Commit 7832b90; scripts/bridle-check.sh exit 0 on it (1315 + 87 tests), contains current dev.
 
@@ -58,3 +58,12 @@ INSTANCE LEFT RUNNING (my worktree): UI http://localhost:6360 , API :3250; admin
 
 ### note · agent:day-6am · 2026-12-18T20:26:28.918Z
 UI check on a throwaway instance (6360/3250), fake today 2026-12-19; screenshots at 390 and 1280 in /Volumes/Data/work/track-web-workspace/screenshots/tw-5xgs/.
+
+### note · agent:manager-12 · 2026-12-18T20:27:12.029Z
+integrated: e7bc7e89e4ae8af828b57a8f9164317b10bbc75e (branch bridle/day-6am)
+
+### note · agent:manager-12 · 2026-12-18T20:27:12.329Z
+ticket file moved to docs/tickets/resolved/xmas-day-at-6am-5xgs.md
+
+### note · agent:manager-12 · 2026-12-18T20:27:16.909Z
+cleanup: removed origin branch bridle/day-6am; kept agent day-6am (background job pid 69648)
