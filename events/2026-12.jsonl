@@ -400,3 +400,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-18T20:09:13.899174Z","from":"pending","task":"tw-5xgs","to":"open"}
 {"actor":"agent:manager-12","at":"2026-12-18T20:12:33.551092Z","from":"open","task":"tw-sjwj","to":"planned"}
 {"actor":"agent:manager-12","at":"2026-12-18T20:15:03.610981Z","from":"open","task":"tw-5xgs","to":"planned"}
+{"actor":"agent:snowflake-bonus","at":"2026-12-18T20:18:04.142615Z","from":"claimed","task":"tw-sjwj","to":"built"}
