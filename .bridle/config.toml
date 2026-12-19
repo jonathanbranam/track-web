@@ -33,7 +33,7 @@ check = "scripts/bridle-check.sh"
 setup = "npm install --prefer-offline --no-audit --no-fund"
 
 [budget]
-max_workers = 1
+max_workers = 3
 
 [roles.worker]
 model            = "sonnet"
