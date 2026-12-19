@@ -4,7 +4,7 @@ title = "API keys that can only read"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T20:07:35.277065Z"
+updated_at = "2026-12-19T20:07:59.071531Z"
 created_by = "external:advisor/walkthrough"
 watchers = [
     "external:aide",
@@ -57,3 +57,9 @@ integrated: 4079b59031c7491133b6909d3ebce07d6ef8ff86 (branch bridle/readonly-key
 
 ### note · agent:manager-18 · 2026-12-19T20:07:35.277Z
 ticket file moved to docs/tickets/resolved/read-only-keys-w4aj.md
+
+### note · agent:manager-18 · 2026-12-19T20:07:46.960Z
+cleanup: removed agent readonly-keys, origin branch bridle/readonly-keys, branch bridle/readonly-keys
+
+### note · agent:manager-18 · 2026-12-19T20:07:59.071Z
+manager-18: orchestrator read the diff (8fc93ab) and backed up the preview db. The landed tip 56a9826 is that plus the dev merge of tw-sxay (CHANGELOG conflict only); check exit 0 there, 1488 server + 377 games tests. Landed as 4079b59 (migration 0080), pushed, preview server restarted once, data kept. Not on main.
