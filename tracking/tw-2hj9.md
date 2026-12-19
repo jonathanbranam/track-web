@@ -4,7 +4,7 @@ title = "A typed question accepts several right answers"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:20:12.011Z"
-updated_at = "2026-12-19T19:35:24.710950Z"
+updated_at = "2026-12-19T19:35:39.827424Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -78,3 +78,6 @@ ticket file moved to docs/tickets/resolved/xmas-many-answers-2hj9.md
 
 ### note · agent:manager-18 · 2026-12-19T19:35:24.710Z
 cleanup: removed agent many-answers, origin branch bridle/many-answers, branch bridle/many-answers
+
+### note · agent:manager-18 · 2026-12-19T19:35:39.827Z
+manager-18: reviewed diff and the worker's phone/desktop screenshots (worker's browser check stands in for my click-through); landed as af18238, pushed (dev f435eef), preview server restarted, data kept. Not on main.
