@@ -2,11 +2,14 @@
 id = "tw-pd77"
 title = "Xmas: make the Rudy may lie warning stand out"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T20:45:22.732Z"
-updated_at = "2026-12-19T21:00:19.272813Z"
+updated_at = "2026-12-19T21:03:17.433607Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-retry",
+]
 ticket = "pd77"
 +++
 
