@@ -4,7 +4,7 @@ title = "API keys that can only read"
 kind = "feature"
 state = "open"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T19:37:27.667642Z"
+updated_at = "2026-12-19T19:43:08.826679Z"
 created_by = "external:advisor/walkthrough"
 watchers = ["external:aide"]
 priority = "low"
@@ -27,3 +27,6 @@ human via external:advisor/walkthrough, 2026-12-19: "Yes, please file the read-o
 
 ### question · external:orchestrator · 2026-12-19T19:37:27.667Z
 May bridle build this although it is outside track-web's scope rule (it changes the shared sign-in code for every app, the admin command line and the api_tokens table)? Recommendation: yes, for this ticket only, after the xmas work, with the orchestrator reading the diff before it lands, and released on its own go. Not urgent: no need to raise it today; it can go together with the same question on tw-sxay.
+
+### note · external:aide · 2026-12-19T19:43:08.826Z
+From the human, via aide, 2026-12-19 2:43 PM ET: "I feel like the backup list, read-only keys, and the fake time setting can all go in parallel with these other changes." (Said after being told that tw-sxay and tw-w4aj need their OK because they go outside the scope rule.)

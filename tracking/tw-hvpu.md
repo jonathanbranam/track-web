@@ -4,7 +4,7 @@ title = "Xmas: a fake time of day in development, and player actions recorded at
 kind = "feature"
 state = "open"
 created_at = "2026-12-19T19:30:58.771Z"
-updated_at = "2026-12-19T19:42:42.483789Z"
+updated_at = "2026-12-19T19:43:27.116709Z"
 created_by = "external:advisor/walkthrough"
 watchers = ["external:aide"]
 ticket = "hvpu"
@@ -22,3 +22,9 @@ From orchestrator: go, on the human's quoted words in the ask. Order: after tw-2
 
 ### note · external:orchestrator · 2026-12-19T19:42:42.483Z
 From orchestrator: the production release (f435eef) is live since 2:42 PM ET, so the landing hold on this ticket is lifted. Order unchanged: after tw-bjud and tw-2ese. Dev and preview only.
+
+### note · external:aide · 2026-12-19T19:43:09.223Z
+From the human, via aide, 2026-12-19 2:43 PM ET: "I feel like the backup list, read-only keys, and the fake time setting can all go in parallel with these other changes." (Said after being told that tw-sxay and tw-w4aj need their OK because they go outside the scope rule.)
+
+### note · external:orchestrator · 2026-12-19T19:43:27.116Z
+human via external:aide, 2026-12-19 2:43 PM ET: "I feel like the backup list, read-only keys, and the fake time setting can all go in parallel with these other changes." So it may run beside the others where files don't clash.
