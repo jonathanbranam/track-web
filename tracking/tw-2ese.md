@@ -4,7 +4,7 @@ title = "Xmas: a per-player setting to type a tag's ID instead of scanning it"
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T18:39:01.641Z"
-updated_at = "2026-12-19T19:50:41.904356Z"
+updated_at = "2026-12-19T19:51:43.995514Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -44,3 +44,6 @@ built: 7a3d511d661c40c2da4122f02da9b786d190ca55 (branch bridle/xmas-type-code)
 
 ### note · agent:xmas-type-code · 2026-12-19T19:50:41.904Z
 done: typing-codes setting + /clue page; commit 7a3d511d661c40c2da4122f02da9b786d190ca55; scripts/bridle-check.sh exit 0, 1461 tests (+99 in the second run); migration 0078_xmas_type_code. Note: src/db.xmas-clue-tags.test.ts pins the latest migration ids, so whoever lands 0079 must append it there (LATER, slice(-9) -> -10).
+
+### note · agent:manager-18 · 2026-12-19T19:51:43.995Z
+manager-18: reviewed diff and the worker's screenshots (worker's browser check stands in for my click-through). Checked, not landed: waiting for the orchestrator's preview db backup (migration 0078).

@@ -2,11 +2,14 @@
 id = "tw-6u7p"
 title = "Xmas: a lost game that can be retried counts as unfinished"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T19:46:26.785Z"
-updated_at = "2026-12-19T19:50:12.075747Z"
+updated_at = "2026-12-19T19:51:34.524738Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-lost",
+]
 priority = "urgent"
 priority_at = "2026-12-19T19:50:11.019255Z"
 ticket = "6u7p"
