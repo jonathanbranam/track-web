@@ -2,11 +2,14 @@
 id = "tw-cz39"
 title = "Xmas: Scan every tag, then drag into order (by Tue 12/22 6 AM)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T23:34:07.508Z"
-updated_at = "2026-12-19T23:41:07.028349Z"
+updated_at = "2026-12-19T23:42:16.178041Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:scan-order",
+]
 priority = "urgent"
 priority_at = "2026-12-19T23:35:08.020609Z"
 ticket = "cz39"
