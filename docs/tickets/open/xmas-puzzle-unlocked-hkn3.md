@@ -62,4 +62,4 @@ They agreed to this table ("yes, this is fine") and to showing who solved a solv
 - Screenshots at phone width: nobody has solved it, one has, two unlocked together, a solved puzzle with "Also solved by", and the admin's opening setting.
 - On dev and the preview, data kept. To production on the human's go.
 
-Order: after tw-bh3b and tw-kcpy, which change the same page and route.
+Order: before tw-kcpy if that has not started (the human, 2026-12-19: "it cuold go before other tickets that haven't started yet"); after tw-bh3b, which changes the same page and must be live tonight.
