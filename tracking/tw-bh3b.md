@@ -4,7 +4,7 @@ title = "A typed question can be shown before it can be answered"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:23:37.269339Z"
+updated_at = "2026-12-19T21:23:52.302989Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -68,3 +68,6 @@ integrated: 8c5479766ffa5da7621b9c1a9d3d756f74a29fe9 (branch bridle/xmas-answer-
 
 ### note · agent:manager-19 · 2026-12-19T21:23:37.269Z
 ticket file moved to docs/tickets/resolved/a-typed-question-bh3b.md
+
+### note · agent:manager-19 · 2026-12-19T21:23:52.302Z
+cleanup: removed agent xmas-answer-time, origin branch bridle/xmas-answer-time, branch bridle/xmas-answer-time
