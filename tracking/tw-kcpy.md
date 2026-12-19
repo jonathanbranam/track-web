@@ -2,11 +2,14 @@
 id = "tw-kcpy"
 title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T21:37:07.952403Z"
+updated_at = "2026-12-19T21:38:28.575313Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-wrong-wait",
+]
 ticket = "kcpy"
 +++
 
