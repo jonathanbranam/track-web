@@ -4,7 +4,7 @@ title = "Xmas: group the banners; unfinished games show red on the home buttons"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:02:59.993Z"
-updated_at = "2026-12-19T19:42:20.002628Z"
+updated_at = "2026-12-19T19:42:31.505559Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -37,3 +37,6 @@ integrated: 73c482ed388f5f5eb7942684f8a51f39d545f232 (branch bridle/xmas-banners
 
 ### note · agent:manager-18 · 2026-12-19T19:42:20.002Z
 ticket file moved to docs/tickets/resolved/xmas-group-banners-bjud.md
+
+### note · agent:manager-18 · 2026-12-19T19:42:31.505Z
+cleanup: removed agent xmas-banners, origin branch bridle/xmas-banners, branch bridle/xmas-banners

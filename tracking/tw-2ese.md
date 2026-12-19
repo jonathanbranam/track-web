@@ -2,9 +2,9 @@
 id = "tw-2ese"
 title = "Xmas: a per-player setting to type a tag's ID instead of scanning it"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T18:39:01.641Z"
-updated_at = "2026-12-19T18:41:39.460710Z"
+updated_at = "2026-12-19T19:42:40.265450Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "2ese"
