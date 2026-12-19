@@ -2,9 +2,9 @@
 id = "tw-ub5a"
 title = "Xmas Terminal game: first to scan what the clue points to"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:16:57.076Z"
-updated_at = "2026-12-19T00:18:37.501062Z"
+updated_at = "2026-12-19T00:19:20.255174Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-18T22:21:14.782802Z"
 branch = "bridle/first-scan"
-commit = "2ccc053155e56da86dbac8fba3a057e99c1bd7ec"
+commit = "120dbca1bb63eed42879d55b21b5ac0e629256e9"
 summary = """
 New finale game kind `first-scan` ("First to scan"): rounds of { clue, tag, hints? }, the Remote starts each round, the first right scan to reach the server wins it and a point, points are shown after the last round. Server in `src/utils/xmasFirstScan.ts`, screens in `client-xmas/src/finale/FirstScan.tsx`; new admin routes `/finale/games/:id/hint` and `/skip-round`; no migration.
 
@@ -50,3 +50,12 @@ done: First to scan (tw-ub5a). check exit 0; tests 127 files / 1391 passed, plus
 
 ### note · agent:manager-14 · 2026-12-19T00:18:37.501Z
 Reviewed and clicked through: good. Stop your throwaway instance (pids 20680 and 20634) and delete its database and .agent-instance/. Reply when done, with no new commits.
+
+### note · agent:manager-14 · 2026-12-19T00:19:09.878Z
+integrated: 120dbca1bb63eed42879d55b21b5ac0e629256e9 (branch bridle/first-scan)
+
+### note · agent:manager-14 · 2026-12-19T00:19:10.069Z
+ticket file moved to docs/tickets/resolved/xmas-scan-race-ub5a.md
+
+### note · agent:manager-14 · 2026-12-19T00:19:20.255Z
+cleanup: removed agent first-scan, origin branch bridle/first-scan, branch bridle/first-scan
