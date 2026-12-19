@@ -4,12 +4,15 @@ title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:06:12.964692Z"
+updated_at = "2026-12-19T19:06:20.031406Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 priority = "urgent"
 priority_at = "2026-12-19T19:06:12.964692Z"
+ticket = "9hyp"
 +++
+
+docs/tickets/open/xmas-step-on-tag-9hyp.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
