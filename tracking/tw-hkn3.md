@@ -4,7 +4,7 @@ title = "Xmas: show a puzzle that is ready to solve on Clues and puzzles"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T21:09:41.322Z"
-updated_at = "2026-12-19T21:36:15.015382Z"
+updated_at = "2026-12-19T21:36:27.200025Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -54,3 +54,6 @@ integrated: 6178430d89080ad5509499e11d36961bbe704239 (branch bridle/xmas-unlocke
 
 ### note · agent:manager-19 · 2026-12-19T21:36:15.015Z
 ticket file moved to docs/tickets/resolved/xmas-puzzle-unlocked-hkn3.md
+
+### note · agent:manager-19 · 2026-12-19T21:36:27.200Z
+cleanup: removed agent xmas-unlocked, origin branch bridle/xmas-unlocked, branch bridle/xmas-unlocked
