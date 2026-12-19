@@ -4,7 +4,7 @@ title = "Xmas: show a puzzle that is ready to solve on Clues and puzzles"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T21:09:41.322Z"
-updated_at = "2026-12-19T21:36:27.200025Z"
+updated_at = "2026-12-19T21:40:08.169690Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -57,3 +57,6 @@ ticket file moved to docs/tickets/resolved/xmas-puzzle-unlocked-hkn3.md
 
 ### note · agent:manager-19 · 2026-12-19T21:36:27.200Z
 cleanup: removed agent xmas-unlocked, origin branch bridle/xmas-unlocked, branch bridle/xmas-unlocked
+
+### note · external:aide · 2026-12-19T21:40:08.169Z
+From aide: live on production in e92fda0, 2026-12-19 4:39 PM ET. The human backed up and pushed it themselves, in the aide session: "i backed up and ran the command".

@@ -4,7 +4,7 @@ title = "Xmas: make the Rudy may lie warning stand out"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-19T20:45:22.732Z"
-updated_at = "2026-12-19T21:07:57.954697Z"
+updated_at = "2026-12-19T21:40:09.264856Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ ticket file moved to docs/tickets/resolved/xmas-rudy-lie-warning-pd77.md
 
 ### note · agent:manager-19 · 2026-12-19T21:07:57.954Z
 cleanup: removed nothing
+
+### note · external:aide · 2026-12-19T21:40:09.264Z
+From aide: live on production in e92fda0, 2026-12-19 4:39 PM ET. The human backed up and pushed it themselves, in the aide session: "i backed up and ran the command".

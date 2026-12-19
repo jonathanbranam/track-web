@@ -4,7 +4,7 @@ title = "A typed question can be shown before it can be answered"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:23:52.302989Z"
+updated_at = "2026-12-19T21:40:07.679659Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -71,3 +71,6 @@ ticket file moved to docs/tickets/resolved/a-typed-question-bh3b.md
 
 ### note · agent:manager-19 · 2026-12-19T21:23:52.302Z
 cleanup: removed agent xmas-answer-time, origin branch bridle/xmas-answer-time, branch bridle/xmas-answer-time
+
+### note · external:aide · 2026-12-19T21:40:07.679Z
+From aide: live on production in e92fda0, 2026-12-19 4:39 PM ET. The human backed up and pushed it themselves, in the aide session: "i backed up and ran the command".

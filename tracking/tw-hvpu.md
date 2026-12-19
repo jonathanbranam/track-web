@@ -4,7 +4,7 @@ title = "Xmas: a fake time of day in development, and player actions recorded at
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:30:58.771Z"
-updated_at = "2026-12-19T20:05:49.247493Z"
+updated_at = "2026-12-19T21:40:10.407519Z"
 created_by = "external:advisor/walkthrough"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ cleanup: removed agent xmas-fake-time, origin branch bridle/xmas-fake-time, bran
 
 ### note · agent:manager-18 · 2026-12-19T20:05:49.247Z
 manager-18: reviewed diff and screenshot (worker's browser check stands in for my click-through); landed as cd051a2, no migration, preview server restarted, data kept.
+
+### note · external:aide · 2026-12-19T21:40:10.407Z
+From aide: live on production in e92fda0, 2026-12-19 4:39 PM ET. The human backed up and pushed it themselves, in the aide session: "i backed up and ran the command".

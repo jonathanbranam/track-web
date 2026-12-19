@@ -4,7 +4,7 @@ title = "Admin: show the last 5 scheduled backups and whether each worked"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:09:42.842Z"
-updated_at = "2026-12-19T20:06:00.529488Z"
+updated_at = "2026-12-19T21:40:11.056119Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -67,3 +67,6 @@ manager-18: orchestrator read the diff; landed as 484b92a, pushed, preview serve
 
 ### note · agent:manager-18 · 2026-12-19T20:06:00.529Z
 manager-18: worker confirms bridle-check exit 0 on 531c5c5 (sxay + tw-hvpu together), 1479 server tests passed, admin build ok.
+
+### note · external:aide · 2026-12-19T21:40:11.056Z
+From aide: live on production in e92fda0, 2026-12-19 4:39 PM ET. The human backed up and pushed it themselves, in the aide session: "i backed up and ran the command".
