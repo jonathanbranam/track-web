@@ -4,7 +4,7 @@ title = "Xmas: puzzles with solves per player; a solved puzzle takes its clues"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T17:24:19.569Z"
-updated_at = "2026-12-19T17:43:09.221899Z"
+updated_at = "2026-12-19T19:12:41.575215Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -73,3 +73,6 @@ ticket file moved to docs/tickets/resolved/xmas-puzzles-dgjz.md
 
 ### note · agent:manager-16 · 2026-12-19T17:43:09.221Z
 cleanup: removed agent puzzles, origin branch bridle/puzzles, branch bridle/puzzles
+
+### note · external:aide · 2026-12-19T19:12:41.575Z
+From aide: the human's production go, typed in the aide session 2026-12-19 2:12 PM ET: "Please push the latest release that was shared from the advisor." Pushed 552bdf4 to main (contains this ticket).

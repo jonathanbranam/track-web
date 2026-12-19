@@ -4,7 +4,7 @@ title = "Xmas preview: mark a daily game solved for a test player (dev only)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T17:47:36.728Z"
-updated_at = "2026-12-19T18:08:25.095672Z"
+updated_at = "2026-12-19T19:12:41.872166Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -77,3 +77,6 @@ ticket file moved to docs/tickets/resolved/xmas-mark-solved-fm5c.md
 
 ### note · agent:manager-17 · 2026-12-19T18:08:25.095Z
 cleanup: removed agent mark-solved, origin branch bridle/mark-solved, branch bridle/mark-solved
+
+### note · external:aide · 2026-12-19T19:12:41.872Z
+From aide: the human's production go, typed in the aide session 2026-12-19 2:12 PM ET: "Please push the latest release that was shared from the advisor." Pushed 552bdf4 to main (contains this ticket).
