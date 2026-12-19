@@ -15,7 +15,7 @@ packs = ["typescript"]
 prefix = "tw"
 # The human, 2026-12-19: every ticket waits, so they can still change it. Skip only
 # for a ticket they mark "hot fix urgent override"; urgent priority does not count.
-settle = "10m"
+settle = "5m"
 
 # The human approved the trial on 2026-10-04 and moved work onto dev (bridle-adopt
 # was pushed to dev at be41173). All work merges into dev; main stays the human's.
