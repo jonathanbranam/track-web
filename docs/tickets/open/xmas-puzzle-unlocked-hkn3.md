@@ -42,12 +42,15 @@ They agreed to this table ("yes, this is fine") and to showing who solved a solv
 | 3 | 2026-12-20 6 AM ET, once they have solved Puzzle 2 |
 | later | 6 AM ET on their day, plus an earlier puzzle if the admin chooses one |
 
+Why it matters now (the human, 2026-12-19): "there's a running discussion \"Is there another puzzle to solve?\" nobody knows", and "this is definitely something that needs built". Wanted on the live site tonight with tw-bh3b, if it is checked in time.
+
 ### What to build
 
 - **An opening per puzzle**, set by the admin: always, or a date and time (Eastern, like `releaseAt`), an earlier story puzzle the player must have solved, or both. With none set the puzzle never shows as unlocked. On the Story puzzles screen and on `POST`/`PUT /api/xmas/admin/mysteries` (left out on PUT, it is kept), and returned by the GET. Refuse a loop. A deleted required puzzle keeps it closed, with a warning to the admin, as typed steps do.
 - **Never work it out from anything else**: not from the solution, its tag puzzle's or question's own locks, or a daily game. Only the date and an earlier puzzle can make the line appear.
 - **It is display only.** It changes nothing about when a tag, question or clue works. Puzzle 2 shows as unlocked while the stars still refuse a player who has not solved the 12/19 Connections; the human knows and said "I think the conflict here is OK". Don't change the stars or their message. A puzzle solved before it opens goes to Solved puzzles as now.
 - **On `/hunt`**, above "Needs your answer", a box for each puzzle that is open for this player and that they have not solved: "Puzzle 2 unlocked", and under it "Solved by Alice, Bob", or "Nobody has solved it yet." Nothing else: not its name, its clues or how many, how it is solved, or a link to its question.
+- **When none is open and unsolved** for this player, one line in the same place: "No puzzle to solve right now. Watch for the next one." Leave it out while a question they can answer now is showing. It never says when the next one opens or how many are left.
 - **On a solved puzzle**, in the Solved puzzles list and on `/solved/<id>`, "Also solved by Alice, Bob" (nothing when no one else has).
 - Names are the other family members with a solve, earliest first, without times.
 - **N** is the puzzle's place in the admin's list, by id (How to register gifts 1, The Missing Star 2, The First Program 3). Show the number on the admin's Story puzzles screen too.
@@ -59,7 +62,7 @@ They agreed to this table ("yes, this is fine") and to showing who solved a solv
 ### Done when
 
 - Server tests: not sent before its time and sent after; with an earlier puzzle, only for the player who solved that one; both together need both; unset never shows; solving a Connections, password or Snowflake, or opening a question, never makes one appear; another player's solve adds the name and unlocks nothing; gone once solved; no name, clue or solution of an unsolved puzzle in any player response.
-- Screenshots at phone width: nobody has solved it, one has, two unlocked together, a solved puzzle with "Also solved by", and the admin's opening setting.
+- Screenshots at phone width: no puzzle open, nobody has solved it, one has, two unlocked together, a solved puzzle with "Also solved by", and the admin's opening setting.
 - On dev and the preview, data kept. To production on the human's go.
 
 Order: before tw-kcpy if that has not started (the human, 2026-12-19: "it cuold go before other tickets that haven't started yet"); after tw-bh3b, which changes the same page and must be live tonight.
