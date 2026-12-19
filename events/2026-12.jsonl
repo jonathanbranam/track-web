@@ -488,3 +488,6 @@
 {"actor":"external:orchestrator","at":"2026-12-19T19:21:02.322326Z","from":"pending","task":"tw-2hj9","to":"open"}
 {"actor":"agent:step-unlock","at":"2026-12-19T19:24:40.857468Z","from":"claimed","task":"tw-9hyp","to":"built"}
 {"actor":"agent:manager-17","at":"2026-12-19T19:25:10.766944Z","from":"built","task":"tw-9hyp","to":"integrated"}
+{"actor":"human","at":"2026-12-19T19:30:58.771Z","from":"","task":"tw-hvpu","to":"pending"}
+{"actor":"external:advisor/walkthrough","at":"2026-12-19T19:31:07.947314Z","from":"pending","task":"tw-hvpu","to":"open"}
+{"actor":"agent:manager-18","at":"2026-12-19T19:31:11.433342Z","from":"open","task":"tw-2hj9","to":"planned"}

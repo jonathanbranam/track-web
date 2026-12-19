@@ -2,9 +2,9 @@
 id = "tw-2hj9"
 title = "A typed question accepts several right answers"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T19:20:12.011Z"
-updated_at = "2026-12-19T19:25:42.729642Z"
+updated_at = "2026-12-19T19:31:11.433342Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 priority = "urgent"
