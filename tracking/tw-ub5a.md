@@ -2,11 +2,14 @@
 id = "tw-ub5a"
 title = "Xmas Terminal game: first to scan what the clue points to"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T22:16:57.076Z"
-updated_at = "2026-12-19T00:11:31.944344Z"
+updated_at = "2026-12-19T00:12:48.082668Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:first-scan",
+]
 priority = "high"
 priority_at = "2026-12-18T22:21:14.782802Z"
 ticket = "ub5a"
