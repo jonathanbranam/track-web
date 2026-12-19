@@ -496,3 +496,5 @@
 {"actor":"human","at":"2026-12-19T19:35:39.337Z","from":"","task":"tw-w4aj","to":"pending"}
 {"actor":"agent:manager-18","at":"2026-12-19T19:35:41.954784Z","from":"open","task":"tw-bjud","to":"planned"}
 {"actor":"external:advisor/walkthrough","at":"2026-12-19T19:35:50.166696Z","from":"pending","task":"tw-w4aj","to":"open"}
+{"actor":"agent:xmas-banners","at":"2026-12-19T19:42:08.739127Z","from":"claimed","task":"tw-bjud","to":"built"}
+{"actor":"agent:manager-18","at":"2026-12-19T19:42:19.519295Z","from":"built","task":"tw-bjud","to":"integrated"}
