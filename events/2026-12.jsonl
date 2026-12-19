@@ -457,3 +457,4 @@
 {"actor":"agent:scan-together","at":"2026-12-19T00:09:46.769021Z","from":"claimed","task":"tw-pfvj","to":"built"}
 {"actor":"agent:manager-14","at":"2026-12-19T00:11:13.637549Z","from":"built","task":"tw-pfvj","to":"integrated"}
 {"actor":"agent:manager-14","at":"2026-12-19T00:11:31.944344Z","from":"open","task":"tw-ub5a","to":"planned"}
+{"actor":"agent:first-scan","at":"2026-12-19T00:17:45.883807Z","from":"claimed","task":"tw-ub5a","to":"built"}
