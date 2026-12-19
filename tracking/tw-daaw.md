@@ -2,11 +2,14 @@
 id = "tw-daaw"
 title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue labels"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T18:08:45.983759Z"
+updated_at = "2026-12-19T18:09:54.203584Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:clues-page",
+]
 ticket = "daaw"
 +++
 
