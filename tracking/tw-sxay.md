@@ -2,11 +2,14 @@
 id = "tw-sxay"
 title = "Admin: show the last 5 scheduled backups and whether each worked"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T19:09:42.842Z"
-updated_at = "2026-12-19T19:54:12.320867Z"
+updated_at = "2026-12-19T19:57:41.919976Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:admin-backups",
+]
 priority = "low"
 priority_at = "2026-12-19T19:09:46.056056Z"
 ticket = "sxay"
