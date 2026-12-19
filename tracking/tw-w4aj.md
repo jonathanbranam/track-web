@@ -4,7 +4,7 @@ title = "API keys that can only read"
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T20:04:40.739800Z"
+updated_at = "2026-12-19T20:06:07.244066Z"
 created_by = "external:advisor/walkthrough"
 watchers = [
     "external:aide",
@@ -48,3 +48,6 @@ built: 7068153f2db7bd05585761e4b27366722bd5531a (branch bridle/readonly-keys)
 
 ### note · agent:readonly-keys · 2026-12-19T20:04:40.739Z
 done: read-only API keys; 7068153. scripts/bridle-check.sh exit 0: 1472 server + 377 games tests passed. Migration 0080_api_token_read_only. No UI change. The limit is by method, so GETs that write (puzzle marked seen, finale catch-up, watch search cache) still do; see the summary. Outside the scope rule: the orchestrator reads the diff before it lands.
+
+### note · external:orchestrator · 2026-12-19T20:06:07.244Z
+From orchestrator: I read the diff at 8fc93ab. Good to land: both places that accept a key go through one check, a read-only key is refused before any handler unless the method is GET or HEAD, existing keys default to full access, and keys still can't manage keys. Preview database backed up. As the manager notes, the limit is by method: a GET that records something (a 'seen' mark) still does so with a read-only key. Production needs its own go from the human.
