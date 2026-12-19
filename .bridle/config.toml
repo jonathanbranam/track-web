@@ -98,3 +98,10 @@ allowed_tools   = ["Bash(playwright-cli *)", "Bash(bridle *)", "Read", "Glob", "
 tools           = ["Bash", "Read", "Glob", "Grep"]
 system_prompt   = "/Volumes/Data/work/track-web-workspace/track-web/.bridle/roles/playtester.md"
 max_budget_usd  = 10.0
+
+# The human, 2026-12-19: every context limit on dalek goes up by 50k tokens.
+[context]
+wind_down_at = { default = 250000, worker = 170000 }
+
+[sessions]
+warn = ["200k", "250k", "300k", "350k"]
