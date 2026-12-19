@@ -25,11 +25,15 @@ On the GIFTNET Terminal (the TV board, `/terminal`): a new screen with the puzzl
 
 > Let's go ahead and add a pause button to the GiftNet terminal as well, but after, say, 5 minutes on one page, it begins switching pages again.
 
+> And all of this is just for the page that's visible now, the one that shows the leaderboard things, not for the finale.
+
 ### Today
 
 `client-xmas/src/terminal/Board.tsx` turns three panels every 20 seconds and takes no input; `src/routes/xmasTerminal.ts` builds the board from an allow-list, with nothing about story puzzles.
 
 ### What to build
+
+Only the status board (`client-xmas/src/terminal/Board.tsx`). The finale's TV screens (`client-xmas/src/finale/`) don't change: no puzzles screen, buttons or keys there.
 
 **1. The puzzles screen**, a fourth panel in the rotation:
 
