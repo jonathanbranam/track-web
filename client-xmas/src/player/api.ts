@@ -20,6 +20,7 @@ export interface Phase {
   typeCode?: boolean
   /** Development only, while a fake today is set. */
   devToday?: string
+  devTime?: string
 }
 
 export async function recordScan(publicId: string, viewAs?: number): Promise<ScanResult> {
@@ -44,7 +45,7 @@ export async function getPhase(viewAs?: number): Promise<Phase> {
   const res = await fetch(`/api/xmas/phase${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   const phase = (await res.json()) as Phase
-  publishDevToday(phase.devToday ?? null)
+  publishDevToday(phase.devToday ?? null, phase.devTime ?? null)
   return phase
 }
 

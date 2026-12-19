@@ -31,6 +31,8 @@ export interface ConnPuzzle {
   solved: boolean
   failed: boolean
   retryAt: string | null
+  /** The server's fake clock, only under a fake today (development). */
+  devNow?: string
   playable: boolean
   clue: string | null
   solvedBy: string[]

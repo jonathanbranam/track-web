@@ -17,7 +17,10 @@ const MARK_SELECT = 'SELECT word_id AS wordId, user_id AS userId, kind'
 const toWord = (row: WordRow): XmasWord => ({ ...row, rudyLies: row.rudyLies === 1, used: row.used === 1 })
 
 export class SqliteXmasWordRepository implements IXmasWordRepository {
-  constructor(private db: Database.Database) {}
+  constructor(
+    private db: Database.Database,
+    private now: () => string
+  ) {}
 
   listWords(): XmasWord[] {
     return (this.db.prepare(`${WORD_SELECT} ORDER BY date`).all() as WordRow[]).map(toWord)
@@ -76,7 +79,7 @@ export class SqliteXmasWordRepository implements IXmasWordRepository {
   }
 
   addGuess(wordId: number, userId: number, guess: string): void {
-    this.db.prepare('INSERT INTO xmas_word_guesses (word_id, user_id, guess) VALUES (?, ?, ?)').run(wordId, userId, guess)
+    this.db.prepare('INSERT INTO xmas_word_guesses (word_id, user_id, guess, created_at) VALUES (?, ?, ?, ?)').run(wordId, userId, guess, this.now())
   }
 
   countRetries(wordId: number, userId: number): number {
@@ -96,9 +99,9 @@ export class SqliteXmasWordRepository implements IXmasWordRepository {
 
   grant(wordId: number, userIds: number[], kind: XmasGrantKind): void {
     const insert = this.db.prepare(`INSERT OR IGNORE INTO xmas_word_grants (word_id, user_id, kind, granted_at)
-      VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
+      VALUES (?, ?, ?, ?)`)
     this.db.transaction(() => {
-      for (const userId of userIds) insert.run(wordId, userId, kind)
+      for (const userId of userIds) insert.run(wordId, userId, kind, this.now())
     })()
   }
 
@@ -113,7 +116,7 @@ export class SqliteXmasWordRepository implements IXmasWordRepository {
   }
 
   addVisit(userId: number, opened: boolean): void {
-    this.db.prepare('INSERT INTO xmas_visits (user_id, opened) VALUES (?, ?)').run(userId, opened ? 1 : 0)
+    this.db.prepare('INSERT INTO xmas_visits (user_id, opened, created_at) VALUES (?, ?, ?)').run(userId, opened ? 1 : 0, this.now())
   }
 
   listVisits(): XmasVisit[] {

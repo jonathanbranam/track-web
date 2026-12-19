@@ -1497,11 +1497,20 @@ export interface IXmasFinaleRepository {
   clearRuns(): void
 }
 
+export interface XmasDevToday {
+  /** The xmas date (YYYY-MM-DD). */
+  date: string
+  /** The Eastern time of day it was set to ('HH:mm'), or null for the real time of day. */
+  time: string | null
+  /** With a time: the fake clock minus the real one, so that it runs on. Null without. */
+  offsetMs: number | null
+}
+
 export interface IXmasDevTodayRepository {
-  /** The stored fake today (YYYY-MM-DD), or null. */
-  get(): string | null
+  /** The stored fake today, or null. */
+  get(): XmasDevToday | null
   /** Null returns to the real date. */
-  save(date: string | null): void
+  save(value: XmasDevToday | null): void
 }
 
 export interface IXmasRepository {
@@ -1574,7 +1583,8 @@ export interface IXmasRepository {
   /** Whether making `openAfter` come before gift `id` would loop back to `id`. */
   openAfterLoops(id: number, openAfter: number): boolean
   /** Marks gifts opened now by this user; one already opened keeps its mark. */
-  markOpened(ids: number[], userId: number): void
+  /** `at` is the site's clock unless given. */
+  markOpened(ids: number[], userId: number, at?: string): void
   /** Clears opened at and by; null when there is no such gift. */
   clearOpened(id: number): XmasGift | null
   /** Which entries are new, and which duplicate a gift (or an earlier entry) by name and recipient. */

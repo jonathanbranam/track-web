@@ -37,6 +37,7 @@ export default function SystemSettingsPage() {
   const [stage, setStage] = useState(1)
   // Undefined outside development: then there is no control.
   const [devToday, setDevToday] = useState<string | null>()
+  const [devTime, setDevTime] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -53,6 +54,7 @@ export default function SystemSettingsPage() {
       (r) => {
         show(r)
         setDevToday(r.devToday)
+        setDevTime(r.devTime ?? null)
       },
       (e: Error) => setMessage(e.message)
     )
@@ -121,8 +123,10 @@ export default function SystemSettingsPage() {
       {devToday !== undefined && (
         <DevToday
           saved={devToday}
-          onSaved={(date) => {
+          savedTime={devTime}
+          onSaved={(date, time) => {
             setDevToday(date)
+            setDevTime(time)
             // Only the stage, so unsaved edits in the form stay.
             adminApi.system().then(
               (r) => setStage(r.stage),

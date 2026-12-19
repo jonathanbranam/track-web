@@ -28,7 +28,10 @@ const CLUE_SELECT = `
     FROM xmas_clues`
 
 export class SqliteXmasGameRepository implements IXmasGameRepository {
-  constructor(private db: Database.Database) {}
+  constructor(
+    private db: Database.Database,
+    private now: () => string
+  ) {}
 
   getSettings(): XmasGameSettings {
     const data = this.db.prepare('SELECT data FROM xmas_game_settings WHERE id = 1').pluck().get() as string | undefined
@@ -143,9 +146,9 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
   }
 
   addFinds(clueId: number, userIds: number[], source: XmasFindSource): void {
-    const insert = this.db.prepare('INSERT OR IGNORE INTO xmas_clue_finds (clue_id, user_id, source) VALUES (?, ?, ?)')
+    const insert = this.db.prepare('INSERT OR IGNORE INTO xmas_clue_finds (clue_id, user_id, source, created_at) VALUES (?, ?, ?, ?)')
     this.db.transaction(() => {
-      for (const userId of userIds) insert.run(clueId, userId, source)
+      for (const userId of userIds) insert.run(clueId, userId, source, this.now())
     })()
   }
 
@@ -156,7 +159,7 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
   }
 
   addAttempt(clueId: number, userId: number, answer: string): void {
-    this.db.prepare('INSERT INTO xmas_clue_attempts (clue_id, user_id, answer) VALUES (?, ?, ?)').run(clueId, userId, answer)
+    this.db.prepare('INSERT INTO xmas_clue_attempts (clue_id, user_id, answer, created_at) VALUES (?, ?, ?, ?)').run(clueId, userId, answer, this.now())
   }
 
   listSeen(userId: number): { clueId: number; state: XmasSeenState }[] {

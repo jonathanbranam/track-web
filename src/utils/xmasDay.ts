@@ -19,6 +19,13 @@ export function xmasDate(at: Date = new Date()): string {
 /** When an xmas date begins, as ISO 8601 UTC. */
 export const xmasDayStart = (date: string): string => fromZonedTime(`${date}T${DAY_START}:00`, ZONE).toISOString()
 
+/** The instant 'HH:mm' Eastern names within an xmas date: before 6 AM is the next calendar morning. */
+export const xmasInstant = (date: string, time: string): Date =>
+  fromZonedTime(`${time < DAY_START ? addDays(date, 1) : date}T${time}:00`, ZONE)
+
+/** The Eastern time of day of an instant, as 'HH:mm'. */
+export const easternClock = (at: Date): string => formatInTimeZone(at, ZONE, 'HH:mm')
+
 /** The instant with this Eastern time of day that falls on an xmas date. */
 export function atTimeOfDay(date: string, time: Date): Date {
   const clock = formatInTimeZone(time, ZONE, 'HH:mm:ss.SSS')

@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3'
 import { XMAS_PAPERS, normalizeXmasPaper } from '../../utils/xmasPapers.js'
 import { addDays, xmasDate, xmasDayStart } from '../../utils/xmasDay.js'
+import { xmasNow } from '../../utils/xmasClock'
 import type {
   IXmasRepository,
   XmasArmed,
@@ -93,13 +94,15 @@ export class SqliteXmasRepository implements IXmasRepository {
   readonly mysteries: SqliteXmasMysteryRepository
 
   constructor(private db: Database.Database) {
-    this.words = new SqliteXmasWordRepository(db)
-    this.game = new SqliteXmasGameRepository(db)
-    this.connections = new SqliteXmasConnectionsRepository(db)
-    this.snowflakes = new SqliteXmasSnowflakeRepository(db)
+    // What players do is stamped by the site's clock, which development can fake.
+    const now = () => xmasNow(this).toISOString()
+    this.words = new SqliteXmasWordRepository(db, now)
+    this.game = new SqliteXmasGameRepository(db, now)
+    this.connections = new SqliteXmasConnectionsRepository(db, now)
+    this.snowflakes = new SqliteXmasSnowflakeRepository(db, now)
     this.calendar = new SqliteXmasCalendarRepository(db)
     this.terminal = new SqliteXmasTerminalRepository(db)
-    this.tags = new SqliteXmasTagRepository(db)
+    this.tags = new SqliteXmasTagRepository(db, now)
     this.finale = new SqliteXmasFinaleRepository(db)
     this.devToday = new SqliteXmasDevTodayRepository(db)
     this.mysteries = new SqliteXmasMysteryRepository(db, () => (this.listFamily() ?? []).map((p) => p.userId))
@@ -409,13 +412,13 @@ export class SqliteXmasRepository implements IXmasRepository {
     return false
   }
 
-  markOpened(ids: number[], userId: number): void {
+  markOpened(ids: number[], userId: number, at: string = xmasNow(this).toISOString()): void {
     const open = this.db.prepare(
-      `UPDATE xmas_gifts SET opened_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), opened_by = ?,
+      `UPDATE xmas_gifts SET opened_at = ?, opened_by = ?,
               updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
         WHERE id = ? AND opened_at IS NULL`
     )
-    this.db.transaction(() => ids.forEach((id) => open.run(userId, id)))()
+    this.db.transaction(() => ids.forEach((id) => open.run(at, userId, id)))()
   }
 
   clearOpened(id: number): XmasGift | null {
@@ -570,7 +573,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     const gift = this.getGiftByPublicId(publicId)
     if (!gift || gift.retired) return null
     // One stored scan per player per gift per xmas day (6 AM ET); the earliest is kept.
-    const now = new Date()
+    const now = xmasNow(this)
     const today = xmasDate(now)
     const [startUtc, endUtc] = [xmasDayStart(today), xmasDayStart(addDays(today, 1))]
     const seen = this.db

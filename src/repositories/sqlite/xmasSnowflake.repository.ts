@@ -21,7 +21,10 @@ const toPuzzle = (row: PuzzleRow): XmasSnowflake => ({
 })
 
 export class SqliteXmasSnowflakeRepository implements IXmasSnowflakeRepository {
-  constructor(private db: Database.Database) {}
+  constructor(
+    private db: Database.Database,
+    private now: () => string
+  ) {}
 
   listPuzzles(): XmasSnowflake[] {
     return (this.db.prepare(`${PUZZLE_SELECT} ORDER BY date DESC`).all() as PuzzleRow[]).map(toPuzzle)
@@ -52,8 +55,8 @@ export class SqliteXmasSnowflakeRepository implements IXmasSnowflakeRepository {
 
   addFind(date: string, userId: number, word: string): void {
     this.db
-      .prepare('INSERT OR IGNORE INTO xmas_snowflake_finds (date, user_id, word) VALUES (?, ?, ?)')
-      .run(date, userId, word)
+      .prepare('INSERT OR IGNORE INTO xmas_snowflake_finds (date, user_id, word, created_at) VALUES (?, ?, ?, ?)')
+      .run(date, userId, word, this.now())
   }
 
   listHints(date: string): XmasSnowflakeHint[] {

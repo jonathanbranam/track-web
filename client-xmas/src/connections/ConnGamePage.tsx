@@ -32,6 +32,8 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
   const [flicker, setFlicker] = useState<{ word: string; as: string }>()
   const [corrupt, setCorrupt] = useState<string>()
   const [now, setNow] = useState(Date.now())
+  // How far the server's fake clock is from the page's (development only).
+  const skew = useMemo(() => (puzzle?.devNow ? Date.parse(puzzle.devNow) - Date.now() : 0), [puzzle])
   const [busy, setBusy] = useState(false)
   const corrupted = useRef(false)
   const [guard] = useState(tapGuard)
@@ -186,7 +188,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
     setBusy(false)
   }
 
-  const wait = puzzle.retryAt ? Math.max(0, Math.ceil((Date.parse(puzzle.retryAt) - now) / 1000)) : 0
+  const wait = puzzle.retryAt ? Math.max(0, Math.ceil((Date.parse(puzzle.retryAt) - now - skew) / 1000)) : 0
   const button = 'flex-1 rounded-lg border border-gray-500 py-3 font-bold disabled:opacity-40'
 
   return (

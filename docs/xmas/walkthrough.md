@@ -70,8 +70,8 @@ any later day's game.
 
 - Production's content, which is loaded separately. A comparison waits for read-only keys
   (tw-w4aj).
-- The moment a day opens, and the sharing delay from 12/23. Both need a fake time of day
-  (tw-hvpu).
+- The moment a day opens, and the sharing delay from 12/23: `walk.py` moves only the date. The
+  fake today now takes a time too (`{"date": ..., "time": "05:59"}`, tw-hvpu) for checking them.
 - Scanning real tags with a phone, the TV, and how it feels on an iPhone.
 
 ## Runs

@@ -9,7 +9,7 @@ import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
 import { parseXmasCode } from '../utils/xmasCode'
 import { parseXmasStatus, XMAS_EVERYONE, XMAS_STATUSES } from '../utils/xmasStatus'
 import { XMAS_PHASES, XMAS_STAGES, XMAS_THEMES, xmasStage, type XmasStage } from '../utils/xmasSystem'
-import { fakeToday, xmasNow } from '../utils/xmasClock'
+import { fakeTime, fakeToday, xmasNow } from '../utils/xmasClock'
 import { xmasDate } from '../utils/xmasDay'
 import { env } from '../env'
 import { addXmasDevTodayRoutes } from './xmasDevToday'
@@ -183,13 +183,21 @@ export function createXmasRouter(
     })
   }
 
+  // What the admin set, for the System screen's control.
+  const devSetting = () => {
+    const fake = xmasRepo.devToday.get()
+    return { devToday: fake?.date ?? null, ...(fake?.time && { devTime: fake.time }) }
+  }
+
   router.get('/phase', (c) => {
     // For the banner on every screen; the field is absent without a fake date.
     const devToday = fakeToday(xmasRepo)
+    const devTime = fakeTime(xmasRepo)
     return c.json({
       live: isLive(),
       opening: xmasRepo.getSystemSettings().phase === 'opening',
       ...(devToday && { devToday }),
+      ...(devTime && { devTime }),
       // Absent unless the finale is on and the caller plays in it.
       ...(playsFinale(xmasRepo, c.get('userId')) && { finale: true }),
       // Only one's own (or the viewed player's): nobody is told who else has it.
@@ -278,7 +286,7 @@ export function createXmasRouter(
 
   router.get('/admin/system', (c) =>
     // `devToday` is there (null or a date) only in development: the page shows its control by it.
-    c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage(), ...(env.isDev && { devToday: fakeToday(xmasRepo) }) })
+    c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage(), ...(env.isDev && devSetting()) })
   )
 
   router.put('/admin/system', validate(systemSchema), (c) => {
@@ -561,7 +569,8 @@ export function createXmasRouter(
   router.post('/admin/gifts/:id/opened', (c) => {
     const id = giftId(c)
     if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
-    xmasRepo.markOpened([id], c.get('userId'))
+    // An admin's edit time: the real clock.
+    xmasRepo.markOpened([id], c.get('userId'), new Date().toISOString())
     const gift = xmasRepo.getGift(id)
     if (!gift) return c.json({ error: 'No such gift' }, 404)
     return c.json({ gift: adminGift(gift) })

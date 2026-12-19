@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas, development only: the fake today takes a time of day (`time` on `PUT /api/xmas/admin/dev/today`, a field on System), the clock runs on from it, and what players do is stamped at the fake time. Production is unchanged (tw-hvpu).
 - Xmas (tw-2ese): a per-player System setting adds a "Type a code" box for someone without a phone, and `/clue` is an "Enter Clue ID" page (migration 0078).
 - Xmas: a typed question can have several right answers (`answers` on the clue API, one per line on the Clues screen); any solves it and solvers are shown only the first. The single `answer` still works.
 - Xmas: a typed question, or a tag puzzle, can open after a story puzzle: each player gets it once they have solved that puzzle, however it was solved. `opensAfter: { type: "mystery", id }` on the admin clue and tag puzzle routes, and a select on the Clues screen; migration 0077 (tw-9hyp).

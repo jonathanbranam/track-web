@@ -8,7 +8,7 @@ import type { AppEnv } from '../types'
 import { clueSorting } from '../utils/xmasMysteries'
 import { board, gridNames, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
 import { earliest, sharedAt } from '../utils/xmasGame'
-import { xmasNow } from '../utils/xmasClock'
+import { fakeToday, xmasNow } from '../utils/xmasClock'
 import { env } from '../env'
 import { xmasDate, xmasDayStart } from '../utils/xmasDay'
 
@@ -143,6 +143,8 @@ export function addXmasConnectionsRoutes(
       failed: s.failed,
       retryAt:
         s.failed && last ? new Date(Date.parse(last.createdAt) + puzzle.retryMinutes * 60_000).toISOString() : null,
+      // Only under a fake today (development): the clock the page counts down by.
+      ...(fakeToday(xmasRepo) !== null && { devNow: xmasNow(xmasRepo).toISOString() }),
     }
   }
 
@@ -258,7 +260,7 @@ export function addXmasConnectionsRoutes(
     if (refusal) return refusal
     const { retryAt } = view(puzzle, userId)
     if (!retryAt) return c.json({ error: 'There is nothing to retry' }, 409)
-    if (Date.parse(retryAt) > Date.now()) return c.json({ error: 'Not yet: Rudy is still locking you out' }, 409)
+    if (Date.parse(retryAt) > xmasNow(xmasRepo).getTime()) return c.json({ error: 'Not yet: Rudy is still locking you out' }, 409)
     repo.addGuess(puzzle.id, userId, null, null)
     return c.json({ puzzle: view(puzzle, userId) }, 201)
   })
@@ -314,7 +316,7 @@ export function addXmasConnectionsRoutes(
     const userId = c.get('userId')
     const made: XmasConnGuess[] = []
     const add = (words: string[] | null, level: number | null) =>
-      made.push({ puzzleId: puzzle.id, userId, words, level, createdAt: new Date().toISOString() })
+      made.push({ puzzleId: puzzle.id, userId, words, level, createdAt: xmasNow(xmasRepo).toISOString() })
     let result: 'right' | 'one-away' | 'wrong' | null = null
     for (const words of c.req.valid('json').guesses) {
       const s = board(made)

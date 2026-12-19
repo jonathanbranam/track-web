@@ -13,7 +13,10 @@ interface TagRow {
 }
 
 export class SqliteXmasTagRepository implements IXmasTagRepository {
-  constructor(private db: Database.Database) {}
+  constructor(
+    private db: Database.Database,
+    private now: () => string
+  ) {}
 
   listTags(): XmasClueTag[] {
     const rows = this.db
@@ -120,7 +123,7 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
   recordOpen(publicId: string, userId: number, outcome: XmasTagOutcome): void {
     this.db
       .prepare('INSERT INTO xmas_tag_opens (public_id, user_id, outcome, opened_at) VALUES (?, ?, ?, ?)')
-      .run(publicId.toLowerCase(), userId, outcome, new Date().toISOString())
+      .run(publicId.toLowerCase(), userId, outcome, this.now())
   }
 
   listSeen(userId: number): number[] {

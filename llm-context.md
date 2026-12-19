@@ -184,10 +184,10 @@ reset '{"who":5,"what":"all","item":{"gift":"AB12"}}'       # undo one present
 ```
 
 #### Fake today (development only)
-`GET|PUT|DELETE /api/xmas/admin/dev/today` previews other days: `PUT {"date":"2026-12-20"}` sets the site's "today", `DELETE` (or `{"date":null}`) returns to the real date; each answers `{"date":...}`. Same auth, base URL and development-only 404 as the reset above; the System screen has the same control. The time of day stays real (a 9 AM clue unlocks at 9 AM), and the fake date D always means xmas day D, also between midnight and 6 AM. Stored timestamps stay real. It changes no content and no history, so it needs no reset.
+`GET|PUT|DELETE /api/xmas/admin/dev/today` previews other days and times: `PUT {"date":"2026-12-20"}` sets the site's "today", `PUT {"date":"2026-12-19","time":"05:59"}` also sets the Eastern time of day, `DELETE` (or `{"date":null}`) returns to the real date and clears both; each answers `{"date":...,"time":...}`. Same auth, base URL and development-only 404 as the reset above; the System screen has the same control. Date D is xmas day D (6 AM to 5:59 AM the next morning), so a time before 06:00 falls on the next calendar date: to see the minute before 12/20 opens, set 2026-12-19 and 05:59. With a time, the clock runs on from it (a minute later it is 6:00 on the 20th); without one, the time of day stays real. While a fake date is set, what players do (scans, guesses and retries, finds, hints, clue-tag opens, attempts, visits, solves) is stamped from the fake clock, and the share delay, once-a-day scans and Connections retry wait use it too. Sessions, "Scan tag now", finale timers, the Terminal pass and admin edit times stay real. Setting it changes no content and no history; moving it back leaves later stamps in place until a reset.
 
 ```bash
-curl -H "$H" -H 'Content-Type: application/json' -X PUT http://localhost:3100/api/xmas/admin/dev/today -d '{"date":"2026-12-20"}'
+curl -H "$H" -H 'Content-Type: application/json' -X PUT http://localhost:3100/api/xmas/admin/dev/today -d '{"date":"2026-12-19","time":"05:59"}'
 curl -H "$H" -X DELETE http://localhost:3100/api/xmas/admin/dev/today
 ```
 

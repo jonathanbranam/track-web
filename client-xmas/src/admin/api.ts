@@ -386,8 +386,9 @@ export const adminApi = {
   saveCustomWords: (words: string[]) => request<AdminWords>('/custom-words', 'PUT', { words }),
   activity: () => request<{ players: PlayerActivity[] }>('/activity'),
   // `devToday` comes only from a development server.
-  system: () => request<{ settings: SystemSettings; stage: number; devToday?: string | null }>('/system'),
-  setDevToday: (date: string | null) => request<{ date: string | null }>('/dev/today', 'PUT', { date }),
+  system: () => request<{ settings: SystemSettings; stage: number; devToday?: string | null; devTime?: string }>('/system'),
+  setDevToday: (date: string | null, time: string | null = null) =>
+    request<{ date: string | null; time: string | null }>('/dev/today', 'PUT', { date, time }),
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
   setPhase: (phase: Phase) => request<{ settings: SystemSettings; stage: number }>('/phase', 'PUT', { phase }),

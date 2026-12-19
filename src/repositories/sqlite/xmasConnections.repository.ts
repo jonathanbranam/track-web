@@ -26,7 +26,10 @@ const toPuzzle = (row: PuzzleRow): XmasConnPuzzle => ({
 const MARK_SELECT = 'SELECT puzzle_id AS puzzleId, user_id AS userId, kind'
 
 export class SqliteXmasConnectionsRepository implements IXmasConnectionsRepository {
-  constructor(private db: Database.Database) {}
+  constructor(
+    private db: Database.Database,
+    private now: () => string
+  ) {}
 
   listPuzzles(): XmasConnPuzzle[] {
     return (this.db.prepare(`${PUZZLE_SELECT} ORDER BY release_date, id`).all() as PuzzleRow[]).map(toPuzzle)
@@ -86,8 +89,8 @@ export class SqliteXmasConnectionsRepository implements IXmasConnectionsReposito
 
   addGuess(puzzleId: number, userId: number, words: string[] | null, level: number | null): void {
     this.db
-      .prepare('INSERT INTO xmas_conn_guesses (puzzle_id, user_id, words, level) VALUES (?, ?, ?, ?)')
-      .run(puzzleId, userId, words && JSON.stringify(words), level)
+      .prepare('INSERT INTO xmas_conn_guesses (puzzle_id, user_id, words, level, created_at) VALUES (?, ?, ?, ?, ?)')
+      .run(puzzleId, userId, words && JSON.stringify(words), level, this.now())
   }
 
   listGrants(): XmasConnGrant[] {
@@ -96,9 +99,9 @@ export class SqliteXmasConnectionsRepository implements IXmasConnectionsReposito
 
   grant(puzzleId: number, userIds: number[], kind: XmasGrantKind): void {
     const insert = this.db.prepare(`INSERT OR IGNORE INTO xmas_conn_grants (puzzle_id, user_id, kind, granted_at)
-      VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
+      VALUES (?, ?, ?, ?)`)
     this.db.transaction(() => {
-      for (const userId of userIds) insert.run(puzzleId, userId, kind)
+      for (const userId of userIds) insert.run(puzzleId, userId, kind, this.now())
     })()
   }
 

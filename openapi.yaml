@@ -5581,7 +5581,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "settings and stage; in development also devToday (the fake today, or null)" }
+        "200": { description: "settings and stage; in development also devToday (the fake today as set, or null) and devTime (HH:mm, when one is set)" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
     put:
@@ -5706,7 +5706,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ live: boolean, opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set. finale: true only while the finale is on and the caller is a family player" }
+        "200": { description: "{ live: boolean, opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set, and devTime (HH:mm, what the fake clock reads) when a time was set. finale: true only while the finale is on and the caller is a family player" }
         "401": { description: Not logged in }
 
   /api/xmas/play:
@@ -6816,7 +6816,7 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
       responses:
-        "200": { description: "The player view: tiles, found groups only, lostTile (stand-in for a broken tile's word, or null), mistakes, solved, failed, retryAt, clue, solvedBy, easier (this player's own easier mode: Rudy never shuffles the board on his own)" }
+        "200": { description: "The player view: tiles, found groups only, lostTile (stand-in for a broken tile's word, or null), mistakes, solved, failed, retryAt, devNow (development only, under a fake today: the fake clock to count down by), clue, solvedBy, easier (this player's own easier mode: Rudy never shuffles the board on his own)" }
         "403": { description: "Not in the family" }
         "404": { description: "No such puzzle for this player" }
 
@@ -7160,7 +7160,7 @@ paths:
   /api/xmas/admin/dev/today:
     get:
       tags: [Xmas]
-      summary: 'Development only (NODE_ENV=development, else 404): the fake today, null when unset (admin)'
+      summary: 'Development only (NODE_ENV=development, else 404): the fake today and the time of day set with it, null when unset (admin)'
       operationId: getXmasDevToday
       security:
         - cookieAuth: []
@@ -7170,7 +7170,11 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { type: object, properties: { date: { type: string, format: date, nullable: true } } }
+              schema:
+                type: object
+                properties:
+                  date: { type: string, format: date, nullable: true }
+                  time: { type: string, nullable: true, description: 'HH:mm Eastern, as set' }
         '403': { description: Not allowed }
         '404': { description: Not a development server }
     put:
@@ -7190,11 +7194,16 @@ paths:
               additionalProperties: false
               properties:
                 date: { type: string, format: date, nullable: true }
+                time:
+                  type: string
+                  nullable: true
+                  pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+                  description: 'Eastern time of day within that xmas day (before 06:00 is the next calendar morning); the clock runs on from it. Only with a date.'
       responses:
-        '200': { description: 'OK, answers { date }' }
+        '200': { description: 'OK, answers { date, time }' }
         '403': { description: Not allowed }
         '404': { description: Not a development server }
-        '422': { description: Invalid date }
+        '422': { description: 'Invalid date or time, or a time without a date' }
     delete:
       tags: [Xmas]
       summary: 'Development only: return to the real date (admin)'
@@ -7203,7 +7212,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        '200': { description: 'OK, answers { date: null }' }
+        '200': { description: 'OK, answers { date: null, time: null }' }
         '403': { description: Not allowed }
         '404': { description: Not a development server }
 

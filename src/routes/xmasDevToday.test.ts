@@ -103,8 +103,8 @@ describe('xmas development-only fake today', () => {
   it('moves every date the player sees, keeping the real time of day, and back', async () => {
     expect(await seen()).toEqual(onThe14th)
 
-    expect(await admin(PATH, 'PUT', { date: '2026-12-21' })).toEqual({ date: '2026-12-21' })
-    expect(await admin(PATH)).toEqual({ date: '2026-12-21' })
+    expect(await admin(PATH, 'PUT', { date: '2026-12-21' })).toEqual({ date: '2026-12-21', time: null })
+    expect(await admin(PATH)).toEqual({ date: '2026-12-21', time: null })
     expect(xmasNow(repo).toISOString()).toBe('2026-12-21T15:00:00.000Z')
     expect(await seen()).toEqual({
       stage: 3,
@@ -119,12 +119,12 @@ describe('xmas development-only fake today', () => {
     expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, opening: false, devToday: '2026-12-21' })
     expect(await admin('/api/xmas/admin/system')).toMatchObject({ stage: 3, devToday: '2026-12-21' })
 
-    expect(await admin(PATH, 'DELETE')).toEqual({ date: null })
+    expect(await admin(PATH, 'DELETE')).toEqual({ date: null, time: null })
     expect(await seen()).toEqual(onThe14th)
     expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, opening: false })
 
     await admin(PATH, 'PUT', { date: '2026-12-21' })
-    expect(await admin(PATH, 'PUT', { date: null })).toEqual({ date: null })
+    expect(await admin(PATH, 'PUT', { date: null })).toEqual({ date: null, time: null })
   })
 
   it('keeps a not-before time of day on the fake date', async () => {
@@ -156,7 +156,7 @@ describe('xmas development-only fake today', () => {
   })
 
   it.each(['production', 'test', undefined])('ignores a stored fake date when NODE_ENV is %s', async (nodeEnv) => {
-    repo.devToday.save('2026-12-21')
+    repo.devToday.save({ date: '2026-12-21', time: null, offsetMs: null })
     vi.stubEnv('NODE_ENV', nodeEnv as string)
 
     expect(fakeToday(repo)).toBeNull()
@@ -170,7 +170,7 @@ describe('xmas development-only fake today', () => {
     expect((await call(PATH, 'PUT', { date: 'nonsense' })).status).toBe(404)
     expect((await call(PATH, 'DELETE')).status).toBe(404)
     // Nothing was changed either.
-    expect(repo.devToday.get()).toBe('2026-12-21')
+    expect(repo.devToday.get()).toMatchObject({ date: '2026-12-21' })
   })
 
   it('opens the password, a grid, a snowflake, the calendar day and a stage at 6 AM Eastern', async () => {
@@ -203,5 +203,177 @@ describe('xmas development-only fake today', () => {
     expect(await kinds('2026-12-18')).toContain('clue')
     expect(await kinds('2026-12-19')).not.toContain('clue')
     vi.setSystemTime(new Date(REAL))
+  })
+
+  /** A POST as the player. */
+  const play = async (path: string, body?: unknown) => {
+    const res = await app.request(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: samCookie },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    return { status: res.status, body: (await res.json()) as any }
+  }
+  const samsId = () => userRepo.findByEmail('sam@example.com')!.id
+  const stamps = (table: string, column = 'created_at') =>
+    db.prepare(`SELECT ${column} FROM ${table} WHERE user_id = ? ORDER BY rowid`).pluck().all(samsId()) as string[]
+  const setClock = (date: string, time: string) => admin(PATH, 'PUT', { date, time })
+  /** Real time passing. */
+  const wait = (ms: number) => vi.setSystemTime(new Date(Date.now() + ms))
+  const FOURS = ['abcd', 'efgh', 'ijkl', 'mnop'].map((letters) => [...letters].map((l) => `${l}one`))
+  const grid = (date: string, retryMinutes = 0) => {
+    repo.connections.savePuzzle(null, {
+      releaseDate: date,
+      needsStart: false,
+      unlock: null,
+      retryMinutes,
+      groups: FOURS.map((words, i) => ({ name: `g${i}`, words })),
+      brokenWord: null,
+    } as any)
+    return Math.max(...repo.connections.listPuzzles().map((p) => p.id))
+  }
+
+  it('takes a time of day within the xmas day and runs on from it', async () => {
+    vi.setSystemTime(new Date(REAL))
+    expect(await setClock('2026-12-20', '05:59')).toEqual({ date: '2026-12-20', time: '05:59' })
+    // Before 6 AM is the next calendar morning.
+    expect(xmasNow(repo).toISOString()).toBe('2026-12-21T10:59:00.000Z')
+    expect((await sam('/api/xmas/phase')).body).toMatchObject({ devToday: '2026-12-20', devTime: '05:59' })
+    wait(60_000)
+    expect(xmasNow(repo).toISOString()).toBe('2026-12-21T11:00:00.000Z')
+    expect((await sam('/api/xmas/phase')).body).toMatchObject({ devToday: '2026-12-21', devTime: '06:00' })
+    expect((await sam('/api/xmas/words')).body.today).toBe('2026-12-21')
+    // The control still shows what was set.
+    expect(await admin(PATH)).toEqual({ date: '2026-12-20', time: '05:59' })
+    expect(await admin('/api/xmas/admin/system')).toMatchObject({ devToday: '2026-12-20', devTime: '05:59' })
+
+    // A date alone goes back to the real time of day.
+    await admin(PATH, 'PUT', { date: '2026-12-20' })
+    expect(xmasNow(repo).toISOString()).toBe('2026-12-20T15:01:00.000Z')
+    expect((await sam('/api/xmas/phase')).body).not.toHaveProperty('devTime')
+    await setClock('2026-12-20', '07:00')
+    expect(await admin(PATH, 'DELETE')).toEqual({ date: null, time: null })
+    vi.setSystemTime(new Date(REAL))
+    expect(xmasNow(repo).toISOString()).toBe(REAL)
+  })
+
+  it('refuses a bad time, and a time without a date', async () => {
+    for (const body of [
+      { date: '2026-12-20', time: '24:00' },
+      { date: '2026-12-20', time: '6:00' },
+      { date: '2026-12-20', time: '' },
+      { date: null, time: '06:00' },
+      { time: '06:00' },
+    ]) {
+      expect((await call(PATH, 'PUT', body)).status).toBe(422)
+    }
+    expect(repo.devToday.get()).toBeNull()
+  })
+
+  it('opens a password, a grid, a snowflake and a tag puzzle between 5:59 and 6:00', async () => {
+    const date = '2027-01-02'
+    repo.words.saveWord({ date, word: 'snowy', unlock: null, rudyLies: false })
+    const gridId = grid(date)
+    const flake = await call(`/api/xmas/admin/snowflakes/${date}`, 'PUT', {
+      letters: 'sleight', centre: 'l', words: ['sleigh'], clues: [], unlock: 'x',
+    })
+    expect(flake.status).toBeLessThan(300)
+    const tag = repo.createClueTag()
+    const made = await call('/api/xmas/admin/tag-puzzles', 'POST', {
+      name: 'star', launchAt: `${date}T06:00`, tags: [{ publicId: tag, label: 'a', correct: true, message: 'yes' }],
+    })
+    expect(made.status).toBeLessThan(300)
+    const look = async () => ({
+      word: (await sam(`/api/xmas/words/${date}`)).status,
+      grid: (await sam(`/api/xmas/connections/${gridId}`)).status,
+      snowflake: (await sam(`/api/xmas/snowflakes/${date}`)).status,
+      tag: (await play(`/api/xmas/clue-tags/${tag}`)).body.result,
+    })
+    await setClock('2027-01-01', '05:59')
+    expect(await look()).toEqual({ word: 404, grid: 404, snowflake: 404, tag: 'early' })
+    wait(60_000)
+    expect(await look()).toEqual({ word: 200, grid: 200, snowflake: 200, tag: 'right' })
+    vi.setSystemTime(new Date(REAL))
+    expect(stamps('xmas_tag_opens', 'opened_at').slice(-2)).toEqual(['2027-01-02T10:59:00.000Z', '2027-01-02T11:00:00.000Z'])
+  })
+
+  it('stamps what a player does from the fake clock', async () => {
+    await setClock('2026-12-18', '09:30')
+    const at = '2026-12-18T14:30:00.000Z'
+    const gridId = grid('2026-12-18')
+    const tag = repo.createTags(1)[0]
+    repo.createGift(tag, 'Sam', null)
+    expect((await play('/api/xmas/scans', { publicId: tag })).status).toBe(201)
+    expect((await play('/api/xmas/words/2026-12-18/guesses', { guess: 'snowy' })).status).toBe(201)
+    expect((await play(`/api/xmas/connections/${gridId}/guesses`, { words: FOURS[0] })).status).toBe(201)
+    repo.words.addVisit(samsId(), true)
+    expect(stamps('xmas_scans', 'scanned_at').at(-1)).toBe(at)
+    expect(stamps('xmas_word_guesses').at(-1)).toBe(at)
+    expect(stamps('xmas_conn_guesses').at(-1)).toBe(at)
+    expect(stamps('xmas_visits').at(-1)).toBe(at)
+  })
+
+  it('stores a scan once on each fake day', async () => {
+    const tag = repo.createTags(1)[0]
+    repo.createGift(tag, 'Sam', null)
+    const count = () => stamps('xmas_scans', 'scanned_at').length
+    const before = count()
+    await setClock('2026-12-19', '10:00')
+    await play('/api/xmas/scans', { publicId: tag })
+    await play('/api/xmas/scans', { publicId: tag })
+    await setClock('2026-12-20', '10:00')
+    await play('/api/xmas/scans', { publicId: tag })
+    expect(count() - before).toBe(2)
+  })
+
+  it('shares a solve on 12/23 only once the delay has passed on the fake clock', async () => {
+    const date = '2026-12-23'
+    repo.words.saveWord({ date, word: 'snowy', unlock: 'the clue', rudyLies: false })
+    await setClock(date, '12:00')
+    await admin('/api/xmas/admin/dev/solve', 'POST', { who: samsId(), item: { word: date } })
+    const word = repo.words.getWord(date)!
+    expect(repo.words.listGuesses().find((g) => g.wordId === word.id)!.createdAt).toBe('2026-12-23T17:00:00.000Z')
+    const kim = userRepo.createUser('kim@example.com', 'x', 'Kim').id
+    db.prepare('INSERT INTO group_members (group_id, user_id) SELECT group_id, ? FROM group_members WHERE user_id = ?').run(kim, samsId())
+    const cookie = `sid=${createTestSession(sessionRepo, kim)}`
+    const kimsClue = async () =>
+      ((await (await app.request(`/api/xmas/words/${date}`, { headers: { Cookie: cookie } })).json()) as any).puzzle.clue
+    wait(6 * 60_000)
+    expect(await kimsClue()).toBeNull()
+    wait(60_000)
+    expect(await kimsClue()).toBe('the clue')
+    vi.setSystemTime(new Date(REAL))
+  })
+
+  it('waits out a Connections retry on the fake clock', async () => {
+    const gridId = grid('2026-12-18', 10)
+    await setClock('2026-12-18', '08:00')
+    const path = `/api/xmas/connections/${gridId}`
+    // One word from each group: wrong, until the board is lost.
+    let res = { status: 200, body: {} as any }
+    for (let i = 0; i < 4; i++) res = await play(`${path}/guesses`, { words: FOURS.map((g) => g[i]) })
+    const view = (await sam(path)).body.puzzle
+    expect(view).toMatchObject({ failed: true, retryAt: '2026-12-18T13:10:00.000Z', devNow: '2026-12-18T13:00:00.000Z' })
+    wait(9 * 60_000)
+    expect((await play(`${path}/retry`)).status).toBe(409)
+    wait(60_000)
+    expect((await play(`${path}/retry`)).status).toBe(201)
+    vi.setSystemTime(new Date(REAL))
+  })
+
+  it('stamps the real time outside development, whatever is stored', async () => {
+    repo.devToday.save({ date: '2026-12-25', time: '12:00', offsetMs: 11 * 86_400_000 })
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.setSystemTime(new Date(REAL))
+    const gridId = grid('2026-12-14', 10)
+    const tag = repo.createTags(1)[0]
+    repo.createGift(tag, 'Sam', null)
+    await play('/api/xmas/scans', { publicId: tag })
+    await play(`/api/xmas/connections/${gridId}/guesses`, { words: FOURS[0] })
+    expect(stamps('xmas_scans', 'scanned_at').at(-1)).toBe(REAL)
+    expect(stamps('xmas_conn_guesses').at(-1)).toBe(REAL)
+    expect((await sam(`/api/xmas/connections/${gridId}`)).body).not.toHaveProperty('devNow')
+    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, opening: false })
+    expect((await call(PATH, 'PUT', { date: '2026-12-25', time: '06:00' })).status).toBe(404)
   })
 })

@@ -993,7 +993,9 @@ A password, grid or Snowflake that is not yet released MAY be marked. In develop
 - **THEN** the player sees nothing of it until tomorrow, and then sees it solved
 
 ### Requirement: Development-only fake today
-While the server's `NODE_ENV` is exactly `development`, the admin SHALL be able to set a fake "today" for the whole xmas site, on the System screen or with `PUT /api/xmas/admin/dev/today { date: "YYYY-MM-DD" }`, and to return to the real date ("Use real date", `DELETE`, or `{ date: null }`); `GET` answers `{ date }`, null when unset. A date that does not exist SHALL be refused (422). Every date the server decides by SHALL then be the fake one with the real Eastern time of day, taken within that day (from midnight to 5:59 AM real, on the following calendar date): the broken-system stage, Daily Word and Connections release, clue not-before times, the share date and delay, and the advent calendar (today, days left, locked days). Recorded timestamps (scans, guesses, visits, opened, unlocked) SHALL stay real, as SHALL the once-a-day rule for stored scans, the Connections retry wait and the "Scan tag now" countdown, so on a fake date on or after the share date an earlier solve counts as shared at once. While a fake date is set, every signed-in xmas screen (admin, player and View As) SHALL show a banner naming it.
+While the server's `NODE_ENV` is exactly `development`, the admin SHALL be able to set a fake "today" for the whole xmas site, with an optional Eastern time of day, on the System screen or with `PUT /api/xmas/admin/dev/today { date: "YYYY-MM-DD", time?: "HH:mm" }`, and to return to the real date ("Use real date", `DELETE`, or `{ date: null }`), which clears both; `GET` answers `{ date, time }` as set, null when unset. A date that does not exist, a bad time, or a time without a date SHALL be refused (422). A time names the instant within that xmas day (6 AM to 5:59 AM, so before 6 AM is the next calendar morning) and the fake clock SHALL run on from it, across 6 AM into the next day. With no time, the clock is the real Eastern time of day within the fake date. Every date the server decides by SHALL come from this clock: the broken-system stage, Daily Word, Connections and Snowflake release, tag puzzle and clue opening times, the share date and delay, and the advent calendar (today, days left, locked days).
+
+While a fake date is set, what players do SHALL be stamped from the same clock: present scans, password guesses and retries, Connections guesses and retries, Snowflake finds, clue-tag opens, clue finds, attempts and unlocks, presents opened, visits and story-puzzle solves, including those made by `/admin/dev/solve`. The once-a-day rule for stored scans and the Connections retry wait (on the server and in the page's countdown) SHALL use it too. Sessions, the "Scan tag now" countdown, the finale's timers, the Terminal pass and admin edit times SHALL stay on the real clock. Moving the fake clock back leaves later stamps in place; the development reset clears them. While a fake date is set, every signed-in xmas screen (admin, player and View As) SHALL show a banner naming it, and the time when one is set.
 
 Outside development these routes SHALL answer 404, the System screen SHALL show no control, there SHALL be no banner, and a stored fake date SHALL be ignored.
 
@@ -1001,9 +1003,17 @@ Outside development these routes SHALL answer 404, the System screen SHALL show 
 - **WHEN** in development the admin sets a later date
 - **THEN** players see what is released by that date and time of day, under a banner naming it
 
+#### Scenario: The minute before a day opens
+- **WHEN** in development the admin sets date 2026-12-19 and time 05:59
+- **THEN** what is released on 12/20 is not there yet, and a minute later it is
+
+#### Scenario: Stamps follow the fake clock
+- **WHEN** a player solves a game on fake date 2026-12-23 with a share delay of 7 minutes
+- **THEN** others receive the clue 7 fake minutes later, not at once
+
 #### Scenario: Stored date outside development
-- **WHEN** a fake date is stored and `NODE_ENV` is unset or `production`
-- **THEN** every response is as for the real date and the fake-date routes answer 404
+- **WHEN** a fake date or time is stored and `NODE_ENV` is unset or `production`
+- **THEN** every response is as for the real date, every stamp is the real time, and the fake-date routes answer 404
 
 ### Requirement: GIFTNET Terminal
 **App**: xmas
