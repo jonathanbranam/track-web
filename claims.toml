@@ -4,6 +4,11 @@ claimed_by = "agent:xmas-easier"
 claimed_at = "2026-12-19T20:57:39.829491Z"
 
 [[claim]]
+task = "tw-ebmj"
+claimed_by = "agent:xmas-retry"
+claimed_at = "2026-12-19T20:58:59.991471Z"
+
+[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"

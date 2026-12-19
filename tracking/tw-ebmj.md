@@ -2,11 +2,14 @@
 id = "tw-ebmj"
 title = "Xmas: Try again should look like a button"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T20:43:57.492Z"
-updated_at = "2026-12-19T20:56:26.382643Z"
+updated_at = "2026-12-19T20:58:59.991471Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-retry",
+]
 ticket = "ebmj"
 +++
 
