@@ -10,7 +10,7 @@ export interface DailyGame {
   name: string
   path: string
   released: boolean
-  /** Released, not solved and still playable; a lost one is not. */
+  /** Released and not solved. A lost one counts: it can be tried again. */
   unfinished: boolean
   /** Today's, and not opened yet. */
   newToday: boolean
@@ -21,7 +21,7 @@ export const wordGames = (today: string, puzzles: PuzzleSummary[]): DailyGame[] 
     name: puzzleDay(p.date),
     path: `/words/${p.date}`,
     released: p.playable,
-    unfinished: p.playable && !p.over,
+    unfinished: p.playable && !p.solved,
     newToday: p.date === today && p.newPuzzle,
   }))
 
@@ -30,7 +30,7 @@ export const gridGames = (puzzles: ConnSummary[]): DailyGame[] =>
     name: p.name,
     path: `/connections/${p.id}`,
     released: p.playable,
-    unfinished: p.playable && !p.solved && !p.failed,
+    unfinished: p.playable && !p.solved,
     newToday: p.today && p.newPuzzle,
   }))
 

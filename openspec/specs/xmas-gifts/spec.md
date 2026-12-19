@@ -691,14 +691,22 @@ The clue box counts every clue the player has received and not been shown, from 
 - **THEN** one box says "2 new clues. Tap to see."
 
 ### Requirement: Unfinished games on the home page
-While the games are on, the home page's three game buttons (password, Connections, Snowflake) SHALL show what is unfinished: released to the player, not solved and still playable by them. A half-done game counts; a locked (lost) password or Connections grid does not. A button with anything unfinished SHALL use the banner's alert style and say "3 unfinished", plus "NEW today" while one of today's is not opened. With exactly one unfinished it SHALL name the day ("1 unfinished: Sun, Dec 20") and open that game; otherwise it opens the game's list. With nothing unfinished it keeps the plain look and says "All done", or no line when none of that game has been released. Nothing of this is recorded as seen.
+While the games are on, the home page's three game buttons (password, Connections, Snowflake) SHALL show what is unfinished: released to the player and not solved. A half-done game counts, and so does a lost password or Connections grid, which can be tried again (a grid also while its retry wait runs). A button with anything unfinished SHALL use the banner's alert style and say "3 unfinished", plus "NEW today" while one of today's is not opened. With exactly one unfinished it SHALL name the day ("1 unfinished: Sun, Dec 20") and open that game; otherwise it opens the game's list. With nothing unfinished it keeps the plain look and says "All done", or no line when none of that game has been released. Nothing of this is recorded as seen.
 
 #### Scenario: One left
 - **WHEN** a player has solved every password but Sunday's
 - **THEN** the password button is red, names "Sun, Dec 20" and opens it
 
-#### Scenario: A locked password
-- **WHEN** a player's only unsolved password is locked
+#### Scenario: A lost password
+- **WHEN** a player's only unsolved password is lost
+- **THEN** the password button is red and opens it, where "Try again" is
+
+#### Scenario: A grid waiting to be retried
+- **WHEN** a player's only unsolved grid is lost and its retry wait is running
+- **THEN** the Connections button is red and opens it
+
+#### Scenario: All solved
+- **WHEN** a player has solved every released password
 - **THEN** the password button says "All done"
 
 ### Requirement: Word admin

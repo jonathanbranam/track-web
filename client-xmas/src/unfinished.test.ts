@@ -20,19 +20,31 @@ const flake = (date: string, over: Partial<SnowSummary> = {}): SnowSummary => ({
 })
 
 describe('unfinished games', () => {
-  it('counts not started and half done, not solved, locked or unreleased', () => {
+  it('counts not started and half done, not solved or unreleased', () => {
     const games = wordGames(TODAY, [
       word('2026-12-18'),
       word('2026-12-17', { tries: 2 }),
       word('2026-12-16', { solved: true, over: true }),
-      word('2026-12-15', { over: true, tries: 6 }),
       word('2026-12-20', { playable: false, hasClue: true }),
     ])
     expect(gameButton('/words', games)).toEqual({ alert: true, to: '/words', line: '2 unfinished', newToday: false })
   })
 
-  it('leaves out a lost or solved grid and a solved Snowflake', () => {
-    const grids = gridGames([grid(1, { failed: true }), grid(2, { solved: true }), grid(3, { guesses: 2 })])
+  it('counts a lost password', () => {
+    const games = wordGames(TODAY, [word('2026-12-18', { over: true, tries: 6 })])
+    expect(gameButton('/words', games)).toEqual({
+      alert: true, to: '/words/2026-12-18', line: '1 unfinished: Fri, Dec 18', newToday: false,
+    })
+  })
+
+  // A lost grid's list entry is the same while its retry wait runs and after.
+  it('counts a lost grid', () => {
+    const lost = gridGames([grid(1, { failed: true, guesses: 4 }), grid(2, { solved: true })])
+    expect(gameButton('/connections', lost)).toMatchObject({ alert: true, line: '1 unfinished: Sat, Dec 19 (1)', to: '/connections/1' })
+  })
+
+  it('leaves out a solved grid and a solved Snowflake', () => {
+    const grids = gridGames([grid(2, { solved: true }), grid(3, { guesses: 2 })])
     expect(gameButton('/connections', grids)).toMatchObject({ line: '1 unfinished: Sat, Dec 19 (3)', to: '/connections/3' })
     const flakes = snowGames([flake('2026-12-18', { started: true }), flake('2026-12-17', { solved: true })])
     expect(gameButton('/snowflake', flakes)).toMatchObject({ line: '1 unfinished: Fri, Dec 18', to: '/snowflake/2026-12-18' })
