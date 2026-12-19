@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTheme } from '../theme'
 import BrokenSystem from '../player/BrokenSystem'
+import { RudyLine, TakeoverContext, TakeoverMark } from '../takeover/context'
+import TakeoverScene from '../takeover/TakeoverScene'
 import type { SystemPage } from '../player/system'
 import { adminApi } from './api'
 import { STAGE_NAMES } from './SystemPage'
@@ -11,6 +13,8 @@ export default function SystemPreviewPage() {
   const [page, setPage] = useState<SystemPage>()
   const [error, setError] = useState('')
   const theme = useTheme()
+  const [scene, setScene] = useState(false)
+  const takeover = page?.stage === 3 ? page : null
 
   useEffect(() => {
     let live = true
@@ -42,9 +46,27 @@ export default function SystemPreviewPage() {
       </nav>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {page && (
-        <div data-theme={theme} className="w-full flex justify-center bg-gray-900 text-white">
+        <div data-theme={takeover ? 'takeover' : theme} className="w-full flex flex-col items-center gap-3 bg-gray-900 text-white">
+          {/* What else stage 3 does, while the games are on. */}
+          {takeover && (
+            <TakeoverContext.Provider value={takeover}>
+              <div className="w-full max-w-md flex flex-col gap-3 p-3">
+                <div className="flex items-center gap-2 border-b border-gray-700 pb-2">
+                  <span className="font-semibold">Xmas</span>
+                  <TakeoverMark />
+                </div>
+                <RudyLine />
+                <button type="button" className="rounded-lg bg-violet-600 py-2" onClick={() => setScene(true)}>
+                  Play the takeover scene
+                </button>
+              </div>
+            </TakeoverContext.Provider>
+          )}
           <BrokenSystem key={page.stage} page={page} />
         </div>
+      )}
+      {scene && takeover && (
+        <TakeoverScene systemName={takeover.systemName} goodAiName={takeover.goodAiName} onDone={() => setScene(false)} />
       )}
     </div>
   )

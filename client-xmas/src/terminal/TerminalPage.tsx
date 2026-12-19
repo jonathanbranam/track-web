@@ -1,5 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { usePolled } from '../player/poll'
+import TakeoverScene from '../takeover/TakeoverScene'
+import { stageTurned } from '../takeover/logic'
 import { useTheme } from '../theme'
 import type { TvScreen } from '../finale/api'
 import { getBoard, type Board as BoardData } from './api'
@@ -56,7 +58,19 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
     ms
   )
   const fallback = useTheme()
-  const theme = data?.theme ?? fallback
+  // Stage 3 is in Rudy's colors, unless the games are off (a finale screen has no phase).
+  const taken = data?.stage === 3 && (!('phase' in data) || data.phase === 'live')
+  const theme = taken ? 'takeover' : (data?.theme ?? fallback)
+  const board = data && (!data.finale || data.finale.screen === 'board') ? (data as BoardData) : undefined
+  // The scene plays over the board when the stage turns under it.
+  const [scene, setScene] = useState(false)
+  const stageBefore = useRef<number>(undefined)
+  useEffect(() => {
+    if (!data) return
+    if (board?.phase === 'live' && stageTurned(stageBefore.current, data.stage)) setScene(true)
+    if (data.stage !== 3) setScene(false)
+    stageBefore.current = data.stage
+  }, [data])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     return () => {
@@ -65,7 +79,16 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
   }, [theme])
   useWakeLock()
 
-  if (data && (!data.finale || data.finale.screen === 'board')) return <Board board={data as BoardData} offline={!!error} />
+  if (board) {
+    return (
+      <>
+        <Board board={board} offline={!!error} />
+        {scene && board.games && (
+          <TakeoverScene tv systemName={board.systemName} goodAiName={board.games.goodAiName} onDone={() => setScene(false)} />
+        )}
+      </>
+    )
+  }
   if (data) {
     return (
       <Suspense fallback={<main className="tv" />}>

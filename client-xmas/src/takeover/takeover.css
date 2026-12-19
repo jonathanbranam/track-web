@@ -1,0 +1,64 @@
+/* Rudy's takeover (tw-xjg4). Effects are small and local: nothing flashes the
+   screen, and none run without .tk-moving. */
+.tk-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  overflow: hidden;
+  padding: 2rem 1.5rem;
+  background: var(--takeover-bg);
+  color: var(--takeover-fg);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  text-align: center;
+}
+.tk-tv { font-size: 3vh; }
+.tk-elf { min-height: 3em; max-width: 24em; font-size: 1.1em; }
+.tk-rudy { min-height: 3em; max-width: 18em; font-size: 1.6em; font-weight: 700; color: var(--rogue-fg); }
+.tk-eye {
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 6%, #000 7% 18%, var(--eye) 22% 45%, var(--rogue-bg) 70%);
+  box-shadow: 0 0 1rem var(--eye);
+}
+.tk-eye { display: inline-block; width: 1.75rem; height: 1.75rem; }
+.tk-eye-big { width: 9em; height: 9em; transform: scaleY(0.04); opacity: 0.35; }
+.tk-open { transform: none; opacity: 1; }
+.tk-moving .tk-eye-big { transition: transform 1.2s ease-out, opacity 1.2s; }
+/* ELF's words are left struck through once cut off. */
+.tk-scene:not(.tk-s-elf) .tk-elf { opacity: 0.6; text-decoration: line-through; }
+.tk-moving.tk-s-break .tk-elf { animation: tk-tear 0.5s steps(1) infinite; text-shadow: -3px 0 var(--glitch-a), 3px 0 var(--glitch-b); }
+.tk-moving.tk-s-break::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 9%, rgb(255 43 43 / 0.18) 9% 11%, transparent 11% 17%);
+  animation: tk-bars 1.5s linear;
+}
+.tk-button {
+  min-height: 48px;
+  min-width: 6rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--rogue-border);
+  border-radius: 0.5rem;
+  background: var(--rogue-bg);
+  color: var(--takeover-fg);
+}
+.tk-skip { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: 1rem; }
+.tk-hidden { visibility: hidden; }
+
+@keyframes tk-tear {
+  0%, 100% { transform: none; clip-path: none; }
+  30% { transform: translateX(10px) skewX(-8deg); clip-path: inset(0 0 45% 0); }
+  60% { transform: translateX(-9px); clip-path: inset(40% 0 0 0); }
+}
+@keyframes tk-bars {
+  from { transform: translateY(-12%); }
+  to { transform: translateY(12%); }
+}
+.tk-button:focus-visible { outline: 2px solid var(--takeover-fg); outline-offset: 2px; }

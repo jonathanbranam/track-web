@@ -474,6 +474,39 @@ The admin SHALL have a System screen (`/system`) to edit the software name (defa
 - **WHEN** the admin saves a takeover date before the failing date
 - **THEN** the server responds 422 and nothing changes
 
+### Requirement: Takeover look
+**App**: xmas
+
+While the games are on and the stage is 3, the player screens (and View As)
+SHALL be in Rudy's look; Pre-launch, Present opening and the admin's own pages
+are unaffected. It is display only: nothing is locked, no game, clue or puzzle
+works differently, and its text says nothing about any of them. Leaving stage 3
+SHALL put everything back, on an open page within about 10 seconds.
+
+- **Colors**: a dark red set replaces the admin's theme (also on the TV), with
+  the games' letter states and group colors clearly different from each other.
+  The header shows Rudy's eye and "Under Rudy's control".
+- **Rudy's line**: the home page, Clues and puzzles and a day's page each show
+  one of the admin's stage 3 lines near the top; with none set, no line.
+- **The scene**: once per player per device (local storage), full screen: ELF
+  starts a message, is cut off, the screen breaks up, the eye opens and Rudy
+  types "<system name> belongs to me now." It has a Skip, and a tap goes on. It
+  is not shown over a scan's page (`/g/`, `/c/`, `/found/`, `/present/`), the
+  finale's `/play`, or in View As. No full-screen flashing; with reduced motion
+  it is a still picture.
+- **TV**: the scene plays once when the stage turns to 3 while the board is
+  showing, then the board returns by itself.
+- **Admin preview**: `/system/preview/3` also shows the header, a line and a
+  button that plays the scene.
+
+#### Scenario: First visit after the takeover
+- **WHEN** a player first opens the home page at stage 3 with the games on
+- **THEN** the scene plays, and after a tap the page is in Rudy's colors; a reload does not play it again
+
+#### Scenario: Restored
+- **WHEN** the admin restores the system
+- **THEN** the player screens and the TV are back in the chosen theme with no line or header mark
+
 ### Requirement: Game phase
 The admin SHALL set the game phase on the System screen: **Pre-launch** (the default, also for settings saved before phases existed), **Games on** or **Present opening**, switched by hand only (never by the stage dates), any way at any time. Turning the games on or starting present opening asks for a confirm. Saving the other System settings SHALL NOT change the phase.
 

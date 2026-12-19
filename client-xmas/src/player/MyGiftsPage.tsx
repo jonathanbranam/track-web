@@ -8,6 +8,7 @@ import { huntSummary } from '../game/logic'
 import ProgressBar from '../game/ProgressBar'
 import { gameButton } from '../unfinished'
 import { leaderboard, myScans } from './api'
+import { RudyLine } from '../takeover/context'
 import CodeForm from './CodeForm'
 import { numberGifts, type MyGift } from './logic'
 import OpeningList from './OpeningList'
@@ -46,6 +47,7 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <RudyLine />
       <OpeningList viewAs={viewAs} opening={phase?.opening} />
       {phase?.typeCode && (
         <>

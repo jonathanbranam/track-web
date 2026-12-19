@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatAnswerFrom, formatScanTime } from '../admin/logic'
 import HomeLink from '../HomeLink'
+import { RudyLine } from '../takeover/context'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
 import { card, Clue, newMark } from './Clue'
 
@@ -120,6 +121,7 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <HomeLink />
       <h1 className="text-xl font-bold">Clues and puzzles</h1>
+      <RudyLine />
       {game.openPuzzles.map((p) => (
         <section key={p.number} className="rounded-xl border border-violet-500 bg-gray-800 p-3">
           <h2 className="text-lg font-semibold">Puzzle {p.number} unlocked</h2>

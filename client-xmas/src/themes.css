@@ -44,9 +44,10 @@
   color: var(--color-white);
 }
 
-/* The two terminal themes: monospace everywhere. */
+/* The two terminal themes and the takeover: monospace everywhere. */
 [data-theme='crt-red'],
-[data-theme='crt'] {
+[data-theme='crt'],
+[data-theme='takeover'] {
   font-family: ui-monospace, Menlo, Consolas, monospace;
 
   --color-white: #8dffab;
@@ -211,4 +212,67 @@
   --group-1: #a8d8a4;
   --group-2: #eda49c;
   --group-3: #f4ecd8;
+}
+
+/* Not a theme to pick: stage 3, Rudy has the site (tw-xjg4). Dark red over
+   whatever the admin chose; the games' states and groups stay far apart. */
+[data-theme='takeover'] {
+  --color-white: #ffd9d6;
+  --color-gray-200: #f5c6c2;
+  --color-gray-300: #e5a8a4;
+  --color-gray-400: #cf8f8b;
+  --color-gray-500: #9a5a58;
+  --color-gray-600: #7a3436;
+  --color-gray-700: #4d1a1d;
+  --color-gray-800: #27090c;
+  --color-gray-900: #120304;
+  --color-violet-400: #ff9d8a;
+  --color-violet-600: #8f1d22;
+  --color-indigo-400: #ff9d8a;
+  --color-indigo-500: #b3262c;
+  --color-indigo-600: #8f1d22;
+  --color-green-300: #ffd27a;
+  --color-green-400: #ffc04d;
+  --color-green-500: #e08a2e;
+  --color-green-700: #7a3a10;
+  --color-green-900: #3d1d08;
+  --color-red-300: #ffb4ae;
+  --color-red-400: #ff6b64;
+  --color-red-700: #7f1216;
+  --color-amber-300: #ffa98a;
+  --color-amber-400: #ff8a65;
+  --color-yellow-300: #ffd54a;
+
+  --term-bg: #170506;
+  --term-bg-alt: #0f0203;
+  --term-fg: #ffd9d6;
+  --term-muted: #cf8f8b;
+  --term-ok: #ffc04d;
+  --term-warn: #ffa98a;
+  --term-bad: #ff6b64;
+  --xb-border: #8a262a;
+  --rogue-bg: #2a0608;
+  --rogue-fg: #ffb4ae;
+  --rogue-border: #c8262c;
+  --takeover-bg: #170506;
+  --takeover-fg: #ffd9d6;
+  --eye: #ff2b2b;
+  --glitch-a: #ff2b2b;
+  --glitch-b: #ffd27a;
+  --tile-border: #7a3436;
+  --key-bg: #5a2226;
+  --hit-bg: #f4e6e2;
+  --hit-fg: #1b0506;
+  --hit-border: #fff;
+  --near-bg: #a85a12;
+  --near-fg: #fff;
+  --near-border: #ffd27a;
+  --miss-bg: #1d0d0e;
+  --miss-fg: #8f6260;
+  --lied: #ff2b2b;
+  --group-fg: #1b0506;
+  --group-0: #ffd54a;
+  --group-1: #ff8a3d;
+  --group-2: #f59ac8;
+  --group-3: #e8e0dc;
 }

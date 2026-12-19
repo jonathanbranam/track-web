@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import DevTodayBanner from './DevTodayBanner'
@@ -43,6 +43,9 @@ import { usePolled } from './player/poll'
 import { getPhase } from './player/api'
 import { useTheme } from './theme'
 import TerminalPage from './terminal/TerminalPage'
+import { TakeoverContext, TakeoverMark, useTakeoverState } from './takeover/context'
+import TakeoverScene from './takeover/TakeoverScene'
+import { markSceneSeen, sceneAllowed, sceneSeen } from './takeover/logic'
 import { loadViewAs, saveViewAs, type ViewAs } from './viewAs'
 
 // The finale's screens are fetched only when wanted.
@@ -118,6 +121,7 @@ interface PageProps {
 
 function Page({ viewAs, onViewAs, children }: PageProps) {
   const { userId } = useAuth()
+  const takeover = useContext(TakeoverContext)
 
   return (
     <AuthGuard>
@@ -142,6 +146,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
             </nav>
           )}
           {isAdmin(userId) && !viewAs && <ViewAsPicker onPick={onViewAs} />}
+          {takeover && <TakeoverMark />}
         </header>
         {viewAs && (
           <div role="status" className="flex items-center justify-between gap-3 px-4 py-2 bg-amber-400 text-gray-900">
@@ -181,10 +186,16 @@ function AppShell() {
   // game is a player screen.
   const theme = useTheme()
   const themed = !isAdmin(userId) || viewAs !== null || pathname.endsWith('/try')
+  // Rudy's takeover: players only (and View As), never the admin's own pages.
+  const takeover = useTakeoverState(!!userId && (!isAdmin(userId) || viewAs !== null), viewAs?.userId)
+  const shownTheme = takeover ? 'takeover' : theme
   useEffect(() => {
-    if (themed) document.documentElement.dataset.theme = theme
+    if (themed) document.documentElement.dataset.theme = shownTheme
     else delete document.documentElement.dataset.theme
-  }, [themed, theme])
+  }, [themed, shownTheme])
+  // The scene: once for each player on this device.
+  const [, setScenesSeen] = useState(0)
+  const scene = takeover && userId && !isAdmin(userId) && sceneAllowed(pathname) && !sceneSeen(userId)
   // Visit tracking for the family. No path is sent.
   const visited = useRef<string | null>(null)
   useEffect(() => {
@@ -205,65 +216,77 @@ function AppShell() {
 
   return (
     <div className="bg-gray-900 text-white flex flex-col" style={{ height: '100dvh' }}>
-      {userId && <UserChip />}
-      <Routes>
-        <Route
-          path="/login"
-          element={userId ? <Navigate to="/" replace /> : <LoginPage appName="Xmas" appIcon={giftIcon} />}
-        />
-        <Route path="/beta" element={<BetaPage />} />
-        <Route path="/" element={page(<HomePage viewAs={viewAs} />)} />
-        {isAdmin(userId) && !viewAs && <Route path="/tags" element={page(<TagsPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/gifts/new" element={page(<NewGiftPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/gifts/:id" element={page(<GiftByIdPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/opening" element={page(<OpeningPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/story-puzzles" element={page(<MysteriesPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/tag-puzzles" element={page(<TagPuzzlesPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
-        {isAdmin(userId) && !viewAs && <Route path="/groups" element={page(<ConnAdminPage />)} />}
-        {isAdmin(userId) && !viewAs && (
-          <Route path="/puzzles/:date/try" element={page(<Trial>{(restart) => <WordGamePage trial onRestart={restart} />}</Trial>)} />
+      <TakeoverContext.Provider value={takeover}>
+        {userId && <UserChip />}
+        {scene && (
+          <TakeoverScene
+            systemName={takeover.systemName}
+            goodAiName={takeover.goodAiName}
+            onDone={() => {
+              markSceneSeen(userId)
+              setScenesSeen((n) => n + 1)
+            }}
+          />
         )}
-        {isAdmin(userId) && !viewAs && (
-          <Route path="/groups/:id/try" element={page(<Trial>{(restart) => <ConnGamePage trial onRestart={restart} />}</Trial>)} />
-        )}
-        {isAdmin(userId) && !viewAs && <Route path="/snowflakes" element={page(<SnowAdminPage />)} />}
-        {isAdmin(userId) && !viewAs && (
-          <Route path="/snowflakes/:date/try" element={page(<Trial>{(restart) => <SnowflakePage trial onRestart={restart} />}</Trial>)} />
-        )}
-        {isAdmin(userId) && !viewAs && (
-          <Route path="/remote" element={page(<Suspense fallback={null}><RemotePage /></Suspense>)} />
-        )}
-        <Route path="/play" element={page(<Play />)} />
-        <Route path="/clue" element={page(<EnterCluePage />)} />
-        <Route path="/snowflake" element={gated(<SnowflakeListPage viewAs={viewAs?.userId} />)} />
-        <Route path="/snowflake/:date" element={gated(<SnowflakePage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />
-        <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/day/:date" element={gated(<DayPage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />
-        <Route path="/solved" element={<Navigate to="/hunt" replace />} />
-        <Route path="/solved/:id" element={gated(<SolvedPuzzlePage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/leaderboard" element={gated(<LeaderboardPage viewAs={viewAs?.userId} />)} />
-        <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
-        <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/found/:ref" element={page(<FoundGiftPage key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route path="/present/:boxId" element={page(<BoxPresent key={pathname} viewAs={viewAs?.userId} />)} />
-        <Route
-          path="/g/:publicId"
-          element={!loading && !userId ? <LoggedOutScan /> : page(<GiftPage viewAs={viewAs} />)}
-        />
-        <Route
-          path="/c/:publicId"
-          element={!loading && !userId ? <LoggedOutScan clue /> : page(<CluePage key={pathname} viewAs={viewAs?.userId} />)}
-        />
-        <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
-      </Routes>
+        <Routes>
+          <Route
+            path="/login"
+            element={userId ? <Navigate to="/" replace /> : <LoginPage appName="Xmas" appIcon={giftIcon} />}
+          />
+          <Route path="/beta" element={<BetaPage />} />
+          <Route path="/" element={page(<HomePage viewAs={viewAs} />)} />
+          {isAdmin(userId) && !viewAs && <Route path="/tags" element={page(<TagsPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/gifts/new" element={page(<NewGiftPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/gifts/:id" element={page(<GiftByIdPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/opening" element={page(<OpeningPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/story-puzzles" element={page(<MysteriesPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/tag-puzzles" element={page(<TagPuzzlesPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/groups" element={page(<ConnAdminPage />)} />}
+          {isAdmin(userId) && !viewAs && (
+            <Route path="/puzzles/:date/try" element={page(<Trial>{(restart) => <WordGamePage trial onRestart={restart} />}</Trial>)} />
+          )}
+          {isAdmin(userId) && !viewAs && (
+            <Route path="/groups/:id/try" element={page(<Trial>{(restart) => <ConnGamePage trial onRestart={restart} />}</Trial>)} />
+          )}
+          {isAdmin(userId) && !viewAs && <Route path="/snowflakes" element={page(<SnowAdminPage />)} />}
+          {isAdmin(userId) && !viewAs && (
+            <Route path="/snowflakes/:date/try" element={page(<Trial>{(restart) => <SnowflakePage trial onRestart={restart} />}</Trial>)} />
+          )}
+          {isAdmin(userId) && !viewAs && (
+            <Route path="/remote" element={page(<Suspense fallback={null}><RemotePage /></Suspense>)} />
+          )}
+          <Route path="/play" element={page(<Play />)} />
+          <Route path="/clue" element={page(<EnterCluePage />)} />
+          <Route path="/snowflake" element={gated(<SnowflakeListPage viewAs={viewAs?.userId} />)} />
+          <Route path="/snowflake/:date" element={gated(<SnowflakePage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />
+          <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/day/:date" element={gated(<DayPage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />
+          <Route path="/solved" element={<Navigate to="/hunt" replace />} />
+          <Route path="/solved/:id" element={gated(<SolvedPuzzlePage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/leaderboard" element={gated(<LeaderboardPage viewAs={viewAs?.userId} />)} />
+          <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
+          <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/found/:ref" element={page(<FoundGiftPage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/present/:boxId" element={page(<BoxPresent key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route
+            path="/g/:publicId"
+            element={!loading && !userId ? <LoggedOutScan /> : page(<GiftPage viewAs={viewAs} />)}
+          />
+          <Route
+            path="/c/:publicId"
+            element={!loading && !userId ? <LoggedOutScan clue /> : page(<CluePage key={pathname} viewAs={viewAs?.userId} />)}
+          />
+          <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
+        </Routes>
+      </TakeoverContext.Provider>
     </div>
   )
 }
