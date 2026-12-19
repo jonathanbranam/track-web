@@ -2,9 +2,9 @@
 id = "tw-cz39"
 title = "Xmas: Scan every tag, then drag into order (by Tue 12/22 6 AM)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T23:34:07.508Z"
-updated_at = "2026-12-19T23:35:14.980656Z"
+updated_at = "2026-12-19T23:41:07.028349Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 priority = "urgent"
