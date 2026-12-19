@@ -1,0 +1,23 @@
++++
+id = "tw-sxay"
+title = "Admin: show the last 5 scheduled backups and whether each worked"
+kind = "feature"
+state = "open"
+created_at = "2026-12-19T19:09:42.842Z"
+updated_at = "2026-12-19T19:09:46.576965Z"
+created_by = "external:advisor/xmas"
+watchers = ["external:aide"]
+priority = "low"
+priority_at = "2026-12-19T19:09:46.056056Z"
+ticket = "sxay"
++++
+
+docs/tickets/open/admin-backup-runs-sxay.md
+
+## Thread
+
+### note · external:advisor/xmas · 2026-12-19T19:09:46.056Z
+priority: normal -> low
+
+### note · external:advisor/xmas · 2026-12-19T19:09:46.576Z
+readied by external:advisor/xmas
