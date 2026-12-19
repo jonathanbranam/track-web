@@ -25,24 +25,41 @@ On the player's "Clues and puzzles" page, show each puzzle that is unlocked and 
 
 `/hunt` (`client-xmas/src/game/GamePage.tsx`) shows questions waiting for an answer, open clues and solved puzzles. A puzzle the player has not solved is not mentioned anywhere, and the spec forbids it ("No player response SHALL contain the name, count or existence of a puzzle the player has not solved"). This ticket relaxes that, for unlocked puzzles only.
 
+### The design, agreed with the human 2026-12-19
+
+The human, on when a puzzle opens (verbatim):
+
+> puzzle 1 is open for everyone always. it's solved when they register a gift. Other puzzles should open on the day at 6am, generally. Or after they are unlocked e.g. puzzle 3 unlocks after puzzle 2.
+>
+> So, we want to avoid a direct trigger of "doing X, unlocks puzzle N" because they can make it very clear about the answer;
+
+They agreed to this table ("yes, this is fine") and to showing who solved a solved puzzle ("yes"):
+
+| Puzzle | Shows as unlocked |
+|---|---|
+| 1 | always, for everyone, until they register a gift |
+| 2 | 2026-12-19 6 AM ET, for everyone |
+| 3 | 2026-12-20 6 AM ET, once they have solved Puzzle 2 |
+| later | 6 AM ET on their day, plus an earlier puzzle if the admin chooses one |
+
 ### What to build
 
-- A box for each unlocked puzzle the player has not solved, at the top of the page above "Needs your answer": "Puzzle 2 unlocked", and under it "Solved by Alice, Bob", or "Nobody has solved it yet." Nothing else: not its name, its clues or how many, how it is solved, or a link to its question.
-- **Unlocked** is per player, and worked out from the puzzle's solution, with the checks that already decide it:
-  - a right tag: its tag puzzle is open for this player (`isTagPuzzleOpen`: launch time passed, and what it waits for solved). So Puzzle 2 unlocks for a player who has solved the Connections it waits for.
-  - a typed question: the question shows for this player (`clueState` is `answer`), also while tw-bh3b holds its answer box back.
-  - a first present: while the games are on.
-  - only the admin's mark, or a solution that has been deleted: never shown as unlocked.
-- **N** is the puzzle's place in the admin's list (by id: How to register gifts is 1, The Missing Star 2, The First Program 3). Show the number on the admin's Story puzzles screen too, so the human can check it.
-- "Solved by" lists the other family members with a solve, by name, earliest first. No times.
-- When the player solves it, the box goes and the puzzle is under Solved puzzles as now.
-- The server sends only the number and the names for an unlocked puzzle. Nothing at all for a puzzle that is not unlocked, not even a count, and `/solved/<id>` still answers 404 for both. Open clues still don't say which puzzle they are for.
-- View As shows the viewed player's. No migration should be needed. Update `openapi.yaml` and the spec ("Clue list" and "Story puzzles").
+- **An opening per puzzle**, set by the admin: always, or a date and time (Eastern, like `releaseAt`), an earlier story puzzle the player must have solved, or both. With none set the puzzle never shows as unlocked. On the Story puzzles screen and on `POST`/`PUT /api/xmas/admin/mysteries` (left out on PUT, it is kept), and returned by the GET. Refuse a loop. A deleted required puzzle keeps it closed, with a warning to the admin, as typed steps do.
+- **Never work it out from anything else**: not from the solution, its tag puzzle's or question's own locks, or a daily game. Only the date and an earlier puzzle can make the line appear.
+- **It is display only.** It changes nothing about when a tag, question or clue works. Puzzle 2 shows as unlocked while the stars still refuse a player who has not solved the 12/19 Connections; the human knows and said "I think the conflict here is OK". Don't change the stars or their message. A puzzle solved before it opens goes to Solved puzzles as now.
+- **On `/hunt`**, above "Needs your answer", a box for each puzzle that is open for this player and that they have not solved: "Puzzle 2 unlocked", and under it "Solved by Alice, Bob", or "Nobody has solved it yet." Nothing else: not its name, its clues or how many, how it is solved, or a link to its question.
+- **On a solved puzzle**, in the Solved puzzles list and on `/solved/<id>`, "Also solved by Alice, Bob" (nothing when no one else has).
+- Names are the other family members with a solve, earliest first, without times.
+- **N** is the puzzle's place in the admin's list, by id (How to register gifts 1, The Missing Star 2, The First Program 3). Show the number on the admin's Story puzzles screen too.
+- The server sends only the number and the names for an open, unsolved puzzle, and nothing at all for one that is not open, not even a count. `/solved/<id>` still answers 404 for both. Open clues still don't say which puzzle they are for.
+- It follows the preview's fake date and time. View As shows the viewed player's.
+- **Migration**: the opening's columns. Set only Puzzle 1 ("How to register gifts", the one solved by a first present) to always; the others stay unset, and gift-puzzle sets them over the API. Back up the preview database before its restart, data kept; back up the live site before the release.
+- Update `openapi.yaml` and the spec ("Clue list" and "Story puzzles", which today forbids any mention of an unsolved puzzle).
 
 ### Done when
 
-- Server tests: not sent before it unlocks, and sent after, for a tag and for a typed question; another player's solve adds the name and unlocks nothing; gone once solved; the response has no name, clue or solution of an unsolved puzzle.
-- Screenshots at phone width: nobody has solved it, one has, and two puzzles unlocked together.
+- Server tests: not sent before its time and sent after; with an earlier puzzle, only for the player who solved that one; both together need both; unset never shows; solving a Connections, password or Snowflake, or opening a question, never makes one appear; another player's solve adds the name and unlocks nothing; gone once solved; no name, clue or solution of an unsolved puzzle in any player response.
+- Screenshots at phone width: nobody has solved it, one has, two unlocked together, a solved puzzle with "Also solved by", and the admin's opening setting.
 - On dev and the preview, data kept. To production on the human's go.
 
 Order: after tw-bh3b and tw-kcpy, which change the same page and route.
