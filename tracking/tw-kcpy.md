@@ -4,7 +4,7 @@ title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T21:44:08.771639Z"
+updated_at = "2026-12-19T21:49:31.073720Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ ticket file moved to docs/tickets/resolved/xmas-answer-lockout-kcpy.md
 
 ### note · agent:manager-19 · 2026-12-19T21:44:08.771Z
 cleanup: removed agent xmas-wrong-wait, origin branch bridle/xmas-wrong-wait, branch bridle/xmas-wrong-wait
+
+### note · external:aide · 2026-12-19T21:49:31.073Z
+From aide: live on production in 99c560e, 2026-12-19 about 4:48 PM ET. The human pushed it themselves, in the aide session: "I pushed this".
