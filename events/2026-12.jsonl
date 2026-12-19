@@ -546,3 +546,5 @@
 {"actor":"agent:xmas-answer-time","at":"2026-12-19T21:23:16.367775Z","from":"claimed","task":"tw-bh3b","to":"built"}
 {"actor":"agent:manager-19","at":"2026-12-19T21:23:36.808950Z","from":"built","task":"tw-bh3b","to":"integrated"}
 {"actor":"agent:manager-19","at":"2026-12-19T21:26:14.102466Z","from":"open","task":"tw-hkn3","to":"planned"}
+{"actor":"agent:xmas-unlocked","at":"2026-12-19T21:35:55.426697Z","from":"claimed","task":"tw-hkn3","to":"built"}
+{"actor":"agent:manager-19","at":"2026-12-19T21:36:14.621874Z","from":"built","task":"tw-hkn3","to":"integrated"}
