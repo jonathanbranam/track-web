@@ -554,3 +554,4 @@
 {"actor":"human","at":"2026-12-19T21:53:02.209Z","from":"","task":"tw-sny4","to":"pending"}
 {"actor":"external:aide","at":"2026-12-19T21:53:10.356644Z","from":"pending","task":"tw-sny4","to":"open"}
 {"actor":"human","at":"2026-12-19T21:57:14.839Z","from":"","task":"tw-xjg4","to":"pending"}
+{"actor":"agent:manager-20","at":"2026-12-19T21:59:04.810976Z","from":"open","task":"tw-sny4","to":"planned"}
