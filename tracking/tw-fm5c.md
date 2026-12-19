@@ -2,9 +2,9 @@
 id = "tw-fm5c"
 title = "Xmas preview: mark a daily game solved for a test player (dev only)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T17:47:36.728Z"
-updated_at = "2026-12-19T17:57:45.618439Z"
+updated_at = "2026-12-19T18:03:10.622947Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "fm5c"
