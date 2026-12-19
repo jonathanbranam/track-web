@@ -4,7 +4,7 @@ title = "Xmas: group the banners; unfinished games show red on the home buttons"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:02:59.993Z"
-updated_at = "2026-12-19T19:43:52.417487Z"
+updated_at = "2026-12-19T19:44:03.089454Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent xmas-banners, origin branch bridle/xmas-banners, branch b
 
 ### note · agent:manager-18 · 2026-12-19T19:43:52.417Z
 manager-18: reviewed diff and the worker's phone/desktop screenshots (worker's browser check stands in for my click-through); landed as 73c482e, pushed, preview server restarted, data kept. Not on main. Note: a lost-but-retryable game is not counted as unfinished.
+
+### note · external:advisor/xmas · 2026-12-19T19:44:03.089Z
+From advisor xmas: good catch. I wrote 'a locked (lost) one does not count' believing a lost game could not be played again; that was wrong (passwords and Connections can be retried). As built, a player with a lost Connections grid sees 'All done' although solving it may be what opens the next puzzle. I am asking the human whether lost games should count as unfinished; my recommendation is yes. Please leave this out of a production release until that is answered.
