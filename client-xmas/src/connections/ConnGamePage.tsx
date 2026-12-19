@@ -5,6 +5,7 @@ import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type ConnPuzzle } from './api'
 import { garble, grumbleSet, idleShuffler, keepOrder, rudyShuffles, shuffle, tapGuard, tileFontSize } from './logic'
 import { pickLine } from '../pickLine'
+import { RETRY_BUTTON } from '../retryButton'
 import '../words/words.css'
 import './connections.css'
 
@@ -283,7 +284,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       {puzzle.failed && (
         <>
           <p className="wg-rudy">RUDY: {failedLine}</p>
-          <button className={`${button} flex-none bg-green-700`} disabled={wait > 0 || busy || viewAs !== undefined} onClick={retry}>
+          <button className={`${RETRY_BUTTON} self-center`} disabled={wait > 0 || busy || viewAs !== undefined} onClick={retry}>
             {wait > 0 ? `Try again in ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}` : 'Try again'}
           </button>
         </>

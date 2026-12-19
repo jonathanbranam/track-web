@@ -5,6 +5,7 @@ import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type Puzzle } from './api'
 import { letterMarks, puzzleDay, tauntSet, type Mark } from './logic'
 import { pickLine } from '../pickLine'
+import { RETRY_BUTTON } from '../retryButton'
 import './words.css'
 
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
@@ -107,10 +108,14 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
           <HomeLink />
         </div>
       </div>
-      <p className="text-sm text-gray-400">
-        {puzzleDay(puzzle.date)}: {puzzle.length} letters, {puzzle.maxGuesses} tries.
-        {puzzle.rudyMayLie && !puzzle.over && ' Warning: Rudy may lie about one letter today.'}
-      </p>
+      <div>
+        <p className="text-sm text-gray-400">
+          {puzzleDay(puzzle.date)}: {puzzle.length} letters, {puzzle.maxGuesses} tries.
+        </p>
+        {puzzle.rudyMayLie && !puzzle.over && (
+          <p className="font-bold text-red-400 underline">Warning: Rudy may lie about one letter today.</p>
+        )}
+      </div>
       <p className="wg-rudy" aria-live="polite">RUDY: {taunt}</p>
 
       {puzzle.clue && (
@@ -122,7 +127,7 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
 
       {play.retry && puzzle.playable && puzzle.over && !puzzle.solved && (
         <div className="text-center">
-          <button className="wg-key w-full" style={{ padding: '0 1rem' }} onClick={retry}>Try again</button>
+          <button className={RETRY_BUTTON} onClick={retry}>Try again</button>
           {message && <p role="alert" className="mt-2 text-amber-300">{message}</p>}
         </div>
       )}

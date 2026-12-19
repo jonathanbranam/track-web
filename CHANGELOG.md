@@ -49,6 +49,8 @@
 
 ### Changed
 
+- Xmas: the "Rudy may lie" warning on the password page is on its own line, bold, red and underlined (tw-pd77).
+- Xmas: "Try again" on a lost password and a lost Connections looks like a button: red, bright border, bold, centered, with a pressed state (tw-ebmj).
 - Xmas: the NEW banners are grouped into at most one box for today's unopened games and one for new clues; the home page's game buttons turn red with the count of unfinished games, and say "All done" otherwise. The Connections and Snowflake lists gain `today` (tw-bjud).
 - Xmas: `/hunt` is now "Clues and puzzles", with Needs your answer, Open clues and Solved puzzles sections (`/solved` goes there), plainer words for where each clue came from, an optional player-facing "came from" text on each clue tag (migration `0076_xmas_puzzle_tag_from`), and separate progress and "Clues and puzzles" boxes on the home page.
 - Xmas: a new day starts at 6 AM Eastern instead of midnight, for puzzles, the calendar, sharing, system stages (was 4 AM) and the one-scan-per-day rule (was 4 AM). The admin words API gains `today`. The time app is unchanged (tw-5xgs).
