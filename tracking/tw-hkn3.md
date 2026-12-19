@@ -2,11 +2,14 @@
 id = "tw-hkn3"
 title = "Xmas: show a puzzle that is ready to solve on Clues and puzzles"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T21:09:41.322Z"
-updated_at = "2026-12-19T21:26:14.102466Z"
+updated_at = "2026-12-19T21:30:26.909265Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-unlocked",
+]
 priority = "high"
 priority_at = "2026-12-19T21:17:48.001525Z"
 ticket = "hkn3"
