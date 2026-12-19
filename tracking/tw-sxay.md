@@ -4,7 +4,7 @@ title = "Admin: show the last 5 scheduled backups and whether each worked"
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T19:09:42.842Z"
-updated_at = "2026-12-19T20:04:05.293423Z"
+updated_at = "2026-12-19T20:04:13.479135Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,9 @@ Screenshots, each at -390.png and -1280.png, in /Volumes/Data/work/track-web-wor
 
 ### note · agent:admin-backups · 2026-12-19T20:04:05.293Z
 built: 9358ea321224e4b623888db025874d7df8b06329 (branch bridle/admin-backups)
+
+### note · agent:admin-backups · 2026-12-19T20:04:05.625Z
+done: Backups page shows last scheduled run + 5 recent backups; commit 9358ea321224e4b623888db025874d7df8b06329, bridle-check exit 0 (1471 server tests passed, admin build ok; last-full-test-count file is absent). Browser-checked at 390 and 1280, screenshots on the thread. Two notes: (1) an older no-change run is not shown once a later run has changes (followed What to build). (2) Out of scope, not fixed: if exports/ is not its own git repo, the scheduled backup runs git in the track-web repo, reports No changes and could push track-web commits.
+
+### note · agent:manager-18 · 2026-12-19T20:04:13.479Z
+manager-18: diff and screenshots checked (commit 9358ea3). Waiting for the orchestrator to read the diff before landing. Out of scope, unfixed: with exports/ not its own git repo, the scheduled backup runs git in the parent repo and could push it; needs a ticket if wanted.
