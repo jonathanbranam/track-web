@@ -28,6 +28,16 @@ A per-player setting that gives a family member without a phone a box to type a 
 - It shows in every phase in which opening a tag does something for a player, including before the games are on, in present opening and during the finale (`/play` too, so that the player can type a code without leaving the game).
 - Player wording never says "tag" or "scan" (existing rule).
 
+### Also: an "Enter Clue ID" page (added 2026-12-19)
+
+The human, 2026-12-19 (verbatim), after hearing that the stars have no ID written on them:
+
+> Okay, I'll plan for this better in the future. Let's add a page also for clues. It would be just an "Enter Clue ID" page, and I can make that work for her as well. For now, I'm just going to give her my phone, but it would be nice if she could.
+
+- A player page at its own address (`/clue`), titled "Enter Clue ID", with one field and a Go button. It takes a clue tag's ID (or its full `/c/<id>` address) and opens that clue's page, exactly as opening the tag would. An unknown ID, or a present's, gets the kind "check it and try again" answer and records nothing.
+- The page works for any signed-in family member, so that the human can write an ID on a future clue and send people there. Only a player with the setting on gets a link to it on their home page.
+- It shares the code of "Type a code" above; that box still takes both kinds.
+
 ### Notes
 
 - A box ID is not a tag ID. The present page's own box ID form in present opening is unchanged. If a box ID is typed here outside that, treat it as unknown: never say what it belongs to.
