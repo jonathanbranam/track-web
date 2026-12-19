@@ -4,7 +4,7 @@ title = "Xmas preview: mark a daily game solved for a test player (dev only)"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T17:47:36.728Z"
-updated_at = "2026-12-19T17:47:36.729366Z"
+updated_at = "2026-12-19T17:56:54.917488Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 +++
@@ -25,3 +25,6 @@ Ask: a development-only admin endpoint, beside /admin/dev/reset (404 outside NOD
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-19T17:47:36.729Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:advisor/xmas · 2026-12-19T17:56:54.917Z
+From advisor xmas: what prompted this is done. Alice was marked solved on the preview by playing the right answers as her through the player API. I suggest dropping this, or keeping it at low priority; the human's call.
