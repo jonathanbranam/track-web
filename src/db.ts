@@ -1727,6 +1727,26 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // Several GIFTNET Terminals at once, each with its own pass (hash only).
+    // The pass there now is kept, so the TV stays connected.
+    id: '0083_xmas_terminals',
+    up: (db) => {
+      db.transaction(() => {
+        db.exec(`
+          CREATE TABLE xmas_terminal_many (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            pass_hash    TEXT NOT NULL UNIQUE,
+            created_at   TEXT NOT NULL,
+            last_seen_at TEXT
+          );
+          INSERT INTO xmas_terminal_many (id, pass_hash, created_at) SELECT id, pass_hash, created_at FROM xmas_terminal;
+          DROP TABLE xmas_terminal;
+          ALTER TABLE xmas_terminal_many RENAME TO xmas_terminal;
+        `)
+      })()
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

@@ -1050,12 +1050,25 @@ Outside development these routes SHALL answer 404, the System screen SHALL show 
 ### Requirement: GIFTNET Terminal
 **App**: xmas
 
-A family status board SHALL be shown at `/terminal` on a browser that holds the
+A family status board SHALL be shown at `/terminal` on a browser that holds a
 display pass, for a TV in plain view. It has no header or
 navigation, fits the window with a 5 percent margin without scrolling, and uses
 the player theme and system stage. It polls every 10 seconds; when the server
 can't be reached it keeps the last picture, marks it, and recovers by itself.
-At most one Terminal is connected.
+Several Terminals MAY be connected at once, each with its own pass; connecting one
+leaves the others, and the finale shows on every one. A Terminal not seen for 90
+days is removed when another connects.
+
+System SHALL list the connected Terminals, each with when it was connected, when
+it last asked for the board (kept to about a minute) and its own Disconnect.
+
+`/terminal` in a browser with no pass, signed in or not, SHALL show a pairing code
+of 6 characters (none of 0, O, 1, I, L), good for 10 minutes and one use, then
+replaced by a new one, with where to type it, and nothing about the family or the
+games. Only the admin with a session cookie can approve a code. The pass goes only
+to the screen that asked, which proves itself with its own secret, not the code;
+it is the display pass and never a login. Waiting codes are held in memory, capped
+in number and limited per address.
 
 While the games are on it SHALL show the days until Christmas, the calendar with
 how many of the family have finished each day, the overall leaderboard, today's
@@ -1099,15 +1112,23 @@ it carries only the look, the countdown and the gift counts already public then.
 #### Scenario: Making a Terminal
 - **WHEN** the admin confirms "Use this browser as the GIFTNET Terminal" on System
 - **THEN** the browser gets a display-only HttpOnly pass (only its hash is stored), its session is ended on the server and its cookie cleared, `/terminal` opens, full screen is asked for and the screen is kept awake where the browser allows
-- **AND** other devices stay signed in, and any earlier Terminal stops
+- **AND** other devices stay signed in, and other Terminals stay connected
 
 #### Scenario: The pass reads the Terminal only
 - **WHEN** the pass is sent to any admin or player route, or a session or API token to the Terminal's route
 - **THEN** it is refused
 
+#### Scenario: Pairing by code
+- **WHEN** the admin types a waiting screen's code under "Connect a screen" (any case, spaces ignored)
+- **THEN** within about 5 seconds that screen shows the board
+
+#### Scenario: The code without the screen
+- **WHEN** someone who has only read the code asks for the pass, or a player or API token tries to approve it
+- **THEN** they get no pass and the code stays unapproved
+
 #### Scenario: Disconnect
-- **WHEN** the admin disconnects the Terminal on System
-- **THEN** its pass no longer works and its screen shows only that it is not connected
+- **WHEN** the admin disconnects one Terminal on System
+- **THEN** its pass no longer works and its screen goes back to showing a code, and the others are still served
 
 #### Scenario: Preview
 - **WHEN** the admin opens the preview link
@@ -1170,7 +1191,7 @@ only when a marked game is solved. All state survives a server restart.
 
 While the finale is on, the admin SHALL run it from `/remote` (switch, list,
 current game, every Remote action, a message's words, the status board, start
-everything over, ending the TV pass). The Remote SHALL show any game still
+everything over, ending every TV pass). The Remote SHALL show any game still
 running off screen with a way back to it or to end it, and SHALL say when
 skipping or ending a game that restores the system. The Terminal and its admin
 preview SHALL show that the finale has begun (until a game is started), the game

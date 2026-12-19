@@ -16,6 +16,7 @@
 }
 .tv-stage3 { background: var(--takeover-bg); color: var(--takeover-fg); }
 .tv-blank { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tv-code { font-size: 7em; font-weight: 700; letter-spacing: 0.2em; margin-right: -0.2em; line-height: 1.2; color: var(--term-ok); }
 
 .tv-header { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
 .tv-title { font-size: 2.4em; font-weight: 700; letter-spacing: 0.1em; line-height: 1.1; }

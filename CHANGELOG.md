@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas GIFTNET Terminal: several screens can be connected at once, listed on System with when each was last seen and its own Disconnect; a screen with no pass shows a code to type on System ("Connect a screen"), so no password is typed on a TV. The TV connected now stays connected; migration 0083 (tw-z5gh).
 - Xmas GIFTNET Terminal: a screen of story puzzles unlocked and who has solved each (numbers only), previous, pause and next buttons and arrow keys, clue texts shown whole, and rows that fill their boxes. The daily games box now says "Daily games solved today" (tw-twq8).
 - Admin (tw-sny4): the API Tokens page can create a read-only token (a "Read-only" checkbox), and marks read-only tokens in the list.
 - Xmas (tw-kcpy): a wait after wrong answers to a puzzle's typed question (15s, 30s, 30s, then 1 minute, from the 3rd wrong one; starts over 5 minutes after the last answer), with a countdown on the page. None in Easier mode.

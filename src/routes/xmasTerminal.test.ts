@@ -9,6 +9,8 @@ import { createXmasTerminalRouter } from './xmasTerminal'
 import { createAuthMiddleware } from '../middleware/auth'
 import { createHash } from 'crypto'
 import type { AppEnv } from '../types'
+import type { XmasTerminal } from '../repositories/interfaces'
+import { MAX_WAITING, PairingCodes } from '../utils/xmasPairing'
 import type { Board } from '../../client-xmas/src/terminal/api'
 
 describe('GIFTNET Terminal', () => {
@@ -58,12 +60,27 @@ describe('GIFTNET Terminal', () => {
   })
   afterAll(() => vi.useRealTimers())
 
+  const listed = async () => ((await (await send(admin, 'GET', '/api/xmas/admin/terminal')).json()) as { terminals: XmasTerminal[] }).terminals
+  const served = async (pass: string) => (await send(pass, 'GET', '/api/xmas/terminal')).status
+  // Each test's screens come from their own address, clear of the others' limits.
+  const ask = async (address = '10.0.0.1') => {
+    const res = await send('', 'POST', '/api/xmas/terminal/pair', undefined, { 'X-Forwarded-For': address })
+    return { status: res.status, ...((await res.json()) as { code: string; secret: string }) }
+  }
+  const claim = async (secret: string) => {
+    const res = await send('', 'POST', '/api/xmas/terminal/pair/claim', { secret })
+    const header = res.headers.getSetCookie().find((h) => h.startsWith('xmas_terminal='))
+    return { status: ((await res.json()) as { status: string }).status, header, pass: header?.split(';')[0] }
+  }
+  const approve = (cookie: string, code: string, headers: Record<string, string> = {}) =>
+    send(cookie, 'POST', '/api/xmas/admin/terminal/approve', { code }, headers)
+
   it('is made only by a signed-in admin', async () => {
     expect((await send('', 'POST', '/api/xmas/admin/terminal')).status).toBe(401)
     expect((await send(sam, 'POST', '/api/xmas/admin/terminal')).status).toBe(403)
     tokenRepo.create({ userId: 1, tokenHash: createHash('sha256').update('agent').digest('hex'), label: 'agent', expiresAt: '2027-01-01T00:00:00.000Z' })
     expect((await send('', 'POST', '/api/xmas/admin/terminal', undefined, { Authorization: 'Bearer agent' })).status).toBe(401)
-    expect(repo.terminal.connectedAt()).toBeNull()
+    expect(repo.terminal.list()).toEqual([])
   })
 
   it('ends that browser session on the server, keeping other devices signed in', async () => {
@@ -106,14 +123,123 @@ describe('GIFTNET Terminal', () => {
     for (const cookie of ['', admin, sam]) expect((await send(cookie, 'GET', '/api/xmas/terminal')).status).toBe(401)
   })
 
-  it('ends on disconnect, and a new Terminal replaces the old', async () => {
+  it('serves several at once, and disconnects one at a time', async () => {
+    db.exec('DELETE FROM xmas_terminal')
     const first = await connect()
     const second = await connect()
-    expect((await send(first.pass, 'GET', '/api/xmas/terminal')).status).toBe(401)
-    expect((await send(second.pass, 'GET', '/api/xmas/terminal')).status).toBe(200)
+    expect(await served(first.pass)).toBe(200)
+    expect(await served(second.pass)).toBe(200)
+    const [a, b] = await listed()
+    expect((await send(sam, 'DELETE', `/api/xmas/admin/terminal/${a.id}`)).status).toBe(403)
+    const left = await send(admin, 'DELETE', `/api/xmas/admin/terminal/${a.id}`)
+    expect(((await left.json()) as { terminals: XmasTerminal[] }).terminals.map((t) => t.id)).toEqual([b.id])
+    expect(await served(first.pass)).toBe(401)
+    expect(await served(second.pass)).toBe(200)
+    // The Remote ends them all.
     expect((await send(sam, 'DELETE', '/api/xmas/admin/terminal')).status).toBe(403)
-    expect(await (await send(admin, 'DELETE', '/api/xmas/admin/terminal')).json()).toEqual({ connectedAt: null })
-    expect((await send(second.pass, 'GET', '/api/xmas/terminal')).status).toBe(401)
+    expect(await (await send(admin, 'DELETE', '/api/xmas/admin/terminal')).json()).toEqual({ terminals: [] })
+    expect(await served(second.pass)).toBe(401)
+  })
+
+  it('notes when each was last seen, at most once a minute', async () => {
+    db.exec('DELETE FROM xmas_terminal')
+    const start = new Date()
+    const { pass } = await connect()
+    expect((await listed())[0].lastSeenAt).toBeNull()
+    await served(pass)
+    vi.setSystemTime(new Date(start.getTime() + 30_000))
+    await served(pass)
+    expect((await listed())[0].lastSeenAt).toBe(start.toISOString())
+    vi.setSystemTime(new Date(start.getTime() + 61_000))
+    await served(pass)
+    expect((await listed())[0].lastSeenAt).toBe(new Date(start.getTime() + 61_000).toISOString())
+    vi.setSystemTime(start)
+  })
+
+  it('drops one not seen for 90 days when another connects', async () => {
+    db.exec('DELETE FROM xmas_terminal')
+    const now = new Date()
+    const days = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString()
+    const add = db.prepare('INSERT INTO xmas_terminal (pass_hash, created_at, last_seen_at) VALUES (?, ?, ?)')
+    add.run('forgotten', days(91), null)
+    add.run('stale', days(200), days(91))
+    add.run('in-use', days(200), days(1))
+    await connect()
+    expect((await listed()).map((t) => t.connectedAt)).toEqual([days(200), now.toISOString()])
+  })
+
+  describe('pairing by code', () => {
+    it('gives the screen that asked a display pass, once', async () => {
+      db.exec('DELETE FROM xmas_terminal')
+      const screen = await ask()
+      expect(screen.code).toMatch(/^[2-9A-HJKMNP-Z]{6}$/)
+      expect(await claim(screen.secret)).toMatchObject({ status: 'waiting', header: undefined })
+      // Typed in any case, with spaces.
+      const typed = ` ${screen.code.slice(0, 3).toLowerCase()} ${screen.code.slice(3)} `
+      expect((await approve(admin, typed)).status).toBe(200)
+      expect((await approve(admin, screen.code)).status).toBe(404)
+
+      // The code alone gets nothing.
+      expect(await claim(screen.code)).toMatchObject({ status: 'gone', header: undefined })
+      const got = await claim(screen.secret)
+      expect(got.status).toBe('approved')
+      expect(got.header).toMatch(/HttpOnly/)
+      expect(got.header).toMatch(/Path=\/api\/xmas\/terminal/)
+      expect(got.header).toMatch(/SameSite=Strict/)
+      expect(got.header).not.toMatch(/sid=/)
+      expect(await served(got.pass!)).toBe(200)
+      expect(await listed()).toHaveLength(1)
+      expect(await claim(screen.secret)).toMatchObject({ status: 'gone', header: undefined })
+
+      // A pass and nothing more.
+      const value = got.pass!.split('=')[1]
+      for (const cookie of [got.pass!, `sid=${value}`]) {
+        for (const path of ['/api/xmas/admin/terminal', '/api/xmas/scans', '/api/xmas/game', '/api/xmas/system']) {
+          expect((await send(cookie, 'GET', path)).status, path).toBe(401)
+        }
+        expect((await approve(cookie, 'AAAAAA')).status).toBe(401)
+      }
+    })
+
+    it('is approved by neither a player nor an API token', async () => {
+      const screen = await ask('10.0.0.2')
+      expect((await approve(sam, screen.code)).status).toBe(403)
+      expect((await approve('', screen.code)).status).toBe(401)
+      tokenRepo.create({ userId: 1, tokenHash: createHash('sha256').update('agent2').digest('hex'), label: 'agent', expiresAt: '2027-01-01T00:00:00.000Z' })
+      expect((await approve('', screen.code, { Authorization: 'Bearer agent2' })).status).toBe(401)
+      expect((await claim(screen.secret)).status).toBe('waiting')
+    })
+
+    it('lasts 10 minutes', async () => {
+      const start = new Date()
+      const screen = await ask('10.0.0.3')
+      vi.setSystemTime(new Date(start.getTime() + 10 * 60_000))
+      expect((await approve(admin, screen.code)).status).toBe(404)
+      expect((await claim(screen.secret)).status).toBe('gone')
+      vi.setSystemTime(start)
+    })
+
+    it('limits each address, by the entry the proxy added', async () => {
+      const start = new Date()
+      const screens = []
+      // Whatever the caller puts before it.
+      for (let i = 0; i < 10; i++) screens.push(await ask(`192.0.2.${i}, 10.0.0.4`))
+      expect(screens.every((s) => s.status === 200)).toBe(true)
+      expect((await ask('10.0.0.4')).status).toBe(429)
+      // Only the newest 5 still wait.
+      expect((await claim(screens[4].secret)).status).toBe('gone')
+      expect((await claim(screens[5].secret)).status).toBe('waiting')
+      expect((await ask('10.0.0.5')).status).toBe(200)
+      vi.setSystemTime(new Date(start.getTime() + 61_000))
+      expect((await ask('10.0.0.4')).status).toBe(200)
+      vi.setSystemTime(start)
+    })
+
+    it('caps how many wait in all', () => {
+      const codes = new PairingCodes()
+      for (let i = 0; i < MAX_WAITING; i++) expect(codes.start(`a${i}`)).not.toBeNull()
+      expect(codes.start('one-more')).toBeNull()
+    })
   })
 
   describe('what it is told', () => {

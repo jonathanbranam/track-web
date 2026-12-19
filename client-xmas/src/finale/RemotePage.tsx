@@ -160,9 +160,9 @@ function FirstControls({ first, running, start, hint, skip, disabled }: {
 const load = async () => {
   const [view, pass] = await Promise.all([
     remoteRequest<RemoteView>('/finale'),
-    remoteRequest<{ connectedAt: string | null }>('/terminal'),
+    remoteRequest<{ terminals: unknown[] }>('/terminal'),
   ])
-  return { view, connectedAt: pass.connectedAt }
+  return { view, screens: pass.terminals.length }
 }
 
 // The words of a message game, typed or changed while it is up or before.
@@ -196,7 +196,7 @@ export default function RemotePage() {
   const { data, error } = usePolled(load, round, POLL_MS)
 
   if (!data) return <p className="p-4">{error || 'Loading...'}</p>
-  const { view, connectedAt } = data
+  const { view, screens } = data
   const { on, games, screen } = view
   const current = games.find((g) => g.id === view.currentGameId)
   const next = games.find((g) => g.id === view.nextGameId)
@@ -440,14 +440,14 @@ export default function RemotePage() {
         >
           Start everything over
         </button>
-        <p className="text-sm text-gray-400">{connectedAt ? 'A TV is connected.' : 'No TV is connected.'}</p>
+        <p className="text-sm text-gray-400">{screens === 0 ? 'No TV is connected.' : screens === 1 ? 'A TV is connected.' : `${screens} screens are connected.`}</p>
         <button
           type="button"
           className={PLAIN}
-          disabled={busy || !connectedAt}
-          onClick={() => ask('End the TV pass? The TV goes blank.', () => run('/terminal', 'DELETE'))}
+          disabled={busy || !screens}
+          onClick={() => ask('End every TV pass? Each screen goes back to a code.', () => run('/terminal', 'DELETE'))}
         >
-          End the TV pass
+          End all TV passes
         </button>
       </section>
     </main>

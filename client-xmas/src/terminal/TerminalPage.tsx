@@ -4,6 +4,7 @@ import { useTheme } from '../theme'
 import type { TvScreen } from '../finale/api'
 import { getBoard, type Board as BoardData } from './api'
 import Board from './Board'
+import PairScreen from './PairScreen'
 import './terminal.css'
 
 // Fetched only once the finale is on.
@@ -43,13 +44,15 @@ function useWakeLock() {
 /** The GIFTNET Terminal (`preview`: the admin looking at it in an ordinary tab). */
 export default function TerminalPage({ preview = false }: { preview?: boolean }) {
   const [ms, setMs] = useState(POLL_MS)
+  // Counts pairings, so the board is asked for as soon as there is a pass.
+  const [paired, setPaired] = useState(0)
   const { data, error } = usePolled(
     async () => {
       const next = await getBoard(preview)
       setMs(!next?.finale ? POLL_MS : next.finale.screen === 'board' ? FINALE_BOARD_MS : FINALE_MS)
       return next
     },
-    `${preview}:${ms}`,
+    `${preview}:${ms}:${paired}`,
     ms
   )
   const fallback = useTheme()
@@ -70,6 +73,7 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
       </Suspense>
     )
   }
+  if (data === null && !preview) return <PairScreen key={paired} onPaired={() => setPaired((n) => n + 1)} />
   return (
     <main className="tv tv-blank">
       <h1 className="tv-title">GIFTNET</h1>

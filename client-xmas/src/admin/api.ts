@@ -17,6 +17,13 @@ import type { SystemPage } from '../player/system'
 
 export type { Status }
 
+/** A connected GIFTNET Terminal. ISO 8601 UTC times. */
+export interface Terminal {
+  id: number
+  connectedAt: string
+  lastSeenAt: string | null
+}
+
 export type Size = 'S' | 'M' | 'L'
 
 export interface Gift {
@@ -407,10 +414,12 @@ export const adminApi = {
   saveSystem: (settings: SystemSettings) =>
     request<{ settings: SystemSettings; stage: number }>('/system', 'PUT', settings),
   setPhase: (phase: Phase) => request<{ settings: SystemSettings; stage: number }>('/phase', 'PUT', { phase }),
-  terminal: () => request<{ connectedAt: string | null }>('/terminal'),
-  /** Turns this browser into the Terminal and signs it out. */
-  connectTerminal: () => request<{ connectedAt: string }>('/terminal', 'POST'),
-  disconnectTerminal: () => request<{ connectedAt: null }>('/terminal', 'DELETE'),
+  terminals: () => request<{ terminals: Terminal[] }>('/terminal'),
+  /** Turns this browser into a Terminal and signs it out. */
+  connectTerminal: () => request<{ terminals: Terminal[] }>('/terminal', 'POST'),
+  /** Lets the screen showing this code be a Terminal. */
+  approveTerminal: (code: string) => request<{ approved: true }>('/terminal/approve', 'POST', { code }),
+  disconnectTerminal: (id: number) => request<{ terminals: Terminal[] }>(`/terminal/${id}`, 'DELETE'),
   setRestored: (restored: boolean) => request<{ settings: SystemSettings; stage: number }>('/restored', 'PUT', { restored }),
   setTheme: (theme: Theme) => request<{ settings: SystemSettings; stage: number }>('/theme', 'PUT', { theme }),
   previewSystem: (stage: string) => request<SystemPage>(`/system/preview/${encodeURIComponent(stage)}`),

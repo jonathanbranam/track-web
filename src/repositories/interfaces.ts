@@ -1425,14 +1425,24 @@ export interface IXmasCalendarRepository {
   saveStart(date: string): void
 }
 
-/** The GIFTNET Terminal's pass. At most one; only its hash is stored. */
+export interface XmasTerminal {
+  id: number
+  /** ISO 8601 UTC. */
+  connectedAt: string
+  /** When it last asked for the board, to about a minute (ISO 8601 UTC); null if never. */
+  lastSeenAt: string | null
+}
+
+/** The GIFTNET Terminals' passes, one each; only hashes are stored. */
 export interface IXmasTerminalRepository {
-  /** Replaces any earlier pass. */
-  savePass(hash: string): void
-  matches(hash: string): boolean
-  /** When the Terminal was connected (ISO 8601 UTC), or null. */
-  connectedAt(): string | null
-  disconnect(): void
+  /** Adds a Terminal, and removes any not seen for 90 days. */
+  add(hash: string): void
+  /** Whether this is a Terminal's pass; if so, notes that it was seen. */
+  seen(hash: string): boolean
+  /** Oldest connection first. */
+  list(): XmasTerminal[]
+  disconnect(id: number): void
+  disconnectAll(): void
 }
 
 export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well', 'scan-order', 'scan-together', 'first-scan'] as const

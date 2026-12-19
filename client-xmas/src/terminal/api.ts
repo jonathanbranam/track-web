@@ -55,3 +55,20 @@ export async function getBoard(preview: boolean): Promise<Board | TvScreen | nul
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   return (await res.json()) as Board | TvScreen
 }
+
+async function post<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`/api/xmas/terminal${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(8000),
+  })
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return (await res.json()) as T
+}
+
+/** A code to show, and the secret this screen alone holds. */
+export const startPairing = () => post<{ code: string; secret: string }>('/pair')
+/** 'approved' comes with the pass cookie. */
+export const claimPairing = (secret: string) => post<{ status: 'waiting' | 'approved' | 'gone' }>('/pair/claim', { secret })

@@ -107,8 +107,9 @@ describe('read-only API token', () => {
   })
 
   it('refuses every writing route of the app, changing nothing', async () => {
-    // These take no API key at all.
-    const open = /^\/(api\/(auth\/(login|logout|forgot)|invites|deploy)|logout)/
+    // These take no API key at all. A screen asking for a Terminal pass gets none
+    // without the admin's session cookie approving its code.
+    const open = /^\/(api\/(auth\/(login|logout|forgot)|invites|deploy|xmas\/terminal\/pair)|logout)/
     const routes = app.routes.filter((r) => ['POST', 'PUT', 'PATCH', 'DELETE'].includes(r.method) && !open.test(r.path))
     expect(routes.length).toBeGreaterThan(100)
     const before = writes()

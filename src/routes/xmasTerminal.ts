@@ -4,6 +4,8 @@
 // family member lacks, or anything about a gift but the public counts.
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
 import { createRequireAdminMiddleware } from '../middleware/auth'
 import type { ISessionRepository, IXmasRepository, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
@@ -14,6 +16,7 @@ import { xmasNow } from '../utils/xmasClock'
 import { xmasDate } from '../utils/xmasDay'
 import { PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
 import { xmasStage } from '../utils/xmasSystem'
+import { PairingCodes } from '../utils/xmasPairing'
 import { familyBoards, solvesOfGrid, solvesOfWord } from './xmasBoards'
 import { dayState, releasedItems } from './xmasCalendar'
 import { receivedClues } from './xmasClueList'
@@ -164,44 +167,96 @@ function sendTerminal(c: Context<AppEnv>, xmasRepo: IXmasRepository, game: Game)
   return versioned(c, { theme, systemName, stage: xmasStage(xmasDate(xmasNow(xmasRepo)), settings), finale })
 }
 
-/** The pass's one route. Mount before auth: a session or API token is no use here. */
+// The waiting screens, shared by the screen's routes and the admin's.
+const pairings = new WeakMap<IXmasRepository, PairingCodes>()
+function pairingFor(xmasRepo: IXmasRepository): PairingCodes {
+  const codes = pairings.get(xmasRepo) ?? new PairingCodes()
+  pairings.set(xmasRepo, codes)
+  return codes
+}
+
+// Caddy appends the caller's address, so the last entry is the one to trust.
+const addressOf = (c: Context<AppEnv>) => c.req.header('x-forwarded-for')?.split(',').pop()!.trim() || 'unknown'
+
+/** Makes this browser a Terminal: a new display pass, as its cookie. */
+function givePass(c: Context<AppEnv>, xmasRepo: IXmasRepository) {
+  const pass = mintSessionToken()
+  xmasRepo.terminal.add(hashSessionToken(pass))
+  setCookie(c, TERMINAL_COOKIE, pass, {
+    httpOnly: true,
+    secure: env.isProd,
+    sameSite: 'Strict',
+    path: TERMINAL_PATH,
+    maxAge: COOKIE_MAX_AGE,
+  })
+}
+
+const claimSchema = z.object({ secret: z.string().min(1).max(100) })
+const approveSchema = z.object({ code: z.string().min(1).max(40) })
+
+/**
+ * The pass's one route, and how a screen with no pass asks for one. Mount before
+ * auth: a session or API token is no use here.
+ */
 export function createXmasTerminalRouter(xmasRepo: IXmasRepository) {
   const router = new Hono<AppEnv>()
   const game = createXmasGame(xmasRepo)
+  const codes = pairingFor(xmasRepo)
   router.get('/terminal', (c) => {
     c.header('Cache-Control', 'no-store')
     const pass = getCookie(c, TERMINAL_COOKIE)
-    if (!pass || !xmasRepo.terminal.matches(hashSessionToken(pass))) return c.json({ error: 'Unauthorized' }, 401)
+    if (!pass || !xmasRepo.terminal.seen(hashSessionToken(pass))) return c.json({ error: 'Unauthorized' }, 401)
     return sendTerminal(c, xmasRepo, game)
+  })
+
+  router.post('/terminal/pair', (c) => {
+    c.header('Cache-Control', 'no-store')
+    const started = codes.start(addressOf(c))
+    return started ? c.json(started) : c.json({ error: 'Too many screens are asking. Try again soon.' }, 429)
+  })
+
+  // Only the screen holding the secret can collect an approved pass.
+  router.post('/terminal/pair/claim', zValidator('json', claimSchema), (c) => {
+    c.header('Cache-Control', 'no-store')
+    const status = codes.claim(c.req.valid('json').secret)
+    if (status === 'approved') givePass(c, xmasRepo)
+    return c.json({ status })
   })
   return router
 }
 
 /** The admin's side, on the xmas router, whose admin middleware covers /admin. */
 export function addXmasTerminalRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRepository, sessionRepo: ISessionRepository, game: Game) {
-  const status = () => ({ connectedAt: xmasRepo.terminal.connectedAt() })
+  const codes = pairingFor(xmasRepo)
+  const status = () => ({ terminals: xmasRepo.terminal.list() })
 
   router.get('/admin/terminal', (c) => c.json(status()))
 
-  // Turns this browser into the Terminal: it gets the pass and is signed out.
+  // Turns this browser into a Terminal: it gets a pass and is signed out.
   // Cookie only, as there must be a session here to end.
   router.post('/admin/terminal', createRequireAdminMiddleware(sessionRepo), (c) => {
-    const pass = mintSessionToken()
-    xmasRepo.terminal.savePass(hashSessionToken(pass))
+    givePass(c, xmasRepo)
     sessionRepo.deleteByHash(hashSessionToken(getCookie(c, SESSION_COOKIE)!))
     clearSessionCookie(c)
-    setCookie(c, TERMINAL_COOKIE, pass, {
-      httpOnly: true,
-      secure: env.isProd,
-      sameSite: 'Strict',
-      path: TERMINAL_PATH,
-      maxAge: COOKIE_MAX_AGE,
-    })
     return c.json(status())
   })
 
+  // Lets the screen showing this code have a pass. A signed-in admin only, never a token.
+  router.post('/admin/terminal/approve', createRequireAdminMiddleware(sessionRepo), zValidator('json', approveSchema), (c) => {
+    if (!codes.approve(c.req.valid('json').code)) {
+      return c.json({ error: 'No screen is waiting on that code. Check the code on the screen.' }, 404)
+    }
+    return c.json({ approved: true })
+  })
+
+  // The Remote's "disconnect every screen".
   router.delete('/admin/terminal', (c) => {
-    xmasRepo.terminal.disconnect()
+    xmasRepo.terminal.disconnectAll()
+    return c.json(status())
+  })
+
+  router.delete('/admin/terminal/:id', (c) => {
+    xmasRepo.terminal.disconnect(Number(c.req.param('id')))
     return c.json(status())
   })
 

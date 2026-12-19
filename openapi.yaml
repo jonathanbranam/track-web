@@ -5845,34 +5845,89 @@ paths:
         "304": { description: Unchanged (finale on only) }
         "401": { description: No pass, or it was disconnected }
 
+  /api/xmas/terminal/pair:
+    post:
+      summary: A screen with no pass asks for a pairing code (no auth)
+      tags: [Xmas]
+      security: []
+      responses:
+        "200": { description: "{ code, secret }. The code (6 characters, good for 10 minutes and one use) is shown on the screen; the secret stays with it" }
+        "429": { description: Too many asks from this address, or too many screens waiting }
+
+  /api/xmas/terminal/pair/claim:
+    post:
+      summary: The waiting screen asks whether its code was approved (its own secret; no auth)
+      tags: [Xmas]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [secret], properties: { secret: { type: string, maxLength: 100 } } }
+      responses:
+        "200": { description: "{ status: waiting | approved | gone }. approved is answered once and sets the xmas_terminal cookie (display pass only); gone means ask for a new code" }
+        "400": { description: Bad body }
+
   /api/xmas/admin/terminal:
     get:
-      summary: Whether a Terminal is connected (admin)
+      summary: The connected Terminals (admin)
       tags: [Xmas]
       security:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ connectedAt } (null when none)" }
+        "200": { description: "{ terminals: [{ id, connectedAt, lastSeenAt }] }, oldest first; lastSeenAt is kept to about a minute, null if never" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
     post:
-      summary: Make this browser the Terminal (admin session cookie only); sets the pass, ends this session
+      summary: Make this browser a Terminal (admin session cookie only); sets a pass, ends this session
       tags: [Xmas]
       security:
         - cookieAuth: []
       responses:
-        "200": { description: "{ connectedAt }; sets the xmas_terminal cookie and clears sid" }
+        "200": { description: "{ terminals }; sets the xmas_terminal cookie and clears sid. Other Terminals stay connected; any not seen for 90 days is removed" }
         "401": { description: Not logged in, or a token without a session }
         "403": { description: Not the admin }
     delete:
-      summary: Disconnect the Terminal (admin)
+      summary: Disconnect every Terminal (admin; the Remote)
       tags: [Xmas]
       security:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ connectedAt: null }" }
+        "200": { description: "{ terminals: [] }" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/terminal/approve:
+    post:
+      summary: Let the screen showing a pairing code be a Terminal (admin session cookie only)
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [code], properties: { code: { type: string, description: Any case; spaces ignored } } }
+      responses:
+        "200": { description: "{ approved: true }" }
+        "400": { description: Bad body }
+        "401": { description: Not logged in, or a token without a session }
+        "403": { description: Not the admin }
+        "404": { description: No screen is waiting on that code }
+
+  /api/xmas/admin/terminal/{id}:
+    delete:
+      summary: Disconnect one Terminal (admin)
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: "{ terminals } that remain" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
 
