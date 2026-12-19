@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import AdventCalendar from '../calendar/AdventCalendar'
 import { formatScanTime } from '../admin/logic'
 import { getGame, type Game } from '../game/api'
+import { huntSummary } from '../game/logic'
 import ProgressBar from '../game/ProgressBar'
 import { leaderboard, myScans } from './api'
 import { numberGifts, type MyGift } from './logic'
@@ -33,14 +34,17 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
       <OpeningList viewAs={viewAs} opening={phase?.opening} />
       {live && game && (
         <>
-          <Link to="/hunt" className="block rounded-xl bg-gray-800 p-3">
+          <div className="rounded-xl bg-gray-800 p-3">
             <ProgressBar progress={game.progress} />
-            <div className="mt-2 flex items-center gap-2">
-              <span className="underline">My clues ({game.received.filter((c) => !c.used).length})</span>
+          </div>
+          <Link to="/hunt" className="block rounded-xl bg-gray-800 p-3">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold underline">Clues and puzzles</span>
               {game.received.some((c) => c.isNew) && (
                 <span className="rounded bg-yellow-300 px-2 text-sm font-bold text-gray-900">NEW</span>
               )}
             </div>
+            <p className="text-sm text-gray-400">{huntSummary(game)}</p>
           </Link>
           <Link to="/leaderboard" className="self-start underline">Leaderboard</Link>
         </>

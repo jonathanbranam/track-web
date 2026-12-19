@@ -261,6 +261,8 @@ export interface ClueTag {
 export interface PuzzleTagInput {
   publicId: string
   label: string
+  /** Where a player reads the clue came from; '' for the plain words. */
+  from: string
   correct: boolean
   message: string
   used: boolean

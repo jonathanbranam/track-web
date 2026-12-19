@@ -135,7 +135,7 @@ describe('xmas development mark solved', () => {
       tooEarly: null,
       opensAfter: { type: 'connections', id: grid },
       opensAfterLost: false,
-      tags: [{ publicId: star, label: 'star', correct: true, message: 'star clue', used: false }],
+      tags: [{ publicId: star, label: 'star', from: '', correct: true, message: 'star clue', used: false }],
     })
     mystery = repo.mysteries.save(null, {
       name: 'find the star',
@@ -166,7 +166,7 @@ describe('xmas development mark solved', () => {
     expect(await solved({ word: TODAY })).toBe(true)
     const { puzzle } = await send(sam, 'GET', `/words/${TODAY}`)
     expect(puzzle).toMatchObject({ solved: true, clue: 'word clue', solvedBy: ['Sam'] })
-    expect(await labels(sam)).toEqual(['Password, Dec 15'])
+    expect(await labels(sam)).toEqual(['From the password, Dec 15'])
     const [clue] = (await send(sam, 'GET', '/game')).received
     expect(clue).toMatchObject({ answer: 'SNOWY', isNew: false })
     expect((await send(sam, 'GET', '/boards')).words.players[0]).toMatchObject({ name: 'Sam', solved: 1 })
@@ -226,7 +226,7 @@ describe('xmas development mark solved', () => {
 
   it('solves a hunt step', async () => {
     expect(await solved({ step })).toBe(true)
-    expect(await labels(sam)).toEqual(['Step'])
+    expect(await labels(sam)).toEqual(['From an answer you typed'])
     expect(await labels(kim)).toEqual([])
     expect(await solved({ step })).toBe(false)
   })
@@ -240,7 +240,7 @@ describe('xmas development mark solved', () => {
     db.prepare('DELETE FROM xmas_tag_opens').run()
     db.prepare('DELETE FROM xmas_mystery_solves').run()
     expect(await solved({ tag: starPuzzle })).toBe(true)
-    expect(await labels(sam)).toContain('Hidden clue')
+    expect(await labels(sam)).toContain('From a hidden clue')
     expect((await send(sam, 'GET', `/solved/${mystery}`)).name).toBe('find the star')
   })
 
@@ -287,7 +287,7 @@ describe('xmas development mark solved', () => {
     for (const item of future()) await solved(item)
     vi.setSystemTime(new Date(`${LATER}T17:00:00Z`))
     expect(await labels(sam)).toEqual(
-      expect.arrayContaining(['Connections, Dec 24', 'Password, Dec 24', 'Snowflake, Dec 24'])
+      expect.arrayContaining(['From Connections, Dec 24', 'From the password, Dec 24', 'From Snowflake, Dec 24'])
     )
   })
 

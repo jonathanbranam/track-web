@@ -83,7 +83,7 @@ describe('clue list', () => {
   })
 
   it('lists every source a player has received, newest first', async () => {
-    expect(await labels(sam)).toEqual(['Unlocked'])
+    expect(await labels(sam)).toEqual(['From ELF, Dec 15'])
     await ok(sam, 'POST', '/words/2026-12-13/guesses', { guess: 'holly' })
     await ok(sam, 'POST', '/words/2026-12-14/guesses', { guess: 'ivy' })
     for (const g of GROUPS) await ok(sam, 'POST', '/connections/1/guesses', { words: g.words })
@@ -92,17 +92,17 @@ describe('clue list', () => {
     await ok(sam, 'POST', `/game/clues/${ids.step}/answer`, { answer: 'spruce' })
 
     expect((await labels(sam)).sort()).toEqual([
-      'Connections, Dec 12',
-      'Gift 1',
-      'Hidden clue',
-      'Password, Dec 13',
-      'Password, Dec 14',
-      'Step',
-      'Unlocked',
+      'From Connections, Dec 12',
+      'From ELF, Dec 15',
+      'From a hidden clue',
+      'From an answer you typed',
+      'From gift 1',
+      'From the password, Dec 13',
+      'From the password, Dec 14',
     ])
     const times = (await received(sam)).map((c) => c.receivedAt)
     expect(times).toEqual([...times].sort().reverse())
-    expect(await entry(sam, 'Password, Dec 13')).toMatchObject({
+    expect(await entry(sam, 'From the password, Dec 13')).toMatchObject({
       answer: 'HOLLY',
       text: 'Under the stairs',
       link: '/words/2026-12-13',
@@ -110,13 +110,13 @@ describe('clue list', () => {
       used: false,
     })
     // A solve with no unlock is a clue by its answer alone.
-    expect(await entry(sam, 'Password, Dec 14')).toMatchObject({ answer: 'IVY', text: null, isNew: false })
-    const grid = await entry(sam, 'Connections, Dec 12')
+    expect(await entry(sam, 'From the password, Dec 14')).toMatchObject({ answer: 'IVY', text: null, isNew: false })
+    const grid = await entry(sam, 'From Connections, Dec 12')
     expect(grid.answer).toContain('Name a: aword1, aword2, aword3, aword4')
     expect(grid.text).toBe('Look up')
-    expect(await entry(sam, 'Gift 1')).toMatchObject({ text: 'Gift text', answer: null, link: '/found/1' })
-    expect(await entry(sam, 'Step')).toMatchObject({ prompt: 'Which tree?', answer: 'Spruce', text: 'Step text' })
-    expect(await entry(sam, 'Unlocked')).toMatchObject({ text: 'Timed text', receivedAt: '2026-12-15T11:00:00.000Z' })
+    expect(await entry(sam, 'From gift 1')).toMatchObject({ text: 'Gift text', answer: null, link: '/found/1' })
+    expect(await entry(sam, 'From an answer you typed')).toMatchObject({ prompt: 'Which tree?', answer: 'Spruce', text: 'Step text' })
+    expect(await entry(sam, 'From ELF, Dec 15')).toMatchObject({ text: 'Timed text', receivedAt: '2026-12-15T11:00:00.000Z' })
     // No gift details.
     expect(JSON.stringify(await received(sam))).not.toContain('SECRET')
   })
@@ -125,26 +125,26 @@ describe('clue list', () => {
     await ok(admin, 'POST', '/admin/words/2026-12-13/unlock', { userId: kimId, what: 'clue' })
     await ok(admin, 'POST', '/admin/connections/1/unlock', { userId: kimId, what: 'clue' })
     await ok(admin, 'POST', `/admin/game/clues/${ids.step}/unlock`, { userId: kimId })
-    expect(await entry(kim, 'Password, Dec 13')).toMatchObject({ answer: null, text: 'Under the stairs', isNew: true })
-    expect(await entry(kim, 'Connections, Dec 12')).toMatchObject({ answer: null, text: 'Look up' })
-    expect(await entry(kim, 'Step')).toMatchObject({ prompt: null, answer: null, text: 'Step text' })
+    expect(await entry(kim, 'From the password, Dec 13')).toMatchObject({ answer: null, text: 'Under the stairs', isNew: true })
+    expect(await entry(kim, 'From Connections, Dec 12')).toMatchObject({ answer: null, text: 'Look up' })
+    expect(await entry(kim, 'From a puzzle step')).toMatchObject({ prompt: null, answer: null, text: 'Step text' })
     // Nothing to show for a puzzle with no unlock.
-    expect(await entry(kim, 'Password, Dec 14')).toBeUndefined()
+    expect(await entry(kim, 'From the password, Dec 14')).toBeUndefined()
     const sent = JSON.stringify(await received(kim))
     for (const secret of ['HOLLY', 'aword1', 'Spruce']) expect(sent).not.toContain(secret)
   })
 
   it('shares a solve after the share date without the answer', async () => {
-    expect(await entry(kim, 'Gift')).toBeUndefined()
+    expect(await entry(kim, 'From a gift')).toBeUndefined()
     at('2026-12-24T12:00:00Z')
-    expect(await entry(kim, 'Gift')).toMatchObject({ text: 'Gift text', answer: null, link: null })
-    expect(await entry(kim, 'Password, Dec 13')).toMatchObject({ answer: null })
+    expect(await entry(kim, 'From a gift')).toMatchObject({ text: 'Gift text', answer: null, link: null })
+    expect(await entry(kim, 'From the password, Dec 13')).toMatchObject({ answer: null })
     at('2026-12-15T13:00:00Z')
   })
 
   it('marks a clue used for the whole family, clearing NEW, and undoes it', async () => {
     const newFlags = async () => ({
-      list: (await entry(kim, 'Password, Dec 13')).isNew,
+      list: (await entry(kim, 'From the password, Dec 13')).isNew,
       words: (await ok(kim, 'GET', '/words')).puzzles.find((p: any) => p.date === '2026-12-13').newClue,
       grids: (await ok(kim, 'GET', '/connections')).puzzles[0].newClue,
       hunt: (await ok(kim, 'GET', '/game')).clues.find((c: any) => c.id === ids.timed).isNew,
@@ -162,17 +162,17 @@ describe('clue list', () => {
     expect(await newFlags()).toEqual(none)
     for (const who of [sam, kim]) {
       expect((await received(who)).filter((c) => c.used).map((c) => c.label).sort()).toEqual([
-        'Connections, Dec 12',
-        'Password, Dec 13',
-        'Unlocked',
+        'From Connections, Dec 12',
+        'From ELF, Dec 15',
+        'From the password, Dec 13',
       ])
     }
     // Used clues keep their full text, and their answer for who solved them.
-    expect(await entry(sam, 'Password, Dec 13')).toMatchObject({ answer: 'HOLLY', text: 'Under the stairs' })
+    expect(await entry(sam, 'From the password, Dec 13')).toMatchObject({ answer: 'HOLLY', text: 'Under the stairs' })
     expect((await ok(admin, 'GET', '/admin/words')).words[0].used).toBe(true)
     // Editing the puzzle keeps the mark.
     await ok(admin, 'PUT', '/admin/words/2026-12-13', { word: 'holly', unlock: 'Under the stairs' })
-    expect((await entry(sam, 'Password, Dec 13')).used).toBe(true)
+    expect((await entry(sam, 'From the password, Dec 13')).used).toBe(true)
 
     await mark(false)
     expect((await received(sam)).some((c) => c.used)).toBe(false)

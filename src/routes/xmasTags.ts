@@ -31,6 +31,8 @@ const puzzleSchema = z.object({
         .object({
           publicId: z.string().trim().toLowerCase().min(1).max(20),
           label: z.string().trim().max(100).default(''),
+          // What a player reads as where the clue came from. `label` is never shown to one.
+          from: z.string().trim().max(100).default(''),
           correct: z.boolean(),
           message: z.string().trim().max(1000).default(''),
           used: z.boolean().default(false),

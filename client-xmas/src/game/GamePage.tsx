@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { formatScanTime } from '../admin/logic'
 import HomeLink from '../HomeLink'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
 import { card, Clue, newMark } from './Clue'
-import ProgressBar from './ProgressBar'
-
 
 // A hunt step waiting for its answer.
 function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGame: (game: Game) => void }) {
@@ -53,7 +52,19 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
   )
 }
 
-/** The puzzles waiting for an answer, then every clue this player has received. */
+function Section({ title, about, children }: { title: string; about: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3 border-b border-gray-700 pb-4 last:border-b-0">
+      <div>
+        <h2 className="font-semibold">{title}</h2>
+        <p className="text-sm text-gray-400">{about}</p>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** The puzzles waiting for an answer, the open clues, then the solved puzzles. */
 export default function GamePage({ viewAs }: { viewAs?: number }) {
   const [game, setGame] = useState<Game>()
   const [error, setError] = useState('')
@@ -83,29 +94,32 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <HomeLink />
-      <ProgressBar progress={game.progress} />
+      <h1 className="text-xl font-bold">Clues and puzzles</h1>
       {steps.length > 0 && (
-        <>
-          <h2 className="font-semibold">Puzzles to solve</h2>
+        <Section title={`Needs your answer (${steps.length})`} about="Work this out from your clues, then type the answer.">
           {steps.map((s) => (
             <Step key={s.id} step={s} viewAs={viewAs} onGame={setGame} />
           ))}
-        </>
+        </Section>
       )}
-      <h2 className="font-semibold">My clues</h2>
-      <p className="text-sm text-gray-400">Clues that have been used for a puzzle are moved to that puzzle's page.</p>
-      {game.solved.length > 0 && (
-        <Link to="/solved" className="rounded-xl bg-gray-800 p-3 underline">
-          Solved puzzles ({game.solved.length})
-        </Link>
-      )}
-      {current.length === 0 && <p className="text-gray-400">{used.length ? 'No unused clues.' : 'Nothing unlocked yet.'}</p>}
-      {list(current)}
+      <Section title={`Open clues (${current.length})`} about="Each one helps solve a puzzle. We won't say which one.">
+        {current.length === 0 && <p className="text-gray-400">You have no open clues right now.</p>}
+        {list(current)}
+      </Section>
+      <Section title={`Solved puzzles (${game.solved.length})`} about="Clues you've used are kept here.">
+        {game.solved.length === 0 && <p className="text-gray-400">You haven't solved a puzzle yet.</p>}
+        {game.solved.map((p) => (
+          <Link key={p.id} to={`/solved/${p.id}`} className="block rounded-xl bg-gray-800 p-3">
+            <span className="block text-lg font-semibold break-words">{p.name}</span>
+            <span className="block text-sm text-gray-400">Solved {formatScanTime(p.solvedAt)}</span>
+          </Link>
+        ))}
+      </Section>
       {used.length > 0 && (
-        <>
-          <h2 className="mt-3 border-t border-gray-700 pt-3 font-semibold">Used clues</h2>
+        <section className="flex flex-col gap-3">
+          <h2 className="font-semibold">Used clues</h2>
           {list(used)}
-        </>
+        </section>
       )}
     </div>
   )

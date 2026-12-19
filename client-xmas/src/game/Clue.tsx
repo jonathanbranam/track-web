@@ -20,7 +20,7 @@ export function Clue({ clue }: { clue: ReceivedClue }) {
       {clue.text && <p className="whitespace-pre-wrap break-words text-lg text-green-300">{clue.text}</p>}
       {clue.openBox && <p className="font-bold text-amber-300">You may now open the box in the {clue.openBox} paper.</p>}
       {clue.link && <Link to={clue.link} className="text-sm underline self-start">
-          {clue.link.startsWith('/day/') ? 'Go to that day' : `Go to ${clue.label}`}
+          {clue.link.startsWith('/day/') ? 'Go to that day' : `Go to ${clue.label.replace(/^From /, '')}`}
         </Link>}
     </section>
   )
