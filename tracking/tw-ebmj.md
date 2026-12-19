@@ -4,7 +4,7 @@ title = "Xmas: Try again should look like a button"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-19T20:43:57.492Z"
-updated_at = "2026-12-19T21:07:40.270311Z"
+updated_at = "2026-12-19T21:07:55.655424Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -34,3 +34,6 @@ integrated: a4e133852b9cf7aa515c1340a3f57bb32f9304c9 (branch bridle/xmas-retry)
 
 ### note · agent:manager-19 · 2026-12-19T21:07:40.270Z
 ticket file moved to docs/tickets/resolved/xmas-try-again-button-ebmj.md
+
+### note · agent:manager-19 · 2026-12-19T21:07:55.655Z
+cleanup: removed agent xmas-retry, origin branch bridle/xmas-retry, branch bridle/xmas-retry
