@@ -4,10 +4,13 @@ title = "A typed question can be shown before it can be answered"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:04:20.820121Z"
+updated_at = "2026-12-19T21:04:57.433570Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "bh3b"
 +++
+
+docs/tickets/open/a-typed-question-bh3b.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
