@@ -48,7 +48,7 @@ function words(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
       {
         source: 'word',
         id: word.id,
-        label: `Password, ${day(word.date)}`,
+        label: `From the password, ${day(word.date)}`,
         receivedAt: s.receivedAt!,
         prompt: null,
         answer: s.solved ? word.word.toUpperCase() : null,
@@ -75,7 +75,7 @@ function grids(xmasRepo: IXmasRepository, started: boolean, userId: number): Rec
       {
         source: 'connections',
         id: puzzle.id,
-        label: `Connections, ${day(puzzle.releaseDate)}${part ? ` (${part})` : ''}`,
+        label: `From Connections, ${day(puzzle.releaseDate)}${part ? ` (${part})` : ''}`,
         receivedAt: s.receivedAt!,
         prompt: null,
         answer: solved ? puzzle.groups.map((g) => `${g.name}: ${g.words.join(', ')}`).join('\n') : null,
@@ -103,7 +103,7 @@ function snowflakes(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
       {
         source: 'snowflake',
         id: snowClueId(puzzle.date),
-        label: `Snowflake, ${day(puzzle.date)}`,
+        label: `From Snowflake, ${day(puzzle.date)}`,
         receivedAt: s.receivedAt!,
         prompt: null,
         answer: solved && puzzle.words.length ? puzzle.words.join(', ').toUpperCase() : null,
@@ -124,17 +124,21 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
   const gifts = new Map(mine.map((g, i) => [xmasRepo.findScanned(userId, g.ref), { ref: g.ref, number: i + 1 }]))
   const calendarStart = xmasRepo.calendar.getStart()
   const today = xmasDate(world.now)
+  const elf = xmasRepo.getSystemSettings().goodAiName
 
   const source = (clue: XmasClue): { label: string; link: string | null } => {
     if (clue.kind === 'gift') {
       const gift = gifts.get(clue.giftId)
-      return gift ? { label: `Gift ${gift.number}`, link: `/found/${gift.ref}` } : { label: 'Gift', link: null }
+      return gift ? { label: `From gift ${gift.number}`, link: `/found/${gift.ref}` } : { label: 'From a gift', link: null }
     }
-    if (clue.kind === 'place') return { label: 'Hidden clue', link: null }
-    if (clue.kind === 'step') return { label: 'Step', link: null }
+    if (clue.kind === 'place') return { label: 'From a hidden clue', link: null }
+    if (clue.kind === 'step') {
+      const typed = world.finds.some((f) => f.clueId === clue.id && f.userId === userId && f.source === 'answer')
+      return { label: typed ? 'From an answer you typed' : 'From a puzzle step', link: null }
+    }
     const date = clue.releaseAt && xmasDate(new Date(easternTime(clue.releaseAt)))
     const onCalendar = !!date && date >= calendarStart && date <= today && date <= XMAS_CALENDAR_END
-    return { label: 'Unlocked', link: onCalendar ? `/day/${date}` : null }
+    return { label: date ? `From ${elf}, ${day(date)}` : `From ${elf}`, link: onCalendar ? `/day/${date}` : null }
   }
 
   return world.clues.flatMap((clue): ReceivedClue[] => {
@@ -194,7 +198,7 @@ function tagClues(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): 
             {
               source: 'tag',
               id: tag.id,
-              label: 'Hidden clue',
+              label: tag.from || 'From a hidden clue',
               receivedAt: got,
               prompt: null,
               answer: null,

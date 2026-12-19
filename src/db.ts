@@ -1666,6 +1666,13 @@ export const MIGRATIONS: Migration[] = [
       ).run(id)
     },
   },
+  {
+    // What a player reads as where a clue tag's clue came from.
+    id: '0076_xmas_puzzle_tag_from',
+    up: (db) => {
+      db.exec(`ALTER TABLE xmas_puzzle_tags ADD COLUMN from_text TEXT NOT NULL DEFAULT ''`)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

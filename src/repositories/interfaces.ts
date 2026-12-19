@@ -1278,6 +1278,8 @@ export interface XmasPuzzleTagInput {
   publicId: string
   /** The admin's private name for it. */
   label: string
+  /** Where a player reads the clue came from; '' for the plain words. */
+  from: string
   correct: boolean
   message: string
   used: boolean

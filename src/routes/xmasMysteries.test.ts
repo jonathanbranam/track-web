@@ -158,17 +158,20 @@ describe('story puzzles', () => {
   })
 
   it('moves the clue to the solved puzzle for the solver only', async () => {
-    expect(await open(sam)).toEqual(['Unlocked'])
+    expect(await open(sam)).toEqual(['From ELF, Dec 15'])
     const page = await ok(sam, 'GET', '/solved/1')
     expect(page).toMatchObject({ name: 'How to register gifts', solvedAt: '2026-12-15T13:00:00.000Z', reward: [] })
-    expect(page.clues).toMatchObject([{ label: 'Password, Dec 13', text: 'Under the stairs', isNew: false, used: false }])
+    expect(page.clues).toMatchObject([{ label: 'From the password, Dec 13', text: 'Under the stairs', isNew: false, used: false }])
 
     await ok(admin, 'POST', '/admin/words/2026-12-13/unlock', { userId: kimId, what: 'clue' })
-    expect(await open(kim)).toEqual(['Password, Dec 13', 'Unlocked'])
+    expect(await open(kim)).toEqual(['From ELF, Dec 15', 'From the password, Dec 13'])
     expect((await game(kim)).solved).toEqual([])
   })
 
-  it('says nothing of a puzzle the player has not solved', async () => {
+  it('says nothing of an unsolved puzzle, nor which puzzle an open clue is for', async () => {
+    // Linking open clues to a puzzle changes nothing in what their holder is sent.
+    const before = await game(kim)
+    expect(before.received.length).toBeGreaterThan(0)
     second = (
       await ok(admin, 'POST', '/admin/mysteries', {
         name: 'SECRET star',
@@ -177,6 +180,7 @@ describe('story puzzles', () => {
         clues: [word, timed],
       })
     ).id
+    expect(await game(kim)).toEqual(before)
     for (const path of ['/game', '/words', '/scans', '/words/2026-12-13']) {
       expect(JSON.stringify(await ok(kim, 'GET', path))).not.toMatch(/SECRET|How to register|myster/i)
     }
@@ -187,7 +191,7 @@ describe('story puzzles', () => {
 
   it('keeps a clue of two puzzles open until both are solved, and puts it on both', async () => {
     // Sam solved Puzzle 1, not yet the second: the clue of both is open again.
-    expect(await open(sam)).toEqual(['Password, Dec 13', 'Unlocked'])
+    expect(await open(sam)).toEqual(['From ELF, Dec 15', 'From the password, Dec 13'])
     expect((await ok(sam, 'GET', '/solved/1')).clues).toHaveLength(1)
 
     at('2026-12-19T12:00:00Z')
@@ -195,10 +199,10 @@ describe('story puzzles', () => {
     expect((await game(sam)).solved.map((p: any) => p.name)).toEqual(['SECRET star', 'How to register gifts'])
     const page = await ok(sam, 'GET', `/solved/${second}`)
     expect(page.solvedAt).toBe('2026-12-19T12:00:00.000Z')
-    expect(page.clues.map((c: any) => c.label).sort()).toEqual(['Password, Dec 13', 'Unlocked'])
+    expect(page.clues.map((c: any) => c.label).sort()).toEqual(['From ELF, Dec 15', 'From the password, Dec 13'])
     expect(page.reward).toMatchObject([{ text: 'Well done, friend.' }])
     // The reward, linked to no puzzle, stays open too.
-    expect(await open(sam)).toEqual(['Hidden clue'])
+    expect(await open(sam)).toEqual(['From a hidden clue'])
     await ok(admin, 'PUT', `/admin/mysteries/${second}`, { name: 'SECRET star', clues: [word, timed, reward] })
     expect(await open(sam)).toEqual([])
     expect((await ok(sam, 'GET', `/solved/${second}`)).reward).toHaveLength(1)

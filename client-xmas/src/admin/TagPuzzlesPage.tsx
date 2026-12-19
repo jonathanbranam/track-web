@@ -6,7 +6,7 @@ import { formatScanTime, IN_APP, parseClueInput, tagCopyText } from './logic'
 
 const input = 'w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2'
 const clueUrl = (publicId: string) => `https://xmas.branam.us/c/${publicId}`
-const newTag = (publicId: string): PuzzleTagInput => ({ publicId, label: '', correct: false, message: '', used: false })
+const newTag = (publicId: string): PuzzleTagInput => ({ publicId, label: '', from: '', correct: false, message: '', used: false })
 const OUTCOMES = { early: 'too early', right: 'right', wrong: 'wrong' }
 
 const toForm = (p: TagPuzzle): TagPuzzleInput => ({
@@ -14,7 +14,7 @@ const toForm = (p: TagPuzzle): TagPuzzleInput => ({
   launchAt: p.launchAt,
   tooEarly: p.tooEarly,
   opensAfter: p.opensAfter,
-  tags: p.tags.map(({ publicId, label, correct, message, used }) => ({ publicId, label, correct, message, used })),
+  tags: p.tags.map(({ publicId, label, from, correct, message, used }) => ({ publicId, label, from, correct, message, used })),
 })
 
 type Options = Awaited<ReturnType<typeof adminApi.tagPuzzles>>['opensAfterOptions']
@@ -225,6 +225,12 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
               Message ({tag.correct ? 'ELF says it' : 'Rudy says it'})
               <textarea className={input} rows={3} maxLength={1000} value={tag.message} onChange={(e) => setTag(tag.publicId, { message: e.target.value })} />
             </label>
+            {tag.correct && (
+              <label>
+                Players see it came from (blank: From a hidden clue)
+                <input className={input} maxLength={100} placeholder="From a star on the tree" value={tag.from} onChange={(e) => setTag(tag.publicId, { from: e.target.value })} />
+              </label>
+            )}
             {tag.correct && (
               <label className="flex items-center gap-2">
                 <input type="checkbox" className="h-5 w-5" checked={tag.used} onChange={(e) => setTag(tag.publicId, { used: e.target.checked })} />

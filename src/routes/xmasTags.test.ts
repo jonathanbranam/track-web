@@ -152,7 +152,7 @@ describe('clue tags and tag puzzles', () => {
   it('lists a right one only for the player who opened it, and never a wrong one', async () => {
     at(AFTER)
     const mine = await received(sam)
-    expect(mine).toMatchObject([{ source: 'tag', label: 'Hidden clue', text: 'Well done, friend.', isNew: true, link: null }])
+    expect(mine).toMatchObject([{ source: 'tag', label: 'From a hidden clue', text: 'Well done, friend.', isNew: true, link: null }])
     expect(await received(kim)).toEqual([])
     for (const who of [sam, kim]) {
       const all = JSON.stringify(await ok(who, 'GET', '/game'))
@@ -178,6 +178,30 @@ describe('clue tags and tag puzzles', () => {
     expect(plain.opens.map((o: any) => o.outcome)).toEqual(['early', 'early', 'wrong', 'wrong'])
     expect(swirl.url).toBe(`https://xmas.branam.us/c/${right}`)
     for (const path of ['/admin/tag-puzzles', '/admin/clue-tags']) expect((await send(sam, 'GET', path)).status).toBe(403)
+  })
+
+  it("names a clue tag's clue by the admin's text for players, or the plain words when blank", async () => {
+    at(AFTER)
+    const [swirl, plain] = puzzleBody().tags
+    const put = (from: string) => ok(token, 'PUT', `/admin/tag-puzzles/${puzzleId}`, { ...puzzleBody(), tags: [{ ...swirl, from }, plain] })
+    const saved = await put('  From a star on the tree ')
+    expect(saved.puzzles[0].tags.map((t: any) => t.from)).toEqual(['From a star on the tree', ''])
+    expect((await received(sam)).map((c) => c.label)).toEqual(['From a star on the tree'])
+    await put('')
+    expect((await received(sam)).map((c) => c.label)).toEqual(['From a hidden clue'])
+  })
+
+  it("never gives a player the admin's label for a tag", async () => {
+    at(AFTER)
+    const sent = [
+      (await open(sam, right)).body,
+      (await open(sam, wrong)).body,
+      await ok(sam, 'GET', '/game'),
+      await ok(sam, 'GET', '/calendar/2026-12-19'),
+      await ok(sam, 'GET', '/scans'),
+    ]
+    expect(sent[2].received).toHaveLength(1)
+    expect(JSON.stringify(sent)).not.toContain('SECRETLABEL')
   })
 
   it('serves unwritten clue tags in order, and refuses a tag used elsewhere', async () => {

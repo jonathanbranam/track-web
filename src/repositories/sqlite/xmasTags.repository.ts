@@ -6,6 +6,7 @@ interface TagRow {
   puzzle_id: number
   public_id: string
   label: string
+  from_text: string
   correct: number
   message: string
   used: number
@@ -57,6 +58,7 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
           id: t.id,
           publicId: t.public_id,
           label: t.label,
+          from: t.from_text,
           correct: t.correct === 1,
           message: t.message,
           used: t.used === 1,
@@ -82,11 +84,11 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
       for (const gone of before.filter((b) => !tags.some((t) => t.publicId === b))) this.dropTag(gone)
       // An upsert keeps a tag's row, and with it what each player has read.
       const put = this.db.prepare(
-        `INSERT INTO xmas_puzzle_tags (puzzle_id, public_id, label, correct, message, used) VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(public_id) DO UPDATE SET label = excluded.label, correct = excluded.correct,
+        `INSERT INTO xmas_puzzle_tags (puzzle_id, public_id, label, from_text, correct, message, used) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(public_id) DO UPDATE SET label = excluded.label, from_text = excluded.from_text, correct = excluded.correct,
            message = excluded.message, used = excluded.used`
       )
-      for (const t of tags) put.run(puzzleId, t.publicId, t.label, t.correct ? 1 : 0, t.message, t.used ? 1 : 0)
+      for (const t of tags) put.run(puzzleId, t.publicId, t.label, t.from, t.correct ? 1 : 0, t.message, t.used ? 1 : 0)
       return puzzleId
     })()
   }

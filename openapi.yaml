@@ -7005,7 +7005,10 @@ paths:
         newest first: `{ source: word|connections|snowflake|hunt|tag, id (a Snowflake's date as YYYYMMDD), label, receivedAt, prompt, answer, text, openBox,
         link, used, isNew }`. `answer` (and a step's `prompt`) is null unless the player solved it.
         A used clue is never new. `received` leaves out clues whose story puzzles the player has all
-        solved, and `used` is false for any clue of a story puzzle. `solved` lists the story puzzles
+        solved, and `used` is false for any clue of a story puzzle. `label` says where the clue came from, in
+        words for the player: `From the password, Dec 13`, `From Connections, Dec 19`, `From Snowflake, Dec 19`,
+        `From gift 3` or `From a gift`, `From ELF, Dec 15` (a time unlock), `From an answer you typed` or
+        `From a puzzle step`, `From a hidden clue`, or a clue tag's own `from` text. `solved` lists the story puzzles
         the player has solved, newest first: `{ id, name, solvedAt }`.
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
@@ -7592,7 +7595,8 @@ paths:
                     required: [publicId, correct]
                     properties:
                       publicId: { type: string, description: A clue tag ID on no other puzzle }
-                      label: { type: string }
+                      label: { type: string, description: The admin's own note; never shown to a player }
+                      from: { type: string, maxLength: 100, description: "What a player reads as where a right tag's clue came from; blank or left out shows From a hidden clue" }
                       correct: { type: boolean }
                       message: { type: string }
                       used: { type: boolean }
@@ -7627,7 +7631,8 @@ paths:
                     required: [publicId, correct]
                     properties:
                       publicId: { type: string, description: A clue tag ID on no other puzzle }
-                      label: { type: string }
+                      label: { type: string, description: The admin's own note; never shown to a player }
+                      from: { type: string, maxLength: 100, description: "What a player reads as where a right tag's clue came from; blank or left out shows From a hidden clue" }
                       correct: { type: boolean }
                       message: { type: string }
                       used: { type: boolean }
