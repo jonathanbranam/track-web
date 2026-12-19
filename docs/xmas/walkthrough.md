@@ -64,6 +64,9 @@ any later day's game.
 
 - 6 AM 12/19: the stars open.
 - 6 AM 12/20: Sunday's games open by themselves as the clock runs past it.
+- Sharing is off since 2026-12-19, at the human's request (`shareFrom` is 2027-12-31): nothing one
+  player earned reaches another on 12/23, 12/24 or 12/25. With `shareFrom` at 2026-12-23 it checks
+  these instead:
 - 6:07 AM 12/23: clues the family earned earlier reach everyone, and not at 6:06.
 - 7 minutes after a solve on 12/23: its clue reaches the others; the password itself does not.
 - The question stays closed on 12/23 for a player who has not found the star themselves.

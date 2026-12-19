@@ -43,20 +43,27 @@ while time.time() - t0 < 65:
 ok(seen is not None and seen > 50, f'alice: they open within the minute, not before ({seen and round(seen)} s)', seen)
 ok(sunday(bo) == [200] * 3 and today(al) == '2026-12-20', 'bob too, and the calendar says 12/20', (sunday(bo), today(al)))
 
-print('\n-- Sharing begins at 6 AM on 12/23, after 7 minutes')
 w17 = words['2026-12-17']['unlock']; w20 = words['2026-12-20']['unlock']
-at('2026-12-22', '12:00'); ok(has(al, w17) and has(al, right['message']), 'Alice has both clues to share')
-ok(not has(bo, w17) and not has(bo, right['message']), "12/22: Bob has none of Alice's clues"); before = solved(bo)
-at('2026-12-22', '05:59'); ok(not has(bo, w17), '5:59 AM 12/23: still none')
-at('2026-12-23', '06:06'); ok(not has(bo, w17), '6:06 AM: still none')
-at('2026-12-23', '06:07'); ok(has(bo, w17), "6:07 AM: Alice's earlier clues reach Bob"); ok(has(bo, right['message']), "the star's message reaches Bob")
-g = get(bo, '/game')[1]
-ok(not any(c['id'] == step['id'] for c in g['clues']) and not has(bo, step['prompt']), "the question stays closed for Bob, who has not found the star himself (the spec's rule)", g['clues'])
-print('  note  puzzles Bob has solved before and after sharing:', before, solved(bo))
-at('2026-12-23', '12:00'); st, j = al('POST', X + '/words/2026-12-20/guesses', {'guess': words['2026-12-20']['word']}); ok(st in (200, 201) and j['puzzle']['solved'], 'alice: solves a password at noon on 12/23', j)
-ok(has(al, w20) and not has(bo, w20), 'Alice has its clue at once, Bob does not')
-at('2026-12-23', '12:06'); ok(not has(bo, w20), '12:06 PM: Bob still does not')
-at('2026-12-23', '12:08'); ok(has(bo, w20), '12:08 PM: Bob has it')
-w = get(bo, '/words/2026-12-20')[1]['puzzle']; ok(not w['solved'] and words['2026-12-20']['word'] not in json.dumps({k: v for k, v in w.items() if k != 'taunts'}), 'the password itself is not given away, and Bob can still play it', w)
+share_from = A('game')['settings']['shareFrom']
+if share_from == '2026-12-23':
+    print('\n-- Sharing begins at 6 AM on 12/23, after 7 minutes')
+    at('2026-12-22', '12:00'); ok(has(al, w17) and has(al, right['message']), 'Alice has both clues to share')
+    ok(not has(bo, w17) and not has(bo, right['message']), "12/22: Bob has none of Alice's clues"); before = solved(bo)
+    at('2026-12-22', '05:59'); ok(not has(bo, w17), '5:59 AM 12/23: still none')
+    at('2026-12-23', '06:06'); ok(not has(bo, w17), '6:06 AM: still none')
+    at('2026-12-23', '06:07'); ok(has(bo, w17), "6:07 AM: Alice's earlier clues reach Bob"); ok(has(bo, right['message']), "the star's message reaches Bob")
+    g = get(bo, '/game')[1]
+    ok(not any(c['id'] == step['id'] for c in g['clues']) and not has(bo, step['prompt']), "the question stays closed for Bob, who has not found the star himself (the spec's rule)", g['clues'])
+    print('  note  puzzles Bob has solved before and after sharing:', before, solved(bo))
+    at('2026-12-23', '12:00'); st, j = al('POST', X + '/words/2026-12-20/guesses', {'guess': words['2026-12-20']['word']}); ok(st in (200, 201) and j['puzzle']['solved'], 'alice: solves a password at noon on 12/23', j)
+    ok(has(al, w20) and not has(bo, w20), 'Alice has its clue at once, Bob does not')
+    at('2026-12-23', '12:06'); ok(not has(bo, w20), '12:06 PM: Bob still does not')
+    at('2026-12-23', '12:08'); ok(has(bo, w20), '12:08 PM: Bob has it')
+    w = get(bo, '/words/2026-12-20')[1]['puzzle']; ok(not w['solved'] and words['2026-12-20']['word'] not in json.dumps({k: v for k, v in w.items() if k != 'taunts'}), 'the password itself is not given away, and Bob can still play it', w)
+else:
+    print(f'\n-- Sharing is off (it starts {share_from})')
+    ok(share_from > '2026-12-25', 'sharing starts after Christmas', share_from); ok(has(al, w17) and has(al, right['message']), 'Alice has clues that could be shared')
+    for d in ('2026-12-23', '2026-12-24', '2026-12-25'):
+        at(d, '12:00'); ok(not has(bo, w17) and not has(bo, right['message']), f"{d}: Bob has none of Alice's clues")
 ad('DELETE', X + '/admin/dev/today')
 print(f'\n{n - len(fails)} of {n} passed'); [print('FAILED:', f) for f in fails]
