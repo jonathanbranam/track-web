@@ -2,11 +2,14 @@
 id = "tw-bjud"
 title = "Xmas: group the banners; unfinished games show red on the home buttons"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T18:02:59.993Z"
-updated_at = "2026-12-19T19:35:41.954784Z"
+updated_at = "2026-12-19T19:37:04.642478Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-banners",
+]
 ticket = "bjud"
 +++
 
