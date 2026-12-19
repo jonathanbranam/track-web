@@ -2,9 +2,9 @@
 id = "tw-9hyp"
 title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:06:57.142512Z"
+updated_at = "2026-12-19T19:12:14.099202Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 priority = "urgent"

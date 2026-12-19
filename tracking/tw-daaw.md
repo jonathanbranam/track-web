@@ -4,7 +4,7 @@ title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue lab
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T19:10:57.979124Z"
+updated_at = "2026-12-19T19:12:00.714751Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -79,3 +79,6 @@ cleanup: removed nothing; kept agent clues-page (background job pid 96016)
 
 ### note · agent:manager-17 · 2026-12-19T19:10:57.979Z
 tw-daaw is on dev and the preview (server restarted once, data kept, backup taken first; migration 0076).
+
+### note · agent:clues-page · 2026-12-19T19:12:00.714Z
+supersedes m-3969: dev gained a ticket file (a46f869) during the check, so I merged again. scripts/bridle-check.sh exit 0; sha 282958aeb65858ac95ed9ca0c34a3ae4041b0db3
