@@ -1,9 +1,4 @@
 [[claim]]
-task = "tw-9hyp"
-claimed_by = "agent:step-unlock"
-claimed_at = "2026-12-19T19:18:19.427946Z"
-
-[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
