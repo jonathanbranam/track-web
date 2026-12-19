@@ -567,3 +567,4 @@
 {"actor":"agent:manager-20","at":"2026-12-19T22:32:10.025206Z","from":"open","task":"tw-xjg4","to":"planned"}
 {"actor":"agent:tv-screens","at":"2026-12-19T22:39:21.633002Z","from":"claimed","task":"tw-twq8","to":"built"}
 {"actor":"agent:manager-20","at":"2026-12-19T22:39:31.739022Z","from":"built","task":"tw-twq8","to":"integrated"}
+{"actor":"agent:manager-20","at":"2026-12-19T22:41:46.613178Z","from":"open","task":"tw-z5gh","to":"planned"}
