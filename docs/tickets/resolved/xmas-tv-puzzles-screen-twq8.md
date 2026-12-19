@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: [tw-hkn3]
+resolved: 2026-12-19T22:39:31Z
 ---
 
 ## The ask
