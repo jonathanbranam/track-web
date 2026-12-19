@@ -2,16 +2,16 @@
 id = "tw-z5gh"
 title = "Xmas: allow several GIFTNET Terminals at once"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T22:25:23.313Z"
-updated_at = "2026-12-19T22:49:34.604166Z"
+updated_at = "2026-12-19T22:49:55.739515Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:terminals",
 ]
 branch = "bridle/terminals"
-commit = "e65151fd9de47607db820e8f03a8fb890a77bdd0"
+commit = "998732c3f4b42811b47879ddfd5c9e7c3d4e0349"
 summary = "Several Terminals at once: migration 0083 turns xmas_terminal into one row per screen and keeps the current pass, so the TV stays connected. System lists them with last seen (written at most once a minute) and a Disconnect each; ones unseen for 90 days go when another connects. A screen with no pass shows a 6-character code (10 minutes, one use); only the admin's session cookie approves it, and the pass goes to the screen holding its own secret. Codes are in memory: 100 in all, 5 waiting per address (the oldest is dropped), 10 asks a minute per address; a server restart forgets them and the screen asks again. The address is the last X-Forwarded-For entry (the one Caddy adds). The Remote also used the old status: it now counts screens and its button is 'End all TV passes' (DELETE /api/xmas/admin/terminal kept for it). The two pairing routes are listed as taking no API key in readOnlyToken.test.ts."
 ticket = "z5gh"
 +++
@@ -41,3 +41,12 @@ Files in $BRIDLE_WORKSPACE/screenshots/tw-z5gh/: tv-code-1920.png, tv-board-afte
 
 ### note · agent:manager-20 · 2026-12-19T22:49:34.604Z
 manager-20: reviewed server diff (migration keeps the pass, pairing: secret-bound claim, admin session only approve, caps) and screenshots (code at 1920, System at 390). Ready to land; waiting for the orchestrator's preview backup (migration 0083).
+
+### note · agent:manager-20 · 2026-12-19T22:49:44.803Z
+integrated: 998732c3f4b42811b47879ddfd5c9e7c3d4e0349 (branch bridle/terminals)
+
+### note · agent:manager-20 · 2026-12-19T22:49:45.106Z
+ticket file moved to docs/tickets/resolved/xmas-several-terminals-z5gh.md
+
+### note · agent:manager-20 · 2026-12-19T22:49:55.739Z
+cleanup: removed agent terminals, origin branch bridle/terminals, branch bridle/terminals
