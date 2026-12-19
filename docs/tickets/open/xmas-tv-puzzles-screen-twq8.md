@@ -1,0 +1,58 @@
+---
+id: tw-twq8
+title: "Xmas: a puzzles screen on the TV, and buttons to change screens"
+kind: feature
+created: 2026-12-19
+created_by: external:advisor/xmas
+repos: [track-web]
+changes: []
+specs: []
+blocked_by: []
+related: [tw-hkn3]
+---
+
+## The ask
+
+On the GIFTNET Terminal (the TV board, `/terminal`): a new screen with the puzzles and who has solved each, and a way to change screens by hand. Filed by advisor xmas for the human, 2026-12-19.
+
+"Puzzle" here is a story puzzle (a "mystery" in the code), never a daily game (rule xmas-words).
+
+### The human's words, 2026-12-19 (verbatim)
+
+> Add puzzle tracking to the gift net showing total unlocked puzzles (by anyone) and who has solved which puzzles. As a new screen it switches between.
+>
+> Also one more thing on terminal: add Prev and Next or arrows to change screens and also allow left and right keyboard buttons to change screens
+
+### Today
+
+`client-xmas/src/terminal/Board.tsx` turns three panels every 20 seconds and takes no input; `src/routes/xmasTerminal.ts` builds the board from an allow-list, with nothing about story puzzles.
+
+### What to build
+
+**1. The puzzles screen**, a fourth panel in the rotation:
+
+- "Puzzles unlocked: N", large. A puzzle counts once it is unlocked for, or solved by, at least one family member (the opening rules of tw-hkn3, `openPuzzles` in `src/routes/xmasMysteries.ts`; share the check, don't copy it).
+- Under it a grid: a row per family member, a column per unlocked puzzle headed by its number ("Puzzle 1"), and a clear mark where they have solved it. Columns in number order. It fits without scrolling with 8 puzzles.
+- Numbers only: never a puzzle's name, note, clues, solution or question, and nothing at all about a puzzle nobody has unlocked, not even a count. The TV is in plain view, and some players have not solved these.
+- With nothing unlocked, the panel is left out.
+- Add it to the server's allow-list for the games phase only.
+- The existing "Solved today" heading and its "No puzzles today." are about the daily games. Say "Daily games solved today" and "No games today." so the two are not mixed up.
+
+**2. Changing screens by hand:**
+
+- A left and a right arrow button on the screen, beside the dots, quiet but easy to see across a room, and at least 48 px so a TV browser's pointer can hit them (`.tv-marks` has `pointer-events: none` today). Labels "Previous screen" and "Next screen".
+- The left and right arrow keys do the same. Both wrap around.
+- After a change by hand the screen stays 60 seconds, then the 20 second turns go on from there.
+- They must not cover or move the panels, or the typed messages. Other keys do nothing. While the finale has the screen, and in pre-launch and present opening, there are no arrows and the keys do nothing.
+- The same in the admin's preview of the board.
+
+It looks right on the TV now (the human: "the giftnet terminal looks great on the TV"), so don't change the scaling or the other panels' layout. No migration. Update the spec ("GIFTNET Terminal", which says it takes no input) and `openapi.yaml`.
+
+### Done when
+
+- Server tests: a puzzle unlocked for only one member counts; one unlocked for nobody is absent; solves show for the right people; no name, clue, question or solution of any puzzle in the response.
+- Tests for next, previous, wrapping and the pause after a change by hand.
+- Screenshots at 1920x1080 and 1280x720 of the new screen with the arrows, with 3 and with 8 puzzles, and of one existing panel.
+- On dev and the preview, data kept. To production on the human's go.
+
+Build this before the takeover ticket (tw-xjg4), which also changes the TV.
