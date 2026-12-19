@@ -5,6 +5,7 @@ import DevTodayBanner from './DevTodayBanner'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
 import CluePage from './pages/CluePage'
+import EnterCluePage from './pages/EnterCluePage'
 import TagPuzzlesPage from './admin/TagPuzzlesPage'
 import LoggedOutScan from './player/LoggedOutScan'
 import FoundGiftPage from './player/FoundGiftPage'
@@ -72,7 +73,7 @@ function Play() {
   if (phase === undefined) return null
   return phase.finale ? (
     <Suspense fallback={null}>
-      <PlayPage />
+      <PlayPage typeCode={phase.typeCode} />
     </Suspense>
   ) : (
     <Navigate to="/" replace />
@@ -239,6 +240,7 @@ function AppShell() {
           <Route path="/remote" element={page(<Suspense fallback={null}><RemotePage /></Suspense>)} />
         )}
         <Route path="/play" element={page(<Play />)} />
+        <Route path="/clue" element={page(<EnterCluePage />)} />
         <Route path="/snowflake" element={gated(<SnowflakeListPage viewAs={viewAs?.userId} />)} />
         <Route path="/snowflake/:date" element={gated(<SnowflakePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />

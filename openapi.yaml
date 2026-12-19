@@ -7322,6 +7322,37 @@ paths:
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
 
+  /api/xmas/codes:
+    get:
+      tags: [xmas]
+      summary: Which page a typed code opens (any signed-in user)
+      description: "For a player typing a code instead of holding a phone to a tag. Takes the ID or a full /g/<id> or /c/<id> address, ignoring case and spaces. Records nothing; the client then opens that page, which behaves as for any open. A box ID is not a code."
+      parameters:
+        - { name: code, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: "{ kind: gift | clue, publicId }" }
+        '404': { description: Nothing has that code }
+  /api/xmas/admin/type-code:
+    get:
+      tags: [xmas]
+      summary: 'Who may type codes, per family member (admin)'
+      responses:
+        '200': { description: 'players: [{ name, userId, typeCode }]' }
+  /api/xmas/admin/type-code/{userId}:
+    put:
+      tags: [xmas]
+      summary: Let a family member type codes, or stop it (admin)
+      description: "Off by default. The player gets a box on their home page (GET /api/xmas/phase then carries typeCode: true). A setting, so a history reset keeps it."
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [typeCode], properties: { typeCode: { type: boolean } } }
+      responses:
+        '200': { description: 'players: [{ name, userId, typeCode }]' }
+        '404': { description: No such player }
   /api/xmas/admin/easier:
     get:
       tags: [Xmas]

@@ -4,7 +4,8 @@ const KEY = 'xmas.returnPath'
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 export function isGiftPath(path: string): boolean {
-  return /^\/[gc]\/[^/]+\/?$/.test(path)
+  // `/clue` too: people are sent there by a written note.
+  return /^(\/[gc]\/[^/]+|\/clue)\/?$/.test(path)
 }
 
 export function rememberGiftPath(path: string, store: Store = sessionStorage): void {

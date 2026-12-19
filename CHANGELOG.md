@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas (tw-2ese): a per-player System setting adds a "Type a code" box for someone without a phone, and `/clue` is an "Enter Clue ID" page (migration 0078).
 - Xmas: a typed question can have several right answers (`answers` on the clue API, one per line on the Clues screen); any solves it and solvers are shown only the first. The single `answer` still works.
 - Xmas: a typed question, or a tag puzzle, can open after a story puzzle: each player gets it once they have solved that puzzle, however it was solved. `opensAfter: { type: "mystery", id }` on the admin clue and tag puzzle routes, and a select on the Clues screen; migration 0077 (tw-9hyp).
 - Xmas, development only: `POST /api/xmas/admin/dev/solve` marks a password, Connections grid, Snowflake, tag puzzle or hunt step solved for a family member, as their own solve would; the development reset undoes it. Production is unchanged (tw-fm5c).

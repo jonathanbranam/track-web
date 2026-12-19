@@ -20,6 +20,11 @@ describe('returnPath', () => {
     expect(pendingGiftPath(store)).toBeNull()
   })
 
+  it('keeps the Enter Clue ID page too', () => {
+    rememberGiftPath('/clue', store)
+    expect(pendingGiftPath(store)).toBe('/clue')
+  })
+
   it('ignores paths that are not a gift', () => {
     for (const path of ['/', '/login', '/g/', '/g/a/b', '//evil.example']) {
       rememberGiftPath(path, store)

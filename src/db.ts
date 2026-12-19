@@ -94,6 +94,7 @@ export const TABLE_NAMES = [
   'xmas_dev_today',
   'xmas_taunts',
   'xmas_easier_mode',
+  'xmas_type_code',
   'xmas_snowflakes',
   'xmas_snowflake_finds',
   'xmas_snowflake_hints',
@@ -1689,6 +1690,14 @@ export const MIGRATIONS: Migration[] = [
            WHERE opens_after_type = 'mystery' AND opens_after_id = OLD.id;
         END;
       `)
+    },
+  },
+  {
+    // Players who may type a code instead of holding a phone to it: a row means
+    // on. A setting, not play history.
+    id: '0078_xmas_type_code',
+    up: (db) => {
+      db.exec('CREATE TABLE xmas_type_code (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)')
     },
   },
 ]

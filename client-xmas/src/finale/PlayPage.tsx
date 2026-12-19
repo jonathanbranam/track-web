@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import CodeForm from '../player/CodeForm'
 import { usePolled } from '../player/poll'
 import { getPlay, sendAction, type PlayView } from './api'
 import { KIND_VIEWS } from './kinds'
@@ -8,7 +9,7 @@ const WATCHING_MS = 10_000
 const PLAYING_MS = 2_000
 
 /** The family's phones during the finale: what they can do now, or look at the TV. */
-export default function PlayPage() {
+export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   // Bumped to ask again at once.
   const [round, setRound] = useState(0)
   const [ms, setMs] = useState(PLAYING_MS)
@@ -52,6 +53,7 @@ export default function PlayPage() {
         <p className="py-12 text-2xl font-bold">Look at the TV.</p>
       )}
       {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
+      {typeCode && <CodeForm label="Type a code" />}
     </main>
   )
 }

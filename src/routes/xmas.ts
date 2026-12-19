@@ -6,6 +6,7 @@ import { XMAS_SIZES, type IApiTokenRepository, type ISessionRepository, type IXm
 import { createRequireAdminOrAdminTokenMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 import { hashSessionToken, SESSION_COOKIE } from '../utils/session'
+import { parseXmasCode } from '../utils/xmasCode'
 import { parseXmasStatus, XMAS_EVERYONE, XMAS_STATUSES } from '../utils/xmasStatus'
 import { XMAS_PHASES, XMAS_STAGES, XMAS_THEMES, xmasStage, type XmasStage } from '../utils/xmasSystem'
 import { fakeToday, xmasNow } from '../utils/xmasClock'
@@ -107,6 +108,7 @@ const systemSchema = z.object({
 const restoredSchema = z.object({ restored: z.boolean() })
 
 const easierSchema = z.object({ easier: z.boolean() })
+const typeCodeSchema = z.object({ typeCode: z.boolean() })
 
 // Box IDs are shown in capitals, to be copied by hand.
 const adminGift = (gift: XmasGift) => ({
@@ -190,10 +192,23 @@ export function createXmasRouter(
       ...(devToday && { devToday }),
       // Absent unless the finale is on and the caller plays in it.
       ...(playsFinale(xmasRepo, c.get('userId')) && { finale: true }),
+      // Only one's own (or the viewed player's): nobody is told who else has it.
+      ...(xmasRepo.canTypeCode(viewedPlayer(c) ?? c.get('userId')) && { typeCode: true }),
     })
   })
 
   addXmasFinalePlayRoutes(router, xmasRepo)
+
+  // Which page a typed code opens. It records nothing: the page it leads to does
+  // what opening it on a phone does. A box ID is simply not a code.
+  router.get('/codes', (c) => {
+    const publicId = parseXmasCode(c.req.query('code') ?? '')
+    if (publicId) {
+      if (xmasRepo.tags.getTag(publicId)) return c.json({ kind: 'clue' as const, publicId })
+      if (xmasRepo.getTag(publicId)) return c.json({ kind: 'gift' as const, publicId })
+    }
+    return c.json({ error: 'Nothing has that code' }, 404)
+  })
 
   router.get('/system', (c) => c.json(systemPage(todayStage())))
 
@@ -311,6 +326,20 @@ export function createXmasRouter(
     if (!player) return c.json({ error: 'No such player' }, 404)
     xmasRepo.setEasier(player.userId, c.req.valid('json').easier)
     return c.json(easierPlayers())
+  })
+
+  // Who may type a code, per family member.
+  const typeCodePlayers = () => ({
+    players: (xmasRepo.listFamily() ?? []).map((p) => ({ ...p, typeCode: xmasRepo.canTypeCode(p.userId) })),
+  })
+
+  router.get('/admin/type-code', (c) => c.json(typeCodePlayers()))
+
+  router.put('/admin/type-code/:userId', validate(typeCodeSchema), (c) => {
+    const player = xmasRepo.listFamily()?.find((p) => String(p.userId) === c.req.param('userId'))
+    if (!player) return c.json({ error: 'No such player' }, 404)
+    xmasRepo.setTypeCode(player.userId, c.req.valid('json').typeCode)
+    return c.json(typeCodePlayers())
   })
 
   router.get('/admin/tags', (c) =>

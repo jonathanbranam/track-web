@@ -16,6 +16,8 @@ export interface Phase {
   opening: boolean
   /** Set only while the finale is on, for those who play it. */
   finale?: boolean
+  /** Set only for a player the admin lets type a code. */
+  typeCode?: boolean
   /** Development only, while a fake today is set. */
   devToday?: string
 }
@@ -52,6 +54,14 @@ export async function openGift(ref: string, viewAs?: number): Promise<{ unlocked
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   return { unlocked: !!((await res.json()) as { unlocked?: boolean }).unlocked }
+}
+
+/** Which page a typed code opens. Null when nothing has it. Records nothing. */
+export async function findCode(code: string): Promise<{ kind: 'gift' | 'clue'; publicId: string } | null> {
+  const res = await fetch(`/api/xmas/codes?code=${encodeURIComponent(code)}`, { credentials: 'include' })
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return (await res.json()) as { kind: 'gift' | 'clue'; publicId: string }
 }
 
 /** Each family member's scan count. Open in every phase. */

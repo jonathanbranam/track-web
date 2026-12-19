@@ -487,6 +487,17 @@ export class SqliteXmasRepository implements IXmasRepository {
     })()
   }
 
+  canTypeCode(userId: number): boolean {
+    return this.db.prepare('SELECT 1 FROM xmas_type_code WHERE user_id = ?').get(userId) !== undefined
+  }
+
+  setTypeCode(userId: number, typeCode: boolean): void {
+    const sql = typeCode
+      ? 'INSERT OR IGNORE INTO xmas_type_code (user_id) VALUES (?)'
+      : 'DELETE FROM xmas_type_code WHERE user_id = ?'
+    this.db.prepare(sql).run(userId)
+  }
+
   isEasier(userId: number): boolean {
     return this.db.prepare('SELECT 1 FROM xmas_easier_mode WHERE user_id = ?').get(userId) !== undefined
   }

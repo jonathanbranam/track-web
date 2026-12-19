@@ -1603,6 +1603,10 @@ export interface IXmasRepository {
    */
   isEasier(userId: number): boolean
   setEasier(userId: number, easier: boolean): void
+
+  /** Whether the admin lets this player type a code instead of using a phone. */
+  canTypeCode(userId: number): boolean
+  setTypeCode(userId: number, typeCode: boolean): void
   /** Names a gift can be for: the family, the admin (user 1) and the dogs. */
   listRecipients(): string[]
   /** Unlock a present for its recipient, keeping an earlier unlock's time, or lock it again. */
