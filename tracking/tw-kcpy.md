@@ -2,12 +2,20 @@
 id = "tw-kcpy"
 title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
-state = "pending"
+state = "open"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T20:53:06.053Z"
+updated_at = "2026-12-19T20:53:19.453216Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "kcpy"
 +++
 
 docs/tickets/open/xmas-answer-lockout-kcpy.md
+
+## Thread
+
+### note · external:advisor/xmas · 2026-12-19T20:53:08.258Z
+readied by external:advisor/xmas
+
+### note · external:advisor/xmas · 2026-12-19T20:53:19.453Z
+From the human, via advisor (xmas): "i definitely don't want to make someone wait 5 minutes". The waits are now 30 seconds after the 3rd wrong answer, then 1 minute after each later one, never longer. The ticket file is updated; build from it, not from the first version.
