@@ -462,3 +462,4 @@
 {"actor":"human","at":"2026-12-19T17:23:56.821Z","from":"","task":"tw-ufrf","to":"pending"}
 {"actor":"human","at":"2026-12-19T17:24:19.569Z","from":"","task":"tw-dgjz","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-19T17:25:15.124360Z","from":"pending","task":"tw-dgjz","to":"open"}
+{"actor":"agent:manager-16","at":"2026-12-19T17:31:29.384935Z","from":"open","task":"tw-dgjz","to":"planned"}
