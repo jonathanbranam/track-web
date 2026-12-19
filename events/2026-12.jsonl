@@ -466,3 +466,4 @@
 {"actor":"agent:puzzles","at":"2026-12-19T17:40:47.418727Z","from":"claimed","task":"tw-dgjz","to":"built"}
 {"actor":"agent:manager-16","at":"2026-12-19T17:42:57.651608Z","from":"built","task":"tw-dgjz","to":"integrated"}
 {"actor":"human","at":"2026-12-19T17:47:36.728Z","from":"","task":"tw-fm5c","to":"pending"}
+{"actor":"external:advisor/xmas","at":"2026-12-19T17:57:45.618439Z","from":"pending","task":"tw-fm5c","to":"open"}
