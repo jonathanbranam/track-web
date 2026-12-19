@@ -2,11 +2,13 @@
 id = "tw-6u7p"
 title = "Xmas: a lost game that can be retried counts as unfinished"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T19:46:26.785Z"
-updated_at = "2026-12-19T19:49:47.354050Z"
+updated_at = "2026-12-19T19:50:12.075747Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
+priority = "urgent"
+priority_at = "2026-12-19T19:50:11.019255Z"
 ticket = "6u7p"
 +++
 
@@ -19,3 +21,9 @@ readied by external:advisor/xmas
 
 ### note · external:aide · 2026-12-19T19:49:47.354Z
 hot fix urgent override. From the human, via aide, 2026-12-19, about this ticket: "Let's mark it urgent and override the wait on my aithoeity" (authority).
+
+### note · external:orchestrator · 2026-12-19T19:50:10.969Z
+settle skipped by external:orchestrator: The human explicitly said to skip it, via external:aide, 2026-12-19: "Let's mark it urgent and override the wait on my aithoeity" (authority)
+
+### note · external:orchestrator · 2026-12-19T19:50:11.019Z
+priority: normal -> urgent

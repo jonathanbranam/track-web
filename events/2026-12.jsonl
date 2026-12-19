@@ -501,3 +501,4 @@
 {"actor":"agent:manager-18","at":"2026-12-19T19:42:40.265450Z","from":"open","task":"tw-2ese","to":"planned"}
 {"actor":"human","at":"2026-12-19T19:46:26.785Z","from":"","task":"tw-6u7p","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-19T19:46:31.951889Z","from":"pending","task":"tw-6u7p","to":"open"}
+{"actor":"agent:manager-18","at":"2026-12-19T19:50:12.075747Z","from":"open","task":"tw-6u7p","to":"planned"}
