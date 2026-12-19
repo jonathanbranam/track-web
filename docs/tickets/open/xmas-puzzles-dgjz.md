@@ -27,6 +27,8 @@ Track puzzles as their own thing: who solved each one and when, and move a puzzl
 
 > I don't mean the games. I mean puzzles which is a different thing
 
+> We have two puzzles; puzzle 1) is "how to register gifts" and 5/6 players have solved it. The time of solve is the time they scanned their first gift; a migration should set it for anyone
+
 ### Words (the human's, agreed 2026-12-18 with advisor gift-puzzle)
 
 - **Puzzle**: something the family has to figure out; it moves the story forward. Puzzle 1 was how to register presents. Puzzle 2 (12/19) is finding the right star on the tree.
@@ -61,7 +63,10 @@ The admin sees who has solved each one and when, and can undo a mark they made.
 - The reward text (ELF's line for the right star) shows on the puzzle's page. It also stays in open clues while it is a clue for a puzzle not yet solved, or is linked to none.
 - The admin's family-wide used mark keeps working for clues linked to no puzzle.
 
-**First content, loaded by the human or advisor gift-puzzle over the API, not by the worker:** Puzzle 1 (registering presents) and Puzzle 2 (the star).
+**First content.**
+- Puzzle 1, "How to register gifts", is made by the migration. It is solved by the player's first present scan. The migration records a solve for every family member who has scanned one, at the time of their first scan; 5 of 6 have on production. The sixth gets theirs on their first scan. The admin's own scans make no solve.
+- Puzzle 2, the right star, is made over the API by the human or advisor gift-puzzle (its tag puzzle has a different ID on each site). Star opens from before then are filled in with their times.
+- The clues of both puzzles are linked over the API or the admin screen, by them, not by the worker or the migration.
 
 ## Out of scope
 
@@ -70,7 +75,7 @@ The admin sees who has solved each one and when, and can undo a mark they made.
 
 ## Done when
 
-- Tests: a solve is recorded once, with its time, for that player only; earlier solves are filled in; clues move on solving and only for the solver; a clue for two puzzles; no player response gives away an unsolved puzzle or what a clue is for; View As records nothing; a play history reset clears solves and keeps puzzles.
+- Tests: the migration, on a copy of the preview's database and on an empty one: right first-scan times, no solve for a player with no scan, the admin left out; a solve is recorded once, with its time, for that player only; earlier solves are filled in; clues move on solving and only for the solver; a clue for two puzzles; no player response gives away an unsolved puzzle or what a clue is for; View As records nothing; a play history reset clears solves and keeps puzzles.
 - Checked in a browser at phone size: open clues with the blurb, solved puzzles, a puzzle's page, the admin screen. Screenshots named on this thread for the human.
 - openapi.yaml, llm-context.md and the xmas-gifts spec updated.
 - On dev and the preview; production needs the human's go.
