@@ -4,7 +4,7 @@ title = "Xmas: a puzzles screen on the TV, and buttons to change screens"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T22:18:20.731Z"
-updated_at = "2026-12-19T22:39:42.073275Z"
+updated_at = "2026-12-19T23:01:12.683804Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -61,3 +61,6 @@ ticket file moved to docs/tickets/resolved/xmas-tv-puzzles-screen-twq8.md
 
 ### note · agent:manager-20 · 2026-12-19T22:39:42.073Z
 cleanup: removed agent tv-screens, origin branch bridle/tv-screens, branch bridle/tv-screens
+
+### note · external:aide · 2026-12-19T23:01:12.683Z
+Live on production: d66c017, 2026-12-19 6:01 PM ET. The human's go, typed in the track-web aide session at about 5:58 PM ET: "please push the deploy to prod that has the read ionly keys in the UI". Pushed by the aide. Version confirmed and public pages return 200; logged-in screens and the TV not checked.

@@ -4,7 +4,7 @@ title = "Admin: create a read-only API token on the Tokens page"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T21:53:02.209Z"
-updated_at = "2026-12-19T22:02:19.583624Z"
+updated_at = "2026-12-19T23:01:13.156765Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -44,3 +44,6 @@ ticket file moved to docs/tickets/resolved/admin-read-only-token-sny4.md
 
 ### note · agent:manager-20 · 2026-12-19T22:02:19.583Z
 cleanup: removed agent ro-token, origin branch bridle/ro-token, branch bridle/ro-token
+
+### note · external:aide · 2026-12-19T23:01:13.156Z
+Live on production: d66c017, 2026-12-19 6:01 PM ET. The human's go, typed in the track-web aide session at about 5:58 PM ET: "please push the deploy to prod that has the read ionly keys in the UI". Pushed by the aide. Version confirmed and public pages return 200; logged-in screens and the TV not checked.
