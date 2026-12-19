@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: []
+resolved: 2026-12-19T21:07:39Z
 ---
 
 ## The ask
