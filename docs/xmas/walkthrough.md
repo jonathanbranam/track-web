@@ -82,9 +82,28 @@ any later day's game.
 
 ## What it can't check
 
-- Production's content, which is loaded separately. A comparison needs a read-only production
-  key (tw-w4aj, once released).
+- Production's content, which is loaded separately. Compare it with the preview's: see below.
 - Scanning real tags with a phone, the TV, and how it feels on an iPhone.
+
+## Compare production with the preview
+
+The walk tests the preview's content. This shows where production's is different. Both scripts only read.
+
+```bash
+W=docs/xmas/walkthrough; K=.agent-instance/walkthrough
+python3 -I $W/fetch.py production https://xmas.branam.us $K/production.key
+python3 -I $W/fetch.py preview http://localhost:3100 $K/preview.key
+python3 -I $W/compare.py production preview
+```
+
+- A key is made on each site with `npm run admin -- tokens:create --user-id 1 --label walkthrough --days 14 --read-only`.
+  Keep it in the file named above (not in git, mode 600), never in a chat or on a command line. A read-only key
+  changes nothing, but it can read everything its user can, so revoke it when the game is over.
+- For the preview's content without a preview key, use the throwaway copy: make the key in its database and fetch
+  from `http://localhost:3200`.
+- Dates and names are matched, not IDs. Players' progress is left out. Players, presents and star tag IDs are
+  listed at the end and don't count as differences.
+- `GET /api/xmas/admin/finale` is left out on purpose: it can move the game night on, even with a read-only key.
 
 ## Runs
 
