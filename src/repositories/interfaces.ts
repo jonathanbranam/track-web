@@ -1226,6 +1226,7 @@ export interface XmasFind {
 export interface XmasAttempt {
   clueId: number
   userId: number
+  answer: string
   createdAt: string
 }
 

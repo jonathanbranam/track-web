@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatAnswerFrom, formatScanTime } from '../admin/logic'
 import HomeLink from '../HomeLink'
@@ -10,6 +10,19 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
   const [answer, setAnswer] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [, tick] = useState(0)
+  // Counted from the seconds left, so the phone's clock doesn't matter.
+  const until = useMemo(() => (step.retryIn ? Date.now() + step.retryIn * 1000 : 0), [step])
+  const wait = Math.max(0, Math.ceil((until - Date.now()) / 1000))
+
+  useEffect(() => {
+    if (until <= Date.now()) return
+    const timer = setInterval(() => {
+      tick((n) => n + 1)
+      if (Date.now() >= until) clearInterval(timer)
+    }, 250)
+    return () => clearInterval(timer)
+  }, [until])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -17,7 +30,7 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
     setMessage('')
     try {
       const result = await sendAnswer(step.id, answer, viewAs)
-      if (!result.correct) setMessage('RUDY: Wrong. Try again.')
+      if (result.correct === false) setMessage('RUDY: Wrong. Try again.')
       onGame(result.game)
     } catch (err) {
       setMessage((err as Error).message)
@@ -37,7 +50,8 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
       ) : (
         <form className="flex gap-2" onSubmit={submit}>
           <input
-            className="flex-1 min-w-0 rounded-lg bg-gray-900 border border-gray-600 px-3 py-2"
+            className="flex-1 min-w-0 rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 disabled:opacity-50"
+            disabled={wait > 0}
             aria-label="Answer"
             required
             maxLength={100}
@@ -46,12 +60,19 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
           />
-          <button className="rounded-lg bg-violet-600 px-4 py-2 disabled:opacity-50" disabled={busy || viewAs !== undefined}>
+          <button className="rounded-lg bg-violet-600 px-4 py-2 disabled:opacity-50" disabled={wait > 0 || busy || viewAs !== undefined}>
             Send
           </button>
         </form>
       )}
-      {message && <p role="status" className="text-red-400">{message}</p>}
+      {wait > 0 ? (
+        <p className="text-red-400">
+          RUDY: Too many wrong answers. Cool your circuits.{' '}
+          <span role="timer">Try again in {Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span>
+        </p>
+      ) : (
+        message && <p role="status" className="text-red-400">{message}</p>
+      )}
     </section>
   )
 }

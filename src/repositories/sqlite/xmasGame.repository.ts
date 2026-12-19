@@ -154,7 +154,7 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
 
   listAttempts(): XmasAttempt[] {
     return this.db
-      .prepare('SELECT clue_id AS clueId, user_id AS userId, created_at AS createdAt FROM xmas_clue_attempts ORDER BY id')
+      .prepare('SELECT clue_id AS clueId, user_id AS userId, answer, created_at AS createdAt FROM xmas_clue_attempts ORDER BY id')
       .all() as XmasAttempt[]
   }
 

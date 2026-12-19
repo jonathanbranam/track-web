@@ -857,6 +857,12 @@ A typed step MAY also "open after" one story puzzle (`opensAfter: { type: "myste
 
 A typed step MAY also have a time from which it takes answers (`answerFrom`, Eastern, apart from the not-before time that decides when it is shown), set on the Clues screen or the admin API; left out of a PUT it is kept, and `null` clears it. Before that time a player for whom the step is open SHALL see its question with no answer box, and in its place when they can answer ("You can answer this from Sunday, Dec 20, 6 AM."). An answer sent before then SHALL be refused without being judged or stored. From that time, by the site's clock, the box SHALL appear at the latest on the next load. The admin's unlock still gives the step.
 
+Wrong answers to a typed step SHALL make that player wait before the next answer to it: nothing after the first two, 15 seconds after the third, 30 seconds after the fourth and the fifth, and 1 minute after the sixth and each later one, never longer. The count SHALL start over 5 minutes after that player's last answer taken on that step (a repeat included, a refused one not). The same wrong answer sent again, compared as answers are, SHALL not count again, nor SHALL an answer with nothing to compare. The wait is per player and per step, worked out by the server from the stored attempts and the site's clock. An answer sent during it SHALL be refused with the time the wait ends, without being judged or stored, even if right. During it the box and its button SHALL be disabled, keeping what was typed, with a line from Rudy and a countdown, and SHALL open by themselves at zero. A player in Easier mode SHALL never wait. The admin marking the step solved works during a wait, and the play-history reset clears it.
+
+#### Scenario: Waiting after wrong answers
+- **WHEN** a player sends a third different wrong answer to a step
+- **THEN** for 15 seconds their answers to that step are refused, and other players and other steps are unaffected
+
 #### Scenario: Shown but not yet answerable
 - **WHEN** a player sends the right answer before the step's time
 - **THEN** it is refused, nothing says it was right and no attempt is counted

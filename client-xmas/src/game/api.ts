@@ -4,6 +4,9 @@ export interface GameClue {
   state: 'answer' | 'unlocked'
   /** Set while the step is shown but takes no answer yet. */
   answerFrom: string | null
+  /** Set during the wait after wrong answers: when it ends, and the seconds left. */
+  retryAt: string | null
+  retryIn: number | null
   prompt: string | null
   text: string | null
   /** The wrapping paper of a box that may now be opened. */
@@ -73,14 +76,16 @@ async function request<T>(path: string, viewAs?: number, body?: unknown): Promis
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const data = await res.json().catch(() => ({}))
+  if (res.status === 429 && data.game) return { ...data, correct: null } as T
   if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : `Request failed (${res.status})`)
   return data as T
 }
 
 export const getGame = (viewAs?: number) => request<Game>('', viewAs)
 export const markGameSeen = (viewAs?: number) => request<{ ok: boolean }>('/seen', viewAs, {})
+/** `correct` is null when the answer was refused because of a wait; the game then shows the wait. */
 export const sendAnswer = (id: number, answer: string, viewAs?: number) =>
-  request<{ correct: boolean; game: Game }>(`/clues/${id}/answer`, viewAs, { answer })
+  request<{ correct: boolean | null; game: Game }>(`/clues/${id}/answer`, viewAs, { answer })
 
 export async function getSolved(id: string, viewAs?: number): Promise<SolvedPuzzle> {
   const res = await fetch(`/api/xmas/solved/${encodeURIComponent(id)}${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, {

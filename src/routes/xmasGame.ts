@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, stepAnswers, type ClueWorld } from '../utils/xmasGame'
+import { answerWaitEnds, clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
@@ -78,6 +78,15 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
     return { clues: repo.listClues(), finds: repo.listFinds(), presents, settings, family: ids, started, now: xmasNow(xmasRepo), mysterySolves }
   }
 
+  // The player's wait on a step after wrong answers; Easier mode never waits.
+  const waitFor = (clue: XmasClue, userId: number, now: Date) => {
+    if (xmasRepo.isEasier(userId)) return null
+    const mine = repo.listAttempts().filter((a) => a.clueId === clue.id && a.userId === userId)
+    const retryAt = answerWaitEnds(mine, clue.answer, now)
+    if (!retryAt) return null
+    return { retryAt, retryIn: Math.ceil((Date.parse(retryAt) - now.getTime()) / 1000) }
+  }
+
   const unlockedFor = (clue: XmasClue | undefined, userId: number) =>
     !!clue && clueState(world(), clue, userId) === 'unlocked'
 
@@ -122,11 +131,14 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
           if (!state) return []
           const open = state === 'unlocked'
           const box = open ? w.presents.find((p) => p.giftId === clue.opensGiftId) : undefined
+          const wait = state === 'answer' ? waitFor(clue, userId, w.now) : null
           return {
             id: clue.id,
             kind: clue.kind,
             state,
             answerFrom: state === 'answer' ? answersLockedUntil(clue, w.now) : null,
+            retryAt: wait?.retryAt ?? null,
+            retryIn: wait?.retryIn ?? null,
             prompt: clue.kind === 'step' ? (clue.prompt ?? PLACEHOLDER_TEXT) : null,
             text: open ? (clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT) : null,
             openBox: box?.paper ?? null,
@@ -212,6 +224,9 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         if (clueState(w, clue, who.userId) === 'unlocked') return c.json({ correct: true, game: gameFor(who.userId) })
         // Not stored or judged, so it says nothing and counts for nothing.
         if (answersLockedUntil(clue, w.now)) return c.json({ error: "You can't answer this yet" }, 403)
+        // Likewise: not stored or judged, so it doesn't lengthen the wait.
+        const wait = waitFor(clue, who.userId, w.now)
+        if (wait) return c.json({ error: 'Too many wrong answers: wait a moment', retryAt: wait.retryAt, game: gameFor(who.userId) }, 429)
         const { answer } = c.req.valid('json')
         repo.addAttempt(clue.id, who.userId, answer)
         const given = normalizeAnswer(answer)

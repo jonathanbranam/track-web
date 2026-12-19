@@ -7077,7 +7077,7 @@ paths:
     post:
       tags: [Xmas]
       summary: 'Answer a typed step; returns correct and the game'
-      description: "Before the step's answerFrom the answer is 403, and is not judged or stored."
+      description: "Before the step's answerFrom the answer is 403, and is not judged or stored. After a player's 3rd, 4th, 5th and each later wrong answer to the step they wait 15, 30, 30 and then 60 seconds; an answer during the wait is 429 with { error, retryAt, game }, and is not judged or stored. A repeated wrong answer doesn't count again, the count resets 5 minutes after their last stored answer, and Easier mode never waits. An open step in the game carries retryAt (date-time) and retryIn (seconds left), null when there is no wait."
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
@@ -7090,6 +7090,7 @@ paths:
         '200': { description: OK }
         '403': { description: Not allowed }
         '422': { description: Invalid input }
+        '429': { description: 'Waiting after wrong answers' }
   /api/xmas/admin/game:
     get:
       tags: [Xmas]
