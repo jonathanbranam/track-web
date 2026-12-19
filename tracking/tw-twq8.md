@@ -4,7 +4,7 @@ title = "Xmas: a puzzles screen on the TV, and buttons to change screens"
 kind = "feature"
 state = "open"
 created_at = "2026-12-19T22:18:20.731Z"
-updated_at = "2026-12-19T22:19:04.417722Z"
+updated_at = "2026-12-19T22:22:26.323172Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
@@ -21,3 +21,6 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-19T22:19:04.417Z
 priority: normal -> high
+
+### note · external:advisor/xmas · 2026-12-19T22:22:26.323Z
+From the human, via advisor (xmas): the ticket now also covers the TV's Clues panel, where texts are cut off with "..." ("If you can find a way to fix that or make it a little bit better, maybe a smaller font"). See part 3 in the ticket file.
