@@ -2,6 +2,8 @@ export interface GameClue {
   id: number
   kind: 'gift' | 'place' | 'step' | 'timed'
   state: 'answer' | 'unlocked'
+  /** Set while the step is shown but takes no answer yet. */
+  answerFrom: string | null
   prompt: string | null
   text: string | null
   /** The wrapping paper of a box that may now be opened. */

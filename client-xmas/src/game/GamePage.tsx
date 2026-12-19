@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatScanTime } from '../admin/logic'
+import { formatAnswerFrom, formatScanTime } from '../admin/logic'
 import HomeLink from '../HomeLink'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
 import { card, Clue, newMark } from './Clue'
@@ -32,21 +32,25 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
         Puzzle step
       </h3>
       <p className="whitespace-pre-wrap break-words">{step.prompt}</p>
-      <form className="flex gap-2" onSubmit={submit}>
-        <input
-          className="flex-1 min-w-0 rounded-lg bg-gray-900 border border-gray-600 px-3 py-2"
-          aria-label="Answer"
-          required
-          maxLength={100}
-          autoCapitalize="none"
-          autoCorrect="off"
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
-        />
-        <button className="rounded-lg bg-violet-600 px-4 py-2 disabled:opacity-50" disabled={busy || viewAs !== undefined}>
-          Send
-        </button>
-      </form>
+      {step.answerFrom ? (
+        <p className="text-amber-300">You can answer this from {formatAnswerFrom(step.answerFrom)}.</p>
+      ) : (
+        <form className="flex gap-2" onSubmit={submit}>
+          <input
+            className="flex-1 min-w-0 rounded-lg bg-gray-900 border border-gray-600 px-3 py-2"
+            aria-label="Answer"
+            required
+            maxLength={100}
+            autoCapitalize="none"
+            autoCorrect="off"
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+          />
+          <button className="rounded-lg bg-violet-600 px-4 py-2 disabled:opacity-50" disabled={busy || viewAs !== undefined}>
+            Send
+          </button>
+        </form>
+      )}
       {message && <p role="status" className="text-red-400">{message}</p>}
     </section>
   )

@@ -855,6 +855,12 @@ A typed step SHALL have a question and one or more right answers (`answers` on t
 
 A typed step MAY also "open after" one story puzzle (`opensAfter: { type: "mystery", id }`). It is then closed to each player until that player has solved the puzzle, however it was solved (a first present, a tag, a typed step, or the admin's mark); solves from before the requirement was set count, and another player's solve never opens it, nor does sharing from the share date. While closed, the player is sent nothing of the step and an answer is refused as for an unknown one; nothing sent to a player says what it waits for or that a puzzle they have not solved exists. Once open it is NEW until seen, and a step with no not-before time waits for no date. The admin's unlock of the step, and a player's own earlier answer, still give it to them. A loop SHALL be refused, also through a story puzzle's solution, whether it would be made by saving the step, a tag puzzle or the story puzzle. A deleted required puzzle SHALL leave the step closed and warn the admin until the requirement is set or cleared. The Clues screen shows what each step waits for and, per player, whether it is open.
 
+A typed step MAY also have a time from which it takes answers (`answerFrom`, Eastern, apart from the not-before time that decides when it is shown), set on the Clues screen or the admin API; left out of a PUT it is kept, and `null` clears it. Before that time a player for whom the step is open SHALL see its question with no answer box, and in its place when they can answer ("You can answer this from Sunday, Dec 20, 6 AM."). An answer sent before then SHALL be refused without being judged or stored. From that time, by the site's clock, the box SHALL appear at the latest on the next load. The admin's unlock still gives the step.
+
+#### Scenario: Shown but not yet answerable
+- **WHEN** a player sends the right answer before the step's time
+- **THEN** it is refused, nothing says it was right and no attempt is counted
+
 #### Scenario: Wrong answer
 - **WHEN** a player types a wrong answer
 - **THEN** they are told so and may try again

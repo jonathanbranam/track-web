@@ -24,7 +24,7 @@ const CLUE_SELECT = `
   SELECT id, kind, label, text, prompt, answer, release_at AS releaseAt, needs_start AS needsStart,
          requires_id AS requiresId, gift_id AS giftId, public_id AS publicId, opens_gift_id AS opensGiftId,
          used_at IS NOT NULL AS used, opens_after_type AS afterType, opens_after_id AS afterId,
-         opens_after_lost AS afterLost
+         opens_after_lost AS afterLost, answer_from AS answerFrom
     FROM xmas_clues`
 
 export class SqliteXmasGameRepository implements IXmasGameRepository {
@@ -120,8 +120,8 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
         this.db.prepare('DELETE FROM xmas_clue_texts WHERE clue_id = ?').run(clueId)
       }
       this.db
-        .prepare('UPDATE xmas_clues SET opens_after_type = ?, opens_after_id = ?, opens_after_lost = ? WHERE id = ?')
-        .run(clue.opensAfter?.type ?? null, clue.opensAfter?.id ?? null, clue.opensAfterLost ? 1 : 0, clueId)
+        .prepare('UPDATE xmas_clues SET opens_after_type = ?, opens_after_id = ?, opens_after_lost = ?, answer_from = ? WHERE id = ?')
+        .run(clue.opensAfter?.type ?? null, clue.opensAfter?.id ?? null, clue.opensAfterLost ? 1 : 0, clue.answerFrom ?? null, clueId)
       const insert = this.db.prepare('INSERT INTO xmas_clue_texts (clue_id, user_id, text) VALUES (?, ?, ?)')
       for (const t of clue.texts) insert.run(clueId, t.userId, t.text)
       return clueId

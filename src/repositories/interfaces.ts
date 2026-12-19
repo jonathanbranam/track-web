@@ -1207,10 +1207,12 @@ export interface XmasClue {
   opensAfter: XmasTagRequirement | null
   /** That puzzle was deleted: the step stays closed until the admin next sets it. */
   opensAfterLost: boolean
+  /** Steps: Eastern 'YYYY-MM-DDTHH:mm' from which answers are taken; null is at once. */
+  answerFrom: string | null
 }
 
-export type XmasClueInput = Omit<XmasClue, 'id' | 'used' | 'opensAfter' | 'opensAfterLost'> &
-  Partial<Pick<XmasClue, 'opensAfter' | 'opensAfterLost'>>
+export type XmasClueInput = Omit<XmasClue, 'id' | 'used' | 'opensAfter' | 'opensAfterLost' | 'answerFrom'> &
+  Partial<Pick<XmasClue, 'opensAfter' | 'opensAfterLost' | 'answerFrom'>>
 
 export type XmasFindSource = 'scan' | 'answer' | 'admin'
 

@@ -20,6 +20,7 @@ const BLANK: ClueInput = {
   prompt: '',
   answers: [],
   releaseAt: null,
+  answerFrom: null,
   needsStart: false,
   requiresId: null,
   boxId: '',
@@ -35,6 +36,7 @@ const toForm = (c: AdminClue): ClueInput => ({
   prompt: c.prompt ?? '',
   answers: c.answers,
   releaseAt: c.releaseAt,
+  answerFrom: c.answerFrom,
   needsStart: c.needsStart,
   requiresId: c.requiresId,
   boxId: c.boxId ?? '',
@@ -101,6 +103,15 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
           <label>
             Right answers, one per line. Solvers are shown only the first. (Case, spaces and punctuation ignored; for the piano, note letters like E D C#)
             <textarea className={input} required rows={3} autoCapitalize="none" autoCorrect="off" value={form.answers.join('\n')} onChange={(e) => set({ answers: e.target.value.split('\n') })} />
+          </label>
+          <label>
+            Takes answers from (Eastern, optional)
+            <input
+              className={input}
+              type="datetime-local"
+              value={form.answerFrom ?? ''}
+              onChange={(e) => set({ answerFrom: e.target.value.slice(0, 16) || null })}
+            />
           </label>
           <label>
             Only after the player has unlocked
@@ -180,6 +191,7 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
         {clue.answer && <div>Answer: {clue.answer}</div>}
         {clue.answers.length > 1 && <div>Also right: {clue.answers.slice(1).join(', ')}</div>}
         {clue.releaseAt && <div>Not before {clue.releaseAt.replace('T', ' ')}</div>}
+        {clue.answerFrom && <div>Takes answers from {clue.answerFrom.replace('T', ' ')}</div>}
         {clue.needsStart && <div>Waits for the puzzle to start</div>}
         {clue.opensAfterLabel && <div>Opens after {clue.opensAfterLabel}</div>}
         {clue.opensAfterLost && <div className="text-amber-300">{LOST}</div>}

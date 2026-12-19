@@ -311,6 +311,13 @@ export function formatScanTime(iso: string): string {
   return eastern.format(new Date(iso))
 }
 
+const answerDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'short', day: 'numeric' })
+const answerClock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })
+
+/** "Sunday, Dec 20, 6 AM" */
+export const formatAnswerFrom = (iso: string): string =>
+  `${answerDay.format(new Date(iso))}, ${answerClock.format(new Date(iso)).replace(':00', '')}`
+
 /** Run `fn`, retrying quietly after each delay (ms) while it fails; true when it succeeded. */
 export async function retryQuietly(fn: () => Promise<unknown>, delays: number[] = [1000, 1000]): Promise<boolean> {
   for (let i = 0; ; i++) {

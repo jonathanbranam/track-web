@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { clueState, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, stepAnswers, type ClueWorld } from '../utils/xmasGame'
+import { clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate } from './xmasClueList'
 import { openClues, solvedList } from './xmasMysteries'
@@ -14,6 +14,7 @@ import { makesLoop, requirementOptions } from './xmasOpensAfter'
 import { clueSorting } from '../utils/xmasMysteries'
 
 const optional = (max: number) => z.string().trim().max(max).nullish()
+const localTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullish()
 const clueSchema = z.object({
   kind: z.enum(['gift', 'place', 'step', 'timed']),
   label: z.string().trim().min(1).max(100),
@@ -22,7 +23,9 @@ const clueSchema = z.object({
   answer: optional(100),
   // Steps only: every right answer, the one to show solvers first. Blank ones are dropped.
   answers: z.array(z.string().trim().max(100).transform((a) => a.replace(/[\r\n]+/g, ' '))).max(20).nullish(),
-  releaseAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullish(),
+  releaseAt: localTime,
+  // Steps only: shown, but takes no answer before this. Left out, it stays as it is.
+  answerFrom: localTime,
   needsStart: z.boolean().default(false),
   requiresId: z.number().int().nullish(),
   boxId: optional(10),
@@ -50,6 +53,12 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
       return c.json({ error: `${issue.path.join('.')}: ${issue.message}` }, 422)
     }
   })
+
+// The instant a step starts taking answers, while that is still to come.
+const answersLockedUntil = (clue: XmasClue, now: Date): string | null => {
+  const from = clue.answerFrom && easternTime(clue.answerFrom)
+  return from && now.toISOString() < from ? from : null
+}
 
 export function createXmasGame(xmasRepo: IXmasRepository) {
   const repo = xmasRepo.game
@@ -117,6 +126,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
             id: clue.id,
             kind: clue.kind,
             state,
+            answerFrom: state === 'answer' ? answersLockedUntil(clue, w.now) : null,
             prompt: clue.kind === 'step' ? (clue.prompt ?? PLACEHOLDER_TEXT) : null,
             text: open ? (clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT) : null,
             openBox: box?.paper ?? null,
@@ -199,6 +209,8 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         const clue = w.clues.find((q) => String(q.id) === c.req.param('id'))
         if (!clue || clue.kind !== 'step' || !clueState(w, clue, who.userId)) return c.json({ error: 'No such step' }, 404)
         if (clueState(w, clue, who.userId) === 'unlocked') return c.json({ correct: true, game: gameFor(who.userId) })
+        // Not stored or judged, so it says nothing and counts for nothing.
+        if (answersLockedUntil(clue, w.now)) return c.json({ error: "You can't answer this yet" }, 403)
         const { answer } = c.req.valid('json')
         repo.addAttempt(clue.id, who.userId, answer)
         const given = normalizeAnswer(answer)
@@ -301,8 +313,10 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         // Both sent and disagreeing: one of the two edits would be silently lost.
         if (step && input.answers && input.answer && input.answer !== answers[0]) return 'answer must be the first of answers'
         if (kind === 'timed' && !input.releaseAt) return 'A timed unlock needs a time'
+        const answerFrom = !step ? null : input.answerFrom === undefined ? (before?.answerFrom ?? null) : input.answerFrom
         return {
           kind,
+          answerFrom,
           label: input.label,
           text: input.text || null,
           prompt: kind === 'step' ? input.prompt || null : null,

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas (tw-bh3b): a typed question can be shown before it takes answers (`answerFrom` on the clue API and the Clues screen); until then players see when they can answer, and an answer is refused without counting. Migration 0081.
 - Read-only API keys (tw-w4aj): a key made with `tokens:create --read-only` (or `readOnly: true` on `POST /api/auth/tokens`) may only GET and HEAD; anything else is 403. Existing keys are unchanged; migration 0080.
 - Admin (tw-sxay): the Backups page shows the most recent scheduled run (changes, no changes or failed) and the 5 most recent scheduled backups, in US Eastern. New `GET /api/admin/backups/scheduled`; runs are recorded in `exports/scheduled-runs.json`.
 - Xmas, development only: the fake today takes a time of day (`time` on `PUT /api/xmas/admin/dev/today`, a field on System), the clock runs on from it, and what players do is stamped at the fake time. Production is unchanged (tw-hvpu).

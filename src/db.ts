@@ -1707,6 +1707,12 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE api_tokens ADD COLUMN read_only INTEGER NOT NULL DEFAULT 0')
     },
   },
+  {
+    id: '0081_xmas_step_answer_from',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_clues ADD COLUMN answer_from TEXT')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {
