@@ -1201,9 +1201,14 @@ export interface XmasClue {
   texts: { userId: number; text: string }[]
   /** The family has moved past it; set only by the admin. */
   used: boolean
+  /** A typed step closed to a player until they have solved this story puzzle. */
+  opensAfter: XmasTagRequirement | null
+  /** That puzzle was deleted: the step stays closed until the admin next sets it. */
+  opensAfterLost: boolean
 }
 
-export type XmasClueInput = Omit<XmasClue, 'id' | 'used'>
+export type XmasClueInput = Omit<XmasClue, 'id' | 'used' | 'opensAfter' | 'opensAfterLost'> &
+  Partial<Pick<XmasClue, 'opensAfter' | 'opensAfterLost'>>
 
 export type XmasFindSource = 'scan' | 'answer' | 'admin'
 
@@ -1287,7 +1292,7 @@ export interface XmasPuzzleTagInput {
 
 /** A puzzle a tag puzzle waits for. A Snowflake's ID is its date as YYYYMMDD. */
 export interface XmasTagRequirement {
-  type: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'
+  type: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag' | 'mystery'
   id: number
 }
 

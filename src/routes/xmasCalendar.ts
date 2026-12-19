@@ -60,6 +60,8 @@ export function releasedItems(xmasRepo: IXmasRepository, isStarted: () => boolea
     family: [],
     started,
     now: xmasNow(xmasRepo),
+    // Only time unlocks are listed, which wait for no story puzzle.
+    mysterySolves: [],
   }
   const seen = xmasRepo.game.listSeen(userId)
   const clues = world.clues.flatMap((clue): Item[] => {

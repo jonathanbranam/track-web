@@ -144,6 +144,8 @@ export interface ClueInput {
   tagId: string
   opensBoxId: string
   texts: { userId: number; text: string }[]
+  /** Typed steps: left out keeps it, null clears it. */
+  opensAfter?: { type: 'mystery'; id: number } | null
 }
 
 export interface AdminClue {
@@ -162,7 +164,10 @@ export interface AdminClue {
   opensPaper: string | null
   texts: { userId: number; text: string }[]
   used: boolean
-  status: { userId: number; name: string; unlocked: boolean; attempts: number }[]
+  opensAfter: { type: 'mystery'; id: number } | null
+  opensAfterLost: boolean
+  opensAfterLabel: string | null
+  status: { userId: number; name: string; unlocked: boolean; open: boolean; waiting: boolean; attempts: number }[]
 }
 
 export interface AdminGame {
@@ -170,6 +175,7 @@ export interface AdminGame {
   progress: { found: number; total: number; percent: number; started: boolean }
   players: Player[]
   clues: AdminClue[]
+  opensAfterOptions: { type: 'mystery'; id: number; label: string }[]
 }
 
 export interface ConnInput {
@@ -275,7 +281,7 @@ export interface AdminPuzzleTag extends PuzzleTagInput {
 }
 
 export interface TagRequirement {
-  type: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'
+  type: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag' | 'mystery'
   id: number
 }
 

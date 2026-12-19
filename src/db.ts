@@ -1673,6 +1673,24 @@ export const MIGRATIONS: Migration[] = [
       db.exec(`ALTER TABLE xmas_puzzle_tags ADD COLUMN from_text TEXT NOT NULL DEFAULT ''`)
     },
   },
+  {
+    // Typed steps that wait for a story puzzle. A deleted story puzzle leaves a
+    // step closed; a tag puzzle loses its requirement, as for any other one.
+    id: '0077_xmas_step_opens_after',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_clues ADD COLUMN opens_after_type TEXT;
+        ALTER TABLE xmas_clues ADD COLUMN opens_after_id INTEGER;
+        ALTER TABLE xmas_clues ADD COLUMN opens_after_lost INTEGER NOT NULL DEFAULT 0;
+        CREATE TRIGGER xmas_gate_mystery AFTER DELETE ON xmas_mysteries BEGIN
+          UPDATE xmas_clues SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'mystery' AND opens_after_id = OLD.id;
+          UPDATE xmas_tag_puzzles SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'mystery' AND opens_after_id = OLD.id;
+        END;
+      `)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

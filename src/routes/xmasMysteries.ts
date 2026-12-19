@@ -10,7 +10,7 @@ import type { AppEnv } from '../types'
 import type { ClueWorld } from '../utils/xmasGame'
 import { clueKey, clueSorting } from '../utils/xmasMysteries'
 import { receivedClues, type ReceivedClue } from './xmasClueList'
-import { requirementOptions } from './xmasOpensAfter'
+import { makesLoop, requirementOptions } from './xmasOpensAfter'
 
 /** The player's clues still among the open ones. */
 export function openClues(xmasRepo: IXmasRepository, userId: number, received: ReceivedClue[]): ReceivedClue[] {
@@ -100,7 +100,7 @@ export function addXmasMysteryRoutes(
 
   // Everything that can be a puzzle's clue, with the admin's name for each.
   const clueOptions = () => [
-    ...requirementOptions(xmasRepo).flatMap((o) => (o.type === 'tag' ? [] : [{ source: o.type, id: o.id, label: o.label }])),
+    ...requirementOptions(xmasRepo).flatMap((o) => (o.type === 'tag' || o.type === 'mystery' ? [] : [{ source: o.type, id: o.id, label: o.label }])),
     ...xmasRepo.tags.listPuzzles().flatMap((p) =>
       p.tags
         .filter((t) => t.correct)
@@ -146,6 +146,13 @@ export function addXmasMysteryRoutes(
     const solution = body.solution ?? before?.solution ?? { type: 'admin' as const }
     if (body.solution && !solutionOptions().some((o) => same(o.solution, body.solution!))) {
       return c.json({ error: 'No such solution' }, 422)
+    }
+    // A step or tag puzzle that waits for this puzzle can't also solve it.
+    if (before && (solution.type === 'step' || solution.type === 'tag')) {
+      const node = { type: solution.type === 'step' ? ('hunt' as const) : ('tag' as const), id: solution.id }
+      if (body.solution && makesLoop(xmasRepo, { type: 'mystery', id: before.id }, [node])) {
+        return c.json({ error: 'That would be a loop: the solution waits for this puzzle' }, 422)
+      }
     }
     const options = new Set(clueOptions().map(clueKey))
     const unknown = body.clues?.find((ref) => !options.has(clueKey(ref)))

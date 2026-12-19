@@ -11,6 +11,8 @@ import { XMAS_SYSTEM_DEFAULTS } from '../utils/xmasSystem'
 import type { AppEnv } from '../types'
 
 const MIGRATION = '0075_xmas_mysteries'
+// Later ones that need its tables, held back with it.
+const NEEDS_IT = '0077_xmas_step_opens_after'
 const solveRows = (db: Database.Database) =>
   db.prepare('SELECT user_id AS userId, solved_at AS solvedAt, how FROM xmas_mystery_solves ORDER BY mystery_id, user_id').all()
 
@@ -28,7 +30,7 @@ describe('the migration that makes Puzzle 1', () => {
     const db = new Database(':memory:')
     // Everything before it first, so there are scans for it to find.
     db.exec('CREATE TABLE schema_migrations (id TEXT NOT NULL PRIMARY KEY, applied_at TEXT)')
-    db.prepare('INSERT INTO schema_migrations (id) VALUES (?)').run(MIGRATION)
+    for (const id of [MIGRATION, NEEDS_IT]) db.prepare('INSERT INTO schema_migrations (id) VALUES (?)').run(id)
     migrate(db)
     const user = db.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)')
     for (const id of [1, 2, 3, 4, 5]) user.run(id, `u${id}@example.com`, 'x')
@@ -49,7 +51,7 @@ describe('the migration that makes Puzzle 1', () => {
     scan.run(gifts[1], 3, '2026-12-06T10:00:00.000Z')
     scan.run(gifts[1], 5, '2026-12-02T10:00:00.000Z')
 
-    db.prepare('DELETE FROM schema_migrations WHERE id = ?').run(MIGRATION)
+    db.prepare('DELETE FROM schema_migrations WHERE id IN (?, ?)').run(MIGRATION, NEEDS_IT)
     migrate(db)
     expect(solveRows(db)).toEqual([
       { userId: 2, solvedAt: '2026-12-03T10:00:00.000Z', how: 'scan' },

@@ -60,6 +60,15 @@ export interface ClueWorld {
   family: number[]
   started: boolean
   now: Date
+  /** Who has solved which story puzzle. */
+  mysterySolves: { mysteryId: number; userId: number }[]
+}
+
+/** Whether a step is still closed to this player, for want of a story puzzle. */
+export function isWaiting(world: ClueWorld, clue: XmasClue, userId: number): boolean {
+  if (clue.opensAfterLost) return true
+  const after = clue.opensAfter
+  return !!after && !world.mysterySolves.some((s) => s.mysteryId === after.id && s.userId === userId)
 }
 
 /** 'unlocked': the player sees it. 'answer': a step open to answer. null: nothing to show. */
@@ -76,9 +85,10 @@ export function clueState(world: ClueWorld, clue: XmasClue, userId: number): 'un
       ? (world.presents.find((p) => p.giftId === clue.giftId)?.scans ?? []).map((s) => ({ userId: s.userId, at: s.scannedAt }))
       : finds.filter((f) => f.source !== 'admin').map((f) => ({ userId: f.userId, at: f.createdAt }))
   const family = solves.filter((s) => world.family.includes(s.userId))
-  if (solves.some((s) => s.userId === userId) || isShared(family.map((s) => s.at), world.settings, world.now)) {
-    return 'unlocked'
-  }
+  if (solves.some((s) => s.userId === userId)) return 'unlocked'
+  // Before their own story puzzle solve, not even the family's share shows it.
+  if (isWaiting(world, clue, userId)) return null
+  if (isShared(family.map((s) => s.at), world.settings, world.now)) return 'unlocked'
   if (clue.kind !== 'step') return null
   const required = world.clues.find((c) => c.id === clue.requiresId)
   // Requirements can't loop: saving refuses one.

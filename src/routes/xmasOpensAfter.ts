@@ -1,4 +1,5 @@
-// What a tag puzzle can wait for (openspec/specs/xmas-gifts, "Tag puzzles").
+// What a tag puzzle or typed step can wait for (openspec/specs/xmas-gifts, "Tag
+// puzzles" and "Typed steps").
 import type { IXmasRepository, XmasTagRequirement } from '../repositories/interfaces'
 import { gridNames } from '../utils/xmasConnections'
 import { clueState, sharedAt, type ClueWorld } from '../utils/xmasGame'
@@ -25,7 +26,42 @@ export function requirementOptions(xmasRepo: IXmasRepository): RequirementOption
       .map((s) => ({ type: 'snowflake' as const, id: Number(s.date.replaceAll('-', '')), label: `Snowflake, ${day(s.date)}` })),
     ...xmasRepo.game.listClues().map((c) => ({ type: 'hunt' as const, id: c.id, label: `Hunt clue: ${c.label}` })),
     ...xmasRepo.tags.listPuzzles().map((p) => ({ type: 'tag' as const, id: p.id, label: `Tag puzzle: ${p.name}` })),
+    ...xmasRepo.mysteries.list().map((m) => ({ type: 'mystery' as const, id: m.id, label: `Story puzzle: ${m.name}` })),
   ]
+}
+
+// What a step, tag puzzle or story puzzle waits for, directly.
+function waitsFor(xmasRepo: IXmasRepository, { type, id }: XmasTagRequirement): XmasTagRequirement[] {
+  if (type === 'hunt') {
+    const clue = xmasRepo.game.getClue(id)
+    if (!clue) return []
+    const required = clue.requiresId === null ? null : { type, id: clue.requiresId }
+    return [required, clue.opensAfter].filter((r) => r !== null)
+  }
+  if (type === 'tag') {
+    const after = xmasRepo.tags.listPuzzles().find((p) => p.id === id)?.opensAfter
+    return after ? [after] : []
+  }
+  if (type === 'mystery') {
+    const solution = xmasRepo.mysteries.list().find((m) => m.id === id)?.solution
+    if (solution?.type === 'step') return [{ type: 'hunt', id: solution.id }]
+    return solution?.type === 'tag' ? [{ type: 'tag', id: solution.id }] : []
+  }
+  return []
+}
+
+/** Whether making `target` wait for these would make it wait for itself. */
+export function makesLoop(xmasRepo: IXmasRepository, target: XmasTagRequirement, required: XmasTagRequirement[]): boolean {
+  const seen = new Set<string>()
+  const queue = [...required]
+  for (let next = queue.pop(); next; next = queue.pop()) {
+    if (next.type === target.type && next.id === target.id) return true
+    const key = `${next.type}:${next.id}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    queue.push(...waitsFor(xmasRepo, next))
+  }
+  return false
 }
 
 /**
@@ -38,6 +74,8 @@ export function solvedCheck(xmasRepo: IXmasRepository, world: ClueWorld) {
     sharedAt(times.filter((t): t is string => !!t), settings, now) !== null
 
   return ({ type, id }: XmasTagRequirement, userId: number): boolean => {
+    // A story puzzle is each player's own, however they solved it: never shared.
+    if (type === 'mystery') return world.mysterySolves.some((s) => s.mysteryId === id && s.userId === userId)
     if (type === 'word') {
       const word = xmasRepo.words.listWords().find((w) => w.id === id)
       if (!word) return false

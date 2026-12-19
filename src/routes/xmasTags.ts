@@ -5,12 +5,12 @@
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { IXmasRepository, XmasTagPuzzle, XmasTagRequirement } from '../repositories/interfaces'
+import type { IXmasRepository, XmasTagPuzzle } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { xmasNow } from '../utils/xmasClock'
 import type { ClueWorld } from '../utils/xmasGame'
 import { isTagPuzzleOpen, tagMessage, TOO_EARLY } from '../utils/xmasTags'
-import { requirementOptions, solvedCheck } from './xmasOpensAfter'
+import { makesLoop, requirementOptions, solvedCheck } from './xmasOpensAfter'
 
 // Always the production host: these URLs are written onto physical tags.
 const clueUrl = (publicId: string) => `https://xmas.branam.us/c/${publicId}`
@@ -22,7 +22,7 @@ const puzzleSchema = z.object({
   tooEarly: z.string().trim().max(500).nullish(),
   // Left out, it stays as it is; null clears it.
   opensAfter: z
-    .object({ type: z.enum(['word', 'connections', 'snowflake', 'hunt', 'tag']), id: z.number().int() })
+    .object({ type: z.enum(['word', 'connections', 'snowflake', 'hunt', 'tag', 'mystery']), id: z.number().int() })
     .strict()
     .nullish(),
   tags: z
@@ -146,18 +146,6 @@ export function addXmasTagRoutes(
 
   router.get('/admin/tag-puzzles', (c) => c.json(adminPuzzles()))
 
-  // Whether waiting for this would make puzzle `id` wait for itself.
-  const loops = (puzzles: XmasTagPuzzle[], id: number, required: XmasTagRequirement) => {
-    const seen = new Set<number>()
-    let next: XmasTagRequirement | null | undefined = required
-    while (next?.type === 'tag' && !seen.has(next.id)) {
-      if (next.id === id) return true
-      seen.add(next.id)
-      next = puzzles.find((p) => p.id === next!.id)?.opensAfter
-    }
-    return false
-  }
-
   const save = (c: Context<AppEnv>, id: number | null, body: PuzzleBody) => {
     const others = tags.listPuzzles().filter((p) => p.id !== id)
     const seen = new Set<string>()
@@ -172,7 +160,7 @@ export function addXmasTagRoutes(
     if (required && !requirementOptions(xmasRepo).some((o) => o.type === required.type && o.id === required.id)) {
       return c.json({ error: 'No such puzzle to open after' }, 422)
     }
-    if (required && id !== null && loops(tags.listPuzzles(), id, required)) {
+    if (required && id !== null && makesLoop(xmasRepo, { type: 'tag', id }, [required])) {
       return c.json({ error: 'That would be a loop: it already waits for this puzzle' }, 422)
     }
     const before = tags.listPuzzles().find((p) => p.id === id)
