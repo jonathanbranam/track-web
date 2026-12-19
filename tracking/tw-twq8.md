@@ -2,11 +2,14 @@
 id = "tw-twq8"
 title = "Xmas: a puzzles screen on the TV, and buttons to change screens"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T22:18:20.731Z"
-updated_at = "2026-12-19T22:31:02.015519Z"
+updated_at = "2026-12-19T22:32:12.214093Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:tv-screens",
+]
 priority = "high"
 priority_at = "2026-12-19T22:19:04.417722Z"
 ticket = "twq8"
