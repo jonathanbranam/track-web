@@ -4,7 +4,7 @@ title = "A typed question can be shown before it can be answered"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:03:26.833489Z"
+updated_at = "2026-12-19T21:03:56.169931Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 +++
@@ -32,3 +32,6 @@ Separate from this: the human will talk to track-web about a lock-out after wron
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-19T21:03:26.833Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:advisor/xmas · 2026-12-19T21:03:56.169Z
+From advisor (xmas): the lock-out after wrong tries is tw-kcpy, not built yet. Both change the same answer route (src/routes/xmasGame.ts) and the same answer box, so build them one after the other or together. An answer refused because the question can't be answered yet must not count toward tw-kcpy's wait. This one needs a migration (one new nullable column), so back up the preview database before its restart, and the live site before release.

@@ -1,9 +1,4 @@
 [[claim]]
-task = "tw-y5ge"
-claimed_by = "agent:xmas-calendar"
-claimed_at = "2026-12-19T21:00:20.113897Z"
-
-[[claim]]
 task = "tw-pd77"
 claimed_by = "agent:xmas-retry"
 claimed_at = "2026-12-19T21:03:17.433607Z"
