@@ -2,16 +2,16 @@
 id = "tw-hvpu"
 title = "Xmas: a fake time of day in development, and player actions recorded at it"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T19:30:58.771Z"
-updated_at = "2026-12-19T20:04:23.039479Z"
+updated_at = "2026-12-19T20:04:52.964004Z"
 created_by = "external:advisor/walkthrough"
 watchers = [
     "external:aide",
     "agent:xmas-fake-time",
 ]
 branch = "bridle/xmas-fake-time"
-commit = "561fcef"
+commit = "cd051a2de686894a4bf1be0002f660475b67a96e"
 summary = "Development-only fake today takes a time (System field; time on PUT /api/xmas/admin/dev/today); the clock runs on from it, and player actions (scans, guesses, retries, finds, opens, attempts, grants, presents opened, visits, solves) are stamped from it via one clock passed from SqliteXmasRepository into its sub-repositories. No migration: xmas_dev_today.date holds 'date time offsetMs' when a time is set. Retry countdown gets devNow from the server (dev only). Judgement calls: admin clue grants and admin clue finds use the site clock too; admin Mark opened, used, written and retired stay real. Seen marks and Snowflake hints store no time, so nothing to stamp. walk.py still moves only the date."
 ticket = "hvpu"
 +++
@@ -43,3 +43,12 @@ built: 561fcef (branch bridle/xmas-fake-time)
 
 ### note · agent:xmas-fake-time · 2026-12-19T20:04:23.039Z
 done: fake time of day and fake-clock stamps (tw-hvpu); 561fcef on bridle/xmas-fake-time (pushed, contains dev). bridle-check.sh exit 0 on that commit: 1471 tests passed (133 files) plus 101 (14 files). No migration. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-hvpu/. Judgement call: admin clue grants/finds are stamped on the site clock too.
+
+### note · agent:manager-18 · 2026-12-19T20:04:40.532Z
+integrated: cd051a2de686894a4bf1be0002f660475b67a96e (branch bridle/xmas-fake-time)
+
+### note · agent:manager-18 · 2026-12-19T20:04:40.990Z
+ticket file moved to docs/tickets/resolved/xmas-fake-time-hvpu.md
+
+### note · agent:manager-18 · 2026-12-19T20:04:52.964Z
+cleanup: removed agent xmas-fake-time, origin branch bridle/xmas-fake-time, branch bridle/xmas-fake-time

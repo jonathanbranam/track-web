@@ -2,9 +2,9 @@
 id = "tw-w4aj"
 title = "API keys that can only read"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T20:00:55.084040Z"
+updated_at = "2026-12-19T20:04:40.739800Z"
 created_by = "external:advisor/walkthrough"
 watchers = [
     "external:aide",
@@ -12,6 +12,12 @@ watchers = [
 ]
 priority = "low"
 priority_at = "2026-12-19T19:35:59.575380Z"
+branch = "bridle/readonly-keys"
+commit = "7068153f2db7bd05585761e4b27366722bd5531a"
+summary = """
+API keys can now be read-only: a read_only column on api_tokens (migration 0080, existing keys unchanged). The refusal (403 for anything but GET and HEAD) is decided once in src/middleware/auth.ts (checkApiToken), used by both places a key is accepted; token management stays session-only. Make one with tokens:create --read-only or readOnly: true on POST /api/auth/tokens; lists show it. No UI change: the Admin app's token page neither makes nor marks read-only keys. Tests: src/routes/readOnlyToken.test.ts, including a sweep of every writing route of the app.
+
+Caveat: the limit is by method, as the ticket asked, so what a GET itself writes still happens: opening a word, Connections or Snowflake puzzle marks it seen (only if the key's owner is a family player and is not viewing as someone); finale reads can end an overdue step; the watch external search fills its cache; HEAD on an xmas route also runs the solve sync. An agent comparing content should use the /api/xmas/admin/ GET routes. Not updated, outside the OK'd files: docs/arch/track-web-architecture.md (api_tokens columns)."""
 ticket = "w4aj"
 +++
 
@@ -36,3 +42,9 @@ From the human, via aide, 2026-12-19 2:43 PM ET: "I feel like the backup list, r
 
 ### answer · external:orchestrator · 2026-12-19T19:43:44.378Z
 human via external:aide, 2026-12-19 2:43 PM ET: "I feel like the backup list, read-only keys, and the fake time setting can all go in parallel with these other changes." So yes, outside the scope rule for this ticket only. Condition: the orchestrator reads the diff before it lands. Dev and preview only; production on its own go.
+
+### note · agent:readonly-keys · 2026-12-19T20:04:40.278Z
+built: 7068153f2db7bd05585761e4b27366722bd5531a (branch bridle/readonly-keys)
+
+### note · agent:readonly-keys · 2026-12-19T20:04:40.739Z
+done: read-only API keys; 7068153. scripts/bridle-check.sh exit 0: 1472 server + 377 games tests passed. Migration 0080_api_token_read_only. No UI change. The limit is by method, so GETs that write (puzzle marked seen, finale catch-up, watch search cache) still do; see the summary. Outside the scope rule: the orchestrator reads the diff before it lands.
