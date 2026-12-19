@@ -20,6 +20,7 @@ $W/copy.sh code <commit>   # the code to test: what production runs, or is about
 $W/copy.sh fresh           # copy the preview's database and start
 $W/copy.sh save start
 python3 -I $W/walk.py      # about a minute; prints pass or FAIL per check
+$W/copy.sh restore after-12-19 && python3 -I $W/times.py   # 6 AM and sharing; about a minute
 $W/copy.sh stop            # when done
 ```
 
@@ -30,7 +31,7 @@ $W/copy.sh stop            # when done
   server's answers, not the look of the page.
 - To watch from a phone: `http://100.100.189.100:6260`, in a private tab, with the preview's
   logins.
-- Files: `copy.sh` (the copy), `walk.py` (the days and checks), `lib.py` (signed-in calls),
+- Files: `copy.sh` (the copy), `walk.py` (the days and checks), `times.py` (the moments below), `lib.py` (signed-in calls),
   `web.mjs` (the site, with its own cache).
 
 ## The players
@@ -57,6 +58,16 @@ any later day's game.
 | 12/20 | Password SMITH, Connections, Snowflake REALITY/REAL/LIAR | Playable without the star, with no sign of the question |
 | 12/20 | The question | "The Matrix" and "Matrix" are right. Puzzle 3, "The First Program", is solved; ELF's Agent Smith message shows |
 
+## The moments
+
+`times.py` sets a fake time of day (development only) and checks both sides of:
+
+- 6 AM 12/19: the stars open.
+- 6 AM 12/20: Sunday's games open by themselves as the clock runs past it.
+- 6:07 AM 12/23: clues the family earned earlier reach everyone, and not at 6:06.
+- 7 minutes after a solve on 12/23: its clue reaches the others; the password itself does not.
+- The question stays closed on 12/23 for a player who has not found the star themselves.
+
 ## Adding a day
 
 1. Get the intended path from advisor gift-puzzle: what opens, what solves it, what it gives,
@@ -68,10 +79,8 @@ any later day's game.
 
 ## What it can't check
 
-- Production's content, which is loaded separately. A comparison waits for read-only keys
-  (tw-w4aj).
-- The moment a day opens, and the sharing delay from 12/23: `walk.py` moves only the date. The
-  fake today now takes a time too (`{"date": ..., "time": "05:59"}`, tw-hvpu) for checking them.
+- Production's content, which is loaded separately. A comparison needs a read-only production
+  key (tw-w4aj, once released).
 - Scanning real tags with a phone, the TV, and how it feels on an iPhone.
 
 ## Runs
@@ -79,3 +88,4 @@ any later day's game.
 | When (ET) | Code | Content copied | Days | Result |
 |---|---|---|---|---|
 | 2026-12-19, 2:46 PM | f435eef | 2026-12-19, 2:36 PM | 12/13-12/20 | 82 of 82 passed |
+| 2026-12-19, 3:06 PM | ef5c942 (dev) | 2026-12-19, 3:06 PM | 12/13-12/20 | 82 of 82 passed; `times.py` 21 of 21; typing the star's ID checked by hand |
