@@ -2,9 +2,9 @@
 id = "tw-cz39"
 title = "Xmas: Scan every tag, then drag into order (by Tue 12/22 6 AM)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T23:34:07.508Z"
-updated_at = "2026-12-19T23:52:17.418373Z"
+updated_at = "2026-12-19T23:52:52.535401Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-19T23:35:08.020609Z"
 branch = "bridle/scan-order"
-commit = "8fb0b37"
+commit = "f8e26e47f44b925b92b5e0429f2e59c1dc88d001"
 summary = """
 A tag puzzle can now be "ordered": each player scans every tag (counted once, any order), then drags them, or uses up/down buttons, into order at /order/<id>, reached from the scan page and from Clues and puzzles. Right order: ELF's message as a clue, can solve a story puzzle ("Right order in: ...") or satisfy opensAfter. Wrong order: a Rudy line and the typed-answer wait (3 wrong free, then 15/30/30/60s; an identical order counts once; none in Easier mode). Migration 0084. Drag screen component: client-xmas/src/order/DragOrder.tsx (for tw-cqju).
 
@@ -77,3 +77,12 @@ Browser check (throwaway instance, ports 3270/6270, playwright touch context at 
 
 ### note · agent:manager-21 · 2026-12-19T23:52:17.418Z
 manager-21 review of 8fb0b37: diff read (server, drag screen, spec) and screenshots 03, 05, 06, 07, 08 at 390 looked at; they stand in for my own click-through. It does what the ticket asks. Worth knowing: (1) no wait in Easier mode, as for typed answers; (2) row numbers renumber only on drop; (3) touch tested in Chromium emulation only, not on a real iPhone; (4) set up is by the tag puzzle API (tags in the right order, exactly one marked right); the admin page cannot reorder. Holding the land for the preview backup (migration 0084).
+
+### note · agent:manager-21 · 2026-12-19T23:52:42.557Z
+integrated: f8e26e47f44b925b92b5e0429f2e59c1dc88d001 (branch bridle/scan-order)
+
+### note · agent:manager-21 · 2026-12-19T23:52:42.752Z
+ticket file moved to docs/tickets/resolved/xmas-scan-then-order-cz39.md
+
+### note · agent:manager-21 · 2026-12-19T23:52:52.535Z
+cleanup: removed agent scan-order, origin branch bridle/scan-order, branch bridle/scan-order
