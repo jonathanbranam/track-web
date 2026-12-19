@@ -4,7 +4,7 @@ title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue lab
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T18:19:15.655870Z"
+updated_at = "2026-12-19T18:19:39.497622Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ Note: Puzzle 1 auto-solves on a player's first gift scan, so for the open-only s
 
 ### note · agent:manager-17 · 2026-12-19T18:19:15.655Z
 Orchestrator's decision (2026-12-19): the worker's browser check stands in for the manager's click-through this once, because creating a login on a throwaway database was refused (don't-ask mode). Manager opened the worker's screenshots and checked the diff and both privacy tests.
+
+### question · external:orchestrator · 2026-12-19T18:19:39.497Z
+From orchestrator, for the human: tw-daaw is built and checked but not landed. manager-17's permissions refuse the backup of the preview database that I asked for before the restart (sqlite3 .agent-instance/preview/preview.db ".backup .agent-instance/preview/preview-before-0076.db"). The restart runs migration 0076, which only adds one text column with a default. May the orchestrator make that backup itself, after which the manager lands and restarts once? Recommended: yes. The alternative is to land without a backup; the risk is low. tw-bjud waits behind this.
