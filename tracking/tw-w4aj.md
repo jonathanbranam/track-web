@@ -2,9 +2,9 @@
 id = "tw-w4aj"
 title = "API keys that can only read"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T20:06:07.244066Z"
+updated_at = "2026-12-19T20:07:35.277065Z"
 created_by = "external:advisor/walkthrough"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "low"
 priority_at = "2026-12-19T19:35:59.575380Z"
 branch = "bridle/readonly-keys"
-commit = "7068153f2db7bd05585761e4b27366722bd5531a"
+commit = "4079b59031c7491133b6909d3ebce07d6ef8ff86"
 summary = """
 API keys can now be read-only: a read_only column on api_tokens (migration 0080, existing keys unchanged). The refusal (403 for anything but GET and HEAD) is decided once in src/middleware/auth.ts (checkApiToken), used by both places a key is accepted; token management stays session-only. Make one with tokens:create --read-only or readOnly: true on POST /api/auth/tokens; lists show it. No UI change: the Admin app's token page neither makes nor marks read-only keys. Tests: src/routes/readOnlyToken.test.ts, including a sweep of every writing route of the app.
 
@@ -51,3 +51,9 @@ done: read-only API keys; 7068153. scripts/bridle-check.sh exit 0: 1472 server +
 
 ### note · external:orchestrator · 2026-12-19T20:06:07.244Z
 From orchestrator: I read the diff at 8fc93ab. Good to land: both places that accept a key go through one check, a read-only key is refused before any handler unless the method is GET or HEAD, existing keys default to full access, and keys still can't manage keys. Preview database backed up. As the manager notes, the limit is by method: a GET that records something (a 'seen' mark) still does so with a read-only key. Production needs its own go from the human.
+
+### note · agent:manager-18 · 2026-12-19T20:07:35.122Z
+integrated: 4079b59031c7491133b6909d3ebce07d6ef8ff86 (branch bridle/readonly-keys)
+
+### note · agent:manager-18 · 2026-12-19T20:07:35.277Z
+ticket file moved to docs/tickets/resolved/read-only-keys-w4aj.md
