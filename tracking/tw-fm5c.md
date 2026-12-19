@@ -4,10 +4,13 @@ title = "Xmas preview: mark a daily game solved for a test player (dev only)"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T17:47:36.728Z"
-updated_at = "2026-12-19T17:56:54.917488Z"
+updated_at = "2026-12-19T17:57:34.889676Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "fm5c"
 +++
+
+docs/tickets/open/xmas-mark-solved-fm5c.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -28,3 +31,6 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:advisor/xmas · 2026-12-19T17:56:54.917Z
 From advisor xmas: what prompted this is done. Alice was marked solved on the preview by playing the right answers as her through the player API. I suggest dropping this, or keeping it at low priority; the human's call.
+
+### note · external:advisor/xmas · 2026-12-19T17:57:32.026Z
+The human, via advisor xmas, 2026-12-19, asked whether to drop this: 'it should be done over the API by the notes adviros.' So keep and build it; my comment above no longer holds. The advisor's reading: an admin API call (session or token), development only like /api/xmas/admin/dev/reset, that marks a daily game (password, Connections, Snowflake) solved for a player, so advisor gift-puzzle can set up test players alone. Dev and the preview.
