@@ -30,7 +30,7 @@ This is the question box on a typed step, not the daily password game (Word Gues
 ### What to build
 
 - The first 3 wrong answers by a player on a question: no wait after the first two. After the 3rd, 15 seconds; after the 4th, 30 seconds; after the 5th, 30 seconds; after the 6th and each later one, 1 minute. Never longer than 1 minute.
-- The count resets completely once 5 minutes pass with no wrong answer from that player on that question: they get the 3 free tries again (the human: "after 5 min wait, it resets completely").
+- The count resets completely 5 minutes after that player's last guess on that question (the last one taken, a repeat included; not from the end of the wait, and a guess refused during a wait doesn't move it): they get the 3 free tries again (the human: "after 5 min wait, it resets completely", "that should be 5min after their last guess").
 - Per player and per question: nobody else waits, and the player's other questions stay open.
 - The server enforces it, worked out from the stored attempts and the site's clock (`xmasNow`, as the Connections retry wait does), so a reload or another device doesn't get around it. An answer sent during a wait is refused with the time the wait ends, is not stored, is not checked (not even if right), and does not lengthen the wait.
 - The same wrong answer sent again, compared as answers are (ignoring case, spaces and punctuation), does not count as another wrong one. An empty answer never counts.
