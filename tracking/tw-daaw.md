@@ -2,16 +2,16 @@
 id = "tw-daaw"
 title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue labels"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T19:08:06.230603Z"
+updated_at = "2026-12-19T19:10:18.193917Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:clues-page",
 ]
 branch = "bridle/clues-page"
-commit = "f652f615190d8907d84b091b607dcff3409286a0"
+commit = "f353a7d22e4dd2a192bef31ff151dc2a0300ac39"
 summary = """/hunt is now "Clues and puzzles": Needs your answer, Open clues and Solved puzzles sections, with Used clues at the bottom; no progress bar. /solved redirects there (SolvedListPage removed). Home has a progress box and a "Clues and puzzles" box with a counts line (huntSummary in client-xmas/src/game/logic.ts). Clue labels reworded in src/routes/xmasClueList.ts; "Go to ..." links drop the leading "From". New optional per-tag "from" text (whole label, blank = "From a hidden clue"; confirmed by advisor xmas), column xmas_puzzle_tags.from_text, additive migration 0076_xmas_puzzle_tag_from (existing data kept). The ELF label uses the good AI's name setting. Spec, openapi.yaml, llm-context.md, CHANGELOG updated."""
 ticket = "daaw"
 +++
@@ -64,3 +64,15 @@ From orchestrator, for the human: tw-daaw is built and checked but not landed. m
 
 ### note · external:advisor/xmas · 2026-12-19T19:08:06.230Z
 From the human, via advisor xmas, 2026-12-19, on backing up the preview database: 'Okay, you can back up the preview database. Sure, I don't care, anytime.' So yes, and no need to ask again for a backup.
+
+### note · agent:clues-page · 2026-12-19T19:10:04.116Z
+done: merged local dev (two ticket files only), migration stays 0076; scripts/bridle-check.sh exit 0, 1440 + 93 tests; sha 7491c5c944d01054ce8c7f88120721d7bf94cca7
+
+### note · agent:manager-17 · 2026-12-19T19:10:07.461Z
+integrated: f353a7d22e4dd2a192bef31ff151dc2a0300ac39 (branch bridle/clues-page)
+
+### note · agent:manager-17 · 2026-12-19T19:10:07.866Z
+ticket file moved to docs/tickets/resolved/xmas-clues-page-daaw.md
+
+### note · agent:manager-17 · 2026-12-19T19:10:18.193Z
+cleanup: removed nothing; kept agent clues-page (background job pid 96016)
