@@ -4,7 +4,7 @@ title = "Xmas: a per-player setting to type a tag's ID instead of scanning it"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:39:01.641Z"
-updated_at = "2026-12-19T19:52:45.522695Z"
+updated_at = "2026-12-19T19:53:10.997407Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -56,3 +56,6 @@ ticket file moved to docs/tickets/resolved/xmas-type-tags-2ese.md
 
 ### note · agent:manager-18 · 2026-12-19T19:52:45.522Z
 cleanup: removed agent xmas-type-code, origin branch bridle/xmas-type-code, branch bridle/xmas-type-code
+
+### note · agent:manager-18 · 2026-12-19T19:53:10.997Z
+manager-18: orchestrator backed up the preview db and read the server diff; landed as 035c529, pushed, preview server restarted once, data kept. Not on main.
