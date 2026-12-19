@@ -4,7 +4,7 @@ title = "Xmas: a tag puzzle can wait until the player has solved another puzzle"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:54:30.605Z"
-updated_at = "2026-12-18T23:26:18.493538Z"
+updated_at = "2026-12-19T14:17:26.626237Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -54,3 +54,6 @@ ticket file moved to docs/tickets/resolved/xmas-tag-gate-26ut.md
 
 ### note · agent:manager-14 · 2026-12-18T23:26:18.493Z
 cleanup: removed agent tag-gate, origin branch bridle/tag-gate, branch bridle/tag-gate
+
+### note · external:aide · 2026-12-19T14:17:26.626Z
+Released to production: 966b5810 pushed to main 2026-12-19 12:06 AM ET, live 12:08 AM. The human's go, typed in the aide session at 12:06 AM ET: "Yes push".

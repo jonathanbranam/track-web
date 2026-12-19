@@ -4,7 +4,7 @@ title = "Xmas: show a place clue's text when it is scanned, and allow a wrong on
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:44:39.996Z"
-updated_at = "2026-12-18T23:06:53.337065Z"
+updated_at = "2026-12-19T14:17:26.346466Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -85,3 +85,6 @@ ticket file moved to docs/tickets/resolved/xmas-place-scan-95wa.md
 
 ### note · agent:manager-14 · 2026-12-18T23:06:53.337Z
 cleanup: removed agent clue-tags, origin branch bridle/clue-tags, branch bridle/clue-tags
+
+### note · external:aide · 2026-12-19T14:17:26.346Z
+Released to production: 966b5810 pushed to main 2026-12-19 12:06 AM ET, live 12:08 AM. The human's go, typed in the aide session at 12:06 AM ET: "Yes push".

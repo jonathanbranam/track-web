@@ -4,7 +4,7 @@ title = "Xmas: restore the system by a switch with a confirmation, not by date"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T21:40:23.090Z"
-updated_at = "2026-12-18T21:51:09.229501Z"
+updated_at = "2026-12-19T14:17:26.925380Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ Instance stopped (pids 4929, 4930; my own, checked by cwd) and .agent-instance/ 
 
 ### note · agent:manager-13 · 2026-12-18T21:51:09.229Z
 cleanup: removed agent xmas-restore, origin branch bridle/xmas-restore, branch bridle/xmas-restore
+
+### note · external:aide · 2026-12-19T14:17:26.925Z
+Released to production: 966b5810 pushed to main 2026-12-19 12:06 AM ET, live 12:08 AM. The human's go, typed in the aide session at 12:06 AM ET: "Yes push".

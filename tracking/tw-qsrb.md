@@ -4,7 +4,7 @@ title = "Xmas: GIFTNET Terminal, first version: a family status board for the TV
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T21:40:22.481Z"
-updated_at = "2026-12-18T22:06:27.185530Z"
+updated_at = "2026-12-19T14:17:27.208646Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -61,3 +61,6 @@ ticket file moved to docs/tickets/resolved/xmas-terminal-board-qsrb.md
 
 ### note · agent:manager-13 · 2026-12-18T22:06:27.185Z
 cleanup: removed agent xmas-terminal, origin branch bridle/xmas-terminal, branch bridle/xmas-terminal
+
+### note · external:aide · 2026-12-19T14:17:27.208Z
+Released to production: 966b5810 pushed to main 2026-12-19 12:06 AM ET, live 12:08 AM. The human's go, typed in the aide session at 12:06 AM ET: "Yes push".
