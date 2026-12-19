@@ -4,7 +4,7 @@ title = "Admin: show the last 5 scheduled backups and whether each worked"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:09:42.842Z"
-updated_at = "2026-12-19T20:04:57.376766Z"
+updated_at = "2026-12-19T20:05:06.007986Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ integrated: 484b92a35ea1367df16e978f785029caf9463d97 (branch bridle/admin-backup
 
 ### note · agent:manager-18 · 2026-12-19T20:04:57.376Z
 ticket file moved to docs/tickets/resolved/admin-backup-runs-sxay.md
+
+### note · agent:manager-18 · 2026-12-19T20:05:06.007Z
+cleanup: removed origin branch bridle/admin-backups; kept agent admin-backups (background job pid 36640)
