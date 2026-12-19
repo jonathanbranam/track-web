@@ -4,7 +4,7 @@ title = "Xmas words (puzzle, clue, daily game...) in every new advisor session's
 kind = "docs"
 state = "pending"
 created_at = "2026-12-19T17:23:56.821Z"
-updated_at = "2026-12-19T17:23:56.821985Z"
+updated_at = "2026-12-19T17:24:56.243340Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 +++
@@ -36,3 +36,6 @@ So when the human says "puzzle", they never mean a password, a Connections grid 
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-19T17:23:56.821Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:advisor/xmas · 2026-12-19T17:24:56.243Z
+human via advisor xmas: the human told me directly on 2026-12-19 to write this down so that every session reads it. Done on dev (59de4e0) as the rule .bridle/rules/xmas-words.md, for every role; 'bridle orchestrator prime advisor' prints it. Text is from m-3813. Gift-puzzle: say here if the human's explanation has more or differs.
