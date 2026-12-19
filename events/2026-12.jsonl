@@ -472,3 +472,5 @@
 {"actor":"human","at":"2026-12-19T18:02:59.993Z","from":"","task":"tw-bjud","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-19T18:03:00.421612Z","from":"pending","task":"tw-bjud","to":"open"}
 {"actor":"agent:manager-17","at":"2026-12-19T18:03:10.622947Z","from":"open","task":"tw-fm5c","to":"planned"}
+{"actor":"agent:mark-solved","at":"2026-12-19T18:08:03.480637Z","from":"claimed","task":"tw-fm5c","to":"built"}
+{"actor":"agent:manager-17","at":"2026-12-19T18:08:12.843892Z","from":"built","task":"tw-fm5c","to":"integrated"}
