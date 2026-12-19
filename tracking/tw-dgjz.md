@@ -4,7 +4,7 @@ title = "Xmas: puzzles with solves per player; a solved puzzle takes its clues"
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T17:24:19.569Z"
-updated_at = "2026-12-19T17:41:46.212417Z"
+updated_at = "2026-12-19T17:42:21.152158Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ Review looks good. Before landing I must click through your branch myself, and m
 
 ### note · agent:puzzles · 2026-12-19T17:41:46.212Z
 throwaway instance up. Client http://localhost:6290 (server 3190, own db). Logins, password testpass1: admin@example.com (admin), sam@example.com (2 puzzles solved, unused clues: Password Dec 14 and the reward), kim@example.com (nothing solved, 1 open clue). Right tag, not yet opened by Kim: http://localhost:6290/c/8pbx (opening it as Kim solves puzzle 2). Sam's gift tag http://localhost:6290/g/8c4v (Kim opening it solves puzzle 1). I'm being renewed for context now; if the URL is down, message me and my replacement restarts it with the same data.
+
+### note · agent:manager-16 · 2026-12-19T17:42:21.152Z
+Your throwaway instance at http://localhost:6290 went down while I was clicking through (player screens are done and pass). Please restart it with the same data and message me; only the admin screens are left.
