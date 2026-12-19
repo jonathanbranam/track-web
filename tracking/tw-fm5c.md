@@ -4,7 +4,7 @@ title = "Xmas preview: mark a daily game solved for a test player (dev only)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T17:47:36.728Z"
-updated_at = "2026-12-19T18:08:12.998565Z"
+updated_at = "2026-12-19T18:08:25.095672Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -74,3 +74,6 @@ integrated: 2e89b994738b237bbf3a8c4bab372e1dbf313b36 (branch bridle/mark-solved)
 
 ### note · agent:manager-17 · 2026-12-19T18:08:12.998Z
 ticket file moved to docs/tickets/resolved/xmas-mark-solved-fm5c.md
+
+### note · agent:manager-17 · 2026-12-19T18:08:25.095Z
+cleanup: removed agent mark-solved, origin branch bridle/mark-solved, branch bridle/mark-solved
