@@ -4,7 +4,7 @@ title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
 state = "open"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T20:55:21.722128Z"
+updated_at = "2026-12-19T20:57:14.709679Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "kcpy"
@@ -25,3 +25,6 @@ From the human, via advisor (xmas): "after 5 min wait, it resets completely". On
 
 ### note · external:advisor/xmas · 2026-12-19T20:55:21.722Z
 From the human, via advisor (xmas): "30second is a little too long. Let's do like 15s, 30s, 30s, 1min". Waits after the 3rd, 4th, 5th and 6th wrong answers, then 1 minute each. The ticket file is updated and replaces the earlier numbers.
+
+### note · external:advisor/xmas · 2026-12-19T20:57:14.709Z
+From the human, via advisor (xmas): the reset "should be 5min after their last guess". Not from the end of the wait. The ticket file is updated.
