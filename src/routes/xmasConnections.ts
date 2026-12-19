@@ -193,12 +193,14 @@ export function addXmasConnectionsRoutes(
     const { moved } = clueSorting(xmasRepo, who.userId)
     const unseen = (id: number, kind: XmasGrantKind) => !seen.some((m) => m.puzzleId === id && m.kind === kind)
     const names = gridNamesFor(xmasRepo, isStarted, who.userId)
+    const today = xmasDate(xmasNow(xmasRepo))
     const puzzles = repo.listPuzzles().flatMap((puzzle) => {
       const s = standing(puzzle, who.userId)
       if (!s.visible) return []
       return {
         id: puzzle.id,
         releaseDate: puzzle.releaseDate,
+        today: puzzle.releaseDate === today,
         name: names.get(puzzle.id)?.name ?? '',
         guesses: s.guesses,
         solved: s.solvedAt !== null,

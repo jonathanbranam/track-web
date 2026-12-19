@@ -179,11 +179,13 @@ export function addXmasSnowflakeRoutes(
     const seen = repo.listSeen(who.userId)
     const { moved } = clueSorting(xmasRepo, who.userId)
     const unseen = (date: string, kind: 'puzzle' | 'clue') => !seen.some((m) => m.date === date && m.kind === kind)
+    const today = xmasDate(xmasNow(xmasRepo))
     const puzzles = repo.listPuzzles().filter(isReleased).map((puzzle) => {
       const s = snowStandingOf(xmasRepo, puzzle, who.userId)
       const started = s.words.length > 0
       return {
         date: puzzle.date,
+        today: puzzle.date === today,
         found: s.words.filter((w) => puzzle.words.includes(w)).length,
         total: puzzle.words.length,
         score: snowflakeScore(s.words, puzzle.letters, puzzle.words),

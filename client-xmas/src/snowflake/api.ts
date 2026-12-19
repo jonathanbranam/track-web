@@ -34,6 +34,8 @@ export interface SnowSummary {
   goal: number | null
   started: boolean
   solved: boolean
+  /** Today's puzzle. */
+  today: boolean
   newPuzzle: boolean
   newClue: boolean
 }

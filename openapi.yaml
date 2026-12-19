@@ -6609,7 +6609,7 @@ paths:
       security:
         - cookieAuth: []
       responses:
-        "200": { description: "puzzles (date, found (bonus words found), total (bonus words), score, goal (null with bonus words), started, solved, newPuzzle, newClue), newest first" }
+        "200": { description: "puzzles (date, found (bonus words found), total (bonus words), score, goal (null with bonus words), started, solved, today (dated the site's today), newPuzzle, newClue), newest first" }
         "403": { description: "Not family, or the games are not on" }
 
   /api/xmas/snowflakes/{date}:
@@ -6803,7 +6803,7 @@ paths:
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie; records nothing" }
       responses:
-        "200": { description: "puzzles: id, guesses, solved, failed, playable, hasClue, newPuzzle, newClue, solvedBy" }
+        "200": { description: "puzzles: id, name, guesses, solved, failed, playable, hasClue, today (released on the site's today), newPuzzle, newClue, solvedBy" }
         "403": { description: "Not in the family" }
 
   /api/xmas/connections/{id}:

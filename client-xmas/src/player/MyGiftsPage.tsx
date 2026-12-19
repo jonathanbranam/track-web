@@ -2,13 +2,21 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdventCalendar from '../calendar/AdventCalendar'
 import { formatScanTime } from '../admin/logic'
+import { dailyGames } from '../dailyGames'
 import { getGame, type Game } from '../game/api'
 import { huntSummary } from '../game/logic'
 import ProgressBar from '../game/ProgressBar'
+import { gameButton } from '../unfinished'
 import { leaderboard, myScans } from './api'
 import { numberGifts, type MyGift } from './logic'
 import OpeningList from './OpeningList'
 import { usePhase } from './usePhase'
+
+const GAMES = [
+  { key: 'words', list: '/words', title: "Crack Rudy's password" },
+  { key: 'grids', list: '/connections', title: "Untangle Rudy's files (Connections)" },
+  { key: 'flakes', list: '/snowflake', title: "Catch Rudy's Snowflake" },
+] as const
 
 export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   const [gifts, setGifts] = useState<MyGift[]>()
@@ -18,6 +26,12 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   const phase = usePhase(viewAs)
   const live = phase?.live
   const [counts, setCounts] = useState<{ name: string; scans: number }[]>()
+
+  const [daily, setDaily] = useState<Awaited<ReturnType<typeof dailyGames>>>()
+
+  useEffect(() => {
+    if (live === true) dailyGames(viewAs).then(setDaily)
+  }, [live, viewAs])
 
   useEffect(() => {
     // A non-family login is refused: no progress bar or counts.
@@ -49,19 +63,27 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
           <Link to="/leaderboard" className="self-start underline">Leaderboard</Link>
         </>
       )}
-      {live && (
-        <>
-          <Link to="/words" className="rounded-xl border border-green-700 bg-gray-800 p-3 font-mono text-green-300">
-            &gt; Crack Rudy's password
-          </Link>
-          <Link to="/connections" className="rounded-xl border border-green-700 bg-gray-800 p-3 font-mono text-green-300">
-            &gt; Untangle Rudy's files (Connections)
-          </Link>
-          <Link to="/snowflake" className="rounded-xl border border-green-700 bg-gray-800 p-3 font-mono text-green-300">
-            &gt; Catch Rudy's Snowflake
-          </Link>
-        </>
-      )}
+      {live &&
+        GAMES.map(({ key, list, title }) => {
+          const b = gameButton(list, daily?.[key] ?? [])
+          return (
+            <Link
+              key={key}
+              to={b.to}
+              className={`rounded-xl p-3 font-mono ${
+                b.alert ? 'border-2 border-yellow-300 bg-red-700 font-bold text-white' : 'border border-green-700 bg-gray-800 text-green-300'
+              }`}
+            >
+              <div>&gt; {title}</div>
+              {b.line && (
+                <div className="flex flex-wrap items-center justify-between gap-x-2 text-sm">
+                  <span>{b.line}</span>
+                  {b.newToday && <span className="rounded bg-yellow-300 px-2 font-bold text-gray-900">NEW today</span>}
+                </div>
+              )}
+            </Link>
+          )
+        })}
       {live && <AdventCalendar viewAs={viewAs} />}
       <h1 className="font-semibold">My gifts{gifts ? ` (${gifts.length})` : ''}</h1>
       {error && <p role="alert" className="text-red-400">{error}</p>}

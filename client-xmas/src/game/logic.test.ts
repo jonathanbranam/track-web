@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { huntNotice, huntSummary } from './logic'
+import { clueNotice, huntSummary } from './logic'
 
-describe('huntNotice', () => {
+describe('clueNotice', () => {
+  const step = (isNew: boolean) => ({ state: 'answer' as const, isNew })
+
   it('says nothing when nothing is new', () => {
-    expect(huntNotice([{ state: 'unlocked', isNew: false }])).toBeNull()
+    expect(clueNotice({ clues: [step(false)], received: [{ isNew: false }] })).toBeNull()
   })
 
-  it('does not call a step that only appeared unlocked', () => {
-    expect(huntNotice([{ state: 'answer', isNew: true }, { state: 'unlocked', isNew: false }])).toBe(
-      'NEW: a puzzle step is waiting in the hunt. Tap to open.'
-    )
+  it('counts new clues from every source in one line', () => {
+    const received = (['word', 'connections', 'snowflake', 'hunt', 'tag'] as const).map((source) => ({ source, isNew: true }))
+    expect(clueNotice({ clues: [step(true)], received })).toBe('5 new clues. Tap to see.')
+    expect(clueNotice({ clues: [], received: [{ isNew: true }, { isNew: false }] })).toBe('1 new clue. Tap to see.')
   })
 
-  it('says unlocked when anything new is', () => {
-    expect(huntNotice([{ state: 'answer', isNew: true }, { state: 'unlocked', isNew: true }])).toBe(
-      'NEW: something was unlocked in the hunt. Tap to open.'
-    )
+  it('does not call a step that only appeared a clue', () => {
+    expect(clueNotice({ clues: [step(true)], received: [] })).toBe('NEW: a puzzle step is waiting in the hunt. Tap to open.')
   })
 })
 

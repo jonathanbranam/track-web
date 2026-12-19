@@ -63,7 +63,7 @@ describe('connections routes', () => {
 
   it('sends 16 words and nothing about the groups', async () => {
     const list = await send(sam, 'GET', '/connections')
-    expect(list.body.puzzles).toEqual([expect.objectContaining({ id: 1, newPuzzle: true })])
+    expect(list.body.puzzles).toEqual([expect.objectContaining({ id: 1, today: false, newPuzzle: true })])
     const { body } = await send(sam, 'GET', '/connections/1')
     expect(body.puzzle.tiles).toHaveLength(16)
     expect(body.puzzle.found).toEqual([])

@@ -76,7 +76,7 @@ describe('xmas snowflake', () => {
   it('sends a player no bonus or clue word, kind or length until found or asked for', async () => {
     const list = await send(sam, 'GET', '/snowflakes')
     expect(list.body.puzzles).toEqual([
-      { date: DAY, found: 0, total: 4, score: 0, goal: null, started: false, solved: false, newPuzzle: true, newClue: false },
+      { date: DAY, found: 0, total: 4, score: 0, goal: null, started: false, solved: false, today: false, newPuzzle: true, newClue: false },
     ])
     const { body } = await send(sam, 'GET', `/snowflakes/${DAY}`)
     expect(body.puzzle).toMatchObject({ centre: 'l', total: 4, clueWords: [], bonusWords: [], regularWords: [], unlock: null, hint: null })

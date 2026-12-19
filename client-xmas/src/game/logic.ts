@@ -1,11 +1,14 @@
 import type { Game, GameClue } from './api'
 
-/** The banner for what is new in the hunt, or null. A step that has only appeared is not an unlock. */
-export function huntNotice(clues: Pick<GameClue, 'state' | 'isNew'>[]): string | null {
-  const fresh = clues.filter((c) => c.isNew)
-  if (fresh.length === 0) return null
-  if (fresh.some((c) => c.state === 'unlocked')) return 'NEW: something was unlocked in the hunt. Tap to open.'
-  return 'NEW: a puzzle step is waiting in the hunt. Tap to open.'
+/**
+ * The one banner for what is new in the hunt, or null: the count of new clues
+ * from every source, else a new step waiting for an answer.
+ */
+export function clueNotice(game: { clues: Pick<GameClue, 'state' | 'isNew'>[]; received: { isNew: boolean }[] }): string | null {
+  const count = game.received.filter((c) => c.isNew).length
+  if (count) return `${count} new ${count === 1 ? 'clue' : 'clues'}. Tap to see.`
+  if (game.clues.some((c) => c.isNew && c.state === 'answer')) return 'NEW: a puzzle step is waiting in the hunt. Tap to open.'
+  return null
 }
 
 /** The home box's line: open clues, then steps to answer and solved puzzles when there are any. */

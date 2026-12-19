@@ -602,7 +602,7 @@ The family SHALL each play their own Connections puzzles: 16 words in a 4x4 grid
 
 Rudy SHALL also shuffle the grid himself from time to time, with a line from him and a slower scatter than the Shuffle button's, on an idle timer that every interaction starts again: 35 to 65 seconds after the last one, never for a player in easier mode, not while the page is hidden, and not once the player has done nothing for 3 minutes. Picked words stay picked, and it never costs a mistake. Whenever tiles move (Rudy's shuffle, the Shuffle button, a found group leaving or returning), taps and clicks on tiles SHALL be ignored from just before the move until 500 ms after it, and so is a press that began before or during that time, however late it is released. A trial game behaves the same.
 
-A puzzle SHALL open at 6 AM Eastern on its release date and, if so marked, once the puzzle has started. It MAY carry an unlock, shown to its solver, shared per "Sharing near the end", and given by the admin like a word's (see "Clue unlocks and admin override"). The admin SHALL enter, edit and delete puzzles on `/groups`, see attempts, guesses, mistakes and solves per person, and open a puzzle early or give its unlock to one or all. Groups with guesses SHALL NOT be changed. Players list them on `/connections`; the new-since-last-visit banner and activity counts include them. Nothing is recorded while viewing as a player.
+A puzzle SHALL open at 6 AM Eastern on its release date and, if so marked, once the puzzle has started. It MAY carry an unlock, shown to its solver, shared per "Sharing near the end", and given by the admin like a word's (see "Clue unlocks and admin override"). The admin SHALL enter, edit and delete puzzles on `/groups`, see attempts, guesses, mistakes and solves per person, and open a puzzle early or give its unlock to one or all. Groups with guesses SHALL NOT be changed. Players list them on `/connections`; the new-since-last-visit boxes, home buttons and activity counts include them. Nothing is recorded while viewing as a player.
 
 The admin MAY mark one of a grid's 16 words as broken (off by default). Its tile SHALL show static labelled TILE LOST for the whole game, and SHALL be picked and submitted like any other, so the grid is solved by elimination. No response to a player, a trial included, SHALL contain that word until its group is found: the tile carries a stand-in ID, which the server judges as the word. Once found, the group shows the word. The TAP TO REPAIR tile and the flicker SHALL skip it.
 
@@ -642,22 +642,45 @@ The admin SHALL be able to turn a "make the game easier" setting on or off for e
 - **THEN** Rudy shuffles it as before
 
 ### Requirement: Grid names
-Players SHALL see a Connections grid by its release day, written as the Daily Word's day ("Sun, Dec 13"), never by its database ID. When two or more grids the player can see share a release day, they SHALL be numbered within it, "Sun, Dec 13 (1)", "(2)", in ID order (grids have no release time). Only the grids the player can see count toward the numbers, so a grid they cannot see never shows in or changes a name. The name SHALL be the same on every player screen that names a grid: the list (`/connections`, newest day first, the grids of one day in their numbered order), the grid page title, the "NEW" banner, and the calendar day page's Connections entry (which reads "Rudy's files (Connections)" with the number added when its day has several). The server computes the name in one place and sends it. The admin screens keep the ID. The admin's "Try it" names a grid by the numbering over every grid on the day.
+Players SHALL see a Connections grid by its release day, written as the Daily Word's day ("Sun, Dec 13"), never by its database ID. When two or more grids the player can see share a release day, they SHALL be numbered within it, "Sun, Dec 13 (1)", "(2)", in ID order (grids have no release time). Only the grids the player can see count toward the numbers, so a grid they cannot see never shows in or changes a name. The name SHALL be the same on every player screen that names a grid: the list (`/connections`, newest day first, the grids of one day in their numbered order), the grid page title, the home page's Connections button, and the calendar day page's Connections entry (which reads "Rudy's files (Connections)" with the number added when its day has several). The server computes the name in one place and sends it. The admin screens keep the ID. The admin's "Try it" names a grid by the numbering over every grid on the day.
 
 #### Scenario: Two grids on one day
 - **WHEN** two grids released on Sun, Dec 13 are both visible to a player
-- **THEN** the list shows "Sun, Dec 13 (1)" above "Sun, Dec 13 (2)" in the list's order, the grid pages, banner and day page use the same names
+- **THEN** the list shows "Sun, Dec 13 (1)" above "Sun, Dec 13 (2)" in the list's order, the grid pages, home button and day page use the same names
 
 #### Scenario: A hidden grid on the same day
 - **WHEN** a second grid on the day is not visible to the player
 - **THEN** the visible grid is named "Sun, Dec 13" with no number, and nothing tells the player the hidden grid exists
 
 ### Requirement: New since last visit
-Every player page except a puzzle's own game screen (where it would push the keyboard off a phone) SHALL show a prominent banner for each puzzle that is playable, not guessed at and never opened by that player, and for each unlocked clue they have not been shown, linking to it. A Snowflake is announced the same way: one with no word found, hint asked or visit, and an unlock shared with a player who has not seen it.
+Every player page except a puzzle's own game screen (where it would push the keyboard off a phone) SHALL show at most one prominent box for new games and at most one for new clues, however many there are. Today is the site's day, as the server decides it.
+
+The games box counts today's password, Connections grids and Snowflake that are playable and never opened by that player (no guess, word found, hint or visit): "3 new games to play. Tap to see." ("1 new game" for one), linking to the home page. It SHALL NOT show on the home page, whose buttons say it, and an older unfinished game never makes it.
+
+The clue box counts every clue the player has received and not been shown, from any source (passwords, Connections, Snowflake, the hunt, clue tags): "2 new clues. Tap to see." ("1 new clue" for one), linking to `/hunt`. With no new clue but a typed step newly open, the same box says a puzzle step is waiting. It SHALL NOT show on `/hunt` or on a clue tag's page (`/c/<id>`).
+
+#### Scenario: Several days behind
+- **WHEN** a player has opened nothing for four days and visits `/hunt` or `/words`
+- **THEN** one games box counts only today's games
 
 #### Scenario: Clue given by the admin
 - **WHEN** the player next loads a page
-- **THEN** the banner announces it until they open that puzzle
+- **THEN** the clue box counts it until they see it
+
+#### Scenario: Clues from two sources
+- **WHEN** a player has a new password clue and a new hunt clue
+- **THEN** one box says "2 new clues. Tap to see."
+
+### Requirement: Unfinished games on the home page
+While the games are on, the home page's three game buttons (password, Connections, Snowflake) SHALL show what is unfinished: released to the player, not solved and still playable by them. A half-done game counts; a locked (lost) password or Connections grid does not. A button with anything unfinished SHALL use the banner's alert style and say "3 unfinished", plus "NEW today" while one of today's is not opened. With exactly one unfinished it SHALL name the day ("1 unfinished: Sun, Dec 20") and open that game; otherwise it opens the game's list. With nothing unfinished it keeps the plain look and says "All done", or no line when none of that game has been released. Nothing of this is recorded as seen.
+
+#### Scenario: One left
+- **WHEN** a player has solved every password but Sunday's
+- **THEN** the password button is red, names "Sun, Dec 20" and opens it
+
+#### Scenario: A locked password
+- **WHEN** a player's only unsolved password is locked
+- **THEN** the password button says "All done"
 
 ### Requirement: Word admin
 The admin SHALL have a Puzzles screen (`/puzzles`) to enter, edit and delete words by date, with each word's unlock and Rudy lies toggle, to edit the extra accepted words, to see each player's standing and to unlock. A word with guesses SHALL NOT be changed (its unlock and toggle may); deleting the puzzle removes its guesses and unlocks.
@@ -871,7 +894,7 @@ The admin SHALL be able to mark any hunt clue, password or Connections grid used
 - **THEN** it returns to Open clues, new again for a player who had not looked at it
 
 ### Requirement: Hunt page and leaderboard
-The player home page SHALL show two boxes: the gift progress bar, and "Clues and puzzles", linking to `/hunt`, with a line such as "3 open clues, 1 needs an answer, 2 solved" (open clues are those received and not used; the answer and solved parts are left out at zero) and a NEW badge while any clue is new. It SHALL link to `/leaderboard` separately. `/leaderboard` SHALL show the overall completion table and the gift leaderboard: gifts registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked hunt clues and newly open steps SHALL be announced by the banner until the player visits `/hunt`. The banner SHALL say something was unlocked only when a new clue is unlocked; when only unsolved steps are new it SHALL say a puzzle step is waiting. Visiting `/hunt` SHALL also count the listed password and grid clues as seen.
+The player home page SHALL show two boxes: the gift progress bar, and "Clues and puzzles", linking to `/hunt`, with a line such as "3 open clues, 1 needs an answer, 2 solved" (open clues are those received and not used; the answer and solved parts are left out at zero) and a NEW badge while any clue is new. It SHALL link to `/leaderboard` separately. `/leaderboard` SHALL show the overall completion table and the gift leaderboard: gifts registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked hunt clues and newly open steps SHALL be announced by the clue box ("New since last visit") until the player visits `/hunt`. It SHALL count new clues only; when only unsolved steps are new it SHALL say a puzzle step is waiting. Visiting `/hunt` SHALL also count the listed password and grid clues as seen.
 
 #### Scenario: A time unlock passes
 - **WHEN** the player next loads a page after the time
@@ -879,7 +902,7 @@ The player home page SHALL show two boxes: the gift progress bar, and "Clues and
 
 #### Scenario: A step appears
 - **WHEN** a step opens to a player and nothing new is unlocked
-- **THEN** the banner says a puzzle step is waiting, not that something was unlocked
+- **THEN** the banner says a puzzle step is waiting, not that there is a new clue
 
 ### Requirement: Puzzle leaderboards and overall completion
 While the games are on, `/words` SHALL show a Daily Word leaderboard `/connections` a Connections leaderboard, `/snowflake` a Snowflake leaderboard, and `/leaderboard` an overall completion table, each with every family member (`GET /api/xmas/boards`; 403 outside the games for players and View As, and for anyone outside the family). Only puzzles released to the whole family by now count: words dated today or earlier, grids whose release date has come and, if so marked, once the puzzle has started, and Snowflakes dated today or earlier. A puzzle the admin opened early for someone counts from its release.

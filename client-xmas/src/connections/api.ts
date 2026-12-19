@@ -9,6 +9,8 @@ export interface ConnSummary {
   failed: boolean
   playable: boolean
   hasClue: boolean
+  /** Released on the site's today. */
+  today: boolean
   newPuzzle: boolean
   newClue: boolean
   solvedBy: string[]
