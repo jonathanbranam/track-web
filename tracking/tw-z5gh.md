@@ -2,11 +2,14 @@
 id = "tw-z5gh"
 title = "Xmas: allow several GIFTNET Terminals at once"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T22:25:23.313Z"
-updated_at = "2026-12-19T22:41:46.613178Z"
+updated_at = "2026-12-19T22:42:55.598047Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:terminals",
+]
 ticket = "z5gh"
 +++
 

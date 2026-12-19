@@ -1,4 +1,9 @@
 [[claim]]
+task = "tw-z5gh"
+claimed_by = "agent:terminals"
+claimed_at = "2026-12-19T22:42:55.598047Z"
+
+[[claim]]
 task = "tw-xjg4"
 claimed_by = "agent:takeover"
 claimed_at = "2026-12-19T22:41:03.730259Z"
