@@ -136,7 +136,8 @@ export interface ClueInput {
   label: string
   text: string
   prompt: string
-  answer: string
+  /** Typed steps: every right answer; solvers are shown the first. */
+  answers: string[]
   releaseAt: string | null
   needsStart: boolean
   requiresId: number | null
@@ -155,6 +156,7 @@ export interface AdminClue {
   text: string | null
   prompt: string | null
   answer: string | null
+  answers: string[]
   releaseAt: string | null
   needsStart: boolean
   requiresId: number | null

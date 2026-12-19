@@ -793,7 +793,11 @@ A tag puzzle MAY "open after" one password, Connections grid, Snowflake, hunt cl
 - **THEN** only that player has the clue
 
 ### Requirement: Typed steps
-A typed step SHALL have a question and an answer, and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Every attempt SHALL be recorded and counted per player on the Clues screen. A step's answer is sent only to a player who solved it, in their clue list.
+A typed step SHALL have a question and one or more right answers (`answers` on the admin API, the single `answer` meaning a list of one; on the Clues screen one per line), and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Any of the right answers solves the step, with the same result. Every attempt SHALL be recorded and counted per player on the Clues screen. Only the first listed answer is sent to players, and only to a player who solved the step, in their clue list, whichever answer they typed; the others are never sent to a player.
+
+#### Scenario: Several right answers
+- **WHEN** a step lists "matrix" then "the matrix" and a player types "The Matrix"
+- **THEN** the step is solved and their clue list shows "matrix"
 
 A typed step MAY also "open after" one story puzzle (`opensAfter: { type: "mystery", id }`). It is then closed to each player until that player has solved the puzzle, however it was solved (a first present, a tag, a typed step, or the admin's mark); solves from before the requirement was set count, and another player's solve never opens it, nor does sharing from the share date. While closed, the player is sent nothing of the step and an answer is refused as for an unknown one; nothing sent to a player says what it waits for or that a puzzle they have not solved exists. Once open it is NEW until seen, and a step with no not-before time waits for no date. The admin's unlock of the step, and a player's own earlier answer, still give it to them. A loop SHALL be refused, also through a story puzzle's solution, whether it would be made by saving the step, a tag puzzle or the story puzzle. A deleted required puzzle SHALL leave the step closed and warn the admin until the requirement is set or cleared. The Clues screen shows what each step waits for and, per player, whether it is open.
 

@@ -17,6 +17,9 @@ export const PLACEHOLDER_TEXT = '[Clue to come]'
 /** Case, spaces and punctuation don't count; '#' does, for note letters. */
 export const normalizeAnswer = (answer: string) => answer.toLowerCase().replace(/[^\p{L}\p{N}#]/gu, '')
 
+/** A step's right answers, stored one per line. The first is the one solvers are shown. */
+export const stepAnswers = (stored: string | null): string[] => stored?.split('\n') ?? []
+
 export function isReleased(releaseAt: string | null, now: Date): boolean {
   return releaseAt === null || releaseAt <= formatInTimeZone(now, ZONE, "yyyy-MM-dd'T'HH:mm")
 }

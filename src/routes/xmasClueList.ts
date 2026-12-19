@@ -1,7 +1,7 @@
 // The player's list of every clue received (openspec/specs/xmas-gifts, "Clue
 // list"): solved passwords and grids, and unlocked hunt clues.
 import type { IXmasRepository, XmasClue } from '../repositories/interfaces'
-import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld } from '../utils/xmasGame'
+import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld, stepAnswers } from '../utils/xmasGame'
 import { XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { xmasDate } from '../utils/xmasDay'
 import { isTagPuzzleLaunched, tagMessage } from '../utils/xmasTags'
@@ -168,7 +168,7 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
         ...source(clue),
         receivedAt: earliest(got, given?.createdAt)!,
         prompt: solvedStep ? clue.prompt : null,
-        answer: solvedStep ? clue.answer : null,
+        answer: solvedStep ? (stepAnswers(clue.answer)[0] ?? null) : null,
         text: clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT,
         openBox: box?.paper ?? null,
         used: clue.used,

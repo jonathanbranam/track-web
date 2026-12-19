@@ -18,7 +18,7 @@ const BLANK: ClueInput = {
   label: '',
   text: '',
   prompt: '',
-  answer: '',
+  answers: [],
   releaseAt: null,
   needsStart: false,
   requiresId: null,
@@ -33,7 +33,7 @@ const toForm = (c: AdminClue): ClueInput => ({
   label: c.label,
   text: c.text ?? '',
   prompt: c.prompt ?? '',
-  answer: c.answer ?? '',
+  answers: c.answers,
   releaseAt: c.releaseAt,
   needsStart: c.needsStart,
   requiresId: c.requiresId,
@@ -99,8 +99,8 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
             <textarea className={input} rows={2} maxLength={500} value={form.prompt} onChange={(e) => set({ prompt: e.target.value })} />
           </label>
           <label>
-            Answer (case, spaces and punctuation ignored; for the piano, note letters like E D C#)
-            <input className={input} required maxLength={100} autoCapitalize="none" autoCorrect="off" value={form.answer} onChange={(e) => set({ answer: e.target.value })} />
+            Right answers, one per line. Solvers are shown only the first. (Case, spaces and punctuation ignored; for the piano, note letters like E D C#)
+            <textarea className={input} required rows={3} autoCapitalize="none" autoCorrect="off" value={form.answers.join('\n')} onChange={(e) => set({ answers: e.target.value.split('\n') })} />
           </label>
           <label>
             Only after the player has unlocked
@@ -178,6 +178,7 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
         {clue.boxId && <div>In box {clue.boxId}</div>}
         {clue.kind === 'place' && <div className={clue.publicId ? '' : 'text-amber-300'}>{clue.publicId ? `Tag ${clue.publicId}` : 'No tag yet'}</div>}
         {clue.answer && <div>Answer: {clue.answer}</div>}
+        {clue.answers.length > 1 && <div>Also right: {clue.answers.slice(1).join(', ')}</div>}
         {clue.releaseAt && <div>Not before {clue.releaseAt.replace('T', ' ')}</div>}
         {clue.needsStart && <div>Waits for the puzzle to start</div>}
         {clue.opensAfterLabel && <div>Opens after {clue.opensAfterLabel}</div>}

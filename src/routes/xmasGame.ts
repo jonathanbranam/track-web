@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { clueState, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
+import { clueState, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate } from './xmasClueList'
 import { openClues, solvedList } from './xmasMysteries'
@@ -20,6 +20,8 @@ const clueSchema = z.object({
   text: optional(1000),
   prompt: optional(500),
   answer: optional(100),
+  // Steps only: every right answer, the one to show solvers first. Blank ones are dropped.
+  answers: z.array(z.string().trim().max(100).transform((a) => a.replace(/[\r\n]+/g, ' '))).max(20).nullish(),
   releaseAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullish(),
   needsStart: z.boolean().default(false),
   requiresId: z.number().int().nullish(),
@@ -199,7 +201,8 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         if (clueState(w, clue, who.userId) === 'unlocked') return c.json({ correct: true, game: gameFor(who.userId) })
         const { answer } = c.req.valid('json')
         repo.addAttempt(clue.id, who.userId, answer)
-        const correct = !!clue.answer && normalizeAnswer(answer) === normalizeAnswer(clue.answer)
+        const given = normalizeAnswer(answer)
+        const correct = stepAnswers(clue.answer).some((a) => normalizeAnswer(a) === given)
         if (correct) {
           repo.addFinds(clue.id, [who.userId], 'answer')
           // Before the answer is built, so a solved puzzle shows in it.
@@ -225,6 +228,8 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
             const opens = w.presents.find((p) => p.giftId === clue.opensGiftId)
             return {
               ...clue,
+              answer: stepAnswers(clue.answer)[0] ?? null,
+              answers: stepAnswers(clue.answer),
               opensAfterLabel: options.find((o) => o.id === clue.opensAfter?.id)?.label ?? null,
               boxId: boxOf(clue.giftId),
               opensBoxId: boxOf(clue.opensGiftId),
@@ -291,14 +296,17 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         if (id !== null && makesLoop(xmasRepo, { type: 'hunt', id }, waits)) {
           return 'That would be a loop: the story puzzle waits for this step'
         }
-        if (kind === 'step' && !(input.answer && normalizeAnswer(input.answer))) return 'A step needs an answer'
+        const answers = (input.answers ?? [input.answer ?? '']).filter((a) => a)
+        if (step && !(answers.length && answers.every((a) => normalizeAnswer(a)))) return 'A step needs an answer'
+        // Both sent and disagreeing: one of the two edits would be silently lost.
+        if (step && input.answers && input.answer && input.answer !== answers[0]) return 'answer must be the first of answers'
         if (kind === 'timed' && !input.releaseAt) return 'A timed unlock needs a time'
         return {
           kind,
           label: input.label,
           text: input.text || null,
           prompt: kind === 'step' ? input.prompt || null : null,
-          answer: kind === 'step' ? input.answer! : null,
+          answer: step ? answers.join('\n') : null,
           releaseAt: input.releaseAt ?? null,
           needsStart: input.needsStart,
           requiresId,

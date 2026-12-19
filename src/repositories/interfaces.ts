@@ -1184,6 +1184,7 @@ export interface XmasClue {
   text: string | null
   /** The question of a typed step. */
   prompt: string | null
+  /** A step's right answers, one per line; read them with stepAnswers. */
   answer: string | null
   /** Eastern 'YYYY-MM-DDTHH:mm' before which only the admin can unlock it. */
   releaseAt: string | null

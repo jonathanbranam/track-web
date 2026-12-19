@@ -2,6 +2,7 @@
 // player (openspec/specs/xmas-gifts). It writes the rows the player's own solve
 // would, so nothing downstream knows the difference and the development reset
 // undoes it. Mounted on the xmas router, whose admin middleware covers it.
+import { stepAnswers } from '../utils/xmasGame'
 import type { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
@@ -120,7 +121,7 @@ export function addXmasDevSolveRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRepos
     const clue = repo.getClue(clueId)
     if (!clue || clue.kind !== 'step') return missing
     if (repo.listFinds().some((f) => f.clueId === clueId && f.userId === userId && f.source === 'answer')) return done
-    repo.addAttempt(clueId, userId, clue.answer!)
+    repo.addAttempt(clueId, userId, stepAnswers(clue.answer)[0])
     repo.addFinds(clueId, [userId], 'answer')
     return solved
   }
