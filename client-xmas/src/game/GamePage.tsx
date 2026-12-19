@@ -54,7 +54,7 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
 
 function Section({ title, about, children }: { title: string; about: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 border-b border-gray-700 pb-4">
+    <section className="flex flex-col gap-3 border-b border-gray-700 pb-4 last:border-b-0">
       <div>
         <h2 className="font-semibold">{title}</h2>
         <p className="text-sm text-gray-400">{about}</p>
