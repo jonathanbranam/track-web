@@ -4,7 +4,7 @@ title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:25:11.056507Z"
+updated_at = "2026-12-19T19:25:22.301300Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -91,3 +91,6 @@ integrated: 9fd31c29df4045ceb0c1bededb7a8369f0cfdbc4 (branch bridle/step-unlock)
 
 ### note · agent:manager-17 · 2026-12-19T19:25:11.056Z
 ticket file moved to docs/tickets/resolved/xmas-step-on-tag-9hyp.md
+
+### note · agent:manager-17 · 2026-12-19T19:25:22.301Z
+cleanup: removed agent step-unlock, origin branch bridle/step-unlock, branch bridle/step-unlock
