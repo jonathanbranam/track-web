@@ -28,20 +28,24 @@ Clarified by the human the same day (verbatim):
 > 1. I want to see the most recent 5 backups that had changes, really.
 > 2. Maybe one most recent with no change.
 
+And on the layout (verbatim):
+
+> It would be something like two sections. Maybe the first one is the most recent run, and that would show either changes, no changes, or failed. Then there'd be a separate section with the five most recent backups, whether they succeeded or failed.
+
 ### What is there today
 
 Each run overwrites `exports/backup/` and commits it only when the data changed (`scheduledBackupAndPush` in `src/lib/backup.ts`). So the runs with changes are already in the `exports/` git history ("chore: db backup <time>"), but a run with no change, or a failed one, leaves nothing but a line in the cron log.
 
 ### What to build
 
-The Backups page's "Scheduled backup" section shows, times in US Eastern:
+The Backups page shows scheduled backups in two sections, times in US Eastern:
 
-1. **The 5 most recent backups that had changes**, newest first, read from the `exports/` git history, so past ones show from the first day. Each says whether it reached the remote: "OK, pushed" or "Not pushed" in red.
-2. **The most recent run with no changes**, on one line: "Last checked, no changes: <time>".
-3. **The last run, if it failed**: "Failed" in red with its time and error message, until a later run works.
+1. **Most recent run**: when it finished and one of: "Changes backed up", "No changes", or "Failed" in red with the error message.
+2. **Recent backups**: the 5 most recent, newest first, each with its time and whether it succeeded or failed (in red, with the message). Runs with no changes are left out: they made no backup.
 
-- 2 and 3 need recording from now on, for cron and the page's "Run scheduled backup" button alike, in one place in `src/lib/backup.ts`. Keep them in a small file beside the backups, not in a database table (a table would change the data on every run, and a restore would overwrite it). Keep it out of `exports/backup/`. Failing to write it never stops the backup, and a failed run still fails as it does today.
-- With nothing to show yet, say so. The restore button there stays.
+- Successes come from the `exports/` git history, so past ones show from the first day. One committed but not pushed counts as failed ("Not pushed") until a later run pushes it, and the same run is never listed twice.
+- The most recent run and the failures need recording from now on, for cron and the page's "Run scheduled backup" button alike, in one place in `src/lib/backup.ts`. Keep them in a small file beside the backups, not in a database table (a table would change the data on every run, and a restore would overwrite it). Keep it out of `exports/backup/`. Failing to write it never stops the backup, and a failed run still fails as it does today.
+- Until a run is recorded, the first section says so. The restore button for the last scheduled backup stays.
 - The admin API returns all of it (user 1 only, like the rest).
 
 ### Out of scope
