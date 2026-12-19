@@ -2,14 +2,20 @@
 id = "tw-bh3b"
 title = "A typed question can be shown before it can be answered"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:17:19.550720Z"
+updated_at = "2026-12-19T21:23:37.269339Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:xmas-answer-time",
 ]
+branch = "bridle/xmas-answer-time"
+commit = "8c5479766ffa5da7621b9c1a9d3d756f74a29fe9"
+summary = """
+A typed step can have `answerFrom` (Eastern, migration 0081, column xmas_clues.answer_from). Before it, the player sees the question and "You can answer this from Sunday, Dec 20, 6 AM." instead of the box; an answer is 403 "You can't answer this yet", not judged or stored (so tw-kcpy's wait never counts it). Set on POST/PUT /admin/game/clues (left out keeps, null clears) and the Clues screen; GET /admin/game returns it. GET /game sends the UTC instant only while still locked. No content was set.
+Caveats: the box appears on the next load of /hunt (the page does not poll, so a page left open needs a reload). The home page still counts a locked question as "needs an answer". The admin's unlock and dev solve still work before the time.
+Browser check (throwaway, ports 3360/6360, own db, now removed): as a player saw the question and the line before the time, then the box and "Wrong. Try again." after moving the time into the past; as admin saw the field and the card line. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-bh3b/: player-before-390.png, player-before-1280.png, player-after-390.png, player-after-wrong-390.png, player-after-1280.png, admin-card-390.png, admin-form-390.png, admin-form-1280.png."""
 ticket = "bh3b"
 +++
 
@@ -47,3 +53,18 @@ From orchestrator: go, on the human's words quoted above (via advisor gift-puzzl
 
 ### note · agent:manager-19 · 2026-12-19T21:05:30.774Z
 readied by agent:manager-19
+
+### note · agent:xmas-answer-time · 2026-12-19T21:23:16.367Z
+built: 3e39c44 (branch bridle/xmas-answer-time)
+
+### note · agent:xmas-answer-time · 2026-12-19T21:23:16.868Z
+done: typed question can be shown before it takes answers (answerFrom, migration 0081). scripts/bridle-check.sh exit 0; 1494 tests (135 files) + 101 (14 files) passed; sha 3e39c44, pushed. No content set. Preview db backup needed before its restart (orchestrator wants to be told before landing). Summary and screenshots on the ticket.
+
+### note · agent:manager-19 · 2026-12-19T21:23:29.570Z
+Manager review: diff and the 390px screenshots read; check exit 0 at 3e39c44. Waiting on the orchestrator's preview backup before landing (migration 0081). Note: the hunt page does not poll, so a page left open needs a reload for the box to appear; the home page still counts a locked question as needing an answer; the admin's unlock still works before the time.
+
+### note · agent:manager-19 · 2026-12-19T21:23:36.808Z
+integrated: 8c5479766ffa5da7621b9c1a9d3d756f74a29fe9 (branch bridle/xmas-answer-time)
+
+### note · agent:manager-19 · 2026-12-19T21:23:37.269Z
+ticket file moved to docs/tickets/resolved/a-typed-question-bh3b.md
