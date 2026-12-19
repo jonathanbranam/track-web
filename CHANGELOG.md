@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale: Scan together, a game where everyone scans one gift or clue tag within a time limit that the first scan starts, with each name lighting up and a countdown on the TV and phones. The Remote can change the limit, mark or excuse a player. New `POST /api/xmas/admin/finale/games/:id/excuse` and `/time-limit`; `/mark` also takes `{ userId }` (tw-pfvj).
 - Xmas finale: Scan in order, a game where the family opens a set of gift or clue tags in the right order, with a row of lights on the TV and phones and a "Mark the next item done" button on the Remote. New `POST /api/xmas/play/scan` and `POST /api/xmas/admin/finale/games/:id/mark` (tw-uxsn).
 - Xmas finale: the quiz and How well do you know can be played, on the TV and phones. Rounds end when everyone has answered or time is up; the Remote can end a round, add 30 seconds and move on; a leaderboard ends the game. New `POST /api/xmas/admin/finale/games/:id/add-time`; migration 0074 (tw-h9mc).
 - Xmas tag puzzles can "Open after" another puzzle: each player must first solve a password, Connections grid, Snowflake, hunt clue or other tag puzzle, and until then its tags answer as before the launch time. Migration 0073 (tw-26ut).

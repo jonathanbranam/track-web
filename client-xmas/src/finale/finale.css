@@ -84,3 +84,15 @@
 .tv .tv-lights li { width: 2.6em; height: 2.6em; }
 .tv-laugh { font-size: 2.4em; font-weight: 700; color: var(--term-warn); animation: tv-laugh 0.25s ease-in-out 8 alternate; }
 @keyframes tv-laugh { from { transform: rotate(-4deg); } to { transform: rotate(4deg) scale(1.08); } }
+
+/* Scan together: the countdown, large. The names are roll call's lights. */
+.tv .tv-countdown { font-size: 6em; margin: 0; line-height: 1; font-weight: 700; color: var(--term-ok); font-variant-numeric: tabular-nums; }
+/* A whole family's names have to fit under the countdown, as a question does. */
+.tv:has(.tv-together) { grid-template-rows: auto minmax(0, 1fr); }
+.tv:has(.tv-together) footer { display: none; }
+.tv:has(.tv-together) .tv-title { font-size: 1.5em; }
+.tv-scene:has(.tv-together) { gap: 0.4em; }
+.tv-scene:has(.tv-together) > :not(.tv-say) { flex-shrink: 0; }
+.tv-scene:has(.tv-together) .tv-heading { font-size: 1.8em; }
+.tv-scene:has(.tv-together) .tv-laugh { font-size: 1.8em; margin: 0; }
+.tv-scene:has(.tv-together) .tv-roll li { font-size: 1.1em; padding: 0.3em; }

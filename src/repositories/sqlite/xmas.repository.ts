@@ -27,7 +27,7 @@ import { resetXmasHistory } from './xmasReset'
 import { SqliteXmasCalendarRepository } from './xmasCalendar.repository'
 import { SqliteXmasTerminalRepository } from './xmasTerminal.repository'
 import { SqliteXmasTagRepository } from './xmasTags.repository'
-import { SqliteXmasFinaleRepository } from './xmasFinale.repository'
+import { FINALE_TAGS, SqliteXmasFinaleRepository } from './xmasFinale.repository'
 import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
 import { SqliteXmasSnowflakeRepository } from './xmasSnowflake.repository'
 import { XMAS_DEFAULT_TAUNTS, type XmasTaunts } from '../../utils/xmasTaunts'
@@ -178,8 +178,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       .prepare(
         `SELECT t.public_id AS publicId, g.id IS NOT NULL OR q.id IS NOT NULL AS assigned, q.id IS NOT NULL AS place,
                 t.written_at IS NOT NULL AS written, t.retired_at IS NOT NULL AS retired,
-                EXISTS (SELECT 1 FROM xmas_finale_games f, json_each(f.settings, '$.items') i
-                         WHERE json_extract(i.value, '$.tag') = t.public_id) AS game
+                t.public_id IN (${FINALE_TAGS}) AS game
            FROM xmas_tags t LEFT JOIN xmas_gifts g ON g.public_id = t.public_id
            LEFT JOIN xmas_clues q ON q.public_id = t.public_id
           ${publicId === undefined ? '' : 'WHERE t.public_id = ?'}
@@ -205,7 +204,7 @@ export class SqliteXmasRepository implements IXmasRepository {
         `DELETE FROM xmas_tags
           WHERE retired_at IS NULL AND written_at IS NULL AND public_id NOT IN (SELECT public_id FROM xmas_gifts WHERE public_id IS NOT NULL)
             AND public_id NOT IN (SELECT public_id FROM xmas_clues WHERE public_id IS NOT NULL)
-            AND public_id NOT IN (SELECT json_extract(i.value, '$.tag') FROM xmas_finale_games f, json_each(f.settings, '$.items') i)`
+            AND public_id NOT IN (${FINALE_TAGS})`
       )
       .run().changes
   }

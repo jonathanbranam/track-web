@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { scanTag, type TagScan } from './api'
 import { KIND_VIEWS } from './kinds'
 
@@ -49,6 +49,8 @@ export default function GameScan({ publicId, children }: { publicId: string; chi
 
   const { title, colour } = WORDS[scan.result]
   const { game } = scan
+  // Scan together is against the clock: straight to the game's page, which keeps up.
+  if (game.screen === 'game' && game.kind === 'scan-together') return <Navigate to="/play" replace />
   const Game = game.screen === 'game' ? KIND_VIEWS[game.kind]?.Phone : undefined
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">

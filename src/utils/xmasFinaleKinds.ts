@@ -5,6 +5,7 @@
 import type { IXmasFinaleRepository, XmasFinaleAction, XmasFinaleGame, XmasGameKind, XmasPlayer } from '../repositories/interfaces'
 import { howWellKind, quizKind } from './xmasFinaleRounds'
 import { scanOrderKind } from './xmasScanOrder'
+import { scanTogetherKind } from './xmasScanTogether'
 
 export interface PlayContext {
   game: XmasFinaleGame
@@ -29,9 +30,16 @@ export interface FinaleKind {
   /** For the kinds where opening a tag counts (see countScan, routes/xmasFinalePlay). */
   scans?: {
     /** Null when the tag is not this game's. `record` is the action to keep, if any. */
-    scan(ctx: PlayContext, publicId: string): { result: 'right' | 'wrong' | 'repeat'; record?: string } | null
+    scan(ctx: PlayContext, publicId: string, userId: number): {
+      result: 'right' | 'wrong' | 'repeat'
+      record?: string
+      /** The step to keep the record at; its place in the run unless given. */
+      step?: number
+    } | null
     /** Asked after each action is kept. */
     solved(ctx: PlayContext): boolean
+    /** How long a step has once it has begun, or undefined while nothing is timing it. */
+    seconds?(ctx: PlayContext, step: number): number | undefined
   }
   /** For the kinds played in steps. Reaching the final step solves the game. */
   rounds?: FinaleRounds
@@ -70,6 +78,7 @@ export const FINALE_KINDS: Partial<Record<XmasGameKind, FinaleKind>> = {
   quiz: quizKind,
   'how-well': howWellKind,
   'scan-order': scanOrderKind,
+  'scan-together': scanTogetherKind,
 }
 
 export type FinaleScreen = { screen: 'begun' | 'board' } | { screen: 'game'; game: XmasFinaleGame }

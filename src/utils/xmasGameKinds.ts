@@ -54,6 +54,24 @@ const howWell = (family: XmasPlayer[]) =>
     })
     .strict()
 
+const tagOf = (knownTag: (publicId: string) => boolean) =>
+  z.string().trim().toLowerCase().min(1).max(20).refine(knownTag, 'is not a tag in use')
+
+const scanTogether = (family: XmasPlayer[], knownTag: (publicId: string) => boolean) =>
+  z
+    .object({
+      tag: tagOf(knownTag),
+      // 3 minutes unless set.
+      timeLimitSeconds,
+      // Who must scan it; the whole family unless set.
+      players: z
+        .array(z.number().int().refine((id) => family.some((p) => p.userId === id), 'is not a family player (see GET /api/xmas/admin/players)'))
+        .min(1, 'needs at least 1 player')
+        .refine((all) => new Set(all).size === all.length, 'a player can be listed only once')
+        .optional(),
+    })
+    .strict()
+
 const scanOrder = (knownTag: (publicId: string) => boolean) =>
   z
     .object({
@@ -61,7 +79,7 @@ const scanOrder = (knownTag: (publicId: string) => boolean) =>
         .array(
           z
             .object({
-              tag: z.string().trim().toLowerCase().min(1).max(20).refine(knownTag, 'is not a tag in use'),
+              tag: tagOf(knownTag),
               label: z.string().trim().min(1).max(100),
             })
             .strict()
@@ -80,6 +98,7 @@ const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[], knownTag: (publicId: 
   quiz: () => quiz,
   'how-well': howWell,
   'scan-order': (_family, knownTag) => scanOrder(knownTag),
+  'scan-together': scanTogether,
 }
 
 /** The settings as they are to be saved, or what is wrong with them. */

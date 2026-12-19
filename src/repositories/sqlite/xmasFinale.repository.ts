@@ -22,6 +22,10 @@ interface Row {
   finished_at: string | null
 }
 
+/** The tags any game uses: scan-order's items, and scan-together's one. No NULLs. */
+export const FINALE_TAGS = `SELECT json_extract(i.value, '$.tag') AS tag FROM xmas_finale_games f, json_each(f.settings, '$.items') i
+  UNION ALL SELECT json_extract(settings, '$.tag') FROM xmas_finale_games WHERE json_extract(settings, '$.tag') IS NOT NULL`
+
 const GAMES = `SELECT g.id, g.kind, g.title, g.text, g.settings, g.restore_system, r.status, r.step, r.step_ends_at, r.started_at, r.finished_at
   FROM xmas_finale_games g LEFT JOIN xmas_finale_runs r ON r.game_id = g.id`
 
@@ -47,7 +51,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
 
   usesTag(publicId: string): boolean {
     return !!this.db
-      .prepare(`SELECT 1 FROM xmas_finale_games g, json_each(g.settings, '$.items') i WHERE json_extract(i.value, '$.tag') = ?`)
+      .prepare(`SELECT 1 FROM (${FINALE_TAGS}) WHERE tag = ?`)
       .get(publicId.toLowerCase())
   }
 

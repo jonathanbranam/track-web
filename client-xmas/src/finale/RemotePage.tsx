@@ -4,7 +4,7 @@ import { remoteRequest, type RemoteGame, type RemoteView, type Status } from './
 
 const POLL_MS = 2_000
 
-const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know', 'scan-order': 'Scan in order' }
+const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know', 'scan-order': 'Scan in order', 'scan-together': 'Scan together' }
 const STATUS_NAMES: Record<Status, string> = {
   'not-played': 'Not played',
   running: 'Running',
@@ -54,6 +54,67 @@ function RoundControls({ round, now, move, addTime, disabled }: {
       {round.endsAt && (
         <button type="button" className={PLAIN} disabled={disabled} onClick={addTime}>Add 30 seconds</button>
       )}
+    </div>
+  )
+}
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+
+// Scan together: the clock, its limit, and each player.
+function TogetherControls({ together, running, mark, excuse, setLimit, disabled }: {
+  together: NonNullable<RemoteView['together']>
+  running: boolean
+  mark: (userId: number) => void
+  excuse: (userId: number) => void
+  setLimit: (seconds: number) => void
+  disabled: boolean
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const seconds = Number(draft ?? together.limit)
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-gray-300">
+        Try {together.tries}:{' '}
+        {together.secondsLeft === null ? `the clock (${clock(together.limit)}) starts at the first scan` : `${clock(together.secondsLeft)} left`}
+      </p>
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          setLimit(seconds)
+          setDraft(null)
+        }}
+      >
+        <label className="flex items-center gap-2 text-sm text-gray-300">
+          Time limit (seconds)
+          <input
+            type="number"
+            min={5}
+            max={3600}
+            required
+            className="w-24 rounded-lg border border-gray-600 bg-gray-900 p-2 text-base text-white"
+            value={draft ?? String(together.limit)}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+        </label>
+        <button type="submit" className={PLAIN} disabled={disabled || seconds === together.limit}>Change</button>
+      </form>
+      <ul className="flex flex-col gap-2">
+        {together.players.map((p) => (
+          <li key={p.userId} className="flex items-center justify-between gap-2">
+            <span className="min-w-0 break-words">
+              {p.name}
+              <span className="text-sm text-gray-400">: {p.excused ? 'excused' : p.in ? 'in' : 'missing'}</span>
+            </span>
+            {running && !p.excused && !p.in && (
+              <span className="flex shrink-0 gap-1">
+                <button type="button" className={MAIN} aria-label={`Mark ${p.name} done`} disabled={disabled} onClick={() => mark(p.userId)}>Done</button>
+                <button type="button" className={PLAIN} aria-label={`Excuse ${p.name}`} disabled={disabled} onClick={() => excuse(p.userId)}>Excuse</button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -222,6 +283,22 @@ export default function RemotePage() {
                 </button>
               )}
             </div>
+          )}
+          {view.together && (
+            <TogetherControls
+              key={current.id}
+              together={view.together}
+              running={currentRunning}
+              disabled={off}
+              mark={(userId) => run(`/finale/games/${current.id}/mark`, 'POST', { userId })}
+              excuse={(userId) => {
+                const name = view.together!.players.find((p) => p.userId === userId)?.name
+                ask(`Excuse ${name}? They are not needed until this game is started over.`, () =>
+                  run(`/finale/games/${current.id}/excuse`, 'POST', { userId })
+                )
+              }}
+              setLimit={(seconds) => run(`/finale/games/${current.id}/time-limit`, 'POST', { seconds })}
+            />
           )}
           {currentRunning && view.round && (
             <RoundControls

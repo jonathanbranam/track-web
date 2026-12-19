@@ -36,13 +36,14 @@ components:
         quiz: { questions: 1-100 of { text, choices: 2-10 different strings, correct: index into choices from 0 }, timeLimitSeconds?: 5-3600 }.
         how-well: { questions: 1-100 of { text, choices: 2-10 different strings, subject: a family player's userId (GET /api/xmas/admin/players) or "everybody" }, timeLimitSeconds? }.
         scan-order: { items: 2-50 of { tag: a gift (/g/) or clue (/c/) tag's public ID, known and not retired, each once, label: 1-100, admin only } } in the right order.
+        scan-together: { tag: a gift (/g/) or clue (/c/) tag's public ID, known and not retired, timeLimitSeconds?: 5-3600 (180 unless set), players?: family players' userIds who must scan it (all of them unless set) }.
         Unknown keys are refused.
       type: object
     XmasFinaleGame:
       type: object
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [message, roll-call, quiz, how-well, scan-order] }
+        kind: { type: string, enum: [message, roll-call, quiz, how-well, scan-order, scan-together] }
         title: { type: string }
         text: { type: string }
         settings: { $ref: '#/components/schemas/XmasFinaleSettings' }
@@ -5715,7 +5716,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ screen: watch } or { screen: game, gameId, run, step, kind, title, solved, data } (data by kind: message {}, roll-call { text, here }; quiz and how-well { phase: pick|answer|guess|reveal, number, total, question, choices, subject (name or null), isSubject, mine (own choice index or null), canAnswer and secondsLeft (null: untimed) before the reveal, answer (index, null if the subject made no pick) at the reveal only } or { phase: final, scores: [{ name, points }] }; scan-order, as on the TV, { text, total, right, tries, last: null or { name (null: marked from the Remote), result: right|wrong }, elf })" }
+        "200": { description: "{ screen: watch } or { screen: game, gameId, run, step, kind, title, solved, data } (data by kind: message {}, roll-call { text, here }; quiz and how-well { phase: pick|answer|guess|reveal, number, total, question, choices, subject (name or null), isSubject, mine (own choice index or null), canAnswer and secondsLeft (null: untimed) before the reveal, answer (index, null if the subject made no pick) at the reveal only } or { phase: final, scores: [{ name, points }] }; scan-order, as on the TV, { text, total, right, tries, last: null or { name (null: marked from the Remote), result: right|wrong }, elf }; scan-together { text, secondsLeft (null until the try's first scan), limit (seconds), tries, late (the last try ran out, nobody in since), players: [{ name, in, excused }], elf, you: in|missing|out })" }
         "304": { description: Unchanged since the If-None-Match ETag }
         "401": { description: Not logged in }
         "404": { description: "The finale is off, or the caller is not a family player" }
@@ -5843,7 +5844,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ on, currentGameId (null: no game is on the screen), screen: off|begun|board|game (what the TV shows), nextGameId (first not-played, or null), games: [{ id, kind, title, text, playable, restoreSystem, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }], round: null | { phase, number, total, waiting: [names], endsAt (null: untimed) } for a running quiz or how-well on the screen, scan: null | { right, total, tries, next: the next item's label or null } for a scan-order game on the screen } in play order" }
+        "200": { description: "{ on, currentGameId (null: no game is on the screen), screen: off|begun|board|game (what the TV shows), nextGameId (first not-played, or null), games: [{ id, kind, title, text, playable, restoreSystem, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }], round: null | { phase, number, total, waiting: [names], endsAt (null: untimed) } for a running quiz or how-well on the screen, scan: null | { right, total, tries, next: the next item's label or null } for a scan-order game on the screen, together: null | { limit, secondsLeft, tries, players: [{ userId, name, in, excused }] } for a scan-together game on the screen } in play order" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
     put:
@@ -5926,7 +5927,7 @@ paths:
               required: [kind, title]
               additionalProperties: false
               properties:
-                kind: { type: string, enum: [message, roll-call, quiz, how-well, scan-order] }
+                kind: { type: string, enum: [message, roll-call, quiz, how-well, scan-order, scan-together] }
                 title: { type: string, maxLength: 100 }
                 text: { type: string, maxLength: 2000 }
                 settings: { $ref: '#/components/schemas/XmasFinaleSettings' }
@@ -6182,7 +6183,39 @@ paths:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer } }
     post:
-      summary: "scan-order: count the next item as done. A repeat (stale right) does nothing"
+      summary: "scan-order { right }: count the next item as done; a repeat (stale right) does nothing. scan-together { userId }: mark that player done"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [right]
+                  properties:
+                    right: { type: integer, minimum: 0, description: "scan-order: how many were right, as the Remote showed" }
+                - type: object
+                  additionalProperties: false
+                  required: [userId]
+                  properties:
+                    userId: { type: integer, description: "scan-together: the player to mark as done" }
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, the game is not running, the player is not in it, or it is the wrong kind of game" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/excuse:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "scan-together: this player is not needed until the game is started over; excusing the last one missing finishes it"
       tags: [Xmas]
       security:
         - cookieAuth: []
@@ -6194,13 +6227,39 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [right]
+              required: [userId]
               properties:
-                right: { type: integer, minimum: 0, description: "How many were right, as the Remote showed" }
+                userId: { type: integer }
       responses:
         "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
         "404": { description: "No such game" }
-        "409": { description: "The finale is off, the game is not running, or it is not a scan-order game" }
+        "409": { description: "The finale is off, or not allowed for the game; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/time-limit:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "scan-together: change the time limit, also while running; a clock already going keeps its start"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [seconds]
+              properties:
+                seconds: { type: integer, minimum: 5, maximum: 3600 }
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed for the game; error says why" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
 

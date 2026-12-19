@@ -8,6 +8,7 @@ import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFi
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
+import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
@@ -35,7 +36,10 @@ const updateSchema = z.object({ kind: z.enum(XMAS_GAME_KINDS), ...fields }).part
 const orderSchema = z.object({ ids: z.array(z.number().int()) }).strict()
 const addTimeSchema = z.object({ step: z.number().int().min(0), endsAt: z.string().max(40) }).strict()
 const switchSchema = z.object({ on: z.boolean() }).strict()
-const markSchema = z.object({ right: z.number().int().min(0) }).strict()
+// `right` for scan in order, `userId` for scan together.
+const markSchema = z.union([z.object({ right: z.number().int().min(0) }).strict(), z.object({ userId: z.number().int() }).strict()])
+const excuseSchema = z.object({ userId: z.number().int() }).strict()
+const timeLimitSchema = z.object({ seconds: z.number().int().min(5).max(3600) }).strict()
 const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 
 const statusOf = ({ run }: XmasFinaleGame): XmasFinaleStatus => run?.status ?? 'not-played'
@@ -58,8 +62,9 @@ export function playContext(xmasRepo: IXmasRepository, game: XmasFinaleGame): Pl
   return { game, family: xmasRepo.listFamily() ?? [], elfName: xmasRepo.getSystemSettings().goodAiName, all, actions: all.filter((a) => a.step === game.run?.step) }
 }
 
-const deadline = (ctx: PlayContext, step: number) => {
-  const seconds = FINALE_KINDS[ctx.game.kind]?.rounds?.seconds(ctx, step)
+export const deadline = (ctx: PlayContext, step: number) => {
+  const kind = FINALE_KINDS[ctx.game.kind]
+  const seconds = kind?.rounds?.seconds(ctx, step) ?? kind?.scans?.seconds?.(ctx, step)
   return seconds === undefined ? null : new Date(Date.now() + seconds * 1000).toISOString()
 }
 
@@ -117,8 +122,16 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return { right, total: items.length, tries, next: items[right]?.label ?? null }
   }
 
+  // For a scan-together game on the screen: each player, and the clock.
+  const together = () => {
+    const shown = finaleScreen(finale)
+    if (shown.screen !== 'game' || shown.game.kind !== 'scan-together') return null
+    return togetherState(playContext(xmasRepo, shown.game))
+  }
+
   const remote = () => ({
     scan: scan(),
+    together: together(),
     on: finale.isOn(),
     round: round(),
     currentGameId: finale.currentGameId(),
@@ -288,16 +301,54 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     })
   )
 
+  // Scan together: a player who is done without scanning, or who is not needed.
+  // Either finishes the game when nobody else is missing.
+  const settle = (game: XmasFinaleGame, status: XmasFinaleStatus, userId: number, value: typeof MARKED_DONE | typeof EXCUSED) => {
+    if (status === 'solved') return
+    if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
+    const player = togetherState(playContext(xmasRepo, game)).players.find((p) => p.userId === userId)
+    if (!player) return 'That player is not in this game'
+    if (player.excused || (value === MARKED_DONE && player.in)) return
+    finale.addAction(game.id, value === EXCUSED ? EXCUSED_STEP : game.run!.step, userId, value)
+    if (togetherDone(playContext(xmasRepo, game))) solveFinaleGame(xmasRepo, game)
+  }
+
+  router.post('/admin/finale/games/:id/excuse', validate(excuseSchema), (c) =>
+    action(c, (game, status) => {
+      if (game.kind !== 'scan-together') return 'This game has nobody to excuse'
+      return settle(game, status, c.req.valid('json').userId, EXCUSED)
+    })
+  )
+
+  // Changes a scan-together game's limit, also while it runs: a clock already
+  // going keeps its start, so sending the same again changes nothing.
+  router.post('/admin/finale/games/:id/time-limit', validate(timeLimitSchema), (c) =>
+    action(c, (game, status) => {
+      if (game.kind !== 'scan-together') return 'This game has no time limit to change'
+      const { seconds } = c.req.valid('json')
+      const end = game.run?.stepEndsAt
+      if (status === 'running' && end) {
+        const moved = Date.parse(end) + (seconds - limitOf(game)) * 1000
+        finale.setStep(game.id, game.run!.step, new Date(moved).toISOString())
+      }
+      finale.updateGame(game.id, { ...game, settings: { ...game.settings, timeLimitSeconds: seconds } })
+    })
+  )
+
   // Scan in order: counts the next item as done. `right` is what the Remote was
   // showing, so a repeat or an old tap does nothing.
   router.post('/admin/finale/games/:id/mark', validate(markSchema), (c) =>
     action(c, (game, status) => {
+      const body = c.req.valid('json')
+      if ('userId' in body) {
+        return game.kind === 'scan-together' ? settle(game, status, body.userId, MARKED_DONE) : 'This game has no players to mark'
+      }
       if (game.kind !== 'scan-order') return 'This game has no items to mark'
       if (status === 'solved') return
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
       const ctx = playContext(xmasRepo, game)
       const { items, right } = orderState(ctx)
-      if (right !== c.req.valid('json').right || !items[right]) return
+      if (right !== body.right || !items[right]) return
       finale.addAction(game.id, ctx.all.length, c.get('userId'), MARKED + items[right].tag)
       if (right + 1 === items.length) solveFinaleGame(xmasRepo, game)
     })

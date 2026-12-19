@@ -955,7 +955,8 @@ it carries only the look, the countdown and the gift counts already public then.
 
 The admin (session or admin API token) SHALL keep an ordered list of finale games
 through `/api/xmas/admin/finale`. Each has a kind (`message`, `roll-call`, `quiz`,
-`how-well`, `scan-order`), title, text, settings and a "restores the system" flag, off by
+`how-well`, `scan-order`,
+`scan-together`), title, text, settings and a "restores the system" flag, off by
 default. The same kind MAY appear any number of times, each with its own
 progress. Settings SHALL be checked by kind and refused with a message naming
 what is wrong: `message` and `roll-call` take none; `quiz` takes 1-100
@@ -1108,3 +1109,36 @@ or finish it.
 - **WHEN** an item is opened and its game is not running
 - **THEN** nothing is counted
 
+### Requirement: Finale scan together
+**App**: xmas
+
+A `scan-together` game SHALL hold one gift tag or clue tag, a time limit (3
+minutes unless set) and who must take part (every family player unless set,
+never the admin), under the same tag rules as scan in order.
+
+While the game is running on the screen, a required player opening the item's
+page SHALL light their name, and doing so again SHALL do nothing. The first scan
+of a try SHALL start the clock, which the server keeps. Every required player lit
+before it ends SHALL solve the game. When it ends first, every name SHALL go dark,
+Rudy SHALL gloat and the next scan SHALL start a new try.
+
+The TV SHALL show every player's name as a light and a large countdown; a phone
+the same, and "You're in" once its player has scanned. A counted
+scan SHALL take the phone straight to that live page. They SHALL never be sent
+the tag or anything of a present.
+
+The admin SHALL be able to change the time limit while it runs, excuse a player,
+mark one as done, start over or finish. Excusing or marking the last missing
+player SHALL solve the game; an excusal SHALL last until the game is started over.
+
+#### Scenario: Everyone in time
+- **WHEN** every required player opens the item before the time is up
+- **THEN** the game is solved
+
+#### Scenario: Out of time
+- **WHEN** the time ends with a player missing
+- **THEN** every name goes dark and the next scan starts a new try
+
+#### Scenario: Excuse the last one
+- **WHEN** the admin excuses the only player still missing
+- **THEN** the game is solved

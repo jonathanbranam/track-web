@@ -7,7 +7,7 @@ import { z } from 'zod'
 import type { IXmasRepository } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen } from '../utils/xmasFinaleKinds'
-import { catchUp, moveOn, playContext, solveFinaleGame } from './xmasFinale'
+import { catchUp, deadline, moveOn, playContext, solveFinaleGame } from './xmasFinale'
 
 const scanSchema = z.object({ publicId: z.string().trim().toLowerCase().min(1).max(20) }).strict()
 
@@ -80,11 +80,14 @@ export function countScan(xmasRepo: IXmasRepository, publicId: string, userId: n
   const { game } = shown
   const scans = FINALE_KINDS[game.kind]?.scans
   const ctx = playContext(xmasRepo, game)
-  const counted = scans?.scan(ctx, publicId)
+  const counted = scans?.scan(ctx, publicId, userId)
   if (!scans || !counted) return null
   if (counted.record !== undefined) {
-    xmasRepo.finale.addAction(game.id, ctx.all.length, userId, counted.record)
-    if (scans.solved(playContext(xmasRepo, game))) solveFinaleGame(xmasRepo, game)
+    xmasRepo.finale.addAction(game.id, counted.step ?? ctx.all.length, userId, counted.record)
+    const after = playContext(xmasRepo, game)
+    if (scans.solved(after)) solveFinaleGame(xmasRepo, game)
+    // The first scan of a try starts its clock.
+    else if (!game.run!.stepEndsAt && scans.seconds) xmasRepo.finale.setStep(game.id, game.run!.step, deadline(after, game.run!.step))
   }
   return { result: counted.result, game: playerView(xmasRepo, userId) }
 }
