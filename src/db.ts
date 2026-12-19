@@ -1700,6 +1700,13 @@ export const MIGRATIONS: Migration[] = [
       db.exec('CREATE TABLE xmas_type_code (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)')
     },
   },
+  {
+    // A read-only API key may only GET and HEAD. Existing keys stay as they were.
+    id: '0080_api_token_read_only',
+    up: (db) => {
+      db.exec('ALTER TABLE api_tokens ADD COLUMN read_only INTEGER NOT NULL DEFAULT 0')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

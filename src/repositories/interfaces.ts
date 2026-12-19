@@ -556,10 +556,11 @@ export interface ApiToken {
   label: string
   expiresAt: string  // ISO UTC
   createdAt: string
+  readOnly: boolean  // may only GET and HEAD
 }
 
 export interface IApiTokenRepository {
-  create(input: { userId: number; tokenHash: string; label: string; expiresAt: string }): ApiToken
+  create(input: { userId: number; tokenHash: string; label: string; expiresAt: string; readOnly?: boolean }): ApiToken
   findByHash(tokenHash: string): ApiToken | null
   listByUser(userId: number): ApiToken[]
   deleteById(id: number, userId: number): boolean

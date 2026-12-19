@@ -20,6 +20,7 @@ const loginSchema = z.object({
 const createTokenSchema = z.object({
   label: z.string().min(1),
   days: z.number().int().min(1).max(180),
+  readOnly: z.boolean().optional(),
 })
 
 function getIp(c: Parameters<MiddlewareHandler>[0]): string {
@@ -111,13 +112,13 @@ export function createAuthRouter(
   // Token management — session auth only; bearer tokens may not manage tokens
   router.post('/tokens', sessionMw, zValidator('json', createTokenSchema), (c) => {
     const userId = c.get('userId')
-    const { label, days } = c.req.valid('json')
+    const { label, days, readOnly } = c.req.valid('json')
     const rawToken = 'track_' + randomBytes(32).toString('hex')
     const tokenHash = createHash('sha256').update(rawToken).digest('hex')
     const expiresAt = addDays(days)
-    const token = tokenRepo.create({ userId, tokenHash, label, expiresAt })
+    const token = tokenRepo.create({ userId, tokenHash, label, expiresAt, readOnly })
     return c.json(
-      { id: token.id, label: token.label, expiresAt: token.expiresAt, token: rawToken },
+      { id: token.id, label: token.label, expiresAt: token.expiresAt, readOnly: token.readOnly, token: rawToken },
       201
     )
   })
@@ -126,7 +127,7 @@ export function createAuthRouter(
     const userId = c.get('userId')
     const tokens = tokenRepo.listByUser(userId)
     return c.json(
-      tokens.map(t => ({ id: t.id, label: t.label, createdAt: t.createdAt, expiresAt: t.expiresAt }))
+      tokens.map(t => ({ id: t.id, label: t.label, createdAt: t.createdAt, expiresAt: t.expiresAt, readOnly: t.readOnly }))
     )
   })
 

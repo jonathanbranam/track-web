@@ -8,6 +8,7 @@ interface ApiTokenRow {
   label: string
   expires_at: string
   created_at: string
+  read_only: number
 }
 
 function rowToToken(row: ApiTokenRow): ApiToken {
@@ -18,19 +19,20 @@ function rowToToken(row: ApiTokenRow): ApiToken {
     label: row.label,
     expiresAt: row.expires_at,
     createdAt: row.created_at,
+    readOnly: row.read_only !== 0,
   }
 }
 
 export class SqliteApiTokenRepository implements IApiTokenRepository {
   constructor(private db: Database.Database) {}
 
-  create(input: { userId: number; tokenHash: string; label: string; expiresAt: string }): ApiToken {
+  create(input: { userId: number; tokenHash: string; label: string; expiresAt: string; readOnly?: boolean }): ApiToken {
     const result = this.db
       .prepare(
-        `INSERT INTO api_tokens (user_id, token_hash, label, expires_at)
-         VALUES (?, ?, ?, ?)`
+        `INSERT INTO api_tokens (user_id, token_hash, label, expires_at, read_only)
+         VALUES (?, ?, ?, ?, ?)`
       )
-      .run(input.userId, input.tokenHash, input.label, input.expiresAt)
+      .run(input.userId, input.tokenHash, input.label, input.expiresAt, input.readOnly ? 1 : 0)
     const row = this.db
       .prepare('SELECT * FROM api_tokens WHERE id = ?')
       .get(Number(result.lastInsertRowid)) as ApiTokenRow

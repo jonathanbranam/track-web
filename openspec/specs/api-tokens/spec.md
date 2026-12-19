@@ -1,6 +1,6 @@
 ## Purpose
 
-TBD — covers API token creation, listing, revocation, and bearer token authentication for programmatic access to protected endpoints.
+TBD — covers API token creation, listing, revocation, and bearer token authentication for programmatic access to protected endpoints, including read-only tokens.
 
 ## Requirements
 
@@ -87,3 +87,26 @@ The system SHALL accept a valid, non-expired bearer token in the `Authorization:
 #### Scenario: Token value format
 - **WHEN** a token is created
 - **THEN** the raw token value begins with the prefix `track_` followed by 64 lowercase hex characters
+
+### Requirement: Read-only tokens
+A token SHALL be either ordinary or read-only, ordinary by default; tokens that existed before the mark remain ordinary. A request authenticated by a read-only token SHALL be refused with 403, with a message saying the key is read-only, unless its method is GET or HEAD, and a refused request SHALL change nothing. This SHALL hold wherever a token is accepted. A read-only token otherwise has its owner's access and no more. The limit is by method: what a GET itself records is not prevented. A token is made read-only with `readOnly: true` on `POST /api/auth/tokens` or `tokens:create --read-only`, and the token list and `tokens:list` SHALL show which tokens are read-only.
+
+#### Scenario: Read-only token reads
+- **WHEN** a GET with a read-only token of user 1 is made to an ordinary route or an xmas admin route
+- **THEN** the server answers as for an ordinary token
+
+#### Scenario: Read-only token cannot change anything
+- **WHEN** a POST, PUT, PATCH or DELETE is made with a read-only token
+- **THEN** the server returns 403 saying the key is read-only, and nothing is changed
+
+#### Scenario: Read-only token cannot manage tokens
+- **WHEN** a read-only token is used to create or revoke a token
+- **THEN** the request is refused and no token changes
+
+#### Scenario: Expired read-only token
+- **WHEN** a request presents an expired read-only token
+- **THEN** the server returns 401
+
+#### Scenario: Read-only token of another user
+- **WHEN** a read-only token of a user other than user 1 is used on an xmas admin route
+- **THEN** the server returns 403

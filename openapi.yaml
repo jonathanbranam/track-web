@@ -28,6 +28,9 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
+      description: >
+        An API token from POST /api/auth/tokens or the admin CLI. A read-only token may only GET
+        and HEAD: any other request with it, on any route that takes a token, is 403 and changes nothing.
 
   schemas:
     XmasFinaleSettings:
@@ -430,7 +433,10 @@ components:
         expiresAt:
           type: string
           format: date-time
-      required: [id, label, createdAt, expiresAt]
+        readOnly:
+          type: boolean
+          description: The token may only GET and HEAD
+      required: [id, label, createdAt, expiresAt, readOnly]
 
     Movie:
       type: object
@@ -775,6 +781,10 @@ paths:
                   type: integer
                   minimum: 1
                   maximum: 180
+                readOnly:
+                  type: boolean
+                  default: false
+                  description: The token may only GET and HEAD
               required: [label, days]
       responses:
         '201':

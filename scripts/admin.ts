@@ -1661,6 +1661,7 @@ program
   .requiredOption('--user-id <userId>', 'User ID', (v) => parseInt(v, 10))
   .requiredOption('--label <label>', 'Human-readable label for the token')
   .requiredOption('--days <days>', 'Expiration in days (1–180)', (v) => parseInt(v, 10))
+  .option('--read-only', 'The token may only read (GET and HEAD)')
   .option('--json', 'Output as JSON')
   .action((opts) => {
     if (opts.days < 1 || opts.days > 180) {
@@ -1678,13 +1679,14 @@ program
     expiresAt.setDate(expiresAt.getDate() + opts.days)
     const expiresAtIso = expiresAt.toISOString()
     const result = db.prepare(
-      'INSERT INTO api_tokens (user_id, token_hash, label, expires_at) VALUES (?, ?, ?, ?)'
-    ).run(opts.userId, tokenHash, opts.label, expiresAtIso)
+      'INSERT INTO api_tokens (user_id, token_hash, label, expires_at, read_only) VALUES (?, ?, ?, ?, ?)'
+    ).run(opts.userId, tokenHash, opts.label, expiresAtIso, opts.readOnly ? 1 : 0)
+    const readOnly = !!opts.readOnly
     const id = Number(result.lastInsertRowid)
     if (opts.json) {
-      console.log(JSON.stringify({ id, label: opts.label, expiresAt: expiresAtIso, token: rawToken }))
+      console.log(JSON.stringify({ id, label: opts.label, expiresAt: expiresAtIso, readOnly, token: rawToken }))
     } else {
-      console.log(`Token created: id=${id}, label="${opts.label}", expires=${expiresAtIso}`)
+      console.log(`Token created: id=${id}, label="${opts.label}", expires=${expiresAtIso}${readOnly ? ', read-only' : ''}`)
       console.log(`Token value (save this — it will not be shown again):`)
       console.log(rawToken)
     }
@@ -1698,14 +1700,15 @@ program
   .option('--json', 'Output as JSON')
   .action((opts) => {
     const rows = db.prepare(
-      'SELECT id, label, created_at, expires_at FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC'
-    ).all(opts.userId) as { id: number; label: string; created_at: string; expires_at: string }[]
+      'SELECT id, label, created_at, expires_at, read_only FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC'
+    ).all(opts.userId) as { id: number; label: string; created_at: string; expires_at: string; read_only: number }[]
     if (opts.json) {
       console.log(JSON.stringify(rows.map(r => ({
         id: r.id,
         label: r.label,
         createdAt: r.created_at,
         expiresAt: r.expires_at,
+        readOnly: r.read_only !== 0,
       }))))
     } else {
       console.table(rows.map(r => ({
@@ -1713,6 +1716,7 @@ program
         label: r.label,
         createdAt: r.created_at,
         expiresAt: r.expires_at,
+        readOnly: r.read_only !== 0 ? 'yes' : 'no',
         expired: r.expires_at < new Date().toISOString() ? 'yes' : 'no',
       })))
     }

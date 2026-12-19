@@ -35,19 +35,31 @@ export function createRequireAdminMiddleware(sessionRepo: ISessionRepository) {
   })
 }
 
+// The only place an API key is accepted, so what a key may do is decided here. A
+// read-only key may only GET or HEAD; anything else is refused before any handler.
+function checkApiToken(
+  tokenRepo: IApiTokenRepository,
+  authHeader: string,
+  method: string
+): { userId: number } | { status: 401 | 403; error: string } {
+  const hash = createHash('sha256').update(authHeader.slice(7)).digest('hex')
+  const token = tokenRepo.findByHash(hash)
+  if (!token || token.expiresAt <= new Date().toISOString()) return { status: 401, error: 'Unauthorized' }
+  if (token.readOnly && method !== 'GET' && method !== 'HEAD') {
+    return { status: 403, error: 'This API key is read-only: only GET and HEAD requests are allowed' }
+  }
+  return { userId: token.userId }
+}
+
 export function createAuthMiddleware(tokenRepo: IApiTokenRepository, sessionRepo: ISessionRepository) {
   return createMiddleware<AppEnv>(async (c, next) => {
     const authHeader = c.req.header('Authorization')
     if (authHeader?.startsWith('Bearer ')) {
-      const rawToken = authHeader.slice(7)
-      const hash = createHash('sha256').update(rawToken).digest('hex')
-      const token = tokenRepo.findByHash(hash)
-      if (token && token.expiresAt > new Date().toISOString()) {
-        c.set('userId', token.userId)
-        await next()
-        return
-      }
-      return c.json({ error: 'Unauthorized' }, 401)
+      const key = checkApiToken(tokenRepo, authHeader, c.req.method)
+      if ('error' in key) return c.json({ error: key.error }, key.status)
+      c.set('userId', key.userId)
+      await next()
+      return
     }
 
     const userId = resolveSession(sessionRepo, getCookie(c, SESSION_COOKIE))
@@ -67,9 +79,9 @@ export function createRequireAdminOrAdminTokenMiddleware(tokenRepo: IApiTokenRep
     let userId: number | null
     const authHeader = c.req.header('Authorization')
     if (authHeader?.startsWith('Bearer ')) {
-      const hash = createHash('sha256').update(authHeader.slice(7)).digest('hex')
-      const token = tokenRepo.findByHash(hash)
-      userId = token && token.expiresAt > new Date().toISOString() ? token.userId : null
+      const key = checkApiToken(tokenRepo, authHeader, c.req.method)
+      if ('error' in key && key.status === 403) return c.json({ error: key.error }, 403)
+      userId = 'userId' in key ? key.userId : null
     } else {
       userId = resolveSession(sessionRepo, getCookie(c, SESSION_COOKIE))
     }

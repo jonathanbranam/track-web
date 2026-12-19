@@ -24,7 +24,7 @@ Two auth methods are accepted by most protected endpoints:
 
 **Session cookie** — obtained by `POST /api/auth/login` with `{ email, password }`. Sets a `sid` cookie (HttpOnly, 30-day max-age) carrying a high-entropy opaque token. Login inserts a row in the server-side `sessions` table (allowlist, mirroring `api_tokens`) storing the token's SHA-256 hash, `user_id`, an `expires_at` 30 days out, and the request `user_agent` (display-only, never used for auth). On every request the server hashes the cookie token and looks up a live, unexpired row. Sessions survive server restarts. Logout (`POST /api/auth/logout`) deletes **only the current session's row** — other devices stay logged in. Password changes (admin API/CLI) delete **all** of the user's session rows, invalidating every device. Use this for browser-based access.
 
-**Bearer token** — long-lived API tokens created via `POST /api/auth/tokens` (session required to create). Pass as `Authorization: Bearer <token>` header. Tokens have a label and an expiry (1–180 days). Use this for programmatic/agent access.
+**Bearer token** — long-lived API tokens created via `POST /api/auth/tokens` (session required to create). Pass as `Authorization: Bearer <token>` header. Tokens have a label and an expiry (1–180 days). Use this for programmatic/agent access. A read-only token (`readOnly: true` at creation, or `tokens:create --read-only`) may only `GET` and `HEAD`: any other method is 403 with a message saying the key is read-only, and nothing changes. Prefer one for work that only reads, such as comparing content between servers. The limit is by method, so what a `GET` itself records (a player's puzzle marked seen) still happens.
 
 **Session-only endpoints** — token management (`/api/auth/tokens`) and the manual deploy trigger (`/api/deploy/trigger`) accept session cookies only; bearer tokens are rejected.
 
@@ -251,7 +251,7 @@ CLI: `invites:create <email> [--expires-in <days>]`, `invites:list [--json]`, `i
 The invite claim UI lives at `me.branam.us/invite/:token` (public route, no auth required) since `me.branam.us` is the identity-management surface.
 
 ### API Tokens (`/api/auth/tokens`)
-Create, list, and delete bearer tokens. Tokens are scoped to the authenticated user. The raw token value is only returned at creation time.
+Create, list, and delete bearer tokens (`POST` takes `{ label, days, readOnly? }`; lists show `readOnly`). Tokens are scoped to the authenticated user. The raw token value is only returned at creation time.
 
 ## Machine-Readable API Reference
 

@@ -96,12 +96,14 @@ npm run admin -- invites:revoke <id>                            # revoke an unus
 Bearer tokens let external clients (scripts, Claude Code, etc.) authenticate to the API without a browser session. Tokens are user-scoped, expire automatically, and can be revoked at any time. The raw token value is shown only at creation time.
 
 ```bash
-npm run admin -- tokens:create --user-id <id> --label "<label>" --days <1-180> [--json]
+npm run admin -- tokens:create --user-id <id> --label "<label>" --days <1-180> [--read-only] [--json]
 npm run admin -- tokens:list --user-id <id> [--json]
 npm run admin -- tokens:revoke --id <tokenId> [--json]
 ```
 
 Use the token in HTTP requests via the `Authorization: Bearer <token>` header. Token management endpoints (`POST/GET/DELETE /api/auth/tokens`) require a browser session and cannot be accessed with a bearer token.
+
+A token made with `--read-only` may only `GET` and `HEAD`; any other request with it is refused with 403 and changes nothing. The limit is by method, so what a `GET` itself records (such as a player's puzzle being marked seen) still happens. `tokens:list` shows which tokens are read-only.
 
 ### Server version
 
