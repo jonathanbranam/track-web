@@ -484,3 +484,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-19T19:09:46.576965Z","from":"pending","task":"tw-sxay","to":"open"}
 {"actor":"agent:manager-17","at":"2026-12-19T19:10:07.461379Z","from":"built","task":"tw-daaw","to":"integrated"}
 {"actor":"agent:manager-17","at":"2026-12-19T19:12:14.099202Z","from":"open","task":"tw-9hyp","to":"planned"}
+{"actor":"human","at":"2026-12-19T19:20:12.011Z","from":"","task":"tw-2hj9","to":"pending"}
