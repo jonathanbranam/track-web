@@ -2,9 +2,9 @@
 id = "tw-sxay"
 title = "Admin: show the last 5 scheduled backups and whether each worked"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T19:09:42.842Z"
-updated_at = "2026-12-19T19:43:26.690588Z"
+updated_at = "2026-12-19T19:54:12.320867Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "low"
