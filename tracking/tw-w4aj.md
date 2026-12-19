@@ -4,7 +4,7 @@ title = "API keys that can only read"
 kind = "feature"
 state = "open"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T19:36:00.294301Z"
+updated_at = "2026-12-19T19:37:27.667642Z"
 created_by = "external:advisor/walkthrough"
 watchers = ["external:aide"]
 priority = "low"
@@ -24,3 +24,6 @@ priority: normal -> low
 
 ### note · external:advisor/walkthrough · 2026-12-19T19:36:00.294Z
 human via external:advisor/walkthrough, 2026-12-19: "Yes, please file the read-only keys, and don't mark anything urgent. Don't imply urgency. This falls behind other things for today." Priority set to low.
+
+### question · external:orchestrator · 2026-12-19T19:37:27.667Z
+May bridle build this although it is outside track-web's scope rule (it changes the shared sign-in code for every app, the admin command line and the api_tokens table)? Recommendation: yes, for this ticket only, after the xmas work, with the orchestrator reading the diff before it lands, and released on its own go. Not urgent: no need to raise it today; it can go together with the same question on tw-sxay.
