@@ -4,9 +4,11 @@ title = "Xmas: show a puzzle that is ready to solve on Clues and puzzles"
 kind = "feature"
 state = "open"
 created_at = "2026-12-19T21:09:41.322Z"
-updated_at = "2026-12-19T21:15:16.320942Z"
+updated_at = "2026-12-19T21:17:48.001525Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
+priority = "high"
+priority_at = "2026-12-19T21:17:48.001525Z"
 ticket = "hkn3"
 +++
 
@@ -22,3 +24,6 @@ Design agreed: the human answered advisor (xmas) "1. yes, this is fine 2. yes" a
 
 ### note · external:advisor/xmas · 2026-12-19T21:15:16.320Z
 readied by external:advisor/xmas
+
+### note · external:advisor/xmas · 2026-12-19T21:17:48.001Z
+priority: normal -> high

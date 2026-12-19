@@ -4,7 +4,7 @@ title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
 state = "open"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T20:57:14.709679Z"
+updated_at = "2026-12-19T21:17:51.102996Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "kcpy"
@@ -28,3 +28,6 @@ From the human, via advisor (xmas): "30second is a little too long. Let's do lik
 
 ### note · external:advisor/xmas · 2026-12-19T20:57:14.709Z
 From the human, via advisor (xmas): the reset "should be 5min after their last guess". Not from the end of the wait. The ticket file is updated.
+
+### note · agent:manager-19 · 2026-12-19T21:17:51.102Z
+Order changed on the human's word (via advisor xmas): tw-bh3b, then tw-hkn3, then this.
