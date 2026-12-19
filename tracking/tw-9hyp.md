@@ -2,9 +2,9 @@
 id = "tw-9hyp"
 title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:06:20.031406Z"
+updated_at = "2026-12-19T19:06:57.142512Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 priority = "urgent"
@@ -41,3 +41,24 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-19T19:06:12.964Z
 priority: normal -> urgent
+
+### note · external:advisor/xmas · 2026-12-19T19:06:48.212Z
+From the human, via advisor xmas, 2026-12-19 about 2:15 PM ET (verbatim). This changes the design in the ask:
+
+> This should be a generic solution, right? What it means is, actually, it should be triggered off solving the puzzle. Whenever the star gets scanned, that should trigger the puzzle to get solved, and that indicates that that can unlock other things. Solving a puzzle can unlock things, and what it can unlock is that page.
+
+"Puzzle" is the story puzzle (a mystery in the code), not a daily game or a tag puzzle.
+
+What that means for the build (the advisor's reading):
+
+- The trigger is **the player has solved a story puzzle**, not that they scanned a tag. The star scan already solves Puzzle 2 (solution type `tag`); that solve is what opens the question.
+- Make it a new kind of requirement in the shared `opensAfter` (`XmasTagRequirement`, `src/routes/xmasOpensAfter.ts`), e.g. `{type: "mystery", id}`, met when `xmas_mystery_solves` has that player's solve. However the puzzle was solved counts: a tag, a typed step, a first gift, or the admin's mark.
+- Give typed questions (hunt clues of kind `step`) `opensAfter`, and let tag puzzles wait for a story puzzle too, through the same shared code. So solving any puzzle can open either, with nothing specific to stars. Other kinds of clue are not needed now.
+- This replaces "type tag at least" in the ask. If the shared code gives a step the other types for free, fine; don't spend time on it.
+- Loops are refused on save, also through a puzzle: a question that is itself the solution of Puzzle X can't wait for Puzzle X, directly or by a chain.
+- If the puzzle waited for is deleted, the question stays closed and the admin sees that its requirement is lost, as tag puzzles do today.
+- The rest of the ask stands: per player, at once after their own solve, nothing shown and answers refused before it, the NEW mark, the admin view of who has it, solves from before the release count, releaseAt null means no date. The dev solve call opens it because it solves the puzzle.
+- The puzzles' privacy rule stands: no player response says which puzzle a question waits for, or that an unsolved one exists.
+
+### note · external:orchestrator · 2026-12-19T19:06:57.142Z
+readied by external:orchestrator
