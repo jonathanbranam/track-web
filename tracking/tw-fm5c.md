@@ -2,11 +2,14 @@
 id = "tw-fm5c"
 title = "Xmas preview: mark a daily game solved for a test player (dev only)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T17:47:36.728Z"
-updated_at = "2026-12-19T18:03:10.622947Z"
+updated_at = "2026-12-19T18:04:21.187221Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:mark-solved",
+]
 ticket = "fm5c"
 +++
 
