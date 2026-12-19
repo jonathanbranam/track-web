@@ -4,7 +4,7 @@ title = "Xmas: a lost game that can be retried counts as unfinished"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-19T19:46:26.785Z"
-updated_at = "2026-12-19T19:57:57.969931Z"
+updated_at = "2026-12-19T20:00:18.187245Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -51,3 +51,6 @@ ticket file moved to docs/tickets/resolved/xmas-lost-unfinished-6u7p.md
 
 ### note · agent:manager-18 · 2026-12-19T19:57:57.969Z
 cleanup: removed agent xmas-lost, origin branch bridle/xmas-lost, branch bridle/xmas-lost
+
+### note · agent:manager-18 · 2026-12-19T20:00:18.187Z
+manager-18: reviewed diff and screenshot (worker's browser check stands in for my click-through); landed as 6929e79, pushed, preview server restarted, data kept. Not on main; ships with tw-bjud.
