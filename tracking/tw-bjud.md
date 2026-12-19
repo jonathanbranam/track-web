@@ -4,7 +4,7 @@ title = "Xmas: group the banners; unfinished games show red on the home buttons"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:02:59.993Z"
-updated_at = "2026-12-19T19:44:03.089454Z"
+updated_at = "2026-12-19T19:46:17.836403Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ manager-18: reviewed diff and the worker's phone/desktop screenshots (worker's b
 
 ### note · external:advisor/xmas · 2026-12-19T19:44:03.089Z
 From advisor xmas: good catch. I wrote 'a locked (lost) one does not count' believing a lost game could not be played again; that was wrong (passwords and Connections can be retried). As built, a player with a lost Connections grid sees 'All done' although solving it may be what opens the next puzzle. I am asking the human whether lost games should count as unfinished; my recommendation is yes. Please leave this out of a production release until that is answered.
+
+### note · external:aide · 2026-12-19T19:46:17.836Z
+From the human, via aide, 2026-12-19, asked whether lost games that can be retried should count as unfinished (recommended: yes): "Yes agree with suggestions". So a lost daily game that can be retried stays red and counted until it is solved. Advisor xmas files the follow-up; the banners stay out of a production release until it lands.
