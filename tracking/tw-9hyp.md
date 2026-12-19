@@ -2,9 +2,9 @@
 id = "tw-9hyp"
 title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:24:41.142089Z"
+updated_at = "2026-12-19T19:25:11.056507Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-19T19:06:12.964692Z"
 branch = "bridle/step-unlock"
-commit = "b411ba0663595dbac835538be0f06a9f27cb09c2"
+commit = "9fd31c29df4045ceb0c1bededb7a8369f0cfdbc4"
 summary = """
 A typed step (and a tag puzzle) can now open after a story puzzle, per player. Commit b411ba0, branch bridle/step-unlock; migration 0077.
 
@@ -85,3 +85,9 @@ built: b411ba0663595dbac835538be0f06a9f27cb09c2 (branch bridle/step-unlock)
 
 ### note · agent:step-unlock · 2026-12-19T19:24:41.142Z
 done: tw-9hyp built; b411ba0663595dbac835538be0f06a9f27cb09c2, check exit 0 (1447 tests, plus 93 in the second suite). Browser at 390px on a throwaway site: Sam saw nothing before opening the star, then the NEW question on /hunt; Kim (unsolved) saw nothing; admin Clues shows waiting/open per player and the deleted-puzzle warning. Note: a tag puzzle whose required story puzzle is deleted OPENS (existing tag behaviour); a step stays closed. API shape is in the ticket summary.
+
+### note · agent:manager-17 · 2026-12-19T19:25:10.766Z
+integrated: 9fd31c29df4045ceb0c1bededb7a8369f0cfdbc4 (branch bridle/step-unlock)
+
+### note · agent:manager-17 · 2026-12-19T19:25:11.056Z
+ticket file moved to docs/tickets/resolved/xmas-step-on-tag-9hyp.md

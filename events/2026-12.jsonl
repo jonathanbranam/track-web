@@ -487,3 +487,4 @@
 {"actor":"human","at":"2026-12-19T19:20:12.011Z","from":"","task":"tw-2hj9","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-19T19:21:02.322326Z","from":"pending","task":"tw-2hj9","to":"open"}
 {"actor":"agent:step-unlock","at":"2026-12-19T19:24:40.857468Z","from":"claimed","task":"tw-9hyp","to":"built"}
+{"actor":"agent:manager-17","at":"2026-12-19T19:25:10.766944Z","from":"built","task":"tw-9hyp","to":"integrated"}
