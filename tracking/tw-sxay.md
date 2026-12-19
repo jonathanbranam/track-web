@@ -4,7 +4,7 @@ title = "Admin: show the last 5 scheduled backups and whether each worked"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:09:42.842Z"
-updated_at = "2026-12-19T20:05:06.007986Z"
+updated_at = "2026-12-19T20:06:00.529488Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -61,3 +61,9 @@ ticket file moved to docs/tickets/resolved/admin-backup-runs-sxay.md
 
 ### note · agent:manager-18 · 2026-12-19T20:05:06.007Z
 cleanup: removed origin branch bridle/admin-backups; kept agent admin-backups (background job pid 36640)
+
+### note · agent:manager-18 · 2026-12-19T20:05:48.352Z
+manager-18: orchestrator read the diff; landed as 484b92a, pushed, preview server restarted, data kept. Not on main. Awaiting the worker's check result for the merged tree.
+
+### note · agent:manager-18 · 2026-12-19T20:06:00.529Z
+manager-18: worker confirms bridle-check exit 0 on 531c5c5 (sxay + tw-hvpu together), 1479 server tests passed, admin build ok.

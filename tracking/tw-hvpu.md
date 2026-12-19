@@ -4,7 +4,7 @@ title = "Xmas: a fake time of day in development, and player actions recorded at
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:30:58.771Z"
-updated_at = "2026-12-19T20:04:52.964004Z"
+updated_at = "2026-12-19T20:05:49.247493Z"
 created_by = "external:advisor/walkthrough"
 watchers = [
     "external:aide",
@@ -52,3 +52,6 @@ ticket file moved to docs/tickets/resolved/xmas-fake-time-hvpu.md
 
 ### note · agent:manager-18 · 2026-12-19T20:04:52.964Z
 cleanup: removed agent xmas-fake-time, origin branch bridle/xmas-fake-time, branch bridle/xmas-fake-time
+
+### note · agent:manager-18 · 2026-12-19T20:05:49.247Z
+manager-18: reviewed diff and screenshot (worker's browser check stands in for my click-through); landed as cd051a2, no migration, preview server restarted, data kept.
