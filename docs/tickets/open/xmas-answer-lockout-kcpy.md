@@ -19,7 +19,7 @@ Slow down guessing at a puzzle's typed question: after a few wrong answers, the 
 
 > We should add a lock-out time for the word entry; similar to password lock out to keep someone from trying a bunch of answers too quickly.
 
-Asked whether that is the typed answers to a puzzle's question (like "the matrix"), they said: "yes that's what I mean". The numbers below are the advisor's proposal, shown to the human, who has not objected; keep them easy to change (constants in one place).
+Asked whether that is the typed answers to a puzzle's question (like "the matrix"), they said: "yes that's what I mean". On the first numbers (up to 5 minutes) they said: "i definitely don't want to make someone wait 5 minutes". The numbers below are the advisor's shorter ones; keep them easy to change (constants in one place).
 
 This is the question box on a typed step, not the daily password game (Word Guess), whose tries are already limited.
 
@@ -29,7 +29,7 @@ This is the question box on a typed step, not the daily password game (Word Gues
 
 ### What to build
 
-- The first 3 wrong answers by a player on a question: no wait after the first two. After the 3rd, 1 minute; after the 4th, 2 minutes; after the 5th and each later one, 5 minutes.
+- The first 3 wrong answers by a player on a question: no wait after the first two. After the 3rd, 30 seconds; after the 4th and each later one, 1 minute. Never longer than 1 minute.
 - Per player and per question: nobody else waits, and the player's other questions stay open.
 - The server enforces it, worked out from the stored attempts and the site's clock (`xmasNow`, as the Connections retry wait does), so a reload or another device doesn't get around it. An answer sent during a wait is refused with the time the wait ends, is not stored, is not checked (not even if right), and does not lengthen the wait.
 - The same wrong answer sent again, compared as answers are (ignoring case, spaces and punctuation), does not count as another wrong one. An empty answer never counts.
@@ -40,6 +40,6 @@ This is the question box on a typed step, not the daily password game (Word Gues
 
 ### Done when
 
-- Server tests: the wait after the 3rd, 4th and 5th wrong answers; refusal during it, even of the right answer; accepted after it; another player and another question unaffected; a repeated wrong answer not counted; Easier mode never waits.
+- Server tests: the wait after the 3rd, 4th and 5th wrong answers (30 s, 1 min, 1 min); refusal during it, even of the right answer; accepted after it; another player and another question unaffected; a repeated wrong answer not counted; Easier mode never waits.
 - Screenshots at phone width of the wait and of the box open again.
 - On dev and the preview, data kept. To production on the human's go.
