@@ -2,11 +2,14 @@
 id = "tw-w4aj"
 title = "API keys that can only read"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T19:58:07.026968Z"
+updated_at = "2026-12-19T20:00:55.084040Z"
 created_by = "external:advisor/walkthrough"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:readonly-keys",
+]
 priority = "low"
 priority_at = "2026-12-19T19:35:59.575380Z"
 ticket = "w4aj"

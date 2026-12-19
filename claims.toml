@@ -1,12 +1,17 @@
 [[claim]]
-task = "tw-hvpu"
-claimed_by = "agent:xmas-fake-time"
-claimed_at = "2026-12-19T19:56:11.122431Z"
-
-[[claim]]
 task = "tw-sxay"
 claimed_by = "agent:admin-backups"
 claimed_at = "2026-12-19T19:57:41.919976Z"
+
+[[claim]]
+task = "tw-w4aj"
+claimed_by = "agent:readonly-keys"
+claimed_at = "2026-12-19T20:00:55.084040Z"
+
+[[claim]]
+task = "tw-hvpu"
+claimed_by = "agent:xmas-fake-time"
+claimed_at = "2026-12-19T19:56:11.122431Z"
 
 [[claim]]
 task = "tw-mbzn"
