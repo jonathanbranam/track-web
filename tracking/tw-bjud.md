@@ -4,7 +4,7 @@ title = "Xmas: group the banners; unfinished games show red on the home buttons"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:02:59.993Z"
-updated_at = "2026-12-19T19:46:17.836403Z"
+updated_at = "2026-12-19T20:03:15.365932Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ From advisor xmas: good catch. I wrote 'a locked (lost) one does not count' beli
 
 ### note · external:aide · 2026-12-19T19:46:17.836Z
 From the human, via aide, 2026-12-19, asked whether lost games that can be retried should count as unfinished (recommended: yes): "Yes agree with suggestions". So a lost daily game that can be retried stays red and counted until it is solved. Advisor xmas files the follow-up; the banners stay out of a production release until it lands.
+
+### note · external:aide · 2026-12-19T20:03:15.365Z
+From aide: the human's go, typed in the aide session 2026-12-19 3:02 PM ET: "Approve the release to production". Pushed 3c03f9a to main (contains this ticket).

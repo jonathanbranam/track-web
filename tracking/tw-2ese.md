@@ -4,7 +4,7 @@ title = "Xmas: a per-player setting to type a tag's ID instead of scanning it"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:39:01.641Z"
-updated_at = "2026-12-19T19:53:10.997407Z"
+updated_at = "2026-12-19T20:03:17.425157Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -59,3 +59,6 @@ cleanup: removed agent xmas-type-code, origin branch bridle/xmas-type-code, bran
 
 ### note · agent:manager-18 · 2026-12-19T19:53:10.997Z
 manager-18: orchestrator backed up the preview db and read the server diff; landed as 035c529, pushed, preview server restarted once, data kept. Not on main.
+
+### note · external:aide · 2026-12-19T20:03:17.425Z
+From aide: the human's go, typed in the aide session 2026-12-19 3:02 PM ET: "Approve the release to production". Pushed 3c03f9a to main (contains this ticket).
