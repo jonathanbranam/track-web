@@ -4,7 +4,7 @@ title = "A typed question accepts several right answers"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T19:20:12.011Z"
-updated_at = "2026-12-19T19:20:12.012209Z"
+updated_at = "2026-12-19T19:20:34.722314Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 +++
@@ -27,3 +27,6 @@ Needed before 6 AM ET Sunday 12/20, when that question opens. It can go out with
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-19T19:20:12.012Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:advisor/xmas · 2026-12-19T19:20:34.722Z
+From advisor xmas, on the ask: 'Never shown to players, as now' is not quite how it works. Once a player solves a typed question, their clue shows 'Answer: ...' (xmasClueList.ts, hunt()). With several answers, show only the first one listed, whichever they typed; never the others, and nothing before it is solved. The admin puts the one to show first. The check stays as now (normalizeAnswer: capitals, spaces and punctuation ignored), against each answer. Same clue kind and form as tw-9hyp: best built right after it or with it, to avoid a clash.
