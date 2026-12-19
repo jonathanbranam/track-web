@@ -4,7 +4,7 @@ title = "Xmas: make Rudy's takeover change the whole site"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-19T21:57:14.839Z"
-updated_at = "2026-12-19T22:41:03.730259Z"
+updated_at = "2026-12-19T22:51:25.734287Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
