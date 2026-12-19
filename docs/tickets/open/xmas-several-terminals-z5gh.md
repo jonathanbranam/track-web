@@ -57,4 +57,4 @@ On having to set up the TV again, and a pairing code offered by the advisor:
 - A browser check with two Terminals, one of them paired by code, and the admin's list; screenshots of the code at 1920x1080 and of System at phone width.
 - On dev and the preview; back up the preview database before its restart, data kept. To production on the human's go, after a backup of the live site.
 
-Order: after tw-twq8 and before or after tw-xjg4, as suits; tw-xjg4 has the deadline (live by Sunday evening).
+Order: tw-twq8, then this, then tw-xjg4, unless they can run at the same time (the human, 2026-12-19: "the bigger takeover should come last if they can't run at the same time"). tw-xjg4 is wanted live by Sunday evening.
