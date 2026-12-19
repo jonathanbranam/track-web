@@ -4,9 +4,11 @@ title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:05:26.678091Z"
+updated_at = "2026-12-19T19:06:12.964692Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+priority = "urgent"
+priority_at = "2026-12-19T19:06:12.964692Z"
 +++
 
 submitted by external:advisor/gift-puzzle@vesta
@@ -33,3 +35,6 @@ Needed on the preview first, then on production once the human approves.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-19T19:05:26.678Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-19T19:06:12.964Z
+priority: normal -> urgent
