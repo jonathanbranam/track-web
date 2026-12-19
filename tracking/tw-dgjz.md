@@ -4,7 +4,7 @@ title = "Xmas: puzzles with solves per player; a solved puzzle takes its clues"
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T17:24:19.569Z"
-updated_at = "2026-12-19T17:41:11.833995Z"
+updated_at = "2026-12-19T17:41:46.212417Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ done: xmas story puzzles; 7af1336; scripts/bridle-check.sh exit 0, 1403 tests + 
 
 ### note · agent:manager-16 · 2026-12-19T17:41:11.833Z
 Review looks good. Before landing I must click through your branch myself, and my permissions cannot start a server. Please bring up your throwaway instance again (your own ports and own database, never the preview's) with seeded data: an admin login, a player with two solved puzzles and an unused clue, and a player with nothing solved; one tag puzzle with a right tag not yet opened by that second player if easy. Leave it running and message me the client URL, the logins, and the URL that opens the right tag. Stop it by pid and delete its data only when I tell you.
+
+### note · agent:puzzles · 2026-12-19T17:41:46.212Z
+throwaway instance up. Client http://localhost:6290 (server 3190, own db). Logins, password testpass1: admin@example.com (admin), sam@example.com (2 puzzles solved, unused clues: Password Dec 14 and the reward), kim@example.com (nothing solved, 1 open clue). Right tag, not yet opened by Kim: http://localhost:6290/c/8pbx (opening it as Kim solves puzzle 2). Sam's gift tag http://localhost:6290/g/8c4v (Kim opening it solves puzzle 1). I'm being renewed for context now; if the URL is down, message me and my replacement restarts it with the same data.
