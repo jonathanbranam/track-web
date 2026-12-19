@@ -9,7 +9,7 @@ import type { AppEnv } from '../types'
 import { clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate } from './xmasClueList'
-import { openClues, solvedList } from './xmasMysteries'
+import { openClues, openPuzzles, solvedList } from './xmasMysteries'
 import { makesLoop, requirementOptions } from './xmasOpensAfter'
 import { clueSorting } from '../utils/xmasMysteries'
 
@@ -155,6 +155,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
           progress: { ...progress(w.presents, w.family), startPercent: w.settings.startPercent, started: w.started },
           clues,
           received: openClues(xmasRepo, userId, receivedClues(xmasRepo, w, userId)),
+          openPuzzles: openPuzzles(xmasRepo, userId, w.now),
           solved: solvedList(xmasRepo, userId),
           leaderboard: {
             players,

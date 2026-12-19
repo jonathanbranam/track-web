@@ -1,11 +1,25 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { adminApi, type ClueRef, type Mysteries, type Mystery, type MysteryInput, type Solution } from './api'
+import { adminApi, type ClueRef, type Mysteries, type Mystery, type MysteryInput, type Opening, type Solution } from './api'
 import { formatScanTime } from './logic'
 
 const input = 'w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2'
 const solutionKey = (s: Solution) => ('id' in s ? `${s.type}:${s.id}` : s.type)
 const clueKey = (c: ClueRef) => `${c.source}:${c.id}`
+const NEVER: Opening = { always: false, at: null, after: null }
+const LOST = 'The puzzle this one opens after was deleted. It never shows as unlocked.'
+
+function openingLabel(p: Mystery, puzzles: Mystery[]): string {
+  const { always, at, after } = p.opening
+  if (always) return 'Shows as unlocked: always'
+  if (p.openingLost) return LOST
+  const parts = [
+    at && `from ${at.replace('T', ' ')}`,
+    after !== null && `after solving Puzzle ${puzzles.find((q) => q.id === after)?.number}`,
+  ].filter(Boolean)
+  return parts.length ? `Shows as unlocked: ${parts.join(', ')}` : 'Never shows as unlocked'
+}
+
 const HOW = { scan: 'first present', tag: 'right tag', step: 'step answered', admin: 'your mark' }
 
 // The story's puzzles: what solves each, its clues and who has solved it.
@@ -34,11 +48,14 @@ export default function MysteriesPage() {
       </button>
       {data.puzzles.map((p) => (
         <button key={p.id} className="rounded-xl bg-gray-800 p-3 text-left" onClick={() => setParams({ puzzle: String(p.id) })}>
-          <span className="block font-semibold break-words">{p.name}</span>
+          <span className="block font-semibold break-words">Puzzle {p.number}: {p.name}</span>
           <span className="block text-sm text-gray-400">{p.solutionLabel ?? 'Its solution was deleted'}</span>
           <span className="block text-sm text-gray-400">
             Solved by {p.players.filter((x) => x.solvedAt).length} of {p.players.length}, {p.clues.length}{' '}
             {p.clues.length === 1 ? 'clue' : 'clues'}
+          </span>
+          <span className={`block text-sm ${p.openingLost ? 'text-amber-300' : 'text-gray-400'}`}>
+            {openingLabel(p, data.puzzles)}
           </span>
         </button>
       ))}
@@ -56,8 +73,8 @@ interface FormProps {
 function PuzzleForm({ data, puzzle, onData, onEdit }: FormProps) {
   const [form, setForm] = useState<MysteryInput>(() =>
     puzzle
-      ? { name: puzzle.name, note: puzzle.note, solution: puzzle.solution, clues: puzzle.clues.map(({ source, id }) => ({ source, id })) }
-      : { name: '', note: '', solution: { type: 'admin' }, clues: [] }
+      ? { name: puzzle.name, note: puzzle.note, opening: puzzle.opening, solution: puzzle.solution, clues: puzzle.clues.map(({ source, id }) => ({ source, id })) }
+      : { name: '', note: '', opening: NEVER, solution: { type: 'admin' }, clues: [] }
   )
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -65,6 +82,11 @@ function PuzzleForm({ data, puzzle, onData, onEdit }: FormProps) {
     setMessage('')
     setForm((f) => ({ ...f, ...changes }))
   }
+  const [opens, setOpens] = useState(() => {
+    const o = puzzle?.opening ?? NEVER
+    return o.always ? 'always' : o.at || o.after !== null ? 'when' : 'never'
+  })
+  const earlier = data.puzzles.filter((p) => !puzzle || p.id < puzzle.id)
   const chosen = new Set(form.clues.map(clueKey))
   const known = data.solutionOptions.some((o) => solutionKey(o.solution) === solutionKey(form.solution))
 
@@ -94,6 +116,7 @@ function PuzzleForm({ data, puzzle, onData, onEdit }: FormProps) {
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <button className="self-start text-sm underline" onClick={() => onEdit(null)}>All story puzzles</button>
+      {puzzle && <h1 className="font-semibold">Puzzle {puzzle.number}</h1>}
       <form className="flex flex-col gap-3" onSubmit={save}>
         <label>
           Name (players see it once they have solved it)
@@ -114,6 +137,49 @@ function PuzzleForm({ data, puzzle, onData, onEdit }: FormProps) {
             {data.solutionOptions.map((o) => <option key={solutionKey(o.solution)} value={solutionKey(o.solution)}>{o.label}</option>)}
           </select>
         </label>
+        <label>
+          Shows as unlocked
+          <select
+            className={input}
+            value={opens}
+            onChange={(e) => {
+              setOpens(e.target.value)
+              set({ opening: { ...NEVER, always: e.target.value === 'always' } })
+            }}
+          >
+            <option value="never">Never</option>
+            <option value="always">Always</option>
+            <option value="when">From a time, or after a puzzle</option>
+          </select>
+        </label>
+        {opens === 'when' && (
+          <>
+            <label>
+              From (Eastern)
+              <input
+                type="datetime-local"
+                className={input}
+                value={form.opening.at ?? ''}
+                onChange={(e) => set({ opening: { ...form.opening, at: e.target.value.slice(0, 16) || null } })}
+              />
+            </label>
+            <label>
+              Only after the player has solved
+              <select
+                className={input}
+                value={form.opening.after ?? ''}
+                onChange={(e) => set({ opening: { ...form.opening, after: e.target.value ? Number(e.target.value) : null } })}
+              >
+                <option value="">(no puzzle)</option>
+                {form.opening.after !== null && !earlier.some((p) => p.id === form.opening.after) && (
+                  <option value={form.opening.after}>(deleted)</option>
+                )}
+                {earlier.map((p) => <option key={p.id} value={p.id}>Puzzle {p.number}: {p.name}</option>)}
+              </select>
+            </label>
+          </>
+        )}
+        {puzzle?.openingLost && form.opening.after === puzzle.opening.after && <p className="text-amber-300">{LOST}</p>}
         <fieldset className="flex flex-col gap-1">
           <legend className="font-semibold">Clues</legend>
           {data.clueOptions.length === 0 && <p className="text-gray-400">There are no clues yet.</p>}

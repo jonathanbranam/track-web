@@ -313,7 +313,16 @@ export interface TagPuzzle extends Omit<TagPuzzleInput, 'tags'> {
 export type ClueRef = { source: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'; id: number }
 export type Solution = { type: 'scan' } | { type: 'admin' } | { type: 'tag'; id: number } | { type: 'step'; id: number }
 
+/** When players see "Puzzle N unlocked"; nothing set is never. */
+export interface Opening {
+  always: boolean
+  /** Eastern YYYY-MM-DDTHH:mm. */
+  at: string | null
+  after: number | null
+}
+
 export interface MysteryInput {
+  opening: Opening
   name: string
   note: string
   solution: Solution
@@ -322,6 +331,9 @@ export interface MysteryInput {
 
 export interface Mystery extends Omit<MysteryInput, 'clues'> {
   id: number
+  number: number
+  /** The puzzle it opens after was deleted. */
+  openingLost: boolean
   /** Null when what solved it has been deleted. */
   solutionLabel: string | null
   clues: (ClueRef & { label: string })[]

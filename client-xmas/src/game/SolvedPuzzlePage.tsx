@@ -27,6 +27,9 @@ export default function SolvedPuzzlePage({ viewAs }: { viewAs?: number }) {
           <h1 className="text-xl font-bold break-words">{puzzle.name}</h1>
           <p className="text-green-300">You have solved this puzzle.</p>
           <p className="text-sm text-gray-400">Solved {formatScanTime(puzzle.solvedAt)}</p>
+          {puzzle.alsoSolvedBy.length > 0 && (
+            <p className="text-sm text-gray-400 break-words">Also solved by {puzzle.alsoSolvedBy.join(', ')}</p>
+          )}
           {puzzle.reward.length > 0 && (
             <>
               <h2 className="font-semibold">Reward</h2>

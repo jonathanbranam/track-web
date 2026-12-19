@@ -7,6 +7,9 @@ interface Row {
   note: string
   type: XmasSolution['type']
   solutionId: number | null
+  opensAlways: number
+  opensAt: string | null
+  opensAfterId: number | null
 }
 
 const solutionId = (solution: XmasSolution) => ('id' in solution ? solution.id : null)
@@ -35,21 +38,26 @@ export class SqliteXmasMysteryRepository implements IXmasMysteryRepository {
 
   list(): XmasMystery[] {
     const rows = this.db
-      .prepare('SELECT id, name, note, solution_type AS type, solution_id AS solutionId FROM xmas_mysteries ORDER BY id')
+      .prepare(
+        `SELECT id, name, note, solution_type AS type, solution_id AS solutionId,
+           opens_always AS opensAlways, opens_at AS opensAt, opens_after_id AS opensAfterId
+         FROM xmas_mysteries ORDER BY id`
+      )
       .all() as Row[]
     const clues = this.db
       .prepare('SELECT mystery_id AS mysteryId, source, source_id AS id FROM xmas_mystery_clues ORDER BY rowid')
       .all() as (XmasClueRef & { mysteryId: number })[]
-    return rows.map(({ id, name, note, type, solutionId }) => ({
+    return rows.map(({ id, name, note, type, solutionId, opensAlways, opensAt, opensAfterId }) => ({
       id,
       name,
       note,
       solution: (type === 'tag' || type === 'step' ? { type, id: solutionId! } : { type }) as XmasSolution,
       clues: clues.filter((c) => c.mysteryId === id).map((c) => ({ source: c.source, id: c.id })),
+      opening: { always: !!opensAlways, at: opensAt, after: opensAfterId },
     }))
   }
 
-  save(id: number | null, { name, note, solution, clues }: XmasMysteryInput): number {
+  save(id: number | null, { name, note, solution, clues, opening }: XmasMysteryInput): number {
     return this.db.transaction(() => {
       const values = [name, note, solution.type, solutionId(solution)]
       let mysteryId = id
@@ -70,6 +78,9 @@ export class SqliteXmasMysteryRepository implements IXmasMysteryRepository {
           .run(...values, mysteryId)
         this.db.prepare('DELETE FROM xmas_mystery_clues WHERE mystery_id = ?').run(mysteryId)
       }
+      this.db
+        .prepare('UPDATE xmas_mysteries SET opens_always = ?, opens_at = ?, opens_after_id = ? WHERE id = ?')
+        .run(opening.always ? 1 : 0, opening.at, opening.after, mysteryId)
       const insert = this.db.prepare('INSERT OR IGNORE INTO xmas_mystery_clues (mystery_id, source, source_id) VALUES (?, ?, ?)')
       for (const clue of clues) insert.run(mysteryId, clue.source, clue.id)
       return mysteryId

@@ -142,6 +142,7 @@ describe('xmas development mark solved', () => {
       note: '',
       solution: { type: 'tag', id: starPuzzle },
       clues: [],
+      opening: { always: false, at: null, after: null },
     })
   })
 

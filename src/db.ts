@@ -1713,6 +1713,20 @@ export const MIGRATIONS: Migration[] = [
       db.exec('ALTER TABLE xmas_clues ADD COLUMN answer_from TEXT')
     },
   },
+  {
+    // When a story puzzle shows as unlocked. opens_after_id has no foreign key:
+    // a deleted requirement keeps the puzzle closed.
+    id: '0082_xmas_mystery_opening',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_mysteries ADD COLUMN opens_always INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE xmas_mysteries ADD COLUMN opens_at TEXT;
+        ALTER TABLE xmas_mysteries ADD COLUMN opens_after_id INTEGER;
+        UPDATE xmas_mysteries SET opens_always = 1
+         WHERE id = (SELECT MIN(id) FROM xmas_mysteries WHERE solution_type = 'scan');
+      `)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

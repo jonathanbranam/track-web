@@ -5,9 +5,9 @@
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { IXmasRepository, XmasMystery, XmasSolution } from '../repositories/interfaces'
+import type { IXmasRepository, XmasMystery, XmasOpening, XmasSolution } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import type { ClueWorld } from '../utils/xmasGame'
+import { easternTime, type ClueWorld } from '../utils/xmasGame'
 import { clueKey, clueSorting } from '../utils/xmasMysteries'
 import { receivedClues, type ReceivedClue } from './xmasClueList'
 import { makesLoop, requirementOptions } from './xmasOpensAfter'
@@ -21,6 +21,36 @@ export function openClues(xmasRepo: IXmasRepository, userId: number, received: R
     .map((c) => (linked.has(clueKey(c)) ? { ...c, used: false } : c))
 }
 
+/** The other family members who have solved it, earliest first. */
+function solvedByOthers(xmasRepo: IXmasRepository, mysteryId: number, userId: number): string[] {
+  const names = new Map((xmasRepo.listFamily() ?? []).map((p) => [p.userId, p.name]))
+  return xmasRepo.mysteries
+    .listSolves()
+    .filter((s) => s.mysteryId === mysteryId && s.userId !== userId && names.has(s.userId))
+    .sort((a, b) => a.solvedAt.localeCompare(b.solvedAt) || a.userId - b.userId)
+    .map((s) => names.get(s.userId)!)
+}
+
+/**
+ * The story puzzles that are open to this player and unsolved: a number and who
+ * else has solved each, nothing more. Only the date and an earlier puzzle open one.
+ */
+export function openPuzzles(xmasRepo: IXmasRepository, userId: number, now: Date) {
+  const mysteries = xmasRepo.mysteries.list()
+  const solves = xmasRepo.mysteries.listSolves()
+  const solved = (id: number) => solves.some((s) => s.mysteryId === id && s.userId === userId)
+  const isOpen = ({ always, at, after }: XmasOpening) => {
+    if (always) return true
+    if (at === null && after === null) return false
+    if (at !== null && now.toISOString() < easternTime(at)) return false
+    return after === null || (mysteries.some((m) => m.id === after) && solved(after))
+  }
+  // Numbered by place in the admin's list.
+  return mysteries.flatMap((m, i) =>
+    !solved(m.id) && isOpen(m.opening) ? [{ number: i + 1, solvedBy: solvedByOthers(xmasRepo, m.id, userId) }] : []
+  )
+}
+
 /** The puzzles this player has solved, newest first. */
 export function solvedList(xmasRepo: IXmasRepository, userId: number) {
   const names = new Map(xmasRepo.mysteries.list().map((m) => [m.id, m.name]))
@@ -28,7 +58,12 @@ export function solvedList(xmasRepo: IXmasRepository, userId: number) {
     .listSolves()
     .filter((s) => s.userId === userId)
     .sort((a, b) => b.solvedAt.localeCompare(a.solvedAt) || b.mysteryId - a.mysteryId)
-    .map((s) => ({ id: s.mysteryId, name: names.get(s.mysteryId)!, solvedAt: s.solvedAt }))
+    .map((s) => ({
+      id: s.mysteryId,
+      name: names.get(s.mysteryId)!,
+      solvedAt: s.solvedAt,
+      alsoSolvedBy: solvedByOthers(xmasRepo, s.mysteryId, userId),
+    }))
 }
 
 // The clues that are the reward for the solution: the right tag's line, or the step's clue.
@@ -45,6 +80,15 @@ const solutionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('tag'), id: z.number().int() }).strict(),
   z.object({ type: z.literal('step'), id: z.number().int() }).strict(),
 ])
+const openingSchema = z
+  .object({
+    always: z.boolean().default(false),
+    at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullable().default(null),
+    after: z.number().int().nullable().default(null),
+  })
+  .strict()
+const NEVER: XmasOpening = { always: false, at: null, after: null }
+
 // Strict, so a misspelled "clues" is reported rather than linking nothing.
 const mysterySchema = z
   .object({
@@ -56,6 +100,7 @@ const mysterySchema = z
       .array(z.object({ source: z.enum(['word', 'connections', 'snowflake', 'hunt', 'tag']), id: z.number().int() }).strict())
       .max(200)
       .optional(),
+    opening: openingSchema.nullable().optional(),
   })
   .strict()
 const markSchema = z.object({ userId: z.union([z.number().int(), z.literal('family')]) }).strict()
@@ -91,6 +136,7 @@ export function addXmasMysteryRoutes(
     return c.json({
       name: mystery.name,
       solvedAt: solve.solvedAt,
+      alsoSolvedBy: solvedByOthers(xmasRepo, mystery.id, userId),
       reward: received.filter((r) => reward.has(clueKey(r))),
       clues: received.filter((r) => linked.has(clueKey(r)) && !reward.has(clueKey(r))),
     })
@@ -128,8 +174,11 @@ export function addXmasMysteryRoutes(
     return {
       clueOptions: clues,
       solutionOptions: solutions,
-      puzzles: repo.list().map((mystery) => ({
+      puzzles: repo.list().map((mystery, i, all) => ({
         ...mystery,
+        number: i + 1,
+        // The puzzle it opens after was deleted: it stays closed.
+        openingLost: mystery.opening.after !== null && !all.some((m) => m.id === mystery.opening.after),
         // Null when what solved it has been deleted.
         solutionLabel: solutions.find((o) => same(o.solution, mystery.solution))?.label ?? null,
         // A deleted clue drops out.
@@ -157,7 +206,17 @@ export function addXmasMysteryRoutes(
     const options = new Set(clueOptions().map(clueKey))
     const unknown = body.clues?.find((ref) => !options.has(clueKey(ref)))
     if (unknown) return c.json({ error: `No such clue: ${clueKey(unknown)}` }, 422)
+    let opening = before?.opening ?? NEVER
+    if (body.opening !== undefined) {
+      opening = !body.opening ? NEVER : body.opening.always ? { ...NEVER, always: true } : body.opening
+    }
+    const { after } = opening
+    // Earlier ones only, so there can be no loop. A deleted one already set may stay.
+    if (after !== null && after !== before?.opening.after && !repo.list().some((m) => m.id === after && (!before || m.id < before.id))) {
+      return c.json({ error: 'It can only open after an earlier story puzzle' }, 422)
+    }
     const id = repo.save(before?.id ?? null, {
+      opening,
       name: body.name,
       note: body.note ?? before?.note ?? '',
       solution,

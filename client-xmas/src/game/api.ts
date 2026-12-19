@@ -33,6 +33,14 @@ export interface Solved {
   id: number
   name: string
   solvedAt: string
+  /** Other family members, earliest first. */
+  alsoSolvedBy: string[]
+}
+
+/** A story puzzle open to this player and unsolved. */
+export interface OpenPuzzle {
+  number: number
+  solvedBy: string[]
 }
 
 export interface SolvedPuzzle extends Omit<Solved, 'id'> {
@@ -47,6 +55,7 @@ export interface Game {
   clues: GameClue[]
   /** Every clue received, newest first. */
   received: ReceivedClue[]
+  openPuzzles: OpenPuzzle[]
   /** Newest first. */
   solved: Solved[]
   leaderboard: {

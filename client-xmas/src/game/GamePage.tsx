@@ -99,6 +99,17 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <HomeLink />
       <h1 className="text-xl font-bold">Clues and puzzles</h1>
+      {game.openPuzzles.map((p) => (
+        <section key={p.number} className="rounded-xl border border-violet-500 bg-gray-800 p-3">
+          <h2 className="text-lg font-semibold">Puzzle {p.number} unlocked</h2>
+          <p className="text-sm text-gray-400 break-words">
+            {p.solvedBy.length ? `Solved by ${p.solvedBy.join(', ')}` : 'Nobody has solved it yet.'}
+          </p>
+        </section>
+      ))}
+      {game.openPuzzles.length === 0 && steps.every((s) => s.answerFrom) && (
+        <p className="rounded-xl bg-gray-800 p-3 text-gray-400">No puzzle to solve right now. Watch for the next one.</p>
+      )}
       {steps.length > 0 && (
         <Section title={`Needs your answer (${steps.length})`} about="Work this out from your clues, then type the answer.">
           {steps.map((s) => (
@@ -116,6 +127,9 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
           <Link key={p.id} to={`/solved/${p.id}`} className="block rounded-xl bg-gray-800 p-3">
             <span className="block text-lg font-semibold break-words">{p.name}</span>
             <span className="block text-sm text-gray-400">Solved {formatScanTime(p.solvedAt)}</span>
+            {p.alsoSolvedBy.length > 0 && (
+              <span className="block text-sm text-gray-400 break-words">Also solved by {p.alsoSolvedBy.join(', ')}</span>
+            )}
           </Link>
         ))}
       </Section>

@@ -7057,7 +7057,8 @@ paths:
         words for the player: `From the password, Dec 13`, `From Connections, Dec 19`, `From Snowflake, Dec 19`,
         `From gift 3` or `From a gift`, `From ELF, Dec 15` (a time unlock), `From an answer you typed` or
         `From a puzzle step`, `From a hidden clue`, or a clue tag's own `from` text. `solved` lists the story puzzles
-        the player has solved, newest first: `{ id, name, solvedAt }`.
+        the player has solved, newest first: `{ id, name, solvedAt, alsoSolvedBy: [name] }`. `openPuzzles` lists
+        the story puzzles open to the player and unsolved, `{ number, solvedBy: [name] }`, and says nothing of any other.
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:
@@ -7516,7 +7517,7 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:
-        '200': { description: "{ name, solvedAt, reward: [clue], clues: [clue] }, clues shaped as `received` in GET /api/xmas/game" }
+        '200': { description: "{ name, solvedAt, alsoSolvedBy: [name], reward: [clue], clues: [clue] }, clues shaped as `received` in GET /api/xmas/game" }
         '403': { description: Not open yet }
         '404': { description: "No such puzzle, or not solved by this player" }
   /api/xmas/admin/mysteries:
@@ -7527,7 +7528,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ puzzles: [{ id, name, note, solution, solutionLabel, clues: [{ source, id, label }], players: [{ userId, name, solvedAt, how }] }], clueOptions: [{ source, id, label }], solutionOptions: [{ solution, label }] }" }
+        "200": { description: "{ puzzles: [{ id, number, name, note, solution, opening: { always, at, after }, openingLost, solutionLabel, clues: [{ source, id, label }], players: [{ userId, name, solvedAt, how }] }], clueOptions: [{ source, id, label }], solutionOptions: [{ solution, label }] }" }
     post:
       summary: Create a story puzzle; earlier solves are filled in
       tags: [Xmas]
@@ -7545,6 +7546,14 @@ paths:
               properties:
                 name: { type: string, description: "Players see it once they have solved it" }
                 note: { type: string, description: "Admin only" }
+                opening:
+                  type: object
+                  nullable: true
+                  description: "When players see 'Puzzle N unlocked' (display only). null or nothing set is never; left out on PUT keeps it."
+                  properties:
+                    always: { type: boolean }
+                    at: { type: string, nullable: true, description: "Eastern YYYY-MM-DDTHH:mm" }
+                    after: { type: integer, nullable: true, description: "An earlier story puzzle the player must have solved; else 422" }
                 solution:
                   type: object
                   required: [type]
@@ -7583,6 +7592,14 @@ paths:
               properties:
                 name: { type: string, description: "Players see it once they have solved it" }
                 note: { type: string, description: "Admin only" }
+                opening:
+                  type: object
+                  nullable: true
+                  description: "When players see 'Puzzle N unlocked' (display only). null or nothing set is never; left out on PUT keeps it."
+                  properties:
+                    always: { type: boolean }
+                    at: { type: string, nullable: true, description: "Eastern YYYY-MM-DDTHH:mm" }
+                    after: { type: integer, nullable: true, description: "An earlier story puzzle the player must have solved; else 422" }
                 solution:
                   type: object
                   required: [type]

@@ -12,7 +12,7 @@ import type { AppEnv } from '../types'
 
 const MIGRATION = '0075_xmas_mysteries'
 // Later ones that need its tables, held back with it.
-const NEEDS_IT = '0077_xmas_step_opens_after'
+const NEEDS_IT = ['0077_xmas_step_opens_after', '0082_xmas_mystery_opening']
 const solveRows = (db: Database.Database) =>
   db.prepare('SELECT user_id AS userId, solved_at AS solvedAt, how FROM xmas_mystery_solves ORDER BY mystery_id, user_id').all()
 
@@ -30,7 +30,7 @@ describe('the migration that makes Puzzle 1', () => {
     const db = new Database(':memory:')
     // Everything before it first, so there are scans for it to find.
     db.exec('CREATE TABLE schema_migrations (id TEXT NOT NULL PRIMARY KEY, applied_at TEXT)')
-    for (const id of [MIGRATION, NEEDS_IT]) db.prepare('INSERT INTO schema_migrations (id) VALUES (?)').run(id)
+    for (const id of [MIGRATION, ...NEEDS_IT]) db.prepare('INSERT INTO schema_migrations (id) VALUES (?)').run(id)
     migrate(db)
     const user = db.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)')
     for (const id of [1, 2, 3, 4, 5]) user.run(id, `u${id}@example.com`, 'x')
@@ -51,7 +51,7 @@ describe('the migration that makes Puzzle 1', () => {
     scan.run(gifts[1], 3, '2026-12-06T10:00:00.000Z')
     scan.run(gifts[1], 5, '2026-12-02T10:00:00.000Z')
 
-    db.prepare('DELETE FROM schema_migrations WHERE id IN (?, ?)').run(MIGRATION, NEEDS_IT)
+    db.prepare('DELETE FROM schema_migrations WHERE id IN (?, ?, ?)').run(MIGRATION, ...NEEDS_IT)
     migrate(db)
     expect(solveRows(db)).toEqual([
       { userId: 2, solvedAt: '2026-12-03T10:00:00.000Z', how: 'scan' },
@@ -156,7 +156,7 @@ describe('story puzzles', () => {
     at('2026-12-16T13:00:00Z')
     await ok(sam, 'POST', '/scans', { publicId: gift })
     expect(solveRows(db)).toEqual([{ userId: samId, solvedAt: '2026-12-15T13:00:00.000Z', how: 'scan' }])
-    expect((await game(sam)).solved).toEqual([{ id: 1, name: 'How to register gifts', solvedAt: '2026-12-15T13:00:00.000Z' }])
+    expect((await game(sam)).solved).toEqual([{ id: 1, name: 'How to register gifts', solvedAt: '2026-12-15T13:00:00.000Z', alsoSolvedBy: [] }])
   })
 
   it('moves the clue to the solved puzzle for the solver only', async () => {
@@ -241,6 +241,75 @@ describe('story puzzles', () => {
     await ok(admin, 'DELETE', `/admin/mysteries/${id}/solved/family`)
     expect(await solvedBy(id)).toEqual(['Sam'])
     await ok(admin, 'DELETE', `/admin/mysteries/${id}`)
+  })
+
+  it('shows an open puzzle by number and solvers, only by date and earlier puzzle', async () => {
+    const open = async (who: string) => (await game(who)).openPuzzles
+    const make = async (opening: unknown) =>
+      (await ok(admin, 'POST', '/admin/mysteries', { name: 'SECRET next', note: 'SECRET note', clues: [word], opening })).id
+    const set = (id: number, opening?: unknown) => ok(admin, 'PUT', `/admin/mysteries/${id}`, { name: 'SECRET next', opening })
+    const mark = (id: number, userId: number) => ok(admin, 'POST', `/admin/mysteries/${id}/solved`, { userId })
+    at('2026-12-19T12:00:00Z')
+    // The migration opened Puzzle 1 only; Sam has solved it, and here Kim has not.
+    db.prepare('DELETE FROM xmas_scans WHERE user_id = ?').run(kimId)
+    db.prepare('DELETE FROM xmas_mystery_solves WHERE mystery_id = 1 AND user_id = ?').run(kimId)
+    expect(await open(sam)).toEqual([])
+    expect(await open(kim)).toEqual([{ number: 1, solvedBy: ['Sam'] }])
+
+    // Unset never shows, whatever else is solved or opened.
+    const unset = await make(undefined)
+    await ok(kim, 'POST', '/words/2026-12-13/guesses', { guess: 'holly' })
+    await ok(kim, 'POST', `/clue-tags/${tags[0]}`)
+    expect(await open(kim)).toEqual([{ number: 1, solvedBy: ['Sam'] }])
+
+    const timedId = await make({ at: '2026-12-19T08:00' })
+    const number = async (id: number) => (await adminPuzzle(id)).number
+    const shows = async (who: string, id: number) => {
+      const n = await number(id)
+      return (await open(who)).some((p: any) => p.number === n)
+    }
+    expect(await shows(kim, timedId)).toBe(false)
+    at('2026-12-19T13:00:00Z')
+    expect(await shows(kim, timedId)).toBe(true)
+
+    const after = await make({ after: timedId })
+    const both = await make({ at: '2026-12-20T06:00', after: timedId })
+    expect(await shows(sam, after)).toBe(false)
+    await mark(timedId, samId)
+    expect(await shows(sam, timedId)).toBe(false)
+    expect(await shows(sam, after)).toBe(true)
+    expect(await shows(kim, after)).toBe(false)
+    expect(await shows(sam, both)).toBe(false)
+    at('2026-12-20T11:00:00Z')
+    expect(await shows(sam, both)).toBe(true)
+    expect(await shows(kim, both)).toBe(false)
+
+    // Another's solve adds the name and unlocks nothing.
+    const before = (await open(kim)).length
+    await mark(both, samId)
+    expect(await open(kim)).toHaveLength(before)
+    expect((await open(kim)).find((p: any) => p.number === 1)).toEqual({ number: 1, solvedBy: ['Sam'] })
+    await mark(timedId, kimId)
+    expect((await game(kim)).solved.find((p: any) => p.id === timedId).alsoSolvedBy).toEqual(['Sam'])
+    expect((await ok(kim, 'GET', `/solved/${timedId}`)).alsoSolvedBy).toEqual(['Sam'])
+    expect(JSON.stringify((await game(kim)).openPuzzles)).not.toMatch(/SECRET/)
+    expect((await send(kim, 'GET', `/solved/${after}`)).status).toBe(404)
+
+    // Left out keeps it, null clears it, and only an earlier puzzle may be required.
+    await set(after)
+    expect((await adminPuzzle(after)).opening).toEqual({ always: false, at: null, after: timedId })
+    await set(after, null)
+    expect((await adminPuzzle(after)).opening).toEqual({ always: false, at: null, after: null })
+    for (const bad of [after, both, 999]) {
+      expect((await send(admin, 'PUT', `/admin/mysteries/${after}`, { name: 'x', opening: { after: bad } })).status).toBe(422)
+    }
+
+    // A deleted requirement keeps it closed, and stays on a resave.
+    await ok(admin, 'DELETE', `/admin/mysteries/${timedId}`)
+    expect((await adminPuzzle(both)).openingLost).toBe(true)
+    await set(both, (await adminPuzzle(both)).opening)
+    expect(await shows(sam, both)).toBe(false)
+    for (const id of [unset, after, both]) await ok(admin, 'DELETE', `/admin/mysteries/${id}`)
   })
 
   it('records nothing for View As', async () => {

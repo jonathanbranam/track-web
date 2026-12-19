@@ -1363,6 +1363,15 @@ export interface XmasClueRef {
 /** What solves a story puzzle. `id`: the tag puzzle, or the hunt step. */
 export type XmasSolution = { type: 'scan' } | { type: 'admin' } | { type: 'tag'; id: number } | { type: 'step'; id: number }
 
+/** When a story puzzle shows as unlocked; nothing set is never. Display only. */
+export interface XmasOpening {
+  always: boolean
+  /** Eastern YYYY-MM-DDTHH:mm. */
+  at: string | null
+  /** An earlier story puzzle the player must have solved. */
+  after: number | null
+}
+
 export interface XmasMysteryInput {
   /** Players see it once they have solved it. */
   name: string
@@ -1370,6 +1379,7 @@ export interface XmasMysteryInput {
   note: string
   solution: XmasSolution
   clues: XmasClueRef[]
+  opening: XmasOpening
 }
 
 /** A story puzzle. Called a mystery in code: "puzzle" there means a daily game. */
