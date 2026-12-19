@@ -58,6 +58,10 @@ The admin app SHALL provide a page to create, list, and revoke API tokens, using
 - **WHEN** user 1 opens the API tokens page
 - **THEN** existing tokens are listed and the page offers controls to create a new token and revoke existing ones
 
+#### Scenario: Create and recognise a read-only token
+- **WHEN** user 1 creates a token with the "Read-only" box ticked (off by default)
+- **THEN** it is created with `readOnly`, the new-token box says it is read-only, it is marked "read-only" in the list, and the box is cleared
+
 ### Requirement: Admin app deployment wiring
 Adding the admin app SHALL include the deployment updates required for a new client app: a `admin.branam.us` virtual host in `Caddyfile` (static `client-admin/dist` with `/api/*` reverse-proxied to the backend), a local mapping in `Caddyfile.local` to port 6040, a `build:admin` step in `server-deploy.sh`, and a dev pane for `client-admin` in `dev-local.sh`.
 

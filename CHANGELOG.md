@@ -4,6 +4,7 @@
 
 ### Added
 
+- Admin (tw-sny4): the API Tokens page can create a read-only token (a "Read-only" checkbox), and marks read-only tokens in the list.
 - Xmas (tw-kcpy): a wait after wrong answers to a puzzle's typed question (15s, 30s, 30s, then 1 minute, from the 3rd wrong one; starts over 5 minutes after the last answer), with a countdown on the page. None in Easier mode.
 - Xmas: Clues and puzzles shows "Puzzle N unlocked" for a story puzzle that is ready to solve, with who else has solved it; the admin sets when each one opens (tw-hkn3).
 - Xmas (tw-bh3b): a typed question can be shown before it takes answers (`answerFrom` on the clue API and the Clues screen); until then players see when they can answer, and an answer is refused without counting. Migration 0081.

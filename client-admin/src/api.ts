@@ -46,6 +46,7 @@ export interface ApiToken {
   label: string
   createdAt: string
   expiresAt: string
+  readOnly: boolean
 }
 
 export interface VersionInfo {
@@ -116,10 +117,10 @@ export const api = {
 
   tokens: {
     list: () => req<ApiToken[]>('/api/auth/tokens'),
-    create: (label: string, days: number) =>
-      req<{ id: number; label: string; expiresAt: string; token: string }>('/api/auth/tokens', {
+    create: (label: string, days: number, readOnly: boolean) =>
+      req<{ id: number; label: string; expiresAt: string; readOnly: boolean; token: string }>('/api/auth/tokens', {
         method: 'POST',
-        body: JSON.stringify({ label, days }),
+        body: JSON.stringify({ label, days, readOnly }),
       }),
     revoke: (id: number) => req<void>(`/api/auth/tokens/${id}`, { method: 'DELETE' }),
   },
