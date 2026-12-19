@@ -13,7 +13,7 @@ related: []
 
 ## The ask
 
-On the admin site's Backups page, show the last 5 scheduled backups: when each completed and whether it worked. Low priority. Filed by advisor xmas for the human, 2026-12-19.
+On the admin site's Backups page, show the last 5 scheduled backups that had changes and the last run with none: when each completed and whether it worked. Low priority. Filed by advisor xmas for the human, 2026-12-19.
 
 ### The human's words, 2026-12-19 (verbatim)
 
@@ -21,16 +21,28 @@ On the admin site's Backups page, show the last 5 scheduled backups: when each c
 
 ("TrapWeb" is track-web.)
 
+Clarified by the human the same day (verbatim):
+
+> And just to clarify, I want to know. I'd like to see two things:
+>
+> 1. I want to see the most recent 5 backups that had changes, really.
+> 2. Maybe one most recent with no change.
+
 ### What is there today
 
-There is no list of scheduled runs. Each run overwrites `exports/backup/` and commits it only when the data changed (`scheduledBackupAndPush` in `src/lib/backup.ts`); a run with no change, or a failed one, leaves nothing but a line in the cron log. So runs must be recorded from now on.
+Each run overwrites `exports/backup/` and commits it only when the data changed (`scheduledBackupAndPush` in `src/lib/backup.ts`). So the runs with changes are already in the `exports/` git history ("chore: db backup <time>"), but a run with no change, or a failed one, leaves nothing but a line in the cron log.
 
 ### What to build
 
-- Record every scheduled run, from cron and from the page's "Run scheduled backup" button: when it finished, and the outcome: pushed, no changes, or failed with its error message. One place in `src/lib/backup.ts` does it, so both callers are covered; a failed run still fails as it does today.
-- Keep the record in a small file beside the backups, not in a database table: a table would change the data on every run (so every backup would differ), and a restore would overwrite it. It must stay out of `exports/backup/` and never stop the backup if it can't be written. Keep only what is needed, e.g. the last 50 runs.
-- The Backups page's "Scheduled backup" section lists the 5 most recent, newest first: the time in US Eastern and a clear mark: "OK, pushed", "OK, no changes", or "Failed" in red with the message. With none recorded yet: "No scheduled backups recorded yet." The restore button there stays.
-- The admin API returns the list (user 1 only, like the rest).
+The Backups page's "Scheduled backup" section shows, times in US Eastern:
+
+1. **The 5 most recent backups that had changes**, newest first, read from the `exports/` git history, so past ones show from the first day. Each says whether it reached the remote: "OK, pushed" or "Not pushed" in red.
+2. **The most recent run with no changes**, on one line: "Last checked, no changes: <time>".
+3. **The last run, if it failed**: "Failed" in red with its time and error message, until a later run works.
+
+- 2 and 3 need recording from now on, for cron and the page's "Run scheduled backup" button alike, in one place in `src/lib/backup.ts`. Keep them in a small file beside the backups, not in a database table (a table would change the data on every run, and a restore would overwrite it). Keep it out of `exports/backup/`. Failing to write it never stops the backup, and a failed run still fails as it does today.
+- With nothing to show yet, say so. The restore button there stays.
+- The admin API returns all of it (user 1 only, like the rest).
 
 ### Out of scope
 
@@ -38,5 +50,5 @@ Choosing an older scheduled backup to restore, alerts for a failed backup, and c
 
 ### Done when
 
-- Tests: pushed, no changes, failed (push refused), more than 5 runs, an unwritable or damaged record file.
+- Tests: more than 5 backups with changes, one committed but not pushed, a run with no changes, a failed run then a good one, no git history, an unwritable or damaged record file.
 - The admin-backup-restore spec, `openapi.yaml` and `llm-context.md` updated. On dev; to production with a later release.
