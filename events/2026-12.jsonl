@@ -526,3 +526,6 @@
 {"actor":"external:advisor/xmas","at":"2026-12-19T20:46:24.385686Z","from":"pending","task":"tw-nd2c","to":"open"}
 {"actor":"human","at":"2026-12-19T20:53:06.053Z","from":"","task":"tw-kcpy","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-19T20:53:08.258228Z","from":"pending","task":"tw-kcpy","to":"open"}
+{"actor":"agent:manager-19","at":"2026-12-19T20:56:25.945503Z","from":"open","task":"tw-nd2c","to":"planned"}
+{"actor":"agent:manager-19","at":"2026-12-19T20:56:26.382643Z","from":"open","task":"tw-ebmj","to":"planned"}
+{"actor":"agent:manager-19","at":"2026-12-19T20:56:26.728963Z","from":"open","task":"tw-y5ge","to":"planned"}
