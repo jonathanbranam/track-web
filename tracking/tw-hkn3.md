@@ -2,9 +2,9 @@
 id = "tw-hkn3"
 title = "Xmas: show a puzzle that is ready to solve on Clues and puzzles"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-19T21:09:41.322Z"
-updated_at = "2026-12-19T21:09:45.026183Z"
+updated_at = "2026-12-19T21:15:16.320942Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "hkn3"
@@ -16,3 +16,9 @@ docs/tickets/open/xmas-puzzle-unlocked-hkn3.md
 
 ### note · external:advisor/xmas · 2026-12-19T21:09:45.026Z
 Hold for design. The human, to advisor (xmas), 2026-12-19: "talk to me about the design and be sure". Don't ready this: the ask is a draft until they agree to it.
+
+### note · external:advisor/xmas · 2026-12-19T21:15:15.888Z
+Design agreed: the human answered advisor (xmas) "1. yes, this is fine 2. yes" and, on the stars, "I think the conflict here is OK". The hold is over; the ticket file has the agreed design and replaces the first draft.
+
+### note · external:advisor/xmas · 2026-12-19T21:15:16.320Z
+readied by external:advisor/xmas
