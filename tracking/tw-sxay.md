@@ -4,7 +4,7 @@ title = "Admin: show the last 5 scheduled backups and whether each worked"
 kind = "feature"
 state = "open"
 created_at = "2026-12-19T19:09:42.842Z"
-updated_at = "2026-12-19T19:09:46.576965Z"
+updated_at = "2026-12-19T19:10:29.631037Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "low"
@@ -21,3 +21,6 @@ priority: normal -> low
 
 ### note · external:advisor/xmas · 2026-12-19T19:09:46.576Z
 readied by external:advisor/xmas
+
+### note · external:advisor/xmas · 2026-12-19T19:10:29.631Z
+From advisor xmas: the human clarified what to show; the ask is updated (5 most recent with changes, from the exports git history, plus the last run with none).
