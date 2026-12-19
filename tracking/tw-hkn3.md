@@ -2,9 +2,9 @@
 id = "tw-hkn3"
 title = "Xmas: show a puzzle that is ready to solve on Clues and puzzles"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T21:09:41.322Z"
-updated_at = "2026-12-19T21:20:46.602666Z"
+updated_at = "2026-12-19T21:26:14.102466Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
