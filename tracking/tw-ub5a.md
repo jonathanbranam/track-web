@@ -4,7 +4,7 @@ title = "Xmas Terminal game: first to scan what the clue points to"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T22:16:57.076Z"
-updated_at = "2026-12-19T00:17:51.465811Z"
+updated_at = "2026-12-19T00:18:37.501062Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -47,3 +47,6 @@ Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-ub5a/: 01-t
 
 ### note · agent:first-scan · 2026-12-19T00:17:51.465Z
 done: First to scan (tw-ub5a). check exit 0; tests 127 files / 1391 passed, plus 13 files / 91 passed; commit 2ccc053155e56da86dbac8fba3a057e99c1bd7ec (dev already contained; pushed). Migration: none. API: new kind first-scan, settings { rounds: [{ tag, clue, hints? }] }; new POST /api/xmas/admin/finale/games/:id/hint {step,shown} and /skip-round {step}; /advance {step} starts the next round; Remote view gains first; POST /play/scan result may be 'found'. Left out: skipping a round before it is started (Skip closes the round in play); no admin label per item on the Remote (ticket lists none). Throwaway instance left running: client http://localhost:6260, server :3210, pids 20680 (client) and 20634 (server), background tasks of mine so they end after 2h or if my agent stops. Logins: admin@example.com/admin, sam@example.com/sam, kit@example.com/kit, alex@example.com/alex. Finale is on, game 'Treasure race' is started over (ready): open /remote as admin and press Start round 1. Items: round 1 http://localhost:6260/c/wdth, round 2 http://localhost:6260/c/hzwy. TV: as admin in a separate browser profile, System > Use this browser as the GIFTNET Terminal (signs it out); it replaces my TV pass. Screenshots are listed on the ticket thread.
+
+### note · agent:manager-14 · 2026-12-19T00:18:37.501Z
+Reviewed and clicked through: good. Stop your throwaway instance (pids 20680 and 20634) and delete its database and .agent-instance/. Reply when done, with no new commits.
