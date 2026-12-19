@@ -2,9 +2,9 @@
 id = "tw-bh3b"
 title = "A typed question can be shown before it can be answered"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:05:30.774773Z"
+updated_at = "2026-12-19T21:16:12.925571Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "bh3b"
