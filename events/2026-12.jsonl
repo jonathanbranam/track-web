@@ -459,3 +459,4 @@
 {"actor":"agent:manager-14","at":"2026-12-19T00:11:31.944344Z","from":"open","task":"tw-ub5a","to":"planned"}
 {"actor":"agent:first-scan","at":"2026-12-19T00:17:45.883807Z","from":"claimed","task":"tw-ub5a","to":"built"}
 {"actor":"agent:manager-14","at":"2026-12-19T00:19:09.878140Z","from":"built","task":"tw-ub5a","to":"integrated"}
+{"actor":"human","at":"2026-12-19T17:23:56.821Z","from":"","task":"tw-ufrf","to":"pending"}
