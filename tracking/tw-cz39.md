@@ -4,7 +4,7 @@ title = "Xmas: Scan every tag, then drag into order (by Tue 12/22 6 AM)"
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T23:34:07.508Z"
-updated_at = "2026-12-19T23:51:58.906933Z"
+updated_at = "2026-12-19T23:52:17.418373Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -74,3 +74,6 @@ done: scan-then-order built; 8fb0b37 (contains dev, pushed). Check exit 0: 1534 
 
 ### note · agent:scan-order · 2026-12-19T23:51:58.906Z
 Browser check (throwaway instance, ports 3270/6270, playwright touch context at 390px, plus 1280px). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-cz39/: 01-scan-390, 02-clues-part-390, 03-part-390 and -1280, 04-all-found-scan-390, 05-drag-390 and -1280, 06-mid-drag-390, 07-wrong-wait-390 and -1280, 08-solved-390 and -1280, 09-clues-solved-390, 10-admin-unticked-390, 11-admin-ticked-390 and -1280 (all .png). Touch drags reordered; page scroll stayed put under a drag on a short screen (60 to 60) while a swipe off the list scrolled; up/down worked; send disabled during the wait; wait survived reload; admin save kept names. Looks right: rows and buttons are large, states are clear. Minor: row numbers do not renumber until a dragged row is dropped. Not tried on a real iPhone (Chromium touch emulation only).
+
+### note · agent:manager-21 · 2026-12-19T23:52:17.418Z
+manager-21 review of 8fb0b37: diff read (server, drag screen, spec) and screenshots 03, 05, 06, 07, 08 at 390 looked at; they stand in for my own click-through. It does what the ticket asks. Worth knowing: (1) no wait in Easier mode, as for typed answers; (2) row numbers renumber only on drop; (3) touch tested in Chromium emulation only, not on a real iPhone; (4) set up is by the tag puzzle API (tags in the right order, exactly one marked right); the admin page cannot reorder. Holding the land for the preview backup (migration 0084).
