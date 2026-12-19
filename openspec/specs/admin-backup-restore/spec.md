@@ -17,6 +17,32 @@ The system SHALL provide a user-1-only endpoint that runs the scheduled backup o
 - **WHEN** user 1 activates "Run scheduled backup" and the data is unchanged since the last backup
 - **THEN** the backup is written but no commit or push is made, and the app reports that there were no changes
 
+### Requirement: Record each scheduled run
+The system SHALL record, for every scheduled backup run (cron or the admin control), when it finished and whether it backed up changes, found none, or failed with an error. The record SHALL be a file in `exports/` outside `exports/backup/`, not a database table. A failure to write it SHALL NOT stop the backup, and a failed run SHALL still fail.
+
+#### Scenario: Record cannot be written
+- **WHEN** the record file is unwritable or damaged
+- **THEN** the backup runs as usual, and the damaged record reads as no run recorded
+
+### Requirement: Show scheduled backup history
+The system SHALL provide a user-1-only endpoint returning the most recent scheduled run and the 5 most recent scheduled backups, newest first. The admin app SHALL show them in two sections, "Most recent run" and "Recent backups", with times in US Eastern and failures in red with their message. Successful backups SHALL come from the `exports/` git history. A backup committed but not pushed SHALL show as failed ("Not pushed") until pushed. A run with no changes SHALL NOT be listed, and no run SHALL be listed twice.
+
+#### Scenario: Most recent run
+- **WHEN** user 1 opens the Backups page after a run
+- **THEN** "Most recent run" shows its finish time and "Changes backed up", "No changes", or "Failed" with the error
+
+#### Scenario: No run recorded
+- **WHEN** no run has been recorded yet
+- **THEN** "Most recent run" says so, and "Recent backups" still lists the backups in git history
+
+#### Scenario: Commit not pushed
+- **WHEN** a run commits the backup and the push fails
+- **THEN** that backup is listed once as failed, and as succeeded after a later run pushes it
+
+#### Scenario: Failure with no commit
+- **WHEN** a run fails before committing
+- **THEN** it is listed as failed with its error, also after a later run succeeds
+
 ### Requirement: Restore from the last scheduled backup
 The system SHALL provide a user-1-only endpoint that restores the database from the rolling scheduled backup folder (`exports/backup/`), reusing the existing import routine including its migration-compatibility check. The restore SHALL proceed only when the request explicitly confirms the action.
 

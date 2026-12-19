@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
-import { mkdtempSync, rmSync, existsSync, mkdirSync, writeFileSync } from 'fs'
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest'
+import { mkdtempSync, rmSync, existsSync, mkdirSync, writeFileSync, readFileSync, unlinkSync, renameSync } from 'fs'
+import { execFileSync } from 'child_process'
 import { join } from 'path'
 import { tmpdir } from 'os'
 import { setupTestDb } from '../test-utils/db'
@@ -10,6 +11,9 @@ import {
   listTimestampedBackups,
   restoreFromFolder,
   MigrationMismatchError,
+  scheduledBackupAndPush,
+  scheduledBackupHistory,
+  scheduledRunsFile,
 } from './backup'
 
 describe('backup module', () => {
@@ -89,5 +93,125 @@ describe('backup module', () => {
     expect(() => restoreFromFolder(folder)).toThrow(MigrationMismatchError)
     // With force it does not throw on the migration check.
     expect(() => restoreFromFolder(folder, { force: true })).not.toThrow()
+  })
+})
+
+describe('scheduled backup history', () => {
+  const { db, userRepo } = setupTestDb()
+  let root: string
+  let exportsDir: string
+  let remote: string
+  let minute = 0
+  let user = 0
+
+  const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: 'pipe' })
+
+  beforeEach(() => {
+    setDb(db)
+    root = mkdtempSync(join(tmpdir(), 'backup-history-'))
+    exportsDir = join(root, 'exports')
+    remote = join(root, 'remote.git')
+    git(root, 'init', '--bare', remote)
+    git(root, 'clone', remote, exportsDir)
+    git(exportsDir, 'config', 'user.email', 'test@example.com')
+    git(exportsDir, 'config', 'user.name', 'Test')
+    git(exportsDir, 'config', 'commit.gpgsign', 'false')
+    git(exportsDir, 'commit', '--allow-empty', '-m', 'init')
+    git(exportsDir, 'push', '-u', 'origin', 'HEAD')
+    process.env.BACKUP_DIR = exportsDir
+    vi.useFakeTimers({ toFake: ['Date'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    delete process.env.BACKUP_DIR
+    delete process.env.GIT_COMMITTER_DATE
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  /** Run the backup at the next minute; `change` alters the data first. */
+  function run(change = true) {
+    const at = new Date(Date.UTC(2026, 0, 1, 0, ++minute))
+    vi.setSystemTime(at)
+    process.env.GIT_COMMITTER_DATE = at.toISOString()
+    if (change) userRepo.upsert(`history-${++user}@example.com`, 'h')
+    scheduledBackupAndPush()
+    return at.toISOString()
+  }
+
+  // A remote that has moved away makes the push fail; moving it back fixes it.
+  const breakRemote = () => renameSync(remote, `${remote}.gone`)
+  const fixRemote = () => renameSync(`${remote}.gone`, remote)
+
+  it('lists the 5 most recent backups, newest first', () => {
+    const times = Array.from({ length: 7 }, () => run())
+    const { lastRun, recent } = scheduledBackupHistory()
+    expect(recent).toEqual(times.reverse().slice(0, 5).map(finishedAt => ({ finishedAt, ok: true })))
+    expect(lastRun).toEqual({ finishedAt: times[0], outcome: 'changed' })
+  })
+
+  it('records a run with no changes without listing it', () => {
+    const first = run()
+    const second = run(false)
+    const { lastRun, recent } = scheduledBackupHistory()
+    expect(lastRun).toEqual({ finishedAt: second, outcome: 'unchanged' })
+    expect(recent).toEqual([{ finishedAt: first, ok: true }])
+  })
+
+  it('lists an unpushed backup once as failed until a later run pushes it', () => {
+    const first = run()
+    breakRemote()
+    expect(() => run()).toThrow(/git push failed/)
+    expect(() => run(false)).toThrow(/git push failed/)
+    let history = scheduledBackupHistory()
+    expect(history.lastRun).toMatchObject({ outcome: 'failed', error: expect.stringContaining('git push failed') })
+    expect(history.recent).toHaveLength(2)
+    expect(history.recent[0]).toMatchObject({ ok: false, error: 'Not pushed' })
+    expect(history.recent[1]).toEqual({ finishedAt: first, ok: true })
+
+    fixRemote()
+    run(false)
+    history = scheduledBackupHistory()
+    expect(history.lastRun?.outcome).toBe('changed')
+    expect(history.recent.map(b => b.ok)).toEqual([true, true])
+  })
+
+  it('keeps a failed run that made no commit after a good one', () => {
+    const lock = join(exportsDir, '.git', 'index.lock')
+    writeFileSync(lock, '')
+    expect(() => run()).toThrow(/git add failed/)
+    unlinkSync(lock)
+    const good = run()
+    const { lastRun, recent } = scheduledBackupHistory()
+    expect(lastRun).toEqual({ finishedAt: good, outcome: 'changed' })
+    expect(recent).toHaveLength(2)
+    expect(recent[0]).toEqual({ finishedAt: good, ok: true })
+    expect(recent[1]).toMatchObject({ ok: false, error: expect.stringContaining('git add failed') })
+    // The record is beside the backups and never committed.
+    expect(git(exportsDir, 'ls-files')).not.toContain('scheduled-runs')
+    expect(existsSync(scheduledRunsFile())).toBe(true)
+  })
+
+  it('is empty with no git history', () => {
+    process.env.BACKUP_DIR = join(root, 'absent')
+    expect(scheduledBackupHistory()).toEqual({ lastRun: null, recent: [] })
+  })
+
+  it('reads a damaged record as empty and replaces it', () => {
+    writeFileSync(join(exportsDir, 'scheduled-runs.json'), '{ not json')
+    expect(scheduledBackupHistory()).toEqual({ lastRun: null, recent: [] })
+    run()
+    expect(JSON.parse(readFileSync(scheduledRunsFile(), 'utf-8')).lastRun.outcome).toBe('changed')
+  })
+
+  it('still backs up, or fails as before, when the record cannot be written', () => {
+    mkdirSync(scheduledRunsFile())
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const at = run()
+    expect(scheduledBackupHistory()).toEqual({ lastRun: null, recent: [{ finishedAt: at, ok: true }] })
+    breakRemote()
+    expect(() => run()).toThrow(/git push failed/)
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
   })
 })

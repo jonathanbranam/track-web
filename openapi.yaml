@@ -3909,6 +3909,44 @@ paths:
           description: Not an admin (userId must be 1)
 
   /api/admin/backups/scheduled:
+    get:
+      summary: The last scheduled run and the 5 most recent backups (admin only)
+      description: >-
+        Successful backups come from the exports/ git history; an unpushed commit
+        is failed with "Not pushed". The last run and failures that made no commit
+        come from exports/scheduled-runs.json. Runs with no changes are not in
+        `recent`.
+      operationId: adminScheduledBackupHistory
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Last run and recent backups, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lastRun, recent]
+                properties:
+                  lastRun:
+                    type: object
+                    nullable: true
+                    description: null until a run is recorded
+                    properties:
+                      finishedAt: { type: string, format: date-time }
+                      outcome: { type: string, enum: [changed, unchanged, failed] }
+                      error: { type: string }
+                  recent:
+                    type: array
+                    maxItems: 5
+                    items:
+                      type: object
+                      properties:
+                        finishedAt: { type: string, format: date-time }
+                        ok: { type: boolean }
+                        error: { type: string }
+        '401': { description: Not authenticated }
+        '403': { description: Not an admin }
     post:
       summary: Run the scheduled backup now (admin only)
       description: Rolling export to exports/backup/ plus git commit/push when changed.

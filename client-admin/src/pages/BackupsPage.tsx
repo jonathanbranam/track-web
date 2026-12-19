@@ -1,16 +1,74 @@
 import { useEffect, useState, useCallback } from 'react'
-import { api } from '../api'
+import { api, type ScheduledBackupHistory, type ScheduledRun } from '../api'
+
+const easternTime = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+
+const formatTime = (iso: string) => easternTime.format(new Date(iso))
+
+const OUTCOMES: Record<ScheduledRun['outcome'], { label: string; color: string }> = {
+  changed: { label: 'Changes backed up', color: 'text-green-400' },
+  unchanged: { label: 'No changes', color: 'text-gray-300' },
+  failed: { label: 'Failed', color: 'text-red-400' },
+}
+
+function ScheduledHistory({ history: { lastRun, recent } }: { history: ScheduledBackupHistory }) {
+  return (
+    <>
+      <h3 className="text-xs font-semibold uppercase text-gray-500 mb-1">Most recent run</h3>
+      {lastRun ? (
+        <div className="mb-4 text-sm">
+          <div className="flex justify-between gap-3">
+            <span>{formatTime(lastRun.finishedAt)}</span>
+            <span className={OUTCOMES[lastRun.outcome].color}>{OUTCOMES[lastRun.outcome].label}</span>
+          </div>
+          {lastRun.error && <p className="text-red-400 whitespace-pre-wrap break-words">{lastRun.error}</p>}
+        </div>
+      ) : (
+        <p className="mb-4 text-gray-500 text-sm">No run recorded yet.</p>
+      )}
+
+      <h3 className="text-xs font-semibold uppercase text-gray-500 mb-1">Recent backups</h3>
+      {recent.length === 0 ? (
+        <p className="mb-3 text-gray-500 text-sm">No scheduled backups yet.</p>
+      ) : (
+        <ul className="mb-3 divide-y divide-gray-800">
+          {recent.map((b, i) => (
+            <li key={i} className="py-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <span>{formatTime(b.finishedAt)}</span>
+                <span className={b.ok ? 'text-green-400' : 'text-red-400'}>{b.ok ? 'Succeeded' : 'Failed'}</span>
+              </div>
+              {b.error && <p className="text-red-400 whitespace-pre-wrap break-words">{b.error}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
 
 export default function BackupsPage() {
   const [timestamps, setTimestamps] = useState<string[]>([])
+  const [history, setHistory] = useState<ScheduledBackupHistory | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
   const refresh = useCallback(async () => {
     try {
-      const { backups } = await api.backups.listTimestamped()
+      const [{ backups }, scheduled] = await Promise.all([
+        api.backups.listTimestamped(),
+        api.backups.scheduledHistory(),
+      ])
       setTimestamps(backups)
+      setHistory(scheduled)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     }
@@ -27,10 +85,10 @@ export default function BackupsPage() {
     try {
       await fn()
       setMessage(label)
-      await refresh()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
+      await refresh()
       setBusy(false)
     }
   }
@@ -78,6 +136,7 @@ export default function BackupsPage() {
 
       <div className="mb-6">
         <h2 className="text-sm font-semibold text-gray-300 mb-2">Scheduled backup</h2>
+        {history && <ScheduledHistory history={history} />}
         <button onClick={restoreScheduled} disabled={busy}
           className="text-sm text-amber-300 hover:text-amber-200 disabled:opacity-60">
           Restore from last scheduled backup

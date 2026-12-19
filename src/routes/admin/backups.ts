@@ -6,6 +6,7 @@ import {
   listTimestampedBackups,
   restoreFromFolder,
   scheduledBackupAndPush,
+  scheduledBackupHistory,
   MigrationMismatchError,
   rollingBackupDir,
 } from '../../lib/backup'
@@ -23,6 +24,9 @@ export function createAdminBackupsRouter() {
       return c.json({ error: err instanceof Error ? err.message : String(err) }, 500)
     }
   })
+
+  // The last scheduled run and the 5 most recent backups.
+  router.get('/scheduled', (c) => c.json(scheduledBackupHistory()))
 
   // Restore from the last scheduled backup (exports/backup/).
   router.post('/scheduled/restore', async (c) => {

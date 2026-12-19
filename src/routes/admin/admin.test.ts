@@ -141,6 +141,14 @@ describe('admin routes', () => {
       expect(list.backups).toContain(folder)
     })
 
+    it('returns the scheduled backup history to user 1 only', async () => {
+      const res = await req('/api/admin/backups/scheduled', {}, adminCookie)
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ lastRun: null, recent: [] })
+      expect((await req('/api/admin/backups/scheduled', {}, nonAdminCookie)).status).toBe(403)
+      expect((await req('/api/admin/backups/scheduled')).status).toBe(401)
+    })
+
     it('restore requires confirmation', async () => {
       const list = await (await req('/api/admin/backups/timestamped', {}, adminCookie)).json() as { backups: string[] }
       const name = list.backups[0]

@@ -54,12 +54,24 @@ export interface VersionInfo {
   buildTime: string | null
 }
 
+export interface ScheduledRun {
+  finishedAt: string
+  outcome: 'changed' | 'unchanged' | 'failed'
+  error?: string
+}
+
+export interface ScheduledBackupHistory {
+  lastRun: ScheduledRun | null
+  recent: { finishedAt: string; ok: boolean; error?: string }[]
+}
+
 export const api = {
   deploy: () => req<void>('/api/admin/deploy', { method: 'POST' }),
   version: () => req<VersionInfo>('/api/version'),
 
   backups: {
     runScheduled: () => req<{ folder: string; pushed: boolean }>('/api/admin/backups/scheduled', { method: 'POST' }),
+    scheduledHistory: () => req<ScheduledBackupHistory>('/api/admin/backups/scheduled'),
     restoreScheduled: () =>
       req<{ restored: boolean }>('/api/admin/backups/scheduled/restore', {
         method: 'POST',
