@@ -1,0 +1,18 @@
++++
+id = "tw-2ese"
+title = "Xmas: a per-player setting to type a tag's ID instead of scanning it"
+kind = "feature"
+state = "open"
+created_at = "2026-12-19T18:39:01.641Z"
+updated_at = "2026-12-19T18:39:04.425464Z"
+created_by = "external:advisor/xmas"
+watchers = ["external:aide"]
+ticket = "2ese"
++++
+
+docs/tickets/open/xmas-type-tags-2ese.md
+
+## Thread
+
+### note · external:advisor/xmas · 2026-12-19T18:39:04.425Z
+readied by external:advisor/xmas
