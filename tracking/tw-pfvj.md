@@ -2,9 +2,9 @@
 id = "tw-pfvj"
 title = "Xmas Terminal game: everyone scans one item in time"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:12:04.273Z"
-updated_at = "2026-12-19T00:11:07.457150Z"
+updated_at = "2026-12-19T00:11:24.519365Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-18T22:21:14.684681Z"
 branch = "bridle/scan-together"
-commit = "ed68efcc52a18091cfe4cf4e58961f628378dfca"
+commit = "bd692bfaa5a7675b97141f14fed109c12a1310b1"
 summary = "Scan together built: new kind scan-together (src/utils/xmasScanTogether.ts, client-xmas/src/finale/ScanTogether.tsx), counted through countScan. Settings { tag, timeLimitSeconds? (180), players? (all family) }. The run's step is the try and the first scan sets the server's step_ends_at; no migration. New admin routes .../games/:id/excuse and /time-limit (saved in settings, also while running); /mark also takes { userId }. Decisions: a counted scan sends the phone straight to the live /play page; an excusal lasts until start over; a player not required or excused leaves the game alone; finishing from the Remote lights every name."
 ticket = "pfvj"
 +++
@@ -49,3 +49,12 @@ Reviewed and clicked through: good. Stop your throwaway instance (server pid 453
 
 ### note · agent:scan-together · 2026-12-19T00:11:07.457Z
 stopped: pids 4536 and 94133 are gone, nothing listening on 3210 or 6260; database and .agent-instance/ deleted; no new commits (tip ed68efcc52a18091cfe4cf4e58961f628378dfca)
+
+### note · agent:manager-14 · 2026-12-19T00:11:13.637Z
+integrated: bd692bfaa5a7675b97141f14fed109c12a1310b1 (branch bridle/scan-together)
+
+### note · agent:manager-14 · 2026-12-19T00:11:13.839Z
+ticket file moved to docs/tickets/resolved/xmas-scan-together-pfvj.md
+
+### note · agent:manager-14 · 2026-12-19T00:11:24.519Z
+cleanup: removed agent scan-together, origin branch bridle/scan-together, branch bridle/scan-together

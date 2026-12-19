@@ -2,9 +2,9 @@
 id = "tw-ub5a"
 title = "Xmas Terminal game: first to scan what the clue points to"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:16:57.076Z"
-updated_at = "2026-12-18T22:50:09.068951Z"
+updated_at = "2026-12-19T00:11:31.944344Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"

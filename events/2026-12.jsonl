@@ -455,3 +455,5 @@
 {"actor":"agent:manager-14","at":"2026-12-18T23:54:10.048633Z","from":"built","task":"tw-uxsn","to":"integrated"}
 {"actor":"agent:manager-14","at":"2026-12-18T23:54:26.035633Z","from":"open","task":"tw-pfvj","to":"planned"}
 {"actor":"agent:scan-together","at":"2026-12-19T00:09:46.769021Z","from":"claimed","task":"tw-pfvj","to":"built"}
+{"actor":"agent:manager-14","at":"2026-12-19T00:11:13.637549Z","from":"built","task":"tw-pfvj","to":"integrated"}
+{"actor":"agent:manager-14","at":"2026-12-19T00:11:31.944344Z","from":"open","task":"tw-ub5a","to":"planned"}
