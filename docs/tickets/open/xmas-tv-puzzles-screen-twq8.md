@@ -31,6 +31,8 @@ And on the Clues panel, after the human sent photos of the TV (two of three clue
 
 > Yeah, the cutoff is a little annoying there. If you can find a way to fix that or make it a little bit better, maybe a smaller font.
 
+> Also, yes. Go ahead and try to fix the layout and font sizing issues that you see.
+
 ### Today
 
 `client-xmas/src/terminal/Board.tsx` turns three panels every 20 seconds and takes no input; `src/routes/xmasTerminal.ts` builds the board from an allow-list, with nothing about story puzzles.
@@ -65,13 +67,15 @@ Only the status board (`client-xmas/src/terminal/Board.tsx`). The finale's TV sc
 - If the three newest still don't fit, show fewer, newest first, rather than cutting one. Only a single text too long for the whole box may be cut.
 - Check with the longest clue texts on the preview.
 
-It looks right on the TV now (the human: "the giftnet terminal looks great on the TV"), so don't change the scaling, or the other panels' layout beyond this. No migration. Update the spec ("GIFTNET Terminal", which says it takes no input) and `openapi.yaml`.
+**4. Use the empty space.** In the human's photos (a 16:9 Sony TV, six family members) the bottom quarter to third of these boxes is empty: Leaderboard, "Solved today" and Gifts registered. Let their rows grow to fill the box: bigger text and more space between rows, the same in both boxes of a screen. With more rows (8 people, 5 daily games) they shrink back to today's size, never cut off or overlapping. The calendar and the header are right as they are.
+
+The board looks good on the TV now (the human: "the giftnet terminal looks great on the TV"), so keep its look, and don't change how it scales to the window. No migration. Update the spec ("GIFTNET Terminal", which says it takes no input) and `openapi.yaml`.
 
 ### Done when
 
 - Server tests: a puzzle unlocked for only one member counts; one unlocked for nobody is absent; solves show for the right people; no name, clue, question or solution of any puzzle in the response.
 - Tests for next, previous, wrapping, the 60 seconds after a change by hand, pause and play, the turns starting again after 5 minutes, and changing screens while paused.
-- Screenshots at 1920x1080 and 1280x720 of the new screen with the buttons, playing and paused, with 3 and with 8 puzzles, of the Clues panel with three long texts, and of one other panel.
+- Screenshots at 1920x1080 and 1280x720 of the new screen with the buttons, playing and paused, with 3 and with 8 puzzles, of the Clues panel with three long texts, of the leaderboard and gifts panels with six people and with eight, before and after.
 - On dev and the preview, data kept. To production on the human's go.
 
 Build this before the takeover ticket (tw-xjg4), which also changes the TV.
