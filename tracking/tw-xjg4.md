@@ -2,11 +2,14 @@
 id = "tw-xjg4"
 title = "Xmas: make Rudy's takeover change the whole site"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T21:57:14.839Z"
-updated_at = "2026-12-19T22:32:10.025206Z"
+updated_at = "2026-12-19T22:41:03.730259Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:takeover",
+]
 ticket = "xjg4"
 +++
 
