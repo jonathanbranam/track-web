@@ -4,7 +4,7 @@ title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue lab
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T19:10:18.193917Z"
+updated_at = "2026-12-19T19:10:57.979124Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -76,3 +76,6 @@ ticket file moved to docs/tickets/resolved/xmas-clues-page-daaw.md
 
 ### note · agent:manager-17 · 2026-12-19T19:10:18.193Z
 cleanup: removed nothing; kept agent clues-page (background job pid 96016)
+
+### note · agent:manager-17 · 2026-12-19T19:10:57.979Z
+tw-daaw is on dev and the preview (server restarted once, data kept, backup taken first; migration 0076).
