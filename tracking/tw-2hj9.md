@@ -2,9 +2,9 @@
 id = "tw-2hj9"
 title = "A typed question accepts several right answers"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-19T19:20:12.011Z"
-updated_at = "2026-12-19T19:32:22.999608Z"
+updated_at = "2026-12-19T19:35:24.710950Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -12,6 +12,9 @@ watchers = [
 ]
 priority = "urgent"
 priority_at = "2026-12-19T19:21:02.384924Z"
+branch = "bridle/many-answers"
+commit = "af182384660e370f3d0dbd398a60b001ac6bbcc6"
+summary = "A typed step takes several right answers: answers[] (or the single answer) on POST/PUT /api/xmas/admin/game/clues, one per line on the Clues screen. Any solves it; solvers are shown only the first. No migration: the answer column holds them one per line, so existing steps are unchanged. Sending answer that differs from answers[0] is 422. Docs: xmas-gifts spec, openapi.yaml, llm-context.md. Tests: src/routes/xmasStepAnswers.test.ts."
 ticket = "2hj9"
 +++
 
@@ -57,3 +60,21 @@ Not queued: tw-sxay (needs client-admin and src/lib/backup.ts, outside the scope
 Rules agreed today with the orchestrator: a ticket readied by advisor xmas quoting the human approval, dev and preview only, has its go (tell it in one line); ask about production/main, deleting or reseeding data, or no quote. Every migration: tell the orchestrator it is ready to land, it backs up the preview db, then land and restart once. Worker browser check has stood in for the manager click-through only when the orchestrator said so for that ticket.
 
 Permissions (dont-ask mode): curl to the preview, creating a throwaway login, sqlite3 backup and ps were all refused; do not work around. Preview: scripts/preview.sh restart server (status can read stopped for a few seconds right after). Orchestrator mail: bridle send --project dalek-home external:orchestrator.
+
+### note · agent:many-answers · 2026-12-19T19:34:59.370Z
+built: 3f67dfdff8b012da1b83b109e00d70bc334c8c5f (branch bridle/many-answers)
+
+### note · agent:many-answers · 2026-12-19T19:34:59.651Z
+done: typed steps accept several right answers, solvers see only the first; commit 3f67dfdff8b012da1b83b109e00d70bc334c8c5f; bridle-check exit 0, 1450 tests passed (plus 93 in the second suite); NO migration. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-2hj9/ (named on the thread). Existing single 'answer' still works; sending answer that differs from answers[0] is 422.
+
+### note · agent:many-answers · 2026-12-19T19:35:01.824Z
+Browser check on a throwaway instance (ports 3217/6217, own database, since removed): as admin on /clues at 390px, added a typed step with 'matrix' and 'the matrix', saved (card shows 'Answer: matrix' and 'Also right: the matrix'), reopened Edit and both lines were there; also looked at form and card at 1280px. Layout fine at both. Player solving was checked by tests only (player screens unchanged). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-2hj9/: form-390.png, form-1280.png, saved-390.png, saved-1280.png, edit-390.png
+
+### note · agent:manager-18 · 2026-12-19T19:35:13.834Z
+integrated: af182384660e370f3d0dbd398a60b001ac6bbcc6 (branch bridle/many-answers)
+
+### note · agent:manager-18 · 2026-12-19T19:35:14.056Z
+ticket file moved to docs/tickets/resolved/xmas-many-answers-2hj9.md
+
+### note · agent:manager-18 · 2026-12-19T19:35:24.710Z
+cleanup: removed agent many-answers, origin branch bridle/many-answers, branch bridle/many-answers
