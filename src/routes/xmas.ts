@@ -23,6 +23,7 @@ import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
 import { addXmasTerminalRoutes } from './xmasTerminal'
 import { addXmasTagRoutes } from './xmasTags'
+import { addXmasMysteryRoutes } from './xmasMysteries'
 import { addXmasFinaleRoutes } from './xmasFinale'
 import { addXmasFinalePlayRoutes, playsFinale } from './xmasFinalePlay'
 
@@ -160,12 +161,18 @@ export function createXmasRouter(
 
   const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
 
+  // Whatever a request changed, any solve it made is recorded. Reading writes none.
+  router.use('*', async (c, next) => {
+    await next()
+    if (c.req.method !== 'GET') xmasRepo.mysteries.sync()
+  })
+
   // ── Player routes: responses carry nothing about any gift (the present routes
   // in ./xmasPresents, for unlocked presents, are the exception) ──
 
   // Unless the games are on (not before launch, nor in the opening phase), players
   // (and the admin viewing as one) are refused every game and clue route. Must be registered before those routes.
-  for (const path of ['/words/*', '/connections/*', '/snowflakes/*', '/game/*', '/calendar/*', '/boards/*']) {
+  for (const path of ['/words/*', '/connections/*', '/snowflakes/*', '/game/*', '/calendar/*', '/boards/*', '/solved/*']) {
     router.use(path, async (c, next) => {
       const asPlayer = c.get('userId') !== 1 || viewedPlayer(c) !== undefined
       if (asPlayer && !isLive()) return c.json({ error: 'Not open yet' }, 403)
@@ -250,6 +257,7 @@ export function createXmasRouter(
   addXmasTerminalRoutes(router, xmasRepo, sessionRepo, game)
   addXmasTagRoutes(router, xmasRepo, viewedPlayer, game.world)
   addXmasFinaleRoutes(router, xmasRepo)
+  addXmasMysteryRoutes(router, xmasRepo, viewedPlayer, game.world)
 
   router.get('/admin/system', (c) =>
     // `devToday` is there (null or a date) only in development: the page shows its control by it.

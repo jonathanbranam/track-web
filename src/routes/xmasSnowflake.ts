@@ -7,10 +7,12 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasPlayer, XmasSnowflake } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
+import { clueSorting } from '../utils/xmasMysteries'
 import { xmasNow } from '../utils/xmasClock'
 import { isBlizzard, snowflakeDictionaryWords, snowflakeFault, snowflakeScore, snowflakeSolvingIndex, SNOW_MIN_LENGTH } from '../utils/xmasSnowflake'
 import { sharedAt } from '../utils/xmasGame'
 import { xmasDate } from '../utils/xmasDay'
+import { snowClueId } from './xmasClueList'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const lower = z.string().trim().toLowerCase()
@@ -170,6 +172,7 @@ export function addXmasSnowflakeRoutes(
     const who = player(c)
     if (!who) return notPlayer(c)
     const seen = repo.listSeen(who.userId)
+    const { moved } = clueSorting(xmasRepo, who.userId)
     const unseen = (date: string, kind: 'puzzle' | 'clue') => !seen.some((m) => m.date === date && m.kind === kind)
     const puzzles = repo.listPuzzles().filter(isReleased).map((puzzle) => {
       const s = snowStandingOf(xmasRepo, puzzle, who.userId)
@@ -183,7 +186,7 @@ export function addXmasSnowflakeRoutes(
         started,
         solved: s.solvedAt !== null,
         newPuzzle: !started && !s.hinted && unseen(puzzle.date, 'puzzle'),
-        newClue: s.clue !== null && unseen(puzzle.date, 'clue'),
+        newClue: !moved.has(`snowflake:${snowClueId(puzzle.date)}`) && s.clue !== null && unseen(puzzle.date, 'clue'),
       }
     })
     return c.json({ puzzles })

@@ -108,6 +108,9 @@ export const TABLE_NAMES = [
   'xmas_puzzle_tags',
   'xmas_tag_opens',
   'xmas_tag_seen',
+  'xmas_mysteries',
+  'xmas_mystery_clues',
+  'xmas_mystery_solves',
 ] as const
 
 type Migration = {
@@ -1619,6 +1622,48 @@ export const MIGRATIONS: Migration[] = [
     id: '0074_xmas_finale_step_time',
     up: (db) => {
       db.exec(`ALTER TABLE xmas_finale_runs ADD COLUMN step_ends_at TEXT`)
+    },
+  },
+  {
+    // The story's puzzles ("mysteries" in code, to keep them apart from the
+    // daily games): their clues and who solved each when. Makes Puzzle 1, solved
+    // by a family member's first present scan, with the solves there are so far.
+    id: '0075_xmas_mysteries',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_mysteries (
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          name          TEXT NOT NULL,
+          note          TEXT NOT NULL DEFAULT '',
+          solution_type TEXT NOT NULL CHECK (solution_type IN ('scan', 'tag', 'step', 'admin')),
+          solution_id   INTEGER
+        );
+        CREATE TABLE xmas_mystery_clues (
+          mystery_id INTEGER NOT NULL REFERENCES xmas_mysteries(id) ON DELETE CASCADE,
+          source     TEXT NOT NULL CHECK (source IN ('word', 'connections', 'snowflake', 'hunt', 'tag')),
+          source_id  INTEGER NOT NULL,
+          PRIMARY KEY (mystery_id, source, source_id)
+        );
+        CREATE TABLE xmas_mystery_solves (
+          mystery_id INTEGER NOT NULL REFERENCES xmas_mysteries(id) ON DELETE CASCADE,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          solved_at  TEXT NOT NULL,
+          how        TEXT NOT NULL CHECK (how IN ('scan', 'tag', 'step', 'admin')),
+          PRIMARY KEY (mystery_id, user_id)
+        );
+      `)
+      const id = db.prepare(`INSERT INTO xmas_mysteries (name, solution_type) VALUES ('How to register gifts', 'scan')`).run()
+        .lastInsertRowid
+      // The family as the xmas app finds it: the admin's own scans make no solve.
+      db.prepare(
+        `INSERT INTO xmas_mystery_solves (mystery_id, user_id, solved_at, how)
+         SELECT ?, user_id, MIN(scanned_at), 'scan' FROM xmas_scans
+          WHERE user_id != 1 AND user_id IN (
+            SELECT user_id FROM group_members WHERE group_id = (
+              SELECT id FROM groups WHERE lower(trim(name)) IN ('branams', 'branam')
+               ORDER BY created_by_user_id = 1 DESC, lower(trim(name)) = 'branams' DESC, id LIMIT 1))
+          GROUP BY user_id`
+      ).run(id)
     },
   },
 ]

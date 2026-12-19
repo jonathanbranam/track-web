@@ -295,7 +295,40 @@ export interface TagPuzzle extends Omit<TagPuzzleInput, 'tags'> {
   tags: AdminPuzzleTag[]
 }
 
+/** A story puzzle ("mystery" in code; the daily games are the other "puzzles"). */
+export type ClueRef = { source: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'; id: number }
+export type Solution = { type: 'scan' } | { type: 'admin' } | { type: 'tag'; id: number } | { type: 'step'; id: number }
+
+export interface MysteryInput {
+  name: string
+  note: string
+  solution: Solution
+  clues: ClueRef[]
+}
+
+export interface Mystery extends Omit<MysteryInput, 'clues'> {
+  id: number
+  /** Null when what solved it has been deleted. */
+  solutionLabel: string | null
+  clues: (ClueRef & { label: string })[]
+  players: { userId: number; name: string; solvedAt: string | null; how: Solution['type'] | null }[]
+}
+
+export interface Mysteries {
+  puzzles: Mystery[]
+  clueOptions: (ClueRef & { label: string })[]
+  solutionOptions: { solution: Solution; label: string }[]
+}
+
 export const adminApi = {
+  mysteries: () => request<Mysteries>('/mysteries'),
+  saveMystery: (id: number | null, puzzle: MysteryInput) =>
+    id === null
+      ? request<Mysteries & { id: number }>('/mysteries', 'POST', puzzle)
+      : request<Mysteries & { id: number }>(`/mysteries/${id}`, 'PUT', puzzle),
+  deleteMystery: (id: number) => request<Mysteries>(`/mysteries/${id}`, 'DELETE'),
+  markSolved: (id: number, userId: number | 'family') => request<Mysteries>(`/mysteries/${id}/solved`, 'POST', { userId }),
+  unmarkSolved: (id: number, userId: number) => request<Mysteries>(`/mysteries/${id}/solved/${userId}`, 'DELETE'),
   clueTags: () => request<{ tags: ClueTag[] }>('/clue-tags'),
   newClueTag: () => request<ClueTag>('/clue-tags', 'POST'),
   clueTagById: (publicId: string) => request<ClueTag>(`/clue-tags/${encodeURIComponent(publicId)}`),

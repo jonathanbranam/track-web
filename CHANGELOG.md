@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas story puzzles: each player's solves are recorded with their time, and a solved puzzle gets its own page holding its clues, which leave My clues. New screen Story puzzles, API `/api/xmas/admin/mysteries` and `GET /api/xmas/solved/:id`; migration 0075 makes "How to register gifts", solved by a first present scan (tw-dgjz).
 - Xmas finale: First to scan, a game of one or more rounds where a clue shows on the TV and phones and the first player to scan what it points to wins a point. The Remote starts each round, shows hints and can skip a round. New `POST /api/xmas/admin/finale/games/:id/hint` and `/skip-round` (tw-ub5a).
 - Xmas finale: Scan together, a game where everyone scans one gift or clue tag within a time limit that the first scan starts, with each name lighting up and a countdown on the TV and phones. The Remote can change the limit, mark or excuse a player. New `POST /api/xmas/admin/finale/games/:id/excuse` and `/time-limit`; `/mark` also takes `{ userId }` (tw-pfvj).
 - Xmas finale: Scan in order, a game where the family opens a set of gift or clue tags in the right order, with a row of lights on the TV and phones and a "Mark the next item done" button on the Remote. New `POST /api/xmas/play/scan` and `POST /api/xmas/admin/finale/games/:id/mark` (tw-uxsn).

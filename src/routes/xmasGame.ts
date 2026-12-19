@@ -9,6 +9,8 @@ import type { AppEnv } from '../types'
 import { clueState, normalizeAnswer, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate } from './xmasClueList'
+import { openClues, solvedList } from './xmasMysteries'
+import { clueSorting } from '../utils/xmasMysteries'
 
 const optional = (max: number) => z.string().trim().max(max).nullish()
 const clueSchema = z.object({
@@ -99,6 +101,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       const gameFor = (userId: number) => {
         const w = world()
         const seen = repo.listSeen(userId)
+        const { moved } = clueSorting(xmasRepo, userId)
         const clues = w.clues.flatMap((clue) => {
           const state = clueState(w, clue, userId)
           if (!state) return []
@@ -111,7 +114,8 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
             prompt: clue.kind === 'step' ? (clue.prompt ?? PLACEHOLDER_TEXT) : null,
             text: open ? (clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT) : null,
             openBox: box?.paper ?? null,
-            isNew: !clue.used && !seen.some((s) => s.clueId === clue.id && s.state === state),
+            isNew:
+              !clue.used && !(open && moved.has(`hunt:${clue.id}`)) && !seen.some((s) => s.clueId === clue.id && s.state === state),
           }
         })
 
@@ -134,7 +138,8 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         return {
           progress: { ...progress(w.presents, w.family), startPercent: w.settings.startPercent, started: w.started },
           clues,
-          received: receivedClues(xmasRepo, w, userId),
+          received: openClues(xmasRepo, userId, receivedClues(xmasRepo, w, userId)),
+          solved: solvedList(xmasRepo, userId),
           leaderboard: {
             players,
             familyScans: players.reduce((sum, p) => sum + p.scans, 0),
@@ -191,7 +196,11 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         const { answer } = c.req.valid('json')
         repo.addAttempt(clue.id, who.userId, answer)
         const correct = !!clue.answer && normalizeAnswer(answer) === normalizeAnswer(clue.answer)
-        if (correct) repo.addFinds(clue.id, [who.userId], 'answer')
+        if (correct) {
+          repo.addFinds(clue.id, [who.userId], 'answer')
+          // Before the answer is built, so a solved puzzle shows in it.
+          xmasRepo.mysteries.sync()
+        }
         return c.json({ correct, game: gameFor(who.userId) })
       })
 

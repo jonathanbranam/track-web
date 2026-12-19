@@ -7004,7 +7004,9 @@ paths:
         `clues` are the hunt's unlocked clues and open steps. `received` lists every clue the player has,
         newest first: `{ source: word|connections|snowflake|hunt|tag, id (a Snowflake's date as YYYYMMDD), label, receivedAt, prompt, answer, text, openBox,
         link, used, isNew }`. `answer` (and a step's `prompt`) is null unless the player solved it.
-        A used clue is never new.
+        A used clue is never new. `received` leaves out clues whose story puzzles the player has all
+        solved, and `used` is false for any clue of a story puzzle. `solved` lists the story puzzles
+        the player has solved, newest first: `{ id, name, solvedAt }`.
       parameters:
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:
@@ -7375,6 +7377,141 @@ paths:
       responses:
         "200": { description: "ok" }
         "404": { description: "No such clue tag" }
+  /api/xmas/solved/{id}:
+    get:
+      tags: [Xmas]
+      summary: 'A story puzzle the player has solved: when, its reward and its clues'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200': { description: "{ name, solvedAt, reward: [clue], clues: [clue] }, clues shaped as `received` in GET /api/xmas/game" }
+        '403': { description: Not open yet }
+        '404': { description: "No such puzzle, or not solved by this player" }
+  /api/xmas/admin/mysteries:
+    get:
+      summary: List story puzzles with who solved each, and what can be a clue or solution
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "{ puzzles: [{ id, name, note, solution, solutionLabel, clues: [{ source, id, label }], players: [{ userId, name, solvedAt, how }] }], clueOptions: [{ source, id, label }], solutionOptions: [{ solution, label }] }" }
+    post:
+      summary: Create a story puzzle; earlier solves are filled in
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              additionalProperties: false
+              properties:
+                name: { type: string, description: "Players see it once they have solved it" }
+                note: { type: string, description: "Admin only" }
+                solution:
+                  type: object
+                  required: [type]
+                  description: "One of solutionOptions; left out on POST means admin"
+                  properties:
+                    type: { type: string, enum: [scan, admin, tag, step] }
+                    id: { type: integer, description: "tag: the tag puzzle; step: the hunt clue" }
+                clues:
+                  type: array
+                  items:
+                    type: object
+                    required: [source, id]
+                    properties:
+                      source: { type: string, enum: [word, connections, snowflake, hunt, tag] }
+                      id: { type: integer, description: "A Snowflake's is its date as YYYYMMDD" }
+      responses:
+        "201": { description: "{ id, puzzles, clueOptions, solutionOptions }" }
+        "422": { description: "Invalid body, unknown clue or solution" }
+  /api/xmas/admin/mysteries/{id}:
+    put:
+      summary: Change a story puzzle; note, solution and clues left out stay as they are
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              additionalProperties: false
+              properties:
+                name: { type: string, description: "Players see it once they have solved it" }
+                note: { type: string, description: "Admin only" }
+                solution:
+                  type: object
+                  required: [type]
+                  description: "One of solutionOptions; left out on POST means admin"
+                  properties:
+                    type: { type: string, enum: [scan, admin, tag, step] }
+                    id: { type: integer, description: "tag: the tag puzzle; step: the hunt clue" }
+                clues:
+                  type: array
+                  items:
+                    type: object
+                    required: [source, id]
+                    properties:
+                      source: { type: string, enum: [word, connections, snowflake, hunt, tag] }
+                      id: { type: integer, description: "A Snowflake's is its date as YYYYMMDD" }
+      responses:
+        "200": { description: "{ id, puzzles, clueOptions, solutionOptions }" }
+        "404": { description: "No such puzzle" }
+        "422": { description: "Invalid body, unknown clue or solution" }
+    delete:
+      summary: Delete a story puzzle and its solves
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: "The list as GET" }
+        "404": { description: "No such puzzle" }
+  /api/xmas/admin/mysteries/{id}/solved:
+    post:
+      summary: Mark a player, or the family, as having solved it
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [userId], properties: { userId: { description: "A family member's ID, or \"family\"" } } }
+      responses:
+        "200": { description: "The list as GET; a player already solved keeps their solve" }
+        "404": { description: "No such puzzle or player" }
+  /api/xmas/admin/mysteries/{id}/solved/{userId}:
+    delete:
+      summary: Undo the admin's mark (`family` for everyone); solves the player made stay
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "The list as GET" }
+        "404": { description: "No such puzzle or player" }
   /api/xmas/admin/tag-puzzles:
     get:
       summary: List tag puzzles with their tags and who opened each

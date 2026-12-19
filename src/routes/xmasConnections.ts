@@ -5,6 +5,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasConnGuess, XmasConnPuzzle, XmasGrantKind, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
+import { clueSorting } from '../utils/xmasMysteries'
 import { board, gridNames, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
 import { earliest, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
@@ -184,6 +185,7 @@ export function addXmasConnectionsRoutes(
     const who = player(c)
     if (!who) return notPlayer(c)
     const seen = repo.listSeen(who.userId)
+    const { moved } = clueSorting(xmasRepo, who.userId)
     const unseen = (id: number, kind: XmasGrantKind) => !seen.some((m) => m.puzzleId === id && m.kind === kind)
     const names = gridNamesFor(xmasRepo, isStarted, who.userId)
     const puzzles = repo.listPuzzles().flatMap((puzzle) => {
@@ -199,7 +201,7 @@ export function addXmasConnectionsRoutes(
         playable: s.playable,
         hasClue: s.clue !== null,
         newPuzzle: s.playable && s.guesses === 0 && unseen(puzzle.id, 'puzzle'),
-        newClue: !puzzle.used && s.clue !== null && unseen(puzzle.id, 'clue'),
+        newClue: !puzzle.used && !moved.has(`connections:${puzzle.id}`) && s.clue !== null && unseen(puzzle.id, 'clue'),
         solvedBy: s.solvedBy,
       }
     })

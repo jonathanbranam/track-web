@@ -26,6 +26,9 @@ import PuzzlesPage from './admin/PuzzlesPage'
 import ActivityPage from './admin/ActivityPage'
 import CluesPage from './admin/CluesPage'
 import GamePage from './game/GamePage'
+import SolvedListPage from './game/SolvedListPage'
+import SolvedPuzzlePage from './game/SolvedPuzzlePage'
+import MysteriesPage from './admin/MysteriesPage'
 import LeaderboardPage from './game/LeaderboardPage'
 import ConnListPage from './connections/ConnListPage'
 import ConnGamePage from './connections/ConnGamePage'
@@ -130,6 +133,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/remote" className={navClass}>Remote</NavLink>
               <NavLink to="/opening" className={navClass}>Opening</NavLink>
               <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
+              <NavLink to="/story-puzzles" className={navClass}>Story puzzles</NavLink>
               <NavLink to="/clues" className={navClass}>Clues</NavLink>
               <NavLink to="/groups" className={navClass}>Connections</NavLink>
               <NavLink to="/snowflakes" className={navClass}>Snowflake</NavLink>
@@ -217,6 +221,7 @@ function AppShell() {
         {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/opening" element={page(<OpeningPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}
+        {isAdmin(userId) && !viewAs && <Route path="/story-puzzles" element={page(<MysteriesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/tag-puzzles" element={page(<TagPuzzlesPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
         {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
@@ -241,6 +246,8 @@ function AppShell() {
         <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/day/:date" element={gated(<DayPage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />
+        <Route path="/solved" element={gated(<SolvedListPage viewAs={viewAs?.userId} />)} />
+        <Route path="/solved/:id" element={gated(<SolvedPuzzlePage key={pathname} viewAs={viewAs?.userId} />)} />
         <Route path="/leaderboard" element={gated(<LeaderboardPage viewAs={viewAs?.userId} />)} />
         <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
         <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />

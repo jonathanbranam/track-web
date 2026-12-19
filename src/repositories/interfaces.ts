@@ -1343,6 +1343,49 @@ export interface IXmasTagRepository {
   markSeen(tagId: number, userId: number): void
 }
 
+/** A clue, as the clue list names it (a Snowflake's ID is its date as YYYYMMDD). */
+export interface XmasClueRef {
+  source: 'word' | 'connections' | 'snowflake' | 'hunt' | 'tag'
+  id: number
+}
+
+/** What solves a story puzzle. `id`: the tag puzzle, or the hunt step. */
+export type XmasSolution = { type: 'scan' } | { type: 'admin' } | { type: 'tag'; id: number } | { type: 'step'; id: number }
+
+export interface XmasMysteryInput {
+  /** Players see it once they have solved it. */
+  name: string
+  /** For the admin only. */
+  note: string
+  solution: XmasSolution
+  clues: XmasClueRef[]
+}
+
+/** A story puzzle. Called a mystery in code: "puzzle" there means a daily game. */
+export interface XmasMystery extends XmasMysteryInput {
+  id: number
+}
+
+export interface XmasMysterySolve {
+  mysteryId: number
+  userId: number
+  solvedAt: string
+  how: XmasSolution['type']
+}
+
+export interface IXmasMysteryRepository {
+  list(): XmasMystery[]
+  /** A changed solution drops the solves it made, not the admin's marks. */
+  save(id: number | null, input: XmasMysteryInput): number
+  delete(id: number): void
+  listSolves(): XmasMysterySolve[]
+  /** Records, with its real time, every family solve there is and none yet for. */
+  sync(): void
+  /** The admin's own mark; a player who has a solve keeps it. */
+  mark(id: number, userIds: number[], at: string): void
+  unmark(id: number, userIds: number[]): void
+}
+
 export const XMAS_RESET_KINDS = ['scans', 'words', 'connections', 'snowflakes', 'clues', 'unlocks', 'visits', 'opened'] as const
 export type XmasResetKind = (typeof XMAS_RESET_KINDS)[number]
 
@@ -1454,6 +1497,7 @@ export interface IXmasDevTodayRepository {
 }
 
 export interface IXmasRepository {
+  readonly mysteries: IXmasMysteryRepository
   /** The development-only fake today. */
   readonly devToday: IXmasDevTodayRepository
   /** Delete play history, never content, all or nothing; returns the rows removed per kind asked for. */

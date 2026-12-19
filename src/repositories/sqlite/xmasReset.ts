@@ -16,6 +16,8 @@ interface Target {
   familyOnly?: boolean
   /** Clear these columns of the matching rows instead of deleting them. */
   clear?: string
+  /** Rows that follow from the history, left out of the counts. */
+  uncounted?: boolean
   /** The column naming the player; `user_id` when unset. */
   userColumn?: string
 }
@@ -25,8 +27,18 @@ const grid = { grid: 'puzzle_id = @item' }
 const clue = { clue: 'clue_id = @item', gift: 'clue_id IN (SELECT id FROM xmas_clues WHERE gift_id = @item)' }
 const gift = { gift: 'gift_id = @item' }
 
+// Story puzzle solves go with the history that made them; the puzzles stay. Any
+// present can be the first scanned, so one gift's reset drops them all to be
+// found again.
+const solves = (how: string, items: Target['items'] = {}): Target => ({
+  table: 'xmas_mystery_solves',
+  where: `how IN (${how})`,
+  items,
+  uncounted: true,
+})
+
 const TARGETS: Record<XmasResetKind, Target[]> = {
-  scans: [{ table: 'xmas_scans', items: gift }],
+  scans: [{ table: 'xmas_scans', items: gift }, solves("'scan'", { gift: '1' })],
   words: [
     { table: 'xmas_word_guesses', items: word },
     { table: 'xmas_word_seen', items: word },
@@ -46,12 +58,15 @@ const TARGETS: Record<XmasResetKind, Target[]> = {
     { table: 'xmas_clue_seen', items: clue },
     { table: 'xmas_tag_opens', items: {} },
     { table: 'xmas_tag_seen', items: {} },
+    solves("'tag'"),
+    solves("'step'", { clue: 'mystery_id IN (SELECT id FROM xmas_mysteries WHERE solution_id = @item)' }),
   ],
   unlocks: [
     { table: 'xmas_word_grants', items: word },
     { table: 'xmas_conn_grants', items: grid },
     { table: 'xmas_clue_finds', where: "source = 'admin'", items: clue },
     { table: 'xmas_gift_failsafes', items: gift, familyOnly: true },
+    solves("'admin'"),
   ],
   visits: [{ table: 'xmas_visits', items: {} }],
   opened: [
@@ -88,7 +103,7 @@ export function resetXmasHistory(db: Database.Database, { userId, kinds, item }:
         const action = target.clear ? `UPDATE ${target.table} SET ${target.clear}` : `DELETE FROM ${target.table}`
         const statement = db.prepare(`${action}${where && ` WHERE ${where}`}`)
         const { changes } = statement.run({ user: userId, item: item?.id ?? null })
-        removed[kind]! += changes
+        if (!target.uncounted) removed[kind]! += changes
         if (changes && (kind === 'scans' || target.table === 'xmas_gift_failsafes')) foundChanged = true
       }
     }

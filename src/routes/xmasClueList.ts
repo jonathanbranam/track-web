@@ -89,7 +89,7 @@ function grids(xmasRepo: IXmasRepository, started: boolean, userId: number): Rec
   })
 }
 
-const snowClueId = (date: string) => Number(date.replaceAll('-', ''))
+export const snowClueId = (date: string) => Number(date.replaceAll('-', ''))
 export const snowClueDate = (id: number) => String(id).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3')
 
 function snowflakes(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {

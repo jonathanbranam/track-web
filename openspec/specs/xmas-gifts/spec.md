@@ -828,6 +828,27 @@ The answer SHALL be shown only for what the player solved: a password's word, a 
 - **WHEN** the admin gives a player a password's clue
 - **THEN** the list shows the unlock text and not the word
 
+### Requirement: Story puzzles
+**App**: xmas
+
+A story puzzle is something the family has to figure out that moves the story forward. It is not a daily game (password, Connections, Snowflake) nor a tag puzzle; code and API call it a "mystery" to keep them apart. It SHALL have a name players see once they have solved it, an admin-only note, clues (any password, Connections or Snowflake clue, hunt clue or right clue tag) and one solution: registering a first present, a right tag in a chosen tag puzzle, a solved hunt step, or only the admin's mark. The admin SHALL manage them on `/story-puzzles` and by `/api/xmas/admin/mysteries` (session or API token), see who solved each and when, mark a player or the family as solved, and undo a mark (never a solve the player made).
+
+A solve SHALL be stored once per player and puzzle, with its time and how it happened; only family members have solves, so the admin's scans make none. Solves that happened before the puzzle existed, or before its solution was chosen, SHALL be filled in with their real times. Changing the solution drops the solves the old one made, not the admin's marks. The migration SHALL make Puzzle 1, "How to register gifts", solved by a first present scan, with a solve for every family member who has one.
+
+A player SHALL see only the puzzles they have solved: listed as `/solved` (linked from `/hunt`), each with a page `/solved/<id>` saying "You have solved this puzzle", when, its reward (the right tag's line or the step's clue, when the player has it) and its clues in full. A clue SHALL leave My clues only when the player has solved every puzzle it belongs to; a clue of two puzzles is then on both pages. A clue received after that goes straight to the page and is never NEW. My clues SHALL say "Clues that have been used for a puzzle are moved to that puzzle's page." and SHALL NOT say which puzzle a clue is for. No player response SHALL contain the name, count or existence of a puzzle the player has not solved; its page answers 404 like an unknown one. One player's solve SHALL move nothing for another. View As records nothing. The family-wide used mark applies only to clues of no puzzle. A play history reset SHALL clear the solves made by the history it removes (`scans`, `clues`, and for `unlocks` the admin's marks) and keep the puzzles.
+
+#### Scenario: First present
+- **WHEN** a player registers their first present
+- **THEN** Puzzle 1 is in their solved puzzles with that time, and its clues are on its page
+
+#### Scenario: Another player
+- **WHEN** one player solves a puzzle
+- **THEN** another's clues and pages do not change
+
+#### Scenario: Made afterwards
+- **WHEN** the admin creates a puzzle solved by a tag some players have already opened
+- **THEN** each has a solve at the time they opened it
+
 ### Requirement: Used clues
 The admin SHALL be able to mark any hunt clue, password or Connections grid used, and not used again, on its card on `/clues`, `/puzzles` or `/groups` (`PUT /api/xmas/admin/game/clues/:id/used`, `/words/:date/used`, `/connections/:id/used`, each `{ used }`). The mark SHALL be family-wide: it moves the clue to Used clues for every player who has it. It SHALL NOT change what anyone has unlocked or may play. A used clue SHALL never be NEW: no mark on `/hunt` or the password and Connections lists, and no banner or home badge. Editing or resetting play history SHALL keep the mark.
 

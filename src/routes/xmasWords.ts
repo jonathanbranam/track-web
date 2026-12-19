@@ -5,6 +5,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasGrantKind, XmasGuess, XmasPlayer, XmasWord } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
+import { clueSorting } from '../utils/xmasMysteries'
 import {
   isDictionaryWord,
   lieAbout,
@@ -162,6 +163,7 @@ export function addXmasWordRoutes(
     if (!who) return notPlayer(c)
     const guesses = repo.listGuesses()
     const seen = repo.listSeen(who.userId)
+    const { moved } = clueSorting(xmasRepo, who.userId)
     const unseen = (wordId: number, kind: XmasGrantKind) => !seen.some((m) => m.wordId === wordId && m.kind === kind)
     const puzzles = repo.listWords().flatMap((word) => {
       const s = standing(word, who.userId, guesses)
@@ -175,7 +177,7 @@ export function addXmasWordRoutes(
         playable: s.playable,
         hasClue: s.clue !== null,
         newPuzzle: s.playable && s.mine.length === 0 && unseen(word.id, 'puzzle'),
-        newClue: !word.used && s.clue !== null && unseen(word.id, 'clue'),
+        newClue: !word.used && !moved.has(`word:${word.id}`) && s.clue !== null && unseen(word.id, 'clue'),
         solvedBy: solvedBy(word, guesses),
       }
     })

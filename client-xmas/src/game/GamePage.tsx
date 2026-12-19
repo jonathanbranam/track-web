@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HomeLink from '../HomeLink'
-import { formatScanTime } from '../admin/logic'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
+import { card, Clue, newMark } from './Clue'
 import ProgressBar from './ProgressBar'
 
-const card = (isNew: boolean) => `rounded-xl bg-gray-800 p-3 flex flex-col gap-2 ${isNew ? 'border-2 border-yellow-300' : ''}`
-const newMark = <strong className="text-yellow-300">NEW - </strong>
 
 // A hunt step waiting for its answer.
 function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGame: (game: Game) => void }) {
@@ -55,27 +53,6 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
   )
 }
 
-// Used clues show everything too; only their section and label set them apart.
-function Clue({ clue }: { clue: ReceivedClue }) {
-  return (
-    <section className={card(clue.isNew)}>
-      <h3 className="text-sm text-gray-400">
-        {clue.isNew && newMark}
-        {clue.label}
-        {clue.used && <span className="ml-2 rounded border border-gray-500 px-1">Used</span>}
-      </h3>
-      <p className="text-xs text-gray-400">Received {formatScanTime(clue.receivedAt)}</p>
-      {clue.prompt && <p className="whitespace-pre-wrap break-words">{clue.prompt}</p>}
-      {clue.answer && <p className="whitespace-pre-wrap break-words font-semibold">Answer:{clue.answer.includes('\n') ? '\n' : ' '}{clue.answer}</p>}
-      {clue.text && <p className="whitespace-pre-wrap break-words text-lg text-green-300">{clue.text}</p>}
-      {clue.openBox && <p className="font-bold text-amber-300">You may now open the box in the {clue.openBox} paper.</p>}
-      {clue.link && <Link to={clue.link} className="text-sm underline self-start">
-          {clue.link.startsWith('/day/') ? 'Go to that day' : `Go to ${clue.label}`}
-        </Link>}
-    </section>
-  )
-}
-
 /** The puzzles waiting for an answer, then every clue this player has received. */
 export default function GamePage({ viewAs }: { viewAs?: number }) {
   const [game, setGame] = useState<Game>()
@@ -116,6 +93,12 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
         </>
       )}
       <h2 className="font-semibold">My clues</h2>
+      <p className="text-sm text-gray-400">Clues that have been used for a puzzle are moved to that puzzle's page.</p>
+      {game.solved.length > 0 && (
+        <Link to="/solved" className="rounded-xl bg-gray-800 p-3 underline">
+          Solved puzzles ({game.solved.length})
+        </Link>
+      )}
       {current.length === 0 && <p className="text-gray-400">{used.length ? 'No unused clues.' : 'Nothing unlocked yet.'}</p>}
       {list(current)}
       {used.length > 0 && (

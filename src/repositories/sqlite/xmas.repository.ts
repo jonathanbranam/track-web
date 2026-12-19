@@ -24,6 +24,7 @@ import { SqliteXmasWordRepository } from './xmasWords.repository'
 import { SqliteXmasGameRepository } from './xmasGame.repository'
 import { SqliteXmasConnectionsRepository } from './xmasConnections.repository'
 import { resetXmasHistory } from './xmasReset'
+import { SqliteXmasMysteryRepository } from './xmasMysteries.repository'
 import { SqliteXmasCalendarRepository } from './xmasCalendar.repository'
 import { SqliteXmasTerminalRepository } from './xmasTerminal.repository'
 import { SqliteXmasTagRepository } from './xmasTags.repository'
@@ -89,6 +90,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   readonly tags: SqliteXmasTagRepository
   readonly finale: SqliteXmasFinaleRepository
   readonly devToday: SqliteXmasDevTodayRepository
+  readonly mysteries: SqliteXmasMysteryRepository
 
   constructor(private db: Database.Database) {
     this.words = new SqliteXmasWordRepository(db)
@@ -100,10 +102,14 @@ export class SqliteXmasRepository implements IXmasRepository {
     this.tags = new SqliteXmasTagRepository(db)
     this.finale = new SqliteXmasFinaleRepository(db)
     this.devToday = new SqliteXmasDevTodayRepository(db)
+    this.mysteries = new SqliteXmasMysteryRepository(db, () => (this.listFamily() ?? []).map((p) => p.userId))
   }
 
   resetHistory(reset: XmasReset) {
-    return resetXmasHistory(this.db, reset)
+    const removed = resetXmasHistory(this.db, reset)
+    // A solve whose history is still there is found again.
+    this.mysteries.sync()
+    return removed
   }
 
   getTaunts(): XmasTaunts {

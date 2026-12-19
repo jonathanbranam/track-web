@@ -26,12 +26,27 @@ export interface ReceivedClue {
   isNew: boolean
 }
 
+/** A story puzzle this player has solved. */
+export interface Solved {
+  id: number
+  name: string
+  solvedAt: string
+}
+
+export interface SolvedPuzzle extends Omit<Solved, 'id'> {
+  /** What solving it gave. */
+  reward: ReceivedClue[]
+  clues: ReceivedClue[]
+}
+
 export interface Game {
   progress: { found: number; total: number; percent: number; startPercent: number; started: boolean }
   /** The hunt's clues and open steps. */
   clues: GameClue[]
   /** Every clue received, newest first. */
   received: ReceivedClue[]
+  /** Newest first. */
+  solved: Solved[]
   leaderboard: {
     players: { name: string; scans: number; firsts: number }[]
     familyScans: number
@@ -55,3 +70,12 @@ export const getGame = (viewAs?: number) => request<Game>('', viewAs)
 export const markGameSeen = (viewAs?: number) => request<{ ok: boolean }>('/seen', viewAs, {})
 export const sendAnswer = (id: number, answer: string, viewAs?: number) =>
   request<{ correct: boolean; game: Game }>(`/clues/${id}/answer`, viewAs, { answer })
+
+export async function getSolved(id: string, viewAs?: number): Promise<SolvedPuzzle> {
+  const res = await fetch(`/api/xmas/solved/${encodeURIComponent(id)}${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, {
+    credentials: 'include',
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : `Request failed (${res.status})`)
+  return data as SolvedPuzzle
+}
