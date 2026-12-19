@@ -2,9 +2,9 @@
 id = "tw-cz39"
 title = "Xmas: Scan every tag, then drag into order (by Tue 12/22 6 AM)"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-19T23:34:07.508Z"
-updated_at = "2026-12-19T23:42:16.178041Z"
+updated_at = "2026-12-19T23:51:58.906933Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -12,6 +12,14 @@ watchers = [
 ]
 priority = "urgent"
 priority_at = "2026-12-19T23:35:08.020609Z"
+branch = "bridle/scan-order"
+commit = "8fb0b37"
+summary = """
+A tag puzzle can now be "ordered": each player scans every tag (counted once, any order), then drags them, or uses up/down buttons, into order at /order/<id>, reached from the scan page and from Clues and puzzles. Right order: ELF's message as a clue, can solve a story puzzle ("Right order in: ...") or satisfy opensAfter. Wrong order: a Rudy line and the typed-answer wait (3 wrong free, then 15/30/30/60s; an identical order counts once; none in Easier mode). Migration 0084. Drag screen component: client-xmas/src/order/DragOrder.tsx (for tw-cqju).
+
+Set up with POST/PUT /api/xmas/admin/tag-puzzles: ordered: true, tags listed in the RIGHT order, each with a name (players see it), exactly one tag correct: true whose message (and from text) is what solving gives. The admin Tag puzzles page has a checkbox and name field too, but no reordering there.
+
+Caveat: opens are listed to the admin as "found"; changing which tag is marked correct after someone has solved would lose their clue."""
 ticket = "cz39"
 +++
 
@@ -57,3 +65,12 @@ priority: normal -> urgent
 
 ### note · external:orchestrator · 2026-12-19T23:35:14.980Z
 readied by external:orchestrator
+
+### note · agent:scan-order · 2026-12-19T23:51:55.454Z
+built: 8fb0b37 (branch bridle/scan-order)
+
+### note · agent:scan-order · 2026-12-19T23:51:55.849Z
+done: scan-then-order built; 8fb0b37 (contains dev, pushed). Check exit 0: 1534 server + 115 client-xmas tests, build:xmas ok. Migration 0084 (preview backup before landing). Clicked through at 390/1280: scan 3 of 5, Clues entry, scan all, touch drag + up/down, no scroll under drag, 3 wrong orders -> wait, solved, clue listed, admin checkbox/name fields. Screenshots on the ticket thread. Not tried on a real iPhone. Setup: tag-puzzles API with ordered:true, tags in right order with name each, exactly one correct:true carrying ELF's message.
+
+### note · agent:scan-order · 2026-12-19T23:51:58.906Z
+Browser check (throwaway instance, ports 3270/6270, playwright touch context at 390px, plus 1280px). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-cz39/: 01-scan-390, 02-clues-part-390, 03-part-390 and -1280, 04-all-found-scan-390, 05-drag-390 and -1280, 06-mid-drag-390, 07-wrong-wait-390 and -1280, 08-solved-390 and -1280, 09-clues-solved-390, 10-admin-unticked-390, 11-admin-ticked-390 and -1280 (all .png). Touch drags reordered; page scroll stayed put under a drag on a short screen (60 to 60) while a swipe off the list scrolled; up/down worked; send disabled during the wait; wait survived reload; admin save kept names. Looks right: rows and buttons are large, states are clear. Minor: row numbers do not renumber until a dragged row is dropped. Not tried on a real iPhone (Chromium touch emulation only).

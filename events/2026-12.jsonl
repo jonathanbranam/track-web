@@ -576,3 +576,4 @@
 {"actor":"human","at":"2026-12-19T23:34:07.530Z","from":"","task":"tw-cqju","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-19T23:35:14.980656Z","from":"pending","task":"tw-cz39","to":"open"}
 {"actor":"agent:manager-21","at":"2026-12-19T23:41:07.028349Z","from":"open","task":"tw-cz39","to":"planned"}
+{"actor":"agent:scan-order","at":"2026-12-19T23:51:55.454688Z","from":"claimed","task":"tw-cz39","to":"built"}
