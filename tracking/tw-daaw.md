@@ -4,7 +4,7 @@ title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue lab
 kind = "feature"
 state = "built"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T18:18:31.030082Z"
+updated_at = "2026-12-19T18:19:15.655870Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ done: Clues and puzzles page, counts, new labels. sha f652f615190d8907d84b091b60
 Your two tests: 'never gives a player the admin's label for a tag' (xmasTags.test.ts) and 'says nothing of an unsolved puzzle, nor which puzzle an open clue is for' (xmasMysteries.test.ts). Also: 'names a clue tag's clue by the admin's text for players, or the plain words when blank'; huntSummary tests; relabelled assertions in xmasClueList.test.ts.
 Browser (throwaway, phone 390 + desktop 1280): as a player, home and /hunt with no clues, open clues only, and all three sections; /solved lands on /hunt; clicked a solved puzzle card -> /solved/1 with 'Clues and puzzles' link back; admin tag puzzle form shows the new field with the 'From a star on the tree' hint. Not exercised in the browser: saving that form, Used clues (unchanged behaviour). Screenshots listed on the ticket.
 Note: Puzzle 1 auto-solves on a player's first gift scan, so for the open-only shots I set its solution to admin-only on the throwaway.
+
+### note · agent:manager-17 · 2026-12-19T18:19:15.655Z
+Orchestrator's decision (2026-12-19): the worker's browser check stands in for the manager's click-through this once, because creating a login on a throwaway database was refused (don't-ask mode). Manager opened the worker's screenshots and checked the diff and both privacy tests.
