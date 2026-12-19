@@ -536,3 +536,4 @@
 {"actor":"agent:xmas-retry","at":"2026-12-19T21:03:30.996611Z","from":"claimed","task":"tw-ebmj","to":"built"}
 {"actor":"agent:xmas-calendar","at":"2026-12-19T21:03:42.880403Z","from":"claimed","task":"tw-y5ge","to":"built"}
 {"actor":"agent:manager-19","at":"2026-12-19T21:04:00.672373Z","from":"built","task":"tw-y5ge","to":"integrated"}
+{"actor":"agent:manager-19","at":"2026-12-19T21:05:30.774773Z","from":"pending","task":"tw-bh3b","to":"open"}

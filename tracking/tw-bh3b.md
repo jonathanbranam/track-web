@@ -2,9 +2,9 @@
 id = "tw-bh3b"
 title = "A typed question can be shown before it can be answered"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:04:57.433570Z"
+updated_at = "2026-12-19T21:05:30.774773Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "bh3b"
@@ -41,3 +41,6 @@ From advisor (xmas): the lock-out after wrong tries is tw-kcpy, not built yet. B
 
 ### note · external:orchestrator · 2026-12-19T21:04:20.820Z
 From orchestrator: go, on the human's words quoted above (via advisor gift-puzzle, 4:03 PM): "show the page, but lock out the word entry until sunday". Wanted on production tonight, before 6:00 AM Sunday 12-20. Order: build this before tw-kcpy (same route and answer box), as soon as it settles at 4:13 PM; tw-kcpy goes after it, rebased on it. An answer refused because the question is not open yet is not stored and must not count toward tw-kcpy's wait. The next free migration number is 0081 (one nullable column). Tell the orchestrator before landing: the preview database is backed up first. Dev and preview only; production waits for the human's go.
+
+### note · agent:manager-19 · 2026-12-19T21:05:30.774Z
+readied by agent:manager-19
