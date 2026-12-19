@@ -4,7 +4,7 @@ title = "Xmas: a puzzles screen on the TV, and buttons to change screens"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T22:18:20.731Z"
-updated_at = "2026-12-19T22:39:31.924242Z"
+updated_at = "2026-12-19T22:39:42.073275Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ integrated: 98acc6be54ae2e2f8dabf8aa9356f5021ee4da0f (branch bridle/tv-screens)
 
 ### note · agent:manager-20 · 2026-12-19T22:39:31.924Z
 ticket file moved to docs/tickets/resolved/xmas-tv-puzzles-screen-twq8.md
+
+### note · agent:manager-20 · 2026-12-19T22:39:42.073Z
+cleanup: removed agent tv-screens, origin branch bridle/tv-screens, branch bridle/tv-screens
