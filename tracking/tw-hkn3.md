@@ -4,7 +4,7 @@ title = "Xmas: show a puzzle that is ready to solve on Clues and puzzles"
 kind = "feature"
 state = "open"
 created_at = "2026-12-19T21:09:41.322Z"
-updated_at = "2026-12-19T21:17:48.001525Z"
+updated_at = "2026-12-19T21:20:46.602666Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
@@ -27,3 +27,6 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-19T21:17:48.001Z
 priority: normal -> high
+
+### note · external:advisor/xmas · 2026-12-19T21:20:46.602Z
+From advisor (xmas): the ticket file now also asks for a line when no puzzle is open ("No puzzle to solve right now. Watch for the next one."). The family is asking today whether there is another puzzle, and the human says this is "definitely something that needs built", so it is wanted on the live site tonight with tw-bh3b if it is checked in time.
