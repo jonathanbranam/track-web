@@ -9,6 +9,7 @@ import { clueSorting } from '../utils/xmasMysteries'
 import { board, gridNames, judge, LOST_TILE, MAX_MISTAKES, shuffled, wordKey } from '../utils/xmasConnections'
 import { earliest, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
+import { env } from '../env'
 import { xmasDate, xmasDayStart } from '../utils/xmasDay'
 
 const boardsOf = (xmasRepo: IXmasRepository, puzzleId: number) => {
@@ -32,12 +33,16 @@ export function standingOf(xmasRepo: IXmasRepository, isStarted: () => boolean, 
   const grant = grants.find((g) => g.kind === 'clue')
   const released = isReleasedGrid(xmasRepo, isStarted, puzzle)
   const playable = released || grants.some((g) => g.kind === 'puzzle')
+  // Only the development "mark solved" can solve a grid that nobody may see yet:
+  // it then stays out of sight until its release.
+  const early = env.isDev && !released && !xmasRepo.connections.listGrants().some((g) => g.puzzleId === puzzle.id)
   // Down to the wire, one family member's solve gives everyone the clue.
   const shared =
-    puzzle.unlock === null ? null : sharedAt(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
+    early || puzzle.unlock === null ? null : sharedAt(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
   const granted = shared !== null || !!grant
   return {
     ...mine,
+    early,
     playable,
     visible: playable || granted,
     clue: mine.solvedAt || granted ? puzzle.unlock : null,

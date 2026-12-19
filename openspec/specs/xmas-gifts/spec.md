@@ -918,6 +918,20 @@ No calendar response SHALL contain a word, group, answer, clue text or the admin
 - **WHEN** the admin calls the reset while `NODE_ENV` is unset or `production`
 - **THEN** the server responds 404 and nothing is removed
 
+### Requirement: Development-only mark solved
+**App**: xmas
+`POST /api/xmas/admin/dev/solve` `{ who, item }` SHALL mark one thing solved for a family member, so test players can be set up without playing, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development`. `item` is one of a password by date (`{ word }`), a Connections grid by ID (`{ grid }`), a Snowflake by date (`{ snowflake }`), a tag puzzle by ID (`{ tag }`, as if the player opened its right tag) or a typed step by clue ID (`{ step }`, as if they answered it). It SHALL store what the player's own solve stores, so the clue, the answer, "opens after", the calendar, leaderboards, lists and story puzzles follow as for a solve, and the reset undoes it. It SHALL work whatever the player has done, a failed password or grid starting a new try without waiting. Something already solved SHALL change nothing. It SHALL answer `{ changed }`. An unknown player (the admin included) or item SHALL be 404; a malformed body, a tag puzzle with no right tag or a Snowflake whose words cannot reach its goal 422; all with nothing recorded.
+
+A password, grid or Snowflake that is not yet released MAY be marked. In development, a solve of one that no player was given early SHALL show nothing to any player, nor be shared with the family, until it is released.
+
+#### Scenario: Opens the next puzzle
+- **WHEN** in development the admin marks the grid a tag puzzle opens after
+- **THEN** the player's opening of its right tag counts
+
+#### Scenario: A future game
+- **WHEN** in development the admin marks tomorrow's password
+- **THEN** the player sees nothing of it until tomorrow, and then sees it solved
+
 ### Requirement: Development-only fake today
 While the server's `NODE_ENV` is exactly `development`, the admin SHALL be able to set a fake "today" for the whole xmas site, on the System screen or with `PUT /api/xmas/admin/dev/today { date: "YYYY-MM-DD" }`, and to return to the real date ("Use real date", `DELETE`, or `{ date: null }`); `GET` answers `{ date }`, null when unset. A date that does not exist SHALL be refused (422). Every date the server decides by SHALL then be the fake one with the real Eastern time of day, taken within that day (from midnight to 5:59 AM real, on the following calendar date): the broken-system stage, Daily Word and Connections release, clue not-before times, the share date and delay, and the advent calendar (today, days left, locked days). Recorded timestamps (scans, guesses, visits, opened, unlocked) SHALL stay real, as SHALL the once-a-day rule for stored scans, the Connections retry wait and the "Scan tag now" countdown, so on a fake date on or after the share date an earlier solve counts as shared at once. While a fake date is set, every signed-in xmas screen (admin, player and View As) SHALL show a banner naming it.
 

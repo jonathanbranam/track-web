@@ -144,6 +144,25 @@ A bad body is 422 (an import with a bad entry adds none). `openapi.yaml` has eve
 `{"letters":"sleight","centre":"l","words":["sleigh","light","shell","title"],"clues":["sleigh"],"unlock":"text shown on solving"}`.
 `words` are the bonus words (each worth 5 extra points); the puzzle is solved when all are found. `clues` marks which of them are clue words (a subset; left out, an existing puzzle's marks are kept, a new one has none). Any other dictionary word is a regular word. `words` may be `[]`: the puzzle then needs a points goal, e.g. `"goal":50`, and is solved when the score reaches it (422 with neither; `goal` is ignored when there are bonus words). `GET .../snowflakes/points?letters=sleight&centre=l` says what all the words are worth, before saving. `letters` are seven different letters including `centre`; every bonus word has 4+ letters, uses the centre and only those letters (repeats fine), and need not be in the dictionary; `unlock` is optional. The answer lists every puzzle with `blizzardWords` (dictionary words using all seven), `regularCount` and each player's progress. Once someone has played, only `unlock` may change (409; the goal and clue marks are locked too). `DELETE` removes it. `POST .../:date/trial {"words":[...],"hint":false}` tries it without saving. Rudy's lines are the `snowflake: {wrong, solved}` part of the taunts document (optional). Snowflakes also show on the advent calendar, in the NEW banner, activity counts, leaderboards (solved, first solves, words found), overall completion and the clue list (`source: "snowflake"`), and near the end one solve shares the unlock with the family.
 
+#### Mark solved for a test player (development only)
+`POST /api/xmas/admin/dev/solve` marks a daily game, tag puzzle or hunt step solved for one family member, to set up test players without playing. Same availability (`NODE_ENV=development`, else 404; preview `http://localhost:3100`) and auth as the reset below.
+
+Body: `{"who": <userId from GET /admin/players; not the admin>, "item": <one of the following>}`:
+- `{"word":"2026-12-10"}`: the password of that date (`GET /admin/words`)
+- `{"grid":3}`: a Connections grid ID (`GET /admin/connections`)
+- `{"snowflake":"2026-12-10"}`: the Snowflake of that date (`GET /admin/snowflakes`)
+- `{"tag":2}`: a tag puzzle ID (`GET /admin/tag-puzzles`), as if the player opened its right tag
+- `{"step":7}`: the ID of a hunt clue of kind `step` (`GET /admin/game`), as if they answered it
+
+Answers `{"changed":true}`, or `{"changed":false}` when they had already solved it. 404: unknown player or item; 422: bad body, a tag puzzle with no right tag, or a Snowflake whose words cannot reach its goal.
+
+It writes what the player's own solve would (clue received, answer shown, "opens after" met, calendar, leaderboard, lists, story puzzles; a game's page and clue count as seen), whether the game was not started, partly played or failed. A game dated after today can be marked: the player sees nothing of it until its date. A tag puzzle or step that has not launched or been released is recorded and shows from then. To undo, reset the player (`"what":"all"`, or `words`, `connections`, `snowflakes` for games and `clues` for tag puzzles and steps).
+
+```bash
+curl -H 'Authorization: Bearer <token>' -H 'Content-Type: application/json' \
+  -X POST http://localhost:3100/api/xmas/admin/dev/solve -d '{"who":5,"item":{"grid":3}}'
+```
+
 #### Reset play history (development only)
 `POST /api/xmas/admin/dev/reset` clears what players have done (`what` kinds include `opened`), so puzzles can be replayed. It exists only where the server runs with `NODE_ENV=development` (the preview, `npm run dev`); production answers 404. Same auth as above, but the token and base URL are the development instance's (preview: `http://localhost:3100`). It never touches content (gifts, tags, words, grids, clues, settings) beyond clearing "opened". **Run it on the preview only when the human asks for that reset**: there is no undo.
 

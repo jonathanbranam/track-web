@@ -9,6 +9,7 @@ import type { IXmasRepository, XmasPlayer, XmasSnowflake } from '../repositories
 import type { AppEnv } from '../types'
 import { clueSorting } from '../utils/xmasMysteries'
 import { xmasNow } from '../utils/xmasClock'
+import { env } from '../env'
 import { isBlizzard, snowflakeDictionaryWords, snowflakeFault, snowflakeScore, snowflakeSolvingIndex, SNOW_MIN_LENGTH } from '../utils/xmasSnowflake'
 import { sharedAt } from '../utils/xmasGame'
 import { xmasDate } from '../utils/xmasDay'
@@ -83,15 +84,19 @@ export function snowStandingOf(xmasRepo: IXmasRepository, puzzle: XmasSnowflake,
     const at = solveOf(p.userId)
     return at ? [{ name: p.name, at }] : []
   })
+  // Only the development "mark solved" can solve one that is not out yet: it then
+  // stays out of sight until its date.
+  const early = env.isDev && !isReleasedSnowflake(xmasRepo, puzzle)
   // Down to the wire, one family member's solve gives everyone the unlock.
   const shared =
-    puzzle.unlock === null
+    early || puzzle.unlock === null
       ? null
       : sharedAt(solves.map((s) => s.at), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
   return {
     words: mine.map((f) => f.word),
     finds: mine,
     solvedAt,
+    early,
     hinted: xmasRepo.snowflakes.listHints(puzzle.date).some((h) => h.userId === userId),
     clue: solvedAt || shared ? puzzle.unlock : null,
     solvedBy: solves.map((s) => s.name),

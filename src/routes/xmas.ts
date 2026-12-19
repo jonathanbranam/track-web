@@ -18,6 +18,7 @@ import { addXmasConnectionsRoutes } from './xmasConnections'
 import { addXmasSnowflakeRoutes } from './xmasSnowflake'
 import { addXmasBoardRoutes } from './xmasBoards'
 import { addXmasResetRoutes } from './xmasReset'
+import { addXmasDevSolveRoutes } from './xmasDevSolve'
 import { addXmasTauntRoutes } from './xmasTaunts'
 import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
@@ -250,6 +251,7 @@ export function createXmasRouter(
   addXmasSnowflakeRoutes(router, xmasRepo, viewedPlayer)
   addXmasBoardRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasResetRoutes(router, xmasRepo)
+  addXmasDevSolveRoutes(router, xmasRepo, game.isStarted)
   addXmasTauntRoutes(router, xmasRepo)
   addXmasDevTodayRoutes(router, xmasRepo)
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)

@@ -43,7 +43,7 @@ function words(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
   const seen = xmasRepo.words.listSeen(userId)
   return xmasRepo.words.listWords().flatMap((word): ReceivedClue[] => {
     const s = wordStandingOf(xmasRepo, word, userId, guesses)
-    if (!s.solved && s.clue === null) return []
+    if (s.early || (!s.solved && s.clue === null)) return []
     return [
       {
         source: 'word',
@@ -69,7 +69,7 @@ function grids(xmasRepo: IXmasRepository, started: boolean, userId: number): Rec
   return xmasRepo.connections.listPuzzles().flatMap((puzzle): ReceivedClue[] => {
     const s = standingOf(xmasRepo, isStarted, puzzle, userId)
     const solved = s.solvedAt !== null
-    if (!solved && s.clue === null) return []
+    if (s.early || (!solved && s.clue === null)) return []
     const part = names.get(puzzle.id)?.part
     return [
       {
@@ -98,7 +98,7 @@ function snowflakes(xmasRepo: IXmasRepository, userId: number): ReceivedClue[] {
     const s = snowStandingOf(xmasRepo, puzzle, userId)
     const solved = s.solvedAt !== null
     // With no clue words and no unlock text there would be nothing to show.
-    if (s.clue === null && !(solved && puzzle.words.length)) return []
+    if (s.early || (s.clue === null && !(solved && puzzle.words.length))) return []
     return [
       {
         source: 'snowflake',

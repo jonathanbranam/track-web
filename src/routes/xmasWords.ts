@@ -18,6 +18,7 @@ import {
 import { xmasDate, xmasDayStart } from '../utils/xmasDay'
 import { earliest, sharedAt } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
+import { env } from '../env'
 import { snowflakeSolvingIndex } from '../utils/xmasSnowflake'
 
 const letters = (min: number, max: number) =>
@@ -59,12 +60,15 @@ export function wordStandingOf(xmasRepo: IXmasRepository, word: XmasWord, userId
   const grants = xmasRepo.words.listGrants().filter((g) => g.wordId === word.id && g.userId === userId)
   const released = word.date <= xmasDate(xmasNow(xmasRepo))
   const playable = released || grants.some((g) => g.kind === 'puzzle')
+  // Only the development "mark solved" can solve a word that nobody may see yet:
+  // it then stays out of sight until its date.
+  const early = env.isDev && !released && !xmasRepo.words.listGrants().some((g) => g.wordId === word.id)
   // Down to the wire, one family member's solve gives everyone the clue.
   const solves = guesses.filter(
     (g) => g.wordId === word.id && g.guess === word.word && family.some((p) => p.userId === g.userId)
   )
   const shared =
-    word.unlock === null
+    early || word.unlock === null
       ? null
       : sharedAt(solves.map((g) => g.createdAt), xmasRepo.game.getSettings(), xmasNow(xmasRepo))
   const grant = grants.find((g) => g.kind === 'clue')
@@ -75,6 +79,7 @@ export function wordStandingOf(xmasRepo: IXmasRepository, word: XmasWord, userId
     /** The guesses of the try in progress, or of the last one. */
     current,
     solved,
+    early,
     over: solved || current.length >= MAX_GUESSES,
     playable,
     visible: playable || granted,

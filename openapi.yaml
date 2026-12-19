@@ -7204,6 +7204,45 @@ paths:
         '403': { description: Not allowed }
         '404': { description: Not a development server }
 
+  /api/xmas/admin/dev/solve:
+    post:
+      tags: [Xmas]
+      summary: 'Development only (NODE_ENV=development, else 404): mark a game, tag puzzle or hunt step solved for a family member (admin)'
+      operationId: solveXmasForPlayer
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [who, item]
+              additionalProperties: false
+              properties:
+                who: { type: integer, description: A family member's user ID (not the admin's) }
+                item:
+                  oneOf:
+                    - { type: object, required: [word], additionalProperties: false, properties: { word: { type: string, description: Password date YYYY-MM-DD } } }
+                    - { type: object, required: [grid], additionalProperties: false, properties: { grid: { type: integer, description: Connections grid ID } } }
+                    - { type: object, required: [snowflake], additionalProperties: false, properties: { snowflake: { type: string, description: Snowflake date YYYY-MM-DD } } }
+                    - { type: object, required: [tag], additionalProperties: false, properties: { tag: { type: integer, description: Tag puzzle ID } } }
+                    - { type: object, required: [step], additionalProperties: false, properties: { step: { type: integer, description: ID of a hunt clue of kind step } } }
+      responses:
+        '200':
+          description: Solved, or already was
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  changed: { type: boolean, description: False when already solved }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '404': { description: Not in development, or no such player or item }
+        '422': { description: 'Invalid input, a tag puzzle with no right tag, or a Snowflake whose words cannot reach its goal' }
+
   /api/xmas/admin/dev/reset:
     post:
       tags: [Xmas]
