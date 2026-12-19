@@ -1,0 +1,81 @@
+# Xmas walkthrough
+
+A run through the family Christmas game as two players, one day at a time, done by an agent
+before each day's launch (6 AM ET). **Contains answers.**
+
+Asked for by the human, 2026-12-19: "work through everything up until the current day (being sure
+that everything sequences and works in the right order)".
+
+Words: a *puzzle* is something the family figures out (rule `xmas-words`). Passwords,
+Connections and Snowflake are *daily games*.
+
+## Run it
+
+It runs on a throwaway copy of the preview: server 3200, site 6260. It never writes to the
+preview. From the repo root:
+
+```bash
+W=docs/xmas/walkthrough
+$W/copy.sh code <commit>   # the code to test: what production runs, or is about to
+$W/copy.sh fresh           # copy the preview's database and start
+$W/copy.sh save start
+python3 -I $W/walk.py      # about a minute; prints pass or FAIL per check
+$W/copy.sh stop            # when done
+```
+
+- Take a fresh copy after any content change on the preview.
+- It saves the database after each day. `copy.sh restore after-12-19` goes back to one, to look
+  around or try something from the middle. `walk.py` itself always starts at 12/13.
+- Screenshots go to `/tmp/track-verify/walkthrough/`. Look at them: the checks read the
+  server's answers, not the look of the page.
+- To watch from a phone: `http://100.100.189.100:6260`, in a private tab, with the preview's
+  logins.
+- Files: `copy.sh` (the copy), `walk.py` (the days and checks), `lib.py` (signed-in calls),
+  `web.mjs` (the site, with its own cache).
+
+## The players
+
+- **Alice** does everything right, and finds the star as soon as she can.
+- **Bob** goes wrong first: a failed password, an answer before the question is open, the star
+  too early, a failed Connections, all four wrong stars, a wrong typed answer. He plays Sunday's
+  games before finding the star.
+
+After most steps every player page is read, and nothing that player has not earned may be in it:
+clue texts, answers, group names, bonus words, puzzle names, the star's message, the question, or
+any later day's game.
+
+## The days
+
+| Day | What happens | What must be true |
+|---|---|---|
+| 12/13-12/16 | Passwords CLOSE, PHONE, LABEL, HOVER; Connections 12/13 and 12/16 | Each gives its clue. No puzzle is solved yet |
+| 12/16 | Alice registers a present | Puzzle 1, "How to register gifts", is solved for Alice only; its clues move to its page |
+| 12/17 | Password AGENT | A clue for Puzzle 3; nothing says so |
+| 12/18 | Password ROBOT, Snowflake | Story only. A star scanned today gives the locked message |
+| 12/19 | Password VOICE, Connections, Snowflake MORE/TREE/ORNAMENT | All five stars say the same until that player solves the Connections |
+| 12/19 | The stars | Wrong ones: a Rudy taunt, nothing kept. Stripes: Puzzle 2, "The Missing Star", is solved for that player; the question opens at once |
+| 12/20 | Password SMITH, Connections, Snowflake REALITY/REAL/LIAR | Playable without the star, with no sign of the question |
+| 12/20 | The question | "The Matrix" and "Matrix" are right. Puzzle 3, "The First Program", is solved; ELF's Agent Smith message shows |
+
+## Adding a day
+
+1. Get the intended path from advisor gift-puzzle: what opens, what solves it, what it gives,
+   what must stay hidden.
+2. Add the day at the end of `walk.py`. `solve_word`, `solve_conn` and `solve_snow` play the
+   day's games; `moved` checks a solved puzzle; `sweep` looks for leaks. Add each new secret to
+   `sweep`.
+3. Add its row above.
+
+## What it can't check
+
+- Production's content, which is loaded separately. A comparison waits for read-only keys
+  (tw-w4aj).
+- The moment a day opens, and the sharing delay from 12/23. Both need a fake time of day
+  (tw-hvpu).
+- Scanning real tags with a phone, the TV, and how it feels on an iPhone.
+
+## Runs
+
+| When (ET) | Code | Content copied | Days | Result |
+|---|---|---|---|---|
+| 2026-12-19, 2:46 PM | f435eef | 2026-12-19, 2:36 PM | 12/13-12/20 | 82 of 82 passed |
