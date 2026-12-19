@@ -2,9 +2,9 @@
 id = "tw-w4aj"
 title = "API keys that can only read"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T19:35:39.337Z"
-updated_at = "2026-12-19T19:43:44.378538Z"
+updated_at = "2026-12-19T19:58:07.026968Z"
 created_by = "external:advisor/walkthrough"
 watchers = ["external:aide"]
 priority = "low"
