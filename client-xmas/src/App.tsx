@@ -27,6 +27,7 @@ import PuzzlesPage from './admin/PuzzlesPage'
 import ActivityPage from './admin/ActivityPage'
 import CluesPage from './admin/CluesPage'
 import GamePage from './game/GamePage'
+import OrderPage from './order/OrderPage'
 import SolvedPuzzlePage from './game/SolvedPuzzlePage'
 import MysteriesPage from './admin/MysteriesPage'
 import LeaderboardPage from './game/LeaderboardPage'
@@ -269,6 +270,7 @@ function AppShell() {
           <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/day/:date" element={gated(<DayPage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />
+          <Route path="/order/:id" element={gated(<OrderPage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/solved" element={<Navigate to="/hunt" replace />} />
           <Route path="/solved/:id" element={gated(<SolvedPuzzlePage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/leaderboard" element={gated(<LeaderboardPage viewAs={viewAs?.userId} />)} />

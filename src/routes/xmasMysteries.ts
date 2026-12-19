@@ -173,7 +173,7 @@ export function addXmasMysteryRoutes(
   const solutionOptions = (): { solution: XmasSolution; label: string }[] => [
     { solution: { type: 'admin' }, label: 'Only when you mark it' },
     { solution: { type: 'scan' }, label: 'Registering a first present' },
-    ...xmasRepo.tags.listPuzzles().map((p) => ({ solution: { type: 'tag' as const, id: p.id }, label: `Right tag in: ${p.name}` })),
+    ...xmasRepo.tags.listPuzzles().map((p) => ({ solution: { type: 'tag' as const, id: p.id }, label: `Right ${p.ordered ? 'order' : 'tag'} in: ${p.name}` })),
     ...xmasRepo.game
       .listClues()
       .filter((q) => q.kind === 'step')

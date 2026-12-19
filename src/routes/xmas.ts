@@ -25,6 +25,7 @@ import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
 import { addXmasTerminalRoutes } from './xmasTerminal'
 import { addXmasTagRoutes } from './xmasTags'
+import { addXmasTagOrderRoutes } from './xmasTagOrder'
 import { addXmasMysteryRoutes } from './xmasMysteries'
 import { addXmasFinaleRoutes } from './xmasFinale'
 import { addXmasFinalePlayRoutes, playsFinale } from './xmasFinalePlay'
@@ -281,6 +282,7 @@ export function createXmasRouter(
   addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasTerminalRoutes(router, xmasRepo, sessionRepo, game)
   addXmasTagRoutes(router, xmasRepo, viewedPlayer, game.world)
+  addXmasTagOrderRoutes(router, xmasRepo, viewedPlayer, game.world)
   addXmasFinaleRoutes(router, xmasRepo)
   addXmasMysteryRoutes(router, xmasRepo, viewedPlayer, game.world)
 

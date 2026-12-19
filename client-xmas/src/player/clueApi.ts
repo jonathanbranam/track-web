@@ -1,8 +1,10 @@
 export interface ClueAnswer {
-  result: 'early' | 'right' | 'wrong'
+  result: 'early' | 'right' | 'wrong' | 'found'
   /** Who says it; absent when it is too early. */
   speaker?: string
   message: string
+  /** For 'found': one of several to put in order. */
+  order?: { id: number; found: number; total: number }
 }
 
 /** Open a clue. Null when there is nothing at that ID. */

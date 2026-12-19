@@ -135,7 +135,8 @@ describe('xmas development mark solved', () => {
       tooEarly: null,
       opensAfter: { type: 'connections', id: grid },
       opensAfterLost: false,
-      tags: [{ publicId: star, label: 'star', from: '', correct: true, message: 'star clue', used: false }],
+      ordered: false,
+      tags: [{ publicId: star, label: 'star', name: '', from: '', correct: true, message: 'star clue', used: false }],
     })
     mystery = repo.mysteries.save(null, {
       name: 'find the star',

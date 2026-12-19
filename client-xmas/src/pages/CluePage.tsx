@@ -35,7 +35,7 @@ function Answer({ publicId, viewAs }: { publicId: string; viewAs?: number }) {
     openClue(publicId, viewAs).then(setAnswer, (e: Error) => setError(e.message))
   }, [])
 
-  const colour = answer?.result === 'right' ? 'border-green-500' : answer?.result === 'wrong' ? 'border-red-500' : 'border-gray-600'
+  const colour = answer?.result === 'right' ? 'border-green-500' : answer?.result === 'wrong' ? 'border-red-500' : answer?.result === 'found' ? 'border-violet-500' : 'border-gray-600'
   return (
     <div className="p-4 flex flex-col gap-4 max-w-md mx-auto">
       {answer === undefined && <p className="text-center text-gray-400">{error || 'Loading...'}</p>}
@@ -44,7 +44,18 @@ function Answer({ publicId, viewAs }: { publicId: string; viewAs?: number }) {
         <section role="status" className={`rounded-2xl border-2 ${colour} bg-gray-800 px-4 py-8 text-center flex flex-col gap-3`}>
           {answer.speaker && <h1 className="font-mono font-bold tracking-widest text-gray-400">{answer.speaker}</h1>}
           <p className="text-2xl whitespace-pre-wrap break-words">{answer.message}</p>
+          {answer.order && (
+            <p className="text-lg text-gray-300">
+              {answer.order.found} of {answer.order.total} found
+            </p>
+          )}
         </section>
+      )}
+      {/* Nothing is kept for View As, so it has nothing to open. */}
+      {answer?.order && answer.order.found > 0 && viewAs === undefined && (
+        <Link to={`/order/${answer.order.id}`} className="block rounded-xl bg-violet-600 text-white text-center font-semibold py-3">
+          {answer.order.found === answer.order.total ? 'Put them in order' : 'See what you have found'}
+        </Link>
       )}
       {answer?.result === 'right' && (
         <Link to="/hunt" className="block rounded-xl bg-green-700 text-white text-center font-semibold py-3">

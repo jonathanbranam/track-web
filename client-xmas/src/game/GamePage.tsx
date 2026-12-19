@@ -130,7 +130,15 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
           </p>
         </section>
       ))}
-      {game.openPuzzles.length === 0 && steps.every((s) => s.answerFrom) && (
+      {game.orders.map((o) => (
+        <Link key={o.id} to={`/order/${o.id}`} className="block rounded-xl border border-violet-500 bg-gray-800 p-3">
+          <span className="block text-lg font-semibold">{o.found === o.total ? 'Put them in order' : 'Keep finding them'}</span>
+          <span className="block text-sm text-gray-400">
+            You have found {o.found} of {o.total}.
+          </span>
+        </Link>
+      ))}
+      {game.openPuzzles.length === 0 && game.orders.length === 0 && steps.every((s) => s.answerFrom) && (
         <p className="rounded-xl bg-gray-800 p-3 text-gray-400">No puzzle to solve right now. Watch for the next one.</p>
       )}
       {steps.length > 0 && (

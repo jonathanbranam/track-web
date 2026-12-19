@@ -879,6 +879,23 @@ A tag puzzle MAY "open after" one password, Connections grid, Snowflake, hunt cl
 - **WHEN** one player opens a right tag before the share date
 - **THEN** only that player has the clue
 
+### Requirement: Tag puzzles to put in order
+**App**: xmas
+
+A tag puzzle MAY be set `ordered` (left out on a change, it stays): players open every one of its tags, then put them in order. It SHALL have two or more tags, each with a short name players see (unique in the puzzle, apart from the admin's label), listed in the right order, and exactly one marked right, whose message, "came from" text and used mark are what solving gives. Launch time, too-early message and "opens after" are as for any tag puzzle.
+
+Opening one of its tags, once the puzzle is open for the player, SHALL count it once, in any order, for that player alone, and say its name and how many of how many they have found. Before the launch time it answers as other tags and is not counted. Once a player has found one, "Clues and puzzles" SHALL lead to `/order/<id>`, which shows the names found; with all found, they drag them into order (or move them with up and down buttons, without the page scrolling under a drag) and send it. The order first shown is the same on each visit and is never the right one. Nothing can be sent before all are found. The admin and View As can send nothing.
+
+A wrong order SHALL get a line from Rudy, never which are in the right place, and the wait that typed answers have (none for three wrong orders, then 15, 30, 30 and 60 seconds; a repeated order counts once; the count starts over 5 minutes after the last; none in Easier mode). The right order solves it once for that player: ELF's message, a clue in their list (shared as any right tag's), and it solves a story puzzle whose solution is this tag puzzle, or satisfies an "opens after" on it. No response to a player SHALL carry the right order, or that message, before they have solved it. The development reset's `clues` clears a player's finds, tries and solve.
+
+#### Scenario: Scan then order
+- **WHEN** a player has opened all five tags and sends them in the right order
+- **THEN** they see ELF's message, have it as a clue, and other players' progress is unchanged
+
+#### Scenario: Wrong order
+- **WHEN** a player sends a wrong order for the fourth time
+- **THEN** Rudy taunts them and they must wait, and nothing says which were right
+
 ### Requirement: Typed steps
 A typed step SHALL have a question and one or more right answers (`answers` on the admin API, the single `answer` meaning a list of one; on the Clues screen one per line), and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Any of the right answers solves the step, with the same result. Every attempt SHALL be recorded and counted per player on the Clues screen. Only the first listed answer is sent to players, and only to a player who solved the step, in their clue list, whichever answer they typed; the others are never sent to a player.
 

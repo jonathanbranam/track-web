@@ -11,6 +11,7 @@ import { xmasNow } from '../utils/xmasClock'
 import type { ClueWorld } from '../utils/xmasGame'
 import { isTagPuzzleOpen, tagMessage, TOO_EARLY } from '../utils/xmasTags'
 import { makesLoop, requirementOptions, solvedCheck } from './xmasOpensAfter'
+import { foundIds, isOrderSolved, solvedMessage } from './xmasTagOrder'
 
 // Always the production host: these URLs are written onto physical tags.
 const clueUrl = (publicId: string) => `https://xmas.branam.us/c/${publicId}`
@@ -20,6 +21,8 @@ const puzzleSchema = z.object({
   name: z.string().trim().min(1).max(100),
   launchAt: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$/, 'Use YYYY-MM-DDTHH:mm, Eastern'),
   tooEarly: z.string().trim().max(500).nullish(),
+  // Open every tag, then put them in order. Left out, it stays as it is.
+  ordered: z.boolean().optional(),
   // Left out, it stays as it is; null clears it.
   opensAfter: z
     .object({ type: z.enum(['word', 'connections', 'snowflake', 'hunt', 'tag', 'mystery']), id: z.number().int() })
@@ -31,6 +34,8 @@ const puzzleSchema = z.object({
         .object({
           publicId: z.string().trim().toLowerCase().min(1).max(20),
           label: z.string().trim().max(100).default(''),
+          // What players call it on the screen where they put them in order.
+          name: z.string().trim().max(40).default(''),
           // What a player reads as where the clue came from. `label` is never shown to one.
           from: z.string().trim().max(100).default(''),
           correct: z.boolean(),
@@ -77,6 +82,18 @@ export function addXmasTagRoutes(
       // A tag only a finale game uses says so, rather than that it is too early.
       const idle = !entry && xmasRepo.finale.usesTag(tag.publicId)
       return c.json({ result: 'early' as const, message: idle ? 'There is nothing here right now.' : puzzle?.tooEarly || TOO_EARLY })
+    }
+    if (puzzle!.ordered) {
+      if (isOrderSolved(xmasRepo, puzzle!, userId)) {
+        return c.json({ result: 'right' as const, speaker: settings.goodAiName, message: solvedMessage(puzzle!) })
+      }
+      if (record) tags.recordOpen(tag.publicId, userId, 'found')
+      const found = foundIds(xmasRepo, puzzle!, userId)
+      return c.json({
+        result: 'found' as const,
+        message: `You found ${entry.name}.`,
+        order: { id: puzzle!.id, found: found.size, total: puzzle!.tags.length },
+      })
     }
     const result = entry.correct ? ('right' as const) : ('wrong' as const)
     if (record) tags.recordOpen(tag.publicId, userId, result)
@@ -164,8 +181,19 @@ export function addXmasTagRoutes(
       return c.json({ error: 'That would be a loop: it already waits for this puzzle' }, 422)
     }
     const before = tags.listPuzzles().find((p) => p.id === id)
+    const ordered = body.ordered ?? before?.ordered ?? false
+    if (ordered) {
+      const names = body.tags.map((t) => t.name.toLowerCase())
+      if (body.tags.length < 2 || names.includes('') || new Set(names).size !== names.length) {
+        return c.json({ error: 'To put in order it needs two or more tags, each with its own name' }, 422)
+      }
+      if (body.tags.filter((t) => t.correct).length !== 1) {
+        return c.json({ error: 'Mark exactly one tag as right: its message is what solving gives' }, 422)
+      }
+    }
     const saved = tags.savePuzzle(id, {
       ...body,
+      ordered,
       tooEarly: body.tooEarly || null,
       opensAfter: required === undefined ? (before?.opensAfter ?? null) : required,
       opensAfterLost: required === undefined && !!before?.opensAfterLost,

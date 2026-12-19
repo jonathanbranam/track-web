@@ -204,7 +204,7 @@ function tagClues(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): 
               answer: null,
               text: tagMessage(tag),
               openBox: null,
-              link: null,
+              link: puzzle.ordered ? `/order/${puzzle.id}` : null,
               used: tag.used,
               isNew: !tag.used && !seen.includes(tag.id),
             },

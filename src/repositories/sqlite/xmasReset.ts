@@ -58,6 +58,7 @@ const TARGETS: Record<XmasResetKind, Target[]> = {
     { table: 'xmas_clue_seen', items: clue },
     { table: 'xmas_tag_opens', items: {} },
     { table: 'xmas_tag_seen', items: {} },
+    { table: 'xmas_tag_order_tries', items: {} },
     solves("'tag'"),
     solves("'step'", { clue: 'mystery_id IN (SELECT id FROM xmas_mysteries WHERE solution_id = @item)' }),
   ],

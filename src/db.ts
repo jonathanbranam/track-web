@@ -109,6 +109,7 @@ export const TABLE_NAMES = [
   'xmas_puzzle_tags',
   'xmas_tag_opens',
   'xmas_tag_seen',
+  'xmas_tag_order_tries',
   'xmas_mysteries',
   'xmas_mystery_clues',
   'xmas_mystery_solves',
@@ -1745,6 +1746,26 @@ export const MIGRATIONS: Migration[] = [
           ALTER TABLE xmas_terminal_many RENAME TO xmas_terminal;
         `)
       })()
+    },
+  },
+  {
+    // Tag puzzles that are "scan every tag, then put in order": what players
+    // call each item, its place in the right order, and their wrong and right
+    // tries (play history).
+    id: '0084_xmas_tag_order',
+    up: (db) => {
+      db.exec(`
+        ALTER TABLE xmas_tag_puzzles ADD COLUMN ordered INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE xmas_puzzle_tags ADD COLUMN name TEXT NOT NULL DEFAULT '';
+        ALTER TABLE xmas_puzzle_tags ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
+        CREATE TABLE xmas_tag_order_tries (
+          id        INTEGER PRIMARY KEY AUTOINCREMENT,
+          puzzle_id INTEGER NOT NULL REFERENCES xmas_tag_puzzles(id) ON DELETE CASCADE,
+          user_id   INTEGER NOT NULL,
+          tried     TEXT NOT NULL,
+          tried_at  TEXT NOT NULL
+        );
+      `)
     },
   },
 ]

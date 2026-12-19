@@ -6,6 +6,7 @@ interface TagRow {
   puzzle_id: number
   public_id: string
   label: string
+  name: string
   from_text: string
   correct: number
   message: string
@@ -40,19 +41,21 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
   }
 
   listPuzzles(): XmasTagPuzzle[] {
-    const tags = this.db.prepare('SELECT * FROM xmas_puzzle_tags ORDER BY id').all() as TagRow[]
+    const tags = this.db.prepare('SELECT * FROM xmas_puzzle_tags ORDER BY position, id').all() as TagRow[]
     const puzzles = this.db
       .prepare(
         `SELECT id, name, launch_at AS launchAt, too_early AS tooEarly, opens_after_type AS type,
-                opens_after_id AS requiredId, opens_after_lost AS lost FROM xmas_tag_puzzles ORDER BY id`
+                opens_after_id AS requiredId, opens_after_lost AS lost, ordered FROM xmas_tag_puzzles ORDER BY id`
       )
       .all() as (Pick<XmasTagPuzzle, 'id' | 'name' | 'launchAt' | 'tooEarly'> & {
       type: XmasTagRequirement['type'] | null
       requiredId: number
       lost: number
+      ordered: number
     })[]
-    return puzzles.map(({ type, requiredId, lost, ...p }) => ({
+    return puzzles.map(({ type, requiredId, lost, ordered, ...p }) => ({
       ...p,
+      ordered: ordered === 1,
       opensAfter: type && { type, id: requiredId },
       opensAfterLost: lost === 1,
       tags: tags
@@ -61,6 +64,7 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
           id: t.id,
           publicId: t.public_id,
           label: t.label,
+          name: t.name,
           from: t.from_text,
           correct: t.correct === 1,
           message: t.message,
@@ -69,7 +73,7 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
     }))
   }
 
-  savePuzzle(id: number | null, { name, launchAt, tooEarly, opensAfter, opensAfterLost, tags }: XmasTagPuzzleInput): number {
+  savePuzzle(id: number | null, { name, launchAt, tooEarly, opensAfter, opensAfterLost, ordered, tags }: XmasTagPuzzleInput): number {
     return this.db.transaction(() => {
       let puzzleId = id
       if (puzzleId === null) {
@@ -83,15 +87,18 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
       this.db
         .prepare('UPDATE xmas_tag_puzzles SET opens_after_type = ?, opens_after_id = ?, opens_after_lost = ? WHERE id = ?')
         .run(opensAfter?.type ?? null, opensAfter?.id ?? null, opensAfterLost ? 1 : 0, puzzleId)
+      this.db.prepare('UPDATE xmas_tag_puzzles SET ordered = ? WHERE id = ?').run(ordered ? 1 : 0, puzzleId)
       const before = this.db.prepare('SELECT public_id FROM xmas_puzzle_tags WHERE puzzle_id = ?').pluck().all(puzzleId) as string[]
       for (const gone of before.filter((b) => !tags.some((t) => t.publicId === b))) this.dropTag(gone)
       // An upsert keeps a tag's row, and with it what each player has read.
       const put = this.db.prepare(
-        `INSERT INTO xmas_puzzle_tags (puzzle_id, public_id, label, from_text, correct, message, used) VALUES (?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO xmas_puzzle_tags (puzzle_id, public_id, label, from_text, correct, message, used, name, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(public_id) DO UPDATE SET label = excluded.label, from_text = excluded.from_text, correct = excluded.correct,
-           message = excluded.message, used = excluded.used`
+           message = excluded.message, used = excluded.used, name = excluded.name, position = excluded.position`
       )
-      for (const t of tags) put.run(puzzleId, t.publicId, t.label, t.from, t.correct ? 1 : 0, t.message, t.used ? 1 : 0)
+      tags.forEach((t, position) =>
+        put.run(puzzleId, t.publicId, t.label, t.from, t.correct ? 1 : 0, t.message, t.used ? 1 : 0, t.name, position)
+      )
       return puzzleId
     })()
   }
@@ -124,6 +131,18 @@ export class SqliteXmasTagRepository implements IXmasTagRepository {
     this.db
       .prepare('INSERT INTO xmas_tag_opens (public_id, user_id, outcome, opened_at) VALUES (?, ?, ?, ?)')
       .run(publicId.toLowerCase(), userId, outcome, this.now())
+  }
+
+  listOrderTries(puzzleId: number, userId: number): { tried: string; triedAt: string }[] {
+    return this.db
+      .prepare('SELECT tried, tried_at AS triedAt FROM xmas_tag_order_tries WHERE puzzle_id = ? AND user_id = ? ORDER BY id')
+      .all(puzzleId, userId) as { tried: string; triedAt: string }[]
+  }
+
+  addOrderTry(puzzleId: number, userId: number, tried: string): void {
+    this.db
+      .prepare('INSERT INTO xmas_tag_order_tries (puzzle_id, user_id, tried, tried_at) VALUES (?, ?, ?, ?)')
+      .run(puzzleId, userId, tried, this.now())
   }
 
   listSeen(userId: number): number[] {

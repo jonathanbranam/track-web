@@ -10,6 +10,7 @@ import { answerWaitEnds, clueState, easternTime, isWaiting, normalizeAnswer, PLA
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
+import { openOrders } from './xmasTagOrder'
 import { makesLoop, requirementOptions } from './xmasOpensAfter'
 import { clueSorting } from '../utils/xmasMysteries'
 
@@ -168,6 +169,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
           clues,
           received: openClues(xmasRepo, userId, receivedClues(xmasRepo, w, userId)),
           openPuzzles: openPuzzles(xmasRepo, userId, w.now),
+          orders: openOrders(xmasRepo, w, userId),
           solved: solvedList(xmasRepo, userId),
           leaderboard: {
             players,

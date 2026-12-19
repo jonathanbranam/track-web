@@ -280,6 +280,8 @@ export interface ClueTag {
 export interface PuzzleTagInput {
   publicId: string
   label: string
+  /** What players call it when putting an ordered puzzle in order. */
+  name: string
   /** Where a player reads the clue came from; '' for the plain words. */
   from: string
   correct: boolean
@@ -290,7 +292,7 @@ export interface PuzzleTagInput {
 export interface AdminPuzzleTag extends PuzzleTagInput {
   url: string
   written: boolean
-  opens: { userId: number; userName: string; outcome: 'early' | 'right' | 'wrong'; openedAt: string }[]
+  opens: { userId: number; userName: string; outcome: 'early' | 'right' | 'wrong' | 'found'; openedAt: string }[]
 }
 
 export interface TagRequirement {
@@ -304,6 +306,8 @@ export interface TagPuzzleInput {
   /** Eastern 'YYYY-MM-DDTHH:mm'. */
   launchAt: string
   tooEarly: string | null
+  /** Players open every tag, then put them in the order listed here. */
+  ordered: boolean
   tags: PuzzleTagInput[]
 }
 

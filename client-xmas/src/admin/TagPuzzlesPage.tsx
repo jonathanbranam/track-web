@@ -6,15 +6,16 @@ import { formatScanTime, IN_APP, parseClueInput, tagCopyText } from './logic'
 
 const input = 'w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2'
 const clueUrl = (publicId: string) => `https://xmas.branam.us/c/${publicId}`
-const newTag = (publicId: string): PuzzleTagInput => ({ publicId, label: '', from: '', correct: false, message: '', used: false })
-const OUTCOMES = { early: 'too early', right: 'right', wrong: 'wrong' }
+const newTag = (publicId: string): PuzzleTagInput => ({ publicId, label: '', name: '', from: '', correct: false, message: '', used: false })
+const OUTCOMES = { early: 'too early', right: 'right', wrong: 'wrong', found: 'found' }
 
 const toForm = (p: TagPuzzle): TagPuzzleInput => ({
   name: p.name,
   launchAt: p.launchAt,
   tooEarly: p.tooEarly,
   opensAfter: p.opensAfter,
-  tags: p.tags.map(({ publicId, label, from, correct, message, used }) => ({ publicId, label, from, correct, message, used })),
+  ordered: p.ordered,
+  tags: p.tags.map(({ publicId, label, name, from, correct, message, used }) => ({ publicId, label, name, from, correct, message, used })),
 })
 
 type Options = Awaited<ReturnType<typeof adminApi.tagPuzzles>>['opensAfterOptions']
@@ -89,7 +90,7 @@ export default function TagPuzzlesPage() {
 
 function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; options: Options; add: string | null; onDone: () => void }) {
   const [form, setForm] = useState<TagPuzzleInput>(() => {
-    const saved = puzzle ? toForm(puzzle) : { name: '', launchAt: '', tooEarly: null, opensAfter: null, tags: [] }
+    const saved = puzzle ? toForm(puzzle) : { name: '', launchAt: '', tooEarly: null, opensAfter: null, ordered: false, tags: [] }
     return add && !saved.tags.some((t) => t.publicId === add) ? { ...saved, tags: [...saved.tags, newTag(add)] } : saved
   })
   const [typed, setTyped] = useState('')
@@ -204,6 +205,16 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
         />
       </label>
 
+      <label className="flex items-center gap-2">
+        <input type="checkbox" className="h-5 w-5" checked={form.ordered} onChange={(e) => set({ ordered: e.target.checked })} />
+        Find them all, then put them in order
+      </label>
+      {form.ordered && (
+        <p className="text-sm text-gray-400">
+          The order below is the right one. Give each a name, and mark one as right: its message is what solving gives.
+        </p>
+      )}
+
       {form.tags.map((tag) => {
         const saved = puzzle?.tags.find((t) => t.publicId === tag.publicId)
         return (
@@ -217,6 +228,12 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
               Your label (players never see this)
               <input className={input} maxLength={100} value={tag.label} onChange={(e) => setTag(tag.publicId, { label: e.target.value })} />
             </label>
+            {form.ordered && (
+              <label>
+                Name players see
+                <input className={input} maxLength={40} value={tag.name} onChange={(e) => setTag(tag.publicId, { name: e.target.value })} />
+              </label>
+            )}
             <label className="flex items-center gap-2">
               <input type="checkbox" className="h-5 w-5" checked={tag.correct} onChange={(e) => setTag(tag.publicId, { correct: e.target.checked })} />
               Right one (gives a clue)

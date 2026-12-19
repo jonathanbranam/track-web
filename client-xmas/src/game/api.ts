@@ -59,6 +59,8 @@ export interface Game {
   /** Every clue received, newest first. */
   received: ReceivedClue[]
   openPuzzles: OpenPuzzle[]
+  /** Things to put in order, begun and not solved. */
+  orders: { id: number; found: number; total: number }[]
   /** Newest first. */
   solved: Solved[]
   leaderboard: {

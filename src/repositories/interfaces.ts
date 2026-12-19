@@ -1282,12 +1282,15 @@ export interface XmasImportSplit {
 }
 
 /** The kinds of play history a development reset can clear (openspec/specs/xmas-gifts). */
-export type XmasTagOutcome = 'early' | 'right' | 'wrong'
+/** 'found': a tag of an ordered puzzle was opened. There 'right' is the order solved. */
+export type XmasTagOutcome = 'early' | 'right' | 'wrong' | 'found'
 
 export interface XmasPuzzleTagInput {
   publicId: string
   /** The admin's private name for it. */
   label: string
+  /** What players call it when putting an ordered puzzle in order; '' otherwise. */
+  name: string
   /** Where a player reads the clue came from; '' for the plain words. */
   from: string
   correct: boolean
@@ -1309,6 +1312,8 @@ export interface XmasTagPuzzleInput {
   /** Eastern 'YYYY-MM-DDTHH:mm'. */
   launchAt: string
   tooEarly: string | null
+  /** Players open every tag, then put them in order: the order of `tags` here. */
+  ordered: boolean
   tags: XmasPuzzleTagInput[]
 }
 
@@ -1350,6 +1355,9 @@ export interface IXmasTagRepository {
   deletePuzzle(id: number): boolean
   listOpens(): XmasTagOpen[]
   recordOpen(publicId: string, userId: number, outcome: XmasTagOutcome): void
+  /** A player's submitted orders for an ordered puzzle, oldest first. */
+  listOrderTries(puzzleId: number, userId: number): { tried: string; triedAt: string }[]
+  addOrderTry(puzzleId: number, userId: number, tried: string): void
   /** The puzzle-tag IDs this player has read in their clue list. */
   listSeen(userId: number): number[]
   markSeen(tagId: number, userId: number): void
