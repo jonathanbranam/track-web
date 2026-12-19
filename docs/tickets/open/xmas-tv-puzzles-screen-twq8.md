@@ -23,6 +23,8 @@ On the GIFTNET Terminal (the TV board, `/terminal`): a new screen with the puzzl
 >
 > Also one more thing on terminal: add Prev and Next or arrows to change screens and also allow left and right keyboard buttons to change screens
 
+> Let's go ahead and add a pause button to the GiftNet terminal as well, but after, say, 5 minutes on one page, it begins switching pages again.
+
 ### Today
 
 `client-xmas/src/terminal/Board.tsx` turns three panels every 20 seconds and takes no input; `src/routes/xmasTerminal.ts` builds the board from an allow-list, with nothing about story puzzles.
@@ -43,7 +45,10 @@ On the GIFTNET Terminal (the TV board, `/terminal`): a new screen with the puzzl
 - A left and a right arrow button on the screen, beside the dots, quiet but easy to see across a room, and at least 48 px so a TV browser's pointer can hit them (`.tv-marks` has `pointer-events: none` today). Labels "Previous screen" and "Next screen".
 - The left and right arrow keys do the same. Both wrap around.
 - After a change by hand the screen stays 60 seconds, then the 20 second turns go on from there.
-- They must not cover or move the panels, or the typed messages. Other keys do nothing. While the finale has the screen, and in pre-launch and present opening, there are no arrows and the keys do nothing.
+- **A pause button** between the arrows, the same size. It stops the turns on the screen showing, and becomes a play button, with the word "Paused" beside it. Pressing it again starts the turns at once. After 5 minutes on one screen the turns start again by themselves, so the TV is never left stuck.
+- Changing screens by hand while paused stays paused, and the 5 minutes start over on the new screen.
+- The typed messages, the polling and the figures on the screen go on while it is paused.
+- The buttons must not cover or move the panels, or the typed messages. Other keys do nothing. While the finale has the screen, and in pre-launch and present opening, there are no arrows and the keys do nothing.
 - The same in the admin's preview of the board.
 
 It looks right on the TV now (the human: "the giftnet terminal looks great on the TV"), so don't change the scaling or the other panels' layout. No migration. Update the spec ("GIFTNET Terminal", which says it takes no input) and `openapi.yaml`.
@@ -51,8 +56,8 @@ It looks right on the TV now (the human: "the giftnet terminal looks great on th
 ### Done when
 
 - Server tests: a puzzle unlocked for only one member counts; one unlocked for nobody is absent; solves show for the right people; no name, clue, question or solution of any puzzle in the response.
-- Tests for next, previous, wrapping and the pause after a change by hand.
-- Screenshots at 1920x1080 and 1280x720 of the new screen with the arrows, with 3 and with 8 puzzles, and of one existing panel.
+- Tests for next, previous, wrapping, the 60 seconds after a change by hand, pause and play, the turns starting again after 5 minutes, and changing screens while paused.
+- Screenshots at 1920x1080 and 1280x720 of the new screen with the buttons, playing and paused, with 3 and with 8 puzzles, and of one existing panel.
 - On dev and the preview, data kept. To production on the human's go.
 
 Build this before the takeover ticket (tw-xjg4), which also changes the TV.
