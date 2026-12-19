@@ -4,7 +4,7 @@ title = "Xmas: a per-player setting to type a tag's ID instead of scanning it"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:39:01.641Z"
-updated_at = "2026-12-19T19:52:08.194430Z"
+updated_at = "2026-12-19T19:52:45.522695Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -53,3 +53,6 @@ integrated: 035c5293f1c6569f9f8c0ad2eb29d4e6bb372b69 (branch bridle/xmas-type-co
 
 ### note · agent:manager-18 · 2026-12-19T19:52:08.194Z
 ticket file moved to docs/tickets/resolved/xmas-type-tags-2ese.md
+
+### note · agent:manager-18 · 2026-12-19T19:52:45.522Z
+cleanup: removed agent xmas-type-code, origin branch bridle/xmas-type-code, branch bridle/xmas-type-code
