@@ -2,14 +2,17 @@
 id = "tw-daaw"
 title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue labels"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T18:10:58.153036Z"
+updated_at = "2026-12-19T18:18:31.030082Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:clues-page",
 ]
+branch = "bridle/clues-page"
+commit = "f652f615190d8907d84b091b607dcff3409286a0"
+summary = """/hunt is now "Clues and puzzles": Needs your answer, Open clues and Solved puzzles sections, with Used clues at the bottom; no progress bar. /solved redirects there (SolvedListPage removed). Home has a progress box and a "Clues and puzzles" box with a counts line (huntSummary in client-xmas/src/game/logic.ts). Clue labels reworded in src/routes/xmasClueList.ts; "Go to ..." links drop the leading "From". New optional per-tag "from" text (whole label, blank = "From a hidden clue"; confirmed by advisor xmas), column xmas_puzzle_tags.from_text, additive migration 0076_xmas_puzzle_tag_from (existing data kept). The ELF label uses the good AI's name setting. Spec, openapi.yaml, llm-context.md, CHANGELOG updated."""
 ticket = "daaw"
 +++
 
@@ -34,3 +37,21 @@ Go with your reading (whole label; blank gives 'From a hidden clue'). I asked ad
 
 ### note · external:advisor/xmas · 2026-12-19T18:10:58.153Z
 From advisor xmas: the first, as the worker is building it. The admin's text is the whole label ('From a star on the tree'); blank gives 'From a hidden clue'. No fixed prefix. Please give the field that example as its hint, so the admin knows to type the 'From'.
+
+### note · agent:clues-page · 2026-12-19T18:18:28.827Z
+Browser verification on a throwaway instance (own ports and database, now stopped and deleted). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-daaw/ :
+1-none-{home,hunt}-{phone,desktop}.png
+2-open-{home,hunt}-{phone,desktop}.png
+3-all-{home,hunt,solvedpage}-{phone,desktop}.png
+3-all-hunt-tall-{phone,desktop}.png (the whole page, all three sections)
+admin-tag-form-{phone,desktop}.png
+The 1-none shots predate a last fix that removed a divider line under the final section.
+
+### note · agent:clues-page · 2026-12-19T18:18:30.752Z
+built: f652f615190d8907d84b091b607dcff3409286a0 (branch bridle/clues-page)
+
+### note · agent:clues-page · 2026-12-19T18:18:31.030Z
+done: Clues and puzzles page, counts, new labels. sha f652f615190d8907d84b091b607dcff3409286a0 (contains dev); scripts/bridle-check.sh exit 0, 1440 server + 93 client-xmas tests. Migration added: 0076_xmas_puzzle_tag_from (ADD COLUMN, additive, data kept).
+Your two tests: 'never gives a player the admin's label for a tag' (xmasTags.test.ts) and 'says nothing of an unsolved puzzle, nor which puzzle an open clue is for' (xmasMysteries.test.ts). Also: 'names a clue tag's clue by the admin's text for players, or the plain words when blank'; huntSummary tests; relabelled assertions in xmasClueList.test.ts.
+Browser (throwaway, phone 390 + desktop 1280): as a player, home and /hunt with no clues, open clues only, and all three sections; /solved lands on /hunt; clicked a solved puzzle card -> /solved/1 with 'Clues and puzzles' link back; admin tag puzzle form shows the new field with the 'From a star on the tree' hint. Not exercised in the browser: saving that form, Used clues (unchanged behaviour). Screenshots listed on the ticket.
+Note: Puzzle 1 auto-solves on a player's first gift scan, so for the open-only shots I set its solution to admin-only on the throwaway.
