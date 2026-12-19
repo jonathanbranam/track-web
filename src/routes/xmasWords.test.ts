@@ -189,6 +189,37 @@ describe('word guess routes', () => {
     expect(last.guesses[lie.guess]).toMatchObject({ marks: truth, lied: lie.letter })
   })
 
+  it('never lies to a player in easier mode, from the next load on', async () => {
+    await send(admin, 'PUT', '/admin/words/2020-12-15', { word: 'elves', rudyLies: true })
+    const truth = scoreGuess('books', 'elves')
+    const view = async (who: string, query = '') => (await send(who, 'GET', `/words/2020-12-15${query}`)).body.puzzle
+    for (let i = 0; i < 3; i++) {
+      await guess(sam, '2020-12-15', 'books')
+      await guess(kim, '2020-12-15', 'books')
+    }
+    const honest = (p: any) => p.guesses.filter((g: any) => g.guess === 'books').every((g: any) => g.marks.join() === truth.join())
+    expect(honest(await view(sam))).toBe(false)
+
+    await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: true })
+    let mine = await view(sam)
+    expect(mine.rudyMayLie).toBe(false)
+    expect(honest(mine)).toBe(true)
+    expect((await view(admin, `?viewAs=${samId}`)).rudyMayLie).toBe(false)
+    const other = await view(kim)
+    expect(other.rudyMayLie).toBe(true)
+    expect(honest(other)).toBe(false)
+
+    mine = (await guess(sam, '2020-12-15', 'elves')).body.puzzle
+    expect(mine).toMatchObject({ over: true, rudyMayLie: false })
+    expect(mine.guesses.map((g: any) => g.lied)).toEqual([null, null, null, null])
+    const theirs = (await guess(kim, '2020-12-15', 'elves')).body.puzzle
+    expect(theirs.rudyMayLie).toBe(true)
+    expect(theirs.guesses.filter((g: any) => g.lied !== null)).toHaveLength(1)
+
+    await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: false })
+    await send(admin, 'DELETE', '/admin/words/2020-12-15')
+  })
+
   it('records nothing while the admin views as a player', async () => {
     const before = db.prepare('SELECT count(*) FROM xmas_word_seen').pluck().get()
     expect((await send(admin, 'GET', `/words/2020-12-10?viewAs=${samId}`)).body.puzzle.solved).toBe(true)

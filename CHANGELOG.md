@@ -65,6 +65,7 @@
 
 ### Fixed
 
+- Xmas (tw-nd2c): for a player in Easier mode, Rudy also never lies in the password game.
 - Xmas: a lost password or Connections grid counts as unfinished on the home page's game buttons, since it can be tried again (tw-6u7p).
 - Xmas: every count of presents players see (progress bar and percent, puzzle start, leaderboard and family totals) now counts only gifts whose status is Under the tree, so the total matches the admin Gifts list; other scans are still recorded (tw-zy3s).
 - Xmas Connections: players see grids by release day ("Sun, Dec 13", numbered "(1)", "(2)" when a day has two they can see), not "Grid {id}", on the list, the grid page, the NEW banner and the day page; the list is newest day first. The server computes the name in one place (tw-qtpt).

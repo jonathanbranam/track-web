@@ -8,7 +8,7 @@ export default function EasierMode() {
   return (
     <PlayerTicks
       title="Easier mode"
-      detail="For a ticked player, Rudy never shuffles the board on his own."
+      detail="For a ticked player, Rudy never shuffles the board on his own and never lies about a letter."
       load={() => adminApi.easier().then(ticks)}
       save={(userId, on) => adminApi.setEasier(userId, on).then(ticks)}
     />

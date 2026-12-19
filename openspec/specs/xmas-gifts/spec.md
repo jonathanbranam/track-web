@@ -529,7 +529,11 @@ The family SHALL each play their own game of guessing a hidden word in 6 tries, 
 - **THEN** the server responds 403
 
 ### Requirement: Rudy lies
-On a day the admin turns it on, one tile in one of a player's first three guesses SHALL show a false mark (never a false "right place", never on a solving guess), the same on every load. The player SHALL be told Rudy may lie that day, and when the game ends SHALL see the true mark with the lied tile pointed out.
+On a day the admin turns it on, one tile in one of a player's first three guesses SHALL show a false mark (never a false "right place", never on a solving guess), the same on every load. The player SHALL be told Rudy may lie that day, and when the game ends SHALL see the true mark with the lied tile pointed out. A player in easier mode is never lied to: every mark is true, no tile is pointed out and no warning shows, following the setting as it is at each load. The admin's trial game is not affected.
+
+#### Scenario: Easier mode on a lying day
+- **WHEN** a player in easier mode plays on a day Rudy lies
+- **THEN** every mark is true and there is no warning, during and after the game, and other players still get both
 
 #### Scenario: Game over
 - **WHEN** the player solves after being lied to
@@ -631,7 +635,7 @@ The admin MAY mark one of a grid's 16 words as broken (off by default). Its tile
 - **THEN** the remaining groups are not revealed and they may try again
 
 ### Requirement: Easier mode
-The admin SHALL be able to turn a "make the game easier" setting on or off for each family member, on the System screen and over the admin API; it is off by default and stored by account ID. It is general, not specific to one game: every game that shuffles on its own SHALL NOT do so for a player in easier mode, and other easier behaviour added later SHALL use this same setting. Its first effect is that Rudy's idle shuffle never runs in Connections; the Shuffle button, its occasional scatter and the other glitches stay. The player is not told, nothing shows it to other players, View As shows the viewed player's setting, and resetting play history leaves it.
+The admin SHALL be able to turn a "make the game easier" setting on or off for each family member, on the System screen and over the admin API; it is off by default and stored by account ID. It is general, not specific to one game: every game that shuffles on its own SHALL NOT do so for a player in easier mode, and other easier behaviour added later SHALL use this same setting. Its effects are that Rudy's idle shuffle never runs and that Rudy never lies about a letter in Word Guess; the Shuffle button, its occasional scatter and the other glitches stay. The player is not told, nothing shows it to other players, View As shows the viewed player's setting, and resetting play history leaves it.
 
 #### Scenario: An idle board in easier mode
 - **WHEN** a player in easier mode leaves the visible board alone

@@ -124,9 +124,12 @@ export function addXmasWordRoutes(
     return null
   }
 
-  // A player's guesses with their marks, and Rudy's lie among them.
-  const rows = (word: XmasWord, userId: number, guesses: string[], over: boolean) => {
-    const lie = word.rudyLies ? liePosition(word.id, userId, word.word.length) : null
+  // Whether Rudy lies to this player on this word: never in easier mode.
+  const liesTo = (word: XmasWord, userId: number) => word.rudyLies && !xmasRepo.isEasier(userId)
+
+  // A player's guesses with their marks, and Rudy's lie among them if he `lies`.
+  const rows = (word: XmasWord, userId: number, guesses: string[], over: boolean, lies: boolean) => {
+    const lie = lies ? liePosition(word.id, userId, word.word.length) : null
     return guesses.map((guess, i) => {
       const marks = scoreGuess(guess, word.word)
       let lied: number | null = null
@@ -143,15 +146,16 @@ export function addXmasWordRoutes(
   const puzzle = (word: XmasWord, userId: number) => {
     const guesses = repo.listGuesses()
     const s = standing(word, userId, guesses)
+    const lies = liesTo(word, userId)
     return {
       date: word.date,
       length: word.word.length,
       maxGuesses: MAX_GUESSES,
-      guesses: rows(word, userId, s.current.map((g) => g.guess), s.over),
+      guesses: rows(word, userId, s.current.map((g) => g.guess), s.over, lies),
       solved: s.solved,
       over: s.over,
       playable: s.playable,
-      rudyMayLie: word.rudyLies,
+      rudyMayLie: lies,
       clue: s.clue,
       solvedBy: solvedBy(word, guesses),
       taunts: xmasRepo.getTaunts().words,
@@ -295,7 +299,7 @@ export function addXmasWordRoutes(
         date: word.date,
         length: word.word.length,
         maxGuesses: MAX_GUESSES,
-        guesses: rows(word, c.get('userId'), guesses, over),
+        guesses: rows(word, c.get('userId'), guesses, over, word.rudyLies),
         solved,
         over,
         playable: true,

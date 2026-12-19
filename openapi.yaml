@@ -7426,7 +7426,7 @@ paths:
     put:
       tags: [Xmas]
       summary: "Turn a family member's easier mode on or off (admin)"
-      description: A general "make the game easier" setting, off by default. It stops Rudy's idle shuffle and applies to any later game that shuffles on its own. Not play history, so a history reset keeps it.
+      description: A general "make the game easier" setting, off by default. It stops Rudy's idle shuffle and his Word Guess lie (true marks, rudyMayLie false), and applies to any later game that shuffles on its own. Not play history, so a history reset keeps it.
       security:
         - cookieAuth: []
         - bearerAuth: []
