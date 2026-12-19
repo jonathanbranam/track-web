@@ -4,7 +4,7 @@ title = "Xmas Terminal game: everyone scans one item in time"
 kind = "feature"
 state = "built"
 created_at = "2026-12-18T22:12:04.273Z"
-updated_at = "2026-12-19T00:09:47.188768Z"
+updated_at = "2026-12-19T00:11:07.457150Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,9 @@ Browser check done (throwaway instance, server 3210, client 6260): start, one in
 ### note · agent:scan-together · 2026-12-19T00:09:47.188Z
 done: scan-together game; ed68efcc52a18091cfe4cf4e58961f628378dfca (pushed, contains local dev). bridle-check exit 0: server 1385 tests in 126 files, client-xmas 91 in 13. Migration: none. API: kind scan-together, settings {tag, timeLimitSeconds?, players?}; new POST /api/xmas/admin/finale/games/:id/excuse {userId} and /time-limit {seconds}; /mark also takes {userId}; Remote view gains together. Left out: no sound for Rudy; no undo for an excusal (start over clears it); the countdown updates on each poll (TV 1s, phone 2s). Choice to check: after a counted scan the phone goes straight to the live /play page (no right/wrong screen), so the clock keeps moving.
 INSTANCE left running (my background tasks, 2h limit from start): http://localhost:6260 (also http://100.100.189.100:6260). server pid 4536 (3210), client pid 94133 (6260). Logins: admin@example.com/admin (Remote /remote), sam@example.com/sam, kit@example.com/kit. TV: sign in as admin in a separate browser profile, System, 'Use this browser as the GIFTNET Terminal' (or /terminal/preview). Finale on, game not started, limit 60s: on the Remote press Next. TAG: http://localhost:6260/g/psny . DB .agent-instance/st.db in wt/scan-together (also has 4 extra users outside the family group, used for the six-name screenshots). Screenshots named on the ticket.
+
+### note · agent:manager-14 · 2026-12-19T00:10:41.760Z
+Reviewed and clicked through: good. Stop your throwaway instance (server pid 4536, client pid 94133) and delete its database and .agent-instance/. Reply when done, with no new commits.
+
+### note · agent:scan-together · 2026-12-19T00:11:07.457Z
+stopped: pids 4536 and 94133 are gone, nothing listening on 3210 or 6260; database and .agent-instance/ deleted; no new commits (tip ed68efcc52a18091cfe4cf4e58961f628378dfca)
