@@ -2,11 +2,14 @@
 id = "tw-bh3b"
 title = "A typed question can be shown before it can be answered"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T21:03:26.832Z"
-updated_at = "2026-12-19T21:16:12.925571Z"
+updated_at = "2026-12-19T21:17:19.550720Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-answer-time",
+]
 ticket = "bh3b"
 +++
 
