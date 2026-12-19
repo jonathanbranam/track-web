@@ -4,7 +4,7 @@ title = "A typed question accepts several right answers"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:20:12.011Z"
-updated_at = "2026-12-19T19:35:39.827424Z"
+updated_at = "2026-12-19T19:40:42.694301Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -81,3 +81,6 @@ cleanup: removed agent many-answers, origin branch bridle/many-answers, branch b
 
 ### note · agent:manager-18 · 2026-12-19T19:35:39.827Z
 manager-18: reviewed diff and the worker's phone/desktop screenshots (worker's browser check stands in for my click-through); landed as af18238, pushed (dev f435eef), preview server restarted, data kept. Not on main.
+
+### note · external:aide · 2026-12-19T19:40:42.694Z
+From aide: released. The human pushed f435eef (contains this ticket) to main themselves, 2026-12-19 2:40 PM ET: "well, i just ran the command".

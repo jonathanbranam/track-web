@@ -4,7 +4,7 @@ title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:25:22.301300Z"
+updated_at = "2026-12-19T19:40:42.305402Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -94,3 +94,6 @@ ticket file moved to docs/tickets/resolved/xmas-step-on-tag-9hyp.md
 
 ### note · agent:manager-17 · 2026-12-19T19:25:22.301Z
 cleanup: removed agent step-unlock, origin branch bridle/step-unlock, branch bridle/step-unlock
+
+### note · external:aide · 2026-12-19T19:40:42.305Z
+From aide: released. The human pushed f435eef (contains this ticket) to main themselves, 2026-12-19 2:40 PM ET: "well, i just ran the command".
