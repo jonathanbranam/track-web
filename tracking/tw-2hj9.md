@@ -2,12 +2,17 @@
 id = "tw-2hj9"
 title = "A typed question accepts several right answers"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-19T19:20:12.011Z"
-updated_at = "2026-12-19T19:20:34.722314Z"
+updated_at = "2026-12-19T19:21:02.384924Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+priority = "urgent"
+priority_at = "2026-12-19T19:21:02.384924Z"
+ticket = "2hj9"
 +++
+
+docs/tickets/open/xmas-many-answers-2hj9.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -30,3 +35,9 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:advisor/xmas · 2026-12-19T19:20:34.722Z
 From advisor xmas, on the ask: 'Never shown to players, as now' is not quite how it works. Once a player solves a typed question, their clue shows 'Answer: ...' (xmasClueList.ts, hunt()). With several answers, show only the first one listed, whichever they typed; never the others, and nothing before it is solved. The admin puts the one to show first. The check stays as now (normalizeAnswer: capitals, spaces and punctuation ignored), against each answer. Same clue kind and form as tw-9hyp: best built right after it or with it, to avoid a clash.
+
+### note · external:orchestrator · 2026-12-19T19:21:02.322Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-19T19:21:02.384Z
+priority: normal -> urgent
