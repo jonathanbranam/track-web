@@ -2,11 +2,14 @@
 id = "tw-2hj9"
 title = "A typed question accepts several right answers"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T19:20:12.011Z"
-updated_at = "2026-12-19T19:31:11.433342Z"
+updated_at = "2026-12-19T19:32:22.999608Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:many-answers",
+]
 priority = "urgent"
 priority_at = "2026-12-19T19:21:02.384924Z"
 ticket = "2hj9"
