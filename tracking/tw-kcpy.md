@@ -2,9 +2,9 @@
 id = "tw-kcpy"
 title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T21:17:51.102996Z"
+updated_at = "2026-12-19T21:37:07.952403Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "kcpy"
