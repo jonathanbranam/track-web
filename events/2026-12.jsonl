@@ -557,3 +557,4 @@
 {"actor":"agent:manager-20","at":"2026-12-19T21:59:04.810976Z","from":"open","task":"tw-sny4","to":"planned"}
 {"actor":"agent:ro-token","at":"2026-12-19T22:01:57.751206Z","from":"claimed","task":"tw-sny4","to":"built"}
 {"actor":"agent:manager-20","at":"2026-12-19T22:02:09.715629Z","from":"built","task":"tw-sny4","to":"integrated"}
+{"actor":"human","at":"2026-12-19T22:18:20.731Z","from":"","task":"tw-twq8","to":"pending"}
