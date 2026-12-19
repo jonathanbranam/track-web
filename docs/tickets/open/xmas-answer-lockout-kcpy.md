@@ -1,0 +1,45 @@
+---
+id: tw-kcpy
+title: "Xmas: a wait after wrong answers to a puzzle's question"
+kind: fix
+created: 2026-12-19
+created_by: external:advisor/xmas
+repos: [track-web]
+changes: []
+specs: []
+blocked_by: []
+related: []
+---
+
+## The ask
+
+Slow down guessing at a puzzle's typed question: after a few wrong answers, the player must wait. Filed by advisor xmas for the human, 2026-12-19.
+
+### The human's words, 2026-12-19 (verbatim)
+
+> We should add a lock-out time for the word entry; similar to password lock out to keep someone from trying a bunch of answers too quickly.
+
+Asked whether that is the typed answers to a puzzle's question (like "the matrix"), they said: "yes that's what I mean". The numbers below are the advisor's proposal, shown to the human, who has not objected; keep them easy to change (constants in one place).
+
+This is the question box on a typed step, not the daily password game (Word Guess), whose tries are already limited.
+
+### Today
+
+`POST /api/xmas/game/clues/:id/answer` (`src/routes/xmasGame.ts`) takes any number of answers at any speed. Every attempt is stored with its player and time in `xmas_clue_attempts`.
+
+### What to build
+
+- The first 3 wrong answers by a player on a question: no wait after the first two. After the 3rd, 1 minute; after the 4th, 2 minutes; after the 5th and each later one, 5 minutes.
+- Per player and per question: nobody else waits, and the player's other questions stay open.
+- The server enforces it, worked out from the stored attempts and the site's clock (`xmasNow`, as the Connections retry wait does), so a reload or another device doesn't get around it. An answer sent during a wait is refused with the time the wait ends, is not stored, is not checked (not even if right), and does not lengthen the wait.
+- The same wrong answer sent again, compared as answers are (ignoring case, spaces and punctuation), does not count as another wrong one. An empty answer never counts.
+- A player in Easier mode (`xmasRepo.isEasier`) never waits.
+- On the page: during a wait the box and its button are disabled, with a short line from Rudy and a countdown as on a lost Connections; it opens by itself at zero. What was typed stays.
+- The admin marking the question solved works during a wait. The play-history reset clears the wait, since it clears the attempts.
+- No migration should be needed. Update `openapi.yaml` and the spec (`openspec/specs/xmas-gifts/spec.md`, the typed-step requirement).
+
+### Done when
+
+- Server tests: the wait after the 3rd, 4th and 5th wrong answers; refusal during it, even of the right answer; accepted after it; another player and another question unaffected; a repeated wrong answer not counted; Easier mode never waits.
+- Screenshots at phone width of the wait and of the box open again.
+- On dev and the preview, data kept. To production on the human's go.
