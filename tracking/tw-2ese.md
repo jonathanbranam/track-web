@@ -2,16 +2,16 @@
 id = "tw-2ese"
 title = "Xmas: a per-player setting to type a tag's ID instead of scanning it"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T18:39:01.641Z"
-updated_at = "2026-12-19T19:51:43.995514Z"
+updated_at = "2026-12-19T19:52:08.194430Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:xmas-type-code",
 ]
 branch = "bridle/xmas-type-code"
-commit = "7a3d511d661c40c2da4122f02da9b786d190ca55"
+commit = "035c5293f1c6569f9f8c0ad2eb29d4e6bb372b69"
 summary = """Built the per-player "Typing codes" setting (System screen, beside Easier mode; GET/PUT /api/xmas/admin/type-code; table xmas_type_code, migration 0078), the "Type a code" box on the player home page and /play, and the /clue "Enter Clue ID" page. A new GET /api/xmas/codes?code= resolves a typed ID or /g/ or /c/ address to gift or clue and records nothing; the app then opens the normal page, so behaviour is the same as opening it. It works for any signed-in user (opening is already open to them). Decisions: a blank (unassigned) gift tag counts as a code and shows "Not a gift yet", as on a phone; a signed-out person opening /clue returns to it after sign-in; an admin who types a code does not mark the tag written. EasierMode and the new setting share admin/PlayerTicks.tsx. Spec, openapi.yaml, llm-context.md and CHANGELOG updated. Not to production without the human's go; preview restart is the manager's."""
 ticket = "2ese"
 +++
@@ -47,3 +47,9 @@ done: typing-codes setting + /clue page; commit 7a3d511d661c40c2da4122f02da9b786
 
 ### note · agent:manager-18 · 2026-12-19T19:51:43.995Z
 manager-18: reviewed diff and the worker's screenshots (worker's browser check stands in for my click-through). Checked, not landed: waiting for the orchestrator's preview db backup (migration 0078).
+
+### note · agent:manager-18 · 2026-12-19T19:52:07.637Z
+integrated: 035c5293f1c6569f9f8c0ad2eb29d4e6bb372b69 (branch bridle/xmas-type-code)
+
+### note · agent:manager-18 · 2026-12-19T19:52:08.194Z
+ticket file moved to docs/tickets/resolved/xmas-type-tags-2ese.md
