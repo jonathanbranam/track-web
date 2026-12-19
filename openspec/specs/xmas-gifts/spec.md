@@ -957,15 +957,19 @@ Overall completion SHALL give per player the percent of released words, grids an
 ### Requirement: Advent calendar
 While the games are on, a player's home page SHALL show, above My gifts, a calendar of the days to Christmas (2026-12-25): weeks of Sunday to Saturday under a "N days until Christmas" heading, from the first day to the 25th, blank outside them. The admin SHALL set the first day on the System screen (`PUT /api/xmas/admin/calendar { start }`, from 2026-11-01 to 2026-12-25; default 2026-12-13); saving the other System settings SHALL NOT change it. In Pre-launch and Present opening there is no calendar and the server SHALL refuse (403) its routes; View As shows the viewed player's calendar.
 
-A day turns over at 6 AM Eastern, as the Daily Word does. A day's content is what was released to the player on that date: the Daily Word of that date, Connections puzzles with that release date (one waiting for found presents only once it is out, or was opened for them), the Snowflake of that date (done when solved, in progress once a word is found or the hint asked for), and time unlocks whose not-before date it is, once unlocked. Clues from presents, place tags and typed steps have no date and stay on the hunt page. A word or grid is done when solved or out of tries, and in progress once guessed at; a time unlock is done once the player has seen it on the hunt page.
+A day turns over at 6 AM Eastern, as the Daily Word does. A day's content is what was released to the player on that date: the Daily Word of that date, Connections puzzles with that release date (one waiting for found presents only once it is out, or was opened for them), the Snowflake of that date (done when solved, in progress once a word is found or the hint asked for), and time unlocks whose not-before date it is, once unlocked. Clues from presents, place tags and typed steps have no date and stay on the hunt page. A word or grid is done only when solved, and in progress once guessed at: one that was lost stays in progress, whatever its retries or wait, so a day already ticked can lose its tick; a time unlock is done once the player has seen it on the hunt page.
 
 A day is shown as: locked (in the future), nothing (past or today with no content), not started, started, or complete (everything on it done). Today is highlighted. Past days and today with content open a day page (`/day/<YYYY-MM-DD>`) listing each item with Not started, In progress or Done and a link to the game, or to the hunt page for a clue.
 
 No calendar response SHALL contain a word, group, answer, clue text or the admin's name for a clue, or anything about a future day beyond its date and that it is locked, even for a puzzle opened early for the player. A future day, and a day off the calendar, SHALL answer 404 alike.
 
 #### Scenario: A finished day
-- **WHEN** a player has solved or run out of tries on everything released on a date
+- **WHEN** a player has solved every game and read every time unlock released on a date
 - **THEN** that day shows as complete
+
+#### Scenario: A lost game
+- **WHEN** a player has run out of tries on a date's password or Connections grid
+- **THEN** it is in progress and the day is not complete, until they solve it on a retry
 
 #### Scenario: A future day
 - **WHEN** a player asks for tomorrow's day

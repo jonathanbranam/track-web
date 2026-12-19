@@ -65,6 +65,7 @@
 
 ### Fixed
 
+- Xmas: the advent calendar ticks a day only when its password and Connections are solved; a lost one stays in progress until solved on a retry, so an earlier tick may go (tw-y5ge).
 - Xmas (tw-nd2c): for a player in Easier mode, Rudy also never lies in the password game.
 - Xmas: a lost password or Connections grid counts as unfinished on the home page's game buttons, since it can be tried again (tw-6u7p).
 - Xmas: every count of presents players see (progress bar and percent, puzzle start, leaderboard and family totals) now counts only gifts whose status is Under the tree, so the total matches the admin Gifts list; other scans are still recorded (tw-zy3s).

@@ -120,16 +120,25 @@ describe('advent calendar', () => {
     expect(await items('2026-12-16')).toEqual([])
   })
 
-  it('counts a day started, then done once everything on it is over', async () => {
+  it('counts a day started, then done once everything on it is solved', async () => {
     const wordId = repo.words.getWord('2026-12-14')!.id
     repo.words.addGuess(wordId, samId, 'books')
     expect((await states())['12-14']).toBe('partial')
     expect((await items('2026-12-14'))[0].status).toBe('started')
-    // Out of tries counts as finished.
+    // A lost word or grid is not finished.
     for (let i = 0; i < 5; i++) repo.words.addGuess(wordId, samId, 'books')
+    for (let i = 0; i < 4; i++) repo.connections.addGuess(grid, samId, ['aa00', 'aa10', 'aa20', 'aa30'], null)
+    expect((await items('2026-12-14')).map((i: any) => i.status)).toEqual(['started', 'started'])
+    expect((await states())['12-14']).toBe('partial')
+
+    // Solved on a retry, it is.
+    repo.words.addRetry(wordId, samId)
+    expect((await items('2026-12-14'))[0].status).toBe('started')
+    repo.words.addGuess(wordId, samId, 'holly')
     expect((await items('2026-12-14'))[0].status).toBe('done')
     expect((await states())['12-14']).toBe('partial')
-    for (let i = 0; i < 4; i++) repo.connections.addGuess(grid, samId, ['aa00', 'aa10', 'aa20', 'aa30'], null)
+    repo.connections.addGuess(grid, samId, null, null)
+    for (let g = 0; g < 4; g++) repo.connections.addGuess(grid, samId, [0, 1, 2, 3].map((w) => `aa${g}${w}`), g)
     expect((await states())['12-14']).toBe('done')
 
     repo.words.addGuess(repo.words.getWord('2026-12-13')!.id, samId, 'snowy')

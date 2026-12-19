@@ -14,7 +14,6 @@ import { xmasNow } from '../utils/xmasClock'
 import { gridNamesFor } from './xmasConnections'
 import { snowStandingOf } from './xmasSnowflake'
 import { xmasDate } from '../utils/xmasDay'
-import { MAX_GUESSES } from '../utils/xmasWordGuess'
 
 type Status = 'new' | 'started' | 'done'
 
@@ -34,8 +33,9 @@ export function releasedItems(xmasRepo: IXmasRepository, isStarted: () => boolea
   const words = xmasRepo.words.listWords().flatMap((word): Item[] => {
     if (word.date > today) return []
     const mine = guesses.filter((g) => g.wordId === word.id)
-    const over = mine.some((g) => g.guess === word.word) || mine.length - xmasRepo.words.countRetries(word.id, userId) * MAX_GUESSES >= MAX_GUESSES
-    return [{ date: word.date, kind: 'word', status: statusOf(over, mine.length > 0) }]
+    // Only a solve finishes it: a lost word can be tried again.
+    const solved = mine.some((g) => g.guess === word.word)
+    return [{ date: word.date, kind: 'word', status: statusOf(solved, mine.length > 0) }]
   })
 
   const started = isStarted()
@@ -47,7 +47,7 @@ export function releasedItems(xmasRepo: IXmasRepository, isStarted: () => boolea
     const playable = !puzzle.needsStart || started || grants.some((g) => g.puzzleId === puzzle.id)
     if (date > today || !playable) return []
     const s = board(boards.filter((g) => g.puzzleId === puzzle.id))
-    const status = statusOf(s.solvedAt !== null || s.failed, s.guesses > 0)
+    const status = statusOf(s.solvedAt !== null, s.guesses > 0)
     return [{ date, kind: 'connections', id: puzzle.id, part: names.get(puzzle.id)?.part ?? null, status }]
   })
 
