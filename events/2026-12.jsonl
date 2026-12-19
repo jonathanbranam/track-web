@@ -464,3 +464,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-19T17:25:15.124360Z","from":"pending","task":"tw-dgjz","to":"open"}
 {"actor":"agent:manager-16","at":"2026-12-19T17:31:29.384935Z","from":"open","task":"tw-dgjz","to":"planned"}
 {"actor":"agent:puzzles","at":"2026-12-19T17:40:47.418727Z","from":"claimed","task":"tw-dgjz","to":"built"}
+{"actor":"agent:manager-16","at":"2026-12-19T17:42:57.651608Z","from":"built","task":"tw-dgjz","to":"integrated"}

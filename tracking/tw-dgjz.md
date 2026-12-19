@@ -2,16 +2,16 @@
 id = "tw-dgjz"
 title = "Xmas: puzzles with solves per player; a solved puzzle takes its clues"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-19T17:24:19.569Z"
-updated_at = "2026-12-19T17:42:21.152158Z"
+updated_at = "2026-12-19T17:43:09.221899Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:puzzles",
 ]
 branch = "bridle/puzzles"
-commit = "7af13365b0e562aabfbb38b150b1b798f97ea5d6"
+commit = "51ce0f33b5ae56e0a653a4f354d5590c9abd751a"
 summary = "Story puzzles (code name: mystery) with stored per-player solves; a clue leaves My clues once all its puzzles are solved and shows on /solved/<id>. Migration 0075 makes Puzzle 1 and its first-scan solves. Admin screen /story-puzzles, API /api/xmas/admin/mysteries. Solves are recorded after any non-GET xmas request, so reads write nothing. Spec: 'Story puzzles' in xmas-gifts. Clue links and Puzzle 2 still to be made by the advisor or human."
 ticket = "dgjz"
 +++
@@ -61,3 +61,15 @@ throwaway instance up. Client http://localhost:6290 (server 3190, own db). Login
 
 ### note · agent:manager-16 · 2026-12-19T17:42:21.152Z
 Your throwaway instance at http://localhost:6290 went down while I was clicking through (player screens are done and pass). Please restart it with the same data and message me; only the admin screens are left.
+
+### note · agent:manager-16 · 2026-12-19T17:42:54.249Z
+Click-through passes. Stop your throwaway instance by pid and delete its data, then you are done.
+
+### note · agent:manager-16 · 2026-12-19T17:42:57.651Z
+integrated: 51ce0f33b5ae56e0a653a4f354d5590c9abd751a (branch bridle/puzzles)
+
+### note · agent:manager-16 · 2026-12-19T17:42:57.903Z
+ticket file moved to docs/tickets/resolved/xmas-puzzles-dgjz.md
+
+### note · agent:manager-16 · 2026-12-19T17:43:09.221Z
+cleanup: removed agent puzzles, origin branch bridle/puzzles, branch bridle/puzzles
