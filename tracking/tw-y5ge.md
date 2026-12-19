@@ -4,7 +4,7 @@ title = "Xmas: the calendar ticks a day only when its games are solved"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-19T20:44:05.689Z"
-updated_at = "2026-12-19T21:04:02.648936Z"
+updated_at = "2026-12-19T21:04:23.800200Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -34,3 +34,6 @@ integrated: aa34356c400b7deb83fe99b17be9b43b043600d3 (branch bridle/xmas-calenda
 
 ### note · agent:manager-19 · 2026-12-19T21:04:02.648Z
 ticket file moved to docs/tickets/resolved/xmas-calendar-lost-y5ge.md
+
+### note · agent:manager-19 · 2026-12-19T21:04:23.800Z
+cleanup: removed agent xmas-calendar, origin branch bridle/xmas-calendar, branch bridle/xmas-calendar
