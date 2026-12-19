@@ -2,11 +2,14 @@
 id = "tw-hvpu"
 title = "Xmas: a fake time of day in development, and player actions recorded at it"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T19:30:58.771Z"
-updated_at = "2026-12-19T19:54:12.028419Z"
+updated_at = "2026-12-19T19:56:11.122431Z"
 created_by = "external:advisor/walkthrough"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-fake-time",
+]
 ticket = "hvpu"
 +++
 
