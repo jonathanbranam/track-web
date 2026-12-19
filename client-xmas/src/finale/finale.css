@@ -86,7 +86,7 @@
 @keyframes tv-laugh { from { transform: rotate(-4deg); } to { transform: rotate(4deg) scale(1.08); } }
 
 /* Scan together: the countdown, large. The names are roll call's lights. */
-.tv .tv-countdown { font-size: 6em; margin: 0; line-height: 1; font-weight: 700; color: var(--term-ok); font-variant-numeric: tabular-nums; }
+.tv .tv-scene .tv-countdown { font-size: 6em; margin: 0; line-height: 1; font-weight: 700; color: var(--term-ok); font-variant-numeric: tabular-nums; }
 /* A whole family's names have to fit under the countdown, as a question does. */
 .tv:has(.tv-together) { grid-template-rows: auto minmax(0, 1fr); }
 .tv:has(.tv-together) footer { display: none; }

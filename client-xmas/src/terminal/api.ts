@@ -37,6 +37,8 @@ export interface Board {
     leaderboard: { name: string; games: number; gifts: number }[]
     puzzles: Puzzle[]
     clues: { found: number; latest: { name: string | null } | null; shared: string[] }
+    /** Story puzzles unlocked for anyone, by number, and which each has solved. */
+    storyPuzzles: { numbers: number[]; players: { name: string; solved: number[] }[] }
     goodAiName: string
     lines: string[]
   }

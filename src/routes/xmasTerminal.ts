@@ -21,6 +21,7 @@ import { isReleasedGrid } from './xmasConnections'
 import { createXmasGame } from './xmasGame'
 import { toOpen } from './xmasPresents'
 import { tvFinale, versioned } from './xmasFinalePlay'
+import { unlockedPuzzles } from './xmasMysteries'
 import { isReleasedSnowflake, snowStandingOf } from './xmasSnowflake'
 
 export const TERMINAL_COOKIE = 'xmas_terminal'
@@ -144,6 +145,7 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
       leaderboard: familyBoards(xmasRepo, game.isStarted, people).overall,
       puzzles: todaysPuzzles(xmasRepo, game.isStarted, people, today),
       clues: clueSummary(xmasRepo, world, people),
+      storyPuzzles: unlockedPuzzles(xmasRepo, people, world.now),
       goodAiName,
       // Rudy's lines for the current stage; a restored system has none.
       lines: stage === 4 ? [] : settings.lines[stage].map(fill),

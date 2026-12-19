@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas GIFTNET Terminal: a screen of story puzzles unlocked and who has solved each (numbers only), previous, pause and next buttons and arrow keys, clue texts shown whole, and rows that fill their boxes. The daily games box now says "Daily games solved today" (tw-twq8).
 - Admin (tw-sny4): the API Tokens page can create a read-only token (a "Read-only" checkbox), and marks read-only tokens in the list.
 - Xmas (tw-kcpy): a wait after wrong answers to a puzzle's typed question (15s, 30s, 30s, then 1 minute, from the 3rd wrong one; starts over 5 minutes after the last answer), with a countdown on the page. None in Easier mode.
 - Xmas: Clues and puzzles shows "Puzzle N unlocked" for a story puzzle that is ready to solve, with who else has solved it; the admin sets when each one opens (tw-hkn3).
@@ -71,6 +72,7 @@
 
 ### Fixed
 
+- Xmas GIFTNET Terminal: the header's days-until-Christmas count was drawn at the size of the finale's Scan together timer, crushing the screen below it.
 - Xmas: the advent calendar ticks a day only when its password and Connections are solved; a lost one stays in progress until solved on a retry, so an earlier tick may go (tw-y5ge).
 - Xmas (tw-nd2c): for a player in Easier mode, Rudy also never lies in the password game.
 - Xmas: a lost password or Connections grid counts as unfinished on the home page's game buttons, since it can be tried again (tw-6u7p).

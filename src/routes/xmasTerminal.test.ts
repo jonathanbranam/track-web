@@ -162,7 +162,7 @@ describe('GIFTNET Terminal', () => {
 
       const b = JSON.parse(text) as Board
       expect(Object.keys(b).sort()).toEqual(['daysLeft', 'games', 'phase', 'players', 'remaining', 'stage', 'systemName', 'theme', 'today'])
-      expect(Object.keys(b.games!).sort()).toEqual(['calendar', 'clues', 'familySize', 'goodAiName', 'leaderboard', 'lines', 'progress', 'puzzles'])
+      expect(Object.keys(b.games!).sort()).toEqual(['calendar', 'clues', 'familySize', 'goodAiName', 'leaderboard', 'lines', 'progress', 'puzzles', 'storyPuzzles'])
       expect(b.daysLeft).toBe(10)
       expect(b.players).toEqual([{ name: 'Sam', gifts: 1 }, { name: 'Kit', gifts: 0 }])
       expect(b.games!.progress).toEqual({ found: 1, total: 1, percent: 100 })
@@ -188,6 +188,36 @@ describe('GIFTNET Terminal', () => {
       expect(b.remaining).toBe(phase === 'opening' ? 1 : null)
       const text = JSON.stringify(b)
       for (const secret of [...secrets, 'SHARED-WORD-CLUE', tag(), boxId()]) expect(text.toLowerCase()).not.toContain(secret.toLowerCase())
+    })
+
+    it('tells of story puzzles by number only, once unlocked for or solved by anyone', async () => {
+      setPhase('live')
+      const [s, k] = ids
+      db.exec('DELETE FROM xmas_mystery_solves; DELETE FROM xmas_mysteries')
+      const make = (opening: { at?: string; always?: boolean; after?: number }) =>
+        repo.mysteries.save(null, {
+          name: 'SECRET-NAME', note: 'SECRET-NOTE', solution: { type: 'admin' }, clues: [],
+          opening: { always: false, at: null, after: null, ...opening },
+        })
+      const story = async () => (await board(pass)).games!.storyPuzzles
+      const nobody = [{ name: 'Kit', solved: [] }, { name: 'Sam', solved: [] }]
+
+      make({}) // 1: unlocked for nobody
+      expect(await story()).toEqual({ numbers: [], players: nobody })
+
+      const open = make({ always: true }) // 2: open to all
+      repo.mysteries.mark(open, [s], at)
+      const marked = make({}) // 3: never opens, but Kit has solved it
+      repo.mysteries.mark(marked, [k], at)
+      make({ after: open }) // 4: open to Sam only
+      make({ at: '2026-12-31T00:00' }) // 5: not yet
+
+      const text = await (await send(pass, 'GET', '/api/xmas/terminal')).text()
+      expect(text).not.toContain('SECRET')
+      expect((JSON.parse(text) as Board).games!.storyPuzzles).toEqual({
+        numbers: [2, 3, 4],
+        players: [{ name: 'Kit', solved: [3] }, { name: 'Sam', solved: [2] }],
+      })
     })
 
     it('gives the admin the same board as a preview', async () => {

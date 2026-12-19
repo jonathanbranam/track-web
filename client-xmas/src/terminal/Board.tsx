@@ -1,12 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { calendarCells } from '../calendar/logic'
 import { puzzleDay } from '../words/logic'
 import type { Board as BoardData, BoardDay } from './api'
-import { countdownWords, messageAt, puzzleName, STATUS, type Message } from './logic'
+import { useFilledRows, useFittedClues } from './fit'
+import {
+  countdownWords,
+  messageAt,
+  puzzleName,
+  startTurns,
+  STATUS,
+  togglePause,
+  turnBy,
+  turnEnded,
+  type Message,
+} from './logic'
 
 type Games = NonNullable<BoardData['games']>
 
-const PANEL_MS = 20_000
 const FIRST_MESSAGE_MS = 4_000
 const MESSAGE_GAP_MS = 25_000
 const MESSAGE_HOLD_MS = 15_000
@@ -14,13 +24,34 @@ const TYPE_MS = 70
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function useRotation(count: number): number {
-  const [tick, setTick] = useState(0)
+// The screens take turns, and can be changed by hand or with the arrow keys.
+function useTurns(count: number) {
+  const [turns, setTurns] = useState(() => startTurns(Date.now()))
+  const several = count > 1
   useEffect(() => {
-    const timer = setInterval(() => setTick((n) => n + 1), PANEL_MS)
-    return () => clearInterval(timer)
-  }, [])
-  return tick % count
+    if (!several) return
+    const timer = setTimeout(() => setTurns((t) => turnEnded(t, count, Date.now())), Math.max(0, turns.until - Date.now()))
+    return () => clearTimeout(timer)
+  }, [turns, count])
+  const step = (by: 1 | -1) => setTurns((t) => turnBy(t, by, count, Date.now()))
+  useEffect(() => {
+    if (!several) return
+    const onKey = (e: KeyboardEvent) => {
+      // Alt and Command with an arrow are the browser's own.
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      step(e.key === 'ArrowLeft' ? -1 : 1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [count])
+  return {
+    shown: turns.shown % Math.max(1, count),
+    paused: turns.paused,
+    step,
+    pause: () => setTurns((t) => togglePause(t, Date.now())),
+  }
 }
 
 // Now and then a line is typed out, stays a while, and goes.
@@ -111,7 +142,7 @@ function Leaderboard({ games }: { games: Games }) {
   return (
     <section className="tv-box">
       <h2>Leaderboard</h2>
-      <table className="tv-table">
+      <table className="tv-table tv-rows">
         <thead>
           <tr>
             <th />
@@ -124,7 +155,7 @@ function Leaderboard({ games }: { games: Games }) {
           {games.leaderboard.map((p, i) => (
             <tr key={p.name}>
               <td>{i + 1}</td>
-              <td className="tv-name">{p.name}</td>
+              <td className="tv-name tv-fit">{p.name}</td>
               <td>{p.games}%</td>
               <td>{p.gifts}%</td>
             </tr>
@@ -135,18 +166,76 @@ function Leaderboard({ games }: { games: Games }) {
   )
 }
 
-function Puzzles({ games }: { games: Games }) {
+function DailyGames({ games }: { games: Games }) {
   return (
     <section className="tv-box">
-      <h2>Solved today</h2>
-      {games.puzzles.length === 0 && <p className="tv-muted">No puzzles today.</p>}
-      {games.puzzles.map((puzzle) => (
-        <div key={puzzleName(puzzle)} className="tv-puzzle">
-          <h3>{puzzleName(puzzle)}</h3>
-          <p className={puzzle.solvers.length ? '' : 'tv-muted'}>{puzzle.solvers.join(', ') || 'Nobody yet'}</p>
-        </div>
-      ))}
+      <h2>Daily games solved today</h2>
+      <div className="tv-rows">
+        {games.puzzles.length === 0 && <p className="tv-muted">No games today.</p>}
+        {games.puzzles.map((puzzle) => (
+          <div key={puzzleName(puzzle)} className="tv-puzzle">
+            <h3>{puzzleName(puzzle)}</h3>
+            <p className={puzzle.solvers.length ? '' : 'tv-muted'}>{puzzle.solvers.join(', ') || 'Nobody yet'}</p>
+          </div>
+        ))}
+      </div>
     </section>
+  )
+}
+
+// Story puzzles, by number only: not everyone has solved them.
+function StoryPuzzles({ puzzles }: { puzzles: Games['storyPuzzles'] }) {
+  const ref = useFilledRows(0.6, 1.8)
+  return (
+    <div className="tv-box tv-story" ref={ref}>
+      <h2>
+        Puzzles unlocked: <span className="tv-big">{puzzles.numbers.length}</span>
+      </h2>
+      <table className="tv-table tv-solves tv-rows">
+        <thead>
+          <tr>
+            <th />
+            {puzzles.numbers.map((n) => (
+              <th key={n} scope="col" className="tv-fit">
+                Puzzle {n}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {puzzles.players.map((p) => (
+            <tr key={p.name}>
+              <th scope="row" className="tv-name tv-fit">
+                {p.name}
+              </th>
+              {puzzles.numbers.map((n) => (
+                <td key={n}>
+                  {p.solved.includes(n) ? (
+                    <span className="tv-solved" role="img" aria-label="Solved">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 13l5 5 9-11" />
+                      </svg>
+                    </span>
+                  ) : (
+                    <span className="tv-unsolved" role="img" aria-label="Not solved" />
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// Two boxes side by side, their rows sized together.
+function Columns({ children }: { children: ReactNode }) {
+  const ref = useFilledRows(0.8, 1.7)
+  return (
+    <div className="tv-columns" ref={ref}>
+      {children}
+    </div>
   )
 }
 
@@ -155,32 +244,35 @@ function Gifts({ board }: { board: BoardData }) {
   return (
     <section className="tv-box">
       <h2>Gifts registered</h2>
-      {progress && (
-        <div className="tv-progress">
-          <p>
-            Family: {progress.found} of {progress.total}
-          </p>
-          <div className="tv-bar" role="progressbar" aria-label="Family progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}>
-            <div style={{ width: `${progress.percent}%` }} />
+      <div className="tv-rows">
+        {progress && (
+          <div className="tv-progress">
+            <p>
+              Family: {progress.found} of {progress.total}
+            </p>
+            <div className="tv-bar" role="progressbar" aria-label="Family progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}>
+              <div style={{ width: `${progress.percent}%` }} />
+            </div>
           </div>
-        </div>
-      )}
-      <ul className="tv-counts">
-        {board.players.map((p) => (
-          <li key={p.name}>
-            <span className="tv-name">{p.name}</span>
-            <span>{p.gifts}</span>
-          </li>
-        ))}
-      </ul>
+        )}
+        <ul className="tv-counts">
+          {board.players.map((p) => (
+            <li key={p.name}>
+              <span className="tv-name tv-fit">{p.name}</span>
+              <span>{p.gifts}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }
 
 function Clues({ games }: { games: Games }) {
   const { found, latest, shared } = games.clues
+  const ref = useFittedClues()
   return (
-    <section className="tv-box">
+    <section className="tv-box tv-clues">
       <h2>Clues</h2>
       <p>
         <strong className="tv-big">{found}</strong> found by the family
@@ -193,37 +285,58 @@ function Clues({ games }: { games: Games }) {
       {shared.length > 0 && (
         <>
           <h3>Everyone has</h3>
-          {shared.map((text, i) => (
-            <p key={i} className="tv-clue">
-              {text}
-            </p>
-          ))}
+          <div className="tv-clue-list" ref={ref}>
+            {shared.map((text, i) => (
+              <p key={i} className="tv-clue">
+                {text}
+              </p>
+            ))}
+          </div>
         </>
       )}
     </section>
   )
 }
 
-/** The status board. Nothing on it takes input, and nothing scrolls: the panels take turns. */
+const ICONS = {
+  previous: <path d="M15 5l-7 7 7 7" />,
+  next: <path d="M9 5l7 7-7 7" />,
+  pause: <path d="M9 5v14M15 5v14" />,
+  play: <path className="tv-fill" d="M8 5l11 7-11 7z" />,
+}
+
+function ScreenButton({ label, icon, onClick }: { label: string; icon: keyof typeof ICONS; onClick: () => void }) {
+  return (
+    <button type="button" className="tv-button" aria-label={label} title={label} onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {ICONS[icon]}
+      </svg>
+    </button>
+  )
+}
+
+/** The status board. Nothing scrolls: the screens take turns, or are changed by hand. */
 export default function Board({ board, offline }: { board: BoardData; offline: boolean }) {
   const { games, stage, daysLeft } = board
   const panels = games
     ? [
         <Calendar key="calendar" games={games} today={board.today} />,
-        <div key="family" className="tv-columns">
+        <Columns key="family">
           <Leaderboard games={games} />
-          <Puzzles games={games} />
-        </div>,
-        <div key="gifts" className="tv-columns">
+          <DailyGames games={games} />
+        </Columns>,
+        <Columns key="gifts">
           <Gifts board={board} />
           <Clues games={games} />
-        </div>,
+        </Columns>,
+        // Last, so that its coming does not renumber the others.
+        ...(games.storyPuzzles.numbers.length ? [<StoryPuzzles key="story" puzzles={games.storyPuzzles} />] : []),
       ]
     : []
-  const shown = useRotation(Math.max(1, panels.length))
+  const { shown, paused, step, pause } = useTurns(panels.length)
 
   return (
-    <main className={`tv tv-stage${stage}`}>
+    <main className={`tv tv-stage${stage}${offline ? ' tv-offline' : ''}`}>
       <header className="tv-header">
         <div>
           <h1 className="tv-title">{board.systemName}</h1>
@@ -233,7 +346,7 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
       </header>
 
       {games ? (
-        <div className="tv-main">{panels[shown % panels.length]}</div>
+        <div className="tv-main">{panels[shown]}</div>
       ) : (
         <div className="tv-main tv-waiting">
           <Countdown daysLeft={daysLeft} />
@@ -248,13 +361,21 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
 
       {games ? <Messages games={games} restored={stage === 4} /> : <footer />}
       <div className="tv-marks">
-        {offline && <p role="status">No signal: showing the last picture</p>}
+        {offline && <p role="status" className="tv-lost">No signal: showing the last picture</p>}
         {panels.length > 1 && (
-          <p aria-hidden="true">
-            {panels.map((_, i) => (
-              <span key={i} className={i === shown ? 'tv-dot tv-dot-on' : 'tv-dot'} />
-            ))}
-          </p>
+          <div className="tv-controls">
+            <div className="tv-where">
+              <p role="status">{paused ? 'Paused' : ''}</p>
+              <p aria-hidden="true">
+                {panels.map((_, i) => (
+                  <span key={i} className={i === shown ? 'tv-dot tv-dot-on' : 'tv-dot'} />
+                ))}
+              </p>
+            </div>
+            <ScreenButton label="Previous screen" icon="previous" onClick={() => step(-1)} />
+            <ScreenButton label={paused ? 'Play' : 'Pause'} icon={paused ? 'play' : 'pause'} onClick={pause} />
+            <ScreenButton label="Next screen" icon="next" onClick={() => step(1)} />
+          </div>
         )}
       </div>
       {stage !== 4 && <div className="tv-scanlines" aria-hidden="true" />}

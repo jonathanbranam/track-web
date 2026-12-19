@@ -72,24 +72,43 @@
 .tv-table th { color: var(--term-muted); font-size: 0.7em; font-weight: 400; text-align: right; }
 .tv-table th:first-child { width: 1.8em; }
 .tv-table th:nth-child(n + 3) { width: 6em; }
-.tv-table td { padding: 0.2em 0; border-bottom: 1px dashed var(--tile-border); text-align: right; }
+.tv-table td { padding: calc(0.2em + var(--gap, 0) * 0.5em) 0; border-bottom: 1px dashed var(--tile-border); text-align: right; }
 .tv-table td:first-child, .tv-table td.tv-name { text-align: left; }
-.tv-puzzle { border-bottom: 1px dashed var(--tile-border); padding-bottom: 0.2em; }
+.tv-puzzle { border-bottom: 1px dashed var(--tile-border); padding-bottom: calc(0.2em + var(--gap, 0) * 1em); }
 .tv-puzzle p { font-size: 1.1em; }
 
 .tv-bar { height: 1em; border: 2px solid var(--xb-border); border-radius: 1em; overflow: hidden; margin: 0.2em 0 0.4em; }
 .tv-bar div { height: 100%; background: var(--term-ok); }
-.tv-counts li { display: flex; justify-content: space-between; gap: 1em; font-size: 1.15em; border-bottom: 1px dashed var(--tile-border); padding: 0.15em 0; }
-.tv-clue {
+.tv-counts li { display: flex; justify-content: space-between; gap: 1em; font-size: 1.15em; border-bottom: 1px dashed var(--tile-border); padding: calc(0.15em + var(--gap, 0) * 0.5em) 0; }
+/* A table's own size is 1.15em, so it multiplies that. */
+.tv-rows { font-size: calc(1em * var(--grow, 1)); }
+.tv-table.tv-rows { font-size: calc(1.15em * var(--grow, 1)); }
+
+.tv-clues { display: flex; flex-direction: column; }
+.tv-clue-list { flex: 1; min-height: 0; overflow: hidden; }
+.tv-clue-cut {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   overflow: hidden;
+}
+.tv-clue {
   overflow-wrap: anywhere;
   border-left: 3px solid var(--term-ok);
   padding-left: 0.5em;
   margin-top: 0.3em;
 }
+
+.tv-story { flex: 1; }
+.tv-story h2 .tv-big { font-size: 1.5em; }
+.tv-solves th:first-child { width: 7em; }
+.tv-table.tv-solves th { width: auto; font-size: 0.85em; text-align: center; white-space: nowrap; overflow: hidden; }
+.tv-table.tv-solves thead th:first-child { width: 8em; }
+.tv-table.tv-solves tbody th { font-size: 1em; color: inherit; text-align: left; padding: calc(0.15em + var(--gap, 0) * 0.5em) 0; border-bottom: 1px dashed var(--tile-border); }
+.tv-table.tv-solves td, .tv-table.tv-solves td:first-child { text-align: center; padding-block: calc(0.15em + var(--gap, 0) * 0.5em); }
+.tv-solved, .tv-unsolved { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 1.3em; height: 1.3em; }
+.tv-solved { border: 2px solid var(--hit-border); border-radius: 0.25em; background: var(--hit-bg); color: var(--hit-fg); }
+.tv-solved svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4; }
+.tv-unsolved::after { content: ''; width: 0.5em; border-top: 2px solid var(--term-muted); }
 
 .tv-waiting { align-items: center; justify-content: center; gap: 0.8em; }
 .tv-waiting .tv-countdown { font-size: 2em; }
@@ -107,8 +126,27 @@
 .tv-rogue { color: var(--rogue-fg); }
 
 /* In the bottom margin's inner edge, so they take no room from the panels. */
-.tv-marks { position: absolute; left: 5vw; right: 5vw; bottom: 5vh; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
-.tv-marks p[role='status'] { color: var(--term-warn); font-size: 0.8em; max-width: 14em; text-align: right; }
+.tv-marks { position: absolute; left: 5vw; right: 5vw; bottom: 5vh; display: flex; pointer-events: none; }
+.tv-marks { flex-direction: row; align-items: flex-end; justify-content: flex-end; gap: 0.6em; }
+.tv-lost { color: var(--term-warn); font-size: 0.8em; max-width: 9em; text-align: right; }
+.tv-offline .tv-footer { padding-right: 20em; }
+.tv-controls { display: flex; align-items: center; gap: 0.3em; }
+.tv-where { display: flex; flex-direction: column; align-items: flex-end; min-width: 4em; margin-right: 0.2em; white-space: nowrap; }
+.tv-where p[role='status'] { color: var(--term-warn); font-weight: 700; }
+.tv-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(48px, 2.1em);
+  height: max(48px, 2.1em);
+  border: 2px solid var(--xb-border);
+  border-radius: 0.35em;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.tv-button:hover, .tv-button:focus-visible { outline: 2px solid var(--term-fg); }
+.tv-button svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.tv-button svg .tv-fill { fill: currentColor; }
 .tv-dot { display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.4em; border-radius: 50%; border: 1px solid var(--term-muted); }
 .tv-dot-on { background: var(--term-muted); }
 

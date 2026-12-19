@@ -36,3 +36,68 @@ export const STATUS: Record<1 | 2 | 3 | 4, string> = {
   3: 'SYSTEM HIJACKED.',
   4: 'System restored.',
 }
+
+export const PANEL_MS = 20_000
+/** How long a screen chosen by hand stays. */
+export const HAND_MS = 60_000
+/** The longest a paused screen stays. */
+export const PAUSE_MS = 5 * 60_000
+
+/** Which screen shows, and when the next turn is due. */
+export interface Turns {
+  shown: number
+  paused: boolean
+  until: number
+}
+
+export const startTurns = (now: number): Turns => ({ shown: 0, paused: false, until: now + PANEL_MS })
+
+const wrap = (n: number, count: number) => ((n % count) + count) % count
+
+/** The time is up, paused or not. */
+export const turnEnded = (turns: Turns, count: number, now: number): Turns => ({
+  shown: wrap(wrap(turns.shown, count) + 1, count),
+  paused: false,
+  until: now + PANEL_MS,
+})
+
+/** Previous (-1) or next (1) by hand. A paused screen stays paused. */
+export const turnBy = (turns: Turns, step: 1 | -1, count: number, now: number): Turns => ({
+  shown: wrap(wrap(turns.shown, count) + step, count),
+  paused: turns.paused,
+  until: now + (turns.paused ? PAUSE_MS : HAND_MS),
+})
+
+export const togglePause = (turns: Turns, now: number): Turns => ({
+  shown: turns.shown,
+  paused: !turns.paused,
+  until: now + (turns.paused ? PANEL_MS : PAUSE_MS),
+})
+
+/** The largest value from `min` to `max` that fits; `min` when none does. */
+export function largestFit(min: number, max: number, fits: (value: number) => boolean): number {
+  if (fits(max)) return max
+  let low = min
+  let high = max
+  for (let i = 0; i < 8; i++) {
+    const mid = (low + high) / 2
+    if (fits(mid)) low = mid
+    else high = mid
+  }
+  return low
+}
+
+/** Text sizes for clues, as parts of the panel's text. */
+export const CLUE_SCALES = [1, 0.92, 0.84, 0.75]
+
+/**
+ * How many of the newest `count` clues to show, and how big: all of them smaller
+ * before any is left out. `cut` when even the newest alone does not fit.
+ */
+export function fitClues(count: number, fits: (shown: number, scale: number) => boolean) {
+  for (let shown = count; shown > 0; shown--) {
+    const scale = CLUE_SCALES.find((s) => fits(shown, s))
+    if (scale !== undefined) return { shown, scale, cut: false }
+  }
+  return { shown: Math.min(1, count), scale: CLUE_SCALES[CLUE_SCALES.length - 1], cut: count > 0 }
+}

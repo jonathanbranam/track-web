@@ -5,7 +5,7 @@
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { IXmasRepository, XmasMystery, XmasOpening, XmasSolution } from '../repositories/interfaces'
+import type { IXmasRepository, XmasMystery, XmasOpening, XmasPlayer, XmasSolution } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { easternTime, type ClueWorld } from '../utils/xmasGame'
 import { clueKey, clueSorting } from '../utils/xmasMysteries'
@@ -49,6 +49,22 @@ export function openPuzzles(xmasRepo: IXmasRepository, userId: number, now: Date
   return mysteries.flatMap((m, i) =>
     !solved(m.id) && isOpen(m.opening) ? [{ number: i + 1, solvedBy: solvedByOthers(xmasRepo, m.id, userId) }] : []
   )
+}
+
+/**
+ * For the TV, in plain view: the numbers of the story puzzles open to or solved
+ * by anyone in the family, and which of them each has solved. Numbers only.
+ */
+export function unlockedPuzzles(xmasRepo: IXmasRepository, people: XmasPlayer[], now: Date) {
+  const mysteries = xmasRepo.mysteries.list()
+  const solves = xmasRepo.mysteries.listSolves()
+  const unlocked = new Set<number>()
+  const players = people.map(({ userId, name }) => {
+    const solved = mysteries.flatMap((m, i) => (solves.some((s) => s.mysteryId === m.id && s.userId === userId) ? [i + 1] : []))
+    for (const number of [...solved, ...openPuzzles(xmasRepo, userId, now).map((p) => p.number)]) unlocked.add(number)
+    return { name, solved }
+  })
+  return { numbers: [...unlocked].sort((a, b) => a - b), players }
 }
 
 /** The puzzles this player has solved, newest first. */

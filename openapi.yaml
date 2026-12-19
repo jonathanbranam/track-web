@@ -5832,7 +5832,10 @@ paths:
             calendar: [{ date, state: future|empty|open, done }],
             leaderboard: [{ name, games, gifts }],
             puzzles: [{ kind: word|connections|snowflake, part, solvers }],
-            clues: { found, latest: { name } or null, shared } } }.
+            clues: { found, latest: { name } or null, shared },
+            storyPuzzles: { numbers, players: [{ name, solved }] } } }. storyPuzzles holds the
+            numbers of the story puzzles unlocked for or solved by anyone, and those each has
+            solved; no name, clue, question or solution.
             Never a puzzle word, a clue some family member lacks, or a gift detail.
             While the finale is on the answer has a finale field and an ETag (If-None-Match gives 304):
             finale { screen: board } adds to the board above; otherwise the body is only

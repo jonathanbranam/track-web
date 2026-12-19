@@ -1051,7 +1051,7 @@ Outside development these routes SHALL answer 404, the System screen SHALL show 
 **App**: xmas
 
 A family status board SHALL be shown at `/terminal` on a browser that holds the
-display pass, for a TV in plain view. It takes no input, has no header or
+display pass, for a TV in plain view. It has no header or
 navigation, fits the window with a 5 percent margin without scrolling, and uses
 the player theme and system stage. It polls every 10 seconds; when the server
 can't be reached it keeps the last picture, marks it, and recovers by itself.
@@ -1065,10 +1065,36 @@ clues every member has, and now and then a typed line from Rudy (the current
 stage's lines) or ELF (built in, no hints). What does not fit takes turns in
 panels of about 20 seconds.
 
+Once a story puzzle is unlocked for, or solved by, at least one family member, a
+further panel SHALL show how many are unlocked and, by puzzle number only, who
+has solved which. It SHALL say nothing else about any story puzzle, and nothing
+at all about one nobody has unlocked.
+
+The panels SHALL be changed by hand with "Previous screen" and "Next screen"
+buttons or the left and right arrow keys, both wrapping; the panel chosen stays
+60 seconds before the turns go on. A pause button SHALL stop the turns, saying
+"Paused", until pressed again or for at most 5 minutes; changing panel while
+paused stays paused and starts the 5 minutes again. Other keys do nothing. There
+are no buttons or keys on the finale's screens, or in pre-launch and present
+opening.
+
+The texts of shared clues SHALL be shown whole, in smaller text if need be (not
+under 75 percent), then fewer of them, newest first; only one too long for its
+whole box is cut. Rows of the leaderboard, daily games and gift counts grow to
+fill their box.
+
 The server SHALL build the board from an allow-list. It SHALL never carry a
 password, group, bonus or clue word, the text of a clue some family member lacks
 (or has with other text), or any gift detail. In pre-launch and present opening
 it carries only the look, the countdown and the gift counts already public then.
+
+#### Scenario: A story puzzle unlocked for one member
+- **WHEN** a story puzzle is open to one family member only, and another is open to nobody
+- **THEN** the first is counted and has a column, and the second appears nowhere
+
+#### Scenario: Paused and left alone
+- **WHEN** a paused screen has been up for 5 minutes
+- **THEN** the turns start again by themselves
 
 #### Scenario: Making a Terminal
 - **WHEN** the admin confirms "Use this browser as the GIFTNET Terminal" on System
