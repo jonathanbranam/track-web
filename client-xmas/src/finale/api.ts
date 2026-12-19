@@ -1,6 +1,6 @@
 import type { Theme } from '../theme'
 
-export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well' | 'scan-order' | 'scan-together'
+export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well' | 'scan-order' | 'scan-together' | 'first-scan'
 
 /** What the TV is told of the finale (src/routes/xmasFinalePlay.ts). */
 export type TvFinale =
@@ -44,7 +44,7 @@ export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, va
 /** What a tag's page is told while the finale is on. */
 export type TagScan =
   | { counted: false }
-  | { counted: true; result: 'right' | 'wrong' | 'repeat'; game: Extract<PlayView, { screen: 'game' }> | { screen: 'watch' } }
+  | { counted: true; result: 'right' | 'wrong' | 'repeat' | 'found'; game: Extract<PlayView, { screen: 'game' }> | { screen: 'watch' } }
 
 export async function scanTag(publicId: string): Promise<TagScan> {
   const res = await fetch('/api/xmas/play/scan', {

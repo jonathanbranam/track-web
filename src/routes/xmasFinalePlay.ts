@@ -76,9 +76,10 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
 export function countScan(xmasRepo: IXmasRepository, publicId: string, userId: number) {
   catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
-  if (shown.screen !== 'game' || shown.game.run!.status !== 'running' || xmasRepo.getTag(publicId)?.retired) return null
+  if (shown.screen !== 'game' || xmasRepo.getTag(publicId)?.retired) return null
   const { game } = shown
   const scans = FINALE_KINDS[game.kind]?.scans
+  if (game.run!.status !== 'running' && !scans?.afterSolved) return null
   const ctx = playContext(xmasRepo, game)
   const counted = scans?.scan(ctx, publicId, userId)
   if (!scans || !counted) return null

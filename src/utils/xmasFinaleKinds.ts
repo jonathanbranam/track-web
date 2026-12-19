@@ -3,6 +3,7 @@
 // nothing of its settings is ever sent. Its screens are in
 // client-xmas/src/finale/kinds.tsx. Add a field only if the whole family may see it.
 import type { IXmasFinaleRepository, XmasFinaleAction, XmasFinaleGame, XmasGameKind, XmasPlayer } from '../repositories/interfaces'
+import { firstScanKind } from './xmasFirstScan'
 import { howWellKind, quizKind } from './xmasFinaleRounds'
 import { scanOrderKind } from './xmasScanOrder'
 import { scanTogetherKind } from './xmasScanTogether'
@@ -29,9 +30,11 @@ export interface FinaleKind {
   }
   /** For the kinds where opening a tag counts (see countScan, routes/xmasFinalePlay). */
   scans?: {
+    /** Opened tags are still answered once the game is solved. */
+    afterSolved?: boolean
     /** Null when the tag is not this game's. `record` is the action to keep, if any. */
     scan(ctx: PlayContext, publicId: string, userId: number): {
-      result: 'right' | 'wrong' | 'repeat'
+      result: 'right' | 'wrong' | 'repeat' | 'found'
       record?: string
       /** The step to keep the record at; its place in the run unless given. */
       step?: number
@@ -79,6 +82,7 @@ export const FINALE_KINDS: Partial<Record<XmasGameKind, FinaleKind>> = {
   'how-well': howWellKind,
   'scan-order': scanOrderKind,
   'scan-together': scanTogetherKind,
+  'first-scan': firstScanKind,
 }
 
 export type FinaleScreen = { screen: 'begun' | 'board' } | { screen: 'game'; game: XmasFinaleGame }

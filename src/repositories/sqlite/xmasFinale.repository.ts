@@ -22,8 +22,9 @@ interface Row {
   finished_at: string | null
 }
 
-/** The tags any game uses: scan-order's items, and scan-together's one. No NULLs. */
+/** The tags any game uses: scan-order's items, first-scan's rounds, and scan-together's one. No NULLs. */
 export const FINALE_TAGS = `SELECT json_extract(i.value, '$.tag') AS tag FROM xmas_finale_games f, json_each(f.settings, '$.items') i
+  UNION ALL SELECT json_extract(r.value, '$.tag') AS tag FROM xmas_finale_games f, json_each(f.settings, '$.rounds') r
   UNION ALL SELECT json_extract(settings, '$.tag') FROM xmas_finale_games WHERE json_extract(settings, '$.tag') IS NOT NULL`
 
 const GAMES = `SELECT g.id, g.kind, g.title, g.text, g.settings, g.restore_system, r.status, r.step, r.step_ends_at, r.started_at, r.finished_at

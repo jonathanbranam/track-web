@@ -96,3 +96,6 @@
 .tv-scene:has(.tv-together) .tv-heading { font-size: 1.8em; }
 .tv-scene:has(.tv-together) .tv-laugh { font-size: 1.8em; margin: 0; }
 .tv-scene:has(.tv-together) .tv-roll li { font-size: 1.1em; padding: 0.3em; }
+
+/* First to scan: the clue and its hints. The room comes from .tv-question. */
+.tv-hint { font-size: 1.3em; color: var(--term-warn); overflow-wrap: anywhere; }

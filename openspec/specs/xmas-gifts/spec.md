@@ -956,7 +956,7 @@ it carries only the look, the countdown and the gift counts already public then.
 The admin (session or admin API token) SHALL keep an ordered list of finale games
 through `/api/xmas/admin/finale`. Each has a kind (`message`, `roll-call`, `quiz`,
 `how-well`, `scan-order`,
-`scan-together`), title, text, settings and a "restores the system" flag, off by
+`scan-together`, `first-scan`), title, text, settings and a "restores the system" flag, off by
 default. The same kind MAY appear any number of times, each with its own
 progress. Settings SHALL be checked by kind and refused with a message naming
 what is wrong: `message` and `roll-call` take none; `quiz` takes 1-100
@@ -1142,3 +1142,40 @@ player SHALL solve the game; an excusal SHALL last until the game is started ove
 #### Scenario: Excuse the last one
 - **WHEN** the admin excuses the only player still missing
 - **THEN** the game is solved
+
+### Requirement: Finale first to scan
+**App**: xmas
+
+A `first-scan` game SHALL hold 1 or more rounds, each a clue, one gift tag or
+clue tag (a different one for each round, under the same tag rules as scan in
+order) and optional extra hints.
+
+The admin SHALL start each round, and its clue SHALL then show on the TV and the
+phones. Nothing SHALL count before a round starts. The first family player whose
+opening of the right item's page reaches the server SHALL win the round and a
+point. Opening another item of the game SHALL say "Not this one" on that phone
+and change nothing. Opening the right item once the round is won SHALL say who
+found it. A present scanned SHALL also be registered.
+
+The admin SHALL be able to show the next hint, skip the round, start over and
+finish. After the last round is won or skipped the game SHALL be solved and the
+points shown.
+
+The TV and phones SHALL never be sent a tag, the item, a later clue, a hint not
+yet shown or anything of a present.
+
+#### Scenario: Two at once
+- **WHEN** two players open the right item at the same moment
+- **THEN** exactly one of them wins the round
+
+#### Scenario: Late
+- **WHEN** a player opens the item after it has been found
+- **THEN** their phone says who already found it
+
+#### Scenario: Not started
+- **WHEN** an item is opened before its round starts
+- **THEN** nothing is counted
+
+#### Scenario: Several rounds
+- **WHEN** the last of several rounds is closed
+- **THEN** the points are shown and the game is finished

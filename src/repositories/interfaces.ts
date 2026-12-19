@@ -1370,7 +1370,7 @@ export interface IXmasTerminalRepository {
   disconnect(): void
 }
 
-export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well', 'scan-order', 'scan-together'] as const
+export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well', 'scan-order', 'scan-together', 'first-scan'] as const
 export type XmasGameKind = (typeof XMAS_GAME_KINDS)[number]
 
 /** A game with no run has not been played. */

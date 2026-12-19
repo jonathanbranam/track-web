@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFinaleStatus } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
+import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -39,6 +40,7 @@ const switchSchema = z.object({ on: z.boolean() }).strict()
 // `right` for scan in order, `userId` for scan together.
 const markSchema = z.union([z.object({ right: z.number().int().min(0) }).strict(), z.object({ userId: z.number().int() }).strict()])
 const excuseSchema = z.object({ userId: z.number().int() }).strict()
+const hintSchema = z.object({ step: z.number().int().min(1), shown: z.number().int().min(0) }).strict()
 const timeLimitSchema = z.object({ seconds: z.number().int().min(5).max(3600) }).strict()
 const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 
@@ -129,7 +131,16 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return togetherState(playContext(xmasRepo, shown.game))
   }
 
+  // For a first-scan game on the screen: the round, and the hint that comes next.
+  const first = () => {
+    const shown = finaleScreen(finale)
+    if (shown.screen !== 'game' || shown.game.kind !== 'first-scan') return null
+    const { number, total, phase, winner, round, hints } = firstScanState(playContext(xmasRepo, shown.game))
+    return { number, total, phase, winner, clue: round?.clue ?? null, hints, nextHint: round?.hints?.[hints.length] ?? null }
+  }
+
   const remote = () => ({
+    first: first(),
     scan: scan(),
     together: together(),
     on: finale.isOn(),
@@ -286,7 +297,13 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       // A repeat of the tap that reached the last step.
       if (status === 'solved' && step < game.run!.step) return
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
-      if (game.run!.step === step) moveOn(xmasRepo, game)
+      if (game.run!.step !== step) return
+      // First to scan: this starts the next round, once the one up is closed.
+      if (game.kind === 'first-scan') {
+        const { number, total, phase } = firstScanState(playContext(xmasRepo, game))
+        if (phase === 'open' || number === total) return
+      }
+      moveOn(xmasRepo, game)
     })
   )
 
@@ -351,6 +368,33 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       if (right !== body.right || !items[right]) return
       finale.addAction(game.id, ctx.all.length, c.get('userId'), MARKED + items[right].tag)
       if (right + 1 === items.length) solveFinaleGame(xmasRepo, game)
+    })
+  )
+
+  // First to scan: the next hint of the round up. `shown` is how many the Remote
+  // was showing, so a repeat or an old tap does nothing.
+  router.post('/admin/finale/games/:id/hint', validate(hintSchema), (c) =>
+    action(c, (game, status) => {
+      if (game.kind !== 'first-scan') return 'This game has no hints'
+      if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
+      const { step, shown } = c.req.valid('json')
+      const state = firstScanState(playContext(xmasRepo, game))
+      if (state.number !== step || state.phase !== 'open' || state.hints.length !== shown || !state.round.hints?.[shown]) return
+      finale.addAction(game.id, hintStep(step, shown), c.get('userId'), HINT)
+    })
+  )
+
+  // First to scan: closes the round up with no winner. After the last one the game is over.
+  router.post('/admin/finale/games/:id/skip-round', validate(advanceSchema), (c) =>
+    action(c, (game, status) => {
+      if (game.kind !== 'first-scan') return 'This game has no rounds to skip'
+      if (status === 'solved') return
+      if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
+      const { step } = c.req.valid('json')
+      const state = firstScanState(playContext(xmasRepo, game))
+      if (state.number !== step || state.phase !== 'open') return
+      finale.addAction(game.id, step, c.get('userId'), SKIPPED)
+      if (step === state.total) solveFinaleGame(xmasRepo, game)
     })
   )
 

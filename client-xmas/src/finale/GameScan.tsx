@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { scanTag, type TagScan } from './api'
+import type { FirstData } from './FirstScan'
 import { KIND_VIEWS } from './kinds'
 
 const WORDS = {
   right: { title: 'Right!', colour: 'border-green-400 bg-green-900' },
   wrong: { title: 'Wrong!', colour: 'border-red-500 bg-red-900' },
   repeat: { title: 'Already counted', colour: 'border-green-400 bg-green-900' },
+  found: { title: 'Already found', colour: 'border-amber-400 bg-amber-900' },
 }
 
 /**
@@ -47,8 +49,14 @@ export default function GameScan({ publicId, children }: { publicId: string; chi
   if (!scan) return <p className="p-4 text-center text-gray-400">Loading...</p>
   if (!scan.counted) return <>{children}</>
 
-  const { title, colour } = WORDS[scan.result]
   const { game } = scan
+  let { title, colour } = WORDS[scan.result]
+  if (game.screen === 'game' && game.kind === 'first-scan') {
+    const { winner } = game.data as FirstData
+    if (scan.result === 'right') title = 'You got it!'
+    if (scan.result === 'wrong') title = 'Not this one'
+    if (scan.result === 'found') title = `Already found by ${winner}`
+  }
   // Scan together is against the clock: straight to the game's page, which keeps up.
   if (game.screen === 'game' && game.kind === 'scan-together') return <Navigate to="/play" replace />
   const Game = game.screen === 'game' ? KIND_VIEWS[game.kind]?.Phone : undefined

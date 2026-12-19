@@ -3,6 +3,7 @@
 // entry can't be played yet: the TV shows its title and nothing else.
 import type { ComponentType } from 'react'
 import type { Kind } from './api'
+import { FirstPhone, FirstTv } from './FirstScan'
 import { RoundPhone, RoundTv } from './RoundViews'
 import { OrderPhone, OrderTv } from './ScanOrder'
 import { TogetherPhone, TogetherTv } from './ScanTogether'
@@ -75,4 +76,5 @@ export const KIND_VIEWS: Partial<Record<Kind, KindViews>> = {
   'how-well': { Tv: RoundTv, Phone: RoundPhone },
   'scan-order': { Tv: OrderTv, Phone: OrderPhone },
   'scan-together': { Tv: TogetherTv, Phone: TogetherPhone },
+  'first-scan': { Tv: FirstTv, Phone: FirstPhone },
 }

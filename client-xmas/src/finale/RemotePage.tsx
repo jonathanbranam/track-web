@@ -4,7 +4,7 @@ import { remoteRequest, type RemoteGame, type RemoteView, type Status } from './
 
 const POLL_MS = 2_000
 
-const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know', 'scan-order': 'Scan in order', 'scan-together': 'Scan together' }
+const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know', 'scan-order': 'Scan in order', 'scan-together': 'Scan together', 'first-scan': 'First to scan' }
 const STATUS_NAMES: Record<Status, string> = {
   'not-played': 'Not played',
   running: 'Running',
@@ -115,6 +115,44 @@ function TogetherControls({ together, running, mark, excuse, setLimit, disabled 
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+// First to scan: the round, its hints, and moving it on.
+function FirstControls({ first, running, start, hint, skip, disabled }: {
+  first: NonNullable<RemoteView['first']>
+  running: boolean
+  start: () => void
+  hint: () => void
+  skip: () => void
+  disabled: boolean
+}) {
+  const { number, total, phase } = first
+  const state = phase === 'open' ? 'waiting for a scan' : phase === 'found' ? `found by ${first.winner}` : 'skipped'
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-gray-300">
+        {phase === 'ready' ? `Not started: ${total} ${total === 1 ? 'round' : 'rounds'}` : `Round ${number} of ${total}: ${state}`}
+      </p>
+      {first.clue && <p className="whitespace-pre-wrap break-words">{first.clue}</p>}
+      {first.hints.map((h, i) => (
+        <p key={i} className="text-sm break-words text-amber-300">Hint {i + 1}: {h}</p>
+      ))}
+      {running && phase === 'open' && (
+        <>
+          {first.nextHint && (
+            <>
+              <p className="text-sm break-words text-gray-400">Next hint: {first.nextHint}</p>
+              <button type="button" className={`${MAIN} py-3`} disabled={disabled} onClick={hint}>Show the next hint</button>
+            </>
+          )}
+          <button type="button" className={PLAIN} disabled={disabled} onClick={skip}>Skip this round</button>
+        </>
+      )}
+      {running && phase !== 'open' && number < total && (
+        <button type="button" className={`${MAIN} py-3`} disabled={disabled} onClick={start}>Start round {number + 1}</button>
+      )}
     </div>
   )
 }
@@ -283,6 +321,16 @@ export default function RemotePage() {
                 </button>
               )}
             </div>
+          )}
+          {view.first && (
+            <FirstControls
+              first={view.first}
+              running={currentRunning}
+              disabled={off}
+              start={() => run(`/finale/games/${current.id}/advance`, 'POST', { step: view.first!.number })}
+              hint={() => run(`/finale/games/${current.id}/hint`, 'POST', { step: view.first!.number, shown: view.first!.hints.length })}
+              skip={() => ask('Skip this round? Nobody gets the point.', () => run(`/finale/games/${current.id}/skip-round`, 'POST', { step: view.first!.number }))}
+            />
           )}
           {view.together && (
             <TogetherControls

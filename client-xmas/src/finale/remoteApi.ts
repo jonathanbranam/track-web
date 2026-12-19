@@ -22,6 +22,16 @@ export interface RemoteView {
   games: RemoteGame[]
   /** A scan-in-order game on the screen; `next` is the admin's label. */
   scan: null | { right: number; total: number; tries: number; next: string | null }
+  /** A first-scan game on the screen. `number` is 0 before the first round. */
+  first: null | {
+    number: number
+    total: number
+    phase: 'ready' | 'open' | 'found' | 'skipped'
+    winner: string | null
+    clue: string | null
+    hints: string[]
+    nextHint: string | null
+  }
   /** A scan-together game on the screen. */
   together: null | {
     limit: number

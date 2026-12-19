@@ -90,6 +90,26 @@ const scanOrder = (knownTag: (publicId: string) => boolean) =>
     })
     .strict()
 
+const firstScan = (knownTag: (publicId: string) => boolean) =>
+  z
+    .object({
+      rounds: z
+        .array(
+          z
+            .object({
+              clue: z.string().trim().min(1).max(500),
+              tag: tagOf(knownTag),
+              // Shown one at a time from the Remote.
+              hints: z.array(z.string().trim().min(1).max(300)).max(10).optional(),
+            })
+            .strict()
+        )
+        .min(1, 'needs at least 1 round')
+        .max(50)
+        .refine((all) => new Set(all.map((r) => r.tag)).size === all.length, 'a tag can be used only once'),
+    })
+    .strict()
+
 type Schema = z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>
 
 const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[], knownTag: (publicId: string) => boolean) => Schema> = {
@@ -99,6 +119,7 @@ const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[], knownTag: (publicId: 
   'how-well': howWell,
   'scan-order': (_family, knownTag) => scanOrder(knownTag),
   'scan-together': scanTogether,
+  'first-scan': (_family, knownTag) => firstScan(knownTag),
 }
 
 /** The settings as they are to be saved, or what is wrong with them. */
