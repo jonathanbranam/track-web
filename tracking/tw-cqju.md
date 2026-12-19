@@ -4,7 +4,7 @@ title = "Xmas finale quiz: put-in-order questions"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T23:34:07.530Z"
-updated_at = "2026-12-19T23:34:07.531659Z"
+updated_at = "2026-12-19T23:35:08.789642Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 +++
@@ -25,3 +25,6 @@ Open, for the human: how an order that is partly right scores (advisor's suggest
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-19T23:34:07.531Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-19T23:35:08.789Z
+Triage by external:orchestrator: stays pending. It follows tw-cz39, whose drag screen it reuses, and waits for the human's answer on how a partly right order scores (aide is asking; recommended: all or nothing). Needed for the finale on 12-24.

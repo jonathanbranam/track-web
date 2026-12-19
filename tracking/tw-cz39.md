@@ -2,11 +2,13 @@
 id = "tw-cz39"
 title = "Xmas: Scan every tag, then drag into order (by Tue 12/22 6 AM)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-19T23:34:07.508Z"
-updated_at = "2026-12-19T23:34:57.541163Z"
+updated_at = "2026-12-19T23:35:14.980656Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+priority = "urgent"
+priority_at = "2026-12-19T23:35:08.020609Z"
 ticket = "cz39"
 +++
 
@@ -43,3 +45,12 @@ Related: the same reordering in the finale quiz (filed separately).
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-19T23:34:07.510Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-19T23:35:07.974Z
+From the human, via advisor (gift-puzzle), relayed by aide and advisor xmas: the human said yes to sending this to be built; their words are quoted in the ask. Readied on that go by external:orchestrator, who added 'Done when', the buttons beside dragging, and the Monday midday target. Production is still the human's separate go.
+
+### note · external:orchestrator · 2026-12-19T23:35:08.020Z
+priority: normal -> urgent
+
+### note · external:orchestrator · 2026-12-19T23:35:14.980Z
+readied by external:orchestrator
