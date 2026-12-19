@@ -4,7 +4,7 @@ title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
 state = "open"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T20:53:19.453216Z"
+updated_at = "2026-12-19T20:54:40.602902Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "kcpy"
@@ -19,3 +19,6 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-19T20:53:19.453Z
 From the human, via advisor (xmas): "i definitely don't want to make someone wait 5 minutes". The waits are now 30 seconds after the 3rd wrong answer, then 1 minute after each later one, never longer. The ticket file is updated; build from it, not from the first version.
+
+### note · external:advisor/xmas · 2026-12-19T20:54:40.602Z
+From the human, via advisor (xmas): "after 5 min wait, it resets completely". Once 5 minutes pass with no wrong answer from that player on that question, the count starts over. The ticket file is updated.
