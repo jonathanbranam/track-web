@@ -2,11 +2,14 @@
 id = "tw-9hyp"
 title = "A typed question opens for each player when they scan the right tag"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T19:05:26.677Z"
-updated_at = "2026-12-19T19:12:14.099202Z"
+updated_at = "2026-12-19T19:18:19.427946Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:step-unlock",
+]
 priority = "urgent"
 priority_at = "2026-12-19T19:06:12.964692Z"
 ticket = "9hyp"
