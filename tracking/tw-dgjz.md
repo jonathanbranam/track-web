@@ -2,11 +2,14 @@
 id = "tw-dgjz"
 title = "Xmas: puzzles with solves per player; a solved puzzle takes its clues"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T17:24:19.569Z"
-updated_at = "2026-12-19T17:31:29.384935Z"
+updated_at = "2026-12-19T17:32:42.048241Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:puzzles",
+]
 ticket = "dgjz"
 +++
 
