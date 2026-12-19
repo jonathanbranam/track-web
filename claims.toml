@@ -1,9 +1,4 @@
 [[claim]]
-task = "tw-kcpy"
-claimed_by = "agent:xmas-wrong-wait"
-claimed_at = "2026-12-19T21:38:28.575313Z"
-
-[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"

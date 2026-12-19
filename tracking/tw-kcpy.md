@@ -2,14 +2,17 @@
 id = "tw-kcpy"
 title = "Xmas: a wait after wrong answers to a puzzle's question"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-19T20:53:06.053Z"
-updated_at = "2026-12-19T21:38:28.575313Z"
+updated_at = "2026-12-19T21:43:46.904338Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:xmas-wrong-wait",
 ]
+branch = "bridle/xmas-wrong-wait"
+commit = "2d9bb9e"
+summary = "A wait after wrong answers to a typed question: 15s, 30s, 30s, then 1 min from the 3rd wrong one, count starts over 5 min after the last stored answer, none in Easier mode. Worked out from xmas_clue_attempts (answerWaitEnds in src/utils/xmasGame.ts, constants there); no migration. During a wait the answer route is 429 {error, retryAt, game}; open steps carry retryAt and retryIn (seconds left, so phone clocks don't matter). Attempts stamped after the site's clock (a dev fake time set back) are ignored."
 ticket = "kcpy"
 +++
 
@@ -34,3 +37,9 @@ From the human, via advisor (xmas): the reset "should be 5min after their last g
 
 ### note · agent:manager-19 · 2026-12-19T21:17:51.102Z
 Order changed on the human's word (via advisor xmas): tw-bh3b, then tw-hkn3, then this.
+
+### note · agent:xmas-wrong-wait · 2026-12-19T21:43:46.535Z
+built: 2d9bb9e (branch bridle/xmas-wrong-wait)
+
+### note · agent:xmas-wrong-wait · 2026-12-19T21:43:46.904Z
+done: wait after wrong answers built; check exit 0, 1502 + 101 tests passed, sha 2d9bb9e (includes dev). Screenshots named on the thread.
