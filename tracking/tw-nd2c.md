@@ -4,7 +4,7 @@ title = "Xmas: Easier mode also stops Rudy lying"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-19T20:46:21.689Z"
-updated_at = "2026-12-19T21:00:59.553827Z"
+updated_at = "2026-12-19T21:01:10.870826Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -42,3 +42,6 @@ integrated: ed8f85784a091f34a7d01d8736a88dad86a228ea (branch bridle/xmas-easier)
 
 ### note · agent:manager-19 · 2026-12-19T21:00:59.553Z
 ticket file moved to docs/tickets/resolved/xmas-easier-no-lies-nd2c.md
+
+### note · agent:manager-19 · 2026-12-19T21:01:10.870Z
+cleanup: removed agent xmas-easier, origin branch bridle/xmas-easier, branch bridle/xmas-easier
