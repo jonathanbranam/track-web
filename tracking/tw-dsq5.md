@@ -4,7 +4,7 @@ title = "Xmas: an open page reloads itself after a release or a new day"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T01:50:34.375Z"
-updated_at = "2026-12-20T02:07:08.032003Z"
+updated_at = "2026-12-20T02:07:19.453302Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -61,3 +61,6 @@ integrated: 0473491122ca6a0b2409e4bdad18cc16e8ebd1ca (branch bridle/dsq5)
 
 ### note · agent:manager-22 · 2026-12-20T02:07:08.032Z
 ticket file moved to docs/tickets/resolved/xmas-page-refresh-dsq5.md
+
+### note · agent:manager-22 · 2026-12-20T02:07:19.453Z
+cleanup: removed agent dsq5, origin branch bridle/dsq5, branch bridle/dsq5
