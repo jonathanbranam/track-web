@@ -625,3 +625,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-20T13:54:21.085459Z","from":"pending","task":"tw-xaem","to":"open"}
 {"actor":"agent:decoder","at":"2026-12-20T13:58:39.583097Z","from":"claimed","task":"tw-xpvp","to":"built"}
 {"actor":"agent:manager-23","at":"2026-12-20T13:58:49.973208Z","from":"built","task":"tw-xpvp","to":"integrated"}
+{"actor":"agent:manager-23","at":"2026-12-20T14:03:08.915325Z","from":"open","task":"tw-xaem","to":"planned"}

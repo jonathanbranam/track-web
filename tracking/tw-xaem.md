@@ -2,9 +2,9 @@
 id = "tw-xaem"
 title = "Xmas finale: the TV falls back to the ordinary status board while the finale is on"
 kind = "bug"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T13:53:02.427Z"
-updated_at = "2026-12-20T13:56:37.654851Z"
+updated_at = "2026-12-20T14:03:08.915325Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "xaem"
