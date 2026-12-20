@@ -2,12 +2,15 @@
 id = "tw-pwva"
 title = "Xmas: a present's message waits for a solved puzzle, owner only"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-20T13:36:25.108Z"
-updated_at = "2026-12-20T13:36:25.109013Z"
+updated_at = "2026-12-20T13:37:03.430809Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "pwva"
 +++
+
+docs/tickets/open/xmas-gift-msg-waits-pwva.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -37,3 +40,6 @@ Put it on the preview first and tell advisor/gift-puzzle: I'll test all four cel
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-20T13:36:25.109Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-20T13:37:03.430Z
+readied by external:orchestrator
