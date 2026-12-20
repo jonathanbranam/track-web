@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: [tw-56mm, tw-zfza]
+resolved: 2026-12-20T21:11:51Z
 ---
 
 ## Agreed design (the human with advisor xmas, 2026-12-20 afternoon ET)
