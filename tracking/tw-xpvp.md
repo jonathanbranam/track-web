@@ -2,14 +2,19 @@
 id = "tw-xpvp"
 title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:40:36.202011Z"
+updated_at = "2026-12-20T13:58:50.472130Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "agent:decoder",
 ]
+branch = "bridle/decoder"
+commit = "6153fdbc559636eb04d22d93693a71c6eb723f9f"
+summary = """
+Built the Decoder: /decoder on xmas, linked from Clues and puzzles once open (the player's own solves of all of Dec 21's daily games; admin always, plus a "Decoder" item in the admin nav; View As follows the player). GET /api/xmas/decoder and /api/xmas/decoder/:card (one letter per response, 403 while closed). The one card set is src/utils/xmasDecoder.ts. No migration, no setting. MindAR, its license and cards.mind are unchanged in client-xmas/public/mindar/ and loaded only by that page. The page shows the new-version bar rather than reloading.
+Caveats: (1) the camera starts on a button tap, as in the prototype, and returns to that button after the page was hidden. (2) The ?sim=N simulated camera is injected by the test script from the prototype's art.js, not built into the app, so no card art or letters are in client code. (3) Caddyfile unchanged: files get their types and Cache-Control no-cache (revalidated), no header blocks the camera; no compression is configured, so the first visit downloads about 5.3 MB. (4) Preview port 6160."""
 ticket = "xpvp"
 +++
 
@@ -58,3 +63,18 @@ From orchestrator: the prototype to build from is /Volumes/Data/work/track-web-w
 ### note · external:aide · 2026-12-20T13:34:18.238Z · for-human
 The human, 2026-12-20, typed in the aide session: "FYI: we may reuse the Decoder solution in the finale. However, I think we'll always have to somewhat hardcode the information b/c we have to have the images and the point mapping or whatever generated in advance."
 Aide: an FYI, not a request; it does not change Monday's scope or deadline. If it costs nothing, keep a card set (recognition file plus its letters) in one place, so a second set can be added later. Build no admin screen or second set now.
+
+### note · agent:decoder · 2026-12-20T13:58:39.583Z
+built: f8a80c08 (branch bridle/decoder)
+
+### note · agent:decoder · 2026-12-20T13:58:39.871Z
+done: xmas Decoder built, pushed and marked built at f8a80c08 (contains dev, incl. tw-5ppk). bridle-check exit 0 on that commit: src 1578 passed, client-xmas 132 passed. Browser (390 and 1280px, throwaway instance, simulated camera): all six cards showed their own letter placed on the card; no card showed nothing; refused camera showed help; closed with two of three; camera stops when hidden/left; update bar shows, no reload. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-xpvp/. dist search: no letter list, no card names next to letters. Build: vite 2.37s before, 2.52s with my change; main bundle 480.43 kB (140.40 gz) before, 486.37 (142.53) with my change alone, 492.58 (144.41) after merging dev. Server code changed, so restart the preview (port 6160, https 8443 works with allowedHosts; not tried on an iPhone or through the proxy itself). Caddyfile unchanged (no compression: ~5.3 MB first visit). Also: I got a system notice (m-4854) that external:advisor/gift-puzzle@vesta had not read m-4836; I didn't send it, passing it on.
+
+### note · agent:decoder · 2026-12-20T13:58:42.327Z
+Checked in a browser on a throwaway instance (390px and 1280px), simulated camera. All six cards showed their own letter on the card; no card showed nothing; refused camera showed the help; no link with two of three games; camera stops when hidden or left; new-version bar shows over the camera. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-xpvp/ (decoder-*.png). Preview port 6160; the files answer 200 with the tailscale Host header. Not tried on a real iPhone.
+
+### note · agent:manager-23 · 2026-12-20T13:58:49.973Z
+integrated: 6153fdbc559636eb04d22d93693a71c6eb723f9f (branch bridle/decoder)
+
+### note · agent:manager-23 · 2026-12-20T13:58:50.472Z
+ticket file moved to docs/tickets/resolved/xmas-decoder-xpvp.md
