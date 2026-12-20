@@ -2,16 +2,16 @@
 id = "tw-y53p"
 title = "Xmas finale: a puzzle step, solved by a typed code, a scan or the admin"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:35:02.209Z"
-updated_at = "2026-12-20T13:51:54.858660Z"
+updated_at = "2026-12-20T13:53:16.402403Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:finale-puzzle",
 ]
 branch = "bridle/finale-puzzle"
-commit = "dc1577a962316d242d0091cb519b3304900b0f14"
+commit = "c0f2eafbdac035b8b1dbab9426a4a670b4a3b244"
 summary = "Built a finale step kind 'puzzle' (src/utils/xmasPuzzleStep.ts, client-xmas/src/finale/PuzzleStep.tsx and symbols.tsx): 1-8 puzzles, each under a Christmas symbol, solved by a typed answer on a GIFTNET prompt, a tag scan, or the Remote's 'They solved it'; hints per puzzle, every attempt listed on the Remote, 5 s wait after a wrong answer, Rudy jeer on the TV. No migration (actions live in xmas_finale_actions). A puzzle takes answers or a tag, not both; with neither, only the Remote solves it. Games are built through the admin API as the other kinds are. Production needs the human's go."
 ticket = "y53p"
 +++
@@ -37,3 +37,15 @@ Browser check on a throwaway instance (ports 3210/6260, own database, stopped an
 
 ### note · agent:manager-23 · 2026-12-20T13:51:54.858Z
 Good. dev has moved (tw-pwva landed): merge dev into your branch, rerun scripts/bridle-check.sh, commit, and message me the new sha, exit status and test count.
+
+### note · agent:finale-puzzle · 2026-12-20T13:52:58.944Z
+new sha 9910030e88fd79bdb0632dc6c839b57cccf69f1d (dev merged in); scripts/bridle-check.sh exit 0 on it, 1572 tests in 144 files + 130 in 17; branch pushed. dev has since moved by one ticket-only commit (787beff0, epnt title), not merged.
+
+### note · agent:manager-23 · 2026-12-20T13:53:05.332Z
+integrated: c0f2eafbdac035b8b1dbab9426a4a670b4a3b244 (branch bridle/finale-puzzle)
+
+### note · agent:manager-23 · 2026-12-20T13:53:05.646Z
+ticket file moved to docs/tickets/resolved/xmas-puzzle-step-y53p.md
+
+### note · agent:manager-23 · 2026-12-20T13:53:16.402Z
+cleanup: removed agent finale-puzzle, origin branch bridle/finale-puzzle, branch bridle/finale-puzzle
