@@ -14,7 +14,7 @@ import { clearSessionCookie, hashSessionToken, mintSessionToken, SESSION_COOKIE 
 import { datesFrom, daysBetween, XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { xmasNow } from '../utils/xmasClock'
 import { xmasDate } from '../utils/xmasDay'
-import { PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
+import { counts, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
 import { clueKey, clueSorting } from '../utils/xmasMysteries'
 import { xmasStage } from '../utils/xmasSystem'
 import { PairingCodes } from '../utils/xmasPairing'
@@ -117,7 +117,7 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
   const people = xmasRepo.listFamily() ?? []
   const family = people.map((p) => p.userId)
   const presents = xmasRepo.game.listPresents()
-  const underTree = presents.filter((p) => p.underTree)
+  const underTree = presents.filter(counts)
 
   const board = {
     phase,

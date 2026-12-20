@@ -205,6 +205,36 @@ describe('game routes', () => {
     expect(open.find((p: any) => p.name === 'Sam').scans).toBe(before.leaderboard.players.find((p: any) => p.name === 'Sam').scans)
   })
 
+  it('leaves an opened present out of every count and list, and brings it back when un-marked', async () => {
+    const [tag] = repo().createTags(1)
+    const res = repo().createGift(tag, 'Kim', 'opened one', null, { status: 'under_tree' })
+    if (!res.ok) throw new Error('gift not created')
+    const id = res.gift.id
+    expect((await scan(sam, tag)).status).toBe(201)
+    const yours = async () => (await send(sam, 'GET', '/leaderboard')).body.players.find((p: any) => p.name === 'Sam').scans
+    const mine = async () => (await send(sam, 'GET', '/scans')).body.gifts.length
+    const before = await game(sam)
+    const listed = await mine()
+    const scans = await yours()
+
+    expect((await send(admin, 'POST', `/admin/gifts/${id}/opened`)).status).toBe(200)
+    const gone = await game(sam)
+    expect(gone.progress.total).toBe(before.progress.total - 1)
+    expect(gone.progress.found).toBe(before.progress.found - 1)
+    expect(await yours()).toBe(scans - 1)
+    expect(await mine()).toBe(listed - 1)
+    // Hidden, not deleted: the scan row stays, and so does the admin's view of it.
+    expect(db.prepare('SELECT COUNT(*) FROM xmas_scans WHERE gift_id = ?').pluck().get(id)).toBe(1)
+    const adminGift = (await send(admin, 'GET', '/admin/gifts')).body.gifts.find((g: any) => g.id === id)
+    expect(adminGift.scans).toHaveLength(1)
+
+    expect((await send(admin, 'DELETE', `/admin/gifts/${id}/opened`)).status).toBe(200)
+    const back = await game(sam)
+    expect(back.progress).toEqual(before.progress)
+    expect(await yours()).toBe(scans)
+    expect(await mine()).toBe(listed)
+  })
+
   it("counts a player's own scans apart from the family's, as the leaderboard does", async () => {
     const [mine, wrapped] = repo().createTags(2)
     const make = (publicId: string | null, status: 'wrapped' | 'under_tree') => {

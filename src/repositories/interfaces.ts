@@ -1250,6 +1250,8 @@ export interface XmasPresent {
   failsafe: boolean
   /** Only these are counted for players. */
   underTree: boolean
+  /** Opened presents are not counted or listed, as if retired. */
+  opened: boolean
   /** Oldest first. */
   scans: { userId: number; scannedAt: string }[]
 }

@@ -182,6 +182,8 @@ Every gift SHALL record when it was opened and by whom, both empty until it is o
 
 The admin gift page SHALL also have a "Mark opened" button on a gift not yet opened (`POST /api/xmas/admin/gifts/:id/opened`, any phase), recording the admin; a gift already opened keeps its first record.
 
+An opened gift (`openedAt` set) SHALL be treated like a retired one in every player-facing gift count and scanned list, whether or not a player scanned it: Family progress, Your progress, the share that starts the puzzle, the leaderboard's gift figures, overall completion's gift percent, My gifts and the numbering of a player's scanned gifts. Its scans SHALL stay stored and in the admin's gift pages; clues already received stay received, and its present page and opening are unchanged. Clearing the opened mark (`DELETE .../opened`) brings it back into the counts and lists. A clue from a gift no longer on the player's list reads "From a gift", with no link.
+
 Size, open-after and opened SHALL appear only in admin responses (`/api/xmas/admin/*`), except as "Present opening" says.
 
 ### Requirement: Unlocked early

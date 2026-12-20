@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { answerWaitEnds, clueState, easternTime, everyonePlayers, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, scannedCount, stepAnswers, type ClueWorld } from '../utils/xmasGame'
+import { answerWaitEnds, clueState, counts, easternTime, everyonePlayers, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, scannedCount, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate, type ReceivedClue } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
@@ -164,7 +164,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         // Gifts under the tree, in the order the family first found them.
         const people = family()
         const found = w.presents
-          .filter((p) => p.underTree)
+          .filter(counts)
           .flatMap((p) => {
             const first = p.scans.find((s) => w.family.includes(s.userId))
             return first ? [{ present: p, first }] : []

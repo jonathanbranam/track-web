@@ -78,10 +78,13 @@ export const earliest = (...times: (string | null | undefined)[]): string | null
 /** An Eastern 'YYYY-MM-DDTHH:mm' as ISO 8601 UTC. */
 export const easternTime = (local: string): string => fromZonedTime(local, ZONE).toISOString()
 
+/** A gift that counts: under the tree and not yet opened (an opened one is treated as retired). */
+export const counts = (p: XmasPresent): boolean => p.underTree && !p.opened
+
 /** The share of the gifts under the tree the family has registered. No other gift is counted. */
 export function progress(presents: XmasPresent[], family: number[]) {
   const found = (p: XmasPresent) => p.failsafe || p.scans.some((s) => family.includes(s.userId))
-  const counted = presents.filter((p) => p.underTree)
+  const counted = presents.filter(counts)
   const count = counted.filter(found).length
   return { found: count, total: counted.length, percent: counted.length ? Math.floor((100 * count) / counted.length) : 0 }
 }
@@ -91,7 +94,7 @@ export function progress(presents: XmasPresent[], family: number[]) {
  * unlock for the family is no one's scan.
  */
 export const scannedCount = (presents: XmasPresent[], userId: number): number =>
-  presents.filter((p) => p.underTree && p.scans.some((s) => s.userId === userId)).length
+  presents.filter((p) => counts(p) && p.scans.some((s) => s.userId === userId)).length
 
 export interface ClueWorld {
   clues: XmasClue[]

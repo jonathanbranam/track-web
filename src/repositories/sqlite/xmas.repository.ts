@@ -603,7 +603,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     const row = this.db
       .prepare(
         `SELECT g.id AS id FROM xmas_scans s JOIN xmas_gifts g ON g.id = s.gift_id
-          WHERE s.user_id = ? AND g.retired_at IS NULL GROUP BY g.id HAVING MIN(s.id) = ?`
+          WHERE s.user_id = ? AND g.retired_at IS NULL AND g.opened_at IS NULL GROUP BY g.id HAVING MIN(s.id) = ?`
       )
       .get(userId, ref) as { id: number } | undefined
     return row?.id ?? null
@@ -612,7 +612,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   listScanned(userId: number): XmasMyGift[] {
     return this.db
       .prepare(
-        `${MINE_SELECT} WHERE s.user_id = ? AND g.retired_at IS NULL GROUP BY g.id ORDER BY lastScannedAt DESC, MAX(s.id) DESC`
+        `${MINE_SELECT} WHERE s.user_id = ? AND g.retired_at IS NULL AND g.opened_at IS NULL GROUP BY g.id ORDER BY lastScannedAt DESC, MAX(s.id) DESC`
       )
       .all(userId) as XmasMyGift[]
   }

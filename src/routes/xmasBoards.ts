@@ -5,6 +5,7 @@ import type { IXmasRepository, XmasConnGuess, XmasGuess, XmasPlayer } from '../r
 import type { AppEnv } from '../types'
 import { board } from '../utils/xmasConnections'
 import { xmasNow } from '../utils/xmasClock'
+import { counts } from '../utils/xmasGame'
 import { xmasDate } from '../utils/xmasDay'
 import { MAX_GUESSES } from '../utils/xmasWordGuess'
 import { isReleasedGrid } from './xmasConnections'
@@ -69,7 +70,7 @@ export function familyBoards(xmasRepo: IXmasRepository, isStarted: () => boolean
   )
 
   // The same gifts as the progress bar counts.
-  const gifts = xmasRepo.game.listPresents().filter((p) => p.underTree)
+  const gifts = xmasRepo.game.listPresents().filter(counts)
   const all = [...words, ...grids, ...snowSolves]
   const overall = people
     .map(({ userId, name }) => ({
