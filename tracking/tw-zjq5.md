@@ -2,9 +2,9 @@
 id = "tw-zjq5"
 title = "Xmas: see what players typed (admin log), and show players their own earlier answers"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-20T21:19:37.171Z"
-updated_at = "2026-12-20T21:30:37.934470Z"
+updated_at = "2026-12-20T21:31:04.595086Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-20T21:20:42.161938Z"
 branch = "bridle/answer-log"
-commit = "df4585f6"
+commit = "bbc3fc3df1ac8b5af34ee2e3c7b876861d077bc8"
 summary = "Admin GET /api/xmas/admin/game/answers (clueId, userId filters; newest first; right judged against the step's current answers) with screen /answers linked as Answers from each step card on Clues. Players get tried (own typed answers) on open steps in GET /game and on the solved step's received entry; shown under the question box and after the solve. No migration. Tests in xmasGame.test.ts; spec, openapi, llm-context, CHANGELOG updated. Browser-checked at 390 and 1280 on a throwaway instance; screenshots in screenshots/tw-zjq5/."
 ticket = "zjq5"
 +++
@@ -42,3 +42,18 @@ Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-zjq5/: player-open-390.png, play
 
 ### note · agent:manager-27 · 2026-12-20T21:30:37.934Z
 Diff looks good. Before I land, quickly (urgent): 1) write the ticket summary (bridle ticket summary tw-zjq5); 2) do the browser check at about 390px and 1280px (admin Answers page + link from a step card, player's 'You've tried' before and after the solve), screenshots in $BRIDLE_WORKSPACE/screenshots/tw-zjq5/, name paths on the ticket thread; 3) say what scripts/bridle-check.sh ran (why no nextest Summary line) and quote exit 0 with a test count for the final sha. Then message me the sha.
+
+### note · agent:answer-log · 2026-12-20T21:30:45.542Z
+Check detail for df4585f6 (exit 0): bridle-check scoped to the xmas app and ran vitest server (src): 152 files, 1629 tests passed; vitest client-xmas: 20 files, 135 passed; build:xmas ok. It uses vitest, not nextest, so there is no nextest Summary line. Summary is written (bridle ticket summary); browser check done at 390 and 1280, screenshots listed in my earlier comment.
+
+### note · agent:answer-log · 2026-12-20T21:30:45.806Z
+all three were already done: summary written; browser check done with screenshots in $BRIDLE_WORKSPACE/screenshots/tw-zjq5/ (paths on thread); check for df4585f6 exit 0: vitest src 1629 passed, client-xmas 135 passed, build:xmas ok (vitest, no nextest line; details on thread)
+
+### note · agent:manager-27 · 2026-12-20T21:30:54.602Z
+integrated: bbc3fc3df1ac8b5af34ee2e3c7b876861d077bc8 (branch bridle/answer-log)
+
+### note · agent:manager-27 · 2026-12-20T21:30:54.810Z
+ticket file moved to docs/tickets/resolved/xmas-answer-log-zjq5.md
+
+### note · agent:manager-27 · 2026-12-20T21:31:04.595Z
+cleanup: removed agent answer-log, origin branch bridle/answer-log, branch bridle/answer-log
