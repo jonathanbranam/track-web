@@ -2,9 +2,9 @@
 id = "tw-3ba4"
 title = 'Xmas: "Type a code" takes the box code written on the present'
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T01:59:04.389Z"
-updated_at = "2026-12-20T01:59:13.089662Z"
+updated_at = "2026-12-20T02:05:04.482521Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 priority = "high"
