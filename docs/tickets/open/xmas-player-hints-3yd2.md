@@ -1,6 +1,6 @@
 ---
 id: tw-3yd2
-title: "Xmas: hints for passwords and Connections, for flagged players (Esther)"
+title: "Xmas: Easier mode hints, an ordered list per password, grid and Snowflake (Esther)"
 kind: feature
 created: 2026-12-14
 created_by: external:advisor/xmas
