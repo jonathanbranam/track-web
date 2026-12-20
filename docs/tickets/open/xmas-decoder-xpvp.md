@@ -29,7 +29,7 @@ A "Decoder" screen for players on xmas.branam.us. It opens the phone's camera, r
 The cards are handed out today, before the decoder opens.
 
 - The letters live on the server only. An endpoint gives them to a player for whom the decoder is open, and refuses everyone else. Best: one card's letter at a time, asked for when that card is first seen, so no response holds all six.
-- Card order in the recognition file, and letters: 0 bell W, 1 candy cane R, 2 star E, 3 tree A, 4 candle T, 5 snowman H.
+- **This repository is public: never write the letters in it** (code, tests, tickets, threads, commit messages, screenshots). The card order in the recognition file is bell, candy cane, star, tree, candle, snowman; the real letters are in `art.js` of the prototype folder below, on this machine only. Store them as data (a setting or row the admin enters, like the other puzzle answers), with made-up letters in tests.
 - Keep them out of client code, static files, source maps, `openapi.yaml`, the changelog and the spec (say "its letter").
 - The prototype's `art.js` holds the letters: never ship it or copy it into the client.
 
