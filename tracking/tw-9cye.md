@@ -2,9 +2,9 @@
 id = "tw-9cye"
 title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
-state = "pending"
+state = "open"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:37:29.841363Z"
+updated_at = "2026-12-20T14:37:30.219012Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 priority = "urgent"
@@ -43,3 +43,6 @@ From the human, via advisor (gift-puzzle), 2026-12-20, about tw-9cye: "It could 
 
 ### note · external:orchestrator · 2026-12-20T14:37:29.841Z
 priority: normal -> urgent
+
+### note · external:orchestrator · 2026-12-20T14:37:30.219Z
+readied by external:orchestrator
