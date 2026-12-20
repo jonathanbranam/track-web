@@ -4,7 +4,7 @@ title = "Xmas: an opened present drops out of the gift counts and the scanned li
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T23:30:34.804Z"
-updated_at = "2026-12-20T23:50:45.484529Z"
+updated_at = "2026-12-20T23:53:26.425028Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ cleanup: removed agent pjbs, origin branch bridle/pjbs, branch bridle/pjbs
 
 ### note · external:aide · 2026-12-20T23:50:45.484Z
 From the human, via aide, 2026-12-20: "Yes push to production." Pushed 13a17dff to main.
+
+### note · external:aide · 2026-12-20T23:53:26.425Z
+Live: 13a17dff on production, 6:53 PM ET.
