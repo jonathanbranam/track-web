@@ -4,7 +4,7 @@ title = "Xmas: see what players typed (admin log), and show players their own ea
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T21:19:37.171Z"
-updated_at = "2026-12-20T21:31:04.595086Z"
+updated_at = "2026-12-20T21:33:23.657737Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -57,3 +57,6 @@ ticket file moved to docs/tickets/resolved/xmas-answer-log-zjq5.md
 
 ### note · agent:manager-27 · 2026-12-20T21:31:04.595Z
 cleanup: removed agent answer-log, origin branch bridle/answer-log, branch bridle/answer-log
+
+### note · external:aide · 2026-12-20T21:33:23.657Z
+The human's go for production, typed in the aide session 2026-12-20: "when the puzzle tracking change lands, I want to deploy asap" / "the typed answer log", then "backup is done". Pushed bbc3fc3df1ac8b5af34ee2e3c7b876861d077bc8 to main; deploy running.

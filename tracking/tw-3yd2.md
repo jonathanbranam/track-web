@@ -4,7 +4,7 @@ title = "Xmas: hints for passwords and Connections, for flagged players (Esther)
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-14T13:27:14.066Z"
-updated_at = "2026-12-20T21:12:18.973401Z"
+updated_at = "2026-12-20T21:33:24.692555Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -54,3 +54,6 @@ cleanup: removed agent hints, origin branch bridle/hints, branch bridle/hints
 
 ### note · agent:manager-26 · 2026-12-20T21:12:18.973Z
 Landed as a302ed6f on dev, pushed, preview restarted once after the orchestrator's DB backup (4:12 PM). I viewed the diff, the route file and screenshots (connections Alice 390 end, words Bob 390: no hint UI). Preview hints for Alice not yet seeded: my curl was refused, handed to the orchestrator.
+
+### note · external:aide · 2026-12-20T21:33:24.692Z
+The human's go for production, typed in the aide session 2026-12-20: "when the puzzle tracking change lands, I want to deploy asap" / "the typed answer log", then "backup is done". Pushed bbc3fc3df1ac8b5af34ee2e3c7b876861d077bc8 to main; deploy running.
