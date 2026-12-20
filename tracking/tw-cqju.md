@@ -2,11 +2,14 @@
 id = "tw-cqju"
 title = "Xmas finale quiz: put-in-order questions"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-19T23:34:07.530Z"
-updated_at = "2026-12-20T13:39:11.020403Z"
+updated_at = "2026-12-20T14:12:34.006064Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:order-quiz",
+]
 ticket = "cqju"
 +++
 
