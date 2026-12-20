@@ -11,6 +11,40 @@ blocked_by: []
 related: [tw-56mm, tw-zfza]
 ---
 
+## Agreed design (the human with advisor xmas, 2026-12-20 afternoon ET)
+
+This section wins wherever the older text below differs. The human's words today:
+
+> what do we have built for easy mode to help esther? What we need is:
+> 1. several hints she can press for Wordle
+> 2. several hints for the different groups in connections
+> 3. hints for each word in Snowflake
+> all should be set in the API of course. UI similar to the existing hint in snowflake; It should show just one hint at a time and she presses it multiple times to see more hints; all hints are shown at the bottom
+
+> we can just make it simpler; just an ordered list of hints for each game; don't store relationship with the groups or anything
+
+> I'll write them, don't worry about that; the API controls them no problem. Live today is easy. builds take 30min.
+
+### What to build
+
+- Each daily password, Connections grid and Snowflake puzzle gets one ordered list of hint texts. No link to groups, words or anything else.
+- The admin sets the list over the admin API (the human writes them that way) and in each game's admin editor: a "Hints" box, one hint per line, in order.
+- Only players with Easier mode on (`xmasRepo.isEasier`, the existing System screen setting) get hints. Everyone else sees nothing new and the API sends them no hints.
+- The player's game page has one Hint button, like the existing Snowflake hint. Each press shows the next hint in the list. Every hint shown so far is listed at the bottom of the page, in order.
+- The button is gone when the list is used up, and there is no button at all when the list is empty.
+- Solving a group or finding a word changes nothing: the list goes on in its order.
+- How many hints a player has opened is kept on the server, so a reload or another device shows the same ones. The server sends only the hints that player has opened.
+- Hints count for nothing: scores, solves, leaderboards, streaks and the NEW banner are unchanged.
+- The existing Snowflake length hint stays as it is, for everyone.
+- View As shows the viewed player's hints and records nothing. The admin's "Try it" needs no hints.
+- No automatic hints: no list means no button.
+
+### Done when
+
+- Tests: a player in Easier mode gets hints one at a time in order on each of the three games, through to the end of the list; another player gets none and no hint in any response; an empty list gives no button; a reload keeps the opened ones.
+- `openapi.yaml`, `llm-context.md` and the xmas-gifts spec are updated. A migration, if needed, is additive only.
+- On dev and the preview, data kept, with hints on at least one preview game of each kind for Alice. Wanted live today; production on the human's go.
+
 ## The ask
 
 ### Summary (design to be decided with the human)
@@ -41,4 +75,4 @@ Related: tw-56mm (the clue list) reserves the word "hint" for this. Background o
 
 > this is a separate mechanism, just for esther who is too young to solve these games herself; we may have a more general "get a hint" mechanism for other players as well, but it wouldn't be for wordle or connections.
 
-**Hold: design to be decided with the human.** Don't ready this ticket without their go.
+Design decided with the human on 2026-12-20: see Agreed design above.
