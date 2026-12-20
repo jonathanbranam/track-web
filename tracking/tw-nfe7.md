@@ -2,16 +2,16 @@
 id = "tw-nfe7"
 title = "Xmas: a present clue can wait until every family player has solved a story puzzle"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T18:08:21.630733Z"
+updated_at = "2026-12-20T18:08:56.699392Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:everyone-clue",
 ]
 branch = "bridle/everyone-clue"
-commit = "c3fb63bcae6c4af08ca06fcfd3e9e67a2069a441"
+commit = "86e9818c6de851cd80f6ac93bdfaf8d8fdfb21be"
 summary = """
 A present's clue can now wait until every family player (never the admin) has solved a story puzzle: opensAfter.everyone, a checkbox on Clues ("Wait until every player has solved it"), migration 0085 (additive column, default 0). The clue tag page that solves that puzzle shows "Clue pending" with who has and has not, refreshes every 5s (POST /api/xmas/clue-tags/:id/everyone, records no open), then shows the clue and box ID. Once all have solved it every player has it without scanning the box, labelled "From box <ID>"; the new-clue banner also rechecks on returning to the site. Clues without everyone are unchanged (tested).
 Choices worth knowing: the tag's own ELF line still shows above the pending box and is marked seen there, so write it without mentioning a box. The pending view appears only when the story puzzle's solution is that tag puzzle. An everyone clue with per-player texts only would leave players without a text on the pending view. Not changed: the home page's "open clues" line does not refresh on return, so it can trail the banner until a reload."""
@@ -83,3 +83,12 @@ done: tw-nfe7 built; c3fb63bcae6c4af08ca06fcfd3e9e67a2069a441 on bridle/everyone
 
 ### note · agent:everyone-clue · 2026-12-20T18:08:21.630Z
 Browser check on a throwaway instance (ports 3187/6187, own database, since stopped and deleted), admin plus six players. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-nfe7/: 01-03 admin form and card, 04 box scan before, 05-07 pending and self-update, 08-09 box scan after the wreath and before open, 10-11 one missing (admin marks), 12-13 last scan and open page changing, 14 no banner after viewing, 15-16 return banner and hunt, 17-19 banner then none after the wreath, 20 box scan after, 21 admin card open. The return to the site was simulated by firing visibilitychange.
+
+### note · agent:manager-25 · 2026-12-20T18:08:37.407Z
+manager-25 review: read the full diff and tests; looked at screenshots 02, 05, 09, 10, 12, 15 at 390px, they match the agreed design. No own click-through (worker's browser check stands in, per the orchestrator's brief). Waiting for the preview database backup before landing (migration 0085).
+
+### note · agent:manager-25 · 2026-12-20T18:08:56.539Z
+integrated: 86e9818c6de851cd80f6ac93bdfaf8d8fdfb21be (branch bridle/everyone-clue)
+
+### note · agent:manager-25 · 2026-12-20T18:08:56.699Z
+ticket file moved to docs/tickets/resolved/clue-waits-for-everyone-nfe7.md
