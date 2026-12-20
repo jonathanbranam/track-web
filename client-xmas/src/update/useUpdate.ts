@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { pollWhileVisible } from '../player/poll'
-import { createChecker, type Answer, type Context } from './checker'
-
-const CHECK_MS = 60_000
+import { createChecker, createRouteWatch, watchPage, type Answer, type Context } from './checker'
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
@@ -72,14 +69,12 @@ export function useUpdate({ enabled, route, ...context }: Options): boolean {
 
   useEffect(() => {
     if (!enabled) return
-    return pollWhileVisible((shown) => void check(shown), CHECK_MS)
-  }, [enabled])
+    return watchPage(check, context.terminal)
+  }, [enabled, context.terminal])
 
-  const routeBefore = useRef(route)
+  const [moved] = useState(() => createRouteWatch(route))
   useEffect(() => {
-    if (routeBefore.current === route) return
-    routeBefore.current = route
-    if (enabled) void check(true)
+    if (moved(route) && enabled) void check(true)
   }, [route])
 
   return bar

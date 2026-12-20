@@ -58,6 +58,7 @@
 
 ### Changed
 
+- Xmas (tw-5ppk): player and admin pages no longer check for a new release or game day on a timer, only on opening, on a page change and on being shown again; the GIFTNET Terminal checks every 5 minutes instead of every minute.
 - Xmas: the "Rudy may lie" warning on the password page is on its own line, bold, red and underlined (tw-pd77).
 - Xmas: "Try again" on a lost password and a lost Connections looks like a button: red, bright border, bold, centered, with a pressed state (tw-ebmj).
 - Xmas: the NEW banners are grouped into at most one box for today's unopened games and one for new clues; the home page's game buttons turn red with the count of unfinished games, and say "All done" otherwise. The Connections and Snowflake lists gain `today` (tw-bjud).

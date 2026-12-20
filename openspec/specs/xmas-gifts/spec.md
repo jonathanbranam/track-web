@@ -1115,8 +1115,10 @@ Outside development these routes SHALL answer 404, the System screen SHALL show 
 **App**: xmas
 
 An open page SHALL learn of a new release and of a new game day (6 AM Eastern,
-by the server's clock) when it becomes visible, when the player moves to another
-page and about once a minute while it is showing. A new release is a known sha
+by the server's clock) when it is opened, when it becomes visible again and when
+the player moves to another page. A player's or admin page SHALL make no timed
+check; the Terminal, where nobody changes pages, SHALL also check every 5 minutes
+while it is showing. A new release is a known sha
 from `/api/version` that differs from the one the page was built from; a release
 whose commit is older than the page's (a deploy part way through) is not new. A
 new day is a date from `GET /api/xmas/day` (no sign-in needed) other than the
@@ -1146,6 +1148,10 @@ on it.
 #### Scenario: A release while a phone is away
 - **WHEN** a release is deployed and a player returns to an open page with nothing typed and no game or scan on it
 - **THEN** the page reloads
+
+#### Scenario: A page left open
+- **WHEN** a release is deployed and a player's page stays on the screen, untouched
+- **THEN** nothing changes until the player moves to another page or returns to it
 
 #### Scenario: A release during a game
 - **WHEN** a player with letters typed in the Daily Word returns to the page after a release

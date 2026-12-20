@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-import { createChecker, type Answer } from './checker'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createChecker, createRouteWatch, TERMINAL_CHECK_MS, watchPage, type Answer } from './checker'
 import { busyPath, newRelease } from './logic'
 
 const own = { sha: 'aaa1111', commitTime: '2026-12-19T10:00:00-05:00' }
@@ -143,6 +143,58 @@ describe('the admin and the Terminal', () => {
     await check(true)
     expect(reload).not.toHaveBeenCalled()
     expect(showBar).toHaveBeenCalledWith(true)
+  })
+})
+
+describe('when a page checks', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  const fakePage = () => {
+    let listener: (() => void) | undefined
+    return {
+      hidden: false,
+      addEventListener: (_: string, l: unknown) => (listener = l as () => void),
+      removeEventListener: () => (listener = undefined),
+      show(visible: boolean) {
+        this.hidden = !visible
+        listener?.()
+      },
+    }
+  }
+
+  it('makes no timed check on a player or admin page, only on opening and being shown again', () => {
+    const page = fakePage()
+    const check = vi.fn()
+    const stop = watchPage(check, false, page)
+    vi.advanceTimersByTime(60 * 60_000)
+    expect(check.mock.calls).toEqual([[true]])
+    page.show(false)
+    expect(check).toHaveBeenCalledTimes(1)
+    page.show(true)
+    expect(check.mock.calls).toEqual([[true], [true]])
+    stop()
+    page.show(true)
+    expect(check).toHaveBeenCalledTimes(2)
+  })
+
+  it('checks on the Terminal every 5 minutes', () => {
+    const check = vi.fn()
+    const stop = watchPage(check, true, fakePage())
+    expect(TERMINAL_CHECK_MS).toBe(5 * 60_000)
+    vi.advanceTimersByTime(TERMINAL_CHECK_MS - 1)
+    expect(check.mock.calls).toEqual([[true]])
+    vi.advanceTimersByTime(1)
+    expect(check.mock.calls).toEqual([[true], [false]])
+    stop()
+  })
+
+  it('takes a move to another page as a moment, not the page it opened on', () => {
+    const moved = createRouteWatch('/')
+    expect(moved('/')).toBe(false)
+    expect(moved('/hunt')).toBe(true)
+    expect(moved('/hunt')).toBe(false)
+    expect(moved('/')).toBe(true)
   })
 })
 

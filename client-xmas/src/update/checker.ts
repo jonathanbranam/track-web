@@ -1,3 +1,4 @@
+import { pollWhileVisible } from '../player/poll'
 import { decide, loadTried, newRelease, saveTried, type Release } from './logic'
 
 export interface Answer {
@@ -49,5 +50,35 @@ export function createChecker({ own, ask, context, showBar, reload, store }: Opt
     if (action !== 'reload') return showBar(action === 'bar')
     if (saveTried({ release: release ?? tried?.release, day: day ?? tried?.day }, store)) reload()
     else showBar(true)
+  }
+}
+
+export const TERMINAL_CHECK_MS = 5 * 60_000
+
+/**
+ * When to check: at the start and on each return to the page. Only the Terminal,
+ * where nobody changes pages, also checks on a timer. Returns how to stop.
+ */
+export function watchPage(
+  check: (moment: boolean) => unknown,
+  terminal: boolean,
+  page: Parameters<typeof pollWhileVisible>[2] = document
+): () => void {
+  if (terminal) return pollWhileVisible((shown) => void check(shown), TERMINAL_CHECK_MS, page)
+  const shown = () => {
+    if (!page.hidden) void check(true)
+  }
+  page.addEventListener('visibilitychange', shown)
+  shown()
+  return () => page.removeEventListener('visibilitychange', shown)
+}
+
+/** Says whether the player has moved to another page since last asked. */
+export function createRouteWatch(first?: string) {
+  let before = first
+  return (route?: string) => {
+    const moved = route !== before
+    before = route
+    return moved
   }
 }
