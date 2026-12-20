@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas (tw-pwva): a present's clue can wait for a story puzzle (`opensAfter`); until a player solves it their scan shows no clue, and a box scanned earlier gives its message on solving. A player with no text on a per-player present clue now sees nothing instead of "[Clue to come]", and `requiresId` on a present clue is refused.
 - Xmas: the player home page shows a second bar, "Your progress", under the family's: how many gifts you scanned yourself (tw-zcwu).
 - Xmas (tw-cz39): a tag puzzle can be `ordered`: players scan every tag, then drag them (or use up and down buttons) into order, with Rudy's taunt and a growing wait for a wrong order. Set up through the tag puzzle admin API (`ordered`, a `name` per tag); migration 0084.
 - Xmas: Rudy's takeover (stage 3) now changes the whole site: a one-time takeover scene (also on the TV), dark red colors with Rudy's eye in the header, and Rudy's lines on the home, Clues and puzzles and day pages (tw-xjg4)

@@ -859,6 +859,16 @@ A place tag SHALL be an xmas tag on a place clue instead of a gift. It SHALL NOT
 - **WHEN** a player opens its URL
 - **THEN** the find is recorded and the page says it is a clue tag, and whether it unlocked something
 
+A present's clue MAY also open after one story puzzle (`opensAfter`, as for a typed step; `requiresId` SHALL be refused on it with 400). Until a player has solved that puzzle, nothing sent to them SHALL show a clue: not for their own scan, the present's page, the game or clue list, NEW marks or family sharing. The scan still counts for progress and the leaderboard. Once they solve it, a present they scanned earlier SHALL give its message without a second scan, as a NEW clue. The admin's unlock and the failsafe still give it. A present's clue with no shared text but texts for some players SHALL show nothing at all to a player without one; with no text at all it reads "[Clue to come]".
+
+#### Scenario: Scanned before solving
+- **WHEN** a player scans their present and later solves the story puzzle
+- **THEN** the message is in their clues, NEW, without scanning again
+
+#### Scenario: Someone else's present
+- **WHEN** a player with no text for a present's clue scans it, solved or not
+- **THEN** it is an ordinary present, with no clue
+
 ### Requirement: Clue tags
 A clue tag is a second kind of tag, for things that are not presents, with the URL `https://xmas.branam.us/c/<id>`; `/g/` is for gift tags. Its ID is app-made, with the length and letters of a gift tag ID, and differs in at least 2 positions from every gift tag ID, box ID and other clue tag ID, so no ID is ever both. `/g/<clue tag id>` and `/c/<gift tag id>` SHALL answer as an unknown ID. The Write tags page SHALL also write clue tags (next unwritten ID, Copy, Written), apart from gift tags, and a clue tag is never offered for a present. The admin MAY type or paste only an ID the app made. Place clues already on a `/g/` tag keep working; the admin screens no longer put a new one on a gift tag (the API still can).
 

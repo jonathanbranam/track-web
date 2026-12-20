@@ -102,10 +102,10 @@ export interface ClueWorld {
   started: boolean
   now: Date
   /** Who has solved which story puzzle. */
-  mysterySolves: { mysteryId: number; userId: number }[]
+  mysterySolves: { mysteryId: number; userId: number; solvedAt?: string }[]
 }
 
-/** Whether a step is still closed to this player, for want of a story puzzle. */
+/** Whether a step or a present's clue is still closed to this player, for want of a story puzzle. */
 export function isWaiting(world: ClueWorld, clue: XmasClue, userId: number): boolean {
   if (clue.opensAfterLost) return true
   const after = clue.opensAfter
@@ -114,6 +114,8 @@ export function isWaiting(world: ClueWorld, clue: XmasClue, userId: number): boo
 
 /** 'unlocked': the player sees it. 'answer': a step open to answer. null: nothing to show. */
 export function clueState(world: ClueWorld, clue: XmasClue, userId: number): 'unlocked' | 'answer' | null {
+  // A present's clue with texts for some players only has nothing for the rest.
+  if (clue.kind === 'gift' && !clue.text && clue.texts.length && !clue.texts.some((t) => t.userId === userId)) return null
   const finds = world.finds.filter((f) => f.clueId === clue.id)
   // The admin's unlock beats every lock.
   if (finds.some((f) => f.userId === userId && f.source === 'admin')) return 'unlocked'
@@ -126,6 +128,8 @@ export function clueState(world: ClueWorld, clue: XmasClue, userId: number): 'un
       ? (world.presents.find((p) => p.giftId === clue.giftId)?.scans ?? []).map((s) => ({ userId: s.userId, at: s.scannedAt }))
       : finds.filter((f) => f.source !== 'admin').map((f) => ({ userId: f.userId, at: f.createdAt }))
   const family = solves.filter((s) => world.family.includes(s.userId))
+  // A present's clue waits for the story puzzle even for who scanned it.
+  if (clue.kind === 'gift' && isWaiting(world, clue, userId)) return null
   if (solves.some((s) => s.userId === userId)) return 'unlocked'
   // Before their own story puzzle solve, not even the family's share shows it.
   if (isWaiting(world, clue, userId)) return null

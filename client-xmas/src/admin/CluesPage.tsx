@@ -120,19 +120,21 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
               {game.clues.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
           </label>
-          <label>
-            Only after the player has solved
-            <select
-              className={input}
-              value={form.opensAfter === undefined ? 'keep' : (form.opensAfter?.id ?? '')}
-              onChange={(e) => set({ opensAfter: e.target.value === 'keep' ? undefined : e.target.value ? { type: 'mystery', id: Number(e.target.value) } : null })}
-            >
-              {lost && <option value="keep">(deleted story puzzle: stays closed)</option>}
-              <option value="">(no story puzzle needed)</option>
-              {game.opensAfterOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
-          </label>
         </>
+      )}
+      {(form.kind === 'step' || form.kind === 'gift') && (
+        <label>
+          Only after the player has solved
+          <select
+            className={input}
+            value={form.opensAfter === undefined ? 'keep' : (form.opensAfter?.id ?? '')}
+            onChange={(e) => set({ opensAfter: e.target.value === 'keep' ? undefined : e.target.value ? { type: 'mystery', id: Number(e.target.value) } : null })}
+          >
+            {lost && <option value="keep">(deleted story puzzle: stays closed)</option>}
+            <option value="">(no story puzzle needed)</option>
+            {game.opensAfterOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </label>
       )}
       <label>
         {form.kind === 'timed' ? 'Unlocks at (Eastern)' : 'Not before (Eastern, optional)'}
@@ -300,7 +302,7 @@ export default function CluesPage() {
           form={editing.form}
           setForm={(form) => setEditing({ ...editing, form })}
           onSave={async () => {
-            if (await run(() => adminApi.saveClue(editing.id, editing.form), 'Saved')) setEditing(null)
+            if (await run(() => adminApi.saveClue(editing.id, { ...editing.form, requiresId: editing.form.kind === 'step' ? editing.form.requiresId : null }), 'Saved')) setEditing(null)
           }}
           onCancel={() => setEditing(null)}
         />

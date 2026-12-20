@@ -158,6 +158,9 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
             sharedAt(solves.filter((s) => world.family.includes(s.userId)).map((s) => s.at), world.settings, world.now)
           )
     if (got && releaseAt && got < releaseAt) got = releaseAt
+    // A present's clue scanned before its story puzzle was solved arrives at the solve.
+    const solvedAt = clue.kind === 'gift' ? world.mysterySolves.find((s) => s.userId === userId && s.mysteryId === clue.opensAfter?.id)?.solvedAt : undefined
+    if (got && solvedAt && got < solvedAt) got = solvedAt
     const given = finds.find((f) => f.userId === userId && f.source === 'admin')
     const solvedStep = clue.kind === 'step' && finds.some((f) => f.userId === userId && f.source === 'answer')
     const box = world.presents.find((p) => p.giftId === clue.opensGiftId)
