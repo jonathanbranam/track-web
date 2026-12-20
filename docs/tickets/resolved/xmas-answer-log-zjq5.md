@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: [tw-f3tc]
+resolved: 2026-12-20T21:30:54Z
 ---
 
 ## Agreed (the human, 2026-12-20 about 4:30 PM ET)
