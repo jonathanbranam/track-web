@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: []
+resolved: 2026-12-20T22:15:28Z
 ---
 
 ## Agreed design (the human with advisor xmas, 2026-12-20 about 5 PM ET)
