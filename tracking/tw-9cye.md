@@ -2,11 +2,14 @@
 id = "tw-9cye"
 title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:44:14.561834Z"
+updated_at = "2026-12-20T14:45:23.370730Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "agent:scan-clue",
+]
 priority = "urgent"
 priority_at = "2026-12-20T14:37:29.841363Z"
 ticket = "9cye"
