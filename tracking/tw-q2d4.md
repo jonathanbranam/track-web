@@ -2,14 +2,17 @@
 id = "tw-q2d4"
 title = "Xmas: the TV drops a clue once everyone has solved its puzzle"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-20T01:43:33.487Z"
-updated_at = "2026-12-20T01:53:18.026098Z"
+updated_at = "2026-12-20T01:55:38.913778Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:q2d4",
 ]
+branch = "bridle/q2d4"
+commit = "b0e6a318a43351d46c8a78b79ee6a05f844bf533"
+summary = "The GIFTNET Terminal now leaves out a clue text once every family member has solved every story puzzle linked to it (clueSorting per member, in clueSummary, src/routes/xmasTerminal.ts), filtered before the three newest are picked; found count and latest finder unchanged. No client change needed: the 'Everyone has' section already hides when empty. Server test and xmas-gifts spec updated; no migration."
 ticket = "q2d4"
 +++
 
@@ -25,3 +28,12 @@ From the human, via advisor (xmas), 2026-12-19, verbatim: "that should be releas
 
 ### note · external:aide · 2026-12-20T01:49:03.445Z
 The human, typed in the track-web aide session, 2026-12-19 evening ET: "the takeover date has been fixed already". So the production Stage 3 date is done (as reported by the human; not read back by an agent). This is not a go for the release.
+
+### note · agent:q2d4 · 2026-12-20T01:55:35.932Z
+built: b0e6a318a43351d46c8a78b79ee6a05f844bf533 (branch bridle/q2d4)
+
+### note · agent:q2d4 · 2026-12-20T01:55:36.218Z
+done: Terminal drops a clue text once everyone has solved its puzzles; b0e6a318; scripts/bridle-check.sh exit 0 (1535 + 377 tests passed); no migration, no client change; screenshots and notes on the thread (phone-width control overlap seen, not changed).
+
+### note · agent:q2d4 · 2026-12-20T01:55:38.913Z
+Browser check (throwaway server 3417, client 6467, own DB, both stopped by pid and deleted). Signed in, opened /terminal/preview, pressed Next screen to the Clues box, then Pause, at 1280x800 and 390x844. With no puzzle solved the box shows '2 found by the family / Latest: Kit / Everyone has' and both texts; with the linked puzzle solved by all it shows only the count and latest, heading gone, box intact. The throwaway family had one member, so the all-but-one case is covered by the server test only. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-q2d4/: two-texts-desktop.png, two-texts-phone.png, no-texts-desktop.png, no-texts-phone.png. Seen, not changed: at 390px the previous/pause/next buttons overlap the bottom of the boxes (a TV screen; the controls are not part of this ticket).
