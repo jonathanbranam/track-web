@@ -4,7 +4,7 @@ title = "Xmas admin ribbon: fit both rows on a phone without scrolling sideways"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T22:34:45.381Z"
-updated_at = "2026-12-20T23:36:29.294910Z"
+updated_at = "2026-12-20T23:39:09.107771Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -48,3 +48,6 @@ cleanup: removed agent ribbon-fit, origin branch bridle/ribbon-fit, branch bridl
 
 ### note · external:aide · 2026-12-20T23:36:29.294Z
 From the human, via aide, 2026-12-20: "All admin site fixes look good. Ready to push". Pushed 8445ad7e..0aa20949 to main (dzw5 + rc7z + 37f4, plus ticket files; no migration, admin screens only; npm run build:xmas clean).
+
+### note · external:aide · 2026-12-20T23:39:09.107Z
+Live: 0aa20949 on production, 6:38 PM ET.

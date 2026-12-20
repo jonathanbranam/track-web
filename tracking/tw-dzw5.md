@@ -4,7 +4,7 @@ title = "Xmas admin: group the 14 header tabs and rename the pages"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T21:54:17.754Z"
-updated_at = "2026-12-20T23:36:28.889411Z"
+updated_at = "2026-12-20T23:39:08.095849Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent admin-ribbon, origin branch bridle/admin-ribbon, branch b
 
 ### note · external:aide · 2026-12-20T23:36:28.889Z
 From the human, via aide, 2026-12-20: "All admin site fixes look good. Ready to push". Pushed 8445ad7e..0aa20949 to main (dzw5 + rc7z + 37f4, plus ticket files; no migration, admin screens only; npm run build:xmas clean).
+
+### note · external:aide · 2026-12-20T23:39:08.095Z
+Live: 0aa20949 on production, 6:38 PM ET.
