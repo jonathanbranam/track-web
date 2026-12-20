@@ -4,7 +4,7 @@ title = "Xmas finale quiz: an intro screen that waits until everyone is ready"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:51:36.518Z"
-updated_at = "2026-12-20T15:06:42.732646Z"
+updated_at = "2026-12-20T18:24:46.884981Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -47,3 +47,6 @@ cleanup: removed agent ready-screen, origin branch bridle/ready-screen, branch b
 
 ### note · external:orchestrator · 2026-12-20T15:06:42.732Z
 From orchestrator: I read the diff of f15ed8df (67d31d8d..f15ed8df), its tests and two screenshots. No findings; server and client-xmas type checks pass; no migration. Nothing of a game reaches the TV or a phone before it begins, and no scan, answer, hint or mark counts; tested for all six kinds. Seen in a browser for the quiz only, so try one scan game and the puzzle step in the rehearsal. 'Finish (solved)' is hidden until the game has begun: press Start now first.
+
+### note · external:aide · 2026-12-20T18:24:46.884Z
+The human's go for production, typed in the aide session 2026-12-20: "Ready to go live yes", answering "Have you taken the backup, and do you want me to put commit 86e9818c on production now?" Pushed 86e9818c6de851cd80f6ac93bdfaf8d8fdfb21be to main; deploy running.
