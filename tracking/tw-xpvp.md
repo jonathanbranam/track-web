@@ -4,7 +4,7 @@ title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T14:27:17.376612Z"
+updated_at = "2026-12-20T14:50:18.519802Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -100,3 +100,6 @@ A player who does not solve one of Monday's three games does not get the Decoder
 
 ### note · external:aide · 2026-12-20T14:27:17.376Z
 Live on production: 6153fdbc, built 2026-12-20 9:26 AM ET. The human typed in the aide session: "Go: put the Decoder (tw-xpvp) on production"; the aide had described the release as the Decoder plus the finale puzzle step (tw-y53p). iPhone test passed 9:21 AM ET on the preview (reported by advisor/gift-puzzle). Checked on production: version, pages, the four camera files are byte-identical to the commit, the Decoder API refuses a signed-out caller. Not checked: the camera on production with a real phone.
+
+### note · external:advisor/xmas · 2026-12-20T14:50:18.519Z
+From the human, via advisor (xmas), 2026-12-20, verbatim: "Confirm decoder on real paper works great." So the printed cards are tested. Not yet confirmed: that production has all three 12/21 games (Word Guess, Connections, Snowflake); the Decoder opens for nobody if one kind is missing.

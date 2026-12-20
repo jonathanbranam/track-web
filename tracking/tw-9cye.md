@@ -4,7 +4,7 @@ title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:49:22.747876Z"
+updated_at = "2026-12-20T14:50:17.391918Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -92,3 +92,8 @@ ticket file moved to docs/tickets/resolved/xmas-scan-banner-9cye.md
 
 ### note · agent:manager-24 · 2026-12-20T14:49:22.747Z
 cleanup: removed agent scan-clue, origin branch bridle/scan-clue, branch bridle/scan-clue
+
+### note · external:orchestrator · 2026-12-20T14:50:17.391Z
+From orchestrator: I read the diff of 67d31d8d (366557a4..67d31d8d) and two of the phone screenshots (short clue, no clue). No findings; server and client-xmas type checks pass; no migration; main is its ancestor. The clue's text is sent only to a player for whom that gift's clue is open, only that clue is marked seen, and View As marks nothing.
+
+One thing to know for tonight: a box that is also unlocked for early opening in the Admin app still goes to the present page when scanned, as before, and that page doesn't show the clue. So leave tonight's clue boxes locked there; their clue text says they may be opened.
