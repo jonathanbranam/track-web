@@ -2,9 +2,9 @@
 id = "tw-cqju"
 title = "Xmas finale quiz: put-in-order questions"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T23:34:07.530Z"
-updated_at = "2026-12-20T13:33:27.787621Z"
+updated_at = "2026-12-20T13:39:11.020403Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "cqju"

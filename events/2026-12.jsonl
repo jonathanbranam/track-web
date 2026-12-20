@@ -608,3 +608,6 @@
 {"actor":"external:orchestrator","at":"2026-12-20T13:33:27.787621Z","from":"pending","task":"tw-cqju","to":"open"}
 {"actor":"human","at":"2026-12-20T13:36:25.108Z","from":"","task":"tw-pwva","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-20T13:37:03.430809Z","from":"pending","task":"tw-pwva","to":"open"}
+{"actor":"agent:manager-23","at":"2026-12-20T13:39:10.462651Z","from":"open","task":"tw-y53p","to":"planned"}
+{"actor":"agent:manager-23","at":"2026-12-20T13:39:10.738861Z","from":"open","task":"tw-gwfk","to":"planned"}
+{"actor":"agent:manager-23","at":"2026-12-20T13:39:11.020403Z","from":"open","task":"tw-cqju","to":"planned"}

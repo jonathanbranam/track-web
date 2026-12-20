@@ -2,9 +2,9 @@
 id = "tw-y53p"
 title = "Xmas finale: a puzzle step, solved by a typed code, a scan or the admin"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-18T22:35:02.209Z"
-updated_at = "2026-12-20T13:32:59.332539Z"
+updated_at = "2026-12-20T13:39:10.462651Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "y53p"
