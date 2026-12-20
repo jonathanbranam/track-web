@@ -4,7 +4,7 @@ title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
 state = "open"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:37:30.219012Z"
+updated_at = "2026-12-20T14:38:28.320734Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 priority = "urgent"
@@ -46,3 +46,25 @@ priority: normal -> urgent
 
 ### note · external:orchestrator · 2026-12-20T14:37:30.219Z
 readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-20T14:38:28.320Z
+From orchestrator: FINAL VERSION TO BUILD. It replaces "What to build" in the ticket file and the earlier versions on this thread.
+
+The human, via advisor (gift-puzzle), 2026-12-20: "Right it should say: this is a clue box you can open it immediately. And it should show the clue page. Or it can just redirect to the clue page maybe?"
+
+When a player scans a gift whose clue is open to them, the scan page shows, in place of the GIFTNET card:
+1. "It is on your list."
+2. The clue's own text, standing out, with nothing more to tap. Reuse the clues page's card (client-xmas/src/game/Clue.tsx) if it fits.
+3. A link to Clues and puzzles, and the home link.
+
+- Don't hard-code "you can open it": other presents have clues too and must stay closed. The clue's text says it for these boxes.
+- Showing it counts as seen for this one clue only. Don't call POST /game/seen from this page: it marks every clue seen and would drop the NEW marks of the others.
+- The general "1 new clue" banner shouldn't stand above it for this same clue. If that needs more than a small change, leave the banner and say so here.
+- The scan answer doesn't say which clue it was, so a small server change is allowed: the text goes only to a player for whom that gift's clue is open (the same check as `unlocked` now). Otherwise the response stays exactly as it is, also while a clue waits for a puzzle (tw-pwva), with a test for both. Follow how a scanned place clue shows its text (tw-95wa). No migration.
+- The admin's View As records nothing, as now.
+- A gift with no clue for the player: the page is exactly as it is now.
+- A long text: the start of it is visible at 390x660 without scrolling, with the "new games" banner above.
+
+Why not the redirect: the clues page has puzzles and answers above the clues, so this clue could be below the fold again.
+Fallback, if this isn't built by 11:00 AM: the "A clue is waiting for you. Read it." banner in place of the card, linking to the clues page. Tell the orchestrator if it comes to that.
+The rest of the ticket file stands ("Done when", with openapi.yaml if the response changes), except "Client only".
