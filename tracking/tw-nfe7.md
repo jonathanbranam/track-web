@@ -4,7 +4,7 @@ title = "Xmas: a present clue can wait until every family player has solved a st
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T18:08:56.699392Z"
+updated_at = "2026-12-20T18:09:09.012792Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -92,3 +92,6 @@ integrated: 86e9818c6de851cd80f6ac93bdfaf8d8fdfb21be (branch bridle/everyone-clu
 
 ### note · agent:manager-25 · 2026-12-20T18:08:56.699Z
 ticket file moved to docs/tickets/resolved/clue-waits-for-everyone-nfe7.md
+
+### note · agent:manager-25 · 2026-12-20T18:09:09.012Z
+cleanup: removed agent everyone-clue, origin branch bridle/everyone-clue, branch bridle/everyone-clue
