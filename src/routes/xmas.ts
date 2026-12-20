@@ -127,6 +127,8 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
 export function createXmasThemeRouter(xmasRepo: IXmasRepository) {
   const router = new Hono<AppEnv>()
   router.get('/theme', (c) => c.json({ theme: xmasRepo.getSystemSettings().theme }))
+  // The game day by the server's clock, so an open page knows when it turns.
+  router.get('/day', (c) => c.json({ date: xmasDate(xmasNow(xmasRepo)) }))
   return router
 }
 

@@ -4,15 +4,18 @@ const POLL_MS = 5000
 
 type Page = Pick<Document, 'hidden' | 'addEventListener' | 'removeEventListener'>
 
-/** Run now and every few seconds while the page is showing. Returns how to stop. */
-export function pollWhileVisible(run: () => void, ms: number = POLL_MS, page: Page = document): () => void {
+/**
+ * Run now and every few seconds while the page is showing. Returns how to stop.
+ * `shown` is true for the run at the start and on each return to the page.
+ */
+export function pollWhileVisible(run: (shown: boolean) => void, ms: number = POLL_MS, page: Page = document): () => void {
   let timer: ReturnType<typeof setInterval> | undefined
   const restart = () => {
     clearInterval(timer)
     timer = undefined
     if (page.hidden) return
-    run()
-    timer = setInterval(run, ms)
+    run(true)
+    timer = setInterval(() => run(false), ms)
   }
   page.addEventListener('visibilitychange', restart)
   restart()

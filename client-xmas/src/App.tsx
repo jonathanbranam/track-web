@@ -44,6 +44,9 @@ import { usePolled } from './player/poll'
 import { getPhase } from './player/api'
 import { useTheme } from './theme'
 import TerminalPage from './terminal/TerminalPage'
+import { useUpdate } from './update/useUpdate'
+import UpdateBar from './update/UpdateBar'
+import { busyPath } from './update/logic'
 import { TakeoverContext, TakeoverMark, useTakeoverState } from './takeover/context'
 import TakeoverScene from './takeover/TakeoverScene'
 import { markSceneSeen, sceneAllowed, sceneSeen } from './takeover/logic'
@@ -197,6 +200,14 @@ function AppShell() {
   // The scene: once for each player on this device.
   const [, setScenesSeen] = useState(0)
   const scene = takeover && userId && !isAdmin(userId) && sceneAllowed(pathname) && !sceneSeen(userId)
+  // A new release or game day. The admin only ever gets the bar.
+  const update = useUpdate({
+    enabled: !loading,
+    route: pathname,
+    admin: isAdmin(userId),
+    terminal: false,
+    busy: () => busyPath(pathname) || !!scene,
+  })
   // Visit tracking for the family. No path is sent.
   const visited = useRef<string | null>(null)
   useEffect(() => {
@@ -288,6 +299,7 @@ function AppShell() {
           />
           <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
         </Routes>
+        {update && <UpdateBar />}
       </TakeoverContext.Provider>
     </div>
   )

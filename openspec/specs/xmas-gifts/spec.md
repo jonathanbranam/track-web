@@ -1097,6 +1097,50 @@ Outside development these routes SHALL answer 404, the System screen SHALL show 
 - **WHEN** a fake date or time is stored and `NODE_ENV` is unset or `production`
 - **THEN** every response is as for the real date, every stamp is the real time, and the fake-date routes answer 404
 
+### Requirement: An open page keeps itself current
+**App**: xmas
+
+An open page SHALL learn of a new release and of a new game day (6 AM Eastern,
+by the server's clock) when it becomes visible, when the player moves to another
+page and about once a minute while it is showing. A new release is a known sha
+from `/api/version` that differs from the one the page was built from; a release
+whose commit is older than the page's (a deploy part way through) is not new. A
+new day is a date from `GET /api/xmas/day` (no sign-in needed) other than the
+first one the page was told.
+
+It SHALL then reload itself only when it has just become visible or the player
+has moved to another page, and nothing would be interrupted: not while something
+is typed or a box is being typed in, a finger or button is held down, a game
+(Daily Word, Connections, Snowflake, ordering, finale play) or what a scan opened
+is on the screen, or the takeover scene plays. Otherwise it SHALL show a small
+"New version, tap to refresh" bar, which reloads when tapped.
+
+The Terminal SHALL reload by itself with no tap, at any time but during a finale
+game or the takeover scene, and stays connected; it acts on a new day a check
+after first learning of it, so that the takeover scene can play first. The admin SHALL only ever get
+the bar.
+
+A page SHALL reload itself at most once for a release or a day, also when the
+reload brings the old page back from a cache; it then shows the bar. An `unknown`
+sha, a failed request or a restarting server SHALL never cause a reload, nor
+SHALL a browser that cannot remember that it reloaded.
+
+In production Caddy SHALL send `Cache-Control: no-cache` for everything on the
+site but the hashed files in `assets/`; the page's own reload does not depend
+on it.
+
+#### Scenario: A release while a phone is away
+- **WHEN** a release is deployed and a player returns to an open page with nothing typed and no game or scan on it
+- **THEN** the page reloads
+
+#### Scenario: A release during a game
+- **WHEN** a player with letters typed in the Daily Word returns to the page after a release
+- **THEN** the letters stay and the bar shows
+
+#### Scenario: An old page from the cache
+- **WHEN** the reload brings back the old page
+- **THEN** it does not reload again and shows the bar
+
 ### Requirement: GIFTNET Terminal
 **App**: xmas
 

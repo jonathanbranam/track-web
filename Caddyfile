@@ -119,6 +119,10 @@ xmas.branam.us {
 	}
 	handle {
 		root * /home/ec2-user/track-web/client-xmas/dist
+		# The entry page is checked with the server each time, so a release is
+		# seen at once; the hashed files in assets/ keep their normal caching.
+		@page not path /assets/*
+		header @page Cache-Control no-cache
 		try_files {path} /index.html
 		file_server
 	}

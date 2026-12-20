@@ -75,6 +75,7 @@
 
 ### Fixed
 
+- Xmas (tw-dsq5): an open page reloads itself after a release or a new game day when nothing would be interrupted, else shows "New version, tap to refresh"; the Terminal reloads by itself outside finale games, the admin only gets the bar. New `GET /api/xmas/day`; Caddy sends `Cache-Control: no-cache` for the entry page. Pages already open when this ships need one reload by hand.
 - Xmas GIFTNET Terminal: a clue's text leaves the Clues panel once every family member has solved every story puzzle it is linked to, and older clues move up (tw-q2d4).
 - Xmas GIFTNET Terminal: the header's days-until-Christmas count was drawn at the size of the finale's Scan together timer, crushing the screen below it.
 - Xmas: the advent calendar ticks a day only when its password and Connections are solved; a lost one stays in progress until solved on a retry, so an earlier tick may go (tw-y5ge).

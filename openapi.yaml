@@ -5724,6 +5724,14 @@ paths:
       responses:
         "200": { description: "{ theme: crt-red | crt | christmas }" }
 
+  /api/xmas/day:
+    get:
+      summary: The current game day, 6 AM to 6 AM US Eastern, by the server's clock (no sign-in needed)
+      tags: [Xmas]
+      security: []
+      responses:
+        "200": { description: "{ date: YYYY-MM-DD }" }
+
   /api/xmas/admin/theme:
     put:
       summary: Set the player color theme (admin)

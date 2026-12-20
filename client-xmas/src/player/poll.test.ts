@@ -24,6 +24,8 @@ describe('pollWhileVisible', () => {
     const stop = pollWhileVisible(run, 1000, page)
     vi.advanceTimersByTime(2000)
     expect(run).toHaveBeenCalledTimes(3)
+    // Only the first run of a showing is marked as just shown.
+    expect(run.mock.calls).toEqual([[true], [false], [false]])
 
     page.show(false)
     vi.advanceTimersByTime(10000)

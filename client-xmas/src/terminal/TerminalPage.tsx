@@ -7,6 +7,8 @@ import type { TvScreen } from '../finale/api'
 import { getBoard, type Board as BoardData } from './api'
 import Board from './Board'
 import PairScreen from './PairScreen'
+import { useUpdate } from '../update/useUpdate'
+import UpdateBar from '../update/UpdateBar'
 import './terminal.css'
 
 // Fetched only once the finale is on.
@@ -78,29 +80,47 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
     }
   }, [theme])
   useWakeLock()
+  // Reloads by itself, but never under a finale game or the takeover scene.
+  const update = useUpdate({
+    enabled: true,
+    admin: preview,
+    terminal: !preview,
+    busy: () => scene || (preview ? false : data === undefined || data?.finale?.screen === 'game'),
+  })
+  // Seen only if reloading didn't bring the new version.
+  const bar = update && <UpdateBar className="fixed inset-x-0 bottom-0 z-50" />
 
-  if (board) {
-    return (
-      <>
-        <Board board={board} offline={!!error} />
-        {scene && board.games && (
-          <TakeoverScene tv systemName={board.systemName} goodAiName={board.games.goodAiName} onDone={() => setScene(false)} />
-        )}
-      </>
-    )
-  }
-  if (data) {
-    return (
-      <Suspense fallback={<main className="tv" />}>
-        <TvFinale screen={data as TvScreen} offline={!!error} />
-      </Suspense>
-    )
-  }
-  if (data === null && !preview) return <PairScreen key={paired} onPaired={() => setPaired((n) => n + 1)} />
   return (
-    <main className="tv tv-blank">
-      <h1 className="tv-title">GIFTNET</h1>
-      <p role="status">{data === null ? 'This screen is not connected.' : error ? 'Waiting for signal...' : 'Connecting...'}</p>
-    </main>
+    <>
+      {screen()}
+      {bar}
+    </>
   )
+
+  function screen() {
+    if (board) {
+      return (
+        <>
+          <Board board={board} offline={!!error} />
+          {scene && board.games && (
+            <TakeoverScene tv systemName={board.systemName} goodAiName={board.games.goodAiName} onDone={() => setScene(false)} />
+          )}
+        </>
+      )
+    }
+    if (data) {
+      return (
+        <Suspense fallback={<main className="tv" />}>
+          <TvFinale screen={data as TvScreen} offline={!!error} />
+        </Suspense>
+      )
+    }
+    if (data === null && !preview) return <PairScreen key={paired} onPaired={() => setPaired((n) => n + 1)} />
+    return (
+      <main className="tv tv-blank">
+        <h1 className="tv-title">GIFTNET</h1>
+        <p role="status">{data === null ? 'This screen is not connected.' : error ? 'Waiting for signal...' : 'Connecting...'}</p>
+      </main>
+    )
+  }
 }
