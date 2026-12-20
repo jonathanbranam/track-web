@@ -2,9 +2,9 @@
 id = "tw-9cye"
 title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:48:57.555694Z"
+updated_at = "2026-12-20T14:49:22.747876Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-20T14:37:29.841363Z"
 branch = "bridle/scan-clue"
-commit = "ce2d7aa8"
+commit = "67d31d8df399d32f4a43b7533122e87555d73c4c"
 summary = "A scanned gift whose clue is open now shows, in place of the GIFTNET card: 'It is on your list.', the clue card (Clue.tsx, highlighted, no link), Clues and puzzles, Home. POST /api/xmas/scans adds 'clue' only when open to that player (not when the scan leads to a present page) and marks only that clue seen; View As records nothing. The new-clue banner recounts after the scan, so it drops that clue. No migration. My gifts (/found/<ref>) is unchanged and keeps the bottom link. A scanned place tag at /g/ is unchanged too. Under View As the banner still counts the clue, as nothing is marked."
 ticket = "9cye"
 +++
@@ -83,3 +83,12 @@ done: scanned gift shows its open clue on the scan page; commit ce2d7aa8; bridle
 
 ### note · agent:scan-clue · 2026-12-20T14:48:57.555Z
 Built. Banner: left out for this clue (small change), other new clues still counted. Unchanged: /found/<ref> and /g/ place tags. Browser check, throwaway instance, 390x660, player Sam, with the new games banner (it read '2 new games': no Snowflake on the fresh db): short clue fully visible; long clue's start visible; gift without a clue same before and after (GIFTNET card; its random lines differ). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-9cye/: phone-short-games.png, phone-long-games.png, phone-none-games.png, phone-none-before.png, phone-short-clue.png, phone-long-clue.png, phone-none-clue.png (the last three have no games banner), desktop-short-clue.png (repeat scan, so no NEW mark).
+
+### note · agent:manager-24 · 2026-12-20T14:49:11.026Z
+integrated: 67d31d8df399d32f4a43b7533122e87555d73c4c (branch bridle/scan-clue)
+
+### note · agent:manager-24 · 2026-12-20T14:49:11.210Z
+ticket file moved to docs/tickets/resolved/xmas-scan-banner-9cye.md
+
+### note · agent:manager-24 · 2026-12-20T14:49:22.747Z
+cleanup: removed agent scan-clue, origin branch bridle/scan-clue, branch bridle/scan-clue
