@@ -1,6 +1,6 @@
 ---
 id: tw-epnt
-title: "Xmas finale: quiz-type games get an intro screen that waits until everyone is ready"
+title: "Xmas finale: every game starts with a getting-ready screen that waits for everyone"
 kind: feature
 created: 2026-12-20
 created_by: external:advisor/xmas
@@ -33,12 +33,13 @@ Starting a quiz on the Remote shows the first question at once, with its time li
 - Scores and question numbers are unchanged: the intro counts as no question. Take care with the step arithmetic, which tw-cqju also touches.
 - No migration expected. Update the spec, `openapi.yaml`, `llm-context.md` and the changelog.
 
-### Which games
+### Which games: every game
 
-The human, 2026-12-20, asked whether "How well do you know" should get it too: "yes anything like that should".
+The human, 2026-12-20, first asked whether "How well do you know" should get it too: "yes anything like that should". Then, still testing: "I'll test the other pages, but my feeling is that every game should have a "getting ready" screen first".
 
-- The quiz and "How well do you know", and any later game of questions answered on the phones: build the intro once, in the code they share.
-- Not the scan games, as the advisor reads it: in First to scan the Remote already starts each round, and the clock of Scan together starts with the first scan. Not Message or Roll call.
+- Every kind of game gets it: quiz, How well do you know, Scan in order, Scan together, First to scan, the puzzle step of tw-y53p, and any later kind. Build it once, in front of all kinds (where a game is started), not inside each one. That also leaves the quiz's step arithmetic alone.
+- The wording above about the first question holds for each kind: nothing of the game (a clue, an item, a question) is shown or sent, no scan counts and no clock runs until everyone is ready or the Remote says "Start now".
+- Not Message (nothing to play), nor Roll call (it is itself a "press when you are here"), as the advisor reads it.
 
 ### Further feedback from the human
 
