@@ -26,6 +26,9 @@ const MAIN = 'rounded-lg bg-violet-600 px-3 py-2 font-semibold disabled:opacity-
 const GOOD = 'rounded-lg bg-green-700 px-3 py-2 font-semibold text-white disabled:opacity-40'
 const BAD = 'rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-40'
 
+// The step of a game still getting ready, which can't be finished.
+const notBegun = (game: RemoteGame) => game.step === -2
+
 const over = (game: RemoteGame) => game.status === 'solved' || game.status === 'ended-early'
 
 const Badge = ({ status }: { status: Status }) => (
@@ -343,7 +346,7 @@ export default function RemotePage() {
           <p className="text-sm text-gray-300">Next never goes back to it.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={MAIN} disabled={off} onClick={() => act(game, 'start')}>Back to it</button>
-            <button type="button" className={GOOD} disabled={off} onClick={() => finish(game)}>Finish (solved)</button>
+            {!notBegun(game) && <button type="button" className={GOOD} disabled={off} onClick={() => finish(game)}>Finish (solved)</button>}
             <button type="button" className={BAD} disabled={off} onClick={() => end(game, 'end')}>End early</button>
           </div>
         </section>
@@ -361,6 +364,16 @@ export default function RemotePage() {
             <p className="text-sm text-amber-300">Solving or finishing this game restores the system. Ending or skipping it does not.</p>
           )}
           {current.kind === 'message' && <MessageText key={current.id} game={current} busy={busy} save={(t) => saveText(current, t)} />}
+          {view.ready && (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-gray-300">
+                Getting ready: {view.ready.waiting.length ? `waiting for ${view.ready.waiting.join(', ')}` : 'everyone is ready'}
+              </p>
+              <button type="button" className={`${MAIN} py-3`} disabled={off} onClick={() => act(current, 'start-now')}>
+                Start now
+              </button>
+            </div>
+          )}
           {view.scan && (
             <div className="flex flex-col gap-2">
               <p className="text-sm text-gray-300">
@@ -425,8 +438,8 @@ export default function RemotePage() {
           )}
           {currentRunning && (
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className={GOOD} disabled={off} onClick={() => finish(current)}>Finish (solved)</button>
-              <button type="button" className={BAD} disabled={off} onClick={() => end(current, 'end')}>End early</button>
+              {!notBegun(current) && <button type="button" className={GOOD} disabled={off} onClick={() => finish(current)}>Finish (solved)</button>}
+              <button type="button" className={`${BAD} ${notBegun(current) ? 'col-span-2' : ''}`} disabled={off} onClick={() => end(current, 'end')}>End early</button>
               <button type="button" className={`${BAD} col-span-2`} disabled={off} onClick={() => end(current, 'end-and-next')}>
                 End and go to the next
               </button>

@@ -74,7 +74,12 @@ describe('the finale', () => {
   const question = { text: 'Coffee?', choices: ['Mocha', 'Latte'] }
   const quiz = () => create({ kind: 'quiz', title: 'Quiz', settings: { questions: [{ ...question, correct: 1 }] } })
   const turn = (on: boolean) => json('PUT', ADMIN, { on })
-  const act = (id: number, what: string, body?: unknown) => send('POST', `${GAMES}/${id}/${what}`, body)
+  // A game started here begins at once; getting ready is tested in xmasGetReady.test.ts.
+  const act = async (id: number, what: string, body?: unknown) => {
+    const res = await send('POST', `${GAMES}/${id}/${what}`, body)
+    if (res.ok && (what === 'start' || what === 'restart')) await send('POST', `${GAMES}/${id}/start-now`)
+    return res
+  }
   const view = () => json('GET', ADMIN)
   const statuses = async () => (await view()).games.map((g: any) => [g.status, g.step])
 
@@ -152,7 +157,7 @@ describe('the finale', () => {
   it('starts nothing while the switch is off', async () => {
     const game = await message()
     expect(await view()).toMatchObject({ on: false, currentGameId: null })
-    for (const what of ['start', 'restart', 'finish', 'end', 'end-and-next', 'skip', 'unskip', 'skip-ahead']) expect((await act(game.id, what)).status, what).toBe(409)
+    for (const what of ['start', 'start-now', 'restart', 'finish', 'end', 'end-and-next', 'skip', 'unskip', 'skip-ahead']) expect((await act(game.id, what)).status, what).toBe(409)
     expect((await act(game.id, 'advance', { step: 0 })).status).toBe(409)
     expect((await send('POST', `${ADMIN}/next`)).status).toBe(409)
     expect(await statuses()).toEqual([['not-played', null]])
@@ -309,7 +314,7 @@ describe('the finale', () => {
       ['GET', GAMES], ['POST', GAMES], ['PUT', `${GAMES}/order`],
       ['GET', `${GAMES}/${game.id}`], ['PUT', `${GAMES}/${game.id}`], ['DELETE', `${GAMES}/${game.id}`],
       ['POST', `${ADMIN}/next`],
-      ...['start', 'advance', 'restart', 'finish', 'end', 'end-and-next', 'skip', 'unskip', 'skip-ahead'].map((what) => ['POST', `${GAMES}/${game.id}/${what}`]),
+      ...['start', 'start-now', 'advance', 'restart', 'finish', 'end', 'end-and-next', 'skip', 'unskip', 'skip-ahead'].map((what) => ['POST', `${GAMES}/${game.id}/${what}`]),
     ]) {
       expect((await send(method, path, undefined, { Cookie: sam })).status, `${method} ${path}`).toBe(403)
       expect((await send(method, path, undefined, {})).status, `${method} ${path}`).toBe(401)

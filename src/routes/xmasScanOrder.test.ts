@@ -67,6 +67,7 @@ describe('scan in order', () => {
   const start = async (id: number) => {
     await send('PUT', ADMIN, { on: true })
     await send('POST', `${GAMES}/${id}/start`)
+    await send('POST', `${GAMES}/${id}/start-now`)
   }
   const scan = (tag: string, cookie = sam) => json('POST', '/api/xmas/play/scan', { publicId: tag }, cookie)
   const state = async () => (await json('GET', '/api/xmas/play', undefined, sam)).data
@@ -138,6 +139,7 @@ describe('scan in order', () => {
     await scan(clue)
     await scan(ornament)
     await send('POST', `${GAMES}/${second.id}/start`)
+    await send('POST', `${GAMES}/${second.id}/start-now`)
     expect(await state()).toMatchObject({ right: 0, tries: 1, last: null })
     expect(await scan(ornament)).toMatchObject({ result: 'right' })
     expect(await status(first.id)).toBe('solved')
@@ -174,10 +176,12 @@ describe('scan in order', () => {
     await mark(0)
     expect(await state()).toMatchObject({ right: 1, last: { name: null, result: 'right' } })
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     expect(await state()).toMatchObject({ right: 0, last: null })
     await send('POST', `${GAMES}/${game.id}/finish`)
     expect(await state()).toMatchObject({ right: 3 })
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     for (const n of [0, 1, 2]) await mark(n)
     expect(await status(game.id)).toBe('solved')
   })

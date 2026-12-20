@@ -5803,7 +5803,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ screen: watch, restore } or { screen: game, restore, gameId, run, step, kind, title, solved, over (ended early: data is only { scores: null or [{ name, points }] }), data }; restore is { percent (system restore, 0-100), band (0-3) } (data by kind: message {}, roll-call { text, here }; quiz and how-well { phase: pick|answer|guess|reveal, number, total, question, choices, subject (name or null), isSubject, mine (own choice index or null), canAnswer and secondsLeft (null: untimed) before the reveal, answer (index, null if the subject made no pick) at the reveal only }, a quiz put-in-order question instead has choices [] and { items (this player's shuffled list), mine (the items as sent, or null), canAnswer, secondsLeft } then at the reveal { right (items in the right order), mine, inOrder (how many are in order relative to each other, 0 if only one), points (0-1) }, or { phase: final, scores: [{ name, points }] }; scan-order, as on the TV, { text, total, right, tries, last: null or { name (null: marked from the Remote), result: right|wrong }, elf }; scan-together { text, secondsLeft (null until the try's first scan), limit (seconds), tries, late (the last try ran out, nobody in since), players: [{ name, in, excused }], elf, you: in|missing|out }; first-scan, as on the TV, { text, number (0: before the first round), total, phase: ready|open|found|skipped, clue (the round on show's, or null), hints (those shown), winner (name or null), scores (null until solved, then [{ name, points }]) }; puzzle { text, puzzles: [{ symbol, solved, by (name; null if open or solved from the Remote), typed (takes a typed answer), clue, hints (those shown), gives (null until solved) }], wrong (symbol this caller last answered wrongly, while unsolved, else null), waitSeconds (before this caller may answer again) }. A puzzle's value to POST is \"symbol:answer\"; a wrong one starts a 5 second wait, during which answers are ignored)" }
+        "200": { description: "{ screen: watch, restore } or { screen: game, restore, gameId, run, step, kind, title, solved, over (ended early: data is only { scores: null or [{ name, points }] }), data }, and while getting ready (every kind but message and roll-call, until all are ready or start-now) data is null and ready is { me: boolean }; restore is { percent (system restore, 0-100), band (0-3) } (data by kind: message {}, roll-call { text, here }; quiz and how-well { phase: pick|answer|guess|reveal, number, total, question, choices, subject (name or null), isSubject, mine (own choice index or null), canAnswer and secondsLeft (null: untimed) before the reveal, answer (index, null if the subject made no pick) at the reveal only }, a quiz put-in-order question instead has choices [] and { items (this player's shuffled list), mine (the items as sent, or null), canAnswer, secondsLeft } then at the reveal { right (items in the right order), mine, inOrder (how many are in order relative to each other, 0 if only one), points (0-1) }, or { phase: final, scores: [{ name, points }] }; scan-order, as on the TV, { text, total, right, tries, last: null or { name (null: marked from the Remote), result: right|wrong }, elf }; scan-together { text, secondsLeft (null until the try's first scan), limit (seconds), tries, late (the last try ran out, nobody in since), players: [{ name, in, excused }], elf, you: in|missing|out }; first-scan, as on the TV, { text, number (0: before the first round), total, phase: ready|open|found|skipped, clue (the round on show's, or null), hints (those shown), winner (name or null), scores (null until solved, then [{ name, points }]) }; puzzle { text, puzzles: [{ symbol, solved, by (name; null if open or solved from the Remote), typed (takes a typed answer), clue, hints (those shown), gives (null until solved) }], wrong (symbol this caller last answered wrongly, while unsolved, else null), waitSeconds (before this caller may answer again) }. A puzzle's value to POST is \"symbol:answer\"; a wrong one starts a 5 second wait, during which answers are ignored)" }
         "304": { description: Unchanged since the If-None-Match ETag }
         "401": { description: Not logged in }
         "404": { description: "The finale is off, or the caller is not a family player" }
@@ -5824,8 +5824,8 @@ paths:
               properties:
                 gameId: { type: integer }
                 run: { type: string, description: "As GET gave it" }
-                step: { type: integer }
-                value: { type: string, description: 'roll-call: "here"; quiz and how-well: the choice index, from "0"; quiz put-in-order: the indexes of the items as sent to this player, in the order put, such as "2,0,1"' }
+                step: { type: integer, description: "As GET gave it; -2 while getting ready" }
+                value: { type: string, description: 'while getting ready: "ready"; roll-call: "here"; quiz and how-well: the choice index, from "0"; quiz put-in-order: the indexes of the items as sent to this player, in the order put, such as "2,0,1"' }
       responses:
         "200": { description: "The player's view now (see GET)" }
         "400": { description: Bad body }
@@ -5880,7 +5880,7 @@ paths:
             otherwise the body is only { theme, stage, systemName, finale }, with finale
             { screen: begun|restore, restore } (restore: between games) or
             { screen: game, kind, title, solved, over (ended early: data is then only { scores: null or [{ name, points }] }), data, restore, ending (this solved game restored
-            the system) }; restore is { percent, band (0-3), elfName, elf, rudy (the band's lines),
+            the system) }, and while getting ready data is null and ready is { questions (quiz and how-well, else null), players: [{ name, ready }] }; restore is { percent, band (0-3), elfName, elf, rudy (the band's lines),
             reacts: elf|rudy, last (title last solved, or null) } (data by kind: message { text },
             roll-call { text, players: [{ name, here }] }, a quiz put-in-order question { phase, number, total, question, choices: [], then items (shuffled), players and secondsLeft while it runs, or right (items in the right order), fullyRight and scores at the reveal }, null for a kind not yet playable).
         "304": { description: Unchanged (finale on only) }
@@ -5992,7 +5992,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ on, currentGameId (null: no game is on the screen), screen: off|begun|restore|board|game (what the TV shows), restorePercent, nextGameId (first not-played, or null), games: [{ id, kind, title, text, playable, restoreSystem, counts, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }], round: null | { phase, number, total, waiting: [names], endsAt (null: untimed) } for a running quiz or how-well on the screen, scan: null | { right, total, tries, next: the next item's label or null } for a scan-order game on the screen, together: null | { limit, secondsLeft, tries, players: [{ userId, name, in, excused }] } for a scan-together game on the screen, first: null | { number, total, phase: ready|open|found|skipped, winner, clue, hints, nextHint } for a first-scan game on the screen, puzzle: null | { puzzles: [{ symbol, solved, by, solve: answer|scan|remote, clue, hints, nextHint }], attempts: [{ symbol, answer, right, name }] newest first } for a puzzle game on the screen } in play order" }
+        "200": { description: "{ on, currentGameId (null: no game is on the screen), screen: off|begun|restore|board|game (what the TV shows), restorePercent, nextGameId (first not-played, or null), games: [{ id, kind, title, text, playable, restoreSystem, counts, status: not-played|running|solved|ended-early|skipped, step (null when not-played) }], ready: null | { waiting: [names] } while the game on the screen is getting ready (round, scan, together, first and puzzle are then null, and finish, mark, excuse, hint and skip-round are 409), round: null | { phase, number, total, waiting: [names], endsAt (null: untimed) } for a running quiz or how-well on the screen, scan: null | { right, total, tries, next: the next item's label or null } for a scan-order game on the screen, together: null | { limit, secondsLeft, tries, players: [{ userId, name, in, excused }] } for a scan-together game on the screen, first: null | { number, total, phase: ready|open|found|skipped, winner, clue, hints, nextHint } for a first-scan game on the screen, puzzle: null | { puzzles: [{ symbol, solved, by, solve: answer|scan|remote, clue, hints, nextHint }], attempts: [{ symbol, answer, right, name }] newest first } for a puzzle game on the screen } in play order" }
         "401": { description: Not logged in }
         "403": { description: Not the admin }
     put:
@@ -6180,6 +6180,22 @@ paths:
       - { name: id, in: path, required: true, schema: { type: integer } }
     post:
       summary: "Start over: a fresh run of this game, shown on the TV"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The Remote view (see GET /api/xmas/admin/finale)" }
+        "404": { description: "No such game" }
+        "409": { description: "The finale is off, or not allowed in the game's state; error says why" }
+        "401": { description: Not logged in }
+        "403": { description: Not the admin }
+
+  /api/xmas/admin/finale/games/{id}/start-now:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: "Begin the game on the screen without waiting for everyone to be ready; harmless when sent twice"
       tags: [Xmas]
       security:
         - cookieAuth: []

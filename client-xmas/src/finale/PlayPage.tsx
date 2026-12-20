@@ -4,6 +4,7 @@ import CodeForm from '../player/CodeForm'
 import { usePolled } from '../player/poll'
 import { getPlay, sendAction, type PlayView } from './api'
 import { OverPhone, type OverData } from './GameOver'
+import { ReadyPhone } from './GetReady'
 import { KIND_VIEWS } from './kinds'
 import RestoreBar from './RestoreBar'
 
@@ -52,6 +53,8 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
           <h1 className="text-2xl font-bold">{data.title}</h1>
           {data.over ? (
             <OverPhone data={data.data as OverData} />
+          ) : data.ready ? (
+            <ReadyPhone me={data.ready.me} busy={busy} send={() => send(data, 'ready')} />
           ) : (
             <Game key={`${data.gameId}:${data.run}:${data.step}`} data={data.data} solved={data.solved} busy={busy} send={(value) => send(data, value)} />
           )}

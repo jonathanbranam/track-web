@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFinaleStatus } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
+import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady, type PlayContext } from '../utils/xmasFinaleKinds'
 import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
 import { PUZZLE_HINT, PUZZLE_SYMBOLS, SOLVED, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
 import { restorePercent } from '../utils/xmasRestore'
@@ -89,14 +89,26 @@ export const LATE_MS = 1500
 const ADD_TIME_MS = 30_000
 
 export function playContext(xmasRepo: IXmasRepository, game: XmasFinaleGame): PlayContext {
-  const all = xmasRepo.finale.listActions(game.id)
+  const all = xmasRepo.finale.listActions(game.id).filter((a) => a.step !== READY_STEP)
   return { game, family: xmasRepo.listFamily() ?? [], elfName: xmasRepo.getSystemSettings().goodAiName, all, actions: all.filter((a) => a.step === game.run?.step) }
 }
 
 export const deadline = (ctx: PlayContext, step: number) => {
+  if (step === READY_STEP) return null
   const kind = FINALE_KINDS[ctx.game.kind]
   const seconds = kind?.rounds?.seconds(ctx, step) ?? kind?.scans?.seconds?.(ctx, step)
   return seconds === undefined ? null : new Date(Date.now() + seconds * 1000).toISOString()
+}
+
+/** Each family player, and whether they are ready for this run. */
+export function readiness(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  const ready = new Set(xmasRepo.finale.listActions(game.id).filter((a) => a.step === READY_STEP).map((a) => a.userId))
+  return (xmasRepo.listFamily() ?? []).map(({ userId, name }) => ({ userId, name, ready: ready.has(userId) }))
+}
+
+/** Ends the getting-ready screen: the game's first step, and its clock. */
+export function begin(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  xmasRepo.finale.setStep(game.id, 0, deadline(playContext(xmasRepo, { ...game, run: null }), 0))
 }
 
 /** Moves a running game a step on. */
@@ -129,54 +141,71 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   // The first game in the list not yet played or skipped.
   const upNext = () => finale.listGames().find((g) => !g.run)
+  // Where every game is started, so where every kind gets its getting-ready screen.
   const play = (game: XmasFinaleGame) => {
-    finale.startRun(game.id, deadline(playContext(xmasRepo, { ...game, run: null }), 0))
+    finale.startRun(game.id, null)
+    if (FINALE_KINDS[game.kind]?.startsAtOnce) begin(xmasRepo, game)
+    else finale.setStep(game.id, READY_STEP, null)
     finale.setCurrent(game.id)
   }
 
   // The Remote's view, and the answer to each of its actions.
+  // The game on the screen once it has begun, for the controls of its kind.
+  const begun = () => {
+    const shown = finaleScreen(finale)
+    return shown.screen === 'game' && !gettingReady(shown.game) ? shown.game : null
+  }
+
+  // While the game on the screen is getting ready: who is still missing.
+  const ready = () => {
+    const shown = finaleScreen(finale)
+    if (shown.screen !== 'game' || shown.game.run!.status !== 'running' || !gettingReady(shown.game)) return null
+    return { waiting: readiness(xmasRepo, shown.game).filter((p) => !p.ready).map((p) => p.name) }
+  }
+
   // How the game on the screen is going, for a kind played in steps.
   const round = () => {
-    const shown = finaleScreen(finale)
-    if (shown.screen !== 'game' || shown.game.run!.status !== 'running') return null
-    const rounds = FINALE_KINDS[shown.game.kind]?.rounds
+    const game = begun()
+    if (game?.run!.status !== 'running') return null
+    const rounds = FINALE_KINDS[game.kind]?.rounds
     if (!rounds) return null
-    return { ...rounds.status(playContext(xmasRepo, shown.game)), endsAt: shown.game.run!.stepEndsAt }
+    return { ...rounds.status(playContext(xmasRepo, game)), endsAt: game.run!.stepEndsAt }
   }
 
   // For a scan-in-order game on the screen: how far it is, and the admin's label
   // of the item that comes next.
   const scan = () => {
-    const shown = finaleScreen(finale)
-    if (shown.screen !== 'game' || shown.game.kind !== 'scan-order') return null
-    const { items, right, tries } = orderState(playContext(xmasRepo, shown.game))
+    const game = begun()
+    if (game?.kind !== 'scan-order') return null
+    const { items, right, tries } = orderState(playContext(xmasRepo, game))
     return { right, total: items.length, tries, next: items[right]?.label ?? null }
   }
 
   // For a scan-together game on the screen: each player, and the clock.
   const together = () => {
-    const shown = finaleScreen(finale)
-    if (shown.screen !== 'game' || shown.game.kind !== 'scan-together') return null
-    return togetherState(playContext(xmasRepo, shown.game))
+    const game = begun()
+    if (game?.kind !== 'scan-together') return null
+    return togetherState(playContext(xmasRepo, game))
   }
 
   // For a first-scan game on the screen: the round, and the hint that comes next.
   const first = () => {
-    const shown = finaleScreen(finale)
-    if (shown.screen !== 'game' || shown.game.kind !== 'first-scan') return null
-    const { number, total, phase, winner, round, hints } = firstScanState(playContext(xmasRepo, shown.game))
+    const game = begun()
+    if (game?.kind !== 'first-scan') return null
+    const { number, total, phase, winner, round, hints } = firstScanState(playContext(xmasRepo, game))
     return { number, total, phase, winner, clue: round?.clue ?? null, hints, nextHint: round?.hints?.[hints.length] ?? null }
   }
 
   // For a puzzle step on the screen: each puzzle and every answer tried.
   const puzzle = () => {
-    const shown = finaleScreen(finale)
-    if (shown.screen !== 'game' || shown.game.kind !== 'puzzle') return null
-    return puzzleRemote(playContext(xmasRepo, shown.game))
+    const game = begun()
+    if (game?.kind !== 'puzzle') return null
+    return puzzleRemote(playContext(xmasRepo, game))
   }
 
   const remote = () => ({
     restorePercent: restoreProgress(xmasRepo),
+    ready: ready(),
     puzzle: puzzle(),
     first: first(),
     scan: scan(),
@@ -302,6 +331,11 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   const over = (status: XmasFinaleStatus) => status === 'solved' || status === 'ended-early'
   const OVER = 'This game is over: use start over'
   const NOT_STARTED = 'This game has not been started'
+  const WAITING = 'Still getting ready: press Start now first'
+
+  // For what marks, hints at or ends a game's steps: none of it before the game has begun.
+  const playing = (c: Context<AppEnv>, act: (game: XmasFinaleGame, status: XmasFinaleStatus) => string | void) =>
+    action(c, (game, status) => (status === 'running' && gettingReady(game) ? WAITING : act(game, status)))
 
   // Nothing happens while the game on the screen is running.
   router.post('/admin/finale/next', (c) =>
@@ -328,6 +362,16 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   )
 
   router.post('/admin/finale/games/:id/restart', (c) => action(c, play))
+
+  // Begins a game without waiting for whoever is missing.
+  router.post('/admin/finale/games/:id/start-now', (c) =>
+    action(c, (game, status) => {
+      // A repeat of the tap that began it.
+      if (status === 'solved') return
+      if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
+      if (gettingReady(game)) begin(xmasRepo, game)
+    })
+  )
 
   // `step` is the one the Remote was showing, so a repeat or an old tap does nothing.
   router.post('/admin/finale/games/:id/advance', validate(advanceSchema), (c) =>
@@ -370,7 +414,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   }
 
   router.post('/admin/finale/games/:id/excuse', validate(excuseSchema), (c) =>
-    action(c, (game, status) => {
+    playing(c, (game, status) => {
       if (game.kind !== 'scan-together') return 'This game has nobody to excuse'
       return settle(game, status, c.req.valid('json').userId, EXCUSED)
     })
@@ -394,7 +438,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   // Scan in order: counts the next item as done. `right` is what the Remote was
   // showing, so a repeat or an old tap does nothing.
   router.post('/admin/finale/games/:id/mark', validate(markSchema), (c) =>
-    action(c, (game, status) => {
+    playing(c, (game, status) => {
       const body = c.req.valid('json')
       if ('userId' in body) {
         return game.kind === 'scan-together' ? settle(game, status, body.userId, MARKED_DONE) : 'This game has no players to mark'
@@ -425,7 +469,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   // First to scan's round up, or one puzzle of a puzzle step: the next hint.
   // `shown` is how many the Remote was showing, so a repeat or an old tap does nothing.
   router.post('/admin/finale/games/:id/hint', validate(hintSchema), (c) =>
-    action(c, (game, status) => {
+    playing(c, (game, status) => {
       const body = c.req.valid('json')
       if (game.kind !== ('puzzle' in body ? 'puzzle' : 'first-scan')) return 'This game has no such hints'
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
@@ -445,7 +489,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   // First to scan: closes the round up with no winner. After the last one the game is over.
   router.post('/admin/finale/games/:id/skip-round', validate(advanceSchema), (c) =>
-    action(c, (game, status) => {
+    playing(c, (game, status) => {
       if (game.kind !== 'first-scan') return 'This game has no rounds to skip'
       if (status === 'solved') return
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
@@ -458,7 +502,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   )
 
   router.post('/admin/finale/games/:id/finish', (c) =>
-    action(c, (game, status) => {
+    playing(c, (game, status) => {
       // Once only, so a repeat can't turn the restore switch back on.
       if (status === 'solved') return
       if (status !== 'running') return status === 'ended-early' ? OVER : NOT_STARTED

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale (tw-epnt): every game but a message and roll call starts with a getting-ready screen that waits for each player to press "I'm ready"; the Remote shows who is missing and has "Start now". Nothing of the game is shown, taken or timed until then. No migration.
 - Xmas finale quiz: put-in-order questions, with partial points; a quiz may mix them with choice questions (tw-cqju).
 - Xmas finale (tw-gwfk, tw-xaem): "SYSTEM RESTORE n%" on the TV and phones, with ELF's and Rudy's lines in four bands, a finale screen between games, and a 20 second ending. Games count towards it unless `counts: false`. While the finale is on the TV no longer falls back to the status board (only when the Remote asks, marked "THE FINALE IS ON"), and a game ended early stays on the TV as "Game over" with the scores so far. Also: removing an answered puzzle from a puzzle step no longer breaks its screens. No migration.
 - Xmas (tw-xpvp): the Decoder. A player who has solved all three of the Dec 21 games gets a link on Clues and puzzles to a camera screen that draws each printed card's letter over it; the letters stay on the server.

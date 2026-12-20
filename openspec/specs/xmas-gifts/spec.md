@@ -1397,6 +1397,35 @@ SHALL take no answer or scan, and SHALL send nothing of its settings.
 - **WHEN** the finale is off and a player asks for `/play`
 - **THEN** they are sent home as from any unknown address
 
+### Requirement: Finale getting ready
+**App**: xmas
+
+Every game but a message and roll call, a kind added later included, SHALL begin
+with a getting-ready screen whenever it is started: from its Start, "Next", "End
+and go to the next" or "Start over". Going back to a game left part way SHALL
+resume it where it was. The TV SHALL show the game's title, for a quiz or How
+well do you know how many questions there are, and each family player, lit once
+ready. Each phone SHALL show the title and "I'm ready", then "Waiting for the
+others". Nothing else of the game SHALL be sent or shown, no clock SHALL run,
+and no scan, answer, hint, mark, excuse or Finish SHALL be taken. The game SHALL
+begin by itself when every family player is ready, or when the Remote says
+"Start now"; the Remote SHALL show who is still missing. Who is ready SHALL
+survive a server restart and SHALL be cleared by "Start over". Ended early while
+getting ready, a game SHALL be over with no scores and count nothing. The
+restore progress SHALL show as during a game and not move.
+
+#### Scenario: Everyone ready
+- **WHEN** a timed quiz is started and the last family player presses "I'm ready"
+- **THEN** the first question shows and its time limit starts then
+
+#### Scenario: A player is missing
+- **WHEN** the Remote says "Start now"
+- **THEN** the game begins
+
+#### Scenario: A scan too soon
+- **WHEN** a player opens a game's tag during its getting-ready screen
+- **THEN** it does not count
+
 ### Requirement: Finale quiz and How well do you know
 **App**: xmas
 

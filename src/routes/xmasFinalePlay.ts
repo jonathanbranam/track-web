@@ -6,9 +6,9 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { FINALE_KINDS, finaleScreen } from '../utils/xmasFinaleKinds'
+import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
-import { catchUp, deadline, moveOn, playContext, restoreProgress, solveFinaleGame } from './xmasFinale'
+import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, solveFinaleGame } from './xmasFinale'
 
 const scanSchema = z.object({ publicId: z.string().trim().toLowerCase().min(1).max(20) }).strict()
 
@@ -17,7 +17,7 @@ const actionSchema = z
     gameId: z.number().int(),
     /** The run's start time and step, as the phone was shown them: an old tap does nothing. */
     run: z.string().max(40),
-    step: z.number().int().min(0),
+    step: z.number().int().min(READY_STEP),
     value: z.string().max(200),
   })
   .strict()
@@ -62,6 +62,15 @@ function tvRestore(xmasRepo: IXmasRepository) {
   }
 }
 
+// All that the TV is told of a game getting ready: how many questions it has, for
+// the kinds that ask them, and who is ready.
+function tvReady(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  return {
+    questions: FINALE_KINDS[game.kind]?.rounds?.status(playContext(xmasRepo, game)).total ?? null,
+    players: readiness(xmasRepo, game).map(({ name, ready }) => ({ name, ready })),
+  }
+}
+
 /** What the TV is told, or null while the finale is off. */
 export function tvFinale(xmasRepo: IXmasRepository) {
   catchUp(xmasRepo)
@@ -73,13 +82,15 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   const solved = game.run!.status === 'solved'
   const over = game.run!.status === 'ended-early'
   const restore = tvRestore(xmasRepo)
+  const ready = !over && gettingReady(game) ? tvReady(xmasRepo, game) : null
   return {
     screen: shown.screen,
     kind: game.kind,
     title: game.title,
     solved,
     over,
-    data: over ? overData(xmasRepo, game) : (FINALE_KINDS[game.kind]?.tv(playContext(xmasRepo, game)) ?? null),
+    data: over ? overData(xmasRepo, game) : ready ? null : (FINALE_KINDS[game.kind]?.tv(playContext(xmasRepo, game)) ?? null),
+    ...(ready && { ready }),
     restore,
     /** This solved step is the one that restored the system. */
     ending: solved && game.restoreSystem && restore.percent === 100,
@@ -95,6 +106,8 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   const restore = { percent, band: restoreBand(Math.min(percent, 99)) }
   if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore }
   const { game } = shown
+  const over = game.run!.status === 'ended-early'
+  const ready = !over && gettingReady(game) ? { me: readiness(xmasRepo, game).some((p) => p.userId === userId && p.ready) } : null
   return {
     restore,
     screen: 'game' as const,
@@ -104,8 +117,9 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
     kind: game.kind,
     title: game.title,
     solved: game.run!.status === 'solved',
-    over: game.run!.status === 'ended-early',
-    data: game.run!.status === 'ended-early' ? overData(xmasRepo, game) : kind.player(playContext(xmasRepo, game), userId),
+    over,
+    data: over ? overData(xmasRepo, game) : ready ? null : kind.player(playContext(xmasRepo, game), userId),
+    ...(ready && { ready }),
   }
 }
 
@@ -118,6 +132,7 @@ export function countScan(xmasRepo: IXmasRepository, publicId: string, userId: n
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen !== 'game' || shown.game.run!.status === 'ended-early' || xmasRepo.getTag(publicId)?.retired) return null
   const { game } = shown
+  if (gettingReady(game)) return null
   const scans = FINALE_KINDS[game.kind]?.scans
   if (game.run!.status !== 'running' && !scans?.afterSolved) return null
   const ctx = playContext(xmasRepo, game)
@@ -169,7 +184,12 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
         const { game } = shown
         const act = FINALE_KINDS[game.kind]?.act
         const current = game.run!.status === 'running' && game.run!.startedAt === run && game.run!.step === step
-        if (current && act?.accepts(playContext(xmasRepo, game), userId, value)) {
+        if (current && gettingReady(game)) {
+          if (value === 'ready') {
+            xmasRepo.finale.addAction(gameId, READY_STEP, userId, value)
+            if (readiness(xmasRepo, game).every((p) => p.ready)) begin(xmasRepo, game)
+          }
+        } else if (current && act?.accepts(playContext(xmasRepo, game), userId, value)) {
           const kept = act.record?.(playContext(xmasRepo, game), userId, value) ?? { step, value }
           xmasRepo.finale.addAction(gameId, kept.step, userId, kept.value)
           const after = playContext(xmasRepo, game)

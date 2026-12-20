@@ -74,6 +74,7 @@ describe('first to scan', () => {
   const start = async (id: number) => {
     await send('PUT', ADMIN, { on: true })
     await send('POST', `${GAMES}/${id}/start`)
+    await send('POST', `${GAMES}/${id}/start-now`)
   }
   const nextRound = (id: number, step: number) => json('POST', `${GAMES}/${id}/advance`, { step })
   const scan = (cookie = sam, tag = ornament) => json('POST', '/api/xmas/play/scan', { publicId: tag }, cookie)
@@ -137,6 +138,7 @@ describe('first to scan', () => {
     await send('POST', `${GAMES}/${game.id}/skip-round`, { step: 2 })
     expect(await status(game.id)).toBe('solved')
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     expect(await view()).toMatchObject({ phase: 'ready', hints: [] })
   })
 

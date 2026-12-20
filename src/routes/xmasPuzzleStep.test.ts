@@ -71,6 +71,7 @@ describe('a puzzle step', () => {
   const start = async (id: number) => {
     await send('PUT', ADMIN, { on: true })
     await send('POST', `${GAMES}/${id}/start`)
+    await send('POST', `${GAMES}/${id}/start-now`)
   }
   const view = async (cookie = sam) => (await json('GET', '/api/xmas/play', undefined, cookie)).data
   const answer = async (value: string, cookie = sam) => {
@@ -113,6 +114,7 @@ describe('a puzzle step', () => {
     await send('POST', `${GAMES}/${game.id}/end`)
     await send('PUT', `${GAMES}/${game.id}`, { settings: { puzzles: [tree] } })
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     await answer('star:wrong')
     // The restart cleared the run, so put an old answer back as an edit of a solved step leaves it.
     repo.finale.addAction(game.id, 5, 1, 'try:star:wrong')
@@ -227,6 +229,7 @@ describe('a puzzle step', () => {
       [true, null, 'TREEGIVES'],
     ])
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     expect((await view()).puzzles.map((p: any) => p.solved)).toEqual([false, false])
     expect((await remote()).puzzle.attempts).toEqual([])
   })
@@ -237,6 +240,7 @@ describe('a puzzle step', () => {
     await start(1)
     await answer('star:apple pie')
     await send('POST', `${ADMIN}/next`)
+    await send('POST', `${GAMES}/${second.id}/start-now`)
     expect(tv()).toMatchObject({ kind: 'puzzle', solved: false })
     expect((await view()).puzzles[0].solved).toBe(false)
     await answer('star:apple pie', kit)

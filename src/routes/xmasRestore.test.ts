@@ -73,7 +73,10 @@ describe('the finale restore progress', () => {
   const on = () => send('PUT', ADMIN, { on: true })
   const act = async (id: number, what: string) => {
     vi.setSystemTime(Date.now() + 1000)
-    return json('POST', `${GAMES}/${id}/${what}`)
+    const answer = await json('POST', `${GAMES}/${id}/${what}`)
+    // A game started here begins at once, past its getting-ready screen.
+    if (what === 'start' || what === 'restart') await json('POST', `${GAMES}/${id}/start-now`)
+    return answer
   }
   const solve = async (id: number) => {
     await act(id, 'start')

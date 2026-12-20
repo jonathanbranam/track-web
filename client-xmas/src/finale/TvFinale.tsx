@@ -3,6 +3,7 @@ import { STATUS } from '../terminal/logic'
 import type { TvRestore, TvScreen } from './api'
 import Ending from './Ending'
 import { OverTv, type OverData } from './GameOver'
+import { ReadyTv } from './GetReady'
 import { KIND_VIEWS } from './kinds'
 import RestoreBar from './RestoreBar'
 import './finale.css'
@@ -35,6 +36,8 @@ export default function TvFinale({ screen, offline }: { screen: TvScreen; offlin
             <h2 className="tv-heading">{finale.title}</h2>
             {finale.over ? (
               <OverTv data={finale.data as OverData} />
+            ) : finale.ready ? (
+              <ReadyTv ready={finale.ready} />
             ) : Game ? (
               <Game data={finale.data} solved={finale.solved} />
             ) : (

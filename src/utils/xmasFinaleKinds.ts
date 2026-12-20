@@ -20,7 +20,18 @@ export interface PlayContext {
   elfName: string
 }
 
+/**
+ * The step of a game on its getting-ready screen, before step 0. Players who are
+ * ready are its actions at this step, which kinds never see.
+ */
+export const READY_STEP = -2
+
+/** Nothing of the game is shown, taken or timed until it has begun. */
+export const gettingReady = (game: XmasFinaleGame) => game.run?.step === READY_STEP
+
 export interface FinaleKind {
+  /** For the kinds with nothing to wait for; every other starts with getting ready. */
+  startsAtOnce?: boolean
   tv(ctx: PlayContext): Record<string, unknown>
   player(ctx: PlayContext, userId: number): Record<string, unknown>
   /**
@@ -72,10 +83,12 @@ const here = ({ actions }: PlayContext, userId: number) => actions.some((a) => a
 
 export const FINALE_KINDS: Partial<Record<XmasGameKind, FinaleKind>> = {
   message: {
+    startsAtOnce: true,
     tv: ({ game }) => ({ text: game.text }),
     player: () => ({}),
   },
   'roll-call': {
+    startsAtOnce: true,
     tv: (ctx) => ({
       text: ctx.game.text,
       players: ctx.family.map(({ userId, name }) => ({ name, here: here(ctx, userId) })),

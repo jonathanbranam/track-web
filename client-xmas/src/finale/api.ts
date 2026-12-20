@@ -23,7 +23,14 @@ export type TvFinale =
   | { screen: 'board' }
   | { screen: 'begun' | 'restore'; restore: TvRestore }
   // `over`: ended early, and `data` is then an OverData.
-  | { screen: 'game'; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; restore: TvRestore; ending: boolean }
+  // `ready`: getting ready, and `data` is then null.
+  | { screen: 'game'; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; restore: TvRestore; ending: boolean; ready?: TvReady }
+
+export interface TvReady {
+  /** For the kinds that ask questions. */
+  questions: number | null
+  players: { name: string; ready: boolean }[]
+}
 
 /** The Terminal's answer while the finale has the screen. */
 export interface TvScreen {
@@ -36,7 +43,7 @@ export interface TvScreen {
 /** What this player's phone can do now. */
 export type PlayView =
   | { screen: 'watch'; restore: Restore }
-  | { screen: 'game'; restore: Restore; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown }
+  | { screen: 'game'; restore: Restore; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
 
 /** Null when there is no such page: the finale is off, or the caller doesn't play. */
 export async function getPlay(): Promise<PlayView | null> {

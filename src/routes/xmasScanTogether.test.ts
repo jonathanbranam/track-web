@@ -69,6 +69,7 @@ describe('scan together', () => {
   const start = async (id: number) => {
     await send('PUT', ADMIN, { on: true })
     await send('POST', `${GAMES}/${id}/start`)
+    await send('POST', `${GAMES}/${id}/start-now`)
   }
   const scan = (cookie = sam, tag = present) => json('POST', '/api/xmas/play/scan', { publicId: tag }, cookie)
   const state = async (cookie = sam) => (await json('GET', '/api/xmas/play', undefined, cookie)).data
@@ -128,6 +129,7 @@ describe('scan together', () => {
     expect(await status(game.id)).toBe('solved')
 
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     await send('POST', `${GAMES}/${game.id}/excuse`, { userId: samId })
     expect(await status(game.id)).toBe('running')
     // An excused player's scan leaves the game alone.
@@ -137,6 +139,7 @@ describe('scan together', () => {
     expect(await status(game.id)).toBe('solved')
 
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     expect((await send('POST', `${GAMES}/${game.id}/mark`, { userId: 1 })).status).toBe(409)
     await send('POST', `${GAMES}/${game.id}/mark`, { userId: samId })
     // Marking does not start the clock.
@@ -157,6 +160,7 @@ describe('scan together', () => {
     await start(game.id)
     await scan()
     await send('POST', `${GAMES}/${game.id}/restart`)
+    await send('POST', `${GAMES}/${game.id}/start-now`)
     expect(await state()).toMatchObject({ secondsLeft: null, tries: 1, late: false })
     expect(await lit()).toEqual([])
   })
@@ -179,6 +183,7 @@ describe('scan together', () => {
     await scan()
     await scan(kit)
     await send('POST', `${GAMES}/${second.id}/start`)
+    await send('POST', `${GAMES}/${second.id}/start-now`)
     expect(await lit()).toEqual([])
     expect(await scan(sam, present)).toEqual({ counted: false })
     expect(await scan(sam, clue)).toMatchObject({ result: 'right' })
