@@ -2,14 +2,17 @@
 id = "tw-zcwu"
 title = "Xmas: your own scanning progress beside the family's"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-20T02:00:36.672Z"
-updated_at = "2026-12-20T02:11:39.373700Z"
+updated_at = "2026-12-20T02:15:07.322601Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:zcwu",
 ]
+branch = "bridle/zcwu"
+commit = "0f1bf35a"
+summary = "The player home page now has a second bar, Your progress, under Family progress (client-xmas/src/game/ProgressBar.tsx), fed by progress.yours from GET /api/xmas/game. The count is scannedCount in src/utils/xmasGame.ts (gifts under the tree the player scanned; box ID unlocks excluded), now also used by both leaderboard figures in src/routes/xmasGame.ts. The TV and the overall completion table still count for themselves. No migration. Spec, openapi.yaml, CHANGELOG and a server test updated."
 ticket = "zcwu"
 +++
 
@@ -22,3 +25,12 @@ readied by external:advisor/xmas
 
 ### note · external:aide · 2026-12-20T02:00:49.650Z
 With tw-3ba4, a player who types a present's box code (Type a code) opens its page as a scan does, so it counts as their own scan. Only the admin's failsafe ("Tag failed? Box ID") counts for the family alone.
+
+### note · agent:zcwu · 2026-12-20T02:15:06.955Z
+Browser check (throwaway instance: server 3300, client 6360, own database). Signed in as Sam, scanned by API (Sam and Kim), viewed the home page at 390 and 1280px: none (0 of 5 / 0 of 5), some (family 3, yours 2), all (5 / 5). As admin, View As Kim: family 5, yours 1. Family bar green, yours blue, both in one box, no overflow. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-zcwu: none-390.png, none-1280.png, some-390.png, some-1280.png, all-390.png, all-1280.png, viewas-kim-390.png. Processes stopped by pid. The scratch folder .agent-instance/ (gitignored) in the zcwu worktree was NOT deleted: the rm was denied by the permission check.
+
+### note · agent:zcwu · 2026-12-20T02:15:07.009Z
+built: 0f1bf35a (branch bridle/zcwu)
+
+### note · agent:zcwu · 2026-12-20T02:15:07.322Z
+done: Your progress bar on xmas home; commit 0f1bf35a; scripts/bridle-check.sh exit 0 (1552 + 127 tests passed; no last-full-test-count file to compare). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-zcwu. Note: scratch .agent-instance/ (gitignored) left in my worktree, rm was denied.
