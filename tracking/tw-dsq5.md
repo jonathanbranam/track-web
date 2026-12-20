@@ -2,11 +2,14 @@
 id = "tw-dsq5"
 title = "Xmas: an open page reloads itself after a release or a new day"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T01:50:34.375Z"
-updated_at = "2026-12-20T01:56:13.480864Z"
+updated_at = "2026-12-20T01:57:31.785376Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:dsq5",
+]
 priority = "high"
 priority_at = "2026-12-20T01:51:00.000686Z"
 ticket = "dsq5"
