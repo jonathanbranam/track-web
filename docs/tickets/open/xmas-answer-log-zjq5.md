@@ -11,6 +11,17 @@ blocked_by: []
 related: [tw-f3tc]
 ---
 
+## Agreed (the human, 2026-12-20 about 4:30 PM ET)
+
+> just the puzzle right now; mark it urgent, build immediately
+
+This wins over the suggested shape below where they differ:
+
+- Typed puzzle steps only (like the MATRIX question). No passwords, Connections, clue tags or Snowflake in the log now.
+- Build both parts: the admin log of each player's typed answers (with time, right or wrong, by player and by step, linked from each step's card on the Clues page), and players seeing their own earlier answers under the question box.
+- The player's list stays after the solve (the advisor's default; the human did not object).
+- Urgent: build now. Production on the human's go.
+
 ## The ask
 
 Filed by advisor xmas for the human, 2026-12-20 about 4:25 PM ET. Design to confirm with the human before readying.
