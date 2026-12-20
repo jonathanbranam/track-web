@@ -2,9 +2,9 @@
 id = "tw-zjq5"
 title = "Xmas: see what players typed (admin log), and show players their own earlier answers"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T21:19:37.171Z"
-updated_at = "2026-12-20T21:25:34.173956Z"
+updated_at = "2026-12-20T21:25:48.549823Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "urgent"
