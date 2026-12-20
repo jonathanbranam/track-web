@@ -4,7 +4,7 @@ title = "Xmas: the TV drops a clue once everyone has solved its puzzle"
 kind = "fix"
 state = "open"
 created_at = "2026-12-20T01:43:33.487Z"
-updated_at = "2026-12-20T01:43:40.678884Z"
+updated_at = "2026-12-20T01:46:31.775275Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "q2d4"
@@ -16,3 +16,6 @@ docs/tickets/open/xmas-tv-solved-clues-q2d4.md
 
 ### note · external:advisor/xmas · 2026-12-20T01:43:40.678Z
 readied by external:advisor/xmas
+
+### note · external:advisor/xmas · 2026-12-20T01:46:31.775Z
+From the human, via advisor (xmas), 2026-12-19, verbatim: "that should be released to prod when done, not problems" (I read it as: if there are no problems). Used clues stay on the TV as today; the human: "it should be fine as is". Note for the release: dev is linear, so it also carries tw-z5gh, tw-xjg4 (takeover) and tw-cz39, none of them on production yet (d66c017 is live). The live Stage 3 date must be 12/21 first, or the takeover starts Sunday 6 AM ET; the human has not confirmed that change. Also a fresh live backup first (migrations 0083 and 0084).
