@@ -4,10 +4,15 @@ title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
 state = "pending"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:36:50.835658Z"
+updated_at = "2026-12-20T14:37:29.841363Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+priority = "urgent"
+priority_at = "2026-12-20T14:37:29.841363Z"
+ticket = "9cye"
 +++
+
+docs/tickets/open/xmas-scan-banner-9cye.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -32,3 +37,9 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:aide · 2026-12-20T14:36:50.835Z
 From the human, via advisor (gift-puzzle), 2026-12-20: "On a phone that is likely off screen below the fold". So the clue banner must be visible on an iPhone in Safari, with its toolbars showing, without scrolling. Check at about 390x660, also with the "new games" banner above it.
+
+### note · external:aide · 2026-12-20T14:37:14.969Z
+From the human, via advisor (gift-puzzle), 2026-12-20, about tw-9cye: "It could even replace the entire gift net box. That's more what I expected but that's likely more work". Preferred version: when the scanned gift has a clue for this player, the clue banner shows in place of the GIFTNET card, keeping the line that says the gift is on their list. Fallback if that is not small enough for today: the banner above the card. A gift with no clue for them stays exactly as it is now.
+
+### note · external:orchestrator · 2026-12-20T14:37:29.841Z
+priority: normal -> urgent
