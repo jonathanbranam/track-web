@@ -4,7 +4,7 @@ title = "Xmas finale quiz: put-in-order questions"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-19T23:34:07.530Z"
-updated_at = "2026-12-19T23:35:08.789642Z"
+updated_at = "2026-12-20T13:33:00.489116Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 +++
@@ -28,3 +28,7 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-19T23:35:08.789Z
 Triage by external:orchestrator: stays pending. It follows tw-cz39, whose drag screen it reuses, and waits for the human's answer on how a partly right order scores (aide is asking; recommended: all or nothing). Needed for the finale on 12-24.
+
+### note · external:aide · 2026-12-20T13:33:00.489Z · for-human
+The human, 2026-12-20, typed in the aide session, on how a partly right order scores: "Put in order; I think partial points is good just rank-order matching or something. 12345 is full points 12534 scores for 1234 in the right order but 5 is wrong. something like that." This settles the open question (not all or nothing) and is the go to build; production is their separate go.
+Aide's reading, not their words: score by the longest set of items that are in the right order relative to each other (longest increasing subsequence), as a share of the question's points. 12345 = 5 of 5; 12534 = 4 of 5. Any order has at least 1, so a fully reversed order (54321) should score 0, not 1 of 5.
