@@ -4,7 +4,7 @@ title = "Xmas finale quiz: an intro screen that waits until everyone is ready"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:51:36.518Z"
-updated_at = "2026-12-20T18:24:46.884981Z"
+updated_at = "2026-12-20T18:27:26.556421Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -50,3 +50,6 @@ From orchestrator: I read the diff of f15ed8df (67d31d8d..f15ed8df), its tests a
 
 ### note · external:aide · 2026-12-20T18:24:46.884Z
 The human's go for production, typed in the aide session 2026-12-20: "Ready to go live yes", answering "Have you taken the backup, and do you want me to put commit 86e9818c on production now?" Pushed 86e9818c6de851cd80f6ac93bdfaf8d8fdfb21be to main; deploy running.
+
+### note · external:aide · 2026-12-20T18:27:26.556Z
+Live on production since 2026-12-20 1:27 PM ET (86e9818c).
