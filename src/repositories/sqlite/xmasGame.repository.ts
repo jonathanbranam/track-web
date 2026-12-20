@@ -17,6 +17,7 @@ type ClueRow = Omit<XmasClue, 'needsStart' | 'texts' | 'used' | 'opensAfter' | '
   used: number
   afterType: 'mystery' | null
   afterId: number
+  afterEveryone: number
   afterLost: number
 }
 
@@ -24,6 +25,7 @@ const CLUE_SELECT = `
   SELECT id, kind, label, text, prompt, answer, release_at AS releaseAt, needs_start AS needsStart,
          requires_id AS requiresId, gift_id AS giftId, public_id AS publicId, opens_gift_id AS opensGiftId,
          used_at IS NOT NULL AS used, opens_after_type AS afterType, opens_after_id AS afterId,
+         opens_after_everyone AS afterEveryone,
          opens_after_lost AS afterLost, answer_from AS answerFrom
     FROM xmas_clues`
 
@@ -65,9 +67,9 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
     const texts = this.db
       .prepare('SELECT clue_id AS clueId, user_id AS userId, text FROM xmas_clue_texts ORDER BY user_id')
       .all() as { clueId: number; userId: number; text: string }[]
-    return rows.map(({ afterType, afterId, afterLost, ...row }) => ({
+    return rows.map(({ afterType, afterId, afterEveryone, afterLost, ...row }) => ({
       ...row,
-      opensAfter: afterType && { type: afterType, id: afterId },
+      opensAfter: afterType && { type: afterType, id: afterId, ...(afterEveryone === 1 && { everyone: true }) },
       opensAfterLost: afterLost === 1,
       needsStart: row.needsStart === 1,
       used: row.used === 1,
@@ -120,8 +122,8 @@ export class SqliteXmasGameRepository implements IXmasGameRepository {
         this.db.prepare('DELETE FROM xmas_clue_texts WHERE clue_id = ?').run(clueId)
       }
       this.db
-        .prepare('UPDATE xmas_clues SET opens_after_type = ?, opens_after_id = ?, opens_after_lost = ?, answer_from = ? WHERE id = ?')
-        .run(clue.opensAfter?.type ?? null, clue.opensAfter?.id ?? null, clue.opensAfterLost ? 1 : 0, clue.answerFrom ?? null, clueId)
+        .prepare('UPDATE xmas_clues SET opens_after_type = ?, opens_after_id = ?, opens_after_lost = ?, answer_from = ?, opens_after_everyone = ? WHERE id = ?')
+        .run(clue.opensAfter?.type ?? null, clue.opensAfter?.id ?? null, clue.opensAfterLost ? 1 : 0, clue.answerFrom ?? null, clue.opensAfter?.everyone ? 1 : 0, clueId)
       const insert = this.db.prepare('INSERT INTO xmas_clue_texts (clue_id, user_id, text) VALUES (?, ?, ?)')
       for (const t of clue.texts) insert.run(clueId, t.userId, t.text)
       return clueId

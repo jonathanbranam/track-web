@@ -730,7 +730,7 @@ Every player page except a puzzle's own game screen (where it would push the key
 
 The games box counts today's password, Connections grids and Snowflake that are playable and never opened by that player (no guess, word found, hint or visit): "3 new games to play. Tap to see." ("1 new game" for one), linking to the home page. It SHALL NOT show on the home page, whose buttons say it, and an older unfinished game never makes it.
 
-The clue box counts every clue the player has received and not been shown, from any source (passwords, Connections, Snowflake, the hunt, clue tags): "2 new clues. Tap to see." ("1 new clue" for one), linking to `/hunt`. With no new clue but a typed step newly open, the same box says a puzzle step is waiting. It SHALL NOT show on `/hunt` or on a clue tag's page (`/c/<id>`).
+The clue box counts every clue the player has received and not been shown, from any source (passwords, Connections, Snowflake, the hunt, clue tags): "2 new clues. Tap to see." ("1 new clue" for one), linking to `/hunt`. It SHALL be checked again when the page changes and when the player comes back to the site (no timer). With no new clue but a typed step newly open, the same box says a puzzle step is waiting. It SHALL NOT show on `/hunt` or on a clue tag's page (`/c/<id>`).
 
 #### Scenario: Several days behind
 - **WHEN** a player has opened nothing for four days and visits `/hunt` or `/words`
@@ -814,6 +814,8 @@ This requirement is relaxed only for a present unlocked for the viewer (every pr
 
 No game response to a player SHALL contain a gift's public ID, box ID, recipient, what it is, notes or status, or the admin's name for a clue. In a game response a wrapping paper SHALL appear only in the notice that a box may be opened ("the box in the gold star paper"), shown with an unlocked clue; a box with no paper set gets no notice.
 
+An opened clue for everyone (see "Clues") is the one other exception: its box ID is shown with it.
+
 #### Scenario: Box notice
 - **WHEN** a player unlocks a clue that opens a box
 - **THEN** the page names that box by its paper only
@@ -877,6 +879,18 @@ A present's clue MAY also open after one story puzzle (`opensAfter`, as for a ty
 #### Scenario: Someone else's present
 - **WHEN** a player with no text for a present's clue scans it, solved or not
 - **THEN** it is an ordinary present, with no clue
+
+A present's clue MAY instead wait until **every family player** has solved that puzzle (`opensAfter.everyone: true`; only on a present's clue, 422 on a step). "Everyone" is the family players, never the admin. A solve the admin marks counts. Until the last one, nothing sent to a player SHALL show the clue, and a scan of its box looks like any other present. Once all have solved it, every player SHALL have it, NEW until they view it, with no scan of the box; lists label it "From box <ID>", and a scan of the box or the tag gives it. Its not-before date, start wait, per-player texts, the admin's unlock and the failsafe work as for any present's clue. `GET /api/xmas/admin/game` SHALL name who is still missing, and editing the clue without sending `opensAfter` keeps the setting. Without `everyone` nothing changes.
+
+The page of a clue tag whose tag puzzle is that story puzzle's solution SHALL, after a right open, show the tag's line and then **Clue pending**, "This clue opens when everyone has scanned it.", "Scanned (N of M)" with the names and those still to scan, with no mention of a box or a present. It SHALL refresh every few seconds while showing (`POST /api/xmas/clue-tags/:publicId/everyone`, which records no open), and once the clue opens SHALL show it with its box ID. A clue shown there is marked seen, as is the tag's own line; View As records nothing. This relaxes "No gift details for players" for the box ID of an opened everyone clue only. A tag opened before the puzzle opens says it is too early and does not count.
+
+#### Scenario: One player missing
+- **WHEN** all but one player have opened the tag
+- **THEN** each sees "Clue pending" with the names, and a scan of the box shows no hint of a clue
+
+#### Scenario: The last one
+- **WHEN** the last player opens the tag, or the admin marks them solved
+- **THEN** every player has the clue with its box ID, open pages show it within seconds, and those who have not viewed it get the new-clue box
 
 ### Requirement: Clue tags
 A clue tag is a second kind of tag, for things that are not presents, with the URL `https://xmas.branam.us/c/<id>`; `/g/` is for gift tags. Its ID is app-made, with the length and letters of a gift tag ID, and differs in at least 2 positions from every gift tag ID, box ID and other clue tag ID, so no ID is ever both. `/g/<clue tag id>` and `/c/<gift tag id>` SHALL answer as an unknown ID. The Write tags page SHALL also write clue tags (next unwritten ID, Copy, Written), apart from gift tags, and a clue tag is never offered for a present. The admin MAY type or paste only an ID the app made. Place clues already on a `/g/` tag keep working; the admin screens no longer put a new one on a gift tag (the API still can).

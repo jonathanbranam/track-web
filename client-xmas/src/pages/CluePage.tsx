@@ -6,10 +6,13 @@ import { isAdmin } from '../admin/logic'
 import HomeLink from '../HomeLink'
 import { usePhase } from '../player/usePhase'
 import GameScan from '../finale/GameScan'
-import { openClue, type ClueAnswer } from '../player/clueApi'
+import { everyoneStatus, openClue, type ClueAnswer, type EveryoneStatus } from '../player/clueApi'
+import { usePolled } from '../player/poll'
+import { Clue } from '../game/Clue'
 import { forgetGiftPath } from '../returnPath'
 
-// A clue URL, /c/<id>. Player wording never says "tag" or "scan".
+// A clue URL, /c/<id>. Player wording never says "tag", nor "scan" but for a clue
+// that waits for everyone.
 export default function CluePage({ viewAs }: { viewAs?: number }) {
   const { userId } = useAuth()
   const { publicId = '' } = useParams()
@@ -57,13 +60,53 @@ function Answer({ publicId, viewAs }: { publicId: string; viewAs?: number }) {
           {answer.order.found === answer.order.total ? 'Put them in order' : 'See what you have found'}
         </Link>
       )}
-      {answer?.result === 'right' && (
+      {answer?.everyone && <Everyone publicId={publicId} viewAs={viewAs} first={answer.everyone} />}
+      {answer?.result === 'right' && !answer.everyone && (
         <Link to="/hunt" className="block rounded-xl bg-green-700 text-white text-center font-semibold py-3">
           See my clues
         </Link>
       )}
       <HomeLink />
     </div>
+  )
+}
+
+// Kept fresh while the page shows, so names and then the clue appear by themselves.
+function Everyone({ publicId, viewAs, first }: { publicId: string; viewAs?: number; first: EveryoneStatus }) {
+  const { data = first } = usePolled(() => everyoneStatus(publicId, viewAs))
+  if (data.clues.length) {
+    return (
+      <>
+        {data.clues.map(({ boxId, clue }) => (
+          <div key={clue.id} className="flex flex-col gap-2">
+            <p className="text-center text-2xl font-bold text-amber-300">Box {boxId}</p>
+            <Clue clue={clue} highlight />
+          </div>
+        ))}
+        <Link to="/hunt" className="block rounded-xl bg-green-700 text-white text-center font-semibold py-3">
+          See my clues
+        </Link>
+      </>
+    )
+  }
+  const total = data.scanned.length + data.waiting.length
+  return (
+    <section role="status" className="rounded-2xl border-2 border-yellow-300 bg-gray-800 px-4 py-5 text-center flex flex-col gap-3">
+      <h2 className="text-2xl font-bold">Clue pending</h2>
+      <p>This clue opens when everyone has scanned it.</p>
+      <div>
+        <h3 className="font-semibold">
+          Scanned ({data.scanned.length} of {total})
+        </h3>
+        <p className="text-green-300">{data.scanned.join(', ')}</p>
+      </div>
+      {data.waiting.length > 0 && (
+        <div>
+          <h3 className="font-semibold">Still to scan</h3>
+          <p className="text-gray-400">{data.waiting.join(', ')}</p>
+        </div>
+      )}
+    </section>
   )
 }
 

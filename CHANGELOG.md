@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas (tw-nfe7): a present's clue can wait until every family player has solved a story puzzle ("Wait until every player has solved it" on Clues). The clue tag's page shows "Clue pending" with who has and has not, then the clue and its box ID; the new-clue banner also checks when a player comes back to the site. Migration 0085 (one additive column).
 - Xmas finale (tw-epnt): every game but a message and roll call starts with a getting-ready screen that waits for each player to press "I'm ready"; the Remote shows who is missing and has "Start now". Nothing of the game is shown, taken or timed until then. No migration.
 - Xmas finale quiz: put-in-order questions, with partial points; a quiz may mix them with choice questions (tw-cqju).
 - Xmas finale (tw-gwfk, tw-xaem): "SYSTEM RESTORE n%" on the TV and phones, with ELF's and Rudy's lines in four bands, a finale screen between games, and a 20 second ending. Games count towards it unless `counts: false`. While the finale is on the TV no longer falls back to the status board (only when the Remote asks, marked "THE FINALE IS ON"), and a game ended early stays on the TV as "Game over" with the scores so far. Also: removing an answered puzzle from a puzzle step no longer breaks its screens. No migration.

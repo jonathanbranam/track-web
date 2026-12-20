@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { answerWaitEnds, clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, scannedCount, stepAnswers, type ClueWorld } from '../utils/xmasGame'
+import { answerWaitEnds, clueState, easternTime, everyonePlayers, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, scannedCount, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate, type ReceivedClue } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
@@ -33,7 +33,8 @@ const clueSchema = z.object({
   tagId: optional(100),
   opensBoxId: optional(10),
   // Steps and presents. Left out, it stays as it is; null clears it.
-  opensAfter: z.object({ type: z.literal('mystery'), id: z.number().int() }).strict().nullish(),
+  // `everyone` (presents only): not until every player has solved it.
+  opensAfter: z.object({ type: z.literal('mystery'), id: z.number().int(), everyone: z.boolean().optional() }).strict().nullish(),
   texts: z.array(z.object({ userId: z.number().int(), text: z.string().trim().max(1000) })).max(50).default([]),
 })
 const settingsSchema = z.object({
@@ -270,8 +271,13 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
           players: family(),
           clues: w.clues.map((clue) => {
             const opens = w.presents.find((p) => p.giftId === clue.opensGiftId)
+            const after = clue.opensAfter
+            const solved = (userId: number) => w.mysterySolves.some((s) => s.mysteryId === after?.id && s.userId === userId)
+            const needed = everyonePlayers(w.family)
             return {
               ...clue,
+              // Who a clue for everyone still waits on.
+              ...(after?.everyone && { missing: family().filter((p) => needed.includes(p.userId) && !solved(p.userId)) }),
               answer: stepAnswers(clue.answer)[0] ?? null,
               answers: stepAnswers(clue.answer),
               opensAfterLabel: options.find((o) => o.id === clue.opensAfter?.id)?.label ?? null,
@@ -332,7 +338,9 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         const before = id === null ? null : repo.getClue(id)
         const step = kind === 'step'
         const takesAfter = step || kind === 'gift'
-        const opensAfter = !takesAfter ? null : input.opensAfter === undefined ? (before?.opensAfter ?? null) : input.opensAfter
+        if (step && input.opensAfter?.everyone) return "Only a present's clue can wait for everyone"
+        const after = !takesAfter ? null : input.opensAfter === undefined ? (before?.opensAfter ?? null) : input.opensAfter
+        const opensAfter = after && { type: after.type, id: after.id, ...(!step && after.everyone && { everyone: true }) }
         const opensAfterLost = takesAfter && input.opensAfter === undefined && !!before?.opensAfterLost
         if (input.opensAfter && takesAfter && !requirementOptions(xmasRepo).some((o) => o.type === 'mystery' && o.id === input.opensAfter!.id)) {
           return 'No such story puzzle'

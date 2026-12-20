@@ -8,8 +8,9 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasTagPuzzle } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { xmasNow } from '../utils/xmasClock'
-import type { ClueWorld } from '../utils/xmasGame'
+import { clueState, everyonePlayers, type ClueWorld } from '../utils/xmasGame'
 import { isTagPuzzleOpen, tagMessage, TOO_EARLY } from '../utils/xmasTags'
+import { receivedClues } from './xmasClueList'
 import { makesLoop, requirementOptions, solvedCheck } from './xmasOpensAfter'
 import { foundIds, isOrderSolved, solvedMessage } from './xmasTagOrder'
 
@@ -64,6 +65,47 @@ export function addXmasTagRoutes(
 
   // ── Player ──
 
+  /**
+   * For a tag that solves a story puzzle some present's clue needs everyone to
+   * solve: who has and has not, and once all have, those clues. A clue shown here
+   * is marked seen if `record`. Undefined for any other tag.
+   */
+  const everyoneView = (puzzleId: number, userId: number, record: boolean) => {
+    const mysteries = new Set(
+      xmasRepo.mysteries.list().flatMap((m) => (m.solution.type === 'tag' && m.solution.id === puzzleId ? [m.id] : []))
+    )
+    const waiting = xmasRepo.game
+      .listClues()
+      .filter((c) => c.kind === 'gift' && c.opensAfter?.everyone && mysteries.has(c.opensAfter.id))
+    if (!waiting.length) return undefined
+    // The solve just made must count.
+    xmasRepo.mysteries.sync()
+    const state = world()
+    const family = xmasRepo.listFamily() ?? []
+    const needed = everyonePlayers(state.family)
+    // Earliest first; with several such puzzles, a player counts once all are solved.
+    const solvedAt = new Map(
+      needed.flatMap((id): [number, string][] => {
+        const times = waiting.map((c) => state.mysterySolves.find((s) => s.userId === id && s.mysteryId === c.opensAfter!.id)?.solvedAt)
+        return times.every((t) => t !== undefined) ? [[id, times.sort().at(-1)!]] : []
+      })
+    )
+    const name = (id: number) => family.find((p) => p.userId === id)!.name
+    const received = receivedClues(xmasRepo, state, userId)
+    const clues = waiting.flatMap((c) => {
+      // Also waits for a date or the start, as any clue may.
+      if (clueState(state, c, userId) !== 'unlocked') return []
+      const clue = received.find((r) => r.source === 'hunt' && r.id === c.id)!
+      if (record) xmasRepo.game.markSeen(userId, [{ clueId: c.id, state: 'unlocked' }])
+      return [{ boxId: xmasRepo.getGift(c.giftId!)!.boxId.toUpperCase(), clue: { ...clue, isNew: false, link: null } }]
+    })
+    return {
+      scanned: [...solvedAt].sort((a, b) => a[1].localeCompare(b[1])).map(([id]) => name(id)),
+      waiting: needed.filter((id) => !solvedAt.has(id)).map(name),
+      clues,
+    }
+  }
+
   // Opening a clue tag. The admin, and View As, get the answer with nothing recorded.
   router.post('/clue-tags/:publicId', (c) => {
     const viewed = viewedPlayer(c)
@@ -85,7 +127,8 @@ export function addXmasTagRoutes(
     }
     if (puzzle!.ordered) {
       if (isOrderSolved(xmasRepo, puzzle!, userId)) {
-        return c.json({ result: 'right' as const, speaker: settings.goodAiName, message: solvedMessage(puzzle!) })
+        const everyone = everyoneView(puzzle!.id, userId, record)
+        return c.json({ result: 'right' as const, speaker: settings.goodAiName, message: solvedMessage(puzzle!), everyone })
       }
       if (record) tags.recordOpen(tag.publicId, userId, 'found')
       const found = foundIds(xmasRepo, puzzle!, userId)
@@ -97,7 +140,25 @@ export function addXmasTagRoutes(
     }
     const result = entry.correct ? ('right' as const) : ('wrong' as const)
     if (record) tags.recordOpen(tag.publicId, userId, result)
-    return c.json({ result, speaker: entry.correct ? settings.goodAiName : 'RUDY', message: tagMessage(entry) })
+    const everyone = entry.correct ? everyoneView(puzzle!.id, userId, record) : undefined
+    // The line is read right here, so it is not news afterwards.
+    if (everyone && record) tags.markSeen(entry.id, userId)
+    return c.json({ result, speaker: entry.correct ? settings.goodAiName : 'RUDY', message: tagMessage(entry), everyone })
+  })
+
+  // The open page asking again who has scanned: nothing is recorded as an open.
+  router.post('/clue-tags/:publicId/everyone', (c) => {
+    const viewed = viewedPlayer(c)
+    if (viewed === null) return c.json({ error: 'No such player' }, 400)
+    const userId = viewed ?? c.get('userId')
+    const publicId = c.req.param('publicId').toLowerCase()
+    const puzzle = tags.listPuzzles().find((p) => p.tags.some((t) => t.publicId === publicId && t.correct))
+    const open =
+      !!puzzle &&
+      xmasRepo.getSystemSettings().phase === 'live' &&
+      isTagPuzzleOpen(puzzle, userId, xmasNow(xmasRepo), solvedCheck(xmasRepo, world()))
+    const everyone = open ? everyoneView(puzzle.id, userId, viewed === undefined && userId !== 1) : undefined
+    return everyone ? c.json(everyone) : c.json({ error: NOTHING_HERE }, 404)
   })
 
   // ── Admin ──

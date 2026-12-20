@@ -1768,6 +1768,13 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // A present's clue may wait until every player has solved its story puzzle.
+    id: '0085_xmas_clue_opens_after_everyone',
+    up: (db) => {
+      db.exec('ALTER TABLE xmas_clues ADD COLUMN opens_after_everyone INTEGER NOT NULL DEFAULT 0')
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

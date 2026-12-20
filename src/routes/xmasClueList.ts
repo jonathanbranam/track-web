@@ -1,7 +1,7 @@
 // The player's list of every clue received (openspec/specs/xmas-gifts, "Clue
 // list"): solved passwords and grids, and unlocked hunt clues.
 import type { IXmasRepository, XmasClue } from '../repositories/interfaces'
-import { clueState, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld, stepAnswers } from '../utils/xmasGame'
+import { clueState, everyonePlayers, isWaiting, earliest, easternTime, PLACEHOLDER_TEXT, sharedAt, type ClueWorld, stepAnswers } from '../utils/xmasGame'
 import { XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { xmasDate } from '../utils/xmasDay'
 import { isTagPuzzleLaunched, tagMessage } from '../utils/xmasTags'
@@ -129,6 +129,9 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
   const source = (clue: XmasClue): { label: string; link: string | null } => {
     if (clue.kind === 'gift') {
       const gift = gifts.get(clue.giftId)
+      // An everyone clue names its box: not everyone who has it has scanned it.
+      const box = clue.opensAfter?.everyone ? xmasRepo.getGift(clue.giftId!)?.boxId.toUpperCase() : undefined
+      if (box) return { label: `From box ${box}`, link: gift ? `/found/${gift.ref}` : null }
       return gift ? { label: `From gift ${gift.number}`, link: `/found/${gift.ref}` } : { label: 'From a gift', link: null }
     }
     if (clue.kind === 'place') return { label: 'From a hidden clue', link: null }
@@ -161,6 +164,16 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
     // A present's clue scanned before its story puzzle was solved arrives at the solve.
     const solvedAt = clue.kind === 'gift' ? world.mysterySolves.find((s) => s.userId === userId && s.mysteryId === clue.opensAfter?.id)?.solvedAt : undefined
     if (got && solvedAt && got < solvedAt) got = solvedAt
+    // An everyone clue arrives at the last player's solve, scanned or not.
+    if (clue.opensAfter?.everyone && !isWaiting(world, clue, userId)) {
+      const needed = everyonePlayers(world.family)
+      got = world.mysterySolves
+        .filter((s) => s.mysteryId === clue.opensAfter!.id && needed.includes(s.userId))
+        .map((s) => s.solvedAt!)
+        .sort()
+        .at(-1)!
+      if (releaseAt && got < releaseAt) got = releaseAt
+    }
     const given = finds.find((f) => f.userId === userId && f.source === 'admin')
     const solvedStep = clue.kind === 'step' && finds.some((f) => f.userId === userId && f.source === 'answer')
     const box = world.presents.find((p) => p.giftId === clue.opensGiftId)

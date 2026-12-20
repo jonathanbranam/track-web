@@ -7292,7 +7292,7 @@ paths:
   /api/xmas/admin/game:
     get:
       tags: [Xmas]
-      summary: 'Clues with each player status and attempts, progress, settings'
+      summary: 'Clues with each player status and attempts, progress, settings; a clue that waits for everyone has missing: [{ userId, name }]'
       responses:
         '200': { description: OK }
         '403': { description: Not allowed }
@@ -7317,7 +7317,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [kind, label], properties: { kind: { type: string, enum: [gift, place, step, timed] }, label: { type: string }, text: { type: string }, prompt: { type: string }, answer: { type: string, description: 'Kind step: the only right answer; or the first of answers' }, answers: { type: array, maxItems: 20, items: { type: string, maxLength: 100 }, description: 'Kind step: every right answer; any solves it, and solvers are shown the first. An answer differing from the first is 422.' }, releaseAt: { type: string, nullable: true, description: 'Eastern YYYY-MM-DDTHH:mm' }, answerFrom: { type: string, nullable: true, description: 'Kind step only: Eastern YYYY-MM-DDTHH:mm. Before it the question is shown but answers are refused. Left out on PUT keeps it, null clears it.' }, needsStart: { type: boolean }, requiresId: { type: integer, nullable: true, description: 'Kind step only. On kind gift anything but null is 400: use opensAfter.' }, boxId: { type: string }, tagId: { type: string }, opensBoxId: { type: string }, texts: { type: array, items: { type: object, properties: { userId: { type: integer }, text: { type: string } } } }, opensAfter: { type: object, nullable: true, description: 'Kinds step and gift: closed to each player until they have solved this story puzzle (opensAfterOptions of GET /api/xmas/admin/game). Left out on PUT keeps it, null clears it. A loop is 422.', required: [type, id], properties: { type: { type: string, enum: [mystery] }, id: { type: integer } } } } }
+            schema: { type: object, required: [kind, label], properties: { kind: { type: string, enum: [gift, place, step, timed] }, label: { type: string }, text: { type: string }, prompt: { type: string }, answer: { type: string, description: 'Kind step: the only right answer; or the first of answers' }, answers: { type: array, maxItems: 20, items: { type: string, maxLength: 100 }, description: 'Kind step: every right answer; any solves it, and solvers are shown the first. An answer differing from the first is 422.' }, releaseAt: { type: string, nullable: true, description: 'Eastern YYYY-MM-DDTHH:mm' }, answerFrom: { type: string, nullable: true, description: 'Kind step only: Eastern YYYY-MM-DDTHH:mm. Before it the question is shown but answers are refused. Left out on PUT keeps it, null clears it.' }, needsStart: { type: boolean }, requiresId: { type: integer, nullable: true, description: 'Kind step only. On kind gift anything but null is 400: use opensAfter.' }, boxId: { type: string }, tagId: { type: string }, opensBoxId: { type: string }, texts: { type: array, items: { type: object, properties: { userId: { type: integer }, text: { type: string } } } }, opensAfter: { type: object, nullable: true, description: 'Kinds step and gift: closed to each player until they have solved this story puzzle (opensAfterOptions of GET /api/xmas/admin/game). Left out on PUT keeps it, null clears it. A loop is 422.', required: [type, id], properties: { type: { type: string, enum: [mystery] }, id: { type: integer }, everyone: { type: boolean, description: 'Kind gift only (422 on a step): closed to all until every family player (not the admin) has solved it, then open to all without a scan.' } } } } }
       responses:
         '200': { description: OK }
         '400': { description: 'requiresId on a gift clue' }
@@ -7333,7 +7333,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [kind, label], properties: { kind: { type: string, enum: [gift, place, step, timed] }, label: { type: string }, text: { type: string }, prompt: { type: string }, answer: { type: string, description: 'Kind step: the only right answer; or the first of answers' }, answers: { type: array, maxItems: 20, items: { type: string, maxLength: 100 }, description: 'Kind step: every right answer; any solves it, and solvers are shown the first. An answer differing from the first is 422.' }, releaseAt: { type: string, nullable: true, description: 'Eastern YYYY-MM-DDTHH:mm' }, answerFrom: { type: string, nullable: true, description: 'Kind step only: Eastern YYYY-MM-DDTHH:mm. Before it the question is shown but answers are refused. Left out on PUT keeps it, null clears it.' }, needsStart: { type: boolean }, requiresId: { type: integer, nullable: true, description: 'Kind step only. On kind gift anything but null is 400: use opensAfter.' }, boxId: { type: string }, tagId: { type: string }, opensBoxId: { type: string }, texts: { type: array, items: { type: object, properties: { userId: { type: integer }, text: { type: string } } } }, opensAfter: { type: object, nullable: true, description: 'Kinds step and gift: closed to each player until they have solved this story puzzle (opensAfterOptions of GET /api/xmas/admin/game). Left out on PUT keeps it, null clears it. A loop is 422.', required: [type, id], properties: { type: { type: string, enum: [mystery] }, id: { type: integer } } } } }
+            schema: { type: object, required: [kind, label], properties: { kind: { type: string, enum: [gift, place, step, timed] }, label: { type: string }, text: { type: string }, prompt: { type: string }, answer: { type: string, description: 'Kind step: the only right answer; or the first of answers' }, answers: { type: array, maxItems: 20, items: { type: string, maxLength: 100 }, description: 'Kind step: every right answer; any solves it, and solvers are shown the first. An answer differing from the first is 422.' }, releaseAt: { type: string, nullable: true, description: 'Eastern YYYY-MM-DDTHH:mm' }, answerFrom: { type: string, nullable: true, description: 'Kind step only: Eastern YYYY-MM-DDTHH:mm. Before it the question is shown but answers are refused. Left out on PUT keeps it, null clears it.' }, needsStart: { type: boolean }, requiresId: { type: integer, nullable: true, description: 'Kind step only. On kind gift anything but null is 400: use opensAfter.' }, boxId: { type: string }, tagId: { type: string }, opensBoxId: { type: string }, texts: { type: array, items: { type: object, properties: { userId: { type: integer }, text: { type: string } } } }, opensAfter: { type: object, nullable: true, description: 'Kinds step and gift: closed to each player until they have solved this story puzzle (opensAfterOptions of GET /api/xmas/admin/game). Left out on PUT keeps it, null clears it. A loop is 422.', required: [type, id], properties: { type: { type: string, enum: [mystery] }, id: { type: integer }, everyone: { type: boolean, description: 'Kind gift only (422 on a step): closed to all until every family player (not the admin) has solved it, then open to all without a scan.' } } } } }
       responses:
         '200': { description: OK }
         '400': { description: 'requiresId on a gift clue' }
@@ -7657,10 +7657,22 @@ paths:
         - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Admin only; records nothing" }
       responses:
         "200":
-          description: "{ result: early|right|wrong|found, speaker (not when early or found), message, order }. Early also when the games are off or the tag is in no puzzle. found: a tag of an ordered puzzle not yet solved, with order: { id, found, total }; once solved those tags answer right with the solved message."
+          description: "{ result: early|right|wrong|found, speaker (not when early or found), message, order }. Early also when the games are off or the tag is in no puzzle. found: a tag of an ordered puzzle not yet solved, with order: { id, found, total }; once solved those tags answer right with the solved message. When the tag puzzle solves a story puzzle that a present's clue needs everyone to solve, a right answer also has everyone: { scanned: [name], waiting: [name], clues: [{ boxId, clue }] }; clues is empty until all have."
         "400": { description: No such player to view as }
         "401": { description: Not signed in }
         "404": { description: Unknown ID }
+  /api/xmas/clue-tags/{publicId}/everyone:
+    post:
+      summary: Who has solved what a clue for everyone waits on (player); records no open
+      tags: [Xmas]
+      parameters:
+        - { name: publicId, in: path, required: true, schema: { type: string } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Admin only; records nothing" }
+      responses:
+        "200": { description: "{ scanned: [name], waiting: [name], clues: [{ boxId, clue }] }; a returned clue is marked seen" }
+        "400": { description: No such player to view as }
+        "401": { description: Not signed in }
+        "404": { description: "Not a right tag of such a puzzle, or not open to the caller" }
   /api/xmas/admin/clue-tags:
     get:
       summary: List clue tags with their puzzle and label

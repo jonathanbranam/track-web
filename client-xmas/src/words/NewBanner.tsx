@@ -21,18 +21,24 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
   const [daily, setDaily] = useState<DailyGame[]>([])
   const [unlocked, setUnlocked] = useState<PresentRef[]>([])
 
+  const [seen, setSeen] = useState(0)
+  useEffect(() => {
+    const again = () => setSeen((n) => n + 1)
+    // Coming back to the site asks again too: something may have opened meanwhile.
+    const back = () => !document.hidden && again()
+    window.addEventListener(CLUE_SEEN, again)
+    document.addEventListener('visibilitychange', back)
+    return () => {
+      window.removeEventListener(CLUE_SEEN, again)
+      document.removeEventListener('visibilitychange', back)
+    }
+  }, [])
+
   useEffect(() => {
     // In present opening everything is unlocked, so there is nothing to announce.
     // A non-family login is refused: no banner.
     myPresents(viewAs).then((r) => setUnlocked(r.remaining === null ? r.mine : []), () => setUnlocked([]))
-  }, [pathname, viewAs])
-
-  const [seen, setSeen] = useState(0)
-  useEffect(() => {
-    const again = () => setSeen((n) => n + 1)
-    window.addEventListener(CLUE_SEEN, again)
-    return () => window.removeEventListener(CLUE_SEEN, again)
-  }, [])
+  }, [pathname, viewAs, seen])
 
   useEffect(() => {
     if (!games) {

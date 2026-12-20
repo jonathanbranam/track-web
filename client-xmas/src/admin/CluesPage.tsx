@@ -128,12 +128,18 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
           <select
             className={input}
             value={form.opensAfter === undefined ? 'keep' : (form.opensAfter?.id ?? '')}
-            onChange={(e) => set({ opensAfter: e.target.value === 'keep' ? undefined : e.target.value ? { type: 'mystery', id: Number(e.target.value) } : null })}
+            onChange={(e) => set({ opensAfter: e.target.value === 'keep' ? undefined : e.target.value ? { type: 'mystery', id: Number(e.target.value), everyone: form.opensAfter?.everyone } : null })}
           >
             {lost && <option value="keep">(deleted story puzzle: stays closed)</option>}
             <option value="">(no story puzzle needed)</option>
             {game.opensAfterOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
+        </label>
+      )}
+      {form.kind === 'gift' && form.opensAfter && (
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={!!form.opensAfter.everyone} onChange={(e) => set({ opensAfter: { ...form.opensAfter!, everyone: e.target.checked } })} />
+          Wait until every player has solved it
         </label>
       )}
       <label>
@@ -195,7 +201,8 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
         {clue.releaseAt && <div>Not before {clue.releaseAt.replace('T', ' ')}</div>}
         {clue.answerFrom && <div>Takes answers from {clue.answerFrom.replace('T', ' ')}</div>}
         {clue.needsStart && <div>Waits for the puzzle to start</div>}
-        {clue.opensAfterLabel && <div>Opens after {clue.opensAfterLabel}</div>}
+        {clue.opensAfterLabel && <div>Opens after {clue.opensAfterLabel}{clue.opensAfter?.everyone && ', once every player has solved it'}</div>}
+        {!!clue.missing?.length && <div className="text-amber-300">Still missing: {clue.missing.map((p) => p.name).join(', ')}</div>}
         {clue.opensAfterLost && <div className="text-amber-300">{LOST}</div>}
         {clue.opensBoxId && (
           <div className={clue.opensPaper ? '' : 'text-amber-300'}>
@@ -207,7 +214,7 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
         {clue.status.map((p) => (
           <li key={p.userId}>
             {p.name}:{' '}
-            {p.unlocked ? 'unlocked' : p.waiting ? 'waiting for the story puzzle' : p.open && clue.opensAfter ? 'open to answer' : 'locked'}
+            {p.unlocked ? 'unlocked' : clue.missing && !clue.missing.some((m) => m.userId === p.userId) ? 'solved, waiting for the others' : p.waiting ? 'waiting for the story puzzle' : p.open && clue.opensAfter ? 'open to answer' : 'locked'}
             {clue.kind === 'step' && `, ${p.attempts} attempts`}
           </li>
         ))}
@@ -302,7 +309,7 @@ export default function CluesPage() {
           form={editing.form}
           setForm={(form) => setEditing({ ...editing, form })}
           onSave={async () => {
-            if (await run(() => adminApi.saveClue(editing.id, { ...editing.form, requiresId: editing.form.kind === 'step' ? editing.form.requiresId : null }), 'Saved')) setEditing(null)
+            if (await run(() => adminApi.saveClue(editing.id, { ...editing.form, requiresId: editing.form.kind === 'step' ? editing.form.requiresId : null, opensAfter: editing.form.kind === 'step' && editing.form.opensAfter ? { type: 'mystery', id: editing.form.opensAfter.id } : editing.form.opensAfter }), 'Saved')) setEditing(null)
           }}
           onCancel={() => setEditing(null)}
         />

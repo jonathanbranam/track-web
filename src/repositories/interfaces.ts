@@ -1203,8 +1203,11 @@ export interface XmasClue {
   texts: { userId: number; text: string }[]
   /** The family has moved past it; set only by the admin. */
   used: boolean
-  /** A typed step closed to a player until they have solved this story puzzle. */
-  opensAfter: XmasTagRequirement | null
+  /**
+   * A typed step or present's clue closed to a player until they have solved
+   * this story puzzle; a present's clue with `everyone`, until every player has.
+   */
+  opensAfter: (XmasTagRequirement & { everyone?: boolean }) | null
   /** That puzzle was deleted: the step stays closed until the admin next sets it. */
   opensAfterLost: boolean
   /** Steps: Eastern 'YYYY-MM-DDTHH:mm' from which answers are taken; null is at once. */

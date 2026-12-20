@@ -155,7 +155,7 @@ export interface ClueInput {
   opensBoxId: string
   texts: { userId: number; text: string }[]
   /** Typed steps: left out keeps it, null clears it. */
-  opensAfter?: { type: 'mystery'; id: number } | null
+  opensAfter?: { type: 'mystery'; id: number; everyone?: boolean } | null
 }
 
 export interface AdminClue {
@@ -176,7 +176,9 @@ export interface AdminClue {
   opensPaper: string | null
   texts: { userId: number; text: string }[]
   used: boolean
-  opensAfter: { type: 'mystery'; id: number } | null
+  opensAfter: { type: 'mystery'; id: number; everyone?: boolean } | null
+  /** For a clue that waits for everyone: who has not solved it yet. */
+  missing?: { userId: number; name: string }[]
   opensAfterLost: boolean
   opensAfterLabel: string | null
   status: { userId: number; name: string; unlocked: boolean; open: boolean; waiting: boolean; attempts: number }[]

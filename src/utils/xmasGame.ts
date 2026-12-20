@@ -105,11 +105,16 @@ export interface ClueWorld {
   mysterySolves: { mysteryId: number; userId: number; solvedAt?: string }[]
 }
 
+/** Who "everyone" is: the family players, never the admin. */
+export const everyonePlayers = (family: number[]) => family.filter((id) => id !== 1)
+
 /** Whether a step or a present's clue is still closed to this player, for want of a story puzzle. */
 export function isWaiting(world: ClueWorld, clue: XmasClue, userId: number): boolean {
   if (clue.opensAfterLost) return true
   const after = clue.opensAfter
-  return !!after && !world.mysterySolves.some((s) => s.mysteryId === after.id && s.userId === userId)
+  if (!after) return false
+  const needed = after.everyone ? everyonePlayers(world.family) : [userId]
+  return !needed.length || !needed.every((id) => world.mysterySolves.some((s) => s.mysteryId === after.id && s.userId === id))
 }
 
 /** 'unlocked': the player sees it. 'answer': a step open to answer. null: nothing to show. */
@@ -130,6 +135,8 @@ export function clueState(world: ClueWorld, clue: XmasClue, userId: number): 'un
   const family = solves.filter((s) => world.family.includes(s.userId))
   // A present's clue waits for the story puzzle even for who scanned it.
   if (clue.kind === 'gift' && isWaiting(world, clue, userId)) return null
+  // Once every player has solved it, it is everyone's: no scan of the box needed.
+  if (clue.kind === 'gift' && clue.opensAfter?.everyone) return 'unlocked'
   if (solves.some((s) => s.userId === userId)) return 'unlocked'
   // Before their own story puzzle solve, not even the family's share shows it.
   if (isWaiting(world, clue, userId)) return null
