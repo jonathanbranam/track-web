@@ -643,3 +643,4 @@
 {"actor":"external:orchestrator","at":"2026-12-20T14:52:56.251514Z","queue":"reprioritized"}
 {"actor":"agent:manager-24","at":"2026-12-20T14:58:09.919343Z","from":"open","task":"tw-epnt","to":"planned"}
 {"actor":"agent:ready-screen","at":"2026-12-20T15:05:17.410154Z","from":"claimed","task":"tw-epnt","to":"built"}
+{"actor":"agent:manager-24","at":"2026-12-20T15:05:37.215777Z","from":"built","task":"tw-epnt","to":"integrated"}
