@@ -582,3 +582,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-20T01:43:40.678884Z","from":"pending","task":"tw-q2d4","to":"open"}
 {"actor":"human","at":"2026-12-20T01:50:34.375Z","from":"","task":"tw-dsq5","to":"pending"}
 {"actor":"external:aide","at":"2026-12-20T01:50:39.021339Z","from":"pending","task":"tw-dsq5","to":"open"}
+{"actor":"agent:manager-22","at":"2026-12-20T01:52:09.504925Z","from":"open","task":"tw-q2d4","to":"planned"}

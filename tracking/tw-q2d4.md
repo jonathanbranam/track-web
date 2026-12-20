@@ -2,9 +2,9 @@
 id = "tw-q2d4"
 title = "Xmas: the TV drops a clue once everyone has solved its puzzle"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T01:43:33.487Z"
-updated_at = "2026-12-20T01:49:03.445649Z"
+updated_at = "2026-12-20T01:52:09.504925Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "q2d4"
