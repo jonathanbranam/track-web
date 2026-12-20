@@ -633,3 +633,4 @@
 {"actor":"agent:manager-23","at":"2026-12-20T14:11:19.000571Z","from":"built","task":"tw-xaem","to":"integrated"}
 {"actor":"agent:order-quiz","at":"2026-12-20T14:20:05.640093Z","from":"claimed","task":"tw-cqju","to":"built"}
 {"actor":"agent:manager-23","at":"2026-12-20T14:20:13.367270Z","from":"built","task":"tw-cqju","to":"integrated"}
+{"actor":"human","at":"2026-12-20T14:36:33.955Z","from":"","task":"tw-9cye","to":"pending"}
