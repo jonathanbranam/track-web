@@ -6865,6 +6865,70 @@ paths:
         "404": { description: "No such puzzle" }
         "409": { description: "The puzzle has no bonus words" }
 
+  /api/xmas/hints/{game}/{key}:
+    get:
+      tags: [Xmas]
+      summary: The Easier mode hints this player has opened (family; ?viewAs= for the admin)
+      description: "Players without Easier mode get { easier: false } and never a hint. Otherwise { easier: true, hints: the opened ones in order, more: whether the list goes on }. The server keeps how many each player has opened."
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, enum: [words, connections, snowflakes] } }
+        - { name: key, in: path, required: true, schema: { type: string }, description: "The date (words, snowflakes) or the grid ID (connections)" }
+      responses:
+        "200": { description: "{ easier, hints, more }" }
+        "404": { description: "No such puzzle, or not open to this player" }
+
+  /api/xmas/hints/{game}/{key}/next:
+    post:
+      tags: [Xmas]
+      summary: Open the next hint (Easier mode players; refused under ?viewAs=)
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, enum: [words, connections, snowflakes] } }
+        - { name: key, in: path, required: true, schema: { type: string } }
+      responses:
+        "201": { description: "{ easier, hints, more }; past the end changes nothing" }
+        "403": { description: "Not in Easier mode, or viewing as a player" }
+        "404": { description: "No such puzzle" }
+
+  /api/xmas/admin/hints/{game}/{key}:
+    get:
+      tags: [Xmas]
+      summary: The ordered hint list of a puzzle (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, enum: [words, connections, snowflakes] } }
+        - { name: key, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "{ hints }" }
+        "404": { description: "No such puzzle" }
+    put:
+      tags: [Xmas]
+      summary: Replace the ordered hint list of a puzzle (admin)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, enum: [words, connections, snowflakes] } }
+        - { name: key, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hints]
+              properties:
+                hints: { type: array, maxItems: 100, items: { type: string, maxLength: 500 } }
+      responses:
+        "200": { description: "{ hints }" }
+        "404": { description: "No such puzzle" }
+        "422": { description: "A hint is empty or too long" }
+
   /api/xmas/admin/snowflakes:
     get:
       tags: [Xmas]

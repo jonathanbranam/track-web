@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import HintBox from '../HintBox'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { pickLine } from '../pickLine'
@@ -279,6 +280,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
       )}
       {puzzle.blizzards.length > 0 && <p className="text-sm text-gray-400">* Blizzard: uses all seven letters.</p>}
       {puzzle.solvedBy.length > 0 && <p className="text-sm">Solved by: {puzzle.solvedBy.join(', ')}</p>}
+      {!trial && <HintBox game="snowflakes" id={date} viewAs={viewAs} />}
     </div>
   )
 }

@@ -31,6 +31,7 @@ import { SqliteXmasTerminalRepository } from './xmasTerminal.repository'
 import { SqliteXmasTagRepository } from './xmasTags.repository'
 import { FINALE_TAGS, SqliteXmasFinaleRepository } from './xmasFinale.repository'
 import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
+import { SqliteXmasHintRepository } from './xmasHints.repository'
 import { SqliteXmasSnowflakeRepository } from './xmasSnowflake.repository'
 import { XMAS_DEFAULT_TAUNTS, type XmasTaunts } from '../../utils/xmasTaunts'
 import { generateXmasId } from '../../utils/xmasIds'
@@ -86,6 +87,7 @@ export class SqliteXmasRepository implements IXmasRepository {
   readonly game: SqliteXmasGameRepository
   readonly connections: SqliteXmasConnectionsRepository
   readonly snowflakes: SqliteXmasSnowflakeRepository
+  readonly hints: SqliteXmasHintRepository
   readonly calendar: SqliteXmasCalendarRepository
   readonly terminal: SqliteXmasTerminalRepository
   readonly tags: SqliteXmasTagRepository
@@ -100,6 +102,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     this.game = new SqliteXmasGameRepository(db, now)
     this.connections = new SqliteXmasConnectionsRepository(db, now)
     this.snowflakes = new SqliteXmasSnowflakeRepository(db, now)
+    this.hints = new SqliteXmasHintRepository(db)
     this.calendar = new SqliteXmasCalendarRepository(db)
     this.terminal = new SqliteXmasTerminalRepository(db)
     this.tags = new SqliteXmasTagRepository(db, now)

@@ -1,3 +1,4 @@
+import HintsEditor from './HintsEditor'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
@@ -116,6 +117,7 @@ export default function PuzzlesPage() {
           Unlock shown on solving (optional)
           <textarea className={input} rows={3} maxLength={1000} value={form.unlock} onChange={(e) => setForm({ ...form, unlock: e.target.value })} />
         </label>
+        <HintsEditor game="words" id={form.date} />
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={form.rudyLies} onChange={(e) => setForm({ ...form, rudyLies: e.target.checked })} />
           Rudy lies once on this day

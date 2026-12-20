@@ -1,3 +1,4 @@
+import HintsEditor from './HintsEditor'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
@@ -153,6 +154,7 @@ export default function SnowflakesPage() {
           Unlock shown on solving (optional)
           <textarea className={input} rows={3} maxLength={1000} value={form.unlock} onChange={(e) => setForm({ ...form, unlock: e.target.value })} />
         </label>
+        <HintsEditor game="snowflakes" id={form.date} />
         <button className="py-2 rounded-lg bg-green-700 font-semibold">Save puzzle</button>
       </form>
       {message && <p role="status" className="text-amber-300">{message}</p>}

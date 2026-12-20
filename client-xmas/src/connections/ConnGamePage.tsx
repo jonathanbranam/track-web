@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import HintBox from '../HintBox'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type ConnPuzzle } from './api'
@@ -290,6 +291,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
         </>
       )}
       {puzzle.solvedBy.length > 0 && <p className="text-sm">Solved by: {puzzle.solvedBy.join(', ')}</p>}
+      {!trial && <HintBox game="connections" id={id} viewAs={viewAs} />}
     </div>
   )
 }

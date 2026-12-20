@@ -99,6 +99,8 @@ export const TABLE_NAMES = [
   'xmas_snowflake_finds',
   'xmas_snowflake_hints',
   'xmas_snowflake_seen',
+  'xmas_hints',
+  'xmas_hints_opened',
   'xmas_terminal',
   'xmas_finale_games',
   'xmas_finale_runs',
@@ -1773,6 +1775,28 @@ export const MIGRATIONS: Migration[] = [
     id: '0085_xmas_clue_opens_after_everyone',
     up: (db) => {
       db.exec('ALTER TABLE xmas_clues ADD COLUMN opens_after_everyone INTEGER NOT NULL DEFAULT 0')
+    },
+  },
+  {
+    // Easier mode hints: one ordered list per daily password (key: date), Connections
+    // grid (key: id) and Snowflake (key: date), and how many each player has opened.
+    id: '0086_xmas_hints',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_hints (
+          game  TEXT NOT NULL CHECK (game IN ('words', 'connections', 'snowflakes')),
+          key   TEXT NOT NULL,
+          hints TEXT NOT NULL DEFAULT '[]',
+          PRIMARY KEY (game, key)
+        );
+        CREATE TABLE xmas_hints_opened (
+          game    TEXT NOT NULL,
+          key     TEXT NOT NULL,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          opened  INTEGER NOT NULL DEFAULT 0,
+          PRIMARY KEY (game, key, user_id)
+        );
+      `)
     },
   },
 ]

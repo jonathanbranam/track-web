@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import HintBox from '../HintBox'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
 import { livePlay, trialPlay, type Puzzle } from './api'
@@ -187,6 +188,7 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
           ))}
         </div>
       )}
+      {!trial && <HintBox game="words" id={date} viewAs={viewAs} />}
     </div>
   )
 }

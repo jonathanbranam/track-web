@@ -1569,6 +1569,7 @@ export interface IXmasRepository {
   /** The Connections mini game. */
   readonly connections: IXmasConnectionsRepository
   readonly snowflakes: IXmasSnowflakeRepository
+  readonly hints: IXmasHintRepository
   /** The daily Word Guess and visit tracking. */
   readonly words: IXmasWordRepository
   /** The advent calendar's setting. */
@@ -1695,6 +1696,18 @@ export interface XmasSnowflakeFind {
 export interface XmasSnowflakeHint {
   date: string
   userId: number
+}
+
+export type XmasHintGame = 'words' | 'connections' | 'snowflakes'
+
+export interface IXmasHintRepository {
+  /** The ordered hint texts of one puzzle (empty when none). */
+  list(game: XmasHintGame, key: string): string[]
+  set(game: XmasHintGame, key: string, hints: string[]): void
+  /** How many of the list this player has opened. */
+  opened(game: XmasHintGame, key: string, userId: number): number
+  /** Opens the next one, up to `total`; returns the new count. */
+  openNext(game: XmasHintGame, key: string, userId: number, total: number): number
 }
 
 export interface IXmasSnowflakeRepository {

@@ -1,3 +1,4 @@
+import HintsEditor from './HintsEditor'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
@@ -159,6 +160,7 @@ export default function ConnectionsPage() {
           Unlock shown on solving (optional)
           <textarea className={input} rows={3} maxLength={1000} value={form.unlock} onChange={(e) => setForm({ ...form, unlock: e.target.value })} />
         </label>
+        <HintsEditor game="connections" id={form.id} />
         <label>
           Minutes to wait after 4 mistakes
           <input className={input} type="number" min={0} max={1440} required value={form.retryMinutes} onChange={(e) => setForm({ ...form, retryMinutes: Number(e.target.value) })} />
