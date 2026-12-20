@@ -1,6 +1,6 @@
 ---
 id: tw-5ppk
-title: "Xmas: check for a new version every 5 to 10 minutes, not every minute"
+title: "Xmas: check for a new version on a page change or return, with no timer for players"
 kind: chore
 created: 2026-12-20
 created_by: external:advisor/xmas
