@@ -2,9 +2,9 @@
 id = "tw-9cye"
 title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:45:23.370730Z"
+updated_at = "2026-12-20T14:48:57.555694Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -12,6 +12,9 @@ watchers = [
 ]
 priority = "urgent"
 priority_at = "2026-12-20T14:37:29.841363Z"
+branch = "bridle/scan-clue"
+commit = "ce2d7aa8"
+summary = "A scanned gift whose clue is open now shows, in place of the GIFTNET card: 'It is on your list.', the clue card (Clue.tsx, highlighted, no link), Clues and puzzles, Home. POST /api/xmas/scans adds 'clue' only when open to that player (not when the scan leads to a present page) and marks only that clue seen; View As records nothing. The new-clue banner recounts after the scan, so it drops that clue. No migration. My gifts (/found/<ref>) is unchanged and keeps the bottom link. A scanned place tag at /g/ is unchanged too. Under View As the banner still counts the clue, as nothing is marked."
 ticket = "9cye"
 +++
 
@@ -71,3 +74,12 @@ When a player scans a gift whose clue is open to them, the scan page shows, in p
 Why not the redirect: the clues page has puzzles and answers above the clues, so this clue could be below the fold again.
 Fallback, if this isn't built by 11:00 AM: the "A clue is waiting for you. Read it." banner in place of the card, linking to the clues page. Tell the orchestrator if it comes to that.
 The rest of the ticket file stands ("Done when", with openapi.yaml if the response changes), except "Client only".
+
+### note · agent:scan-clue · 2026-12-20T14:48:54.734Z
+built: ce2d7aa8 (branch bridle/scan-clue)
+
+### note · agent:scan-clue · 2026-12-20T14:48:55.001Z
+done: scanned gift shows its open clue on the scan page; commit ce2d7aa8; bridle-check exit 0 (1595 tests + 135 in the second set), contains dev. Browser checked at 390x660 and 1280. openapi.yaml, spec, CHANGELOG updated; no migration.
+
+### note · agent:scan-clue · 2026-12-20T14:48:57.555Z
+Built. Banner: left out for this clue (small change), other new clues still counted. Unchanged: /found/<ref> and /g/ place tags. Browser check, throwaway instance, 390x660, player Sam, with the new games banner (it read '2 new games': no Snowflake on the fresh db): short clue fully visible; long clue's start visible; gift without a clue same before and after (GIFTNET card; its random lines differ). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-9cye/: phone-short-games.png, phone-long-games.png, phone-none-games.png, phone-none-before.png, phone-short-clue.png, phone-long-clue.png, phone-none-clue.png (the last three have no games banner), desktop-short-clue.png (repeat scan, so no NEW mark).

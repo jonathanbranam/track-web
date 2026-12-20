@@ -637,3 +637,4 @@
 {"actor":"external:orchestrator","at":"2026-12-20T14:37:30.219012Z","from":"pending","task":"tw-9cye","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-20T14:37:30.269370Z","queue":"reprioritized"}
 {"actor":"agent:manager-24","at":"2026-12-20T14:44:14.561834Z","from":"open","task":"tw-9cye","to":"planned"}
+{"actor":"agent:scan-clue","at":"2026-12-20T14:48:54.734860Z","from":"claimed","task":"tw-9cye","to":"built"}
