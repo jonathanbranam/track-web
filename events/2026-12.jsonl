@@ -650,3 +650,4 @@
 {"actor":"external:orchestrator","at":"2026-12-20T17:44:25.234880Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-20T17:51:15.920169Z","queue":"reprioritized"}
 {"actor":"agent:manager-25","at":"2026-12-20T17:57:11.219489Z","from":"open","task":"tw-nfe7","to":"planned"}
+{"actor":"agent:everyone-clue","at":"2026-12-20T18:08:19.138Z","from":"claimed","task":"tw-nfe7","to":"built"}

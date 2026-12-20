@@ -2,14 +2,19 @@
 id = "tw-nfe7"
 title = "Xmas: a present clue can wait until every family player has solved a story puzzle"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T17:58:48.791540Z"
+updated_at = "2026-12-20T18:08:21.630733Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:everyone-clue",
 ]
+branch = "bridle/everyone-clue"
+commit = "c3fb63bcae6c4af08ca06fcfd3e9e67a2069a441"
+summary = """
+A present's clue can now wait until every family player (never the admin) has solved a story puzzle: opensAfter.everyone, a checkbox on Clues ("Wait until every player has solved it"), migration 0085 (additive column, default 0). The clue tag page that solves that puzzle shows "Clue pending" with who has and has not, refreshes every 5s (POST /api/xmas/clue-tags/:id/everyone, records no open), then shows the clue and box ID. Once all have solved it every player has it without scanning the box, labelled "From box <ID>"; the new-clue banner also rechecks on returning to the site. Clues without everyone are unchanged (tested).
+Choices worth knowing: the tag's own ELF line still shows above the pending box and is marked seen there, so write it without mentioning a box. The pending view appears only when the story puzzle's solution is that tag puzzle. An everyone clue with per-player texts only would leave players without a text on the pending view. Not changed: the home page's "open clues" line does not refresh on return, so it can trail the banner until a reload."""
 ticket = "nfe7"
 +++
 
@@ -69,3 +74,12 @@ RELEASED. The human, to advisor xmas, 2026-12-20, on the full sequence: "Yes app
 
 ### note · agent:everyone-clue · 2026-12-20T17:58:48.791Z
 Migration needed: yes. 0085_xmas_clue_opens_after_everyone: ALTER TABLE xmas_clues ADD COLUMN opens_after_everyone INTEGER NOT NULL DEFAULT 0. Additive, default = current behavior, no rebuild, no row changes. Carrying on.
+
+### note · agent:everyone-clue · 2026-12-20T18:08:19.138Z
+built: c3fb63bcae6c4af08ca06fcfd3e9e67a2069a441 (branch bridle/everyone-clue)
+
+### note · agent:everyone-clue · 2026-12-20T18:08:19.424Z
+done: tw-nfe7 built; c3fb63bcae6c4af08ca06fcfd3e9e67a2069a441 on bridle/everyone-clue (contains dev 27313396). scripts/bridle-check.sh exit 0: 1622 tests in 151 files, plus 135 in 20. Migration 0085 additive (opens_after_everyone, default 0). Browser, throwaway, admin + 6 players at 390 and 1280: ticked and saved the setting on Clues (kept on reopen); box scan before looked ordinary; pending page listed names and updated by itself; admin-marked 3 then last scan changed an open page to the clue with its box ID; return-to-site banner appeared (visibilitychange fired by script), none after viewing on the wreath page; box scan after shows the clue; admin card shows who is missing. Note: keep the wreath tag's ELF message free of box mentions, it shows above 'Clue pending'. Screenshots in screenshots/tw-nfe7, named on the thread. Still to do by you/advisor: tell advisor/gift-puzzle (--project notes) when on preview; the production human go.
+
+### note · agent:everyone-clue · 2026-12-20T18:08:21.630Z
+Browser check on a throwaway instance (ports 3187/6187, own database, since stopped and deleted), admin plus six players. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-nfe7/: 01-03 admin form and card, 04 box scan before, 05-07 pending and self-update, 08-09 box scan after the wreath and before open, 10-11 one missing (admin marks), 12-13 last scan and open page changing, 14 no banner after viewing, 15-16 return banner and hunt, 17-19 banner then none after the wreath, 20 box scan after, 21 admin card open. The return to the site was simulated by firing visibilitychange.
