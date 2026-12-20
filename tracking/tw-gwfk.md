@@ -2,11 +2,14 @@
 id = "tw-gwfk"
 title = "Xmas finale: restore progress on the TV, with ELF and Rudy reacting"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-18T22:35:02.770Z"
-updated_at = "2026-12-20T13:53:03.165805Z"
+updated_at = "2026-12-20T13:54:38.594497Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:restore-bar",
+]
 ticket = "gwfk"
 +++
 

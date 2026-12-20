@@ -7,3 +7,8 @@ claimed_at = "2026-10-04T13:47:30.738Z"
 task = "tw-xpvp"
 claimed_by = "agent:decoder"
 claimed_at = "2026-12-20T13:40:36.202011Z"
+
+[[claim]]
+task = "tw-gwfk"
+claimed_by = "agent:restore-bar"
+claimed_at = "2026-12-20T13:54:38.594497Z"
