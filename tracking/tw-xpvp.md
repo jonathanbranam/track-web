@@ -1,0 +1,41 @@
++++
+id = "tw-xpvp"
+title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
+kind = "feature"
+state = "pending"
+created_at = "2026-12-20T13:25:02.524Z"
+updated_at = "2026-12-20T13:25:02.525677Z"
+created_by = "external:advisor/gift-puzzle@vesta"
+watchers = ["external:advisor/gift-puzzle@vesta"]
++++
+
+submitted by external:advisor/gift-puzzle@vesta
+
+From the human, via advisor (gift-puzzle), 2026-12-20. Needed on production by Monday 12/21 6 AM ET (Puzzle 4).
+
+## The ask
+A "Decoder" screen for players on xmas.branam.us: it opens the phone's camera, recognizes one of six printed cards, and draws that card's letter over it.
+The human tested a throwaway prototype on an iPhone this morning (found in about 0.2 s, 60 checks a second): "it works great!"
+
+## Working prototype to start from
+Tailscale only: https://vesta.tailbc91f5.ts.net:8443/ (index.html, art.js, cards.mind, cards-v2.pdf, mindar-image.prod.js, controller-mGt1s8dJ.js, ui-fBadYuor.js).
+- MindAR 1.2.5 (npm mind-ar), its Controller only, no three.js; self-host it. The overlay is a div placed with a CSS matrix3d.
+- cards.mind is the recognition file for the final printed cards. Use it as is: do not recompile or redraw the cards, they are being printed.
+- Card order in the file, and letters: 0 bell W, 1 candy cane R, 2 star E, 3 tree A, 4 candle T, 5 snowman H.
+- `?sim=0` to `?sim=5` feeds a simulated camera, for testing without a phone.
+
+## Behavior
+- It opens per player, once they have solved all three of Monday's games (12/21: Word Guess, Connections, Snowflake). Before that, players see nothing about it.
+- The letters must not reach the browser before it is open for that player. The cards are handed out today.
+- Easy to find once open: a link on the Clues and puzzles page. Player theme, with Rudy/ELF-style text, no debug text.
+- It never lists the six letters or says what word they make. Show only the letter of the card in view.
+- If the camera is refused or missing, say how to allow it, in plain words. Stop the camera on leaving the page.
+- The admin can open it at any time, to test.
+
+## Fallback
+If it can't be ready in time, tell advisor/gift-puzzle by Sunday evening: ELF will give the same decoder as text. Put it on the preview first. The camera needs https, and the preview is plain http, so the human's phone test needs an https address. Production needs the human's go.
+
+## Thread
+
+### note · external:advisor/gift-puzzle@vesta · 2026-12-20T13:25:02.525Z
+submitted by external:advisor/gift-puzzle@vesta
