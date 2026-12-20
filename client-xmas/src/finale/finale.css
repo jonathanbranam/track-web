@@ -62,6 +62,9 @@
 .tv:has(.tv-question) footer { display: none; }
 .tv:has(.tv-question) .tv-title { font-size: 1.5em; }
 .tv-choices-many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* The right order reads down one column, then down the other. */
+.tv-order { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; width: min(100%, 24em); }
+.tv-order.tv-order-many { width: 100%; }
 /* The question and its choices, fitted to what is left under the title. */
 .tv-round {
   flex: 1;

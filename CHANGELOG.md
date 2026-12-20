@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale quiz: put-in-order questions, with partial points; a quiz may mix them with choice questions (tw-cqju).
 - Xmas finale (tw-gwfk, tw-xaem): "SYSTEM RESTORE n%" on the TV and phones, with ELF's and Rudy's lines in four bands, a finale screen between games, and a 20 second ending. Games count towards it unless `counts: false`. While the finale is on the TV no longer falls back to the status board (only when the Remote asks, marked "THE FINALE IS ON"), and a game ended early stays on the TV as "Game over" with the scores so far. Also: removing an answered puzzle from a puzzle step no longer breaks its screens. No migration.
 - Xmas (tw-xpvp): the Decoder. A player who has solved all three of the Dec 21 games gets a link on Clues and puzzles to a camera screen that draws each printed card's letter over it; the letters stay on the server.
 - Xmas finale (tw-y53p): a `puzzle` step for things done in the room: one or more puzzles, each under a Christmas symbol, solved by a code typed on a phone, a scan or the Remote's button, with hints. No migration.
@@ -81,6 +82,7 @@
 
 ### Fixed
 
+- Xmas finale TV: no ELF or Rudy reaction line under a solved game once the system is restored (tw-gwfk).
 - Xmas: "Type a code" takes the box code written on a present, for players with Typing codes on, and opens that present's page (tw-3ba4).
 - Xmas (tw-dsq5): an open page reloads itself after a release or a new game day when nothing would be interrupted, else shows "New version, tap to refresh"; the Terminal reloads by itself outside finale games, the admin only gets the bar. New `GET /api/xmas/day`; Caddy sends `Cache-Control: no-cache` for the entry page. Pages already open when this ships need one reload by hand.
 - Xmas GIFTNET Terminal: a clue's text leaves the Clues panel once every family member has solved every story puzzle it is linked to, and older clues move up (tw-q2d4).

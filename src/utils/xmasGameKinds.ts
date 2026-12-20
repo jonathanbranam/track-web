@@ -21,17 +21,33 @@ const questions = <T extends z.ZodTypeAny>(question: T) =>
 
 const none = z.object({}).strict()
 
-const quiz = z
+const choiceQuestion = z
+  .object({ text: prompt, choices, correct: z.number().int().min(0) })
+  .strict()
+  .refine((q) => q.correct < q.choices.length, { message: 'is not one of the choices', path: ['correct'] })
+
+// Put in order: `items` are in their right order.
+const orderQuestion = z
   .object({
-    questions: questions(
-      z
-        .object({ text: prompt, choices, correct: z.number().int().min(0) })
-        .strict()
-        .refine((q) => q.correct < q.choices.length, { message: 'is not one of the choices', path: ['correct'] })
-    ),
-    timeLimitSeconds,
+    text: prompt,
+    items: z
+      .array(z.string().trim().min(1).max(100))
+      .min(3, 'needs at least 3 items')
+      .max(8, 'takes at most 8 items')
+      .refine((all) => new Set(all.map((i) => i.toLowerCase())).size === all.length, 'items must differ'),
   })
   .strict()
+
+// A quiz question is one or the other; `items` says which, so that an error names its field.
+const quizQuestion = z.unknown().transform((q, ctx) => {
+  const schema = q && typeof q === 'object' && 'items' in q ? orderQuestion : choiceQuestion
+  const result = schema.safeParse(q)
+  if (result.success) return result.data
+  result.error.issues.forEach((issue) => ctx.addIssue(issue))
+  return z.NEVER
+})
+
+const quiz = z.object({ questions: questions(quizQuestion), timeLimitSeconds }).strict()
 
 const howWell = (family: XmasPlayer[]) =>
   z

@@ -52,7 +52,8 @@ export default function TvFinale({ screen, offline }: { screen: TvScreen; offlin
       <footer />
       {inGame && restore && (
         <div className="tv-restore-edge">
-          {finale.solved && (
+          {/* Once restored, ELF and Rudy have had their last words. */}
+          {finale.solved && restore.percent < 100 && (
             <p className={`restore-say restore-say-${restore.reacts}`} role="status">
               {restore.reacts === 'elf' ? restore.elfName : 'RUDY'}: {restore[restore.reacts]}
             </p>

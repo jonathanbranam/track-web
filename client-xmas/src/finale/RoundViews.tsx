@@ -1,6 +1,7 @@
 // The quiz and "how well do you know" on the TV and the phones; what `data` holds
 // is src/utils/xmasFinaleRounds.ts.
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import DragOrder from '../order/DragOrder'
 import type { PhoneProps, TvProps } from './kinds'
 
 interface Score {
@@ -27,6 +28,18 @@ interface Question {
 
 type Asked = Extract<RoundData, { phase: 'pick' | 'answer' | 'guess' }>
 type Revealed = Extract<RoundData, { phase: 'reveal' }>
+
+// A question answered by putting items in order (`choices` is then empty).
+type OrderAsked = Question & { phase: 'answer'; secondsLeft: number | null; items: string[] }
+type OrderRevealed = Question & { phase: 'reveal'; right: string[] }
+
+type OrderTvData =
+  | (OrderAsked & { players: { name: string; answered: boolean }[] })
+  | (OrderRevealed & { fullyRight: number; scores: Score[] })
+
+type OrderPhoneData =
+  | (OrderAsked & { canAnswer: boolean; mine: string[] | null })
+  | (OrderRevealed & { mine: string[] | null; inOrder: number; points: number })
 
 type TvData =
   | Extract<RoundData, { phase: 'final' }>
@@ -65,6 +78,7 @@ export function useFit() {
 export function RoundTv({ data }: TvProps) {
   const d = data as TvData
   const fit = useFit()
+  if ('items' in (data as object) || 'right' in (data as object)) return <OrderRoundTv d={data as OrderTvData} />
   if (d.phase === 'final') {
     return (
       <>
@@ -115,17 +129,59 @@ export function RoundTv({ data }: TvProps) {
       {d.phase === 'reveal' && 'scores' in d && (
         <p className="tv-scores">{d.scores.map((s) => <span key={s.name}>{s.name} {s.points}</span>)}</p>
       )}
-      {d.phase !== 'reveal' && 'players' in d && (
-        <div className="tv-waiting">
-          <ul className="tv-chips">
-            {d.players.map((p) => (
-              <li key={p.name} className={p.answered ? 'tv-chip-in' : ''}>
-                {p.name} {p.answered ? 'IN' : '...'}
-              </li>
+      {d.phase !== 'reveal' && 'players' in d && <Waiting players={d.players} secondsLeft={d.secondsLeft} />}
+    </div>
+  )
+}
+
+function Waiting({ players, secondsLeft }: { players: { name: string; answered: boolean }[]; secondsLeft: number | null }) {
+  return (
+    <div className="tv-waiting">
+      <ul className="tv-chips">
+        {players.map((p) => (
+          <li key={p.name} className={p.answered ? 'tv-chip-in' : ''}>
+            {p.name} {p.answered ? 'IN' : '...'}
+          </li>
+        ))}
+      </ul>
+      {secondsLeft !== null && <span className="tv-clock">{secondsLeft}s</span>}
+    </div>
+  )
+}
+
+// The items mixed while the question runs, numbered in their right order after it.
+function OrderRoundTv({ d }: { d: OrderTvData }) {
+  const fit = useFit()
+  const many = (items: string[]) => (items.length > 4 ? ' tv-order-many' : '')
+  return (
+    <div className="tv-round" ref={fit}>
+      <p className="tv-muted">
+        Question {d.number} of {d.total}
+      </p>
+      <p className="tv-question">{d.question}</p>
+      <p className="tv-doing" role="status">
+        {d.phase === 'answer' ? 'Put these in order on your phone' : `The right order. Fully right: ${d.fullyRight}`}
+      </p>
+      {d.phase === 'answer' ? (
+        <>
+          <ul className="tv-choices">
+            {d.items.map((item) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
-          {d.secondsLeft !== null && <span className="tv-clock">{d.secondsLeft}s</span>}
-        </div>
+          <Waiting players={d.players} secondsLeft={d.secondsLeft} />
+        </>
+      ) : (
+        <>
+          <ol className={`tv-choices tv-order${many(d.right)}`} style={{ gridTemplateRows: `repeat(${d.right.length > 4 ? Math.ceil(d.right.length / 2) : d.right.length}, auto)` }}>
+            {d.right.map((item, i) => (
+              <li key={item} className="tv-right">
+                {i + 1}. {item}
+              </li>
+            ))}
+          </ol>
+          <p className="tv-scores">{d.scores.map((s) => <span key={s.name}>{s.name} {s.points}</span>)}</p>
+        </>
       )}
     </div>
   )
@@ -133,6 +189,9 @@ export function RoundTv({ data }: TvProps) {
 
 export function RoundPhone({ data, send, busy }: PhoneProps) {
   const d = data as PhoneData
+  if ('items' in (data as object) || 'right' in (data as object)) {
+    return <OrderRoundPhone d={data as OrderPhoneData} send={send} busy={busy} />
+  }
   if (d.phase === 'final') {
     return (
       <ol className="flex flex-col gap-2 text-left text-xl">
@@ -194,5 +253,67 @@ export function RoundPhone({ data, send, busy }: PhoneProps) {
         ))}
       </ul>
     </>
+  )
+}
+
+function OrderRoundPhone({ d, send, busy }: { d: OrderPhoneData; send: PhoneProps['send']; busy: boolean }) {
+  // An item's id is where it was in the list given, which is what is sent back.
+  // The page is kept through a step's polls, so the player's arranging stays.
+  const [order, setOrder] = useState(() => (d.phase === 'answer' ? d.items.map((name, i) => ({ id: String(i), name })) : []))
+  const head = (
+    <>
+      <p className="text-sm text-gray-400">
+        Question {d.number} of {d.total}
+        {d.phase === 'answer' && d.secondsLeft !== null && ` - ${d.secondsLeft}s left`}
+      </p>
+      <p className="text-xl font-semibold break-words">{d.question}</p>
+    </>
+  )
+  if (d.phase === 'reveal') {
+    const line = !d.mine
+      ? 'You missed this one.'
+      : d.inOrder === d.right.length
+        ? 'All in order! A point for you.'
+        : `${d.inOrder} of ${d.right.length} in order: ${points(d.points)}.`
+    return (
+      <>
+        {head}
+        <p role="status" className="font-bold text-amber-300">{line}</p>
+        <OrderList title="The right order" items={d.right} />
+        {d.mine && <OrderList title="Your order" items={d.mine} />}
+      </>
+    )
+  }
+  const open = d.canAnswer && d.mine === null
+  return (
+    <>
+      {head}
+      <p role="status" className="font-bold text-amber-300">
+        {d.mine ? 'Locked in. Look at the TV.' : open ? 'Put these in order, then send.' : 'Look at the TV.'}
+      </p>
+      <div className="text-left">
+        <DragOrder items={d.mine ? d.mine.map((name) => ({ id: name, name })) : order} onChange={setOrder} disabled={busy || !open} />
+      </div>
+      {open && (
+        <button type="button" className="rounded-xl bg-red-700 py-4 text-xl font-bold text-white disabled:opacity-50" disabled={busy} onClick={() => send(order.map((i) => i.id).join(','))}>
+          Send my order
+        </button>
+      )}
+    </>
+  )
+}
+
+function OrderList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <section className="text-left">
+      <h2 className="text-sm text-gray-400">{title}</h2>
+      <ol className="flex flex-col gap-2">
+        {items.map((item, i) => (
+          <li key={item} className="rounded-xl border-2 border-gray-600 bg-gray-800 px-3 py-2 text-lg break-words">
+            {i + 1}. {item}
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

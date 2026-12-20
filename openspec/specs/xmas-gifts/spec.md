@@ -1295,7 +1295,8 @@ through `/api/xmas/admin/finale`. Each has a kind (`message`, `roll-call`, `quiz
 default. The same kind MAY appear any number of times, each with its own
 progress. Settings SHALL be checked by kind and refused with a message naming
 what is wrong: `message` and `roll-call` take none; `quiz` takes 1-100
-questions, each with 2-10 different choices and the index of the right one;
+questions, each either with 2-10 different choices and the index of the right
+one, or with 3-8 different items in their right order;
 `how-well` takes questions each with 2-10 choices and a subject that is one
 family player or everybody, one game mixing both. Both MAY set a time limit. The
 admin read of a `how-well` game SHALL say how many questions each player is the
@@ -1405,6 +1406,27 @@ set) is up, an answer up to 1.5 seconds late still counting; the admin SHALL be
 able to end it early or add 30 seconds. The admin SHALL move on from a reveal.
 After the last one the TV and phones SHALL show the leaderboard and the game is
 solved. A game finished early SHALL count only revealed questions.
+
+A quiz MAY mix choice questions with put-in-order questions. For the latter
+each player SHALL be given the items shuffled, never already in the right
+order, SHALL order them (by dragging or with up and down buttons) and send the
+order once; an order not sent when the round ends counts as no answer. The TV
+SHALL show the items shuffled while the question runs, and at the reveal the
+right order, how many players got it fully right and the scores; each phone
+then shows how its own order did. An order SHALL score the share of one point
+given by the largest set of items that are in the right order relative to each
+other (the longest increasing subsequence), to two decimals; a set of one item
+is no match and scores nothing. "Right" anywhere else means fully right. Until
+the reveal, neither the right order nor anything that gives it away SHALL be
+sent to the TV or any phone.
+
+#### Scenario: One item out of place
+- **WHEN** a player sends 1 2 5 3 4 for five items
+- **THEN** that order scores 0.8 and is not counted as fully right
+
+#### Scenario: Reversed
+- **WHEN** a player sends 5 4 3 2 1
+- **THEN** that order scores 0
 
 #### Scenario: A missing player
 - **WHEN** a player never answers and the admin ends the round
@@ -1576,7 +1598,8 @@ system is restored, and at most 99 until then.
 
 The TV SHALL show "SYSTEM RESTORE n%": large on the finale screen (with the title
 of the last thing solved and a line each from ELF and Rudy), and as a thin bar at
-the edge during a game, with a line from one of them once it is solved. The
+the edge during a game, with a line from one of them once it is solved, unless
+the system is restored: then no reaction line shows. The
 phones' page SHALL show the bar. The lines and colors SHALL follow four bands, 0
 to 24, 25 to 49, 50 to 74 and 75 to 99, from Rudy's red to ELF's green. Neither
 the list of games nor how many it has SHALL be sent to the TV or a player.

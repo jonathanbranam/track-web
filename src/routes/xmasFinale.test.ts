@@ -13,6 +13,7 @@ import { createXmasRouter, createXmasThemeRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
 import { createAuthMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
+import { inOrderCount } from '../utils/xmasFinaleRounds'
 
 const ADMIN = '/api/xmas/admin/finale'
 const GAMES = `${ADMIN}/games`
@@ -114,6 +115,10 @@ describe('the finale', () => {
       [q({ correct: 0, choices: ['a'] }), 'at least 2'],
       [q({ correct: 0, choices: eleven }), 'at most 10'],
       [q({ correct: 0, choices: ['a', 'A'] }), 'differ'],
+      [{ kind: 'quiz', title: 'Q', settings: { questions: [{ text: 'x', items: ['a', 'b'] }] } }, 'at least 3'],
+      [{ kind: 'quiz', title: 'Q', settings: { questions: [{ text: 'x', items: [...'abcdefghi'] }] } }, 'at most 8'],
+      [{ kind: 'quiz', title: 'Q', settings: { questions: [{ text: 'x', items: ['a', 'A', 'b'] }] } }, 'items must differ'],
+      [q({ items: ['a', 'b', 'c'] }), 'settings.questions.0'],
       [how({}), 'settings.questions.0.subject'],
       [how({ subject: 1 }), 'not a family player'],
       [how({ subject: 'Sam' }), 'userId'],
@@ -540,6 +545,89 @@ describe('the finale', () => {
     await advance(game.id) // Sam never guesses
     expect((await tv()).data).toMatchObject({ phase: 'reveal', answer: 0, answers: [{ name: 'Sam', choice: null }] })
     expect(points((await tv()).data)).toEqual([['Kit', 0], ['Sam', 0]])
+  })
+
+  // ── Putting in order ──
+
+  // Named so that no name turns up anywhere else in a response.
+  const items = ['uno', 'dos', 'tres', 'quatro', 'cinco']
+  const sorting = { text: 'Count up', items }
+  // Sends the items in this order, as places in the right one: [0, 1, 2, 4, 3].
+  const put = async (places: number[], cookie = sam) => {
+    const view = await phone(cookie)
+    const value = places.map((p) => view.data.items.indexOf(items[p])).join(',')
+    return send('POST', PLAY, { gameId: view.gameId, run: view.run, step: view.step, value }, { Cookie: cookie })
+  }
+
+  it('scores an order by the longest run of items in order relative to each other', () => {
+    expect([[0, 1, 2, 3, 4], [0, 1, 4, 2, 3], [1, 0, 2, 3, 4], [4, 3, 2, 1, 0]].map(inOrderCount)).toEqual([5, 4, 4, 0])
+  })
+
+  it('plays a quiz of both kinds of question, with partial points and none for no order sent', async () => {
+    const game = await create({ kind: 'quiz', title: 'Mixed', settings: { questions: [sorting, questions[0], sorting] } })
+    await turn(true)
+    await act(game.id, 'start')
+
+    const asked = await phone()
+    expect([...asked.data.items].sort()).toEqual([...items].sort())
+    for (const bad of ['0', '0,1,2,3', '0,0,1,2,3', '0,1,2,3,5']) {
+      await send('POST', PLAY, { gameId: asked.gameId, run: asked.run, step: asked.step, value: bad }, { Cookie: sam })
+    }
+    expect((await phone()).data.mine).toBeNull()
+    await put([0, 1, 4, 2, 3])
+    await put([0, 1, 2, 3, 4]) // the first one stands
+    expect((await phone()).data.mine).toEqual(['uno', 'dos', 'cinco', 'tres', 'quatro'])
+
+    // Nothing before the reveal holds the right order or says how anyone did.
+    for (const seen of [await tv(), await phone(), await phone(kit())]) {
+      for (const key of ['right', 'answer', 'fullyRight', 'inOrder', 'points', 'scores']) expect(seen.data).not.toHaveProperty(key)
+      expect(seen.data.items).not.toEqual(items)
+    }
+
+    await put([4, 3, 2, 1, 0], kit())
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', right: items, fullyRight: 0 })
+    expect(points((await tv()).data)).toEqual([['Sam', 0.8], ['Kit', 0]])
+    expect((await phone()).data).toMatchObject({ right: items, inOrder: 4, points: 0.8 })
+    expect((await phone(kit())).data).toMatchObject({ inOrder: 0, points: 0 })
+
+    await advance(game.id)
+    await both(1, 0)
+    expect(points((await tv()).data)).toEqual([['Sam', 1.8], ['Kit', 0]])
+
+    // The Remote ends the round with only Kit's order in.
+    await advance(game.id)
+    await put([0, 1, 2, 3, 4], kit())
+    await advance(game.id)
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', fullyRight: 1 })
+    expect((await phone()).data).toMatchObject({ mine: null, points: 0 })
+    expect(points((await tv()).data)).toEqual([['Sam', 1.8], ['Kit', 1]])
+  })
+
+  it('never gives a screen the items already in the right order', async () => {
+    const up = items.slice(0, 3)
+    const game = await create({ kind: 'quiz', title: 'Order', settings: { questions: Array(30).fill({ text: 'Up', items: up }) } })
+    await turn(true)
+    await act(game.id, 'start')
+    for (let i = 0; i < 30; i++) {
+      for (const seen of [await tv(), await phone(), await phone(kit())]) expect(seen.data.items).not.toEqual(up)
+      await advance(game.id)
+      await advance(game.id)
+    }
+  })
+
+  it('counts no unrevealed order when a quiz is finished or ended early', async () => {
+    const game = await create({ kind: 'quiz', title: 'Order', settings: { questions: [sorting] } })
+    await turn(true)
+    await act(game.id, 'start')
+    await put([0, 1, 2, 3, 4])
+    await act(game.id, 'finish')
+    expect(points((await tv()).data)).toEqual([['Kit', 0], ['Sam', 0]])
+
+    await new Promise((r) => setTimeout(r, 2))
+    await act(game.id, 'restart')
+    await put([0, 1, 2, 3, 4])
+    await act(game.id, 'end')
+    for (const seen of [await tv(), await phone()]) expect(seen.data).toEqual({ scores: null })
   })
 
   it('keeps unrevealed answers out of the scores when finished early', async () => {
