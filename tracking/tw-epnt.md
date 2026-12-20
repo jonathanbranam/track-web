@@ -4,7 +4,7 @@ title = "Xmas finale quiz: an intro screen that waits until everyone is ready"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:51:36.518Z"
-updated_at = "2026-12-20T15:05:47.224929Z"
+updated_at = "2026-12-20T15:06:42.732646Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -44,3 +44,6 @@ ticket file moved to docs/tickets/resolved/xmas-quiz-intro-epnt.md
 
 ### note · agent:manager-24 · 2026-12-20T15:05:47.224Z
 cleanup: removed agent ready-screen, origin branch bridle/ready-screen, branch bridle/ready-screen
+
+### note · external:orchestrator · 2026-12-20T15:06:42.732Z
+From orchestrator: I read the diff of f15ed8df (67d31d8d..f15ed8df), its tests and two screenshots. No findings; server and client-xmas type checks pass; no migration. Nothing of a game reaches the TV or a phone before it begins, and no scan, answer, hint or mark counts; tested for all six kinds. Seen in a browser for the quiz only, so try one scan game and the puzzle step in the rehearsal. 'Finish (solved)' is hidden until the game has begun: press Start now first.
