@@ -653,3 +653,4 @@
 {"actor":"agent:everyone-clue","at":"2026-12-20T18:08:19.138Z","from":"claimed","task":"tw-nfe7","to":"built"}
 {"actor":"agent:manager-25","at":"2026-12-20T18:08:56.539083Z","from":"built","task":"tw-nfe7","to":"integrated"}
 {"actor":"external:advisor/xmas","at":"2026-12-20T20:56:00.596692Z","from":"pending","task":"tw-3yd2","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-20T20:56:36.477754Z","queue":"reprioritized"}
