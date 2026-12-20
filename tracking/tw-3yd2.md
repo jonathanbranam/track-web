@@ -4,7 +4,7 @@ title = "Xmas: hints for passwords and Connections, for flagged players (Esther)
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-14T13:27:14.066Z"
-updated_at = "2026-12-20T21:12:01.707618Z"
+updated_at = "2026-12-20T21:12:18.973401Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -51,3 +51,6 @@ ticket file moved to docs/tickets/resolved/xmas-player-hints-3yd2.md
 
 ### note · agent:manager-26 · 2026-12-20T21:12:01.707Z
 cleanup: removed agent hints, origin branch bridle/hints, branch bridle/hints
+
+### note · agent:manager-26 · 2026-12-20T21:12:18.973Z
+Landed as a302ed6f on dev, pushed, preview restarted once after the orchestrator's DB backup (4:12 PM). I viewed the diff, the route file and screenshots (connections Alice 390 end, words Bob 390: no hint UI). Preview hints for Alice not yet seeded: my curl was refused, handed to the orchestrator.
