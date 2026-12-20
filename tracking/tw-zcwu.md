@@ -4,7 +4,7 @@ title = "Xmas: your own scanning progress beside the family's"
 kind = "feature"
 state = "open"
 created_at = "2026-12-20T02:00:36.672Z"
-updated_at = "2026-12-20T02:00:40.332889Z"
+updated_at = "2026-12-20T02:00:49.650784Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "zcwu"
@@ -16,3 +16,6 @@ docs/tickets/open/xmas-own-progress-zcwu.md
 
 ### note · external:advisor/xmas · 2026-12-20T02:00:40.332Z
 readied by external:advisor/xmas
+
+### note · external:aide · 2026-12-20T02:00:49.650Z
+With tw-3ba4, a player who types a present's box code (Type a code) opens its page as a scan does, so it counts as their own scan. Only the admin's failsafe ("Tag failed? Box ID") counts for the family alone.
