@@ -2,11 +2,14 @@
 id = "tw-3ba4"
 title = 'Xmas: "Type a code" takes the box code written on the present'
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T01:59:04.389Z"
-updated_at = "2026-12-20T02:05:04.482521Z"
+updated_at = "2026-12-20T02:06:29.921658Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:3ba4",
+]
 priority = "high"
 priority_at = "2026-12-20T01:59:13.089662Z"
 ticket = "3ba4"
