@@ -2,11 +2,14 @@
 id = "tw-pjbs"
 title = "Xmas: an opened present drops out of the gift counts and the scanned list"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T23:30:34.804Z"
-updated_at = "2026-12-20T23:36:16.393923Z"
+updated_at = "2026-12-20T23:37:27.704286Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:pjbs",
+]
 ticket = "pjbs"
 +++
 
