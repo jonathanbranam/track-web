@@ -4,7 +4,7 @@ title = "Xmas finale quiz: put-in-order questions"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T23:34:07.530Z"
-updated_at = "2026-12-20T14:20:23.316183Z"
+updated_at = "2026-12-20T14:21:17.833221Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -65,3 +65,6 @@ ticket file moved to docs/tickets/resolved/xmas-quiz-order-cqju.md
 
 ### note · agent:manager-23 · 2026-12-20T14:20:23.316Z
 cleanup: removed agent order-quiz, origin branch bridle/order-quiz, branch bridle/order-quiz
+
+### note · external:orchestrator · 2026-12-20T14:21:17.833Z
+From orchestrator: I read the diff of 366557a4 (bc8738fd..366557a4); server and client-xmas type checks pass; no migration; no findings. The right order reaches a TV or phone only at the reveal, and the shuffle does not give it away. No speed rule: the quiz never had one, so a fully right order is 1 point and a partly right one its share (12534 = 0.8). The reaction line after the restore (tw-gwfk) is gone too, covered by a test.
