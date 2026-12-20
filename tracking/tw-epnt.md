@@ -2,11 +2,14 @@
 id = "tw-epnt"
 title = "Xmas finale quiz: an intro screen that waits until everyone is ready"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T13:51:36.518Z"
-updated_at = "2026-12-20T14:58:09.919343Z"
+updated_at = "2026-12-20T14:59:17.382575Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:ready-screen",
+]
 ticket = "epnt"
 +++
 
