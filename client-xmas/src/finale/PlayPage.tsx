@@ -3,7 +3,9 @@ import { Navigate } from 'react-router-dom'
 import CodeForm from '../player/CodeForm'
 import { usePolled } from '../player/poll'
 import { getPlay, sendAction, type PlayView } from './api'
+import { OverPhone, type OverData } from './GameOver'
 import { KIND_VIEWS } from './kinds'
+import RestoreBar from './RestoreBar'
 
 const WATCHING_MS = 10_000
 const PLAYING_MS = 2_000
@@ -19,7 +21,7 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
     async () => {
       const view = await getPlay()
       // Slower while there is nothing to do, but soon enough to catch the next game.
-      setMs(view?.screen === 'game' && !view.solved ? PLAYING_MS : WATCHING_MS / 2)
+      setMs(view?.screen === 'game' && !view.solved && !view.over ? PLAYING_MS : WATCHING_MS / 2)
       return view
     },
     `${round}:${ms}`,
@@ -44,10 +46,15 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   const Game = data.screen === 'game' ? KIND_VIEWS[data.kind]?.Phone : undefined
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
+      <RestoreBar percent={data.restore.percent} band={data.restore.band} />
       {data.screen === 'game' && Game ? (
         <>
           <h1 className="text-2xl font-bold">{data.title}</h1>
-          <Game key={`${data.gameId}:${data.run}:${data.step}`} data={data.data} solved={data.solved} busy={busy} send={(value) => send(data, value)} />
+          {data.over ? (
+            <OverPhone data={data.data as OverData} />
+          ) : (
+            <Game key={`${data.gameId}:${data.run}:${data.step}`} data={data.data} solved={data.solved} busy={busy} send={(value) => send(data, value)} />
+          )}
         </>
       ) : (
         <p className="py-12 text-2xl font-bold">Look at the TV.</p>

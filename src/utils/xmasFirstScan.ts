@@ -57,6 +57,7 @@ function view(ctx: PlayContext) {
 export const firstScanKind: FinaleKind = {
   tv: view,
   player: view,
+  scoresSoFar: (ctx) => (ctx.all.some((a) => a.value === FOUND) ? scores(ctx) : null),
   scans: {
     // A single puzzle is solved by its winner, and others still hear who it was.
     afterSolved: true,

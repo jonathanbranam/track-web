@@ -573,7 +573,7 @@ On a day the admin turns it on, one tile in one of a player's first three guesse
 - **THEN** the tile shows its true mark and is ringed
 
 ### Requirement: Editable taunts
-Rudy's lines in Word Guess, Connections and Snowflake SHALL be content the admin (user 1, session cookie or API token) reads and replaces as one document with `GET|PUT /api/xmas/admin/taunts`. Each entry is an ordered set of 1 to 30 lines of 1 to 200 characters, and the game shows one of the set's lines. Word Guess has a set for each number of guesses used (before the first, then after 1 to 5), one when solved and one when locked. Connections has a set for each mistake (first to fourth), and one each for Rudy reorganizing the grid, a solved grid and four mistakes. Snowflake has a set for a refused word and one for a solve; a document without them SHALL be accepted and takes the built-in lines. A document that is incomplete or has other keys SHALL be refused. With nothing loaded, both games SHALL show the built-in lines. Lines MAY change at any time, also after players have guessed; a game shows the new ones the next time it hears from the server. A reload need not show the same line. A trial game shows the same lines. The play-history reset SHALL NOT remove them.
+Rudy's lines in Word Guess, Connections and Snowflake, and ELF's and Rudy's in the finale, SHALL be content the admin (user 1, session cookie or API token) reads and replaces as one document with `GET|PUT /api/xmas/admin/taunts`. Each entry is an ordered set of 1 to 30 lines of 1 to 200 characters, and the game shows one of the set's lines. Word Guess has a set for each number of guesses used (before the first, then after 1 to 5), one when solved and one when locked. Connections has a set for each mistake (first to fourth), and one each for Rudy reorganizing the grid, a solved grid and four mistakes. Snowflake has a set for a refused word and one for a solve; a document without them SHALL be accepted and takes the built-in lines. The finale (`restore`) has ELF's and Rudy's sets for each of four bands of the restore progress, optional in the same way; `{ai}` and `{system}` stand for the names. A document that is incomplete or has other keys SHALL be refused. With nothing loaded, both games SHALL show the built-in lines. Lines MAY change at any time, also after players have guessed; a game shows the new ones the next time it hears from the server. A reload need not show the same line. A trial game shows the same lines. The play-history reset SHALL NOT remove them.
 
 #### Scenario: Nothing loaded
 - **WHEN** no document has been loaded
@@ -1315,7 +1315,8 @@ subject of. A running game SHALL NOT be deleted or have its settings changed.
 
 The finale switch SHALL be off until the admin turns it on; no date or timer
 SHALL set it, and turning it on SHALL start no game. While off, no game action
-SHALL work; turning it off returns to the status board and keeps progress. Each
+SHALL work; turning it off returns to the status board and keeps progress. While
+it is on, the Terminal SHALL NOT show the ordinary status board by itself. Each
 game is not played, running, solved, ended early or skipped. No game SHALL start
 by itself. The admin SHALL be able to start any game, play the next one (the
 first not played or skipped), start a game over, move it a step on, add time to a timed round, finish it
@@ -1343,11 +1344,13 @@ only when a marked game is solved. All state survives a server restart.
 While the finale is on, the admin SHALL run it from `/remote` (switch, list,
 current game, every Remote action, a message's words, the status board, start
 everything over, ending every TV pass). The Remote SHALL show any game still
-running off screen with a way back to it or to end it, and SHALL say when
-skipping or ending a game that restores the system. The Terminal and its admin
-preview SHALL show that the finale has begun (until a game is started), the game
-on the screen (a solved one stays), or the status board (when asked for, or after
-a game is ended early). Family players SHALL get a banner to `/play`, which
+running off screen with a way back to it or to end it, SHALL say when skipping
+or ending a game that restores the system, and SHALL say what the TV shows and
+the restore progress. The Terminal and its admin preview SHALL show that the
+finale has begun (until a game is started), the game on the screen (one that is
+over, solved or ended early, stays until the admin moves on), the restore
+progress screen (whenever no game is on the screen), or, only when asked for from the Remote, the status
+board marked "THE FINALE IS ON". Family players SHALL get a banner to `/play`, which
 offers what they can do now or says to look at the TV. Players and the TV SHALL
 NOT be told the list, how many games are left, or anything of a game not on the
 screen. The server is the one truth: screens poll, repeated or old
@@ -1355,6 +1358,17 @@ taps change nothing, and no background timer runs.
 
 While the finale is off, nothing a player or the Terminal is sent SHALL mention
 it, and `/play` SHALL behave as an unknown address.
+
+A game ended early SHALL stay on the TV and the phones as over, showing "Game
+over" and, where the game has them, the scores so far: for the quiz and How well
+do you know from revealed questions only, for First to scan from rounds won. It
+SHALL NOT be shown as solved, restore anything or count in the restore progress,
+SHALL take no answer or scan, and SHALL send nothing of its settings.
+
+#### Scenario: Ended early on the TV
+- **WHEN** a quiz is ended early during its second question
+- **THEN** the TV shows "Game over" and the scores from the first, and nothing of the second
+- **AND** it still does after a restart
 
 #### Scenario: Message
 - **WHEN** a message game is on the screen and its words are changed on the Remote
@@ -1549,3 +1563,41 @@ unsolved puzzle gives.
 #### Scenario: Two at once
 - **WHEN** two players send the right answer at the same moment
 - **THEN** the puzzle is solved once, by one of them
+
+### Requirement: Finale restore progress
+**App**: xmas
+
+Each finale game SHALL count towards the system restore unless set otherwise
+(`counts`, admin only). The progress SHALL be the solved games that count, out of
+all that count and are not skipped, as a whole percentage rounded down. It SHALL
+NOT go down: where a change to the list or a run would lower it, it holds until it
+catches up; starting everything over resets it. It SHALL be 100 only when the
+system is restored, and at most 99 until then.
+
+The TV SHALL show "SYSTEM RESTORE n%": large on the finale screen (with the title
+of the last thing solved and a line each from ELF and Rudy), and as a thin bar at
+the edge during a game, with a line from one of them once it is solved. The
+phones' page SHALL show the bar. The lines and colors SHALL follow four bands, 0
+to 24, 25 to 49, 50 to 74 and 75 to 99, from Rudy's red to ELF's green. Neither
+the list of games nor how many it has SHALL be sent to the TV or a player.
+
+When the TV sees the system become restored it SHALL play, with no input, in about
+20 seconds: the bar filling to 100%, Rudy's last words breaking up, a dark
+screen, and ELF back in the restored look, which stays until another game is
+started. A screen opened after the restore SHALL show the end of it at once.
+
+#### Scenario: Skipped and fun games
+- **WHEN** one of five counting games is solved, one is skipped and a game just for fun is solved
+- **THEN** the progress is 25%
+
+#### Scenario: The list grows
+- **WHEN** games are added while the progress is 50%
+- **THEN** it stays at 50% until the new share is higher
+
+#### Scenario: Everything solved, not restored
+- **WHEN** every counting game is solved and the system is not restored
+- **THEN** the progress is 99%
+
+#### Scenario: Between games
+- **WHEN** the finale is on, a game has been played and none is on the screen
+- **THEN** the TV shows the restore progress screen, also after a restart

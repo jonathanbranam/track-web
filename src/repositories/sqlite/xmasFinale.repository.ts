@@ -31,20 +31,26 @@ export const FINALE_TAGS = `SELECT json_extract(i.value, '$.tag') AS tag FROM xm
 const GAMES = `SELECT g.id, g.kind, g.title, g.text, g.settings, g.restore_system, r.status, r.step, r.step_ends_at, r.started_at, r.finished_at
   FROM xmas_finale_games g LEFT JOIN xmas_finale_runs r ON r.game_id = g.id`
 
-const toGame = (row: Row): XmasFinaleGame => ({
-  id: row.id,
-  kind: row.kind,
-  title: row.title,
-  text: row.text,
-  settings: JSON.parse(row.settings),
-  restoreSystem: row.restore_system === 1,
-  run: row.status === null ? null : { status: row.status, step: row.step, stepEndsAt: row.step_ends_at, startedAt: row.started_at, finishedAt: row.finished_at },
-})
+// Whether a game counts towards the restore is kept in the settings document, as
+// `forFun`, apart from what its kind is set up with.
+const toGame = (row: Row): XmasFinaleGame => {
+  const { forFun, ...settings } = JSON.parse(row.settings)
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    text: row.text,
+    settings,
+    counts: !forFun,
+    restoreSystem: row.restore_system === 1,
+    run: row.status === null ? null : { status: row.status, step: row.step, stepEndsAt: row.step_ends_at, startedAt: row.started_at, finishedAt: row.finished_at },
+  }
+}
 
-const columns = ({ title, text, settings, restoreSystem }: XmasFinaleGameFields) => ({
+const columns = ({ title, text, settings, counts, restoreSystem }: XmasFinaleGameFields) => ({
   title,
   text,
-  settings: JSON.stringify(settings),
+  settings: JSON.stringify(counts ? settings : { ...settings, forFun: true }),
   restore: restoreSystem ? 1 : 0,
 })
 
@@ -166,8 +172,24 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
     this.db.prepare("DELETE FROM xmas_finale_runs WHERE game_id = ? AND status = 'skipped'").run(gameId)
   }
 
+  // The highest the restore progress has been in this play-through. It lives in
+  // the system settings document, which saveSystemSettings keeps it in.
+  restoreHigh(): number {
+    return (this.db.prepare("SELECT json_extract(data, '$.finaleHigh') FROM xmas_settings WHERE id = 1").pluck().get() as number | null | undefined) ?? 0
+  }
+
+  setRestoreHigh(percent: number): void {
+    this.db
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleHigh', @percent))
+         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.finaleHigh', @percent)`
+      )
+      .run({ percent })
+  }
+
   clearRuns(): void {
     this.db.transaction(() => {
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh') WHERE id = 1").run()
       this.db.prepare('DELETE FROM xmas_finale_runs').run()
       this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL, board = 0').run()
     })()

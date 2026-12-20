@@ -23,6 +23,11 @@ export interface PlayContext {
 export interface FinaleKind {
   tv(ctx: PlayContext): Record<string, unknown>
   player(ctx: PlayContext, userId: number): Record<string, unknown>
+  /**
+   * For a game ended early, which shows nothing else of itself: the scores from
+   * what has been revealed, or null while there are none.
+   */
+  scoresSoFar?(ctx: PlayContext): { name: string; points: number }[] | null
   /** What a player may do, for the kinds that take anything. */
   act?: {
     accepts(ctx: PlayContext, userId: number, value: string): boolean
@@ -89,18 +94,20 @@ export const FINALE_KINDS: Partial<Record<XmasGameKind, FinaleKind>> = {
   puzzle: puzzleKind,
 }
 
-export type FinaleScreen = { screen: 'begun' | 'board' } | { screen: 'game'; game: XmasFinaleGame }
+export type FinaleScreen = { screen: 'begun' | 'restore' | 'board' } | { screen: 'game'; game: XmasFinaleGame }
 
 /**
- * What the TV shows while the finale is on. A solved game stays up until the
- * human moves on; one ended early gives way to the status board.
+ * What the TV shows while the finale is on. A game that is over, solved or ended
+ * early, stays up until the human moves on. Between games it is the restore progress screen; the status
+ * board shows only when the human asks for it.
  */
 export function finaleScreen(finale: IXmasFinaleRepository): FinaleScreen | { screen: 'off' } {
   if (!finale.isOn()) return { screen: 'off' as const }
   const id = finale.currentGameId()
   const game = id === null ? null : finale.getGame(id)
-  if (game?.run?.status === 'running' || game?.run?.status === 'solved') return { screen: 'game', game }
-  if (game || finale.boardShown()) return { screen: 'board' }
+  const status = game?.run?.status
+  if (game && (status === 'running' || status === 'solved' || status === 'ended-early')) return { screen: 'game', game }
+  if (finale.boardShown()) return { screen: 'board' }
   // "Begun" only until something has been played.
-  return { screen: finale.listGames().some((g) => g.run?.startedAt) ? 'board' : 'begun' }
+  return { screen: finale.listGames().some((g) => g.run?.startedAt) ? 'restore' : 'begun' }
 }

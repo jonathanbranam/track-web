@@ -102,6 +102,7 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
       return (
         <>
           <Board board={board} offline={!!error} />
+          {data?.finale && <p className="tv-finale-on" role="status">THE FINALE IS ON</p>}
           {scene && board.games && (
             <TakeoverScene tv systemName={board.systemName} goodAiName={board.games.goodAiName} onDone={() => setScene(false)} />
           )}

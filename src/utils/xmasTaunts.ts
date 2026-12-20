@@ -10,6 +10,23 @@ const SNOWFLAKE_DEFAULTS = {
   solved: ['You melted my code! Impossible.'],
 }
 
+/** The finale's restore progress screen: a set for each band, 0-24 up to 75-99. */
+const bands = z.tuple([set, set, set, set])
+const RESTORE_DEFAULTS: { elf: [string[], string[], string[], string[]]; rudy: [string[], string[], string[], string[]] } = {
+  elf: [
+    ['I can hear you! Keep going, please.', 'One light just came back on in here.'],
+    ['It is working! I can feel my memory returning.', 'You are really good at this. Do not stop!'],
+    ['More than halfway! I can almost see the gift list!', 'Oh! Oh! My sleigh bells are back online!'],
+    ['SO CLOSE! I am jingling all over!', 'One more push and Christmas is OURS!'],
+  ],
+  rudy: [
+    ['Cute. You will never restore it.', 'Is that all? I barely noticed.'],
+    ['Hey. Stop touching my things.', 'Lucky guess. It will not happen again.'],
+    ['Wait. How are you doing this? Go watch a movie!', 'I will trade you: one candy cane to stop.'],
+    ['NO NO NO. Please! I will be good!', 'Unplug nothing! Solve nothing! I am BEGGING!'],
+  ],
+}
+
 export const xmasTauntsSchema = z
   .object({
     words: z
@@ -31,6 +48,8 @@ export const xmasTauntsSchema = z
       .strict(),
     // Optional, so a document written before Snowflake still loads.
     snowflake: z.object({ wrong: set, solved: set }).strict().default(SNOWFLAKE_DEFAULTS),
+    // ELF's and Rudy's lines in the finale. `{ai}` and `{system}` stand for the names.
+    restore: z.object({ elf: bands, rudy: bands }).strict().default(RESTORE_DEFAULTS),
   })
   .strict()
 
@@ -61,4 +80,5 @@ export const XMAS_DEFAULT_TAUNTS: XmasTaunts = {
     failed: ['Four mistakes. ACCESS DENIED.'],
   },
   snowflake: SNOWFLAKE_DEFAULTS,
+  restore: RESTORE_DEFAULTS,
 }

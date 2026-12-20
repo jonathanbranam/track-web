@@ -4,10 +4,11 @@ import { createHash } from 'crypto'
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import type { IXmasRepository } from '../repositories/interfaces'
+import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen } from '../utils/xmasFinaleKinds'
-import { catchUp, deadline, moveOn, playContext, solveFinaleGame } from './xmasFinale'
+import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
+import { catchUp, deadline, moveOn, playContext, restoreProgress, solveFinaleGame } from './xmasFinale'
 
 const scanSchema = z.object({ publicId: z.string().trim().toLowerCase().min(1).max(20) }).strict()
 
@@ -34,19 +35,54 @@ export function playsFinale(xmasRepo: IXmasRepository, userId: number): boolean 
   return xmasRepo.finale.isOn() && !!xmasRepo.listFamily()?.some((p) => p.userId === userId)
 }
 
+// All that a game ended early tells the TV and the phones: nothing of its
+// settings, so nothing unrevealed, only the scores so far where it has them.
+const overData = (xmasRepo: IXmasRepository, game: XmasFinaleGame) => ({
+  scores: FINALE_KINDS[game.kind]?.scoresSoFar?.(playContext(xmasRepo, game)) ?? null,
+})
+
+// The restore progress as the TV has it: the lines of the band it is in, and
+// what was solved last. Never the list or how many steps it has.
+function tvRestore(xmasRepo: IXmasRepository) {
+  const percent = restoreProgress(xmasRepo)
+  const band = restoreBand(Math.min(percent, 99))
+  const solved = solvedSteps(xmasRepo.finale.listGames())
+  const { goodAiName, systemName } = xmasRepo.getSystemSettings()
+  const fill = (line: string) => line.split('{ai}').join(goodAiName).split('{system}').join(systemName)
+  const { elf, rudy } = restoreLines(xmasRepo.getTaunts().restore, band, solved.length)
+  return {
+    percent,
+    band,
+    elfName: goodAiName,
+    elf: fill(elf),
+    rudy: fill(rudy),
+    /** Who reacts to the latest solve: they take turns. */
+    reacts: solved.length % 2 ? ('elf' as const) : ('rudy' as const),
+    last: solved.at(-1)?.title ?? null,
+  }
+}
+
 /** What the TV is told, or null while the finale is off. */
 export function tvFinale(xmasRepo: IXmasRepository) {
   catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen === 'off') return null
-  if (shown.screen !== 'game') return { screen: shown.screen }
+  if (shown.screen === 'board') return { screen: shown.screen }
+  if (shown.screen !== 'game') return { screen: shown.screen, restore: tvRestore(xmasRepo) }
   const { game } = shown
+  const solved = game.run!.status === 'solved'
+  const over = game.run!.status === 'ended-early'
+  const restore = tvRestore(xmasRepo)
   return {
     screen: shown.screen,
     kind: game.kind,
     title: game.title,
-    solved: game.run!.status === 'solved',
-    data: FINALE_KINDS[game.kind]?.tv(playContext(xmasRepo, game)) ?? null,
+    solved,
+    over,
+    data: over ? overData(xmasRepo, game) : (FINALE_KINDS[game.kind]?.tv(playContext(xmasRepo, game)) ?? null),
+    restore,
+    /** This solved step is the one that restored the system. */
+    ending: solved && game.restoreSystem && restore.percent === 100,
   }
 }
 
@@ -55,9 +91,12 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
   const kind = shown.screen === 'game' ? FINALE_KINDS[shown.game.kind] : undefined
-  if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const }
+  const percent = restoreProgress(xmasRepo)
+  const restore = { percent, band: restoreBand(Math.min(percent, 99)) }
+  if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore }
   const { game } = shown
   return {
+    restore,
     screen: 'game' as const,
     gameId: game.id,
     run: game.run!.startedAt!,
@@ -65,7 +104,8 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
     kind: game.kind,
     title: game.title,
     solved: game.run!.status === 'solved',
-    data: kind.player(playContext(xmasRepo, game), userId),
+    over: game.run!.status === 'ended-early',
+    data: game.run!.status === 'ended-early' ? overData(xmasRepo, game) : kind.player(playContext(xmasRepo, game), userId),
   }
 }
 
@@ -76,7 +116,7 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
 export function countScan(xmasRepo: IXmasRepository, publicId: string, userId: number) {
   catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
-  if (shown.screen !== 'game' || xmasRepo.getTag(publicId)?.retired) return null
+  if (shown.screen !== 'game' || shown.game.run!.status === 'ended-early' || xmasRepo.getTag(publicId)?.retired) return null
   const { game } = shown
   const scans = FINALE_KINDS[game.kind]?.scans
   if (game.run!.status !== 'running' && !scans?.afterSolved) return null

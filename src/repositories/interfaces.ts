@@ -1476,6 +1476,8 @@ export interface XmasFinaleGameFields {
   settings: Record<string, unknown>
   /** Finishing the game turns on the restore switch. */
   restoreSystem: boolean
+  /** False for a game that is just for fun: no part of the restore progress. */
+  counts: boolean
 }
 
 export interface XmasFinaleGame extends XmasFinaleGameFields {
@@ -1528,6 +1530,9 @@ export interface IXmasFinaleRepository {
   /** Back to not played; other runs are left alone. */
   unskip(gameId: number): void
   /** Forget every run and show the status board; the games stay. */
+  /** The most the restore progress has shown since the last clearRuns. */
+  restoreHigh(): number
+  setRestoreHigh(percent: number): void
   clearRuns(): void
 }
 

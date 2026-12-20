@@ -348,13 +348,13 @@ describe('the finale', () => {
   it('shows the TV that it has begun, the game on screen, and the board when asked', async () => {
     const game = await message('Listen', { text: 'first words' })
     await turn(true)
-    expect((await json('GET', '/api/xmas/admin/terminal/board')).finale).toEqual({ screen: 'begun' })
+    expect((await json('GET', '/api/xmas/admin/terminal/board')).finale).toMatchObject({ screen: 'begun' })
     expect((await view()).screen).toBe('begun')
-    expect(await phone()).toEqual({ screen: 'watch' })
+    expect(await phone()).toMatchObject({ screen: 'watch' })
     expect((await (await send('GET', '/api/xmas/phase', undefined, { Cookie: sam })).json() as any).finale).toBe(true)
 
     await act(game.id, 'start')
-    expect(await tv()).toEqual({ screen: 'game', kind: 'message', title: 'Listen', solved: false, data: { text: 'first words' } })
+    expect(await tv()).toMatchObject({ screen: 'game', kind: 'message', title: 'Listen', solved: false, data: { text: 'first words' } })
     // The words can be changed while it is up.
     expect((await send('PUT', `${GAMES}/${game.id}`, { text: 'new words' })).status).toBe(200)
     expect((await tv()).data).toEqual({ text: 'new words' })
@@ -365,10 +365,11 @@ describe('the finale', () => {
     expect(board.players).toHaveLength(2)
     await act(game.id, 'start')
     await act(game.id, 'end')
-    expect(await tv()).toEqual({ screen: 'board' })
-    expect((await view()).screen).toBe('board')
+    // Ended early: it stays up as over, never the status board by itself.
+    expect(await tv()).toMatchObject({ screen: 'game', solved: false, over: true, data: { scores: null } })
+    expect((await view()).screen).toBe('game')
     await json('POST', `${ADMIN}/reset`)
-    expect(await tv()).toEqual({ screen: 'begun' })
+    expect(await tv()).toMatchObject({ screen: 'begun' })
   })
 
   it('plays roll call: names light up, repeats and old taps do nothing, a restart keeps it', async () => {

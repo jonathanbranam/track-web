@@ -1,14 +1,28 @@
+import { useState } from 'react'
 import { STATUS } from '../terminal/logic'
-import type { TvScreen } from './api'
+import type { TvRestore, TvScreen } from './api'
+import Ending from './Ending'
+import { OverTv, type OverData } from './GameOver'
 import { KIND_VIEWS } from './kinds'
+import RestoreBar from './RestoreBar'
 import './finale.css'
 
 /** The finale on the TV: that it has begun, or the game on the screen. */
 export default function TvFinale({ screen, offline }: { screen: TvScreen; offline: boolean }) {
   const { finale, stage, systemName } = screen
   const Game = finale.screen === 'game' ? KIND_VIEWS[finale.kind]?.Tv : undefined
+  const restore = finale.screen === 'board' ? undefined : finale.restore
+  const restored = restore?.percent === 100
+  // The ending plays only when this screen sees the system become restored; one
+  // opened afterwards goes straight to how it finishes.
+  const [before] = useState(restored)
+  // Restored: ELF keeps the screen, except for a game played afterwards.
+  if (restore && restored && (finale.screen !== 'game' || finale.ending)) {
+    return <Ending elfName={restore.elfName} systemName={systemName} play={!before} />
+  }
+  const inGame = finale.screen === 'game'
   return (
-    <main className={`tv tv-stage${stage}`}>
+    <main className={`tv tv-stage${stage} ${restore ? `restore-band${restore.band}` : ''} ${inGame ? 'tv-ingame' : ''}`}>
       <header className="tv-header">
         <div>
           <h1 className="tv-title">{systemName}</h1>
@@ -19,18 +33,47 @@ export default function TvFinale({ screen, offline }: { screen: TvScreen; offlin
         {finale.screen === 'game' ? (
           <>
             <h2 className="tv-heading">{finale.title}</h2>
-            {Game ? <Game data={finale.data} solved={finale.solved} /> : <p className="tv-say">Get ready...</p>}
+            {finale.over ? (
+              <OverTv data={finale.data as OverData} />
+            ) : Game ? (
+              <Game data={finale.data} solved={finale.solved} />
+            ) : (
+              <p className="tv-say">Get ready...</p>
+            )}
           </>
         ) : (
           <>
-            <h2 className="tv-heading">The finale has begun</h2>
-            <p className="tv-say">Everyone, get your phones.</p>
+            <h2 className="tv-heading">{finale.screen === 'begun' ? 'The finale has begun' : 'Restoring the system'}</h2>
+            {finale.screen === 'begun' && <p className="tv-say tv-say-small">Everyone, get your phones.</p>}
+            {restore && <Between restore={restore} />}
           </>
         )}
       </div>
       <footer />
+      {inGame && restore && (
+        <div className="tv-restore-edge">
+          {finale.solved && (
+            <p className={`restore-say restore-say-${restore.reacts}`} role="status">
+              {restore.reacts === 'elf' ? restore.elfName : 'RUDY'}: {restore[restore.reacts]}
+            </p>
+          )}
+          <RestoreBar percent={restore.percent} band={restore.band} />
+        </div>
+      )}
       <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
       {stage !== 4 && <div className="tv-scanlines" aria-hidden="true" />}
     </main>
+  )
+}
+
+// The finale screen between games: the bar, the last thing solved, ELF and Rudy.
+function Between({ restore }: { restore: TvRestore }) {
+  return (
+    <>
+      <RestoreBar percent={restore.percent} band={restore.band} />
+      {restore.last && <p className="restore-last">Last solved: {restore.last}</p>}
+      <p className="restore-say restore-say-elf">{restore.elfName}: {restore.elf}</p>
+      <p className="restore-say restore-say-rudy">RUDY: {restore.rudy}</p>
+    </>
   )
 }

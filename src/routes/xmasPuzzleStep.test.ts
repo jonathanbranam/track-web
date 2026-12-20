@@ -106,6 +106,21 @@ describe('a puzzle step', () => {
     expect(repo.getTag(boxTag)).not.toBeNull()
   })
 
+  it('carries on after a puzzle someone answered is taken out of the settings', async () => {
+    const game = await create([star, tree])
+    await start(game.id)
+    await answer('star:wrong')
+    await send('POST', `${GAMES}/${game.id}/end`)
+    await send('PUT', `${GAMES}/${game.id}`, { settings: { puzzles: [tree] } })
+    await send('POST', `${GAMES}/${game.id}/restart`)
+    await answer('star:wrong')
+    // The restart cleared the run, so put an old answer back as an edit of a solved step leaves it.
+    repo.finale.addAction(game.id, 5, 1, 'try:star:wrong')
+    expect((await view()).puzzles).toHaveLength(1)
+    expect(tv().screen).toBe('game')
+    expect((await remote()).puzzle.attempts).toEqual([])
+  })
+
   it('is solved by a typed answer, whatever its case and punctuation', async () => {
     const game = await create([star], { restoreSystem: true })
     await start(game.id)

@@ -10,6 +10,8 @@ export interface RemoteGame {
   /** Whether this kind has screens yet. */
   playable: boolean
   restoreSystem: boolean
+  /** False for a game that is just for fun: no part of the restore progress. */
+  counts: boolean
   status: Status
   step: number | null
 }
@@ -18,7 +20,9 @@ export interface RemoteView {
   on: boolean
   currentGameId: number | null
   nextGameId: number | null
-  screen: 'off' | 'begun' | 'board' | 'game'
+  screen: 'off' | 'begun' | 'restore' | 'board' | 'game'
+  /** What the family's screens show of the system restore. */
+  restorePercent: number
   games: RemoteGame[]
   /** A scan-in-order game on the screen; `next` is the admin's label. */
   scan: null | { right: number; total: number; tries: number; next: string | null }

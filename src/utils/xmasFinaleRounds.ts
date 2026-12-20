@@ -94,6 +94,8 @@ function roundsKind(phases: Phase[], turnsOf: (ctx: PlayContext) => Turn[]): Fin
   })
 
   return {
+    scoresSoFar: (ctx) => (ctx.game.run!.step >= revealStep(0) ? scores(ctx) : null),
+
     tv(ctx) {
       const { turns, turn, number, phase } = at(ctx)
       if (!turn) return { phase: 'final', scores: scores(ctx) }

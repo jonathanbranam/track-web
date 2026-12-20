@@ -298,8 +298,10 @@ export default function RemotePage() {
       : screen === 'begun'
         ? '"The finale has begun"'
         : screen === 'board'
-          ? 'the status board'
-          : `"${current?.title}"`
+          ? 'the status board, saying the finale is on'
+          : screen === 'restore'
+            ? 'the restore progress screen'
+            : `"${current?.title}"`
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-4">
@@ -327,7 +329,7 @@ export default function RemotePage() {
       </label>
 
       <p>
-        On the TV: <strong>{onTv}</strong>
+        On the TV: <strong>{onTv}</strong>. System restore: <strong>{view.restorePercent}%</strong>
       </p>
       {(message || error) && (
         <p role="alert" className="sticky top-0 z-10 rounded-lg bg-amber-400 p-3 text-gray-900">
@@ -458,6 +460,7 @@ export default function RemotePage() {
                     {KIND_NAMES[game.kind]}
                     {!game.playable && <span className="text-amber-300">not playable yet</span>}
                     {game.restoreSystem && <span className="text-amber-300">restores the system</span>}
+                    {!game.counts && <span>just for fun</span>}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">

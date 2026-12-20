@@ -2,10 +2,28 @@ import type { Theme } from '../theme'
 
 export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well' | 'scan-order' | 'scan-together' | 'first-scan' | 'puzzle'
 
+/** The system restore's progress, 0 to 100, and which quarter it is in. */
+export interface Restore {
+  percent: number
+  band: 0 | 1 | 2 | 3
+}
+
+export interface TvRestore extends Restore {
+  elfName: string
+  elf: string
+  rudy: string
+  /** Whose turn it is to react to the latest solve. */
+  reacts: 'elf' | 'rudy'
+  /** The title of the last thing solved. */
+  last: string | null
+}
+
 /** What the TV is told of the finale (src/routes/xmasFinalePlay.ts). */
 export type TvFinale =
-  | { screen: 'begun' | 'board' }
-  | { screen: 'game'; kind: Kind; title: string; solved: boolean; data: unknown }
+  | { screen: 'board' }
+  | { screen: 'begun' | 'restore'; restore: TvRestore }
+  // `over`: ended early, and `data` is then an OverData.
+  | { screen: 'game'; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; restore: TvRestore; ending: boolean }
 
 /** The Terminal's answer while the finale has the screen. */
 export interface TvScreen {
@@ -17,8 +35,8 @@ export interface TvScreen {
 
 /** What this player's phone can do now. */
 export type PlayView =
-  | { screen: 'watch' }
-  | { screen: 'game'; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; data: unknown }
+  | { screen: 'watch'; restore: Restore }
+  | { screen: 'game'; restore: Restore; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown }
 
 /** Null when there is no such page: the finale is off, or the caller doesn't play. */
 export async function getPlay(): Promise<PlayView | null> {

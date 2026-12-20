@@ -51,7 +51,10 @@ function triesOf(ctx: PlayContext) {
   return ctx.all.flatMap((action) => {
     const typed = parseTry(action.value)
     if (!typed) return []
-    const puzzle = puzzles.find((p) => p.symbol === typed.symbol)!
+    // The puzzles can be edited once the step is over: an answer to one since
+    // taken out is left alone.
+    const puzzle = puzzles.find((p) => p.symbol === typed.symbol)
+    if (!puzzle) return []
     return [{ ...typed, userId: action.userId, at: action.at, right: isRight(puzzle, typed.answer) }]
   })
 }

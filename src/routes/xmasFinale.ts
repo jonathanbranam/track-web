@@ -9,6 +9,7 @@ import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
 import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
 import { PUZZLE_HINT, PUZZLE_SYMBOLS, SOLVED, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
+import { restorePercent } from '../utils/xmasRestore'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -24,6 +25,8 @@ const fields = {
   // Checked by kind, once the kind is known.
   settings: z.record(z.unknown()),
   restoreSystem: z.boolean(),
+  // False for a game that is just for fun: it isn't part of the restore progress.
+  counts: z.boolean(),
 }
 const createSchema = z
   .object({
@@ -32,6 +35,7 @@ const createSchema = z
     text: fields.text.default(''),
     settings: fields.settings.default({}),
     restoreSystem: fields.restoreSystem.default(false),
+    counts: fields.counts.default(true),
   })
   .strict()
 const updateSchema = z.object({ kind: z.enum(XMAS_GAME_KINDS), ...fields }).partial().strict()
@@ -56,12 +60,28 @@ const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 const statusOf = ({ run }: XmasFinaleGame): XmasFinaleStatus => run?.status ?? 'not-played'
 
 /**
+ * The restore progress shown: what the list says now, or the most it has said in
+ * this play-through, so that a change to the list never lowers it. Asked after
+ * every change to a run, which is what keeps that mark.
+ */
+export function restoreProgress(xmasRepo: IXmasRepository): number {
+  const { finale } = xmasRepo
+  const percent = restorePercent(finale.listGames(), xmasRepo.getSystemSettings().restored)
+  if (percent === 100) return 100
+  const high = finale.restoreHigh()
+  if (percent <= high || !finale.isOn()) return Math.max(percent, high)
+  finale.setRestoreHigh(percent)
+  return percent
+}
+
+/**
  * The family solved it, or the human pressed Finish: the only thing that turns on
  * the restore switch. Skipping and ending early never do.
  */
 export function solveFinaleGame(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
   if (game.restoreSystem) xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), restored: true })
   xmasRepo.finale.endRun(game.id, 'solved')
+  restoreProgress(xmasRepo)
 }
 
 /** A step counts answers that arrive this long after its time is up. */
@@ -156,6 +176,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   }
 
   const remote = () => ({
+    restorePercent: restoreProgress(xmasRepo),
     puzzle: puzzle(),
     first: first(),
     scan: scan(),
@@ -173,6 +194,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       text: game.text,
       playable: game.kind in FINALE_KINDS,
       restoreSystem: game.restoreSystem,
+      counts: game.counts,
       status: statusOf(game),
       step: game.run?.step ?? null,
     })),

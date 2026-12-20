@@ -130,12 +130,19 @@ export class SqliteXmasRepository implements IXmasRepository {
   getSystemSettings(): XmasSystemSettings {
     const data = this.db.prepare('SELECT data FROM xmas_settings WHERE id = 1').pluck().get() as string | undefined
     // Settings saved before a field existed take its default.
-    return data ? { ...XMAS_SYSTEM_DEFAULTS, ...(JSON.parse(data) as Partial<XmasSystemSettings>) } : XMAS_SYSTEM_DEFAULTS
+    if (!data) return XMAS_SYSTEM_DEFAULTS
+    // `finaleHigh` is the finale's own (xmasFinale.repository), not a setting.
+    const { finaleHigh: _, ...saved } = JSON.parse(data) as Partial<XmasSystemSettings> & { finaleHigh?: number }
+    return { ...XMAS_SYSTEM_DEFAULTS, ...saved }
   }
 
   saveSystemSettings(settings: XmasSystemSettings): void {
     this.db
-      .prepare('INSERT INTO xmas_settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data')
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data =
+           CASE WHEN json_extract(data, '$.finaleHigh') IS NULL THEN excluded.data
+           ELSE json_set(excluded.data, '$.finaleHigh', json_extract(data, '$.finaleHigh')) END`
+      )
       .run(JSON.stringify(settings))
   }
 
