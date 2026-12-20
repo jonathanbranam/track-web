@@ -75,6 +75,7 @@
 
 ### Fixed
 
+- Xmas: "Type a code" takes the box code written on a present, for players with Typing codes on, and opens that present's page (tw-3ba4).
 - Xmas (tw-dsq5): an open page reloads itself after a release or a new game day when nothing would be interrupted, else shows "New version, tap to refresh"; the Terminal reloads by itself outside finale games, the admin only gets the bar. New `GET /api/xmas/day`; Caddy sends `Cache-Control: no-cache` for the entry page. Pages already open when this ships need one reload by hand.
 - Xmas GIFTNET Terminal: a clue's text leaves the Clues panel once every family member has solved every story puzzle it is linked to, and older clues move up (tw-q2d4).
 - Xmas GIFTNET Terminal: the header's days-until-Christmas count was drawn at the size of the finale's Scan together timer, crushing the screen below it.

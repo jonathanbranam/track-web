@@ -53,7 +53,7 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
         <p className="py-12 text-2xl font-bold">Look at the TV.</p>
       )}
       {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
-      {typeCode && <CodeForm label="Type a code" />}
+      {typeCode && <CodeForm label="Type the code from a present or a clue" />}
     </main>
   )
 }

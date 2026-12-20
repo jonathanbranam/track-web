@@ -211,12 +211,19 @@ export function createXmasRouter(
   addXmasFinalePlayRoutes(router, xmasRepo)
 
   // Which page a typed code opens. It records nothing: the page it leads to does
-  // what opening it on a phone does. A box ID is simply not a code.
+  // what opening it on a phone does. A present's box code leads to its tag's page,
+  // only for a player (or the viewed one) who has Typing codes on.
   router.get('/codes', (c) => {
+    const viewed = viewedPlayer(c)
+    const userId = viewed === undefined ? c.get('userId') : viewed
     const publicId = parseXmasCode(c.req.query('code') ?? '')
     if (publicId) {
       if (xmasRepo.tags.getTag(publicId)) return c.json({ kind: 'clue' as const, publicId })
       if (xmasRepo.getTag(publicId)) return c.json({ kind: 'gift' as const, publicId })
+      if (userId !== null && xmasRepo.canTypeCode(userId)) {
+        const tag = xmasRepo.getGiftByBoxId(publicId)?.publicId
+        if (tag) return c.json({ kind: 'gift' as const, publicId: tag })
+      }
     }
     return c.json({ error: 'Nothing has that code' }, 404)
   })

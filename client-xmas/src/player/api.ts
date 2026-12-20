@@ -57,12 +57,18 @@ export async function openGift(ref: string, viewAs?: number): Promise<{ unlocked
   return { unlocked: !!((await res.json()) as { unlocked?: boolean }).unlocked }
 }
 
+export interface FoundCode {
+  kind: 'gift' | 'clue'
+  publicId: string
+}
+
 /** Which page a typed code opens. Null when nothing has it. Records nothing. */
-export async function findCode(code: string): Promise<{ kind: 'gift' | 'clue'; publicId: string } | null> {
-  const res = await fetch(`/api/xmas/codes?code=${encodeURIComponent(code)}`, { credentials: 'include' })
+export async function findCode(code: string, viewAs?: number): Promise<FoundCode | null> {
+  const as = viewAs === undefined ? '' : `&viewAs=${viewAs}`
+  const res = await fetch(`/api/xmas/codes?code=${encodeURIComponent(code)}${as}`, { credentials: 'include' })
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
-  return (await res.json()) as { kind: 'gift' | 'clue'; publicId: string }
+  return (await res.json()) as FoundCode
 }
 
 /** Each family member's scan count. Open in every phase. */

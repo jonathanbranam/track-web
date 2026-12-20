@@ -31,3 +31,9 @@ export function scanOutcome(status: number): ScanOutcome {
   if (status === 410) return 'not-in-use'
   throw new Error(`Request failed (${status})`)
 }
+
+/** The page a typed code's answer opens. With `clueOnly`, only a clue's. Null is as for an unknown code. */
+export function codePath(found: { kind: 'gift' | 'clue'; publicId: string } | null, clueOnly?: boolean): string | null {
+  if (!found || (clueOnly && found.kind !== 'clue')) return null
+  return `/${found.kind === 'clue' ? 'c' : 'g'}/${found.publicId}`
+}

@@ -679,18 +679,26 @@ The admin SHALL be able to turn a "make the game easier" setting on or off for e
 - **THEN** Rudy shuffles it as before
 
 ### Requirement: Typing a code
-The admin SHALL be able to let each family member type a code instead of holding a phone to it, on the System screen beside Easier mode and over the admin API; it is off by default, stored by account ID, separate from Easier mode, and resetting play history leaves it. A player with it on SHALL get a "Type a code" box with a Go button (Enter submits) on the home page, in every phase, and on `/play` during the finale, with a link to the Enter Clue ID page on the home page. Nobody else sees either, nothing tells other players who has it, and View As shows the viewed player's setting.
+The admin SHALL be able to let each family member type a code instead of holding a phone to it, on the System screen beside Easier mode and over the admin API; it is off by default, stored by account ID, separate from Easier mode, and resetting play history leaves it. A player with it on SHALL get a box labelled "Type the code from a present or a clue", with a Go button (Enter submits) on the home page, in every phase, and on `/play` during the finale, with a link to the Enter Clue ID page on the home page. Nobody else sees either, nothing tells other players who has it, and View As shows the viewed player's setting.
 
-The box SHALL take a gift tag's or clue tag's ID, or its full `/g/<id>` or `/c/<id>` address, ignoring case and spaces, and SHALL open that tag's page, so that everything after is exactly as if the tag had been opened on a phone. Anything else, a box ID included, SHALL answer "Nothing has that code. Check it and try again.", keep what was typed, record nothing and say nothing about what it might belong to. The present page's box ID form is unchanged.
+The box SHALL take a present's box code, a gift tag's or clue tag's ID, or its full `/g/<id>` or `/c/<id>` address, ignoring case and spaces, and SHALL open that tag's page (for a box code, the present's tag), so that everything after is exactly as if the tag had been opened on a phone. The server SHALL take a box code only from a player with the setting on (the admin too; in View As, the viewed player's setting). A box code of a present with no tag, a box code from anyone without the setting, and anything else SHALL answer "Nothing has that code. Check it and try again.", keep what was typed, record nothing and say nothing about what it might belong to. The answer says nothing about the present beyond what its page shows. The present page's box ID form is unchanged.
 
-A page at `/clue`, titled "Enter Clue ID", SHALL offer the same field for clue tags only to any signed-in family member, with or without the setting; a present's ID gets the unknown answer there. A person signed out who opens it returns to it after signing in. The wording players see SHALL never say "tag" or "scan". The setting only shows the box: tag addresses remain open to any signed-in player.
+A page at `/clue`, titled "Enter Clue ID", SHALL offer the same field for clue tags only to any signed-in family member, with or without the setting; a present's ID or box code gets the unknown answer there. A person signed out who opens it returns to it after signing in. The wording players see SHALL never say "tag" or "scan". The setting only shows the box: tag addresses remain open to any signed-in player.
 
 #### Scenario: A typed gift code
 - **WHEN** a player with the setting on types a present's ID in capitals with spaces
 - **THEN** its page opens and the present is registered as on any open
 
+#### Scenario: A typed box code
+- **WHEN** a player with the setting on types the box code written on a present
+- **THEN** that present's page opens as if its tag had been opened on a phone
+
+#### Scenario: A box code without the setting
+- **WHEN** a player without the setting asks the server for a box code
+- **THEN** the answer is that of an unknown code
+
 #### Scenario: An unknown code
-- **WHEN** a player types a box ID or a code nothing has
+- **WHEN** a player types a code nothing has, or the box code of a present with no tag
 - **THEN** they are told to check it, what they typed stays, and nothing is recorded
 
 #### Scenario: Everyone else

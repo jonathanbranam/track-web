@@ -81,7 +81,7 @@ describe('typed codes', () => {
     }
   })
 
-  it('knows nothing of an unknown code or a box ID, and records nothing either way', async () => {
+  it('knows nothing of an unknown code, or a box code without the setting, and records nothing', async () => {
     for (const code of ['', 'zzzzzz', boxId, 'https://xmas.branam.us/x/abcd', 'a b!']) {
       expect(await find(code), code).toEqual({ status: 404, body: { error: 'Nothing has that code' } })
     }
@@ -95,5 +95,41 @@ describe('typed codes', () => {
     const scanned = await send(sam, 'POST', '/scans', { publicId })
     expect(scanned.status).toBe(201)
     expect(scans()).toBe(1)
+  })
+
+  it('takes a box code from a player with the setting, as if the tag had been opened', async () => {
+    await send(admin, 'PUT', `/admin/type-code/${samId}`, { typeCode: true })
+    const spaced = ` ${boxId.toUpperCase().split('').join(' ')} `
+    for (const code of [boxId, boxId.toUpperCase(), spaced]) {
+      expect(await find(code), code).toEqual({ status: 200, body: { kind: 'gift', publicId: gift } })
+    }
+    const scanned = await send(sam, 'POST', '/scans', { publicId: (await find(boxId)).body.publicId })
+    expect(scanned.status).toBe(201)
+    // Tag IDs and addresses keep working.
+    expect((await find(gift)).body).toEqual({ kind: 'gift', publicId: gift })
+    expect((await find(`https://xmas.branam.us/g/${gift}`)).body).toEqual({ kind: 'gift', publicId: gift })
+  })
+
+  it('takes a box code only by the setting of the player asking or viewed', async () => {
+    const unknown = { status: 404, body: { error: 'Nothing has that code' } }
+    expect(await find(boxId, kim)).toEqual(unknown)
+    expect(await find(boxId, admin)).toEqual(unknown)
+    expect((await send(admin, 'GET', `/codes?code=${boxId}&viewAs=${samId}`)).status).toBe(200)
+    expect(await send(admin, 'GET', `/codes?code=${boxId}&viewAs=999`)).toEqual(unknown)
+    // From anyone but the admin, viewAs is ignored.
+    expect(await send(kim, 'GET', `/codes?code=${boxId}&viewAs=${samId}`)).toEqual(unknown)
+  })
+
+  it('has no page for a present with no tag, and leads a retired one to its tag', async () => {
+    const bare = repo.createGift(null, 'Kim', 'socks', null)
+    if (!bare.ok) throw new Error('no gift')
+    expect(await find(bare.gift.boxId)).toEqual({ status: 404, body: { error: 'Nothing has that code' } })
+
+    const [tag] = repo.createTags(1)
+    const old = repo.createGift(tag, 'Kim', 'hat', null)
+    if (!old.ok) throw new Error('no gift')
+    repo.setGiftRetired(old.gift.id, true)
+    expect((await find(old.gift.boxId)).body).toEqual({ kind: 'gift', publicId: tag })
+    expect((await send(sam, 'POST', '/scans', { publicId: tag })).status).toBe(410)
   })
 })

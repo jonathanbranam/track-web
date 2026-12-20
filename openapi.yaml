@@ -7490,9 +7490,10 @@ paths:
     get:
       tags: [xmas]
       summary: Which page a typed code opens (any signed-in user)
-      description: "For a player typing a code instead of holding a phone to a tag. Takes the ID or a full /g/<id> or /c/<id> address, ignoring case and spaces. Records nothing; the client then opens that page, which behaves as for any open. A box ID is not a code."
+      description: "For a player typing a code instead of holding a phone to a tag. Takes the ID or a full /g/<id> or /c/<id> address, ignoring case and spaces. Records nothing; the client then opens that page, which behaves as for any open. A player with Typing codes on (in View As, the viewed player) may also give a present's box code, answered with its tag (kind gift); a present with no tag, or a player without the setting, gets 404."
       parameters:
         - { name: code, in: query, required: true, schema: { type: string } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: 'Admin session only' }
       responses:
         '200': { description: "{ kind: gift | clue, publicId }" }
         '404': { description: Nothing has that code }

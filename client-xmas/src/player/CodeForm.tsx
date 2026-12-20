@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IN_APP } from '../admin/logic'
 import { findCode } from './api'
+import { codePath } from './logic'
 
 const UNKNOWN = 'Nothing has that code. Check it and try again.'
 
@@ -9,7 +10,7 @@ const UNKNOWN = 'Nothing has that code. Check it and try again.'
  * A typed code in place of holding a phone to it: it goes to the same page.
  * With `clueOnly`, only a clue's code is taken. Player wording never says "tag" or "scan".
  */
-export default function CodeForm({ label, clueOnly }: { label: React.ReactNode; clueOnly?: boolean }) {
+export default function CodeForm({ label, clueOnly, viewAs }: { label: React.ReactNode; clueOnly?: boolean; viewAs?: number }) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -21,10 +22,10 @@ export default function CodeForm({ label, clueOnly }: { label: React.ReactNode; 
     setBusy(true)
     setMessage('')
     try {
-      const found = await findCode(code)
-      if (found && (!clueOnly || found.kind === 'clue')) {
+      const path = codePath(await findCode(code, viewAs), clueOnly)
+      if (path) {
         // `inApp`: the admin's pages take any other arrival as a tag just written.
-        navigate(`/${found.kind === 'clue' ? 'c' : 'g'}/${found.publicId}`, { state: IN_APP })
+        navigate(path, { state: IN_APP })
         return
       }
       setMessage(UNKNOWN)

@@ -51,7 +51,7 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
       <OpeningList viewAs={viewAs} opening={phase?.opening} />
       {phase?.typeCode && (
         <>
-          <CodeForm label="Type a code" />
+          <CodeForm label="Type the code from a present or a clue" viewAs={viewAs} />
           <Link to="/clue" className="self-start underline">Enter Clue ID</Link>
         </>
       )}

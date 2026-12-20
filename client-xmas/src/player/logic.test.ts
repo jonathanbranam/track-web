@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { numberGifts, scanOutcome } from './logic'
+import { codePath, numberGifts, scanOutcome } from './logic'
 
 describe('numberGifts', () => {
   it('numbers by first scan, keeps the given order', () => {
@@ -31,5 +31,17 @@ describe('scanOutcome', () => {
   it('throws on a failure, so the scan can be retried', () => {
     expect(() => scanOutcome(401)).toThrow()
     expect(() => scanOutcome(500)).toThrow()
+  })
+})
+
+describe('codePath', () => {
+  it('opens the page of what was found', () => {
+    expect(codePath({ kind: 'gift', publicId: 'abcd' })).toBe('/g/abcd')
+    expect(codePath({ kind: 'clue', publicId: 'wxyz' }, true)).toBe('/c/wxyz')
+    expect(codePath(null)).toBeNull()
+  })
+
+  it('refuses a present (a box code too) where only a clue is taken', () => {
+    expect(codePath({ kind: 'gift', publicId: 'abcd' }, true)).toBeNull()
   })
 })
