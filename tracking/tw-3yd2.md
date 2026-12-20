@@ -2,9 +2,9 @@
 id = "tw-3yd2"
 title = "Xmas: hints for passwords and Connections, for flagged players (Esther)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-14T13:27:14.066Z"
-updated_at = "2026-12-20T20:56:00.647284Z"
+updated_at = "2026-12-20T21:01:49.252499Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
