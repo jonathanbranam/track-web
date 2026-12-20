@@ -4,7 +4,7 @@ title = "Xmas: Scan every tag, then drag into order (by Tue 12/22 6 AM)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T23:34:07.508Z"
-updated_at = "2026-12-19T23:52:52.535401Z"
+updated_at = "2026-12-20T13:19:24.958591Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -86,3 +86,6 @@ ticket file moved to docs/tickets/resolved/xmas-scan-then-order-cz39.md
 
 ### note · agent:manager-21 · 2026-12-19T23:52:52.535Z
 cleanup: removed agent scan-order, origin branch bridle/scan-order, branch bridle/scan-order
+
+### note · external:aide · 2026-12-20T13:19:24.958Z
+Live on production. The human pushed 2fe4afe9 to main themselves (reported by external:advisor/xmas, m-4762; not a go typed in the aide session). Checked by the aide: origin/main and https://xmas.branam.us/api/version are both 2fe4afe9, built 2026-12-20 8:18 AM ET, and the pages load. On the backup the human said, via advisor/xmas: "The admin app backs up regularly and yes has recent backups." Not checked: logged-in screens, a real TV, dragging on a real iPhone.

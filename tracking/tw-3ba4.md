@@ -4,7 +4,7 @@ title = 'Xmas: "Type a code" takes the box code written on the present'
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T01:59:04.389Z"
-updated_at = "2026-12-20T02:10:14.847232Z"
+updated_at = "2026-12-20T13:19:26.048979Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -51,3 +51,6 @@ ticket file moved to docs/tickets/resolved/xmas-type-box-code-3ba4.md
 
 ### note · agent:manager-22 · 2026-12-20T02:10:14.847Z
 cleanup: removed agent 3ba4, origin branch bridle/3ba4, branch bridle/3ba4
+
+### note · external:aide · 2026-12-20T13:19:26.048Z
+Live on production. The human pushed 2fe4afe9 to main themselves (reported by external:advisor/xmas, m-4762; not a go typed in the aide session). Checked by the aide: origin/main and https://xmas.branam.us/api/version are both 2fe4afe9, built 2026-12-20 8:18 AM ET, and the pages load. On the backup the human said, via advisor/xmas: "The admin app backs up regularly and yes has recent backups." Not checked: logged-in screens, a real TV, dragging on a real iPhone.

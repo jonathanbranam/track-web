@@ -4,7 +4,7 @@ title = "Xmas: an open page reloads itself after a release or a new day"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T01:50:34.375Z"
-updated_at = "2026-12-20T02:07:19.453302Z"
+updated_at = "2026-12-20T13:19:25.685702Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -64,3 +64,6 @@ ticket file moved to docs/tickets/resolved/xmas-page-refresh-dsq5.md
 
 ### note · agent:manager-22 · 2026-12-20T02:07:19.453Z
 cleanup: removed agent dsq5, origin branch bridle/dsq5, branch bridle/dsq5
+
+### note · external:aide · 2026-12-20T13:19:25.685Z
+Live on production. The human pushed 2fe4afe9 to main themselves (reported by external:advisor/xmas, m-4762; not a go typed in the aide session). Checked by the aide: origin/main and https://xmas.branam.us/api/version are both 2fe4afe9, built 2026-12-20 8:18 AM ET, and the pages load. On the backup the human said, via advisor/xmas: "The admin app backs up regularly and yes has recent backups." Not checked: logged-in screens, a real TV, dragging on a real iPhone.

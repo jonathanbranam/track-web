@@ -4,7 +4,7 @@ title = "Xmas: the TV drops a clue once everyone has solved its puzzle"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T01:43:33.487Z"
-updated_at = "2026-12-20T01:55:58.828187Z"
+updated_at = "2026-12-20T13:19:25.318112Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ ticket file moved to docs/tickets/resolved/xmas-tv-solved-clues-q2d4.md
 
 ### note · agent:manager-22 · 2026-12-20T01:55:58.828Z
 cleanup: removed agent q2d4, origin branch bridle/q2d4, branch bridle/q2d4
+
+### note · external:aide · 2026-12-20T13:19:25.318Z
+Live on production. The human pushed 2fe4afe9 to main themselves (reported by external:advisor/xmas, m-4762; not a go typed in the aide session). Checked by the aide: origin/main and https://xmas.branam.us/api/version are both 2fe4afe9, built 2026-12-20 8:18 AM ET, and the pages load. On the backup the human said, via advisor/xmas: "The admin app backs up regularly and yes has recent backups." Not checked: logged-in screens, a real TV, dragging on a real iPhone.

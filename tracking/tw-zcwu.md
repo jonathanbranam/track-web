@@ -4,7 +4,7 @@ title = "Xmas: your own scanning progress beside the family's"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T02:00:36.672Z"
-updated_at = "2026-12-20T02:15:30.023493Z"
+updated_at = "2026-12-20T13:19:26.409707Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ ticket file moved to docs/tickets/resolved/xmas-own-progress-zcwu.md
 
 ### note · agent:manager-22 · 2026-12-20T02:15:30.023Z
 cleanup: removed agent zcwu, origin branch bridle/zcwu, branch bridle/zcwu
+
+### note · external:aide · 2026-12-20T13:19:26.409Z
+Live on production. The human pushed 2fe4afe9 to main themselves (reported by external:advisor/xmas, m-4762; not a go typed in the aide session). Checked by the aide: origin/main and https://xmas.branam.us/api/version are both 2fe4afe9, built 2026-12-20 8:18 AM ET, and the pages load. On the backup the human said, via advisor/xmas: "The admin app backs up regularly and yes has recent backups." Not checked: logged-in screens, a real TV, dragging on a real iPhone.

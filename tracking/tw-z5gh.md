@@ -4,7 +4,7 @@ title = "Xmas: allow several GIFTNET Terminals at once"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T22:25:23.313Z"
-updated_at = "2026-12-19T22:49:55.739515Z"
+updated_at = "2026-12-20T13:19:24.229099Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -50,3 +50,6 @@ ticket file moved to docs/tickets/resolved/xmas-several-terminals-z5gh.md
 
 ### note · agent:manager-20 · 2026-12-19T22:49:55.739Z
 cleanup: removed agent terminals, origin branch bridle/terminals, branch bridle/terminals
+
+### note · external:aide · 2026-12-20T13:19:24.229Z
+Live on production. The human pushed 2fe4afe9 to main themselves (reported by external:advisor/xmas, m-4762; not a go typed in the aide session). Checked by the aide: origin/main and https://xmas.branam.us/api/version are both 2fe4afe9, built 2026-12-20 8:18 AM ET, and the pages load. On the backup the human said, via advisor/xmas: "The admin app backs up regularly and yes has recent backups." Not checked: logged-in screens, a real TV, dragging on a real iPhone.

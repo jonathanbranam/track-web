@@ -4,7 +4,7 @@ title = "Xmas: make Rudy's takeover change the whole site"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T21:57:14.839Z"
-updated_at = "2026-12-19T22:58:59.108327Z"
+updated_at = "2026-12-20T13:19:24.596508Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -53,3 +53,6 @@ ticket file moved to docs/tickets/resolved/xmas-bigger-takeover-xjg4.md
 
 ### note · agent:manager-20 · 2026-12-19T22:58:59.108Z
 cleanup: removed agent takeover, origin branch bridle/takeover, branch bridle/takeover
+
+### note · external:aide · 2026-12-20T13:19:24.596Z
+Live on production. The human pushed 2fe4afe9 to main themselves (reported by external:advisor/xmas, m-4762; not a go typed in the aide session). Checked by the aide: origin/main and https://xmas.branam.us/api/version are both 2fe4afe9, built 2026-12-20 8:18 AM ET, and the pages load. On the backup the human said, via advisor/xmas: "The admin app backs up regularly and yes has recent backups." Not checked: logged-in screens, a real TV, dragging on a real iPhone.
