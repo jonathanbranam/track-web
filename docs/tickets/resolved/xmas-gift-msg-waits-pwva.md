@@ -9,6 +9,7 @@ changes: []
 specs: []
 blocked_by: []
 related: []
+resolved: 2026-12-20T13:48:26Z
 ---
 
 From the human, via advisor (gift-puzzle), 2026-12-20. Needed on production TODAY (Sunday 12/20), by about 5 PM ET if possible: tonight's reward depends on it. Small; please don't let it slow the Decoder (tw-xpvp).
