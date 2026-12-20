@@ -660,3 +660,4 @@
 {"actor":"human","at":"2026-12-20T21:12:29.780Z","from":"","task":"tw-f3tc","to":"pending"}
 {"actor":"human","at":"2026-12-20T21:17:26.135Z","from":"","task":"tw-vn9r","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-20T21:17:29.724166Z","from":"pending","task":"tw-vn9r","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-20T21:18:07.621428Z","queue":"reprioritized"}
