@@ -37,6 +37,7 @@ import SnowflakeListPage from './snowflake/SnowflakeListPage'
 import SnowflakePage from './snowflake/SnowflakePage'
 import SnowAdminPage from './admin/SnowflakesPage'
 import DayPage from './calendar/DayPage'
+import DecoderPage from './decoder/DecoderPage'
 import ConnAdminPage from './admin/ConnectionsPage'
 import OpeningPage from './admin/OpeningPage'
 import { useLive, usePhase } from './player/usePhase'
@@ -147,6 +148,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
               <NavLink to="/snowflakes" className={navClass}>Snowflake</NavLink>
               <NavLink to="/tag-puzzles" className={navClass}>Tag puzzles</NavLink>
               <NavLink to="/activity" className={navClass}>Activity</NavLink>
+              <NavLink to="/decoder" className={navClass}>Decoder</NavLink>
             </nav>
           )}
           {isAdmin(userId) && !viewAs && <ViewAsPicker onPick={onViewAs} />}
@@ -279,6 +281,7 @@ function AppShell() {
           <Route path="/snowflake/:date" element={gated(<SnowflakePage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />
           <Route path="/connections/:id" element={gated(<ConnGamePage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/decoder" element={gated(<DecoderPage viewAs={viewAs?.userId} />)} />
           <Route path="/day/:date" element={gated(<DayPage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/hunt" element={gated(<GamePage viewAs={viewAs?.userId} />)} />
           <Route path="/order/:id" element={gated(<OrderPage key={pathname} viewAs={viewAs?.userId} />)} />
@@ -299,7 +302,8 @@ function AppShell() {
           />
           <Route path="*" element={loading ? null : <Navigate to="/" replace />} />
         </Routes>
-        {update && <UpdateBar />}
+        {/* Above the Decoder's full-screen camera. */}
+        {update && <UpdateBar className="relative z-40" />}
       </TakeoverContext.Provider>
     </div>
   )

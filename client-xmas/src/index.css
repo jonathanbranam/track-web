@@ -26,3 +26,33 @@ button:disabled,
 select:disabled {
   cursor: not-allowed;
 }
+
+/* The Decoder's letter, laid over the card by camera.ts. */
+.decoder-letter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgb(20 0 0 / 0.72);
+  border: 10px solid #f33;
+  color: #f54;
+  font-weight: bold;
+  text-shadow: 0 0 40px #f00;
+  animation: decoder-glitch 0.18s steps(2) infinite;
+}
+
+@keyframes decoder-glitch {
+  50% {
+    opacity: 0.82;
+    letter-spacing: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decoder-letter {
+    animation: none;
+  }
+}

@@ -23,6 +23,7 @@ import { addXmasDevSolveRoutes } from './xmasDevSolve'
 import { addXmasTauntRoutes } from './xmasTaunts'
 import { addXmasPresentRoutes } from './xmasPresents'
 import { addXmasCalendarRoutes } from './xmasCalendar'
+import { addXmasDecoderRoutes } from './xmasDecoder'
 import { addXmasTerminalRoutes } from './xmasTerminal'
 import { addXmasTagRoutes } from './xmasTags'
 import { addXmasTagOrderRoutes } from './xmasTagOrder'
@@ -178,7 +179,7 @@ export function createXmasRouter(
 
   // Unless the games are on (not before launch, nor in the opening phase), players
   // (and the admin viewing as one) are refused every game and clue route. Must be registered before those routes.
-  for (const path of ['/words/*', '/connections/*', '/snowflakes/*', '/game/*', '/calendar/*', '/boards/*', '/solved/*']) {
+  for (const path of ['/words/*', '/connections/*', '/snowflakes/*', '/game/*', '/calendar/*', '/boards/*', '/solved/*', '/decoder/*']) {
     router.use(path, async (c, next) => {
       const asPlayer = c.get('userId') !== 1 || viewedPlayer(c) !== undefined
       if (asPlayer && !isLive()) return c.json({ error: 'Not open yet' }, 403)
@@ -289,6 +290,7 @@ export function createXmasRouter(
   addXmasDevTodayRoutes(router, xmasRepo)
   addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
   addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
+  addXmasDecoderRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasTerminalRoutes(router, xmasRepo, sessionRepo, game)
   addXmasTagRoutes(router, xmasRepo, viewedPlayer, game.world)
   addXmasTagOrderRoutes(router, xmasRepo, viewedPlayer, game.world)

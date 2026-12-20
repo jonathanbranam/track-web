@@ -199,7 +199,7 @@ describe('when a page checks', () => {
 })
 
 it('counts games, finale play and scan results as busy, not the lists', () => {
-  for (const path of ['/words/2026-12-19', '/snowflake/2026-12-19', '/connections/3', '/order/1', '/play', '/g/abc', '/c/abc', '/found/x', '/present/AB']) {
+  for (const path of ['/words/2026-12-19', '/snowflake/2026-12-19', '/connections/3', '/order/1', '/play', '/decoder', '/g/abc', '/c/abc', '/found/x', '/present/AB']) {
     expect(busyPath(path), path).toBe(true)
   }
   for (const path of ['/', '/words', '/snowflake', '/connections', '/hunt', '/day/2026-12-19']) expect(busyPath(path), path).toBe(false)

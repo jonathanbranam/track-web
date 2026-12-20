@@ -6508,6 +6508,36 @@ paths:
         "403": { description: "Not in the family, or games not on" }
         "404": { description: "No such day (off the calendar or in the future)" }
 
+  /api/xmas/decoder:
+    get:
+      tags: [Xmas]
+      summary: Whether the Decoder is open to the caller
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie" }
+      responses:
+        "200": { description: "{ open: false }, or { open: true, cards: path of the recognition file }. Open to the admin, and to a family player who has solved all of 2026-12-21's daily games" }
+        "401": { description: Not logged in }
+        "403": { description: Games not on }
+
+  /api/xmas/decoder/{card}:
+    get:
+      tags: [Xmas]
+      summary: One card's letter
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: card, in: path, required: true, schema: { type: integer }, description: "The card's place in the recognition file" }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Honoured only for user 1's session cookie" }
+      responses:
+        "200": { description: "{ letter }" }
+        "401": { description: Not logged in }
+        "403": { description: "The Decoder is not open to the caller" }
+        "404": { description: No such card }
+
   /api/xmas/admin/calendar:
     get:
       tags: [Xmas]

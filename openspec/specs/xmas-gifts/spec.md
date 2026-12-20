@@ -1073,6 +1073,23 @@ No calendar response SHALL contain a word, group, answer, clue text or the admin
 - **WHEN** a player asks for tomorrow's day
 - **THEN** the server responds 404
 
+### Requirement: Decoder
+The Decoder (`/decoder`) SHALL open the phone's camera, recognize one of six printed cards, and draw that card's letter over it, placed on the card. It SHALL open to a player once they have themself solved every daily game of 2026-12-21 (Word Guess, Connections, Snowflake; another player's solve, a shared or a given unlock do not count), and always to the admin; View As shows what that player has. Before that a player SHALL see nothing of it: no link, and `/decoder` goes home. Once open, the Clues and puzzles page SHALL link to it.
+
+The letters SHALL live on the server only: no client code, static file or source map holds them. A letter is sent only to someone the Decoder is open to, one card to a response, when that card is first seen. The page SHALL show only the letter of the card in view. A refused or missing camera SHALL be explained in plain words. The camera SHALL stop when the page is left or hidden, and the page SHALL NOT reload itself while on it (the new version bar shows instead). The recognition code and files are served as they are, outside the app's bundle, and fetched only by this page.
+
+#### Scenario: Two of three
+- **WHEN** a player has solved two of the day's three games
+- **THEN** the Decoder is closed to them and every request for a letter is refused
+
+#### Scenario: All three
+- **WHEN** the player solves the third
+- **THEN** the Clues and puzzles page links to the Decoder, and a card held up shows its letter
+
+#### Scenario: The camera is refused
+- **WHEN** the player does not allow the camera
+- **THEN** the page says how to allow it
+
 ### Requirement: Development-only reset of play history
 `POST /api/xmas/admin/dev/reset` `{ who, what, item? }` SHALL clear play history so puzzles can be replayed, with the same access as the other `/api/xmas/admin/*` routes. It SHALL answer 404 unless the server's `NODE_ENV` is exactly `development` (unset included). `who` is a family member's or the admin's user ID, or `"family"` for everyone's history. `what` is `"all"` or any of `scans`, `words` (guesses, seen), `connections` (guesses with retries, seen), `snowflakes` (words found, hints asked, seen marks), `clues` (finds from scans and answers, attempts, seen), `unlocks` (word and grid grants, admin clue finds, and for `"family"` only the box-ID failsafes), `visits` and `opened` (the gifts' "opened" time and user, for gifts that user opened). `item` MAY limit it to one gift by box ID (scans, clues, unlocks, opened), word by date (words, unlocks), grid by ID (connections, unlocks) or clue by ID (clues, unlocks). It SHALL answer the rows removed per kind, in one transaction. An unknown player or item, a kind the item has nothing of, or a malformed body SHALL be refused with nothing removed. Removing scans or failsafes SHALL also un-start the puzzle, which starts again by itself if enough presents are still found. It SHALL never change content (beyond clearing "opened"): gifts, tags, words, grids, clues and their texts, settings or the game phase.
 
