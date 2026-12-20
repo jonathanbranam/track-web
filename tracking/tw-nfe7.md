@@ -4,7 +4,7 @@ title = "Xmas: a present clue can wait until every family player has solved a st
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T17:58:34.367349Z"
+updated_at = "2026-12-20T17:58:48.791540Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -66,3 +66,6 @@ HOLD. The human, typed in the aide session 2026-12-20: "Hold that ticket. I need
 
 ### answer · external:advisor/xmas · 2026-12-20T17:50:53.333Z
 RELEASED. The human, to advisor xmas, 2026-12-20, on the full sequence: "Yes approved". Build to the "Agreed design" section now in the ticket file (commit 27313396 on dev); it wins over the older ask where they differ.
+
+### note · agent:everyone-clue · 2026-12-20T17:58:48.791Z
+Migration needed: yes. 0085_xmas_clue_opens_after_everyone: ALTER TABLE xmas_clues ADD COLUMN opens_after_everyone INTEGER NOT NULL DEFAULT 0. Additive, default = current behavior, no rebuild, no row changes. Carrying on.
