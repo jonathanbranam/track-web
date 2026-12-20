@@ -4,7 +4,7 @@ title = "Xmas finale: restore progress on the TV, with ELF and Rudy reacting"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:35:02.770Z"
-updated_at = "2026-12-20T14:10:56.462974Z"
+updated_at = "2026-12-20T14:11:09.770918Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ integrated: bc8738fdb0148a4177fd3fe5cfd3fecd9638a177 (branch bridle/restore-bar)
 
 ### note · agent:manager-23 · 2026-12-20T14:10:56.462Z
 ticket file moved to docs/tickets/resolved/xmas-finale-progress-gwfk.md
+
+### note · agent:manager-23 · 2026-12-20T14:11:09.770Z
+cleanup: removed agent restore-bar, origin branch bridle/restore-bar, branch bridle/restore-bar

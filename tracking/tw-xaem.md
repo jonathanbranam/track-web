@@ -2,16 +2,15 @@
 id = "tw-xaem"
 title = "Xmas finale: the TV falls back to the ordinary status board while the finale is on"
 kind = "bug"
-state = "built"
+state = "integrated"
 created_at = "2026-12-20T13:53:02.427Z"
-updated_at = "2026-12-20T14:10:48.802669Z"
+updated_at = "2026-12-20T14:11:19.369909Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:restore-bar",
 ]
-branch = "bridle/restore-bar"
-commit = "27eec75e"
+commit = "bc8738fdb0148a4177fd3fe5cfd3fecd9638a177"
 summary = "Fixed with tw-gwfk: while the finale is on the TV never shows the status board by itself (only when the Remote asks, marked THE FINALE IS ON). A game ended early now stays on the TV and phones as 'Game over' with the scores so far (quiz/How well: revealed questions only; First to scan: rounds won), as Finish does: not solved, restores nothing, not counted, takes no answer or scan, sends none of its settings. The restore progress screen is for when no game is on the TV. The restart was not the cause."
 ticket = "xaem"
 +++
@@ -40,3 +39,9 @@ End early now keeps the game on the TV as 'Game over' with the scores so far, pe
 
 ### note · agent:restore-bar · 2026-12-20T14:10:48.802Z
 End early change done: 7e636e86 on bridle/restore-bar, pushed, contains dev. bridle-check exit 0: 1586 server + 132 client-xmas tests. Ended early now stays on TV and phones as 'Game over' with scores so far (revealed quiz questions / won rounds only, else just Game over), not solved or counted, takes no answer or scan, sends no settings; restore screen only when no game is up. Clicked through on a throwaway instance incl. server+client restart; spec, changelog, both summaries, tests updated. Screenshots over-*.png in /Volumes/Data/work/track-web-workspace/screenshots/tw-gwfk/. Note: both tickets still record built commit 27eec75e; bridle refused to re-mark them (already built, can't re-claim), so land 7e636e86.
+
+### note · agent:manager-23 · 2026-12-20T14:11:19.000Z
+integrated: bc8738fdb0148a4177fd3fe5cfd3fecd9638a177
+
+### note · agent:manager-23 · 2026-12-20T14:11:19.369Z
+ticket file moved to docs/tickets/resolved/xmas-tv-leaves-finale-xaem.md

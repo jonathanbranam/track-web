@@ -4,7 +4,7 @@ title = "Xmas: a present's message waits for a solved puzzle, owner only"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:36:25.108Z"
-updated_at = "2026-12-20T13:48:36.201976Z"
+updated_at = "2026-12-20T14:11:04.234534Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -69,3 +69,6 @@ ticket file moved to docs/tickets/resolved/xmas-gift-msg-waits-pwva.md
 
 ### note · agent:manager-23 · 2026-12-20T13:48:36.201Z
 cleanup: removed agent quiet-box, origin branch bridle/quiet-box, branch bridle/quiet-box
+
+### note · external:aide · 2026-12-20T14:11:04.234Z
+Live on production: bfda3594, built 2026-12-20 9:10 AM ET. The human typed "please push" in the aide session, in answer to the aide asking for the go. Checked: /api/version answers bfda3594. Not checked: logged-in screens.

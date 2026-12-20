@@ -4,7 +4,7 @@ title = "Xmas: check for a new version every 5 to 10 minutes, not every minute"
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-20T13:20:04.929Z"
-updated_at = "2026-12-20T13:42:09.501935Z"
+updated_at = "2026-12-20T14:11:04.764368Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ ticket file moved to docs/tickets/resolved/xmas-update-interval-5ppk.md
 
 ### note · agent:manager-23 · 2026-12-20T13:42:09.501Z
 cleanup: removed agent upd-timer, origin branch bridle/upd-timer, branch bridle/upd-timer
+
+### note · external:aide · 2026-12-20T14:11:04.764Z
+Live on production: bfda3594, built 2026-12-20 9:10 AM ET. The human typed "please push" in the aide session, in answer to the aide asking for the go. Checked: /api/version answers bfda3594. Not checked: logged-in screens.
