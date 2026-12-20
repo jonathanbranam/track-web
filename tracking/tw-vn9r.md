@@ -4,7 +4,7 @@ title = "Xmas Snowflake: a centre-letter pattern hint, one word at a time, and p
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-20T21:17:26.135Z"
-updated_at = "2026-12-20T21:24:33.425136Z"
+updated_at = "2026-12-20T21:34:53.749754Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -12,6 +12,7 @@ watchers = [
 ]
 priority = "high"
 priority_at = "2026-12-20T21:17:29.775221Z"
+summary = 'Added POST /api/xmas/snowflakes/:date/pattern (after the lengths hint; shortest hidden word without a pattern, ties alphabetical; one per press; 409 if lengths hint not taken or none left). New table xmas_snowflake_pattern_hints (migration 0087, additive). Cost: SNOW_HINT_FROM 2026-12-21, 5 points per hint (lengths + each pattern) taken off the displayed score only (floor 0) in boardView/list; solves, leaderboards, Easier mode hints untouched. Responses add hintCost, hintPrice, patterns (only pressed, unfound words), patternsLeft; the trial takes a patterns count. Client: both buttons with costs, patterns list, "Score N (hints -M)", list line. History reset clears the table. Docs: openapi, llm-context, xmas-gifts spec, CHANGELOG. Browser-checked on a throwaway instance (ports 3777/6777); screenshots in screenshots/tw-vn9r/. Note: a hint costs 5 even if its word is found later (the press is paid).'
 ticket = "vn9r"
 +++
 
