@@ -2,11 +2,14 @@
 id = "tw-5ppk"
 title = "Xmas: check for a new version every 5 to 10 minutes, not every minute"
 kind = "chore"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T13:20:04.929Z"
-updated_at = "2026-12-20T13:32:12.906510Z"
+updated_at = "2026-12-20T13:33:23.766668Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:upd-timer",
+]
 ticket = "5ppk"
 +++
 
