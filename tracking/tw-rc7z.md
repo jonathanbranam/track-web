@@ -2,9 +2,9 @@
 id = "tw-rc7z"
 title = "Xmas admin ribbon: fit both rows on a phone without scrolling sideways"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T22:34:45.381Z"
-updated_at = "2026-12-20T22:34:49.722590Z"
+updated_at = "2026-12-20T22:40:17.343658Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
