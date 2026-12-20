@@ -578,3 +578,4 @@
 {"actor":"agent:manager-21","at":"2026-12-19T23:41:07.028349Z","from":"open","task":"tw-cz39","to":"planned"}
 {"actor":"agent:scan-order","at":"2026-12-19T23:51:55.454688Z","from":"claimed","task":"tw-cz39","to":"built"}
 {"actor":"agent:manager-21","at":"2026-12-19T23:52:42.557044Z","from":"built","task":"tw-cz39","to":"integrated"}
+{"actor":"human","at":"2026-12-20T01:43:33.487Z","from":"","task":"tw-q2d4","to":"pending"}
