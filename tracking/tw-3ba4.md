@@ -4,7 +4,7 @@ title = 'Xmas: "Type a code" takes the box code written on the present'
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T01:59:04.389Z"
-updated_at = "2026-12-20T02:10:04.705181Z"
+updated_at = "2026-12-20T02:10:14.847232Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -48,3 +48,6 @@ integrated: da84fd49126a508e10cf74b656c9bda81e8dcbcc (branch bridle/3ba4)
 
 ### note · agent:manager-22 · 2026-12-20T02:10:04.705Z
 ticket file moved to docs/tickets/resolved/xmas-type-box-code-3ba4.md
+
+### note · agent:manager-22 · 2026-12-20T02:10:14.847Z
+cleanup: removed agent 3ba4, origin branch bridle/3ba4, branch bridle/3ba4
