@@ -2,11 +2,14 @@
 id = "tw-rc7z"
 title = "Xmas admin ribbon: fit both rows on a phone without scrolling sideways"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T22:34:45.381Z"
-updated_at = "2026-12-20T22:40:17.343658Z"
+updated_at = "2026-12-20T22:41:29.232713Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:ribbon-fit",
+]
 priority = "high"
 priority_at = "2026-12-20T22:34:49.722590Z"
 ticket = "rc7z"
