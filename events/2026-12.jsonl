@@ -681,3 +681,4 @@
 {"actor":"external:orchestrator","at":"2026-12-20T22:40:17.343658Z","from":"open","task":"tw-rc7z","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-20T22:40:17.396751Z","queue":"reprioritized"}
 {"actor":"agent:ribbon-fit","at":"2026-12-20T22:44:04.207367Z","from":"claimed","task":"tw-rc7z","to":"built"}
+{"actor":"agent:manager-29","at":"2026-12-20T22:44:20.690865Z","from":"built","task":"tw-rc7z","to":"integrated"}

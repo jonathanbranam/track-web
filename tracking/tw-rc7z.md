@@ -2,9 +2,9 @@
 id = "tw-rc7z"
 title = "Xmas admin ribbon: fit both rows on a phone without scrolling sideways"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-20T22:34:45.381Z"
-updated_at = "2026-12-20T22:44:09.234002Z"
+updated_at = "2026-12-20T22:44:30.347309Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-20T22:34:49.722590Z"
 branch = "bridle/ribbon-fit"
-commit = "8f575f1299f1c5ecab811fea36c2c8ab4c69ad0e"
+commit = "76a349a9242ea1a1ff10c8773bcad89f80d0d3e8"
 summary = "AdminRibbon.tsx: tabs text-xs px-2 py-1.5 below sm, text-sm px-3 py-2 from sm; rows flex-wrap instead of overflow-x-auto. Renamed Daily games to Games and Christmas morning to Xmas morning (nav.ts, nav.test.ts, xmas-gifts spec). Checked at 375, 390, 1280."
 ticket = "rc7z"
 +++
@@ -36,3 +36,12 @@ Verified on a throwaway instance (ports 3777/6777, own sqlite, stopped and delet
 
 ### note · agent:ribbon-fit · 2026-12-20T22:44:09.234Z
 done: ribbon fits phone, tabs smaller and wrap, renamed Games / Xmas morning; check exit 0, 1640 + 138 tests passed; 8f575f12
+
+### note · agent:manager-29 · 2026-12-20T22:44:20.690Z
+integrated: 76a349a9242ea1a1ff10c8773bcad89f80d0d3e8 (branch bridle/ribbon-fit)
+
+### note · agent:manager-29 · 2026-12-20T22:44:20.832Z
+ticket file moved to docs/tickets/resolved/xmas-admin-ribbon-fit-rc7z.md
+
+### note · agent:manager-29 · 2026-12-20T22:44:30.347Z
+cleanup: removed agent ribbon-fit, origin branch bridle/ribbon-fit, branch bridle/ribbon-fit
