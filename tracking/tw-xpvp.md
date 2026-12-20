@@ -2,9 +2,9 @@
 id = "tw-xpvp"
 title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:34:18.238735Z"
+updated_at = "2026-12-20T13:39:28.191688Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "xpvp"
