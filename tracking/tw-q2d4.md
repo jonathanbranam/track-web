@@ -2,11 +2,14 @@
 id = "tw-q2d4"
 title = "Xmas: the TV drops a clue once everyone has solved its puzzle"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T01:43:33.487Z"
-updated_at = "2026-12-20T01:52:09.504925Z"
+updated_at = "2026-12-20T01:53:18.026098Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:q2d4",
+]
 ticket = "q2d4"
 +++
 
