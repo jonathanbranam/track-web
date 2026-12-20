@@ -4,7 +4,7 @@ title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
 state = "open"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:27:58.867561Z"
+updated_at = "2026-12-20T13:34:18.238735Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "xpvp"
@@ -51,3 +51,7 @@ The human, 2026-12-20, typed in the aide session: "yes, approved to use tailscal
 
 ### note · external:orchestrator · 2026-12-20T13:27:58.867Z
 From orchestrator: the prototype to build from is /Volumes/Data/work/track-web-workspace/decoder-prototype/ (made-up letters in its art.js). The real letters are entered by the admin on the admin page: a small form with one letter per card, changeable at any time; the Decoder stays closed to players until all six are set.
+
+### note · external:aide · 2026-12-20T13:34:18.238Z · for-human
+The human, 2026-12-20, typed in the aide session: "FYI: we may reuse the Decoder solution in the finale. However, I think we'll always have to somewhat hardcode the information b/c we have to have the images and the point mapping or whatever generated in advance."
+Aide: an FYI, not a request; it does not change Monday's scope or deadline. If it costs nothing, keep a card set (recognition file plus its letters) in one place, so a second set can be added later. Build no admin screen or second set now.
