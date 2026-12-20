@@ -8,7 +8,7 @@ import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../re
 import type { AppEnv } from '../types'
 import { answerWaitEnds, clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, scannedCount, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
-import { receivedClues, snowClueDate } from './xmasClueList'
+import { receivedClues, snowClueDate, type ReceivedClue } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
 import { openOrders } from './xmasTagOrder'
 import { makesLoop, requirementOptions } from './xmasOpensAfter'
@@ -101,6 +101,15 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
     /** Whether the player now has the clue of a gift they scanned. */
     giftUnlocked(giftId: number, userId: number): boolean {
       return unlockedFor(repo.listClues().find((c) => c.giftId === giftId), userId)
+    },
+
+    /** An open gift clue as the clue list has it, marked seen (that one only) if `record`. */
+    giftClue(giftId: number, userId: number, record: boolean): ReceivedClue | null {
+      const id = repo.listClues().find((c) => c.giftId === giftId)?.id
+      const clue = receivedClues(xmasRepo, world(), userId).find((c) => c.source === 'hunt' && c.id === id)
+      if (!clue) return null
+      if (record) repo.markSeen(userId, [{ clueId: clue.id, state: 'unlocked' }])
+      return clue
     },
 
     /** A scan of a place tag (recorded unless `record` is false). Null when the tag is not one. */

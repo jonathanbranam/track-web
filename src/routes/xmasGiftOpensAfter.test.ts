@@ -107,6 +107,33 @@ describe("a present's clue and a story puzzle", () => {
     expect(await seenBy(kim)).toEqual(nothing)
   })
 
+  it('sends the message with the scan only once the clue is open to the scanner', async () => {
+    await add()
+    const before = await scan(sam)
+    expect(before).not.toHaveProperty('clue')
+    expect(JSON.stringify(before)).not.toContain('SECRET')
+
+    await solve(samId)
+    await solve(kimId)
+    expect(await scan(kim)).not.toHaveProperty('clue')
+    const viewed = await ok(admin, 'POST', `/scans?viewAs=${samId}`, { publicId: box.publicId })
+    expect(viewed.clue).toMatchObject({ text: 'SECRET message', isNew: true })
+    // View As marked nothing seen.
+    expect((await ok(sam, 'GET', '/game')).received[0].isNew).toBe(true)
+    expect((await scan(sam)).clue).toMatchObject({ text: 'SECRET message' })
+    expect((await ok(sam, 'GET', '/game')).received[0].isNew).toBe(false)
+  })
+
+  it('marks only the scanned clue seen', async () => {
+    // Scanned before it had a clue: open and new once one is added.
+    await scan(sam, other)
+    await add({ opensAfter: null })
+    await add({ opensAfter: null, label: 'Other box', boxId: other.boxId, texts: [{ userId: samId, text: 'OTHER' }] })
+    await scan(sam)
+    const { received } = await ok(sam, 'GET', '/game')
+    expect(Object.fromEntries(received.map((c: any) => [c.text, c.isNew]))).toEqual({ 'SECRET message': false, OTHER: true })
+  })
+
   it('shows the message on a scan after the solve', async () => {
     await add()
     await solve(samId)

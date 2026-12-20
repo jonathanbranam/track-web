@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { recordScan, type ScanResult } from './api'
-import { GiftLinks, SavedGift } from './GiftView'
+import { GiftLinks, SavedGift, ScannedClue } from './GiftView'
 import PresentPage from './PresentPage'
 import { getSystem, type SystemPage } from './system'
 import { useUnlockedPresent } from './useUnlockedPresent'
 import type { ScanOutcome } from './logic'
+import { CLUE_SEEN } from '../words/NewBanner'
 
 const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
   saved: { title: 'You registered a gift', detail: 'It is on your list.' },
@@ -29,7 +30,12 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
     let live = true
     request.current ??= recordScan(publicId, viewAs)
     request.current.then(
-      (r) => live && setResult(r),
+      (r) => {
+        if (!live) return
+        setResult(r)
+        // The server marked it seen: the new-clue banner counts again.
+        if (r.clue && viewAs === undefined) window.dispatchEvent(new Event(CLUE_SEEN))
+      },
       () => live && setFailed(true)
     )
     return () => {
@@ -65,6 +71,8 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
           <h1 className="text-xl font-bold">You found a hidden clue</h1>
           <p className="mt-2 text-gray-400">{result.unlocked ? 'It unlocked something.' : 'Nothing opens yet. It is noted.'}</p>
         </div>
+      ) : outcome === 'saved' && result?.clue ? (
+        <ScannedClue clue={result.clue} />
       ) : outcome === 'saved' && system ? (
         <SavedGift system={system} />
       ) : (
@@ -76,7 +84,7 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
       {outcome === 'error' && (
         <button className="px-4 py-2 rounded-lg bg-violet-600" onClick={retry}>Try again</button>
       )}
-      <GiftLinks unlocked={result?.unlocked} />
+      <GiftLinks unlocked={result?.unlocked && !result.clue} />
     </div>
   )
 }

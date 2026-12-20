@@ -1,4 +1,5 @@
 import { publishDevToday } from '../devToday'
+import type { ReceivedClue } from '../game/api'
 import { scansUrl } from '../viewAs'
 import { scanOutcome, type ScanOutcome, type ScannedGift } from './logic'
 
@@ -8,6 +9,8 @@ export interface ScanResult {
   place: boolean
   /** There is a clue to go and read. */
   unlocked: boolean
+  /** A gift's open clue, to show on its scan page. */
+  clue?: ReceivedClue
 }
 
 /** What this player has now: the games and clues, or present opening. */
@@ -30,9 +33,9 @@ export async function recordScan(publicId: string, viewAs?: number): Promise<Sca
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ publicId }),
   })
-  const body = (await res.json().catch(() => ({}))) as { place?: boolean; unlocked?: boolean; idle?: boolean }
+  const body = (await res.json().catch(() => ({}))) as { place?: boolean; unlocked?: boolean; idle?: boolean; clue?: ReceivedClue }
   const outcome = body.idle ? 'idle' : scanOutcome(res.status)
-  return { outcome, place: !!body.place, unlocked: !!body.unlocked }
+  return { outcome, place: !!body.place, unlocked: !!body.unlocked, clue: body.clue }
 }
 
 export async function myScans(viewAs?: number): Promise<ScannedGift[]> {

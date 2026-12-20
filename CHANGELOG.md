@@ -63,6 +63,7 @@
 
 ### Changed
 
+- Xmas (tw-9cye): scanning a gift whose clue is open to you shows the clue on the scan page, in place of the GIFTNET card, and marks that one clue seen.
 - Xmas (tw-5ppk): player and admin pages no longer check for a new release or game day on a timer, only on opening, on a page change and on being shown again; the GIFTNET Terminal checks every 5 minutes instead of every minute.
 - Xmas: the "Rudy may lie" warning on the password page is on its own line, bold, red and underlined (tw-pd77).
 - Xmas: "Try again" on a lost password and a lost Connections looks like a button: red, bright border, bold, centered, with a pressed state (tw-ebmj).

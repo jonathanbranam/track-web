@@ -6,9 +6,9 @@ export const card = (isNew: boolean) => `rounded-xl bg-gray-800 p-3 flex flex-co
 export const newMark = <strong className="text-yellow-300">NEW - </strong>
 
 // Used clues show everything too; only their section and label set them apart.
-export function Clue({ clue }: { clue: ReceivedClue }) {
+export function Clue({ clue, highlight }: { clue: ReceivedClue; highlight?: boolean }) {
   return (
-    <section className={card(clue.isNew)}>
+    <section className={card(highlight || clue.isNew)}>
       <h3 className="text-sm text-gray-400">
         {clue.isNew && newMark}
         {clue.label}

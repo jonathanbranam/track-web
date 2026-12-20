@@ -250,6 +250,14 @@ export function createXmasRouter(
   const noGift = (c: Context<AppEnv>, publicId: string) =>
     c.json(xmasRepo.finale.usesTag(publicId) ? IDLE : { error: 'No such gift' }, 404)
 
+  // What a scan says about a gift's open clue: its text too, unless the scan leads
+  // to the present page instead. `record` marks this one clue seen.
+  const scannedClue = (publicId: string, giftId: number, userId: number, record: boolean) => {
+    if (!isLive() || !game.giftUnlocked(giftId, userId)) return {}
+    const clue = presents.showsPresent(publicId, userId) ? null : game.giftClue(giftId, userId, record)
+    return { unlocked: true, ...(clue && { clue }) }
+  }
+
   router.post('/scans', validate(scanSchema), (c) => {
     const { publicId } = c.req.valid('json')
     const viewed = viewedPlayer(c)
@@ -258,7 +266,7 @@ export function createXmasRouter(
       if (viewed === null) return c.json({ error: 'No such player' }, 400)
       if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
       const gift = xmasRepo.getGiftByPublicId(publicId)
-      if (gift) return c.json({ recorded: false, ...(isLive() && game.giftUnlocked(gift.id, viewed) && { unlocked: true }) })
+      if (gift) return c.json({ recorded: false, ...scannedClue(publicId, gift.id, viewed, false) })
       // A hidden tag is like any blank one until the games are on.
       const place = isLive() ? game.scanPlace(publicId, viewed, false) : null
       return place ? c.json({ recorded: false, place: true, ...place }) : noGift(c, publicId)
@@ -268,7 +276,7 @@ export function createXmasRouter(
     const gift = xmasRepo.recordScan(publicId, userId)
     if (gift) {
       const { id } = xmasRepo.getGiftByPublicId(publicId)!
-      return c.json({ gift, ...(isLive() && game.giftUnlocked(id, userId) && { unlocked: true }) }, 201)
+      return c.json({ gift, ...scannedClue(publicId, id, userId, true) }, 201)
     }
     // Not on a gift: it may be a tag hidden somewhere.
     const place = isLive() ? game.scanPlace(publicId, userId, true) : null
@@ -288,7 +296,7 @@ export function createXmasRouter(
   addXmasDevSolveRoutes(router, xmasRepo, game.isStarted)
   addXmasTauntRoutes(router, xmasRepo)
   addXmasDevTodayRoutes(router, xmasRepo)
-  addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
+  const presents = addXmasPresentRoutes(router, xmasRepo, viewedPlayer)
   addXmasCalendarRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasDecoderRoutes(router, xmasRepo, viewedPlayer, game.isStarted)
   addXmasTerminalRoutes(router, xmasRepo, sessionRepo, game)

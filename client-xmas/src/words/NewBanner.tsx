@@ -8,6 +8,9 @@ import { dailyGames } from '../dailyGames'
 
 const box = 'block rounded-xl border-2 border-yellow-300 bg-red-700 px-4 py-3 text-center font-bold text-white'
 
+/** A window event: a clue was marked seen on the page shown. */
+export const CLUE_SEEN = 'xmas-clue-seen'
+
 /**
  * Loud notice of presents unlocked early and, with `games` on, one box for
  * today's games not opened yet and one for new clues.
@@ -24,6 +27,13 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
     myPresents(viewAs).then((r) => setUnlocked(r.remaining === null ? r.mine : []), () => setUnlocked([]))
   }, [pathname, viewAs])
 
+  const [seen, setSeen] = useState(0)
+  useEffect(() => {
+    const again = () => setSeen((n) => n + 1)
+    window.addEventListener(CLUE_SEEN, again)
+    return () => window.removeEventListener(CLUE_SEEN, again)
+  }, [])
+
   useEffect(() => {
     if (!games) {
       setClues(null)
@@ -31,9 +41,14 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
       return
     }
     // A non-family login is refused: no banner.
-    getGame(viewAs).then((r) => setClues(clueNotice(r)), () => setClues(null))
-    dailyGames(viewAs).then((r) => setDaily([...r.words, ...r.grids, ...r.flakes]))
-  }, [pathname, viewAs, games])
+    // An answer that comes after a newer question is dropped.
+    let live = true
+    getGame(viewAs).then((r) => live && setClues(clueNotice(r)), () => live && setClues(null))
+    dailyGames(viewAs).then((r) => live && setDaily([...r.words, ...r.grids, ...r.flakes]))
+    return () => {
+      live = false
+    }
+  }, [pathname, viewAs, games, seen])
 
   // Not over a game: it would push the keyboard off a phone screen.
   const playingOne = pathname.startsWith('/snowflake/') || pathname.startsWith('/words/') || pathname.startsWith('/connections/')

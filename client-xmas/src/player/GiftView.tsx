@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import HomeLink from '../HomeLink'
+import { Clue } from '../game/Clue'
+import type { ReceivedClue } from '../game/api'
 import BrokenSystem from './BrokenSystem'
 import type { SystemPage } from './system'
 
@@ -9,6 +11,19 @@ export function SavedGift({ system }: { system: SystemPage }) {
     <>
       <p className="font-semibold">It is on your list.</p>
       <BrokenSystem page={system} />
+    </>
+  )
+}
+
+// A scanned gift with an open clue: the clue itself, with nothing more to tap.
+export function ScannedClue({ clue }: { clue: ReceivedClue }) {
+  return (
+    <>
+      <p className="font-semibold">It is on your list.</p>
+      <div className="w-full text-left">
+        <Clue clue={{ ...clue, link: null }} highlight />
+      </div>
+      <Link to="/hunt" className="text-violet-400 underline">Clues and puzzles</Link>
     </>
   )
 }

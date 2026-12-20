@@ -190,4 +190,9 @@ export function addXmasPresentRoutes(
       return c.json({ present: present(xmasRepo.getGift(gift.id)!, who.userId), recorded: true })
     }
   )
+
+  return {
+    /** Whether a scan of this tag leads this viewer to its present page. */
+    showsPresent: (publicId: string, userId: number): boolean => !!unlockedPresent(xmasRepo.getGiftByPublicId(publicId), userId),
+  }
 }

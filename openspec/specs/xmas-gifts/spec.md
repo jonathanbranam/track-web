@@ -378,6 +378,15 @@ The `client-xmas` app SHALL give a logged-in user other than the admin a gift pa
 - **WHEN** a player opens a gift's tag URL
 - **THEN** the scan is recorded once for that visit and the page says the gift is on their list and shows the broken system (see "Broken-system page")
 
+#### Scenario: Scan a gift whose clue is open
+- **WHEN** a player opens the tag URL of a gift whose clue is open to them
+- **THEN** in place of the broken system the page says the gift is on their list, shows the clue's own text on a highlighted clue card with nothing more to tap, and links to `/hunt` and home
+- **AND** that clue alone is marked seen, so the new-clue box does not count it; View As records nothing
+
+#### Scenario: Scan a gift whose clue is not open
+- **WHEN** a gift has no clue for the player, or its clue still waits for a puzzle
+- **THEN** the response and the page carry nothing of a clue
+
 #### Scenario: Scan a tag with no gift
 - **WHEN** a player opens `/g/<publicId>` for an unassigned, unknown or deleted tag
 - **THEN** a "Not a gift yet" page is shown and nothing is recorded
