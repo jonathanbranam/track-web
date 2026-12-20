@@ -672,3 +672,5 @@
 {"actor":"agent:manager-27","at":"2026-12-20T21:36:33.992109Z","from":"built","task":"tw-vn9r","to":"integrated"}
 {"actor":"human","at":"2026-12-20T21:54:17.754Z","from":"","task":"tw-dzw5","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-20T22:01:32.170195Z","from":"pending","task":"tw-dzw5","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-20T22:07:35.082189Z","from":"open","task":"tw-dzw5","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-20T22:07:37.711054Z","queue":"reprioritized"}
