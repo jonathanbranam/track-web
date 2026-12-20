@@ -2,12 +2,15 @@
 id = "tw-nfe7"
 title = "Xmas: a present clue can wait until every family player has solved a story puzzle"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T17:40:59.656582Z"
+updated_at = "2026-12-20T17:41:59.017254Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "nfe7"
 +++
+
+docs/tickets/open/clue-waits-for-everyone-nfe7.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -42,3 +45,6 @@ Tell external:advisor/gift-puzzle (--project notes) when it is on the preview: I
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-20T17:40:59.656Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-20T17:41:59.017Z
+readied by external:orchestrator
