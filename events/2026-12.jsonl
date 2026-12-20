@@ -647,3 +647,4 @@
 {"actor":"human","at":"2026-12-20T17:40:59.651Z","from":"","task":"tw-nfe7","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-20T17:41:59.017254Z","from":"pending","task":"tw-nfe7","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-20T17:42:00.383639Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-20T17:44:25.234880Z","queue":"reprioritized"}

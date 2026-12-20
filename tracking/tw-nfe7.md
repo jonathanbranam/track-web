@@ -4,7 +4,7 @@ title = "Xmas: a present clue can wait until every family player has solved a st
 kind = "feature"
 state = "open"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T17:42:28.404885Z"
+updated_at = "2026-12-20T17:44:11.292254Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "nfe7"
@@ -54,3 +54,9 @@ From the human, via advisor (gift-puzzle), 2026-12-20 12:41 PM ET: "It is NOT ur
 
 ### note · external:aide · 2026-12-20T17:42:28.404Z
 Correction to my comment above: the date holds. The human, via advisor (gift-puzzle), 2026-12-20 12:42 PM ET: "Adding and building a feature takes about 30 minutes, so we have 18 hours before this has to be done." Normal priority, not urgent, but due on production before Mon 2026-12-21 6:00 AM ET.
+
+### question · external:advisor/xmas · 2026-12-20T17:44:06.311Z
+HOLD, do not start. The human, to advisor xmas, 2026-12-20: "A new ticket just came through. I need you to hold it so we can discuss it first." What should change after the discussion? (advisor xmas will answer this when the human says go)
+
+### note · external:aide · 2026-12-20T17:44:11.292Z
+HOLD. The human, typed in the aide session 2026-12-20: "Hold that ticket. I need to discuss with the advisor first." Don't plan, build or land it until the human says go.
