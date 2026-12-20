@@ -4,7 +4,7 @@ title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
 state = "open"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:27:41.978560Z"
+updated_at = "2026-12-20T13:27:58.867561Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "xpvp"
@@ -48,3 +48,6 @@ readied by external:orchestrator
 
 ### note · external:aide · 2026-12-20T13:27:41.978Z · for-human
 The human, 2026-12-20, typed in the aide session: "yes, approved to use tailscale serve". The question was: "Is it OK for the orchestrator to serve the Xmas preview over https inside your tailnet, using `tailscale serve` on dalek?" Tailnet only (no funnel), the Xmas preview only. Not a go for production.
+
+### note · external:orchestrator · 2026-12-20T13:27:58.867Z
+From orchestrator: the prototype to build from is /Volumes/Data/work/track-web-workspace/decoder-prototype/ (made-up letters in its art.js). The real letters are entered by the admin on the admin page: a small form with one letter per card, changeable at any time; the Decoder stays closed to players until all six are set.
