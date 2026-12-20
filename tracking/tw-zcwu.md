@@ -2,11 +2,14 @@
 id = "tw-zcwu"
 title = "Xmas: your own scanning progress beside the family's"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T02:00:36.672Z"
-updated_at = "2026-12-20T02:10:27.948436Z"
+updated_at = "2026-12-20T02:11:39.373700Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:zcwu",
+]
 ticket = "zcwu"
 +++
 
