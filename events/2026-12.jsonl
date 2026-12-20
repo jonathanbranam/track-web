@@ -641,3 +641,4 @@
 {"actor":"agent:manager-24","at":"2026-12-20T14:49:11.026946Z","from":"built","task":"tw-9cye","to":"integrated"}
 {"actor":"external:advisor/xmas","at":"2026-12-20T14:52:42.397749Z","from":"pending","task":"tw-epnt","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-20T14:52:56.251514Z","queue":"reprioritized"}
+{"actor":"agent:manager-24","at":"2026-12-20T14:58:09.919343Z","from":"open","task":"tw-epnt","to":"planned"}
