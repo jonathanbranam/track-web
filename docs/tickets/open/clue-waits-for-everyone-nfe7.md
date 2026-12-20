@@ -11,6 +11,34 @@ blocked_by: []
 related: []
 ---
 
+## Agreed design (the human with advisor xmas, 2026-12-20 afternoon ET)
+
+This section wins wherever the ask below differs, including its "no new player screen" and "each player who has scanned the box".
+
+The human's words:
+- "Somehow, the system needs to track who has scanned it and who hasn't. The page should show "clue pending" or "clue not available" until everyone has scanned it, and show the list of people who successfully scanned it."
+- "The box ID and info should not be revealed until everyone has scanned the clue"
+- "Nobody will read the code or source or network calls" (so no extra work or test for hiding it in network calls)
+- "Once the last person scans can there be a banner please for everyone who hasn't viewed the clue? That is perhaps already been buikt"
+- On the whole sequence below: "Yes approved"
+
+The sequence (the wreath page is the clue tag's page, `/c/<id>`):
+
+1. Before the puzzle opens, scanning the wreath shows the usual too-early message. That scan does not count.
+2. A player scans the wreath: their solve is saved as today. They see "Clue pending", "This clue opens when everyone has scanned it.", who has scanned ("Scanned (1 of 6)" and the names) and who is still to scan. No mention of a box or a present.
+3. While that page is open it updates by itself within a few seconds, so new names appear.
+4. Scanning box PR8D early looks like scanning any other present, with no hint of a clue, also for a player who has already scanned the wreath.
+5. Reopening or rescanning the wreath shows the current list. A player counts once.
+6. A solve the admin marks for a player counts, and is shown as scanned. If it is the last one, the clue opens then.
+7. On the last solve the wreath page shows every player the clue, with the box ID. Pages still open change to it within a few seconds. No box scan is needed.
+8. Everyone who has not viewed the clue gets the existing new-clue banner (`client-xmas/src/words/NewBanner.tsx`), which links to `/hunt`.
+   - Today it only checks when the page changes. Make it also check when the player comes back to the site (no timer).
+   - Seeing the clue on the wreath page counts as viewing it: no banner for it afterwards.
+   - It stays hidden over a daily game, as now.
+9. Afterwards the clue is in all six players' clue lists, and scanning the wreath or the box shows it too.
+
+"Everyone" is the family players, not the admin. The MATRIX box clues must behave exactly as they do now.
+
 ## The ask
 
 From the human, via advisor (gift-puzzle), 2026-12-20 12:40 PM ET. They asked "For the puzzle reward, can we make it that everyone has to solve the puzzle? Is that supported today?" I offered a manual unlock instead; their answer: "No. Build it".
