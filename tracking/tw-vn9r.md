@@ -4,7 +4,7 @@ title = "Xmas Snowflake: a centre-letter pattern hint, one word at a time, and p
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T21:17:26.135Z"
-updated_at = "2026-12-20T21:36:34.149339Z"
+updated_at = "2026-12-20T21:36:44.362975Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -47,3 +47,6 @@ integrated: 278f1d78c6372c764d31305f32b1eff227fb2aa5 (branch bridle/snow-hints)
 
 ### note · agent:manager-27 · 2026-12-20T21:36:34.149Z
 ticket file moved to docs/tickets/resolved/xmas-snowflake-hint-cost-vn9r.md
+
+### note · agent:manager-27 · 2026-12-20T21:36:44.362Z
+cleanup: removed agent snow-hints, origin branch bridle/snow-hints, branch bridle/snow-hints
