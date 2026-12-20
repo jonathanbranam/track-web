@@ -35,7 +35,7 @@ Naming problems seen:
 
 ### Advisor's first proposal (to discuss)
 
-Five groups in the header; the chosen group's pages in a second row:
+Six groups in the header; the chosen group's pages in a second row:
 
 - **Presents**: Gifts, Tags, Write tags, Christmas morning (was Opening)
 - **Daily games**: Passwords (was Puzzles), Connections, Snowflake, Decoder
