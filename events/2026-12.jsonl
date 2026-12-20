@@ -613,3 +613,4 @@
 {"actor":"agent:manager-23","at":"2026-12-20T13:39:11.020403Z","from":"open","task":"tw-cqju","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-20T13:39:27.194701Z","queue":"reprioritized"}
 {"actor":"agent:manager-23","at":"2026-12-20T13:39:28.191688Z","from":"open","task":"tw-xpvp","to":"planned"}
+{"actor":"agent:upd-timer","at":"2026-12-20T13:41:44.986197Z","from":"claimed","task":"tw-5ppk","to":"built"}
