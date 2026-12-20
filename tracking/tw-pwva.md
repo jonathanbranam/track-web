@@ -2,16 +2,16 @@
 id = "tw-pwva"
 title = "Xmas: a present's message waits for a solved puzzle, owner only"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-20T13:36:25.108Z"
-updated_at = "2026-12-20T13:48:20.756254Z"
+updated_at = "2026-12-20T13:48:36.201976Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "agent:quiet-box",
 ]
 branch = "bridle/quiet-box"
-commit = "f6e260e4"
+commit = "bfda3594e14c1b5badfcdbb2165c2716b08e500c"
 summary = """
 A clue on a present (kind gift) now takes opensAfter (a story puzzle), reusing the step's path; no migration. Until a player solves it, their scan shows no clue; a box scanned earlier gives its message on solving, dated at the solve. A gift clue with empty text and some texts shows nothing to players with no entry. requiresId on a gift clue is 400 naming opensAfter. The admin Clues form now offers "Only after the player has solved" for presents. Code: src/utils/xmasGame.ts (clueState), src/routes/xmasGame.ts, src/routes/xmasClueList.ts; tests in src/routes/xmasGiftOpensAfter.test.ts.
 Caveats: the admin's Unlock and the failsafe still give the message to a player who has not solved (never to one with no text). A step or tag puzzle that requires a per-player gift clue never opens for players with no text on it."""
@@ -60,3 +60,12 @@ done: present clues wait for a solved story puzzle, owner only; commit f6e260e4.
 
 ### note · agent:quiet-box · 2026-12-20T13:48:20.756Z
 Browser check on a throwaway instance (390 and 1280 wide). Admin: chose the story puzzle on a present clue, gave only Sam a text, saved; the card reads 'Opens after Story puzzle: Find the star' and 'Sam: waiting for the story puzzle'. Sam scanned the box unsolved: ordinary 'It is on your list', no clue; Clues page 'Open clues (0)'. Admin marked the puzzle solved: the message was in Open clues with no second scan. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-pwva/{1-admin-gift-form,2-admin-gift-card,3-sam-scan-unsolved,4-sam-hunt-unsolved,5-sam-hunt-solved}-{390,1280}.png
+
+### note · agent:manager-23 · 2026-12-20T13:48:26.133Z
+integrated: bfda3594e14c1b5badfcdbb2165c2716b08e500c (branch bridle/quiet-box)
+
+### note · agent:manager-23 · 2026-12-20T13:48:26.335Z
+ticket file moved to docs/tickets/resolved/xmas-gift-msg-waits-pwva.md
+
+### note · agent:manager-23 · 2026-12-20T13:48:36.201Z
+cleanup: removed agent quiet-box, origin branch bridle/quiet-box, branch bridle/quiet-box

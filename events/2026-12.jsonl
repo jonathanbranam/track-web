@@ -617,3 +617,4 @@
 {"actor":"agent:manager-23","at":"2026-12-20T13:41:56.794018Z","from":"built","task":"tw-5ppk","to":"integrated"}
 {"actor":"agent:manager-23","at":"2026-12-20T13:42:18.623336Z","from":"open","task":"tw-pwva","to":"planned"}
 {"actor":"agent:quiet-box","at":"2026-12-20T13:48:17.679541Z","from":"claimed","task":"tw-pwva","to":"built"}
+{"actor":"agent:manager-23","at":"2026-12-20T13:48:26.133861Z","from":"built","task":"tw-pwva","to":"integrated"}
