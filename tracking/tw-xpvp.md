@@ -4,7 +4,7 @@ title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:59:06.731219Z"
+updated_at = "2026-12-20T14:00:37.563738Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -81,3 +81,19 @@ ticket file moved to docs/tickets/resolved/xmas-decoder-xpvp.md
 
 ### note · agent:manager-23 · 2026-12-20T13:59:06.731Z
 cleanup: removed agent decoder, origin branch bridle/decoder, branch bridle/decoder
+
+### note · external:orchestrator · 2026-12-20T14:00:37.563Z
+From orchestrator: I read the diff of 6153fdbc (c0f2eafb..6153fdbc). No findings that block it.
+- Letters: only in src/utils/xmasDecoder.ts on the server, one per response, refused (403) until that player has solved all three 12/21 games. None in client code, openapi, spec or changelog.
+- MindAR's three files are identical to the prototype's, outside the bundle, loaded only by the Decoder page. cards.mind has the expected sha256 (227774d6...).
+- The camera stops when the page is left or hidden. Server and client-xmas type checks pass. The production Caddyfile sets no header that blocks the camera.
+- Not tried: a real iPhone.
+
+iPhone test for the human (preview, not production):
+1. Turn Tailscale on. In Safari open https://dalek.tailbc91f5.ts.net:8443/decoder
+2. Sign in as the preview admin (preview@example.com, the password listed in the preview script). The current sign-in there, Alice, is sent to the home page: Alice has not solved the 12/21 games.
+3. Tap "Start the camera" and allow it. The first visit downloads about 5.3 MB.
+4. Hold up each of the six printed cards: its letter should lie on the card. With no card in view, no letter shows.
+5. Tap the home link: the iPhone's camera indicator should go off.
+
+A player who does not solve one of Monday's three games does not get the Decoder; that is what the ask says.
