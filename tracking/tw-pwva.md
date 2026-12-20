@@ -2,11 +2,14 @@
 id = "tw-pwva"
 title = "Xmas: a present's message waits for a solved puzzle, owner only"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-20T13:36:25.108Z"
-updated_at = "2026-12-20T13:42:18.623336Z"
+updated_at = "2026-12-20T13:43:30.491080Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "agent:quiet-box",
+]
 ticket = "pwva"
 +++
 
