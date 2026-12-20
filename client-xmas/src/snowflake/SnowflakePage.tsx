@@ -17,6 +17,9 @@ const PLACES = [[50, 19.5], [76.4, 34.75], [76.4, 65.25], [50, 80.5], [23.6, 65.
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // Rudy's line shows a moment before the letters slide (snowflake.css).
+/** The cost shown on a hint button: nothing on a puzzle where hints are free. */
+const cost = (price: number) => (price > 0 ? ` (-${price} points)` : '')
+
 const RUDY_LEAD_MS = 300
 const RUDY_SLIDE_MS = 900
 
@@ -160,6 +163,14 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
     )
   }
 
+  const askPattern = async () => {
+    try {
+      setPuzzle(await play.pattern())
+    } catch (err) {
+      setMessage((err as Error).message)
+    }
+  }
+
   const askHint = async () => {
     try {
       setPuzzle(await play.hint())
@@ -223,7 +234,10 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
           <p className="font-bold text-center">
             Found {puzzle.bonusWords.length} of {puzzle.total} bonus words
           </p>
-          <p className="text-sm text-center">Score: {puzzle.score}</p>
+          <p className="text-sm text-center">
+            Score: {puzzle.score}
+            {puzzle.hintCost > 0 && ` (hints -${puzzle.hintCost})`}
+          </p>
         </>
       ) : (
         <p className="font-bold text-center">
@@ -260,11 +274,23 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
 
       {puzzle.total > 0 && puzzle.hint === null && !puzzle.solved && (
         <button className="self-center underline text-sm" disabled={viewAs !== undefined} onClick={askHint}>
-          Hint: how long are the bonus words?
+          Hint: how long are the bonus words?{cost(puzzle.hintPrice)}
         </button>
       )}
       {puzzle.hint && puzzle.hint.length > 0 && (
         <p className="text-center text-sm">Bonus words still hidden have {puzzle.hint.join(', ')} letters.</p>
+      )}
+      {puzzle.patterns.length > 0 && (
+        <ul className="text-center font-mono tracking-widest" aria-label="Centre letters of hidden words">
+          {puzzle.patterns.map((p, i) => (
+            <li key={`${i}-${p}`}>{[...p].map((l) => l.toUpperCase()).join(' ')}</li>
+          ))}
+        </ul>
+      )}
+      {puzzle.hint !== null && puzzle.patternsLeft > 0 && !puzzle.solved && (
+        <button className="self-center underline text-sm" disabled={viewAs !== undefined} onClick={askPattern}>
+          Show a word&apos;s centre letters{cost(puzzle.hintPrice)} ({puzzle.patternsLeft} left)
+        </button>
       )}
 
       {puzzle.bonusWords.length > 0 && (

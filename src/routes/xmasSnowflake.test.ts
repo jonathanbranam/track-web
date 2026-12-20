@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
@@ -35,6 +35,8 @@ describe('xmas snowflake', () => {
     clues: ['GLEETS', 'sleight'],
     unlock: 'Look in the sled',
   }
+  const guessOn = async (cookie: string, date: string, word: string) =>
+    (await send(cookie, 'POST', `/snowflakes/${date}/guesses`, { word })).body
   const guess = async (cookie: string, word: string) => (await send(cookie, 'POST', `/snowflakes/${DAY}/guesses`, { word })).body
 
   beforeAll(() => {
@@ -76,7 +78,7 @@ describe('xmas snowflake', () => {
   it('sends a player no bonus or clue word, kind or length until found or asked for', async () => {
     const list = await send(sam, 'GET', '/snowflakes')
     expect(list.body.puzzles).toEqual([
-      { date: DAY, found: 0, total: 4, score: 0, goal: null, started: false, solved: false, today: false, newPuzzle: true, newClue: false },
+      { date: DAY, found: 0, total: 4, score: 0, hintCost: 0, goal: null, started: false, solved: false, today: false, newPuzzle: true, newClue: false },
     ])
     const { body } = await send(sam, 'GET', `/snowflakes/${DAY}`)
     expect(body.puzzle).toMatchObject({ centre: 'l', total: 4, clueWords: [], bonusWords: [], regularWords: [], unlock: null, hint: null })
@@ -280,6 +282,90 @@ describe('xmas snowflake', () => {
     const res = await send(admin, 'PUT', `/admin/snowflakes/${date}`, { ...puzzle, goal: 50 })
     expect(res.body.puzzles.find((p: any) => p.date === date).goal).toBeNull()
     repo.snowflakes.deletePuzzle(date)
+  })
+
+  describe('hint costs and centre-letter patterns', () => {
+    const PAID = '2026-12-22'
+    const words = ['gists', 'sleigh', 'lights', 'sleights']
+    const post = (cookie: string, date: string, what: string, body?: unknown) =>
+      send(cookie, 'POST', `/snowflakes/${date}/${what}`, body)
+    const board = async (cookie: string, date = PAID) => (await send(cookie, 'GET', `/snowflakes/${date}`)).body.puzzle
+    const nodeEnv = process.env.NODE_ENV
+    beforeAll(async () => {
+      process.env.NODE_ENV = 'development'
+      db.prepare("INSERT INTO xmas_dev_today (id, date) VALUES (1, '2026-12-23')").run()
+      await send(admin, 'PUT', `/admin/snowflakes/${PAID}`, { letters: 'sleight', centre: 's', words, clues: [], unlock: null })
+    })
+    afterAll(() => {
+      process.env.NODE_ENV = nodeEnv
+      db.prepare('DELETE FROM xmas_dev_today').run()
+      repo.snowflakes.deletePuzzle(PAID)
+    })
+
+    it('shows no pattern, length or word until pressed, and wants the lengths hint first', async () => {
+      expect(await board(kim)).toMatchObject({ hintCost: 0, hintPrice: 5, hint: null, patterns: [], patternsLeft: 0 })
+      expect((await post(kim, PAID, 'pattern')).status).toBe(409)
+      expect(JSON.stringify(await board(kim))).not.toMatch(/gists|sleigh|lights/)
+    })
+
+    it('takes 5 points per hint, never below 0, and gives patterns shortest first, one per press', async () => {
+      expect((await post(kim, PAID, 'hint')).body.puzzle).toMatchObject({ hintCost: 5, score: 0, patternsLeft: 4, patterns: [] })
+      const one = (await post(kim, PAID, 'pattern')).body.puzzle
+      expect(one).toMatchObject({ hintCost: 10, patterns: ['__s_s'], patternsLeft: 3 })
+      expect((await post(kim, PAID, 'pattern')).body.puzzle.patterns).toEqual(['__s_s', '_____s'])
+      expect((await post(kim, PAID, 'pattern')).body.puzzle.patterns).toEqual(['__s_s', '_____s', 's_____'])
+      const four = (await post(kim, PAID, 'pattern')).body.puzzle
+      expect(four).toMatchObject({ hintCost: 25, patternsLeft: 0, score: 0 })
+      expect(four.patterns).toEqual(['__s_s', '_____s', 's_____', 's______s'])
+      expect((await post(kim, PAID, 'pattern')).status).toBe(409)
+      expect(JSON.stringify(four)).not.toMatch(/gists|sleigh|lights/)
+    })
+
+    it('drops a found word\'s pattern, subtracts from the real score, and the list agrees', async () => {
+      const raw = (await guessOn(kim, PAID, 'lights')).puzzle
+      expect(raw.patterns).toEqual(['__s_s', 's_____', 's______s'])
+      expect(raw.hintCost).toBe(25)
+      const list = (await send(kim, 'GET', '/snowflakes')).body.puzzles.find((p: any) => p.date === PAID)
+      expect(list).toMatchObject({ hintCost: 25, score: raw.score })
+      // Sam found the same word with no hints: the difference is the cost.
+      const free = (await guessOn(sam, PAID, 'lights')).puzzle
+      expect(free.score).toBe(raw.score + 25 > free.score ? free.score : raw.score + 25)
+      expect(raw.score).toBe(Math.max(0, free.score - 25))
+    })
+
+    it('leaves a later pattern press on a found word out: the next press skips found words', async () => {
+      // Sam: hint, then a found word is skipped by the next pattern.
+      await post(sam, PAID, 'hint')
+      await guessOn(sam, PAID, 'gists')
+      const next = (await post(sam, PAID, 'pattern')).body.puzzle
+      expect(next.patterns).toEqual(['s_____'])
+      expect(next.hintCost).toBe(10)
+    })
+
+    it('leaves the hints free on an earlier puzzle', async () => {
+      const early = (await post(sam, DAY, 'hint')).body.puzzle
+      expect(early).toMatchObject({ hintCost: 0, hintPrice: 0 })
+    })
+
+    it('shows a viewer the hints and records nothing', async () => {
+      expect((await send(admin, 'GET', `/snowflakes/${PAID}?viewAs=${samId}`)).body.puzzle.patterns).toEqual(['s_____'])
+      expect((await send(admin, 'POST', `/snowflakes/${PAID}/pattern?viewAs=${samId}`)).status).toBe(403)
+    })
+
+    it('keeps an Easier mode hint free', async () => {
+      await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: true })
+      await send(admin, 'PUT', `/admin/hints/snowflakes/${PAID}`, { hints: ['Think of the sled'] })
+      const before = (await board(sam)).hintCost
+      const next = await send(sam, 'POST', `/hints/snowflakes/${PAID}/next`)
+      expect(next.status).toBe(201)
+      expect((await board(sam)).hintCost).toBe(before)
+      await send(admin, 'PUT', `/admin/easier/${samId}`, { easier: false })
+    })
+
+    it('clears the presses on a history reset', () => {
+      repo.resetHistory({ userId: null, item: null, kinds: ['snowflakes'] })
+      expect(repo.snowflakes.listPatternHints(PAID)).toEqual([])
+    })
   })
 
   it('clears play, never puzzles, on a history reset', () => {

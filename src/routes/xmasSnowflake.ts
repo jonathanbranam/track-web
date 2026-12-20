@@ -41,7 +41,7 @@ const puzzleSchema = z
 const entry = z.string().trim().toLowerCase().min(1).max(40)
 const guessSchema = z.object({ word: entry })
 // Every entry of a trial so far, oldest first.
-const trialSchema = z.object({ words: z.array(entry).max(1000), hint: z.boolean().default(false) })
+const trialSchema = z.object({ words: z.array(entry).max(1000), hint: z.boolean().default(false), patterns: z.number().int().min(0).max(30).default(0) })
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
   zValidator('json', schema, (result, c) => {
@@ -49,6 +49,13 @@ const validate = <T extends z.ZodTypeAny>(schema: T) =>
     const { path, message } = result.error.issues[0]
     return c.json({ error: path.length ? `${path.join('.')}: ${message}` : message }, 422)
   })
+
+/** Hints cost points on the Snowflakes dated this day or later; earlier ones stay free. */
+export const SNOW_HINT_FROM = '2026-12-21'
+export const SNOW_HINT_COST = 5
+
+/** The pattern of a word: blanks, with the centre letter shown wherever it occurs. */
+export const snowPattern = (word: string, centre: string) => [...word].map((l) => (l === centre ? l : '_')).join('')
 
 export type XmasSnowflakeResult = 'clue' | 'bonus' | 'word' | 'short' | 'letters' | 'centre' | 'found' | 'unknown'
 
@@ -61,6 +68,15 @@ function judge(puzzle: XmasSnowflake, found: string[], word: string): XmasSnowfl
   if (puzzle.words.includes(word)) return 'bonus'
   return puzzle.accepted.includes(word) ? 'word' : 'unknown'
 }
+
+// Shortest first; the press order breaks ties.
+const byPressOrder = (pressed: string[]) => (a: string, b: string) => a.length - b.length || pressed.indexOf(a) - pressed.indexOf(b)
+
+/** The word the next pattern press shows: the shortest hidden one without a pattern. */
+const nextPatternWord = (puzzle: XmasSnowflake, found: string[], pressed: string[]) =>
+  puzzle.words
+    .filter((w) => !found.includes(w) && !pressed.includes(w))
+    .sort((a, b) => a.length - b.length || a.localeCompare(b))[0]
 
 const isAccepted = (result: XmasSnowflakeResult) => result === 'clue' || result === 'bonus' || result === 'word'
 
@@ -98,6 +114,8 @@ export function snowStandingOf(xmasRepo: IXmasRepository, puzzle: XmasSnowflake,
     solvedAt,
     early,
     hinted: xmasRepo.snowflakes.listHints(puzzle.date).some((h) => h.userId === userId),
+    /** The words whose pattern the player has pressed for, in press order. */
+    patternWords: xmasRepo.snowflakes.listPatternHints(puzzle.date).filter((h) => h.userId === userId).map((h) => h.word),
     clue: solvedAt || shared ? puzzle.unlock : null,
     solvedBy: solves.map((s) => s.name),
     /** When the player got the unlock: their solve, else when it was shared. */
@@ -133,8 +151,11 @@ export function addXmasSnowflakeRoutes(
     repo.listFinds(date).filter((f) => f.userId === userId).map((f) => f.word)
 
   /** The puzzle as someone who has found `found` sees it. */
-  const boardView = (puzzle: XmasSnowflake, found: string[], hint: boolean) => {
+  const boardView = (puzzle: XmasSnowflake, found: string[], hint: boolean, patternWords: string[]) => {
     const solved = solvedBy(puzzle, found)
+    const price = puzzle.date >= SNOW_HINT_FROM ? SNOW_HINT_COST : 0
+    const hintCost = price * ((hint ? 1 : 0) + patternWords.length)
+    const hidden = puzzle.words.filter((w) => !found.includes(w))
     return {
       date: puzzle.date,
       centre: puzzle.centre,
@@ -148,11 +169,20 @@ export function addXmasSnowflakeRoutes(
       clueWords: found.filter((w) => puzzle.clues.includes(w)),
       regularWords: found.filter((w) => !puzzle.words.includes(w)),
       blizzards: found.filter((w) => isBlizzard(w, puzzle.letters)),
-      score: snowflakeScore(found, puzzle.letters, puzzle.words),
+      score: Math.max(0, snowflakeScore(found, puzzle.letters, puzzle.words) - hintCost),
+      /** Points the hints have cost so far, and what the next hint costs. */
+      hintCost,
+      hintPrice: price,
       solved,
       unlock: solved ? puzzle.unlock : null,
       // In size order, so they say nothing of which word is which.
       hint: hint ? puzzle.words.filter((w) => !found.includes(w)).map((w) => w.length).sort((a, b) => a - b) : null,
+      // Only the patterns pressed for, of words not found; never a word.
+      patterns: hint
+        ? hidden.filter((w) => patternWords.includes(w)).sort(byPressOrder(patternWords)).map((w) => snowPattern(w, puzzle.centre))
+        : [],
+      /** Hidden words still without a pattern (what more presses can show). */
+      patternsLeft: hint ? hidden.filter((w) => !patternWords.includes(w)).length : 0,
       taunts: xmasRepo.getTaunts().snowflake,
     }
   }
@@ -160,7 +190,7 @@ export function addXmasSnowflakeRoutes(
   const view = (puzzle: XmasSnowflake, userId: number) => {
     const s = snowStandingOf(xmasRepo, puzzle, userId)
     return {
-      ...boardView(puzzle, s.words, s.hinted),
+      ...boardView(puzzle, s.words, s.hinted, s.patternWords),
       unlock: s.clue,
       solvedBy: s.solvedBy,
       /** Easier mode: nothing shuffles by itself. */
@@ -188,7 +218,8 @@ export function addXmasSnowflakeRoutes(
         today: puzzle.date === today,
         found: s.words.filter((w) => puzzle.words.includes(w)).length,
         total: puzzle.words.length,
-        score: snowflakeScore(s.words, puzzle.letters, puzzle.words),
+        score: boardView(puzzle, s.words, s.hinted, s.patternWords).score,
+        hintCost: boardView(puzzle, s.words, s.hinted, s.patternWords).hintCost,
         goal: puzzle.goal,
         started,
         solved: s.solvedAt !== null,
@@ -232,6 +263,18 @@ export function addXmasSnowflakeRoutes(
     if (refusal) return refusal
     if (!puzzle.words.length) return c.json({ error: 'This one has no bonus words' }, 409)
     repo.addHint(puzzle.date, userId)
+    markSeen(puzzle, userId)
+    return c.json({ puzzle: view(puzzle, userId) })
+  })
+
+  router.post('/snowflakes/:date/pattern', (c) => {
+    const { refusal, puzzle, userId } = acting(c)
+    if (refusal) return refusal
+    const s = snowStandingOf(xmasRepo, puzzle, userId)
+    if (!s.hinted) return c.json({ error: 'Ask how long the words are first' }, 409)
+    const word = nextPatternWord(puzzle, s.words, s.patternWords)
+    if (!word) return c.json({ error: 'No hidden word is left without its pattern' }, 409)
+    repo.addPatternHint(puzzle.date, userId, word)
     markSeen(puzzle, userId)
     return c.json({ puzzle: view(puzzle, userId) })
   })
@@ -313,13 +356,20 @@ export function addXmasSnowflakeRoutes(
   router.post('/admin/snowflakes/:date/trial', validate(trialSchema), (c) => {
     const puzzle = repo.getPuzzle(c.req.param('date'))
     if (!puzzle) return noPuzzle(c)
-    const { words, hint } = c.req.valid('json')
+    const { words, hint, patterns } = c.req.valid('json')
     const found: string[] = []
     let result: XmasSnowflakeResult | null = null
     for (const word of words) {
       result = judge(puzzle, found, word)
       if (isAccepted(result)) found.push(word)
     }
-    return c.json({ result, puzzle: { ...boardView(puzzle, found, hint), solvedBy: [], easier: false } })
+    // The trial keeps only a count of presses: the shortest words get them.
+    const pressed: string[] = []
+    while (pressed.length < patterns) {
+      const next = nextPatternWord(puzzle, [], pressed)
+      if (!next) break
+      pressed.push(next)
+    }
+    return c.json({ result, puzzle: { ...boardView(puzzle, found, hint, pressed), solvedBy: [], easier: false } })
   })
 }

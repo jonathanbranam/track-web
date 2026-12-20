@@ -50,6 +50,7 @@ const TARGETS: Record<XmasResetKind, Target[]> = {
   snowflakes: [
     { table: 'xmas_snowflake_finds', items: {} },
     { table: 'xmas_snowflake_hints', items: {} },
+    { table: 'xmas_snowflake_pattern_hints', items: {} },
     { table: 'xmas_snowflake_seen', items: {} },
   ],
   clues: [

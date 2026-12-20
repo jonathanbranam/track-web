@@ -18,6 +18,13 @@ export interface SnowPuzzle {
   unlock: string | null
   /** Lengths of the bonus words still to find, once asked for. */
   hint: number[] | null
+  /** Points the hints have cost so far (already taken off the score), and what one costs. */
+  hintCost: number
+  hintPrice: number
+  /** Revealed patterns of hidden words, shortest first: "__s_s". */
+  patterns: string[]
+  /** Hidden words that have no pattern yet. */
+  patternsLeft: number
   taunts: { wrong: string[]; solved: string[] }
   solvedBy: string[]
   /** Easier mode: nothing shuffles by itself. */
@@ -31,6 +38,7 @@ export interface SnowSummary {
   found: number
   total: number
   score: number
+  hintCost: number
   goal: number | null
   started: boolean
   solved: boolean
@@ -61,6 +69,7 @@ export interface SnowPlay {
   load: () => Promise<SnowPuzzle>
   send: (word: string) => Promise<{ result: SnowResult; puzzle: SnowPuzzle }>
   hint: () => Promise<SnowPuzzle>
+  pattern: () => Promise<SnowPuzzle>
 }
 
 export const livePlay = (date: string, viewAs?: number): SnowPlay => {
@@ -69,6 +78,7 @@ export const livePlay = (date: string, viewAs?: number): SnowPlay => {
     load: async () => (await request<{ puzzle: SnowPuzzle }>(url(path, viewAs))).puzzle,
     send: (word) => request(url(`${path}/guesses`, viewAs), { word }),
     hint: async () => (await request<{ puzzle: SnowPuzzle }>(url(`${path}/hint`, viewAs), {})).puzzle,
+    pattern: async () => (await request<{ puzzle: SnowPuzzle }>(url(`${path}/pattern`, viewAs), {})).puzzle,
   }
 }
 
@@ -76,10 +86,11 @@ export const livePlay = (date: string, viewAs?: number): SnowPlay => {
 export function trialPlay(date: string): SnowPlay {
   let words: string[] = []
   let hinted = false
+  let patterns = 0
   const play = async (next: string[], hint: boolean) => {
     const data = await request<{ result: SnowResult; puzzle: SnowPuzzle }>(
       `/api/xmas/admin/snowflakes/${encodeURIComponent(date)}/trial`,
-      { words: next, hint }
+      { words: next, hint, patterns }
     )
     words = next
     hinted = hint
@@ -89,5 +100,9 @@ export function trialPlay(date: string): SnowPlay {
     load: async () => (await play([], false)).puzzle,
     send: (word) => play([...words, word], hinted),
     hint: async () => (await play(words, true)).puzzle,
+    pattern: async () => {
+      patterns += 1
+      return (await play(words, true)).puzzle
+    },
   }
 }

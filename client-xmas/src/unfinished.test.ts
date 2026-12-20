@@ -15,7 +15,7 @@ const grid = (id: number, over: Partial<ConnSummary> = {}): ConnSummary => ({
   hasClue: false, today: true, newPuzzle: false, newClue: false, solvedBy: [], ...over,
 })
 const flake = (date: string, over: Partial<SnowSummary> = {}): SnowSummary => ({
-  date, found: 0, total: 3, score: 0, goal: null, started: false, solved: false,
+  date, found: 0, total: 3, score: 0, hintCost: 0, goal: null, started: false, solved: false,
   today: date === TODAY, newPuzzle: false, newClue: false, ...over,
 })
 

@@ -5,6 +5,7 @@ import type {
   XmasSnowflake,
   XmasSnowflakeFind,
   XmasSnowflakeHint,
+  XmasSnowflakePatternHint,
   XmasSnowflakeSeen,
 } from '../interfaces'
 
@@ -67,6 +68,18 @@ export class SqliteXmasSnowflakeRepository implements IXmasSnowflakeRepository {
 
   addHint(date: string, userId: number): void {
     this.db.prepare('INSERT OR IGNORE INTO xmas_snowflake_hints (date, user_id) VALUES (?, ?)').run(date, userId)
+  }
+
+  listPatternHints(date: string): XmasSnowflakePatternHint[] {
+    return this.db
+      .prepare('SELECT date, user_id AS userId, word FROM xmas_snowflake_pattern_hints WHERE date = ? ORDER BY id')
+      .all(date) as XmasSnowflakePatternHint[]
+  }
+
+  addPatternHint(date: string, userId: number, word: string): void {
+    this.db
+      .prepare('INSERT OR IGNORE INTO xmas_snowflake_pattern_hints (date, user_id, word) VALUES (?, ?, ?)')
+      .run(date, userId, word)
   }
 
   listSeen(userId: number): XmasSnowflakeSeen[] {

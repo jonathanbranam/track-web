@@ -6865,6 +6865,21 @@ paths:
         "404": { description: "No such puzzle" }
         "409": { description: "The puzzle has no bonus words" }
 
+  /api/xmas/snowflakes/{date}/pattern:
+    post:
+      tags: [Xmas]
+      summary: Show the centre-letter pattern of one more hidden bonus word (family; after the lengths hint)
+      description: "Shortest hidden word without a pattern first (ties in alphabetical order). On a puzzle dated 2026-12-21 or later each press, and the lengths hint, costs 5 points (puzzle.hintCost is the total so far, hintPrice the next; the score is never below 0); earlier puzzles stay free. puzzle.patterns lists only the patterns pressed for, of words not found yet, like \"__s_s\"; patternsLeft counts hidden words with none. Never a word."
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, format: date } }
+      responses:
+        "200": { description: "puzzle" }
+        "403": { description: "Not family, or viewing as a player" }
+        "404": { description: "No such puzzle" }
+        "409": { description: "The lengths hint was not asked for, or no hidden word is left without a pattern" }
+
   /api/xmas/hints/{game}/{key}:
     get:
       tags: [Xmas]

@@ -245,6 +245,7 @@ describe('0067 Snowflake clue words migration', () => {
     db.prepare("INSERT INTO xmas_snowflake_seen (date, user_id, kind) VALUES (?, ?, 'puzzle')").run(date, userId)
 
     runOnly(db, '0067_xmas_snowflake_clues')
+    runOnly(db, '0087_xmas_snowflake_pattern_hints')
 
     const repo = new SqliteXmasRepository(db)
     const puzzle = repo.snowflakes.getPuzzle(date)!

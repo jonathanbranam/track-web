@@ -98,6 +98,7 @@ export const TABLE_NAMES = [
   'xmas_snowflakes',
   'xmas_snowflake_finds',
   'xmas_snowflake_hints',
+  'xmas_snowflake_pattern_hints',
   'xmas_snowflake_seen',
   'xmas_hints',
   'xmas_hints_opened',
@@ -1795,6 +1796,21 @@ export const MIGRATIONS: Migration[] = [
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
           opened  INTEGER NOT NULL DEFAULT 0,
           PRIMARY KEY (game, key, user_id)
+        );
+      `)
+    },
+  },
+  {
+    // A Snowflake player's presses for a bonus word's centre-letter pattern.
+    id: '0087_xmas_snowflake_pattern_hints',
+    up: (db) => {
+      db.exec(`
+        CREATE TABLE xmas_snowflake_pattern_hints (
+          id      INTEGER PRIMARY KEY,
+          date    TEXT NOT NULL REFERENCES xmas_snowflakes(date) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          word    TEXT NOT NULL,
+          UNIQUE (date, user_id, word)
         );
       `)
     },

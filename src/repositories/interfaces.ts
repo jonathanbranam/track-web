@@ -1693,6 +1693,12 @@ export interface XmasSnowflakeFind {
   createdAt: string
 }
 
+export interface XmasSnowflakePatternHint {
+  date: string
+  userId: number
+  word: string
+}
+
 export interface XmasSnowflakeHint {
   date: string
   userId: number
@@ -1719,6 +1725,9 @@ export interface IXmasSnowflakeRepository {
   addFind(date: string, userId: number, word: string): void
   listHints(date: string): XmasSnowflakeHint[]
   addHint(date: string, userId: number): void
+  /** Pattern presses, in press order. */
+  listPatternHints(date: string): XmasSnowflakePatternHint[]
+  addPatternHint(date: string, userId: number, word: string): void
   listSeen(userId: number): XmasSnowflakeSeen[]
   markSeen(date: string, userId: number, kind: XmasGrantKind): void
 }
