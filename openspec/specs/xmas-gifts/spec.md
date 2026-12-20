@@ -1124,7 +1124,7 @@ While the games are on it SHALL show the days until Christmas, the calendar with
 how many of the family have finished each day, the overall leaderboard, today's
 puzzles with who has solved each, the family's gift progress and each member's
 count, how many clues the family has found, who found the latest, the text of
-clues every member has, and now and then a typed line from Rudy (the current
+clues every member has and still needs, and now and then a typed line from Rudy (the current
 stage's lines) or ELF (built in, no hints). What does not fit takes turns in
 panels of about 20 seconds.
 
@@ -1141,6 +1141,12 @@ paused stays paused and starts the 5 minutes again. Other keys do nothing. There
 are no buttons or keys on the finale's screens, or in pre-launch and present
 opening.
 
+A clue's text SHALL be left out once every family member has solved every story
+puzzle it is linked to (the rule that moves it out of a player's Open clues). A
+clue of no story puzzle stays. Texts SHALL be left out before the three newest
+are picked, and the number found and who found the latest are unaffected. With no
+text left, the clue box shows only those two.
+
 The texts of shared clues SHALL be shown whole, in smaller text if need be (not
 under 75 percent), then fewer of them, newest first; only one too long for its
 whole box is cut. Rows of the leaderboard, daily games and gift counts grow to
@@ -1154,6 +1160,10 @@ it carries only the look, the countdown and the gift counts already public then.
 #### Scenario: A story puzzle unlocked for one member
 - **WHEN** a story puzzle is open to one family member only, and another is open to nobody
 - **THEN** the first is counted and has a column, and the second appears nowhere
+
+#### Scenario: A clue everyone is done with
+- **WHEN** the last family member solves the last story puzzle a shared clue is linked to
+- **THEN** its text leaves the board, an older shared clue takes its place, and the number found is unchanged
 
 #### Scenario: Paused and left alone
 - **WHEN** a paused screen has been up for 5 minutes

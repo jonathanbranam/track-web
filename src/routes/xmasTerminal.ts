@@ -15,6 +15,7 @@ import { datesFrom, daysBetween, XMAS_CALENDAR_END } from '../utils/xmasCalendar
 import { xmasNow } from '../utils/xmasClock'
 import { xmasDate } from '../utils/xmasDay'
 import { PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
+import { clueKey, clueSorting } from '../utils/xmasMysteries'
 import { xmasStage } from '../utils/xmasSystem'
 import { PairingCodes } from '../utils/xmasPairing'
 import { familyBoards, solvesOfGrid, solvesOfWord } from './xmasBoards'
@@ -37,24 +38,28 @@ const SHARED_CLUES = 3
 type Game = Pick<ReturnType<typeof createXmasGame>, 'world' | 'isStarted'>
 
 // Each distinct clue any family member has: how many, who got the newest one
-// first, and the texts that every member has, word for word.
+// first, and the texts that every member has, word for word, and still needs.
 function clueSummary(xmasRepo: IXmasRepository, world: ClueWorld, people: XmasPlayer[]) {
   const clues = new Map<string, { userId: number; at: string; text: string; anonymous: boolean }[]>()
   for (const { userId } of people) {
-    for (const { source, id, text, receivedAt } of receivedClues(xmasRepo, world, userId)) {
+    for (const clue of receivedClues(xmasRepo, world, userId)) {
+      const { source, text, receivedAt } = clue
       // A solve with nothing to read is not a clue.
       if (text === null) continue
-      const key = `${source}:${id}`
+      const key = clueKey(clue)
       clues.set(key, [...(clues.get(key) ?? []), { userId, at: receivedAt, text, anonymous: source === 'tag' }])
     }
   }
-  const all = [...clues.values()]
-    .map((holders) => {
+  const all = [...clues]
+    .map(([key, holders]) => {
       const at = holders.map((h) => h.at).sort()[0]
-      return { holders, at, first: holders.filter((h) => h.at === at) }
+      return { key, holders, at, first: holders.filter((h) => h.at === at) }
     })
     .sort((a, b) => b.at.localeCompare(a.at))
+  // A text goes once every member has solved every story puzzle it is linked to.
+  const moved = people.map(({ userId }) => clueSorting(xmasRepo, userId).moved)
   const shared = all
+    .filter(({ key }) => !moved.every((mine) => mine.has(key)))
     .filter(({ holders }) => holders.length === people.length && holders.every((h) => h.text === holders[0].text))
     .map(({ holders }) => holders[0].text)
     .filter((text) => text !== PLACEHOLDER_TEXT)

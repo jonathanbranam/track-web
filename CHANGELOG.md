@@ -75,6 +75,7 @@
 
 ### Fixed
 
+- Xmas GIFTNET Terminal: a clue's text leaves the Clues panel once every family member has solved every story puzzle it is linked to, and older clues move up (tw-q2d4).
 - Xmas GIFTNET Terminal: the header's days-until-Christmas count was drawn at the size of the finale's Scan together timer, crushing the screen below it.
 - Xmas: the advent calendar ticks a day only when its password and Connections are solved; a lost one stays in progress until solved on a retry, so an earlier tick may go (tw-y5ge).
 - Xmas (tw-nd2c): for a player in Easier mode, Rudy also never lies in the password game.

@@ -346,6 +346,41 @@ describe('GIFTNET Terminal', () => {
       })
     })
 
+    it('drops a clue text once every member has solved all its story puzzles', async () => {
+      setPhase('live')
+      const [s, k] = ids
+      db.exec('DELETE FROM xmas_mystery_solves; DELETE FROM xmas_mysteries')
+      // Three older clues that everyone has, so four in all.
+      for (const n of [11, 12, 13]) {
+        repo.words.saveWord({ date: `2026-12-${n}`, word: 'zebra', unlock: `OLDER-${n}`, rudyLies: false })
+        const id = repo.words.getWord(`2026-12-${n}`)!.id
+        for (const userId of ids) repo.words.addGuess(id, userId, 'zebra')
+        db.prepare('UPDATE xmas_word_guesses SET created_at = ? WHERE word_id = ?').run(`2026-12-${n}T15:00:00.000Z`, id)
+      }
+      const clue = { source: 'word' as const, id: repo.words.getWord('2026-12-15')!.id }
+      const puzzle = () =>
+        repo.mysteries.save(null, {
+          name: 'P', note: '', solution: { type: 'admin' }, clues: [clue],
+          opening: { always: true, at: null, after: null },
+        })
+      const clues = async () => (await board(pass)).games!.clues
+      const before = await clues()
+      expect(before.shared).toEqual(['SHARED-WORD-CLUE', 'OLDER-13', 'OLDER-12'])
+
+      const first = puzzle()
+      const second = puzzle()
+      repo.mysteries.mark(first, [s], at)
+      expect(await clues()).toEqual(before)
+      // All have solved one of its two puzzles.
+      repo.mysteries.mark(first, [k], at)
+      expect(await clues()).toEqual(before)
+      // All but one have solved both.
+      repo.mysteries.mark(second, [s], at)
+      expect(await clues()).toEqual(before)
+      repo.mysteries.mark(second, [k], at)
+      expect(await clues()).toEqual({ ...before, shared: ['OLDER-13', 'OLDER-12', 'OLDER-11'] })
+    })
+
     it('gives the admin the same board as a preview', async () => {
       setPhase('live')
       const preview = await send(admin, 'GET', '/api/xmas/admin/terminal/board')
