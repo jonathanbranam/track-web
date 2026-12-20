@@ -2,11 +2,14 @@
 id = "tw-3yd2"
 title = "Xmas: hints for passwords and Connections, for flagged players (Esther)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-14T13:27:14.066Z"
-updated_at = "2026-12-20T21:01:49.252499Z"
+updated_at = "2026-12-20T21:02:58.636620Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:hints",
+]
 priority = "high"
 priority_at = "2026-12-20T20:56:00.647284Z"
 ticket = "3yd2"
