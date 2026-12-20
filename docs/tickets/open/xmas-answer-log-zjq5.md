@@ -1,6 +1,6 @@
 ---
 id: tw-zjq5
-title: "Xmas: see what players typed (admin log), and show players their own earlier answers"
+title: "Xmas: see what players typed on a puzzle step (admin log), and show players their own earlier answers"
 kind: feature
 created: 2026-12-20
 created_by: external:advisor/xmas
