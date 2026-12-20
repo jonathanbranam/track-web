@@ -5,6 +5,7 @@
 import type { IXmasFinaleRepository, XmasFinaleAction, XmasFinaleGame, XmasGameKind, XmasPlayer } from '../repositories/interfaces'
 import { firstScanKind } from './xmasFirstScan'
 import { howWellKind, quizKind } from './xmasFinaleRounds'
+import { puzzleKind } from './xmasPuzzleStep'
 import { scanOrderKind } from './xmasScanOrder'
 import { scanTogetherKind } from './xmasScanTogether'
 
@@ -25,6 +26,8 @@ export interface FinaleKind {
   /** What a player may do, for the kinds that take anything. */
   act?: {
     accepts(ctx: PlayContext, userId: number, value: string): boolean
+    /** What to keep of an accepted action; the value at the current step unless given. */
+    record?(ctx: PlayContext, userId: number, value: string): { step: number; value: string }
     /** Asked after each action: the family has solved the game. */
     solved?(ctx: PlayContext): boolean
   }
@@ -83,6 +86,7 @@ export const FINALE_KINDS: Partial<Record<XmasGameKind, FinaleKind>> = {
   'scan-order': scanOrderKind,
   'scan-together': scanTogetherKind,
   'first-scan': firstScanKind,
+  puzzle: puzzleKind,
 }
 
 export type FinaleScreen = { screen: 'begun' | 'board' } | { screen: 'game'; game: XmasFinaleGame }

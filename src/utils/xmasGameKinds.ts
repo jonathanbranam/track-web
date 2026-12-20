@@ -2,6 +2,8 @@
 // kind is added to XMAS_GAME_KINDS (repositories/interfaces) and here.
 import { z } from 'zod'
 import type { XmasGameKind, XmasPlayer } from '../repositories/interfaces'
+import { normalizeAnswer } from './xmasGame'
+import { PUZZLE_SYMBOLS } from './xmasPuzzleStep'
 
 const MAX_QUESTIONS = 100
 
@@ -110,6 +112,38 @@ const firstScan = (knownTag: (publicId: string) => boolean) =>
     })
     .strict()
 
+const puzzle = (knownTag: (publicId: string) => boolean) =>
+  z
+    .object({
+      puzzles: z
+        .array(
+          z
+            .object({
+              // Also drawn on the paper or box it belongs to.
+              symbol: z.enum(PUZZLE_SYMBOLS),
+              clue: z.string().trim().max(500).optional(),
+              // A code or word, then other accepted spellings.
+              answers: z
+                .array(z.string().trim().max(100).refine((a) => normalizeAnswer(a) !== '', 'needs a letter or a number'))
+                .min(1)
+                .max(10)
+                .optional(),
+              tag: tagOf(knownTag).optional(),
+              // What the family sees once it is solved.
+              gives: z.string().trim().max(500).optional(),
+              // Shown one at a time from the Remote.
+              hints: z.array(z.string().trim().min(1).max(300)).max(10).optional(),
+            })
+            .strict()
+            .refine((p) => !p.answers || !p.tag, { message: 'takes answers or a tag, not both', path: ['tag'] })
+        )
+        .min(1, 'needs at least 1 puzzle')
+        .max(8, 'takes at most 8 puzzles')
+        .refine((all) => new Set(all.map((p) => p.symbol)).size === all.length, 'a symbol can be used only once')
+        .refine((all) => new Set(all.flatMap((p) => p.tag ?? [])).size === all.filter((p) => p.tag).length, 'a tag can be used only once'),
+    })
+    .strict()
+
 type Schema = z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>
 
 const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[], knownTag: (publicId: string) => boolean) => Schema> = {
@@ -120,6 +154,7 @@ const SCHEMAS: Record<XmasGameKind, (family: XmasPlayer[], knownTag: (publicId: 
   'scan-order': (_family, knownTag) => scanOrder(knownTag),
   'scan-together': scanTogether,
   'first-scan': (_family, knownTag) => firstScan(knownTag),
+  puzzle: (_family, knownTag) => puzzle(knownTag),
 }
 
 /** The settings as they are to be saved, or what is wrong with them. */

@@ -32,6 +32,20 @@ export interface RemoteView {
     hints: string[]
     nextHint: string | null
   }
+  /** A puzzle step on the screen. */
+  puzzle: null | {
+    puzzles: {
+      symbol: string
+      solved: boolean
+      by: string | null
+      solve: 'answer' | 'scan' | 'remote'
+      clue: string
+      hints: string[]
+      nextHint: string | null
+    }[]
+    /** Every typed answer, newest first. */
+    attempts: { symbol: string; answer: string; right: boolean; name: string | null }[]
+  }
   /** A scan-together game on the screen. */
   together: null | {
     limit: number

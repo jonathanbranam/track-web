@@ -1453,7 +1453,7 @@ export interface IXmasTerminalRepository {
   disconnectAll(): void
 }
 
-export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well', 'scan-order', 'scan-together', 'first-scan'] as const
+export const XMAS_GAME_KINDS = ['message', 'roll-call', 'quiz', 'how-well', 'scan-order', 'scan-together', 'first-scan', 'puzzle'] as const
 export type XmasGameKind = (typeof XMAS_GAME_KINDS)[number]
 
 /** A game with no run has not been played. */
@@ -1490,6 +1490,8 @@ export interface XmasFinaleAction {
   step: number
   userId: number
   value: string
+  /** When it happened, ISO 8601 UTC. */
+  at: string
 }
 
 /** The finale: its switch, its games in order and their runs. */

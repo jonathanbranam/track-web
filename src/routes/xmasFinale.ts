@@ -8,6 +8,7 @@ import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFi
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, finaleScreen, type PlayContext } from '../utils/xmasFinaleKinds'
 import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
+import { PUZZLE_HINT, PUZZLE_SYMBOLS, SOLVED, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -37,10 +38,18 @@ const updateSchema = z.object({ kind: z.enum(XMAS_GAME_KINDS), ...fields }).part
 const orderSchema = z.object({ ids: z.array(z.number().int()) }).strict()
 const addTimeSchema = z.object({ step: z.number().int().min(0), endsAt: z.string().max(40) }).strict()
 const switchSchema = z.object({ on: z.boolean() }).strict()
-// `right` for scan in order, `userId` for scan together.
-const markSchema = z.union([z.object({ right: z.number().int().min(0) }).strict(), z.object({ userId: z.number().int() }).strict()])
+// `right` for scan in order, `userId` for scan together, `puzzle` for a puzzle step.
+const markSchema = z.union([
+  z.object({ right: z.number().int().min(0) }).strict(),
+  z.object({ userId: z.number().int() }).strict(),
+  z.object({ puzzle: z.enum(PUZZLE_SYMBOLS) }).strict(),
+])
 const excuseSchema = z.object({ userId: z.number().int() }).strict()
-const hintSchema = z.object({ step: z.number().int().min(1), shown: z.number().int().min(0) }).strict()
+// `step` is a first-scan's round, `puzzle` a puzzle step's symbol.
+const hintSchema = z.union([
+  z.object({ step: z.number().int().min(1), shown: z.number().int().min(0) }).strict(),
+  z.object({ puzzle: z.enum(PUZZLE_SYMBOLS), shown: z.number().int().min(0) }).strict(),
+])
 const timeLimitSchema = z.object({ seconds: z.number().int().min(5).max(3600) }).strict()
 const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 
@@ -139,7 +148,15 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return { number, total, phase, winner, clue: round?.clue ?? null, hints, nextHint: round?.hints?.[hints.length] ?? null }
   }
 
+  // For a puzzle step on the screen: each puzzle and every answer tried.
+  const puzzle = () => {
+    const shown = finaleScreen(finale)
+    if (shown.screen !== 'game' || shown.game.kind !== 'puzzle') return null
+    return puzzleRemote(playContext(xmasRepo, shown.game))
+  }
+
   const remote = () => ({
+    puzzle: puzzle(),
     first: first(),
     scan: scan(),
     together: together(),
@@ -360,6 +377,18 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       if ('userId' in body) {
         return game.kind === 'scan-together' ? settle(game, status, body.userId, MARKED_DONE) : 'This game has no players to mark'
       }
+      if ('puzzle' in body) {
+        if (game.kind !== 'puzzle') return 'This game has no puzzles to mark'
+        if (status === 'solved') return
+        if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
+        const ctx = playContext(xmasRepo, game)
+        const found = puzzleState(ctx).puzzles.find((p) => p.symbol === body.puzzle)
+        if (!found) return 'That puzzle is not in this game'
+        if (found.solved) return
+        finale.addAction(game.id, ctx.all.length, c.get('userId'), SOLVED + body.puzzle)
+        if (puzzleState(playContext(xmasRepo, game)).puzzles.every((p) => p.solved)) solveFinaleGame(xmasRepo, game)
+        return
+      }
       if (game.kind !== 'scan-order') return 'This game has no items to mark'
       if (status === 'solved') return
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
@@ -371,13 +400,21 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     })
   )
 
-  // First to scan: the next hint of the round up. `shown` is how many the Remote
-  // was showing, so a repeat or an old tap does nothing.
+  // First to scan's round up, or one puzzle of a puzzle step: the next hint.
+  // `shown` is how many the Remote was showing, so a repeat or an old tap does nothing.
   router.post('/admin/finale/games/:id/hint', validate(hintSchema), (c) =>
     action(c, (game, status) => {
-      if (game.kind !== 'first-scan') return 'This game has no hints'
+      const body = c.req.valid('json')
+      if (game.kind !== ('puzzle' in body ? 'puzzle' : 'first-scan')) return 'This game has no such hints'
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
-      const { step, shown } = c.req.valid('json')
+      if ('puzzle' in body) {
+        const ctx = playContext(xmasRepo, game)
+        const found = puzzleState(ctx).puzzles.find((p) => p.symbol === body.puzzle)
+        if (!found || found.solved || found.hints.length !== body.shown || !found.puzzle.hints?.[body.shown]) return
+        finale.addAction(game.id, ctx.all.length, c.get('userId'), PUZZLE_HINT + body.puzzle)
+        return
+      }
+      const { step, shown } = body
       const state = firstScanState(playContext(xmasRepo, game))
       if (state.number !== step || state.phase !== 'open' || state.hints.length !== shown || !state.round.hints?.[shown]) return
       finale.addAction(game.id, hintStep(step, shown), c.get('userId'), HINT)

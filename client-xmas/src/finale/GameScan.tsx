@@ -57,13 +57,14 @@ export default function GameScan({ publicId, children }: { publicId: string; chi
     if (scan.result === 'wrong') title = 'Not this one'
     if (scan.result === 'found') title = `Already found by ${winner}`
   }
+  if (game.screen === 'game' && game.kind === 'puzzle' && scan.result === 'repeat') title = 'Already solved'
   // Scan together is against the clock: straight to the game's page, which keeps up.
   if (game.screen === 'game' && game.kind === 'scan-together') return <Navigate to="/play" replace />
   const Game = game.screen === 'game' ? KIND_VIEWS[game.kind]?.Phone : undefined
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
       <p role="alert" className={`rounded-2xl border-2 py-8 text-3xl font-bold text-white ${colour}`}>{title}</p>
-      {game.screen === 'game' && Game && <Game data={game.data} solved={game.solved} busy={false} send={() => {}} />}
+      {game.screen === 'game' && Game && <Game data={game.data} solved={game.solved} busy={false} send={() => {}} readOnly />}
       <Link to="/play" className="block rounded-xl bg-violet-600 py-3 font-semibold text-white">Back to the game</Link>
     </main>
   )

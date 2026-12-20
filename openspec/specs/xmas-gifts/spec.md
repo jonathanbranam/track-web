@@ -1274,7 +1274,7 @@ it carries only the look, the countdown and the gift counts already public then.
 The admin (session or admin API token) SHALL keep an ordered list of finale games
 through `/api/xmas/admin/finale`. Each has a kind (`message`, `roll-call`, `quiz`,
 `how-well`, `scan-order`,
-`scan-together`, `first-scan`), title, text, settings and a "restores the system" flag, off by
+`scan-together`, `first-scan`, `puzzle`), title, text, settings and a "restores the system" flag, off by
 default. The same kind MAY appear any number of times, each with its own
 progress. Settings SHALL be checked by kind and refused with a message naming
 what is wrong: `message` and `roll-call` take none; `quiz` takes 1-100
@@ -1497,3 +1497,38 @@ yet shown or anything of a present.
 #### Scenario: Several rounds
 - **WHEN** the last of several rounds is closed
 - **THEN** the points are shown and the game is finished
+### Requirement: Finale puzzle step
+**App**: xmas
+
+A `puzzle` game SHALL hold 1 to 8 puzzles, all open while it runs, each with its
+own symbol from a fixed set of named Christmas shapes, an optional clue, at most
+one of typed answers (with other accepted spellings) or one gift tag or clue tag
+(under the same tag rules as scan in order), an optional text it gives once
+solved, and optional hints.
+
+A family player SHALL answer at a GIFTNET prompt on their phone, picking the
+symbol when more than one unsolved puzzle takes an answer. Answers SHALL be
+compared ignoring case, spaces and punctuation. A wrong answer SHALL make that
+player wait 5 seconds, with no other penalty, and the TV MAY show a short line
+from Rudy without the answer. A puzzle with a tag SHALL be solved by a family
+player opening its page. The admin SHALL be able to mark any puzzle solved, show
+a puzzle's next hint, and see every answer tried. A puzzle SHALL be solved once,
+for the whole family, naming who did it unless the admin did. The game SHALL be
+solved when every puzzle is, or when the admin finishes it.
+
+The TV and phones SHALL show the game's text and, for each puzzle, its symbol,
+and either the clue and hints shown so far or who solved it and what it gave.
+They SHALL never be sent an answer, a tag, a hint not yet shown, or what an
+unsolved puzzle gives.
+
+#### Scenario: Several puzzles
+- **WHEN** one of several puzzles is solved
+- **THEN** the TV shows what it gave and who solved it, and the others stay open
+
+#### Scenario: Wrong answer
+- **WHEN** a player sends a wrong answer and another within 5 seconds
+- **THEN** the second is not taken, and other players may answer
+
+#### Scenario: Two at once
+- **WHEN** two players send the right answer at the same moment
+- **THEN** the puzzle is solved once, by one of them

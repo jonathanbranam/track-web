@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { usePolled } from '../player/poll'
 import { remoteRequest, type RemoteGame, type RemoteView, type Status } from './remoteApi'
+import { SymbolArt, symbolName } from './symbols'
 
 const POLL_MS = 2_000
 
-const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know', 'scan-order': 'Scan in order', 'scan-together': 'Scan together', 'first-scan': 'First to scan' }
+const KIND_NAMES = { message: 'Message', 'roll-call': 'Roll call', quiz: 'Quiz', 'how-well': 'How well do you know', 'scan-order': 'Scan in order', 'scan-together': 'Scan together', 'first-scan': 'First to scan', puzzle: 'Puzzle' }
 const STATUS_NAMES: Record<Status, string> = {
   'not-played': 'Not played',
   running: 'Running',
@@ -153,6 +154,60 @@ function FirstControls({ first, running, start, hint, skip, disabled }: {
       {running && phase !== 'open' && number < total && (
         <button type="button" className={`${MAIN} py-3`} disabled={disabled} onClick={start}>Start round {number + 1}</button>
       )}
+    </div>
+  )
+}
+
+const SOLVE_BY = { answer: 'a typed answer', scan: 'a scan', remote: 'your button' }
+
+// A puzzle step: each puzzle, and every answer tried.
+function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
+  puzzle: NonNullable<RemoteView['puzzle']>
+  running: boolean
+  solve: (symbol: string) => void
+  hint: (symbol: string, shown: number) => void
+  disabled: boolean
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2">
+        {puzzle.puzzles.map((p) => (
+          <li key={p.symbol} className="flex flex-col gap-1 rounded-lg border border-gray-600 p-2">
+            <p className="flex items-center gap-2">
+              <SymbolArt symbol={p.symbol} className="size-6 shrink-0" />
+              <span className="font-semibold">{symbolName(p.symbol)}</span>
+              <span className={`text-sm ${p.solved ? 'text-green-400' : 'text-gray-400'}`}>
+                {p.solved ? (p.by ? `solved by ${p.by}` : 'solved') : `open, solved by ${SOLVE_BY[p.solve]}`}
+              </span>
+            </p>
+            {p.clue && <p className="text-sm whitespace-pre-wrap break-words">{p.clue}</p>}
+            {p.hints.map((h, i) => (
+              <p key={i} className="text-sm break-words text-amber-300">Hint {i + 1}: {h}</p>
+            ))}
+            {running && !p.solved && (
+              <>
+                {p.nextHint && <p className="text-sm break-words text-gray-400">Next hint: {p.nextHint}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className={GOOD} aria-label={`Mark ${symbolName(p.symbol)} solved`} disabled={disabled} onClick={() => solve(p.symbol)}>They solved it</button>
+                  {p.nextHint && (
+                    <button type="button" className={MAIN} aria-label={`Show the next hint for ${symbolName(p.symbol)}`} disabled={disabled} onClick={() => hint(p.symbol, p.hints.length)}>Show the next hint</button>
+                  )}
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm font-semibold">Answers tried{puzzle.attempts.length === 0 && ': none yet'}</p>
+      <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto text-sm">
+        {puzzle.attempts.map((a, i) => (
+          <li key={puzzle.attempts.length - i} className="break-words">
+            <span className={a.right ? 'text-green-400' : 'text-red-400'}>{a.right ? 'Right' : 'Wrong'}</span>
+            {`: ${a.name ?? 'Someone'}, ${symbolName(a.symbol)}: `}
+            <span className="font-mono">{a.answer}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -321,6 +376,15 @@ export default function RemotePage() {
                 </button>
               )}
             </div>
+          )}
+          {view.puzzle && (
+            <PuzzleControls
+              puzzle={view.puzzle}
+              running={currentRunning}
+              disabled={off}
+              solve={(symbol) => run(`/finale/games/${current.id}/mark`, 'POST', { puzzle: symbol })}
+              hint={(symbol, shown) => run(`/finale/games/${current.id}/hint`, 'POST', { puzzle: symbol, shown })}
+            />
           )}
           {view.first && (
             <FirstControls

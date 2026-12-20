@@ -99,3 +99,48 @@
 
 /* First to scan: the clue and its hints. The room comes from .tv-question. */
 .tv-hint { font-size: 1.3em; color: var(--term-warn); overflow-wrap: anywhere; }
+
+/* A puzzle step: a card for each symbol, dark until solved. */
+.tv:has(.tv-puzzles) { grid-template-rows: auto minmax(0, 1fr); }
+.tv:has(.tv-puzzles) footer { display: none; }
+.tv:has(.tv-puzzles) .tv-title { font-size: 1.5em; }
+.tv-scene:has(.tv-puzzles) { gap: 0.4em; }
+.tv-scene:has(.tv-puzzles) .tv-heading { font-size: 1.8em; }
+.tv-puzzle-text { font-size: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tv .tv-scene .tv-jeer { font-size: 1.8em; margin: 0; }
+.tv-puzzles { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 0.6em; width: 100%; }
+.tv-puzzles li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  width: calc(33.3% - 0.6em);
+  padding: 0.6em;
+  border: 3px solid var(--tile-border);
+  border-radius: 0.5em;
+  overflow-wrap: anywhere;
+  font-size: 1.2em;
+}
+.tv-puzzles.tv-puzzles-one li { width: min(100%, 30em); }
+.tv-puzzles.tv-puzzles-many li { width: calc(25% - 0.6em); font-size: 1em; }
+.tv-symbol { width: 3.5em; height: 3.5em; color: var(--term-muted); opacity: 0.55; }
+.tv-puzzle-name { font-weight: 700; text-transform: uppercase; }
+.tv-puzzle-clue, .tv-puzzle-gives { white-space: pre-wrap; }
+.tv-puzzle-hint { color: var(--term-warn); }
+.tv-puzzles li.tv-puzzle-solved { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-fg); box-shadow: 0 0 1em var(--hit-border); }
+.tv-puzzle-solved .tv-symbol { color: inherit; opacity: 1; }
+.tv-puzzle-gives { font-size: 1.3em; font-weight: 700; }
+
+/* The phone's prompt, as a terminal's. */
+.puzzle-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 2px solid #15803d;
+  border-radius: 0.75rem;
+  background: #04120a;
+  color: #86efac;
+  text-align: left;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}

@@ -45,7 +45,7 @@ const places = (scores: Score[]) => scores.map((s) => ({ ...s, place: scores.fin
 
 // Long questions, ten choices or a big family: shrink the lettering until all of
 // it is on the screen.
-function useFit() {
+export function useFit() {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const fit = () => {

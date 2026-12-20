@@ -1,6 +1,6 @@
 import type { Theme } from '../theme'
 
-export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well' | 'scan-order' | 'scan-together' | 'first-scan'
+export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well' | 'scan-order' | 'scan-together' | 'first-scan' | 'puzzle'
 
 /** What the TV is told of the finale (src/routes/xmasFinalePlay.ts). */
 export type TvFinale =

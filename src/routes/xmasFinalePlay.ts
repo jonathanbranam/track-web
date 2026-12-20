@@ -130,7 +130,8 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
         const act = FINALE_KINDS[game.kind]?.act
         const current = game.run!.status === 'running' && game.run!.startedAt === run && game.run!.step === step
         if (current && act?.accepts(playContext(xmasRepo, game), userId, value)) {
-          xmasRepo.finale.addAction(gameId, step, userId, value)
+          const kept = act.record?.(playContext(xmasRepo, game), userId, value) ?? { step, value }
+          xmasRepo.finale.addAction(gameId, kept.step, userId, kept.value)
           const after = playContext(xmasRepo, game)
           if (act.solved?.(after)) solveFinaleGame(xmasRepo, game)
           else if (FINALE_KINDS[game.kind]?.rounds?.complete(after)) moveOn(xmasRepo, game)

@@ -5,6 +5,7 @@ import type { ComponentType } from 'react'
 import type { Kind } from './api'
 import { FirstPhone, FirstTv } from './FirstScan'
 import { RoundPhone, RoundTv } from './RoundViews'
+import { PuzzlePhone, PuzzleTv } from './PuzzleStep'
 import { OrderPhone, OrderTv } from './ScanOrder'
 import { TogetherPhone, TogetherTv } from './ScanTogether'
 
@@ -17,6 +18,8 @@ export interface PhoneProps extends TvProps {
   /** Send this player's action for the step on show. */
   send: (value: string) => void
   busy: boolean
+  /** Nothing can be sent from where this is shown. */
+  readOnly?: boolean
 }
 
 interface KindViews {
@@ -77,4 +80,5 @@ export const KIND_VIEWS: Partial<Record<Kind, KindViews>> = {
   'scan-order': { Tv: OrderTv, Phone: OrderPhone },
   'scan-together': { Tv: TogetherTv, Phone: TogetherPhone },
   'first-scan': { Tv: FirstTv, Phone: FirstPhone },
+  puzzle: { Tv: PuzzleTv, Phone: PuzzlePhone },
 }

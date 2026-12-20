@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale (tw-y53p): a `puzzle` step for things done in the room: one or more puzzles, each under a Christmas symbol, solved by a code typed on a phone, a scan or the Remote's button, with hints. No migration.
 - Xmas (tw-pwva): a present's clue can wait for a story puzzle (`opensAfter`); until a player solves it their scan shows no clue, and a box scanned earlier gives its message on solving. A player with no text on a per-player present clue now sees nothing instead of "[Clue to come]", and `requiresId` on a present clue is refused.
 - Xmas: the player home page shows a second bar, "Your progress", under the family's: how many gifts you scanned yourself (tw-zcwu).
 - Xmas (tw-cz39): a tag puzzle can be `ordered`: players scan every tag, then drag them (or use up and down buttons) into order, with Rudy's taunt and a growing wait for a wrong order. Set up through the tag puzzle admin API (`ordered`, a `name` per tag); migration 0084.

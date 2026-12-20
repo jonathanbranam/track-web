@@ -22,9 +22,10 @@ interface Row {
   finished_at: string | null
 }
 
-/** The tags any game uses: scan-order's items, first-scan's rounds, and scan-together's one. No NULLs. */
+/** The tags any game uses: scan-order's items, first-scan's rounds, a puzzle step's puzzles and scan-together's one. No NULLs. */
 export const FINALE_TAGS = `SELECT json_extract(i.value, '$.tag') AS tag FROM xmas_finale_games f, json_each(f.settings, '$.items') i
   UNION ALL SELECT json_extract(r.value, '$.tag') AS tag FROM xmas_finale_games f, json_each(f.settings, '$.rounds') r
+  UNION ALL SELECT json_extract(p.value, '$.tag') FROM xmas_finale_games f, json_each(f.settings, '$.puzzles') p WHERE json_extract(p.value, '$.tag') IS NOT NULL
   UNION ALL SELECT json_extract(settings, '$.tag') FROM xmas_finale_games WHERE json_extract(settings, '$.tag') IS NOT NULL`
 
 const GAMES = `SELECT g.id, g.kind, g.title, g.text, g.settings, g.restore_system, r.status, r.step, r.step_ends_at, r.started_at, r.finished_at
@@ -100,7 +101,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
 
   listActions(gameId: number): XmasFinaleAction[] {
     return this.db
-      .prepare('SELECT step, user_id AS userId, value FROM xmas_finale_actions WHERE game_id = ? ORDER BY at')
+      .prepare('SELECT step, user_id AS userId, value, at FROM xmas_finale_actions WHERE game_id = ? ORDER BY at')
       .all(gameId) as XmasFinaleAction[]
   }
 

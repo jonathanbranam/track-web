@@ -1,0 +1,174 @@
+// The finale's "puzzle" step: something worked out in the room. It holds one or
+// more puzzles, all open at once, each under a symbol the human also puts on the
+// paper or box. A puzzle is solved by a typed answer, a scan of its tag, or the
+// Remote. The run stays at step 0; everything done is an action of its own. The
+// TV and phones are built field by field: an answer, a tag, a hint not yet shown
+// and what an unsolved puzzle gives never leave the server.
+import type { XmasFinaleAction } from '../repositories/interfaces'
+import type { FinaleKind, PlayContext } from './xmasFinaleKinds'
+import { normalizeAnswer } from './xmasGame'
+
+/** Matching the drawings in client-xmas/src/finale/symbols.tsx. */
+export const PUZZLE_SYMBOLS = ['star', 'bell', 'candle', 'tree', 'stocking', 'snowflake', 'holly', 'sleigh', 'candy-cane', 'snowman'] as const
+export type PuzzleSymbol = (typeof PUZZLE_SYMBOLS)[number]
+
+export interface Puzzle {
+  symbol: PuzzleSymbol
+  clue?: string
+  answers?: string[]
+  tag?: string
+  gives?: string
+  hints?: string[]
+}
+
+/** How long a phone waits after its wrong answer. */
+export const WRONG_WAIT_MS = 5_000
+/** How long the TV jeers at a wrong answer. */
+export const JEER_MS = 8_000
+const JEERS = ['RUDY: Wrong! Ha! Ha! Ha!', 'RUDY: Not even close. Or is it?', 'RUDY: Nope! Keep guessing, humans.', 'RUDY: My circuits are laughing.']
+
+// What an action's value starts with.
+const TRY = 'try:'
+const SCAN = 'scan:'
+/** Marked solved from the Remote. */
+export const SOLVED = 'done:'
+export const PUZZLE_HINT = 'hint:'
+
+const puzzlesOf = (ctx: PlayContext) => (ctx.game.settings as unknown as { puzzles: Puzzle[] }).puzzles
+
+const isRight = (puzzle: Puzzle, answer: string) => !!puzzle.answers?.some((a) => normalizeAnswer(a) === normalizeAnswer(answer))
+
+function parseTry(value: string): { symbol: string; answer: string } | null {
+  if (!value.startsWith(TRY)) return null
+  const rest = value.slice(TRY.length)
+  const colon = rest.indexOf(':')
+  return { symbol: rest.slice(0, colon), answer: rest.slice(colon + 1) }
+}
+
+/** Every typed answer of this run, oldest first. */
+function triesOf(ctx: PlayContext) {
+  const puzzles = puzzlesOf(ctx)
+  return ctx.all.flatMap((action) => {
+    const typed = parseTry(action.value)
+    if (!typed) return []
+    const puzzle = puzzles.find((p) => p.symbol === typed.symbol)!
+    return [{ ...typed, userId: action.userId, at: action.at, right: isRight(puzzle, typed.answer) }]
+  })
+}
+
+export function puzzleState(ctx: PlayContext) {
+  const tries = triesOf(ctx)
+  // Finished from the Remote, every puzzle is solved however far they got.
+  const finished = ctx.game.run?.status === 'solved'
+  const puzzles = puzzlesOf(ctx).map((puzzle) => {
+    const { symbol } = puzzle
+    const solver = ctx.all.find((a: XmasFinaleAction) => {
+      if (a.value === SOLVED + symbol || a.value === SCAN + symbol) return true
+      const typed = parseTry(a.value)
+      return typed?.symbol === symbol && isRight(puzzle, typed.answer)
+    })
+    const shown = ctx.all.filter((a) => a.value === PUZZLE_HINT + symbol).length
+    return {
+      puzzle,
+      symbol,
+      solved: finished || !!solver,
+      // Nobody by name when the Remote did it.
+      by: solver && solver.value !== SOLVED + symbol ? (ctx.family.find((p) => p.userId === solver.userId)?.name ?? null) : null,
+      hints: puzzle.hints?.slice(0, shown) ?? [],
+    }
+  })
+  return { puzzles, tries }
+}
+
+// What the whole family may see of each puzzle.
+const open = (ctx: PlayContext) =>
+  puzzleState(ctx).puzzles.map(({ puzzle, symbol, solved, by, hints }) => ({
+    symbol,
+    solved,
+    by,
+    typed: !!puzzle.answers,
+    clue: puzzle.clue ?? '',
+    hints,
+    gives: solved ? (puzzle.gives ?? '') : null,
+  }))
+
+/** For the Remote: each puzzle, and every answer tried, newest first. */
+export function puzzleRemote(ctx: PlayContext) {
+  const { puzzles, tries } = puzzleState(ctx)
+  return {
+    puzzles: puzzles.map(({ puzzle, symbol, solved, by, hints }) => ({
+      symbol,
+      solved,
+      by,
+      solve: puzzle.answers ? ('answer' as const) : puzzle.tag ? ('scan' as const) : ('remote' as const),
+      clue: puzzle.clue ?? '',
+      hints,
+      nextHint: puzzle.hints?.[hints.length] ?? null,
+    })),
+    attempts: tries
+      .map(({ symbol, answer, right, userId }) => ({ symbol, answer, right, name: ctx.family.find((p) => p.userId === userId)?.name ?? null }))
+      .reverse(),
+  }
+}
+
+/** Milliseconds this player has still to wait after a wrong answer. */
+function waitLeft(ctx: PlayContext, userId: number) {
+  const mine = triesOf(ctx).filter((t) => t.userId === userId)
+  const last = mine[mine.length - 1]
+  return last && !last.right ? Math.max(0, Date.parse(last.at) + WRONG_WAIT_MS - Date.now()) : 0
+}
+
+// A phone sends `symbol:answer`.
+function sent(ctx: PlayContext, value: string) {
+  const colon = value.indexOf(':')
+  const found = puzzleState(ctx).puzzles.find((p) => p.symbol === value.slice(0, colon))
+  return colon < 0 || !found ? null : { ...found, answer: value.slice(colon + 1).trim() }
+}
+
+const allSolved = (ctx: PlayContext) => puzzleState(ctx).puzzles.every((p) => p.solved)
+
+export const puzzleKind: FinaleKind = {
+  tv(ctx) {
+    const { tries } = puzzleState(ctx)
+    const last = tries[tries.length - 1]
+    const wrong = tries.filter((t) => !t.right).length
+    const jeering = last && !last.right && Date.now() < Date.parse(last.at) + JEER_MS
+    return {
+      text: ctx.game.text,
+      puzzles: open(ctx),
+      // Never the answer that was tried. `n` tells one wrong answer from the next.
+      jeer: jeering ? { n: wrong, line: JEERS[(wrong - 1) % JEERS.length] } : null,
+    }
+  },
+  player(ctx, userId) {
+    const puzzles = open(ctx)
+    const mine = triesOf(ctx).filter((t) => t.userId === userId)
+    const last = mine[mine.length - 1]
+    return {
+      text: ctx.game.text,
+      puzzles,
+      /** The puzzle this player's last answer was wrong for, while it is unsolved. */
+      wrong: last && !last.right && puzzles.some((p) => p.symbol === last.symbol && !p.solved) ? last.symbol : null,
+      waitSeconds: Math.ceil(waitLeft(ctx, userId) / 1000),
+    }
+  },
+  act: {
+    accepts(ctx, userId, value) {
+      const to = sent(ctx, value)
+      return !!to && !to.solved && !!to.puzzle.answers && normalizeAnswer(to.answer) !== '' && to.answer.length <= 100 && !waitLeft(ctx, userId)
+    },
+    // Every try is kept, each at a place of its own.
+    record: (ctx, _userId, value) => ({ step: ctx.all.length, value: TRY + value }),
+    solved: allSolved,
+  },
+  scans: {
+    // Opened again once it is all over, a phone still hears that it was solved.
+    afterSolved: true,
+    scan(ctx, publicId) {
+      const found = puzzleState(ctx).puzzles.find((p) => p.puzzle.tag === publicId)
+      if (!found) return null
+      return found.solved ? { result: 'repeat' } : { result: 'right', record: SCAN + found.symbol }
+    },
+    solved: allSolved,
+  },
+}
