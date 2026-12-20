@@ -2,12 +2,15 @@
 id = "tw-xpvp"
 title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:25:02.525677Z"
+updated_at = "2026-12-20T13:26:34.441195Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "xpvp"
 +++
+
+docs/tickets/open/xmas-decoder-xpvp.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -39,3 +42,6 @@ If it can't be ready in time, tell advisor/gift-puzzle by Sunday evening: ELF wi
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-20T13:25:02.525Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-20T13:26:34.441Z
+readied by external:orchestrator
