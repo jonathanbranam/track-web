@@ -5,7 +5,7 @@ import { adminApi, type StepAnswers } from './api'
 
 const select = 'rounded-lg bg-gray-700 px-2 py-2 min-w-0 flex-1'
 
-/** What players typed on the puzzle steps, newest first. Filter by step and player. */
+/** What players typed on the typed-answer clues, newest first. Filter by step and player. */
 export default function AnswersPage() {
   const [params, setParams] = useSearchParams()
   const [data, setData] = useState<StepAnswers>()
@@ -27,8 +27,8 @@ export default function AnswersPage() {
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="font-semibold">Typed answers</h1>
       <div className="flex gap-2 text-sm">
-        <select className={select} aria-label="Step" value={params.get('clueId') ?? ''} onChange={(e) => pick('clueId', e.target.value)}>
-          <option value="">All steps</option>
+        <select className={select} aria-label="Clue" value={params.get('clueId') ?? ''} onChange={(e) => pick('clueId', e.target.value)}>
+          <option value="">All typed-answer clues</option>
           {data?.steps.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
         <select className={select} aria-label="Player" value={params.get('userId') ?? ''} onChange={(e) => pick('userId', e.target.value)}>

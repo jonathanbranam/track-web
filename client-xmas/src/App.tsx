@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useLocation, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import DevTodayBanner from './DevTodayBanner'
 import HomePage from './pages/HomePage'
@@ -17,6 +17,10 @@ import WriteTagsPage from './admin/WriteTagsPage'
 import { isAdmin } from './admin/logic'
 import { rememberGiftPath } from './returnPath'
 import ViewAsPicker from './admin/ViewAsPicker'
+import AdminRibbon from './admin/AdminRibbon'
+import EasierMode from './admin/EasierMode'
+import TypeCodes from './admin/TypeCodes'
+import TvScreensPage from './admin/TvScreensPage'
 import SystemSettingsPage from './admin/SystemPage'
 import SystemPreviewPage from './admin/SystemPreviewPage'
 import WordListPage from './words/WordListPage'
@@ -64,8 +68,6 @@ const giftIcon = (
     <path strokeLinecap="round" strokeLinejoin="round" d="M4 12v9h16v-9M3 8h18v4H3V8Zm9 0v13M12 8C9 8 7 7 7 5.5S8 3 9.5 3C11 3 12 8 12 8Zm0 0c3 0 5-1 5-2.5S16 3 14.5 3C13 3 12 8 12 8Z" />
   </svg>
 )
-
-const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'text-white underline' : 'text-gray-400')
 
 // Game and clue screens. Players get them only while the games are on.
 function Gated({ viewAs, children }: { viewAs?: number; children: React.ReactNode }) {
@@ -134,27 +136,10 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
       <>
         <header className="flex flex-wrap items-center gap-y-2 px-4 py-3 border-b border-gray-700" style={{ paddingTop: 'max(0.75rem, var(--sat))' }}>
           <Link to="/" className="text-white font-semibold">Xmas</Link>
-          {isAdmin(userId) && !viewAs && (
-            <nav className="flex flex-wrap gap-x-3 gap-y-1 ml-4">
-              <NavLink to="/" end className={navClass}>Gifts</NavLink>
-              <NavLink to="/tags" className={navClass}>Tags</NavLink>
-              <NavLink to="/write" className={navClass}>Write</NavLink>
-              <NavLink to="/system" className={navClass}>System</NavLink>
-              <NavLink to="/remote" className={navClass}>Remote</NavLink>
-              <NavLink to="/opening" className={navClass}>Opening</NavLink>
-              <NavLink to="/puzzles" className={navClass}>Puzzles</NavLink>
-              <NavLink to="/story-puzzles" className={navClass}>Story puzzles</NavLink>
-              <NavLink to="/clues" className={navClass}>Clues</NavLink>
-              <NavLink to="/groups" className={navClass}>Connections</NavLink>
-              <NavLink to="/snowflakes" className={navClass}>Snowflake</NavLink>
-              <NavLink to="/tag-puzzles" className={navClass}>Tag puzzles</NavLink>
-              <NavLink to="/activity" className={navClass}>Activity</NavLink>
-              <NavLink to="/decoder" className={navClass}>Decoder</NavLink>
-            </nav>
-          )}
           {isAdmin(userId) && !viewAs && <ViewAsPicker onPick={onViewAs} />}
           {takeover && <TakeoverMark />}
         </header>
+        {isAdmin(userId) && !viewAs && <AdminRibbon />}
         {viewAs && (
           <div role="status" className="flex items-center justify-between gap-3 px-4 py-2 bg-amber-400 text-gray-900">
             <span className="text-sm">
@@ -254,7 +239,12 @@ function AppShell() {
           {isAdmin(userId) && !viewAs && <Route path="/gifts/new" element={page(<NewGiftPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/gifts/:id" element={page(<GiftByIdPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/write" element={page(<WriteTagsPage />)} />}
-          {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/system" element={page(<SystemSettingsPage section="game" />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/system/look" element={page(<SystemSettingsPage section="look" />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/system/story" element={page(<SystemSettingsPage section="story" />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/players/easier" element={page(<div className="p-4 max-w-md mx-auto"><EasierMode /></div>)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/players/typing" element={page(<div className="p-4 max-w-md mx-auto"><TypeCodes /></div>)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/finale/tv" element={page(<TvScreensPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/system/preview/:stage" element={page(<SystemPreviewPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/opening" element={page(<OpeningPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/puzzles" element={page(<PuzzlesPage />)} />}

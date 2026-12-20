@@ -20,9 +20,9 @@ function openingLabel(p: Mystery, puzzles: Mystery[]): string {
   return parts.length ? `Shows as unlocked: ${parts.join(', ')}` : 'Never shows as unlocked'
 }
 
-const HOW = { scan: 'first present', tag: 'right tag', step: 'step answered', admin: 'your mark' }
+const HOW = { scan: 'first present', tag: 'right tag', step: 'typed answer', admin: 'your mark' }
 
-// The story's puzzles: what solves each, its clues and who has solved it.
+// The puzzles (the story's): what solves each, its clues and who has solved it.
 export default function MysteriesPage() {
   const [params, setParams] = useSearchParams()
   const [data, setData] = useState<Mysteries>()
@@ -42,9 +42,9 @@ export default function MysteriesPage() {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      <h1 className="font-semibold">Story puzzles</h1>
+      <h1 className="font-semibold">Puzzles</h1>
       <button className="py-3 rounded-xl bg-green-700 font-semibold" onClick={() => setParams({ puzzle: 'new' })}>
-        New puzzle
+        + Add a puzzle
       </button>
       {data.puzzles.map((p) => (
         <button key={p.id} className="rounded-xl bg-gray-800 p-3 text-left" onClick={() => setParams({ puzzle: String(p.id) })}>
@@ -108,14 +108,13 @@ function PuzzleForm({ data, puzzle, onData, onEdit }: FormProps) {
       const { solution, ...rest } = form
       const saved = await adminApi.saveMystery(puzzle?.id ?? null, (known ? form : rest) as MysteryInput)
       onData(saved)
-      if (puzzle) setMessage('Saved.')
-      else onEdit(saved.id)
+      onEdit(null)
     })
   }
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      <button className="self-start text-sm underline" onClick={() => onEdit(null)}>All story puzzles</button>
+      <button className="self-start text-sm underline" onClick={() => onEdit(null)}>All puzzles</button>
       {puzzle && <h1 className="font-semibold">Puzzle {puzzle.number}</h1>}
       <form className="flex flex-col gap-3" onSubmit={save}>
         <label>

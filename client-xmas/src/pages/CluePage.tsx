@@ -135,14 +135,14 @@ function AdminClueTag({ publicId }: { publicId: string }) {
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto text-center">
       <h1 className="text-xl font-bold">Blank clue tag</h1>
       <p className="font-mono text-gray-300">{tag.publicId}</p>
-      <p className="text-gray-400">Pick a puzzle for it.</p>
+      <p className="text-gray-400">Pick a clue tag set for it.</p>
       {puzzles.map((p) => (
         <Link key={p.id} to={`/tag-puzzles?puzzle=${p.id}&add=${tag.publicId}`} className="block py-3 rounded-xl bg-violet-600 font-semibold">
           {p.name}
         </Link>
       ))}
       <Link to={`/tag-puzzles?puzzle=new&add=${tag.publicId}`} className="block py-3 rounded-xl bg-green-700 font-semibold">
-        New puzzle
+        New clue tag set
       </Link>
     </div>
   )

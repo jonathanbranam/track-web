@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { adminApi } from './api'
+import FormToggle from './FormToggle'
 
 /** The first day of the players' advent calendar, saved on its own. */
 export default function CalendarStart() {
   const [start, setStart] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     adminApi.calendar().then((r) => setStart(r.start), (e: Error) => setMessage(e.message))
@@ -18,6 +20,7 @@ export default function CalendarStart() {
     try {
       setStart((await adminApi.saveCalendar(start)).start)
       setMessage('Saved')
+      setOpen(false)
     } catch (err) {
       setMessage(`Not saved: ${(err as Error).message}`)
     } finally {
@@ -26,8 +29,11 @@ export default function CalendarStart() {
   }
 
   return (
-    <form className="flex flex-col gap-2" onSubmit={save}>
+    <div className="flex flex-col gap-2">
       <h1 className="font-semibold">Advent calendar</h1>
+      <p>First day: {start || '...'}</p>
+      <FormToggle open={open} label="Change the first day" onOpen={() => setOpen(true)} onClose={() => setOpen(false)}>
+    <form className="flex flex-col gap-2" onSubmit={save}>
       <label>
         First day
         <input
@@ -47,7 +53,9 @@ export default function CalendarStart() {
       <button className="py-2 rounded-lg bg-green-700 font-semibold disabled:opacity-50" disabled={busy || !start}>
         Save first day
       </button>
-      {message && <p role="status" className="text-amber-300">{message}</p>}
     </form>
+      </FormToggle>
+      {message && <p role="status" className="text-amber-300">{message}</p>}
+    </div>
   )
 }

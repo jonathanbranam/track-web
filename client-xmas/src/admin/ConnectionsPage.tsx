@@ -2,6 +2,7 @@ import HintsEditor from './HintsEditor'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
+import FormToggle from './FormToggle'
 import UsedToggle from './UsedToggle'
 import { adminApi, type AdminConnections, type AdminConnPuzzle } from './api'
 
@@ -59,7 +60,7 @@ function PuzzleCard({ puzzle, onUsed, onEdit, onDelete, onUnlock }: {
             <option key={p.userId} value={p.userId}>{p.name}</option>
           ))}
         </select>
-        <button className="rounded-lg bg-violet-600 px-3 py-2" onClick={() => onUnlock(target, 'puzzle')}>Open puzzle</button>
+        <button className="rounded-lg bg-violet-600 px-3 py-2" onClick={() => onUnlock(target, 'puzzle')}>Open grid</button>
         <button className="rounded-lg bg-violet-600 px-3 py-2 disabled:opacity-50" disabled={!puzzle.unlock} onClick={() => onUnlock(target, 'clue')}>
           Give clue
         </button>
@@ -74,11 +75,12 @@ function PuzzleCard({ puzzle, onUsed, onEdit, onDelete, onUnlock }: {
   )
 }
 
-/** The Connections puzzles: enter them, see each player's attempts and unlock. */
+/** The Connections grids: enter them, see each player's attempts and unlock. */
 export default function ConnectionsPage() {
   const [data, setData] = useState<AdminConnections>()
   const [form, setForm] = useState(blank)
   const [message, setMessage] = useState('')
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     adminApi.connections().then(setData, (e: Error) => setMessage(e.message))
@@ -104,7 +106,10 @@ export default function ConnectionsPage() {
     const { id, brokenAt, ...rest } = form
     const brokenWord = brokenAt === null ? null : form.groups.flatMap((g) => g.words)[brokenAt]
     const body = { ...rest, brokenWord }
-    if (await run(() => adminApi.saveConnection(id, body), 'Saved')) setForm(blank())
+    if (await run(() => adminApi.saveConnection(id, body), 'Saved')) {
+      setForm(blank())
+      setOpen(false)
+    }
   }
 
   if (!data) return <p className="p-4 text-gray-400">{message || 'Loading...'}</p>
@@ -113,8 +118,9 @@ export default function ConnectionsPage() {
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="font-semibold">Connections</h1>
       {message && <p role="status" className="text-amber-300">{message}</p>}
+      <FormToggle open={open} label="+ Add a grid" onOpen={() => setOpen(true)} onClose={() => { setForm(blank()); setOpen(false) }}>
       <form className="flex flex-col gap-2" onSubmit={save}>
-        <h2>{form.id === null ? 'New puzzle' : `Editing grid ${form.id}`}</h2>
+        <h2>{form.id === null ? 'New grid' : `Editing grid ${form.id}`}</h2>
         {form.groups.map((group, i) => (
           <fieldset key={i} className="rounded-lg border border-gray-700 p-2 flex flex-col gap-1">
             <legend className="text-sm text-gray-400">{LEVELS[i]}</legend>
@@ -154,7 +160,7 @@ export default function ConnectionsPage() {
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={form.needsStart} onChange={(e) => setForm({ ...form, needsStart: e.target.checked })} />
-          Also waits for the puzzle to start
+          Also waits for the game to start
         </label>
         <label>
           Unlock shown on solving (optional)
@@ -165,13 +171,14 @@ export default function ConnectionsPage() {
           Minutes to wait after 4 mistakes
           <input className={input} type="number" min={0} max={1440} required value={form.retryMinutes} onChange={(e) => setForm({ ...form, retryMinutes: Number(e.target.value) })} />
         </label>
-        <button className="py-2 rounded-lg bg-green-700 font-semibold">Save puzzle</button>
+        <button className="py-2 rounded-lg bg-green-700 font-semibold">Save grid</button>
         {form.id !== null && (
           <button type="button" className="underline text-sm" onClick={() => setForm(blank())}>Cancel edit</button>
         )}
       </form>
+      </FormToggle>
 
-      {data.puzzles.length === 0 && <p className="text-gray-400">No puzzles yet.</p>}
+      {data.puzzles.length === 0 && <p className="text-gray-400">No grids yet.</p>}
       {data.puzzles.map((puzzle) => (
         <PuzzleCard
           key={puzzle.id}
@@ -181,7 +188,7 @@ export default function ConnectionsPage() {
             const { id, releaseDate, needsStart, unlock, retryMinutes, groups, brokenWord } = puzzle
             const at = brokenWord === null ? -1 : groups.flatMap((g) => g.words).indexOf(brokenWord)
             setForm({ id, releaseDate, needsStart, unlock: unlock ?? '', retryMinutes, groups, brokenAt: at < 0 ? null : at })
-            document.querySelector('form')?.scrollIntoView()
+            setOpen(true)
           }}
           onDelete={() => {
             if (window.confirm(`Delete grid ${puzzle.id}, with everyone's guesses and unlocks?`)) {
@@ -191,7 +198,7 @@ export default function ConnectionsPage() {
           onUnlock={(userId, what) => {
             const name = puzzle.players.find((p) => p.userId === userId)?.name ?? 'the whole family'
             // There is no taking it back.
-            if (window.confirm(`${what === 'clue' ? 'Give the clue' : 'Open the puzzle'} of grid ${puzzle.id} to ${name}?`)) {
+            if (window.confirm(`${what === 'clue' ? 'Give the clue' : 'Open the grid'} of grid ${puzzle.id} to ${name}?`)) {
               run(() => adminApi.unlockConnection(puzzle.id, userId, what), 'Unlocked')
             }
           }}

@@ -4,10 +4,8 @@ import { THEMES, type Theme } from '../theme'
 import { adminApi, type Phase, type SystemSettings } from './api'
 import CalendarStart from './CalendarStart'
 import DevToday from './DevToday'
-import EasierMode from './EasierMode'
+import FormToggle from './FormToggle'
 import RestoreSwitch from './RestoreSwitch'
-import TerminalSetting from './TerminalSetting'
-import TypeCodes from './TypeCodes'
 
 export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Restored']
 
@@ -28,8 +26,8 @@ type Lines = Record<(typeof LINE_STAGES)[number], string>
 
 const nonBlank = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
 
-/** Settings for the broken-system page players see, and a preview of each stage. */
-export default function SystemSettingsPage() {
+/** The settings, a section at a time: game state, the player theme, or the broken-system page and its previews. */
+export default function SystemSettingsPage({ section }: { section: 'game' | 'look' | 'story' }) {
   const [settings, setSettings] = useState<SystemSettings>()
   // Edited as text, so a new line can be typed.
   const [lines, setLines] = useState<Lines>({ 1: '', 2: '', 3: '' })
@@ -40,6 +38,7 @@ export default function SystemSettingsPage() {
   const [devTime, setDevTime] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [storyOpen, setStoryOpen] = useState(false)
 
   const show = (r: { settings: SystemSettings; stage: number }) => {
     setSettings(r.settings)
@@ -93,6 +92,7 @@ export default function SystemSettingsPage() {
         })
       )
       setMessage('Saved')
+      setStoryOpen(false)
     } catch (err) {
       setMessage(
         `Not saved: ${(err as Error).message}. Dates must be in order; at most 30 lines per stage, 200 characters each; at most 100 extra names, 50 characters each.`
@@ -120,7 +120,7 @@ export default function SystemSettingsPage() {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      {devToday !== undefined && (
+      {section === 'game' && devToday !== undefined && (
         <DevToday
           saved={devToday}
           savedTime={devTime}
@@ -135,8 +135,8 @@ export default function SystemSettingsPage() {
           }}
         />
       )}
-      <h1 className="font-semibold">Game state</h1>
-      {PHASES.map(({ phase, name, detail }) => (
+      {section === 'game' && <h1 className="font-semibold">Game state</h1>}
+      {section === 'game' && PHASES.map(({ phase, name, detail }) => (
         <button
           key={phase}
           type="button"
@@ -152,8 +152,8 @@ export default function SystemSettingsPage() {
           <span className="block text-sm text-gray-300">{detail}</span>
         </button>
       ))}
-      <h1 className="font-semibold">Player theme</h1>
-      <div className="flex flex-col gap-2">
+      {section === 'look' && <h1 className="font-semibold">Player theme</h1>}
+      {section === 'look' && <div className="flex flex-col gap-2">
         {THEMES.map(({ theme, name }) => (
           <button
             key={theme}
@@ -167,11 +167,10 @@ export default function SystemSettingsPage() {
             {settings.theme === theme && ' (now)'}
           </button>
         ))}
-      </div>
-      <CalendarStart />
-      <EasierMode />
-      <TypeCodes />
-      <TerminalSetting />
+      </div>}
+      {section === 'game' && <CalendarStart />}
+      {section === 'story' && (
+    <>
       <h1 className="font-semibold">Broken system page</h1>
       <p className="text-gray-400">Players see today: {STAGE_NAMES[stage - 1]}</p>
       <RestoreSwitch
@@ -191,6 +190,7 @@ export default function SystemSettingsPage() {
       </div>
       <p className="text-sm text-gray-400">Previews use the saved settings.</p>
 
+      <FormToggle open={storyOpen} label="Edit the story page" onOpen={() => setStoryOpen(true)} onClose={() => setStoryOpen(false)}>
       <form className="flex flex-col gap-3" onSubmit={save}>
         <label>
           Software name
@@ -247,8 +247,11 @@ export default function SystemSettingsPage() {
         <button className="py-2 rounded-lg bg-green-700 font-semibold disabled:opacity-50" disabled={busy}>
           Save
         </button>
-        {message && <p role="status" className="text-amber-300">{message}</p>}
       </form>
+      </FormToggle>
+      {message && <p role="status" className="text-amber-300">{message}</p>}
+    </>
+      )}
     </div>
   )
 }

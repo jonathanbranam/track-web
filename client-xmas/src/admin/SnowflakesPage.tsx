@@ -1,4 +1,5 @@
 import HintsEditor from './HintsEditor'
+import FormToggle from './FormToggle'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
@@ -54,6 +55,7 @@ export default function SnowflakesPage() {
   const [form, setForm] = useState(BLANK)
   const [message, setMessage] = useState('')
   const [points, setPoints] = useState<number>()
+  const [open, setOpen] = useState(false)
   const wordList = form.words.toLowerCase().split(/[\s,]+/).filter(Boolean)
   const needsGoal = wordList.length === 0
 
@@ -91,10 +93,13 @@ export default function SnowflakesPage() {
     e.preventDefault()
     const { date, words, goal, ...rest } = form
     const existing = data?.puzzles.find((p) => p.date === date)
-    if (existing && !window.confirm(`Replace the puzzle for ${puzzleDay(date)}?`)) return
+    if (existing && !window.confirm(`Replace the Snowflake for ${puzzleDay(date)}?`)) return
     const clues = rest.clues.filter((w) => wordList.includes(w))
     const body = { ...rest, words: wordList, clues, goal: needsGoal ? Number(goal) : null }
-    if (await run(() => adminApi.saveSnowflake(date, body), `Saved ${puzzleDay(date)}`)) setForm(BLANK)
+    if (await run(() => adminApi.saveSnowflake(date, body), `Saved ${puzzleDay(date)}`)) {
+      setForm(BLANK)
+      setOpen(false)
+    }
   }
 
   if (!data) return <p className="p-4 text-gray-400">{message || 'Loading...'}</p>
@@ -102,6 +107,7 @@ export default function SnowflakesPage() {
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="font-semibold">Snowflake</h1>
+      <FormToggle open={open} label="+ Add a Snowflake" onOpen={() => setOpen(true)} onClose={() => { setForm(BLANK); setOpen(false) }}>
       <form className="flex flex-col gap-2" onSubmit={save}>
         <label>
           Date
@@ -139,7 +145,7 @@ export default function SnowflakesPage() {
         )}
         {needsGoal && (
           <label>
-            Points goal (solves the puzzle)
+            Points goal (finishes the day's Snowflake)
             <input className={input} type="number" required min={1} max={10000} value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })} />
             {points === undefined ? (
               <span className="block text-sm text-gray-400">Enter the letters to see what all the words are worth.</span>
@@ -155,11 +161,12 @@ export default function SnowflakesPage() {
           <textarea className={input} rows={3} maxLength={1000} value={form.unlock} onChange={(e) => setForm({ ...form, unlock: e.target.value })} />
         </label>
         <HintsEditor game="snowflakes" id={form.date} />
-        <button className="py-2 rounded-lg bg-green-700 font-semibold">Save puzzle</button>
+        <button className="py-2 rounded-lg bg-green-700 font-semibold">Save Snowflake</button>
       </form>
+      </FormToggle>
       {message && <p role="status" className="text-amber-300">{message}</p>}
 
-      {data.puzzles.length === 0 && <p className="text-gray-400">No puzzles yet.</p>}
+      {data.puzzles.length === 0 && <p className="text-gray-400">No Snowflakes yet.</p>}
       {data.puzzles.map((puzzle) => (
         <SnowCard
           key={puzzle.date}
@@ -167,10 +174,10 @@ export default function SnowflakesPage() {
           onEdit={() => {
             const { date, letters, centre, words, clues, goal, unlock } = puzzle
             setForm({ date, letters, centre, words: words.join('\n'), clues, goal: String(goal ?? DEFAULT_GOAL), unlock: unlock ?? '' })
-            document.querySelector('form')?.scrollIntoView()
+            setOpen(true)
           }}
           onDelete={() => {
-            if (window.confirm(`Delete the puzzle for ${puzzleDay(puzzle.date)}, with everyone's words?`)) {
+            if (window.confirm(`Delete the Snowflake for ${puzzleDay(puzzle.date)}, with everyone's words?`)) {
               run(() => adminApi.deleteSnowflake(puzzle.date), 'Deleted')
             }
           }}

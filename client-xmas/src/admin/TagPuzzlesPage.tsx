@@ -22,7 +22,7 @@ type Options = Awaited<ReturnType<typeof adminApi.tagPuzzles>>['opensAfterOption
 const requirementKey = (r: TagPuzzleInput['opensAfter']) => (r ? `${r.type}:${r.id}` : '')
 const LOST = 'The puzzle this one waited for was deleted. It now waits for nothing.'
 
-// Tag puzzles: clue tags with a launch time and a message for each.
+// Clue tags: sets of tags with a launch time and a message for each.
 export default function TagPuzzlesPage() {
   const [params, setParams] = useSearchParams()
   const [puzzles, setPuzzles] = useState<TagPuzzle[]>()
@@ -59,8 +59,9 @@ export default function TagPuzzlesPage() {
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       {error && <p role="alert" className="text-red-400">{error}</p>}
+      <h1 className="font-semibold">Clue tags</h1>
       <button className="py-3 rounded-xl bg-green-700 font-semibold" onClick={() => setParams({ puzzle: 'new' })}>
-        New puzzle
+        + Add a clue tag set
       </button>
       {puzzles.map((p) => (
         <button key={p.id} className="rounded-xl bg-gray-800 p-3 text-left" onClick={() => setParams({ puzzle: String(p.id) })}>
@@ -73,8 +74,8 @@ export default function TagPuzzlesPage() {
         </button>
       ))}
       {clueTags.length > 0 && (
-        <section aria-label="Clue tags" className="flex flex-col gap-1">
-          <h2 className="font-semibold mt-2">Clue tags ({clueTags.length})</h2>
+        <section aria-label="All clue tags" className="flex flex-col gap-1">
+          <h2 className="font-semibold mt-2">All clue tags ({clueTags.length})</h2>
           {clueTags.map((t) => (
             <div key={t.publicId} className="flex items-center gap-2 rounded-lg bg-gray-800 px-3 py-2 text-sm">
               <Link to={`/c/${t.publicId}`} state={IN_APP} className="font-mono underline">{t.publicId}</Link>
@@ -265,7 +266,7 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
               </details>
             )}
             <button type="button" className="self-start text-red-400 underline" onClick={() => set({ tags: form.tags.filter((t) => t.publicId !== tag.publicId) })}>
-              Remove from this puzzle
+              Remove from this set
             </button>
           </fieldset>
         )
@@ -299,7 +300,7 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
       <button type="button" className="py-2 rounded-xl bg-gray-700" onClick={onDone}>Cancel</button>
       {puzzle && (
         <button type="button" className="py-2 rounded-xl border border-red-500 text-red-400 disabled:opacity-50" disabled={busy} onClick={remove}>
-          Delete puzzle
+          Delete clue tag set
         </button>
       )}
     </form>

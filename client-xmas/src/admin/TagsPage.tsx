@@ -3,6 +3,7 @@ import { adminApi, type Tag } from './api'
 import { confirmDeleteTag } from './deleteTag'
 import { blankTags, deleteBlankWarning, urlCsv, urlText } from './logic'
 import TagList from './TagList'
+import FormToggle from './FormToggle'
 
 function download(name: string, type: string, content: string) {
   const href = URL.createObjectURL(new Blob([content], { type }))
@@ -28,6 +29,7 @@ export default function TagsPage() {
     load()
   }, [])
 
+  const [genOpen, setGenOpen] = useState(false)
   const generate = async (e: React.FormEvent) => {
     e.preventDefault()
     setBusy(true)
@@ -35,6 +37,7 @@ export default function TagsPage() {
     try {
       setBatch((await adminApi.createTags(Number(count))).tags.map((t) => t.publicId))
       await load()
+      setGenOpen(false)
     } catch (err) {
       setMessage((err as Error).message)
     } finally {
@@ -101,6 +104,7 @@ export default function TagsPage() {
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
+      <FormToggle open={genOpen} label="+ Add gift tags" onOpen={() => setGenOpen(true)} onClose={() => setGenOpen(false)}>
       <form className="flex gap-2" onSubmit={generate}>
         <input
           className="w-24 rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
@@ -117,6 +121,7 @@ export default function TagsPage() {
           Generate tag IDs
         </button>
       </form>
+      </FormToggle>
       {tags && (
         <p className="text-gray-400">
           {tags.length} tags, {blank.length} blank{retired.length > 0 && `, ${retired.length} not in use`}

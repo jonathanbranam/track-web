@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import FormToggle from './FormToggle'
 import UsedToggle from './UsedToggle'
 import { adminApi, type AdminClue, type AdminGame, type ClueInput, type GameSettings } from './api'
 
@@ -9,7 +10,7 @@ const button = 'rounded-lg bg-violet-600 px-3 py-2 disabled:opacity-50'
 const KINDS: Record<AdminClue['kind'], string> = {
   gift: 'Clue present',
   place: 'Place tag',
-  step: 'Typed step',
+  step: 'Typed answer',
   timed: 'Time unlock',
 }
 
@@ -43,15 +44,15 @@ const toForm = (c: AdminClue): ClueInput => ({
   tagId: c.publicId ?? '',
   opensBoxId: c.opensBoxId ?? '',
   texts: c.texts,
-  // A deleted story puzzle is left out, so an edit does not open the step.
+  // A deleted puzzle is left out, so an edit does not open the step.
   opensAfter: c.opensAfterLost ? undefined : c.opensAfter,
 })
 
-const LOST = 'The story puzzle this one waited for was deleted. It stays closed.'
+const LOST = 'The puzzle this one waited for was deleted. It stays closed.'
 
 function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
   game: AdminGame
-  /** The clue being edited waited for a story puzzle since deleted. */
+  /** The clue being edited waited for a puzzle since deleted. */
   lost: boolean
   form: ClueInput
   setForm: (form: ClueInput) => void
@@ -74,7 +75,7 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
       <label>
         Kind
         <select className={input} value={form.kind} onChange={(e) => set({ kind: e.target.value as ClueInput['kind'] })}>
-          {/* New place clues are tag puzzles; an old one keeps its kind. */}
+          {/* New place clues are clue tags; an old one keeps its kind. */}
           {Object.entries(KINDS).filter(([kind]) => kind !== 'place' || form.kind === 'place').map(([kind, name]) => <option key={kind} value={kind}>{name}</option>)}
         </select>
       </label>
@@ -130,8 +131,8 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
             value={form.opensAfter === undefined ? 'keep' : (form.opensAfter?.id ?? '')}
             onChange={(e) => set({ opensAfter: e.target.value === 'keep' ? undefined : e.target.value ? { type: 'mystery', id: Number(e.target.value), everyone: form.opensAfter?.everyone } : null })}
           >
-            {lost && <option value="keep">(deleted story puzzle: stays closed)</option>}
-            <option value="">(no story puzzle needed)</option>
+            {lost && <option value="keep">(deleted puzzle: stays closed)</option>}
+            <option value="">(no puzzle needed)</option>
             {game.opensAfterOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
         </label>
@@ -154,7 +155,7 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
       </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={form.needsStart} onChange={(e) => set({ needsStart: e.target.checked })} />
-        Waits for the puzzle to start
+        Waits for the hunt to start
       </label>
       <label>
         Clue shown when unlocked
@@ -200,7 +201,7 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
         {clue.answers.length > 1 && <div>Also right: {clue.answers.slice(1).join(', ')}</div>}
         {clue.releaseAt && <div>Not before {clue.releaseAt.replace('T', ' ')}</div>}
         {clue.answerFrom && <div>Takes answers from {clue.answerFrom.replace('T', ' ')}</div>}
-        {clue.needsStart && <div>Waits for the puzzle to start</div>}
+        {clue.needsStart && <div>Waits for the hunt to start</div>}
         {clue.opensAfterLabel && <div>Opens after {clue.opensAfterLabel}{clue.opensAfter?.everyone && ', once every player has solved it'}</div>}
         {!!clue.missing?.length && <div className="text-amber-300">Still missing: {clue.missing.map((p) => p.name).join(', ')}</div>}
         {clue.opensAfterLost && <div className="text-amber-300">{LOST}</div>}
@@ -214,7 +215,7 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
         {clue.status.map((p) => (
           <li key={p.userId}>
             {p.name}:{' '}
-            {p.unlocked ? 'unlocked' : clue.missing && !clue.missing.some((m) => m.userId === p.userId) ? 'solved, waiting for the others' : p.waiting ? 'waiting for the story puzzle' : p.open && clue.opensAfter ? 'open to answer' : 'locked'}
+            {p.unlocked ? 'unlocked' : clue.missing && !clue.missing.some((m) => m.userId === p.userId) ? 'solved, waiting for the others' : p.waiting ? 'waiting for the puzzle' : p.open && clue.opensAfter ? 'open to answer' : 'locked'}
             {clue.kind === 'step' && `, ${p.attempts} attempts`}
           </li>
         ))}
@@ -229,7 +230,7 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
       <UsedToggle used={clue.used} onToggle={onUsed} />
       <div className="flex gap-3 text-sm">
         <button className="underline" onClick={onEdit}>Edit</button>
-        {clue.kind === 'step' && <Link className="underline" to={`/answers?clueId=${clue.id}`}>Answers</Link>}
+        {clue.kind === 'step' && <Link className="underline" to={`/answers?clueId=${clue.id}`}>Typed answers</Link>}
         <button className="underline text-red-400" onClick={onDelete}>Delete</button>
       </div>
     </div>
@@ -246,6 +247,7 @@ export default function CluesPage() {
   const [editing, setEditing] = useState<{ id: number | null; form: ClueInput } | null>(null)
   const [boxId, setBoxId] = useState('')
   const [message, setMessage] = useState('')
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   useEffect(() => {
     adminApi.game().then(
@@ -294,7 +296,7 @@ export default function CluesPage() {
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <h1 className="font-semibold">Clues</h1>
       <p className="text-gray-400">
-        {progress.found} of {progress.total} presents found ({progress.percent}%). Puzzle {progress.started ? 'started' : 'not started'}.
+        {progress.found} of {progress.total} presents found ({progress.percent}%). The hunt {progress.started ? 'has started' : 'has not started'}.
       </p>
       {message && <p role="status" className="text-amber-300">{message}</p>}
 
@@ -316,7 +318,7 @@ export default function CluesPage() {
         />
       ) : (
         <button className="py-2 rounded-lg bg-green-700 font-semibold" onClick={() => setEditing({ id: null, form: BLANK })}>
-          New clue
+          + Add a clue
         </button>
       )}
 
@@ -341,16 +343,17 @@ export default function CluesPage() {
         />
       ))}
 
+      <FormToggle open={settingsOpen} label="Edit the hunt settings" onOpen={() => setSettingsOpen(true)} onClose={() => setSettingsOpen(false)}>
       <form
         className="flex flex-col gap-2 rounded-xl border border-gray-700 p-3"
         onSubmit={(e) => {
           e.preventDefault()
-          run(() => adminApi.saveGameSettings(settings), 'Settings saved')
+          run(() => adminApi.saveGameSettings(settings), 'Settings saved').then((ok) => ok && setSettingsOpen(false))
         }}
       >
         <h2 className="font-semibold">Settings</h2>
         <label>
-          Puzzle starts when this percent of presents is found
+          The hunt starts when this percent of presents is found
           <input className={input} type="number" min={0} max={100} required value={settings.startPercent} onChange={(e) => setSettings({ ...settings, startPercent: Number(e.target.value) })} />
         </label>
         <label>
@@ -363,6 +366,7 @@ export default function CluesPage() {
         </label>
         <button className="py-2 rounded-lg bg-green-700 font-semibold">Save settings</button>
       </form>
+      </FormToggle>
     </div>
   )
 }

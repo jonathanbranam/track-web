@@ -2,13 +2,14 @@ import HintsEditor from './HintsEditor'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { puzzleDay } from '../words/logic'
+import FormToggle from './FormToggle'
 import UsedToggle from './UsedToggle'
 import { adminApi, type AdminWord, type AdminWords } from './api'
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'
 const BLANK = { date: '', word: '', unlock: '', rudyLies: false }
 
-// One puzzle: where each player stands, and the admin's unlocks.
+// One password: where each player stands, and the admin's unlocks.
 function WordCard({ word, today, onUsed, onEdit, onDelete, onUnlock }: {
   word: AdminWord
   today: string
@@ -46,7 +47,7 @@ function WordCard({ word, today, onUsed, onEdit, onDelete, onUnlock }: {
             <option key={p.userId} value={p.userId}>{p.name}</option>
           ))}
         </select>
-        <button className="rounded-lg bg-violet-600 px-3 py-2" onClick={() => onUnlock(target, 'puzzle')}>Open puzzle</button>
+        <button className="rounded-lg bg-violet-600 px-3 py-2" onClick={() => onUnlock(target, 'puzzle')}>Open password</button>
         <button className="rounded-lg bg-violet-600 px-3 py-2 disabled:opacity-50" disabled={!word.unlock} onClick={() => onUnlock(target, 'clue')}>
           Give clue
         </button>
@@ -61,12 +62,14 @@ function WordCard({ word, today, onUsed, onEdit, onDelete, onUnlock }: {
   )
 }
 
-/** The daily Word Guess: words by date, unlocks and the extra accepted words. */
+/** The daily password game (Word Guess): words by date, unlocks and the extra accepted words. */
 export default function PuzzlesPage() {
   const [data, setData] = useState<AdminWords>()
   const [form, setForm] = useState(BLANK)
   const [custom, setCustom] = useState('')
   const [message, setMessage] = useState('')
+  const [open, setOpen] = useState(false)
+  const [extraOpen, setExtraOpen] = useState(false)
 
   useEffect(() => {
     adminApi.words().then(
@@ -94,16 +97,20 @@ export default function PuzzlesPage() {
     e.preventDefault()
     const { date, ...body } = form
     const existing = data?.words.find((w) => w.date === date)
-    if (existing && !window.confirm(`Replace the puzzle for ${puzzleDay(date)}?`)) return
-    if (await run(() => adminApi.saveWord(date, body), `Saved ${puzzleDay(date)}`)) setForm(BLANK)
+    if (existing && !window.confirm(`Replace the password for ${puzzleDay(date)}?`)) return
+    if (await run(() => adminApi.saveWord(date, body), `Saved ${puzzleDay(date)}`)) {
+      setForm(BLANK)
+      setOpen(false)
+    }
   }
 
   if (!data) return <p className="p-4 text-gray-400">{message || 'Loading...'}</p>
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      <h1 className="font-semibold">Word Guess</h1>
+      <h1 className="font-semibold">Passwords (Word Guess)</h1>
       {message && <p role="status" className="text-amber-300">{message}</p>}
+      <FormToggle open={open} label="+ Add a password" onOpen={() => setOpen(true)} onClose={() => { setForm(BLANK); setOpen(false) }}>
       <form className="flex flex-col gap-2" onSubmit={save}>
         <label>
           Date
@@ -122,10 +129,11 @@ export default function PuzzlesPage() {
           <input type="checkbox" checked={form.rudyLies} onChange={(e) => setForm({ ...form, rudyLies: e.target.checked })} />
           Rudy lies once on this day
         </label>
-        <button className="py-2 rounded-lg bg-green-700 font-semibold">Save puzzle</button>
+        <button className="py-2 rounded-lg bg-green-700 font-semibold">Save password</button>
       </form>
+      </FormToggle>
 
-      {data.words.length === 0 && <p className="text-gray-400">No puzzles yet.</p>}
+      {data.words.length === 0 && <p className="text-gray-400">No passwords yet.</p>}
       {data.words.map((word) => (
         <WordCard
           key={word.date}
@@ -134,23 +142,24 @@ export default function PuzzlesPage() {
           onUsed={(used) => run(() => adminApi.setWordUsed(word.date, used), used ? 'Marked used' : 'Marked not used')}
           onEdit={() => {
             setForm({ date: word.date, word: word.word, unlock: word.unlock ?? '', rudyLies: word.rudyLies })
-            document.querySelector('form')?.scrollIntoView()
+            setOpen(true)
           }}
           onDelete={() => {
-            if (window.confirm(`Delete the puzzle for ${puzzleDay(word.date)}, with everyone's guesses and unlocks?`)) {
+            if (window.confirm(`Delete the password for ${puzzleDay(word.date)}, with everyone's guesses and unlocks?`)) {
               run(() => adminApi.deleteWord(word.date), 'Deleted')
             }
           }}
           onUnlock={(userId, what) => {
             const name = word.players.find((p) => p.userId === userId)?.name ?? 'the whole family'
             // There is no taking it back.
-            if (window.confirm(`${what === 'clue' ? 'Give the clue' : 'Open the puzzle'} for ${puzzleDay(word.date)} to ${name}?`)) {
+            if (window.confirm(`${what === 'clue' ? 'Give the clue' : 'Open the password'} for ${puzzleDay(word.date)} to ${name}?`)) {
               run(() => adminApi.unlockWord(word.date, userId, what), 'Unlocked')
             }
           }}
         />
       ))}
 
+      <FormToggle open={extraOpen} label="Edit extra accepted words" onOpen={() => setExtraOpen(true)} onClose={() => setExtraOpen(false)}>
       <label>
         Extra words accepted as guesses (one per line, 3 to 8 letters)
         <textarea className={input} rows={5} autoCapitalize="none" autoCorrect="off" value={custom} onChange={(e) => setCustom(e.target.value)} />
@@ -161,6 +170,7 @@ export default function PuzzlesPage() {
       >
         Save extra words
       </button>
+      </FormToggle>
       {message && <p className="text-amber-300">{message}</p>}
     </div>
   )
