@@ -773,6 +773,12 @@ Every count of presents shown to players SHALL count only gifts that are not ret
 
 Players SHALL see one progress figure for the family: of those gifts, how many any family member has scanned (or unlocked by box ID), out of all of them, tagged or not. The puzzle SHALL start when the found share reaches the admin's percentage (default 80; 0 means at once) and SHALL stay started until the settings are saved again.
 
+The player home page SHALL also show, in the same box as the family's bar and in a different color, a second bar, "Your progress": of the same gifts, how many the player has scanned themselves, out of the same total. It SHALL be the same count as the player's gift figure on the leaderboard; a gift unlocked by box ID for the family SHALL NOT count toward it. View As SHALL show the viewed player's. It SHALL say nothing about which gifts are missing. `GET /api/xmas/game` returns it as `progress.yours`.
+
+#### Scenario: Your own scans
+- **WHEN** one player scans a gift under the tree and another is unlocked by box ID
+- **THEN** the family bar counts both, that player's bar counts one, and another player's bar counts none
+
 #### Scenario: A gift not under the tree
 - **WHEN** a player scans a Wrapped gift
 - **THEN** the scan is recorded and neither the progress bar nor the leaderboard counts it

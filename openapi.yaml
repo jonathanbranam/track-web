@@ -7115,7 +7115,8 @@ paths:
       tags: [Xmas]
       summary: 'Family progress, own clues and open steps, every clue received, leaderboard (no gift details)'
       description: >-
-        `clues` are the hunt's unlocked clues and open steps; an open step's `answerFrom` is the UTC instant it starts taking answers, null once it does. `received` lists every clue the player has,
+        `progress` is `{ found, total, percent, yours, startPercent, started }`; `yours` is how many of `total` the
+        player scanned themselves (the leaderboard's figure; no box ID unlock). `clues` are the hunt's unlocked clues and open steps; an open step's `answerFrom` is the UTC instant it starts taking answers, null once it does. `received` lists every clue the player has,
         newest first: `{ source: word|connections|snowflake|hunt|tag, id (a Snowflake's date as YYYYMMDD), label, receivedAt, prompt, answer, text, openBox,
         link, used, isNew }`. `answer` (and a step's `prompt`) is null unless the player solved it.
         A used clue is never new. `received` leaves out clues whose story puzzles the player has all

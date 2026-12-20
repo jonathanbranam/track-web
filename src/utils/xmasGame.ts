@@ -86,6 +86,13 @@ export function progress(presents: XmasPresent[], family: number[]) {
   return { found: count, total: counted.length, percent: counted.length ? Math.floor((100 * count) / counted.length) : 0 }
 }
 
+/**
+ * How many gifts under the tree this player has scanned themselves. A box ID
+ * unlock for the family is no one's scan.
+ */
+export const scannedCount = (presents: XmasPresent[], userId: number): number =>
+  presents.filter((p) => p.underTree && p.scans.some((s) => s.userId === userId)).length
+
 export interface ClueWorld {
   clues: XmasClue[]
   finds: XmasFind[]

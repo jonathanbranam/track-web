@@ -53,7 +53,8 @@ export interface SolvedPuzzle extends Omit<Solved, 'id'> {
 }
 
 export interface Game {
-  progress: { found: number; total: number; percent: number; startPercent: number; started: boolean }
+  /** `yours` is how many of `total` this player scanned themselves. */
+  progress: { found: number; total: number; percent: number; yours: number; startPercent: number; started: boolean }
   /** The hunt's clues and open steps. */
   clues: GameClue[]
   /** Every clue received, newest first. */

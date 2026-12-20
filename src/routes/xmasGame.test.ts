@@ -205,6 +205,35 @@ describe('game routes', () => {
     expect(open.find((p: any) => p.name === 'Sam').scans).toBe(before.leaderboard.players.find((p: any) => p.name === 'Sam').scans)
   })
 
+  it("counts a player's own scans apart from the family's, as the leaderboard does", async () => {
+    const [mine, wrapped] = repo().createTags(2)
+    const make = (publicId: string | null, status: 'wrapped' | 'under_tree') => {
+      const res = repo().createGift(publicId, 'Kim', 'extra', null, { status })
+      if (!res.ok) throw new Error('gift not created')
+      return res.gift
+    }
+    make(mine, 'under_tree')
+    make(wrapped, 'wrapped')
+    const unlocked = make(null, 'under_tree')
+    const before = { sam: (await game(sam)).progress, kim: (await game(kim)).progress }
+
+    await scan(sam, mine)
+    await scan(sam, wrapped)
+    expect((await send(admin, 'POST', '/admin/game/failsafe', { boxId: unlocked.boxId })).status).toBe(200)
+
+    const after = { sam: await game(sam), kim: await game(kim) }
+    expect(after.sam.progress.found).toBe(before.sam.found + 2)
+    expect(after.sam.progress.yours).toBe(before.sam.yours + 1)
+    expect(after.kim.progress.yours).toBe(before.kim.yours)
+    expect((await send(admin, 'GET', `/game?viewAs=${samId}`)).body.progress.yours).toBe(after.sam.progress.yours)
+
+    const open = (await send(sam, 'GET', '/leaderboard')).body.players
+    for (const [name, mineNow] of [['Sam', after.sam.progress.yours], ['Kim', after.kim.progress.yours]] as const) {
+      expect(after.sam.leaderboard.players.find((p: any) => p.name === name).scans).toBe(mineNow)
+      expect(open.find((p: any) => p.name === name).scans).toBe(mineNow)
+    }
+  })
+
   it('refuses steps that require each other', async () => {
     const one = await addClue({ kind: 'step', label: 'one', answer: 'a' })
     const two = await addClue({ kind: 'step', label: 'two', answer: 'b', requiresId: one })

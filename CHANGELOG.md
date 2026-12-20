@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas: the player home page shows a second bar, "Your progress", under the family's: how many gifts you scanned yourself (tw-zcwu).
 - Xmas (tw-cz39): a tag puzzle can be `ordered`: players scan every tag, then drag them (or use up and down buttons) into order, with Rudy's taunt and a growing wait for a wrong order. Set up through the tag puzzle admin API (`ordered`, a `name` per tag); migration 0084.
 - Xmas: Rudy's takeover (stage 3) now changes the whole site: a one-time takeover scene (also on the TV), dark red colors with Rudy's eye in the header, and Rudy's lines on the home, Clues and puzzles and day pages (tw-xjg4)
 - Xmas GIFTNET Terminal: several screens can be connected at once, listed on System with when each was last seen and its own Disconnect; a screen with no pass shows a code to type on System ("Connect a screen"), so no password is typed on a TV. The TV connected now stays connected; migration 0083 (tw-z5gh).

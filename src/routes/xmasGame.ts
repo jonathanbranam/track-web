@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { answerWaitEnds, clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, stepAnswers, type ClueWorld } from '../utils/xmasGame'
+import { answerWaitEnds, clueState, easternTime, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, scannedCount, stepAnswers, type ClueWorld } from '../utils/xmasGame'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
@@ -160,12 +160,17 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         const players = people
           .map(({ userId: id, name }) => ({
             name,
-            scans: found.filter((f) => f.present.scans.some((s) => s.userId === id)).length,
+            scans: scannedCount(w.presents, id),
             firsts: found.filter((f) => f.first.userId === id).length,
           }))
           .sort((a, b) => b.scans - a.scans || b.firsts - a.firsts || a.name.localeCompare(b.name))
         return {
-          progress: { ...progress(w.presents, w.family), startPercent: w.settings.startPercent, started: w.started },
+          progress: {
+            ...progress(w.presents, w.family),
+            yours: scannedCount(w.presents, userId),
+            startPercent: w.settings.startPercent,
+            started: w.started,
+          },
           clues,
           received: openClues(xmasRepo, userId, receivedClues(xmasRepo, w, userId)),
           openPuzzles: openPuzzles(xmasRepo, userId, w.now),
@@ -187,9 +192,9 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       router.get('/leaderboard', (c) => {
         const who = player(c)
         if (!who) return notPlayer(c)
-        const presents = repo.listPresents().filter((p) => p.underTree)
+        const presents = repo.listPresents()
         const players = family()
-          .map(({ userId, name }) => ({ name, scans: presents.filter((p) => p.scans.some((s) => s.userId === userId)).length }))
+          .map(({ userId, name }) => ({ name, scans: scannedCount(presents, userId) }))
           .sort((a, b) => b.scans - a.scans || a.name.localeCompare(b.name))
         return c.json({ players })
       })
