@@ -2,9 +2,9 @@
 id = "tw-3yd2"
 title = "Xmas: hints for passwords and Connections, for flagged players (Esther)"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-14T13:27:14.066Z"
-updated_at = "2026-12-20T21:02:58.636620Z"
+updated_at = "2026-12-20T21:11:23.823692Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -12,6 +12,9 @@ watchers = [
 ]
 priority = "high"
 priority_at = "2026-12-20T20:56:00.647284Z"
+branch = "bridle/hints"
+commit = "b973a849eb0e687fe2075f363461b47c533b2e1e"
+summary = "Easier mode hints. Migration 0086 (additive): xmas_hints (game, key, ordered JSON list; key is the date for words/snowflakes, the id for grids) and xmas_hints_opened (per player count). New src/routes/xmasHints.ts: GET/POST /api/xmas/hints/:game/:key[/next] (non-Easier players get {easier:false} and never a hint; viewAs shows, records nothing, POST refused; unreleased puzzles 404) and admin GET/PUT /api/xmas/admin/hints/:game/:key. Client: HintBox on the three game pages (bottom list, button gone at end or empty), HintsEditor box in the three admin editors (needs the puzzle saved first; own Save hints button). Existing responses are unchanged. Tests: src/routes/xmasHints.test.ts; check green 1628+135 tests. Docs: openapi, llm-context, xmas-gifts spec, CHANGELOG. Caveat: hints stay keyed by date, so deleting then recreating a word/snowflake of the same date keeps its hints. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-3yd2/."
 ticket = "3yd2"
 +++
 
@@ -30,3 +33,12 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-20T20:56:00.647Z
 priority: normal -> high
+
+### note · agent:hints · 2026-12-20T21:11:20.212Z
+built: b973a849eb0e687fe2075f363461b47c533b2e1e (branch bridle/hints)
+
+### note · agent:hints · 2026-12-20T21:11:20.515Z
+done: Easier mode hints (migration 0086, API, 3 game pages, 3 admin editors, tests, docs); check exit 0, 1628+135 tests; b973a849
+
+### note · agent:hints · 2026-12-20T21:11:23.823Z
+UI verified on a throwaway instance (ports 3711/6711, removed). Alice (Easier): Hint button on password, Connections, Snowflake; each press adds the next hint, list at the bottom, button gone after the 3rd, reload keeps them. Bob (normal): no hint UI, only Snowflake's existing length hint. Admin editor Hints box saved 4 hints, API confirmed. Screenshots (390 and 1280) in /Volumes/Data/work/track-web-workspace/screenshots/tw-3yd2: words/connections/snowflake-alice-390-hint1.png, -390-end.png, -1280-reload.png; words-bob-390.png, snowflake-bob-1280.png; admin-words-editor-390.png, admin-words-editor-1280.png.
