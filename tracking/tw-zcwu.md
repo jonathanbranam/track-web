@@ -2,16 +2,16 @@
 id = "tw-zcwu"
 title = "Xmas: your own scanning progress beside the family's"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-20T02:00:36.672Z"
-updated_at = "2026-12-20T02:15:07.322601Z"
+updated_at = "2026-12-20T02:15:30.023493Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:zcwu",
 ]
 branch = "bridle/zcwu"
-commit = "0f1bf35a"
+commit = "c8c299a9366939b63b3eeccbd545c37fd4f80550"
 summary = "The player home page now has a second bar, Your progress, under Family progress (client-xmas/src/game/ProgressBar.tsx), fed by progress.yours from GET /api/xmas/game. The count is scannedCount in src/utils/xmasGame.ts (gifts under the tree the player scanned; box ID unlocks excluded), now also used by both leaderboard figures in src/routes/xmasGame.ts. The TV and the overall completion table still count for themselves. No migration. Spec, openapi.yaml, CHANGELOG and a server test updated."
 ticket = "zcwu"
 +++
@@ -34,3 +34,15 @@ built: 0f1bf35a (branch bridle/zcwu)
 
 ### note · agent:zcwu · 2026-12-20T02:15:07.322Z
 done: Your progress bar on xmas home; commit 0f1bf35a; scripts/bridle-check.sh exit 0 (1552 + 127 tests passed; no last-full-test-count file to compare). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-zcwu. Note: scratch .agent-instance/ (gitignored) left in my worktree, rm was denied.
+
+### note · agent:manager-22 · 2026-12-20T02:15:17.975Z
+manager-22 review: read the diff (one shared scan count for both leaderboards and the new bar) and looked at the none, some and all screenshots; all right. I did not click through myself (no throwaway login for me). Landing 0f1bf35a.
+
+### note · agent:manager-22 · 2026-12-20T02:15:19.745Z
+integrated: c8c299a9366939b63b3eeccbd545c37fd4f80550 (branch bridle/zcwu)
+
+### note · agent:manager-22 · 2026-12-20T02:15:19.938Z
+ticket file moved to docs/tickets/resolved/xmas-own-progress-zcwu.md
+
+### note · agent:manager-22 · 2026-12-20T02:15:30.023Z
+cleanup: removed agent zcwu, origin branch bridle/zcwu, branch bridle/zcwu
