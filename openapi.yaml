@@ -7360,6 +7360,13 @@ paths:
       responses:
         '200': { description: OK }
         '403': { description: Not allowed }
+  /api/xmas/admin/game/answers:
+    get:
+      tags: [Xmas]
+      summary: 'Every typed answer to the puzzle steps, newest first: { steps, players, answers: [{ clueId, step, userId, name, answer, at, right }] }. Filters: clueId, userId. Admin only.'
+      responses:
+        '200': { description: OK }
+        '403': { description: Not allowed }
   /api/xmas/admin/game/settings:
     put:
       tags: [Xmas]

@@ -359,7 +359,14 @@ export interface Mysteries {
   solutionOptions: { solution: Solution; label: string }[]
 }
 
+export interface StepAnswers {
+  steps: { id: number; label: string }[]
+  players: Player[]
+  answers: { clueId: number; step: string; userId: number; name: string; answer: string; at: string; right: boolean }[]
+}
+
 export const adminApi = {
+  stepAnswers: (query: string) => request<StepAnswers>(`/game/answers${query}`),
   mysteries: () => request<Mysteries>('/mysteries'),
   saveMystery: (id: number | null, puzzle: MysteryInput) =>
     id === null

@@ -240,4 +240,29 @@ describe('game routes', () => {
     const res = await send(admin, 'PUT', `/admin/game/clues/${one}`, { kind: 'step', label: 'one', answer: 'a', requiresId: two })
     expect(res.status).toBe(422)
   })
+
+  it('logs typed answers for the admin and shows each player only their own', async () => {
+    const id = await addClue({ kind: 'step', label: 'matrix', answer: 'Neo' })
+    const answer = (who: string, value: string) => send(who, 'POST', `/game/clues/${id}/answer`, { answer: value })
+    await answer(kim, 'zion')
+    await answer(sam, 'Trinity')
+    await answer(sam, 'neo')
+    const tried = async (who: string) => (await game(who)).clues.find((q: any) => q.id === id).tried
+    expect(await tried(kim)).toEqual(['zion'])
+    // Own only, as typed, still listed after the solve.
+    expect(await tried(sam)).toEqual(['Trinity', 'neo'])
+    const received = (await game(sam)).received.find((r: any) => r.source === 'hunt' && r.id === id)
+    expect(received.tried).toEqual(['Trinity', 'neo'])
+    expect(JSON.stringify(await game(kim))).not.toContain('Trinity')
+
+    expect((await send(sam, 'GET', '/admin/game/answers')).status).toBe(403)
+    const all = (await send(admin, 'GET', '/admin/game/answers')).body.answers.filter((a: any) => a.clueId === id)
+    expect(all.map((a: any) => [a.name, a.answer, a.right])).toEqual([
+      ['Sam', 'neo', true],
+      ['Sam', 'Trinity', false],
+      ['Kim', 'zion', false],
+    ])
+    const one = await send(admin, 'GET', `/admin/game/answers?clueId=${id}&userId=${kimId}`)
+    expect(one.body.answers).toHaveLength(1)
+  })
 })

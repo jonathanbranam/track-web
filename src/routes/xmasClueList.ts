@@ -19,6 +19,8 @@ export interface ReceivedClue {
   prompt: string | null
   /** Only for what the player solved: a clue given to them does not give it away. */
   answer: string | null
+  /** A solved step: this player's own typed answers, oldest first. */
+  tried?: string[]
   text: string | null
   /** The wrapping paper of a box that may now be opened. */
   openBox: string | null
@@ -185,6 +187,7 @@ function hunt(xmasRepo: IXmasRepository, world: ClueWorld, userId: number): Rece
         receivedAt: earliest(got, given?.createdAt)!,
         prompt: solvedStep ? clue.prompt : null,
         answer: solvedStep ? (stepAnswers(clue.answer)[0] ?? null) : null,
+        ...(solvedStep && { tried: xmasRepo.game.listAttempts().filter((a) => a.clueId === clue.id && a.userId === userId).map((a) => a.answer) }),
         text: clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT,
         openBox: box?.paper ?? null,
         used: clue.used,

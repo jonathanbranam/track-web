@@ -8,6 +8,8 @@ export interface GameClue {
   retryAt: string | null
   retryIn: number | null
   prompt: string | null
+  /** The player's own typed answers to a step, oldest first. */
+  tried: string[]
   text: string | null
   /** The wrapping paper of a box that may now be opened. */
   openBox: string | null
@@ -23,6 +25,8 @@ export interface ReceivedClue {
   prompt: string | null
   /** Only for what the player solved. */
   answer: string | null
+  /** A solved step: the player's own typed answers. */
+  tried?: string[]
   text: string | null
   openBox: string | null
   /** The page it came from. */

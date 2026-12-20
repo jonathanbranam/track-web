@@ -137,6 +137,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         const w = world()
         const seen = repo.listSeen(userId)
         const { moved } = clueSorting(xmasRepo, userId)
+        const attempts = repo.listAttempts()
         const clues = w.clues.flatMap((clue) => {
           const state = clueState(w, clue, userId)
           if (!state) return []
@@ -151,6 +152,8 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
             retryAt: wait?.retryAt ?? null,
             retryIn: wait?.retryIn ?? null,
             prompt: clue.kind === 'step' ? (clue.prompt ?? PLACEHOLDER_TEXT) : null,
+            // This player's own typed answers, oldest first; never anyone else's.
+            tried: clue.kind === 'step' ? attempts.filter((a) => a.clueId === clue.id && a.userId === userId).map((a) => a.answer) : [],
             text: open ? (clue.texts.find((t) => t.userId === userId)?.text ?? clue.text ?? PLACEHOLDER_TEXT) : null,
             openBox: box?.paper ?? null,
             isNew:
@@ -299,6 +302,34 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       }
 
       router.get('/admin/game', (c) => c.json(adminGame()))
+
+      // Every typed answer to the steps, newest first, marked right or wrong as
+      // the step judges it now. Optional filters: ?clueId= and ?userId=.
+      router.get('/admin/game/answers', (c) => {
+        const clueId = Number(c.req.query('clueId')) || null
+        const userId = Number(c.req.query('userId')) || null
+        const clues = repo.listClues().filter((q) => q.kind === 'step')
+        const names = new Map(family().map((p) => [p.userId, p.name]))
+        const answers = repo
+          .listAttempts()
+          .filter((a) => (!clueId || a.clueId === clueId) && (!userId || a.userId === userId))
+          .flatMap((a) => {
+            const clue = clues.find((q) => q.id === a.clueId)
+            if (!clue) return []
+            const given = normalizeAnswer(a.answer)
+            return [{
+              clueId: clue.id,
+              step: clue.label,
+              userId: a.userId,
+              name: names.get(a.userId) ?? `User ${a.userId}`,
+              answer: a.answer,
+              at: a.createdAt,
+              right: stepAnswers(clue.answer).some((r) => normalizeAnswer(r) === given),
+            }]
+          })
+          .reverse()
+        return c.json({ steps: clues.map((q) => ({ id: q.id, label: q.label })), players: family(), answers })
+      })
 
       router.put('/admin/game/settings', validate(settingsSchema), (c) => {
         repo.saveSettings(c.req.valid('json'))

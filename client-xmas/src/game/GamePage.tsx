@@ -7,6 +7,12 @@ import { RudyLine } from '../takeover/context'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
 import { card, Clue, newMark } from './Clue'
 
+/** The player's own earlier answers, as typed. */
+export function Tried({ words }: { words?: string[] }) {
+  if (!words?.length) return null
+  return <p className="text-sm text-gray-400 break-words">You've tried: {words.join(', ')}</p>
+}
+
 // A hunt step waiting for its answer.
 function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGame: (game: Game) => void }) {
   const [answer, setAnswer] = useState('')
@@ -67,6 +73,7 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
           </button>
         </form>
       )}
+      <Tried words={step.tried} />
       {wait > 0 ? (
         <p className="text-red-400">
           RUDY: Too many wrong answers. Cool your circuits.{' '}

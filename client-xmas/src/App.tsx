@@ -26,6 +26,7 @@ import { recordVisit } from './words/api'
 import PuzzlesPage from './admin/PuzzlesPage'
 import ActivityPage from './admin/ActivityPage'
 import CluesPage from './admin/CluesPage'
+import AnswersPage from './admin/AnswersPage'
 import GamePage from './game/GamePage'
 import OrderPage from './order/OrderPage'
 import SolvedPuzzlePage from './game/SolvedPuzzlePage'
@@ -261,6 +262,7 @@ function AppShell() {
           {isAdmin(userId) && !viewAs && <Route path="/tag-puzzles" element={page(<TagPuzzlesPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/activity" element={page(<ActivityPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/clues" element={page(<CluesPage />)} />}
+          {isAdmin(userId) && !viewAs && <Route path="/answers" element={page(<AnswersPage />)} />}
           {isAdmin(userId) && !viewAs && <Route path="/groups" element={page(<ConnAdminPage />)} />}
           {isAdmin(userId) && !viewAs && (
             <Route path="/puzzles/:date/try" element={page(<Trial>{(restart) => <WordGamePage trial onRestart={restart} />}</Trial>)} />

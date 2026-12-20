@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas (tw-zjq5): the admin can see every answer players typed on the puzzle steps (Answers, linked from each step's card on Clues; newest first, right or wrong, filter by step and player), and each player sees their own earlier answers under the question box, also after the solve. No migration.
 - Xmas (tw-3yd2): Easier mode hints. Each daily password, Connections grid and Snowflake has an ordered list of hints (admin API and a Hints box in each editor); an Easier mode player presses Hint to open the next, with all opened ones listed at the bottom, kept on the server. Nobody else sees anything new. Migration 0086 (two new tables).
 - Xmas (tw-nfe7): a present's clue can wait until every family player has solved a story puzzle ("Wait until every player has solved it" on Clues). The clue tag's page shows "Clue pending" with who has and has not, then the clue and its box ID; the new-clue banner also checks when a player comes back to the site. Migration 0085 (one additive column).
 - Xmas finale (tw-epnt): every game but a message and roll call starts with a getting-ready screen that waits for each player to press "I'm ready"; the Remote shows who is missing and has "Start now". Nothing of the game is shown, taken or timed until then. No migration.

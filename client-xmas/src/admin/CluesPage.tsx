@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import UsedToggle from './UsedToggle'
 import { adminApi, type AdminClue, type AdminGame, type ClueInput, type GameSettings } from './api'
 
@@ -229,6 +229,7 @@ function ClueCard({ clue, onUsed, onEdit, onDelete, onUnlock }: {
       <UsedToggle used={clue.used} onToggle={onUsed} />
       <div className="flex gap-3 text-sm">
         <button className="underline" onClick={onEdit}>Edit</button>
+        {clue.kind === 'step' && <Link className="underline" to={`/answers?clueId=${clue.id}`}>Answers</Link>}
         <button className="underline text-red-400" onClick={onDelete}>Delete</button>
       </div>
     </div>

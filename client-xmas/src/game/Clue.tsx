@@ -17,6 +17,7 @@ export function Clue({ clue, highlight }: { clue: ReceivedClue; highlight?: bool
       <p className="text-xs text-gray-400">Received {formatScanTime(clue.receivedAt)}</p>
       {clue.prompt && <p className="whitespace-pre-wrap break-words">{clue.prompt}</p>}
       {clue.answer && <p className="whitespace-pre-wrap break-words font-semibold">Answer:{clue.answer.includes('\n') ? '\n' : ' '}{clue.answer}</p>}
+      {!!clue.tried?.length && <p className="text-sm text-gray-400 break-words">You tried: {clue.tried.join(', ')}</p>}
       {clue.text && <p className="whitespace-pre-wrap break-words text-lg text-green-300">{clue.text}</p>}
       {clue.openBox && <p className="font-bold text-amber-300">You may now open the box in the {clue.openBox} paper.</p>}
       {clue.link && <Link to={clue.link} className="text-sm underline self-start">

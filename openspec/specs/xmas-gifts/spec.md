@@ -957,6 +957,12 @@ A wrong order SHALL get a line from Rudy, never which are in the right place, an
 ### Requirement: Typed steps
 A typed step SHALL have a question and one or more right answers (`answers` on the admin API, the single `answer` meaning a list of one; on the Clues screen one per line), and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Any of the right answers solves the step, with the same result. Every attempt SHALL be recorded and counted per player on the Clues screen. Only the first listed answer is sent to players, and only to a player who solved the step, in their clue list, whichever answer they typed; the others are never sent to a player.
 
+Every typed answer SHALL be listed for the admin at `GET /api/xmas/admin/game/answers` (screen `/answers`, linked as "Answers" from each step's card on Clues): newest first, with time, player, step and the answer as typed, marked right or wrong by the step's answers as they stand, and filterable by step (`clueId`) and player (`userId`). Each player SHALL see their own earlier answers to a step, as typed, under its question box while it is open (`tried` on the step in `GET /api/xmas/game`) and after the solve (`tried` on its `received` entry). A player SHALL never be sent another player's answers, and a non-admin SHALL get 403 from the log.
+
+#### Scenario: Answers log and own answers
+- **WHEN** Kim types "zion" and Sam types "Trinity" then "neo" on a step whose answer is "Neo"
+- **THEN** the admin log lists neo (right), Trinity (wrong), zion (wrong), newest first, Kim sees only "zion", and Sam sees "Trinity, neo" before and after the solve
+
 #### Scenario: Several right answers
 - **WHEN** a step lists "matrix" then "the matrix" and a player types "The Matrix"
 - **THEN** the step is solved and their clue list shows "matrix"
