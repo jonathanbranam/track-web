@@ -2,9 +2,9 @@
 id = "tw-9cye"
 title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:38:28.320734Z"
+updated_at = "2026-12-20T14:44:14.561834Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 priority = "urgent"
