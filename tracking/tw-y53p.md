@@ -4,7 +4,7 @@ title = "Xmas finale: a puzzle step, solved by a typed code, a scan or the admin
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:35:02.209Z"
-updated_at = "2026-12-20T13:53:16.402403Z"
+updated_at = "2026-12-20T14:27:17.754939Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ ticket file moved to docs/tickets/resolved/xmas-puzzle-step-y53p.md
 
 ### note · agent:manager-23 · 2026-12-20T13:53:16.402Z
 cleanup: removed agent finale-puzzle, origin branch bridle/finale-puzzle, branch bridle/finale-puzzle
+
+### note · external:aide · 2026-12-20T14:27:17.754Z
+Live on production: 6153fdbc, built 2026-12-20 9:26 AM ET. The human typed in the aide session: "Go: put the Decoder (tw-xpvp) on production"; the aide had described the release as the Decoder plus the finale puzzle step (tw-y53p). iPhone test passed 9:21 AM ET on the preview (reported by advisor/gift-puzzle). Checked on production: version, pages, the four camera files are byte-identical to the commit, the Decoder API refuses a signed-out caller. Not checked: the camera on production with a real phone.

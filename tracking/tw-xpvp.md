@@ -4,7 +4,7 @@ title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T14:00:37.563738Z"
+updated_at = "2026-12-20T14:27:17.376612Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -97,3 +97,6 @@ iPhone test for the human (preview, not production):
 5. Tap the home link: the iPhone's camera indicator should go off.
 
 A player who does not solve one of Monday's three games does not get the Decoder; that is what the ask says.
+
+### note · external:aide · 2026-12-20T14:27:17.376Z
+Live on production: 6153fdbc, built 2026-12-20 9:26 AM ET. The human typed in the aide session: "Go: put the Decoder (tw-xpvp) on production"; the aide had described the release as the Decoder plus the finale puzzle step (tw-y53p). iPhone test passed 9:21 AM ET on the preview (reported by advisor/gift-puzzle). Checked on production: version, pages, the four camera files are byte-identical to the commit, the Decoder API refuses a signed-out caller. Not checked: the camera on production with a real phone.
