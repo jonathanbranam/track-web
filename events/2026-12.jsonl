@@ -670,3 +670,4 @@
 {"actor":"agent:manager-27","at":"2026-12-20T21:30:54.602069Z","from":"built","task":"tw-zjq5","to":"integrated"}
 {"actor":"agent:snow-hints","at":"2026-12-20T21:36:00.866506Z","from":"claimed","task":"tw-vn9r","to":"built"}
 {"actor":"agent:manager-27","at":"2026-12-20T21:36:33.992109Z","from":"built","task":"tw-vn9r","to":"integrated"}
+{"actor":"human","at":"2026-12-20T21:54:17.754Z","from":"","task":"tw-dzw5","to":"pending"}
