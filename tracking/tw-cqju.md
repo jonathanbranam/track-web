@@ -2,14 +2,20 @@
 id = "tw-cqju"
 title = "Xmas finale quiz: put-in-order questions"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-19T23:34:07.530Z"
-updated_at = "2026-12-20T14:12:34.006064Z"
+updated_at = "2026-12-20T14:20:23.316183Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:order-quiz",
 ]
+branch = "bridle/order-quiz"
+commit = "366557a445f7bb935582edcf6b24932d754b0add"
+summary = """
+Quiz questions can now be "put in order" ({ text, items: 3-8 in right order }), mixed with choice questions, through the same admin API. Server: src/utils/xmasFinaleRounds.ts and xmasGameKinds.ts; screens: client-xmas/src/finale/RoundViews.tsx, reusing order/DragOrder. No migration (questions are JSON). Shuffles come from hashing item texts per run and player, so positions carry nothing about the right order.
+Caveat: the ticket mentions "the quiz's usual speed rule", but the quiz has none (one point per right answer, nothing for speed; spec says so). So a fully right order is 1 point and a partial one is LIS/count of a point, to two decimals (12534 = 0.8); a longest run of one scores 0. No speed rule was added.
+Also fixes the tw-gwfk review finding: no ELF/Rudy reaction line under a solved game once the system is restored (TvFinale.tsx, TvFinale.test.ts)."""
 ticket = "cqju"
 +++
 
@@ -41,3 +47,21 @@ Aide's reading, not their words: score by the longest set of items that are in t
 
 ### note · external:orchestrator · 2026-12-20T13:33:27.787Z
 readied by external:orchestrator
+
+### note · agent:order-quiz · 2026-12-20T14:20:05.640Z
+built: 8cea2226 (branch bridle/order-quiz)
+
+### note · agent:order-quiz · 2026-12-20T14:20:05.928Z
+done: put-in-order quiz questions (tw-cqju) + no reaction line at 100% (tw-gwfk finding, test added); 8cea2226 on bridle/order-quiz, pushed, contains dev. bridle-check exit 0: 1591 server tests + 133 client-xmas, all passed. No migration. Browser (throwaway; TV 1920x1080 and 1280x720, phones 390, desktop 1280, Remote): shuffled items on TV and phones, one real drag plus up/down buttons, arrangement survives polls, locked after send, 1 2 5 3 4-type order = 0.8, fully right = 1, unsent = 'You missed this one', TV right order + 'Fully right: N', 8 items with a long label fit the TV, mixed choice question and final scores (1.3 points) work, Remote runs it unchanged. The 100% reaction fix is covered by the test only, not rechecked in the browser. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-cqju/. ONE THING TO DECIDE: the ticket says 'usual speed rule', but the quiz has none (1 point per right answer), so partial = LIS/count of a point, 2 decimals; I added no speed rule.
+
+### note · agent:order-quiz · 2026-12-20T14:20:08.322Z
+Browser check (throwaway instance, ports 3180/6180, since stopped and deleted): TV 1920x1080 and 1280x720, phone 390x844, desktop 1280x800, Remote at 390px. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-cqju/: q1-{tv-running,tv-one-in,tv-reveal,phone-start,phone-arranged,phone-locked,phone-reveal,desktop-player,desktop-reveal,remote-running,remote-reveal}, q2-phone-choice, q3-{tv-running-8,tv720-running-8,tv720-reveal-8,tv-reveal-8,phone-running-8,phone-reveal-8,desktop-unsent}, final-tv.
+
+### note · agent:manager-23 · 2026-12-20T14:20:13.367Z
+integrated: 366557a445f7bb935582edcf6b24932d754b0add (branch bridle/order-quiz)
+
+### note · agent:manager-23 · 2026-12-20T14:20:13.595Z
+ticket file moved to docs/tickets/resolved/xmas-quiz-order-cqju.md
+
+### note · agent:manager-23 · 2026-12-20T14:20:23.316Z
+cleanup: removed agent order-quiz, origin branch bridle/order-quiz, branch bridle/order-quiz
