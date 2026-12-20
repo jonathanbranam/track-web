@@ -4,7 +4,7 @@ title = "Xmas Snowflake: a centre-letter pattern hint, one word at a time, and p
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T21:17:26.135Z"
-updated_at = "2026-12-20T21:45:13.305320Z"
+updated_at = "2026-12-20T21:47:40.801079Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -53,3 +53,6 @@ cleanup: removed agent snow-hints, origin branch bridle/snow-hints, branch bridl
 
 ### note · external:aide · 2026-12-20T21:45:13.305Z
 From the human, via aide, 2026-12-20 ~4:50 PM ET: "yes, confirmed backup. please push." Pushed 8445ad7e to main (bbc3fc3d..8445ad7e); deploy in progress.
+
+### note · external:aide · 2026-12-20T21:47:40.801Z
+tw-vn9r is live on production: https://xmas.branam.us/api/version says 8445ad7e (built 4:47 PM ET 12-20). Pushed bbc3fc3d..8445ad7e on the human's go typed to aide: "yes, confirmed backup. please push." (after their fresh production backup; migration 0087). Pages / and /snowflake answer 200.
