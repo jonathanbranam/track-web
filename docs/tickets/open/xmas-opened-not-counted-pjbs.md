@@ -13,7 +13,7 @@ related: []
 
 ## The ask
 
-Filed by advisor xmas for the human, 2026-12-20 about 6:25 PM ET. Urgent: the family is opening and throwing away puzzle-solution presents now, so nobody can reach 100%.
+Filed by advisor xmas for the human, 2026-12-20 about 6:25 PM ET. The family is opening and throwing away puzzle-solution presents, so nobody can reach 100%. Not urgent: the human, "This is not urgent." Normal priority.
 
 ### The human's words (verbatim)
 
@@ -38,4 +38,4 @@ Check that no clue label ("From gift 3") breaks when a numbered gift drops out o
 ### Done when
 
 - Server tests: an opened present leaves both totals and the player's count; a player who had scanned it drops it too; un-marking restores it; a retired present unchanged.
-- On dev and the preview, data kept. To production on the human's go, tonight.
+- On dev and the preview, data kept. To production on the human's go.
