@@ -626,3 +626,6 @@
 {"actor":"agent:decoder","at":"2026-12-20T13:58:39.583097Z","from":"claimed","task":"tw-xpvp","to":"built"}
 {"actor":"agent:manager-23","at":"2026-12-20T13:58:49.973208Z","from":"built","task":"tw-xpvp","to":"integrated"}
 {"actor":"agent:manager-23","at":"2026-12-20T14:03:08.915325Z","from":"open","task":"tw-xaem","to":"planned"}
+{"actor":"agent:restore-bar","at":"2026-12-20T14:06:38.013593Z","from":"claimed","task":"tw-gwfk","to":"built"}
+{"actor":"agent:restore-bar","at":"2026-12-20T14:06:38.065355Z","from":"claimed","task":"tw-xaem","to":"built"}
+{"actor":"human","at":"2026-12-20T14:06:51.217Z","from":"","task":"tw-j4gc","to":"pending"}

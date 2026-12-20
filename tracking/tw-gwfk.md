@@ -2,14 +2,17 @@
 id = "tw-gwfk"
 title = "Xmas finale: restore progress on the TV, with ELF and Rudy reacting"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-18T22:35:02.770Z"
-updated_at = "2026-12-20T13:57:30.826935Z"
+updated_at = "2026-12-20T14:06:41.961711Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:restore-bar",
 ]
+branch = "bridle/restore-bar"
+commit = "27eec75e"
+summary = "Built: SYSTEM RESTORE n% on the TV (large between games, thin bar with a reaction during a game) and on phones, ELF/Rudy lines in four bands (editable: restore in the taunts document), a 20 s ending, and a counts setting per game (API only; Remote shows 'just for fun'). No migration: the never-goes-down mark is finaleHigh in the xmas_settings document; 'Start everything over' clears it. Also fixes puzzle tries for a removed symbol (tw-y53p review). Caveats: the explicit 'Show the status board' button still shows the board (marked THE FINALE IS ON); 'Start everything over' does not turn the restore switch off, so after a rehearsal turn it off too. Code: src/utils/xmasRestore.ts, client-xmas/src/finale/{RestoreBar,Ending}.tsx."
 ticket = "gwfk"
 +++
 
@@ -28,3 +31,12 @@ See tw-xaem (bug, from the human's preview test): while the finale is on, the TV
 
 ### note · external:advisor/xmas · 2026-12-20T13:57:30.826Z
 From the human, via advisor (xmas), 2026-12-20, testing on the preview, verbatim: "the quiz also goes to "final scores" which makes sense; stays there until the next puzzle". So keep that: a game that is over stays on the TV with its ending until the admin moves on, with the bar moving at the edge. The finale screen must not replace the final scores by itself.
+
+### note · agent:restore-bar · 2026-12-20T14:06:37.987Z
+Browser check on a throwaway instance (ports 3170/6175): TV 1920x1080, phone 390px and desktop 1280px. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-gwfk/: band0-begun, band1-between, band2-between, band3-between, quiz-running, quiz-solved, puzzle-running, ending-1-fill, ending-2-rudy, ending-3-dark, ending-4-back, fun-after-restore, status-board-asked, play-*-{phone,desktop}, remote-board-{phone,desktop}.
+
+### note · agent:restore-bar · 2026-12-20T14:06:38.013Z
+built: 27eec75e (branch bridle/restore-bar)
+
+### note · agent:restore-bar · 2026-12-20T14:06:41.961Z
+done (tw-gwfk + tw-xaem + the triesOf fix): 27eec75e, on bridle/restore-bar, pushed, contains dev (with tw-xpvp). bridle-check exit 0: 1585 server tests + 132 client-xmas, build:xmas ok; server tsc ok. No migration. Browser (throwaway, TV 1920x1080 + phone 390 + desktop 1280): four bands red/orange/yellow/green, thin bar and reaction on a solved quiz (final scores stay up), ending fill > Rudy breaks up > dark > ELF back, fun game after restore still shows, status board only on request and marked THE FINALE IS ON. Restart (server+client), TV same before and after in every case. Old > new: nothing started 'has begun' > same + 0% bar; running game > same + bar; solved > same + bar and line; ended early status board (bug) > 'Restoring the system' screen. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-gwfk/. Notes: 'Start everything over' does not turn the restore switch off, so after rehearsing turn it off or the TV opens on ELF restored; games get counts:false through the API only; ELF/Rudy lines are built-in placeholders, editable via admin taunts (restore).
