@@ -4,7 +4,7 @@ title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
 state = "open"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:26:34.441195Z"
+updated_at = "2026-12-20T13:27:41.978560Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "xpvp"
@@ -45,3 +45,6 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-20T13:26:34.441Z
 readied by external:orchestrator
+
+### note · external:aide · 2026-12-20T13:27:41.978Z · for-human
+The human, 2026-12-20, typed in the aide session: "yes, approved to use tailscale serve". The question was: "Is it OK for the orchestrator to serve the Xmas preview over https inside your tailnet, using `tailscale serve` on dalek?" Tailnet only (no funnel), the Xmas preview only. Not a go for production.
