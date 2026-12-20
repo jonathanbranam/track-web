@@ -680,3 +680,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-20T22:34:49.670407Z","from":"pending","task":"tw-rc7z","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-20T22:40:17.343658Z","from":"open","task":"tw-rc7z","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-20T22:40:17.396751Z","queue":"reprioritized"}
+{"actor":"agent:ribbon-fit","at":"2026-12-20T22:44:04.207367Z","from":"claimed","task":"tw-rc7z","to":"built"}

@@ -2,9 +2,9 @@
 id = "tw-rc7z"
 title = "Xmas admin ribbon: fit both rows on a phone without scrolling sideways"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-20T22:34:45.381Z"
-updated_at = "2026-12-20T22:41:29.232713Z"
+updated_at = "2026-12-20T22:44:09.234002Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -12,6 +12,9 @@ watchers = [
 ]
 priority = "high"
 priority_at = "2026-12-20T22:34:49.722590Z"
+branch = "bridle/ribbon-fit"
+commit = "8f575f1299f1c5ecab811fea36c2c8ab4c69ad0e"
+summary = "AdminRibbon.tsx: tabs text-xs px-2 py-1.5 below sm, text-sm px-3 py-2 from sm; rows flex-wrap instead of overflow-x-auto. Renamed Daily games to Games and Christmas morning to Xmas morning (nav.ts, nav.test.ts, xmas-gifts spec). Checked at 375, 390, 1280."
 ticket = "rc7z"
 +++
 
@@ -24,3 +27,12 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-20T22:34:49.722Z
 priority: normal -> high
+
+### note · agent:ribbon-fit · 2026-12-20T22:44:04.207Z
+built: 8f575f1299f1c5ecab811fea36c2c8ab4c69ad0e (branch bridle/ribbon-fit)
+
+### note · agent:ribbon-fit · 2026-12-20T22:44:08.945Z
+Verified on a throwaway instance (ports 3777/6777, own sqlite, stopped and deleted). Logged in, opened each of the six groups at 375, 390 and 1280: both rows fit on one line, current tab keeps its underline, no horizontal scroll. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-rc7z/ named {presents,games,hunt,players,finale,settings}-{375,390,1280}.png. Wrapping at a larger text size was not tried in a browser; it is flex-wrap.
+
+### note · agent:ribbon-fit · 2026-12-20T22:44:09.234Z
+done: ribbon fits phone, tabs smaller and wrap, renamed Games / Xmas morning; check exit 0, 1640 + 138 tests passed; 8f575f12
