@@ -2,9 +2,9 @@
 id = "tw-nfe7"
 title = "Xmas: a present clue can wait until every family player has solved a story puzzle"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T17:50:53.333442Z"
+updated_at = "2026-12-20T17:57:11.219489Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "nfe7"
