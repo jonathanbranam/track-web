@@ -1,6 +1,6 @@
 ---
 id: tw-epnt
-title: "Xmas finale quiz: an intro screen that waits until everyone is ready"
+title: "Xmas finale: quiz-type games get an intro screen that waits until everyone is ready"
 kind: feature
 created: 2026-12-20
 created_by: external:advisor/xmas
@@ -33,9 +33,12 @@ Starting a quiz on the Remote shows the first question at once, with its time li
 - Scores and question numbers are unchanged: the intro counts as no question. Take care with the step arithmetic, which tw-cqju also touches.
 - No migration expected. Update the spec, `openapi.yaml`, `llm-context.md` and the changelog.
 
-### Open for the human
+### Which games
 
-- Should "How well do you know" get the same intro? Recommended: yes, as it is the same code.
+The human, 2026-12-20, asked whether "How well do you know" should get it too: "yes anything like that should".
+
+- The quiz and "How well do you know", and any later game of questions answered on the phones: build the intro once, in the code they share.
+- Not the scan games, as the advisor reads it: in First to scan the Remote already starts each round, and the clock of Scan together starts with the first scan. Not Message or Roll call.
 
 ### Further feedback from the human
 
