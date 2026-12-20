@@ -7,7 +7,7 @@ describe('findNav', () => {
   })
   it('keeps a sub-address in its page', () => {
     expect(findNav('/gifts/12')?.page.label).toBe('Gifts')
-    expect(findNav('/puzzles/2026-12-01/try')?.group.label).toBe('Daily games')
+    expect(findNav('/puzzles/2026-12-01/try')?.group.label).toBe('Games')
     expect(findNav('/system/preview/2')?.page.label).toBe('Story')
     expect(findNav('/story-puzzles')?.page.label).toBe('Puzzles')
   })

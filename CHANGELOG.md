@@ -68,6 +68,7 @@
 
 ### Changed
 
+- Xmas admin ribbon (tw-rc7z): on a phone both rows use smaller text and tighter padding and wrap onto a second line instead of scrolling sideways; "Daily games" is now "Games" and "Christmas morning" is "Xmas morning". No migration.
 - Xmas admin (tw-dzw5): the admin screens have a ribbon of six groups (Presents, Daily games, Hunt, Players, Finale, Settings) with each group's pages under it, clearer page names (Passwords, Puzzles, Clue tags, Typed answers, ...), System split into Settings pages (Game, Look, Story) with Easier mode and Typing codes moved to Players and the TV Terminal to Finale, and every add/edit form starts collapsed behind a button. Old addresses still work; no server change.
 - Xmas (tw-9cye): scanning a gift whose clue is open to you shows the clue on the scan page, in place of the GIFTNET card, and marks that one clue seen.
 - Xmas (tw-5ppk): player and admin pages no longer check for a new release or game day on a timer, only on opening, on a page change and on being shown again; the GIFTNET Terminal checks every 5 minutes instead of every minute.

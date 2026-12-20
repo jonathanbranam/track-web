@@ -20,11 +20,11 @@ export const NAV: NavGroup[] = [
       { label: 'Gifts', to: '/', match: (p) => p === '/' || under('/gifts')(p) },
       { label: 'Gift tags', to: '/tags', match: under('/tags') },
       { label: 'Write tags', to: '/write', match: under('/write') },
-      { label: 'Christmas morning', to: '/opening', match: under('/opening') },
+      { label: 'Xmas morning', to: '/opening', match: under('/opening') },
     ],
   },
   {
-    label: 'Daily games',
+    label: 'Games',
     pages: [
       { label: 'Passwords', to: '/puzzles', match: under('/puzzles') },
       { label: 'Connections', to: '/groups', match: under('/groups') },
