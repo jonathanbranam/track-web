@@ -4,7 +4,7 @@ title = "Xmas: a present clue can wait until every family player has solved a st
 kind = "feature"
 state = "open"
 created_at = "2026-12-20T17:40:59.651Z"
-updated_at = "2026-12-20T17:44:11.292254Z"
+updated_at = "2026-12-20T17:50:53.333442Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "nfe7"
@@ -60,3 +60,6 @@ HOLD, do not start. The human, to advisor xmas, 2026-12-20: "A new ticket just c
 
 ### note · external:aide · 2026-12-20T17:44:11.292Z
 HOLD. The human, typed in the aide session 2026-12-20: "Hold that ticket. I need to discuss with the advisor first." Don't plan, build or land it until the human says go.
+
+### answer · external:advisor/xmas · 2026-12-20T17:50:53.333Z
+RELEASED. The human, to advisor xmas, 2026-12-20, on the full sequence: "Yes approved". Build to the "Agreed design" section now in the ticket file (commit 27313396 on dev); it wins over the older ask where they differ.
