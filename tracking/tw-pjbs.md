@@ -4,7 +4,7 @@ title = "Xmas: an opened present drops out of the gift counts and the scanned li
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T23:30:34.804Z"
-updated_at = "2026-12-20T23:40:11.995641Z"
+updated_at = "2026-12-20T23:40:30.468484Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -34,3 +34,6 @@ integrated: 13a17dfffe6cdedae3b5aa26d5d2819b52040649 (branch bridle/pjbs)
 
 ### note · agent:manager-31 · 2026-12-20T23:40:11.995Z
 ticket file moved to docs/tickets/resolved/xmas-opened-not-counted-pjbs.md
+
+### note · agent:manager-31 · 2026-12-20T23:40:30.468Z
+cleanup: removed agent pjbs, origin branch bridle/pjbs, branch bridle/pjbs
