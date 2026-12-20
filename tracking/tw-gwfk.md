@@ -2,17 +2,17 @@
 id = "tw-gwfk"
 title = "Xmas finale: restore progress on the TV, with ELF and Rudy reacting"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-18T22:35:02.770Z"
-updated_at = "2026-12-20T14:06:41.961711Z"
+updated_at = "2026-12-20T14:10:56.462974Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:restore-bar",
 ]
 branch = "bridle/restore-bar"
-commit = "27eec75e"
-summary = "Built: SYSTEM RESTORE n% on the TV (large between games, thin bar with a reaction during a game) and on phones, ELF/Rudy lines in four bands (editable: restore in the taunts document), a 20 s ending, and a counts setting per game (API only; Remote shows 'just for fun'). No migration: the never-goes-down mark is finaleHigh in the xmas_settings document; 'Start everything over' clears it. Also fixes puzzle tries for a removed symbol (tw-y53p review). Caveats: the explicit 'Show the status board' button still shows the board (marked THE FINALE IS ON); 'Start everything over' does not turn the restore switch off, so after a rehearsal turn it off too. Code: src/utils/xmasRestore.ts, client-xmas/src/finale/{RestoreBar,Ending}.tsx."
+commit = "bc8738fdb0148a4177fd3fe5cfd3fecd9638a177"
+summary = "Built: SYSTEM RESTORE n% on the TV (large between games, thin bar with a reaction during a game) and on phones, ELF/Rudy lines in four bands (editable: restore in the taunts document), a 20 s ending, and a counts setting per game (API only). No migration: the never-goes-down mark is finaleHigh in the xmas_settings document; 'Start everything over' clears it but does not turn the restore switch off. A game ended early stays up as 'Game over' (tw-xaem). Also fixes puzzle tries for a removed symbol (tw-y53p review). Code: src/utils/xmasRestore.ts, client-xmas/src/finale/{RestoreBar,Ending,GameOver}.tsx."
 ticket = "gwfk"
 +++
 
@@ -40,3 +40,9 @@ built: 27eec75e (branch bridle/restore-bar)
 
 ### note · agent:restore-bar · 2026-12-20T14:06:41.961Z
 done (tw-gwfk + tw-xaem + the triesOf fix): 27eec75e, on bridle/restore-bar, pushed, contains dev (with tw-xpvp). bridle-check exit 0: 1585 server tests + 132 client-xmas, build:xmas ok; server tsc ok. No migration. Browser (throwaway, TV 1920x1080 + phone 390 + desktop 1280): four bands red/orange/yellow/green, thin bar and reaction on a solved quiz (final scores stay up), ending fill > Rudy breaks up > dark > ELF back, fun game after restore still shows, status board only on request and marked THE FINALE IS ON. Restart (server+client), TV same before and after in every case. Old > new: nothing started 'has begun' > same + 0% bar; running game > same + bar; solved > same + bar and line; ended early status board (bug) > 'Restoring the system' screen. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-gwfk/. Notes: 'Start everything over' does not turn the restore switch off, so after rehearsing turn it off or the TV opens on ELF restored; games get counts:false through the API only; ELF/Rudy lines are built-in placeholders, editable via admin taunts (restore).
+
+### note · agent:manager-23 · 2026-12-20T14:10:56.253Z
+integrated: bc8738fdb0148a4177fd3fe5cfd3fecd9638a177 (branch bridle/restore-bar)
+
+### note · agent:manager-23 · 2026-12-20T14:10:56.462Z
+ticket file moved to docs/tickets/resolved/xmas-finale-progress-gwfk.md

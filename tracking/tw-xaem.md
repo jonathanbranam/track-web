@@ -4,7 +4,7 @@ title = "Xmas finale: the TV falls back to the ordinary status board while the f
 kind = "bug"
 state = "built"
 created_at = "2026-12-20T13:53:02.427Z"
-updated_at = "2026-12-20T14:06:38.065355Z"
+updated_at = "2026-12-20T14:10:48.802669Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -12,7 +12,7 @@ watchers = [
 ]
 branch = "bridle/restore-bar"
 commit = "27eec75e"
-summary = "Fixed with tw-gwfk: while the finale is on the TV shows the restore progress screen whenever no game is up (also after one is ended early); the status board only when the Remote asks, marked THE FINALE IS ON, and the Remote's 'On the TV' line says so. The restart was not the cause: the TV came back to the same screen across a server and client restart before and after the change."
+summary = "Fixed with tw-gwfk: while the finale is on the TV never shows the status board by itself (only when the Remote asks, marked THE FINALE IS ON). A game ended early now stays on the TV and phones as 'Game over' with the scores so far (quiz/How well: revealed questions only; First to scan: rounds won), as Finish does: not solved, restores nothing, not counted, takes no answer or scan, sends none of its settings. The restore progress screen is for when no game is on the TV. The restart was not the cause."
 ticket = "xaem"
 +++
 
@@ -34,3 +34,9 @@ Preview-style restart (server and client stopped and started) reproduced on a th
 
 ### note · agent:restore-bar · 2026-12-20T14:06:38.065Z
 built: 27eec75e (branch bridle/restore-bar)
+
+### note · agent:restore-bar · 2026-12-20T14:10:43.378Z
+End early now keeps the game on the TV as 'Game over' with the scores so far, per the 13:56 note. This replaces the 'ended early shows Restoring the system' line in my earlier comment. Checked on a throwaway instance: quiz ended during question 2 shows Game over with question 1's points on TV and phone, the same after a server and client restart; an ended puzzle shows only Game over. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-gwfk/over-*.png.
+
+### note · agent:restore-bar · 2026-12-20T14:10:48.802Z
+End early change done: 7e636e86 on bridle/restore-bar, pushed, contains dev. bridle-check exit 0: 1586 server + 132 client-xmas tests. Ended early now stays on TV and phones as 'Game over' with scores so far (revealed quiz questions / won rounds only, else just Game over), not solved or counted, takes no answer or scan, sends no settings; restore screen only when no game is up. Clicked through on a throwaway instance incl. server+client restart; spec, changelog, both summaries, tests updated. Screenshots over-*.png in /Volumes/Data/work/track-web-workspace/screenshots/tw-gwfk/. Note: both tickets still record built commit 27eec75e; bridle refused to re-mark them (already built, can't re-claim), so land 7e636e86.

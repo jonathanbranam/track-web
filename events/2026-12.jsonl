@@ -629,3 +629,4 @@
 {"actor":"agent:restore-bar","at":"2026-12-20T14:06:38.013593Z","from":"claimed","task":"tw-gwfk","to":"built"}
 {"actor":"agent:restore-bar","at":"2026-12-20T14:06:38.065355Z","from":"claimed","task":"tw-xaem","to":"built"}
 {"actor":"human","at":"2026-12-20T14:06:51.217Z","from":"","task":"tw-j4gc","to":"pending"}
+{"actor":"agent:manager-23","at":"2026-12-20T14:10:56.253071Z","from":"built","task":"tw-gwfk","to":"integrated"}
