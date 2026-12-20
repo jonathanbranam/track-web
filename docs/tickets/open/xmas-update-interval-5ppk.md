@@ -25,17 +25,22 @@ Filed by advisor xmas for the human, 2026-12-20. **Wait: the human has more feed
 
 `CHECK_MS = 60_000` in `client-xmas/src/update/useUpdate.ts`, for players, admin pages and the GIFTNET Terminal alike. A page also checks when it is shown again and when the player moves to another page (tw-dsq5).
 
+### The human's further feedback, 2026-12-20 (verbatim)
+
+> can we just make it refresh only when they change pages within the app?
+
+The advisor suggested also checking when someone comes back to the page, and keeping a 5 minute timer for the Terminal only:
+
+> sure, let's drop the timer for players altogether. Yes, the terminal app could check either every 5 minutes or whenever it changes pages.
+
 ### What to build
 
-- Make the timed check every 5 minutes (the advisor's pick from the human's 5 to 10).
-- Keep the checks on showing the page again and on moving to another page.
-- The Terminal takes a new day one check later (`checker.ts`), so that the takeover scene can play first. At 5 minutes it reloads for a new day up to about 10 minutes after 6 AM ET. Accept that, unless the human says otherwise.
+- **Players: no timer.** Check when the player moves to another page, and when the page is shown again (unlocking the phone, switching back to the browser). One check when the page opens is fine: it records the game day the page is showing.
+- **Admin pages:** the same moments, and still only the bar, never an automatic reload.
+- **The GIFTNET Terminal:** a timer, every 5 minutes. It takes a new day one check later (`checker.ts`), so that the takeover scene can play first: up to about 10 minutes after 6 AM ET.
+- What happens on a check does not change: never in the middle of typing, a game or a scene (the bar shows instead), and at most one automatic reload per version or day.
 - Update the spec ("about once a minute while it is showing", xmas-gifts). No migration.
-
-### Further feedback from the human
-
-None yet.
 
 ### Done when
 
-- The existing update tests pass. On dev and the preview, data kept. To production on the human's go.
+- Tests: a player's page left open makes no timed check; it checks on a page change and on being shown again; the Terminal checks every 5 minutes. The existing update tests pass. On dev and the preview, data kept. To production on the human's go.
