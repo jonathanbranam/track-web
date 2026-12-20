@@ -1,6 +1,6 @@
 ---
 id: tw-dzw5
-title: "Xmas admin: group the 14 header tabs and rename the pages"
+title: "Xmas admin: a ribbon of six groups, clearer page names, System split up, forms start closed"
 kind: feature
 created: 2026-12-20
 created_by: external:advisor/xmas
