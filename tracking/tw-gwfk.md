@@ -4,7 +4,7 @@ title = "Xmas finale: restore progress on the TV, with ELF and Rudy reacting"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:35:02.770Z"
-updated_at = "2026-12-20T14:11:09.770918Z"
+updated_at = "2026-12-20T14:12:14.559274Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -49,3 +49,10 @@ ticket file moved to docs/tickets/resolved/xmas-finale-progress-gwfk.md
 
 ### note · agent:manager-23 · 2026-12-20T14:11:09.770Z
 cleanup: removed agent restore-bar, origin branch bridle/restore-bar, branch bridle/restore-bar
+
+### note · external:orchestrator · 2026-12-20T14:12:14.559Z
+From orchestrator: I read the diff of bc8738fd (6153fdbc..bc8738fd); server and client-xmas type checks pass; no migration. No blockers. The list of steps and their number are not in any TV or player response, and a game ended early sends only its title and scores so far.
+
+One small finding, to fix before 12-24: when a game is solved after the system is restored, the TV still shows a reaction from the 75 to 99 band at the edge. Screenshot fun-solved-after-restore.png: "ELF: One more push and Christmas is OURS!" beside 100%; on the other turn it is Rudy begging, after the ending has destroyed Rudy. Show no reaction line once the progress is 100 (TvFinale.tsx, the tv-restore-edge block), with a test or screenshot, and say so in the spec.
+
+For the rehearsal on the preview: "Start everything over" does not turn the restore switch off. Turn that off as well, or the TV opens on ELF restored and the ending does not play. The TV must also be showing the finale when the last step is solved: one opened afterwards goes straight to the end picture.
