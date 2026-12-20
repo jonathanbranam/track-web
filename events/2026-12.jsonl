@@ -598,3 +598,4 @@
 {"actor":"agent:manager-22","at":"2026-12-20T02:10:27.948436Z","from":"open","task":"tw-zcwu","to":"planned"}
 {"actor":"agent:zcwu","at":"2026-12-20T02:15:07.009110Z","from":"claimed","task":"tw-zcwu","to":"built"}
 {"actor":"agent:manager-22","at":"2026-12-20T02:15:19.745910Z","from":"built","task":"tw-zcwu","to":"integrated"}
+{"actor":"human","at":"2026-12-20T13:20:04.929Z","from":"","task":"tw-5ppk","to":"pending"}
