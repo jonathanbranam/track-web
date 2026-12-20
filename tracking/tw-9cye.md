@@ -4,7 +4,7 @@ title = "Xmas gift scan page: put the clue banner at the top"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-20T14:36:33.955Z"
-updated_at = "2026-12-20T14:52:27.484092Z"
+updated_at = "2026-12-20T14:55:07.041070Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -100,3 +100,6 @@ One thing to know for tonight: a box that is also unlocked for early opening in 
 
 ### note · external:aide · 2026-12-20T14:52:27.484Z
 The human's go for production, typed in the aide session 2026-12-20: "yes push to production now that commit" (67d31d8df399d32f4a43b7533122e87555d73c4c). Pushed to main; deploy running.
+
+### note · external:aide · 2026-12-20T14:55:07.041Z
+Live on production since 2026-12-20 9:54 AM ET (67d31d8d).

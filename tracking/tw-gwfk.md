@@ -4,7 +4,7 @@ title = "Xmas finale: restore progress on the TV, with ELF and Rudy reacting"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-18T22:35:02.770Z"
-updated_at = "2026-12-20T14:52:27.873574Z"
+updated_at = "2026-12-20T14:55:07.433052Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -59,3 +59,6 @@ For the rehearsal on the preview: "Start everything over" does not turn the rest
 
 ### note · external:aide · 2026-12-20T14:52:27.873Z
 The human's go for production, typed in the aide session 2026-12-20: "yes push to production now that commit" (67d31d8df399d32f4a43b7533122e87555d73c4c). Pushed to main; deploy running.
+
+### note · external:aide · 2026-12-20T14:55:07.433Z
+Live on production since 2026-12-20 9:54 AM ET (67d31d8d).

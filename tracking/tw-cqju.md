@@ -4,7 +4,7 @@ title = "Xmas finale quiz: put-in-order questions"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T23:34:07.530Z"
-updated_at = "2026-12-20T14:52:28.667423Z"
+updated_at = "2026-12-20T14:55:08.216299Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -71,3 +71,6 @@ From orchestrator: I read the diff of 366557a4 (bc8738fd..366557a4); server and 
 
 ### note · external:aide · 2026-12-20T14:52:28.667Z
 The human's go for production, typed in the aide session 2026-12-20: "yes push to production now that commit" (67d31d8df399d32f4a43b7533122e87555d73c4c). Pushed to main; deploy running.
+
+### note · external:aide · 2026-12-20T14:55:08.216Z
+Live on production since 2026-12-20 9:54 AM ET (67d31d8d).

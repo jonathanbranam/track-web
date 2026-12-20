@@ -4,7 +4,7 @@ title = "Xmas finale: the TV falls back to the ordinary status board while the f
 kind = "bug"
 state = "integrated"
 created_at = "2026-12-20T13:53:02.427Z"
-updated_at = "2026-12-20T14:52:28.260122Z"
+updated_at = "2026-12-20T14:55:07.821815Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -48,3 +48,6 @@ ticket file moved to docs/tickets/resolved/xmas-tv-leaves-finale-xaem.md
 
 ### note · external:aide · 2026-12-20T14:52:28.260Z
 The human's go for production, typed in the aide session 2026-12-20: "yes push to production now that commit" (67d31d8df399d32f4a43b7533122e87555d73c4c). Pushed to main; deploy running.
+
+### note · external:aide · 2026-12-20T14:55:07.821Z
+Live on production since 2026-12-20 9:54 AM ET (67d31d8d).
