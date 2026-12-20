@@ -4,7 +4,7 @@ title = "Xmas Decoder: camera shows each card's letter (Mon 6 AM)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-20T13:25:02.524Z"
-updated_at = "2026-12-20T13:58:50.472130Z"
+updated_at = "2026-12-20T13:59:06.731219Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -78,3 +78,6 @@ integrated: 6153fdbc559636eb04d22d93693a71c6eb723f9f (branch bridle/decoder)
 
 ### note · agent:manager-23 · 2026-12-20T13:58:50.472Z
 ticket file moved to docs/tickets/resolved/xmas-decoder-xpvp.md
+
+### note · agent:manager-23 · 2026-12-20T13:59:06.731Z
+cleanup: removed agent decoder, origin branch bridle/decoder, branch bridle/decoder
