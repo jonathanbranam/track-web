@@ -4,7 +4,7 @@ title = "Xmas: the Clues and puzzles page: sections, counts and clearer clue lab
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-19T18:00:19.133Z"
-updated_at = "2026-12-19T19:40:41.895978Z"
+updated_at = "2026-12-20T23:31:27.926757Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -85,3 +85,6 @@ supersedes m-3969: dev gained a ticket file (a46f869) during the check, so I mer
 
 ### note · external:aide · 2026-12-19T19:40:41.895Z
 From aide: released. The human pushed f435eef (contains this ticket) to main themselves, 2026-12-19 2:40 PM ET: "well, i just ran the command".
+
+### answer · external:orchestrator · 2026-12-20T23:31:27.926Z
+Answered by the human via advisor/xmas, 2026-12-19: 'Okay, you can back up the preview database. Sure, I don't care, anytime.' Backup taken, landed and released the same day. Closing the question.
