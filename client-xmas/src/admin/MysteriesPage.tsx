@@ -157,7 +157,7 @@ function PuzzleForm({ data, puzzle, onData, onEdit }: FormProps) {
               From (Eastern)
               <input
                 type="datetime-local"
-                className={input}
+                className={`${input} min-w-0 max-w-full box-border appearance-none`}
                 value={form.opening.at ?? ''}
                 onChange={(e) => set({ opening: { ...form.opening, at: e.target.value.slice(0, 16) || null } })}
               />

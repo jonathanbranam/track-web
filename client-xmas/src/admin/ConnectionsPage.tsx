@@ -156,7 +156,7 @@ export default function ConnectionsPage() {
         </label>
         <label>
           Release date (from 6 AM Eastern)
-          <input className={input} type="date" required value={form.releaseDate} onChange={(e) => setForm({ ...form, releaseDate: e.target.value })} />
+          <input className={`${input} min-w-0 max-w-full box-border appearance-none`} type="date" required value={form.releaseDate} onChange={(e) => setForm({ ...form, releaseDate: e.target.value })} />
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={form.needsStart} onChange={(e) => setForm({ ...form, needsStart: e.target.checked })} />

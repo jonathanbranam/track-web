@@ -111,7 +111,7 @@ export default function SnowflakesPage() {
       <form className="flex flex-col gap-2" onSubmit={save}>
         <label>
           Date
-          <input className={input} type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          <input className={`${input} min-w-0 max-w-full box-border appearance-none`} type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
         </label>
         <label>
           Seven different letters (centre included)

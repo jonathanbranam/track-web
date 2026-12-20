@@ -37,7 +37,7 @@ export default function CalendarStart() {
       <label>
         First day
         <input
-          className="w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
+          className="w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 min-w-0 max-w-full box-border appearance-none"
           type="date"
           required
           min="2026-11-01"

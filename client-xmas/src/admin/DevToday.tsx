@@ -44,7 +44,7 @@ export default function DevToday({ saved, savedTime, onSaved }: Props) {
       <label>
         Pretend it is
         <input
-          className="w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
+          className="w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 min-w-0 max-w-full box-border appearance-none"
           type="date"
           required
           value={date}
@@ -54,7 +54,7 @@ export default function DevToday({ saved, savedTime, onSaved }: Props) {
       <label>
         At the time (optional, Eastern)
         <input
-          className="w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2"
+          className="w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2 min-w-0 max-w-full box-border appearance-none"
           type="time"
           value={time}
           onChange={(e) => setTime(e.target.value)}

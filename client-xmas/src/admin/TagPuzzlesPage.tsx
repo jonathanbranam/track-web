@@ -157,7 +157,7 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
       </label>
       <label>
         Launch time (Eastern)
-        <input className={input} type="datetime-local" required value={form.launchAt} onChange={(e) => set({ launchAt: e.target.value.slice(0, 16) })} />
+        <input className={`${input} min-w-0 max-w-full box-border appearance-none`} type="datetime-local" required value={form.launchAt} onChange={(e) => set({ launchAt: e.target.value.slice(0, 16) })} />
       </label>
       <label>
         Opens after (optional)

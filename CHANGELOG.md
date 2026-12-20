@@ -90,6 +90,7 @@
 
 ### Fixed
 
+- Xmas admin (tw-37f4): date, time and date-time fields on the admin pages get `min-w-0 max-w-full box-border appearance-none` so they stay inside their box on a phone (the Fake today card on Settings > Game ran past its edge on iPhone Safari). Players' screens are unchanged.
 - Xmas finale TV: no ELF or Rudy reaction line under a solved game once the system is restored (tw-gwfk).
 - Xmas: "Type a code" takes the box code written on a present, for players with Typing codes on, and opens that present's page (tw-3ba4).
 - Xmas (tw-dsq5): an open page reloads itself after a release or a new game day when nothing would be interrupted, else shows "New version, tap to refresh"; the Terminal reloads by itself outside finale games, the admin only gets the bar. New `GET /api/xmas/day`; Caddy sends `Cache-Control: no-cache` for the entry page. Pages already open when this ships need one reload by hand.

@@ -204,7 +204,7 @@ export default function SystemSettingsPage({ section }: { section: 'game' | 'loo
           <label key={key}>
             {label}
             <input
-              className={input}
+              className={`${input} min-w-0 max-w-full box-border appearance-none`}
               type="date"
               required
               value={settings.stageDates[key]}

@@ -114,7 +114,7 @@ export default function PuzzlesPage() {
       <form className="flex flex-col gap-2" onSubmit={save}>
         <label>
           Date
-          <input className={input} type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          <input className={`${input} min-w-0 max-w-full box-border appearance-none`} type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
         </label>
         <label>
           Word (3 to 8 letters; 5 is usual)

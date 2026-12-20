@@ -108,7 +108,7 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
           <label>
             Takes answers from (Eastern, optional)
             <input
-              className={input}
+              className={`${input} min-w-0 max-w-full box-border appearance-none`}
               type="datetime-local"
               value={form.answerFrom ?? ''}
               onChange={(e) => set({ answerFrom: e.target.value.slice(0, 16) || null })}
@@ -146,7 +146,7 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
       <label>
         {form.kind === 'timed' ? 'Unlocks at (Eastern)' : 'Not before (Eastern, optional)'}
         <input
-          className={input}
+          className={`${input} min-w-0 max-w-full box-border appearance-none`}
           type="datetime-local"
           required={form.kind === 'timed'}
           value={form.releaseAt ?? ''}
@@ -358,7 +358,7 @@ export default function CluesPage() {
         </label>
         <label>
           Share solves with the whole family from
-          <input className={input} type="date" required value={settings.shareFrom} onChange={(e) => setSettings({ ...settings, shareFrom: e.target.value })} />
+          <input className={`${input} min-w-0 max-w-full box-border appearance-none`} type="date" required value={settings.shareFrom} onChange={(e) => setSettings({ ...settings, shareFrom: e.target.value })} />
         </label>
         <label>
           Minutes of delay before a solve is shared
