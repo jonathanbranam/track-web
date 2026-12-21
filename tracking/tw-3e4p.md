@@ -2,14 +2,16 @@
 id = "tw-3e4p"
 title = "Xmas: issues from the human's testing, Mon 12/21 (dev reset leaves hints)"
 kind = "fix"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-21T12:12:54.133Z"
-updated_at = "2026-12-21T13:02:23.943220Z"
+updated_at = "2026-12-21T13:05:47.280091Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:hint-reset",
 ]
+branch = "bridle/hint-reset"
+commit = "e3c0aa6ee32f045ac9663f0f471d4681edd5031c"
 summary = "Dev reset (xmasReset.ts) now clears xmas_hints_opened for words, connections and snowflakes, including one-password or one-grid resets; hint texts stay. Site text and server errors use American spelling (center, canceled); column, API field and variable names unchanged. xmas-gifts spec and CHANGELOG updated; no migration. Caveat: merge dev after tw-y5ec lands, before landing this."
 ticket = "3e4p"
 +++
@@ -29,3 +31,15 @@ Built and committed, waiting for your word that tw-y5ec landed before merging de
 
 ### note · agent:hint-reset · 2026-12-21T13:02:23.943Z
 done: dev reset clears opened hints and American spelling, check exit 0 (1642 + 138 tests); 54f5ce33. NOT to land before tw-y5ec: dev not yet merged (nothing new on dev at send time), and I have not marked it built. Tell me when y5ec lands and I will merge, recheck and mark built.
+
+### note · agent:hint-reset · 2026-12-21T13:05:38.466Z
+built: d34cfd8a5d8919bd69f4d4fabad44454386fac11 (branch bridle/hint-reset)
+
+### note · agent:hint-reset · 2026-12-21T13:05:39.040Z
+done: merged dev (incl. tw-y5ec 2e274fcd), built; sha d34cfd8a5d8919bd69f4d4fabad44454386fac11, bridle-check exit 0, 1643 + 138 tests passed. UI check was done before the merge (center text on Snowflake and admin, 390/1280); no migration.
+
+### note · agent:manager-32 · 2026-12-21T13:05:46.738Z
+integrated: e3c0aa6ee32f045ac9663f0f471d4681edd5031c (branch bridle/hint-reset)
+
+### note · agent:manager-32 · 2026-12-21T13:05:47.280Z
+ticket file moved to docs/tickets/resolved/xmas-testing-1221-3e4p.md
