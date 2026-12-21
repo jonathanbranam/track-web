@@ -29,3 +29,16 @@ Wanted:
 - Add cases to `src/routes/xmasReset.test.ts`.
 
 Development reset only (`/admin/dev/reset`); nothing changes for players. No migration.
+
+## 2. American spelling: "center", not "centre"
+
+The human, 2026-12-21, on the Snowflake button "Show a word's centre letters (-5 points) (1 left)": "Why did you spell centre like that? we're in USA so "center""
+
+Wanted: American spelling in all text people see, including labels read by screen readers and server error messages.
+- `client-xmas/src/snowflake/SnowflakePage.tsx`: the hint button, the list label, the intro line, the letter's label.
+- `client-xmas/src/snowflake/logic.ts`: "Every word needs the centre letter".
+- `client-xmas/src/admin/SnowflakesPage.tsx`: "(centre X)", "centre included", "Centre letter".
+- `src/utils/xmasSystem.ts`: "Christmas is cancelled" becomes "canceled".
+- Check for others in the Christmas site's text.
+
+Text only. Keep the `centre` column, API field, result code and variable names: the gift-puzzle advisor loads Snowflakes through that API, and renaming needs a migration for no gain.
