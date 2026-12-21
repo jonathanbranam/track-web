@@ -2,11 +2,14 @@
 id = "tw-3e4p"
 title = "Xmas: issues from the human's testing, Mon 12/21 (dev reset leaves hints)"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-21T12:12:54.133Z"
-updated_at = "2026-12-21T12:54:24.192057Z"
+updated_at = "2026-12-21T12:55:43.164177Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:hint-reset",
+]
 ticket = "3e4p"
 +++
 
