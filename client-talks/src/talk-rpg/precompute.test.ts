@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { runPrecompute } from './precompute'
 import { Action, BATTLE_SCENE_ID, GameMap } from './script'
 
@@ -67,13 +67,17 @@ describe('runPrecompute', () => {
   })
 
   it('is deterministic across runs and never waits on real time', () => {
-    const start = Date.now()
-    const a = runPrecompute(ACTIONS, MAPS, TOWN.sceneId)
-    const b = runPrecompute(ACTIONS, MAPS, TOWN.sceneId)
-    const elapsed = Date.now() - start
+    // Fake timers: a run that scheduled a timer would leave it pending. No wall-clock read.
+    vi.useFakeTimers()
+    try {
+      const a = runPrecompute(ACTIONS, MAPS, TOWN.sceneId)
+      const b = runPrecompute(ACTIONS, MAPS, TOWN.sceneId)
 
-    expect(a).toEqual(b)
-    expect(elapsed).toBeLessThan(50)
+      expect(a).toEqual(b)
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('resolves walkTo to a named location, pathfinding around the grid', () => {
