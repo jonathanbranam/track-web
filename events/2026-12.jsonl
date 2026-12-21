@@ -702,3 +702,6 @@
 {"actor":"external:orchestrator","at":"2026-12-21T12:48:37.400119Z","from":"pending","task":"tw-yzsh","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-21T12:52:23.722947Z","from":"open","task":"tw-y5ec","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-21T12:52:23.770700Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-21T12:54:24.192057Z","from":"open","task":"tw-3e4p","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-21T12:54:24.237730Z","from":"open","task":"tw-yzsh","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-21T12:54:24.281933Z","queue":"reprioritized"}

@@ -2,9 +2,9 @@
 id = "tw-3e4p"
 title = "Xmas: issues from the human's testing, Mon 12/21 (dev reset leaves hints)"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-21T12:12:54.133Z"
-updated_at = "2026-12-21T12:54:16.451569Z"
+updated_at = "2026-12-21T12:54:24.192057Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "3e4p"
