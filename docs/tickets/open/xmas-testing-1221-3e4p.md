@@ -13,7 +13,7 @@ related: []
 
 ## The ask
 
-A list the human is adding to while testing. NOT ready: the human says when the list is done.
+Two small fixes the human found while testing. Readied on their word, 2026-12-21: "go ahead and queue up the reset of the hints ticket as well". Integrate after tw-y5ec, which goes to production first.
 
 ## 1. The dev reset does not clear Easier mode hints
 
