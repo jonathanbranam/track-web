@@ -706,3 +706,4 @@
 {"actor":"external:orchestrator","at":"2026-12-21T12:54:24.237730Z","from":"open","task":"tw-yzsh","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-21T12:54:24.281933Z","queue":"reprioritized"}
 {"actor":"agent:decoder-unlocked","at":"2026-12-21T13:02:35.239507Z","from":"claimed","task":"tw-y5ec","to":"built"}
+{"actor":"agent:manager-32","at":"2026-12-21T13:02:57.134799Z","from":"built","task":"tw-y5ec","to":"integrated"}

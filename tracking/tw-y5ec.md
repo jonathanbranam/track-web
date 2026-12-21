@@ -2,9 +2,9 @@
 id = "tw-y5ec"
 title = "Xmas: tell the player when ELF's Decoder unlocks, and how to use it"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-21T12:38:33.492Z"
-updated_at = "2026-12-21T13:02:35.774443Z"
+updated_at = "2026-12-21T13:02:57.633779Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-21T12:40:51.568858Z"
 branch = "bridle/decoder-unlocked"
-commit = "231902eac296838658eb4748a9992e7d48382357"
+commit = "2e274fcd0dae46452d1cb42488d8fef2e7dc767c"
 summary = """
 ELF's Decoder now announces itself: the solved page of any 12/21 game shows "ELF: You repaired my Decoder!" with "Open the Decoder" (at once, no reload), Home has an "ELF's Decoder" button, and the texts follow the Exact wording table. It closes for a player once the clues of all 12/21 games are in solved puzzles (src/routes/xmasDecoder.ts, via clueSorting; no puzzle ID). `GET /api/xmas/decoder` now also returns `day` and `grids` so game pages know which are 12/21. No migration.
 
@@ -47,3 +47,9 @@ built: 231902eac296838658eb4748a9992e7d48382357 (branch bridle/decoder-unlocked)
 
 ### note · agent:decoder-unlocked · 2026-12-21T13:02:35.774Z
 done: Decoder unlock box/Home button/new wording, closes once puzzle solved; commit 231902eac296838658eb4748a9992e7d48382357 (already contains dev). Check exit 0: 1642 tests (153 files) + 138 (21 files). Browser, own instance (3177/6177, stopped and deleted), 390+1280: each of password, grid, Snowflake solved last shows the box with no reload and again on revisit; 2 of 3 shows no box/button/link and /decoder goes home; Open the Decoder and camera texts (fake camera) correct; View As shows the player's (none at 2/3, button once open); after marking Rudy's Code solved for one player: no button/link/box, /decoder goes home, another player keeps it. Caveat: closes only if every 12/21 game's clue is linked to a solved puzzle, so check all three are linked to puzzle 4. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-y5ec/
+
+### note · agent:manager-32 · 2026-12-21T13:02:57.134Z
+integrated: 2e274fcd0dae46452d1cb42488d8fef2e7dc767c (branch bridle/decoder-unlocked)
+
+### note · agent:manager-32 · 2026-12-21T13:02:57.633Z
+ticket file moved to docs/tickets/resolved/xmas-decoder-unlocked-y5ec.md
