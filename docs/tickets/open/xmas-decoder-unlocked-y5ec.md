@@ -28,6 +28,22 @@ The only link to `/decoder` is a card on the Clues and puzzles page (`client-xma
 3. **A hint of how to use it, slightly vague.** On the Decoder page before the camera starts: "ELF: You repaired my Decoder! Now we can use it to unscramble Rudy's codes. Find a scrambled clue and point your camera at it, and I'll see what I can make out."
 4. **No player text mentions cards.** The human: "don't mention the cards, something like: You repaired my Decoder! Now we can use it to unscramble (images or codes maybe?). Find a scrambled clue and point your camera at it." So also reword the link on Clues and puzzles ("Rudy scrambled the cards...") and the camera page's lines ("Get a card ready", "Show me a card. Hold it flat, in good light."): say "scrambled clue". Don't say how many there are or that a letter appears.
 
+### Exact wording
+
+Use this text as written.
+
+| Where | Text |
+|---|---|
+| Box on the solved game | "ELF: You repaired my Decoder!" Button: "Open the Decoder" |
+| Button on Home | "ELF's Decoder" |
+| Link on Clues and puzzles | "ELF's Decoder". Under it: "ELF: Find a scrambled clue and point your camera at it." |
+| Decoder page, before the camera starts | "ELF: You repaired my Decoder! Now we can use it to unscramble Rudy's codes. Find a scrambled clue and point your camera at it, and I'll see what I can make out." Button: "Start the camera" (as now) |
+| Camera starting | "ELF: Warming up the decoder..." (as now) |
+| Camera on, nothing found | "ELF: Show me a scrambled clue. Hold it flat, in good light." |
+| Camera on, clue found | "ELF: Got it!" (as now) |
+
+The camera problem messages stay as they are.
+
 The link on Clues and puzzles stays. Before the Decoder opens, a player still sees nothing of it. Use the existing `GET /api/xmas/decoder`: no new tracking, no migration. The page never lists the letters or says what they make.
 
 ## Done when
