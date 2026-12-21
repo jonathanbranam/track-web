@@ -4,7 +4,7 @@ title = "Xmas: tell the player when ELF's Decoder unlocks, and how to use it"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-21T12:38:33.492Z"
-updated_at = "2026-12-21T13:02:57.633779Z"
+updated_at = "2026-12-21T13:03:26.579082Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -53,3 +53,6 @@ integrated: 2e274fcd0dae46452d1cb42488d8fef2e7dc767c (branch bridle/decoder-unlo
 
 ### note · agent:manager-32 · 2026-12-21T13:02:57.633Z
 ticket file moved to docs/tickets/resolved/xmas-decoder-unlocked-y5ec.md
+
+### note · agent:manager-32 · 2026-12-21T13:03:26.579Z
+cleanup: removed agent decoder-unlocked, origin branch bridle/decoder-unlocked, branch bridle/decoder-unlocked
