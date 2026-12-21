@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import HintBox from '../HintBox'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
+import DecoderBox from '../decoder/DecoderBox'
 import { pickLine } from '../pickLine'
 import { puzzleDay } from '../words/logic'
 import { livePlay, trialPlay, type SnowPuzzle } from './api'
@@ -246,6 +247,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
       )}
 
       {puzzle.solved && <p className="wg-rudy">RUDY: {solvedLine}</p>}
+      {!trial && <DecoderBox game={puzzle.date} solved={puzzle.solved} viewAs={viewAs} />}
       {puzzle.unlock && (
         <div className="rounded-lg border border-green-500 p-3">
           <div className="text-sm text-gray-400">UNLOCKED</div>

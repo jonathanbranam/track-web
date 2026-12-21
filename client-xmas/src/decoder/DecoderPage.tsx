@@ -79,9 +79,9 @@ export default function DecoderPage({ viewAs }: { viewAs?: number }) {
       )}
       {/* Clear of the new version bar, which lies along the bottom. */}
       <p role="status" className="absolute left-3 right-3 rounded-xl bg-gray-900/85 px-4 py-3 text-center text-white" style={{ bottom: 'calc(3rem + env(safe-area-inset-bottom))' }}>
-        {state === 'off' && 'ELF: Get a card ready, then start the camera.'}
+        {state === 'off' && "ELF: You repaired my Decoder! Now we can use it to unscramble Rudy's codes. Find a scrambled clue and point your camera at it, and I'll see what I can make out."}
         {state === 'loading' && 'ELF: Warming up the decoder...'}
-        {state === 'looking' && (seen ? 'ELF: Got it!' : 'ELF: Show me a card. Hold it flat, in good light.')}
+        {state === 'looking' && (seen ? 'ELF: Got it!' : 'ELF: Show me a scrambled clue. Hold it flat, in good light.')}
       </p>
     </div>
   )

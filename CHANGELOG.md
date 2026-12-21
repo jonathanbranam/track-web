@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Xmas (tw-y5ec): when ELF's Decoder unlocks, the game just solved says "You repaired my Decoder!" with a button to it, and Home gets an "ELF's Decoder" button; its text no longer mentions cards. It goes away for a player once they solve the story puzzle that uses it. No migration.
+
 ### Added
 
 - Xmas Snowflake (tw-vn9r): a second hint, "Show a word's centre letters", shows the pattern of one hidden bonus word per press (shortest first, e.g. `_ _ S _ S`); and on Snowflakes dated 2026-12-21 or later each hint costs 5 points, shown on the buttons and as "Score 41 (hints -15)" (never below 0). Earlier Snowflakes, solves, leaderboards and Easier mode hints are unchanged. Migration 0087 (one new table).

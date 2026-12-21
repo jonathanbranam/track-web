@@ -1,4 +1,5 @@
-export type Decoder = { open: false } | { open: true; cards: string }
+/** `day` and `grids`: the daily games that open it. */
+export type Decoder = { open: false } | { open: true; cards: string; day: string; grids: number[] }
 
 async function getJson<T>(path: string, viewAs?: number): Promise<T> {
   const query = viewAs === undefined ? '' : `?viewAs=${viewAs}`

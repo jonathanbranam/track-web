@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import HintBox from '../HintBox'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
+import DecoderBox from '../decoder/DecoderBox'
 import { livePlay, trialPlay, type ConnPuzzle } from './api'
 import { garble, grumbleSet, idleShuffler, keepOrder, rudyShuffles, shuffle, tapGuard, tileFontSize } from './logic'
 import { pickLine } from '../pickLine'
@@ -205,6 +206,7 @@ export default function ConnGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
       </div>
       {playing && <p className="text-sm text-gray-400">Find four groups of four.</p>}
       {puzzle.solved && <p className="wg-rudy">RUDY: {solvedLine}</p>}
+      {!trial && <DecoderBox game={puzzle.id} solved={puzzle.solved} viewAs={viewAs} />}
 
       {puzzle.clue && (
         <div className="rounded-lg border border-green-500 p-3">

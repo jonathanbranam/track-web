@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatAnswerFrom, formatScanTime } from '../admin/logic'
-import { getDecoder } from '../decoder/api'
+import { useDecoder } from '../decoder/useDecoder'
 import HomeLink from '../HomeLink'
 import { RudyLine } from '../takeover/context'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
@@ -102,15 +102,14 @@ function Section({ title, about, children }: { title: string; about: string; chi
 export default function GamePage({ viewAs }: { viewAs?: number }) {
   const [game, setGame] = useState<Game>()
   const [error, setError] = useState('')
-  const [decoder, setDecoder] = useState(false)
+  // Asked again after an answer here: solving a puzzle can close it.
+  const decoder = useDecoder(viewAs, game?.solved.length)
   // One load per visit: a second one (StrictMode) could answer after /seen and drop the NEW marks.
   const loaded = useRef(false)
 
   useEffect(() => {
     if (loaded.current) return
     loaded.current = true
-    // Says nothing about the Decoder unless it is open.
-    getDecoder(viewAs).then((d) => setDecoder(d.open), () => {})
     getGame(viewAs).then(
       (r) => {
         setGame(r)
@@ -133,10 +132,10 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
       <HomeLink />
       <h1 className="text-xl font-bold">Clues and puzzles</h1>
       <RudyLine />
-      {decoder && (
+      {decoder.open && (
         <Link to="/decoder" className="block rounded-xl border border-violet-500 bg-gray-800 p-3">
           <span className="block text-lg font-semibold">ELF's Decoder</span>
-          <span className="block text-sm text-gray-400">ELF: Rudy scrambled the cards. Point your camera at one and I'll decode it.</span>
+          <span className="block text-sm text-gray-400">ELF: Find a scrambled clue and point your camera at it.</span>
         </Link>
       )}
       {game.openPuzzles.map((p) => (

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import HintBox from '../HintBox'
 import HomeLink from '../HomeLink'
 import TrialBar from '../admin/TrialBar'
+import DecoderBox from '../decoder/DecoderBox'
 import { livePlay, trialPlay, type Puzzle } from './api'
 import { letterMarks, puzzleDay, tauntSet, type Mark } from './logic'
 import { pickLine } from '../pickLine'
@@ -118,6 +119,7 @@ export default function WordGamePage({ viewAs, trial, onRestart }: { viewAs?: nu
         )}
       </div>
       <p className="wg-rudy" aria-live="polite">RUDY: {taunt}</p>
+      {!trial && <DecoderBox game={puzzle.date} solved={puzzle.solved} viewAs={viewAs} />}
 
       {puzzle.clue && (
         <div className="rounded-lg border border-green-500 p-3">

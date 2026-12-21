@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import AdventCalendar from '../calendar/AdventCalendar'
 import { formatScanTime } from '../admin/logic'
 import { dailyGames } from '../dailyGames'
+import { useDecoder } from '../decoder/useDecoder'
 import { getGame, type Game } from '../game/api'
 import { huntSummary } from '../game/logic'
 import ProgressBar from '../game/ProgressBar'
@@ -27,6 +28,7 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
 
   const phase = usePhase(viewAs)
   const live = phase?.live
+  const decoder = useDecoder(viewAs, undefined, live === true)
   const [counts, setCounts] = useState<{ name: string; scans: number }[]>()
 
   const [daily, setDaily] = useState<Awaited<ReturnType<typeof dailyGames>>>()
@@ -48,6 +50,11 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
       <RudyLine />
+      {decoder.open && (
+        <Link to="/decoder" className="block rounded-xl bg-violet-600 p-4 text-center text-lg font-bold text-white">
+          ELF's Decoder
+        </Link>
+      )}
       <OpeningList viewAs={viewAs} opening={phase?.opening} />
       {phase?.typeCode && (
         <>

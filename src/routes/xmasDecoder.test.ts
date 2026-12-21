@@ -6,6 +6,7 @@ import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.reposi
 import { createXmasRouter } from './xmas'
 import { createSessionMiddleware } from '../middleware/auth'
 import { XMAS_DECODER } from '../utils/xmasDecoder'
+import { snowClueId } from './xmasClueList'
 import type { AppEnv } from '../types'
 
 describe('xmas decoder', () => {
@@ -70,7 +71,8 @@ describe('xmas decoder', () => {
   afterAll(() => vi.useRealTimers())
 
   it('is open to the admin, one letter to a response', async () => {
-    expect((await get(admin, '/decoder')).body).toEqual({ open: true, cards: XMAS_DECODER.cards })
+    const grids = repo.connections.listPuzzles().map((p) => p.id)
+    expect((await get(admin, '/decoder')).body).toEqual({ open: true, cards: XMAS_DECODER.cards, day: DAY, grids })
     for (const card of cards) {
       expect((await get(admin, `/decoder/${card}`)).body).toEqual({ letter: XMAS_DECODER.letters[card] })
     }
@@ -100,6 +102,30 @@ describe('xmas decoder', () => {
     solveFlake(samId)
     expect((await get(sam, '/decoder')).body.open).toBe(true)
     expect((await get(sam, '/decoder/5')).status).toBe(200)
+  })
+
+  it('closes to a player who has solved the puzzle that uses it, and only to them', async () => {
+    const puzzle = (clues: { source: 'word' | 'connections' | 'snowflake'; id: number }[]) => ({
+      name: 'Code', note: '', clues, solution: { type: 'admin' as const }, opening: { always: true, at: null, after: null },
+    })
+    // Linked to no puzzle: solving some other puzzle leaves it open.
+    const id = repo.mysteries.save(null, puzzle([]))
+    repo.mysteries.mark(id, [samId], new Date().toISOString())
+    expect((await get(sam, '/decoder')).body.open).toBe(true)
+    repo.mysteries.unmark(id, [samId])
+
+    repo.mysteries.save(id, puzzle([
+      { source: 'word', id: repo.words.getWord(DAY)!.id },
+      { source: 'connections', id: repo.connections.listPuzzles()[0].id },
+      { source: 'snowflake', id: snowClueId(DAY) },
+    ]))
+    expect((await get(sam, '/decoder')).body.open).toBe(true)
+    repo.mysteries.mark(id, [samId], new Date().toISOString())
+    await closed(sam)
+    await closed(admin, `?viewAs=${samId}`)
+    expect((await get(kim, '/decoder')).body.open).toBe(true)
+    expect((await get(admin, '/decoder')).body.open).toBe(true)
+    repo.mysteries.delete(id)
   })
 
   it('is closed to players while the games are not on', async () => {
