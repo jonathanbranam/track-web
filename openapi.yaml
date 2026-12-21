@@ -184,7 +184,8 @@ components:
         paper: { type: string, nullable: true }
         firstScannedAt: { type: string, format: date-time }
         lastScannedAt: { type: string, format: date-time }
-      required: [ref, paper, firstScannedAt, lastScannedAt]
+        opened: { type: boolean, description: The present has been opened }
+      required: [ref, paper, firstScannedAt, lastScannedAt, opened]
 
     XmasPresentRef:
       type: object
@@ -5376,6 +5377,11 @@ paths:
                 type: object
                 properties:
                   gifts: { type: array, items: { $ref: '#/components/schemas/XmasMyGift' } }
+                  openedOthers:
+                    type: integer
+                    description: >-
+                      Opened presents under the tree that the player never scanned. They count as
+                      registered by every family member; 0 for anyone outside the family.
         '401': { description: Not authenticated }
         '404': { description: viewAs is not a player (admin only) }
     post:

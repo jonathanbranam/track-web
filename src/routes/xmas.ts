@@ -15,6 +15,7 @@ import { env } from '../env'
 import { addXmasDevTodayRoutes } from './xmasDevToday'
 import { addXmasWordRoutes } from './xmasWords'
 import { createXmasGame } from './xmasGame'
+import { counts, hasGift } from '../utils/xmasGame'
 import { addXmasConnectionsRoutes } from './xmasConnections'
 import { addXmasSnowflakeRoutes } from './xmasSnowflake'
 import { addXmasHintRoutes } from './xmasHints'
@@ -235,7 +236,12 @@ export function createXmasRouter(
   router.get('/scans', (c) => {
     const viewed = viewedPlayer(c)
     if (viewed === null) return c.json({ error: 'No such player' }, 404)
-    return c.json({ gifts: xmasRepo.listScanned(viewed ?? c.get('userId')) })
+    const userId = viewed ?? c.get('userId')
+    // Opened presents the player never scanned: no row, but they count for every family member.
+    const openedOthers = xmasRepo.listFamily()?.some((p) => p.userId === userId)
+      ? xmasRepo.game.listPresents().filter((p) => counts(p) && hasGift(p, userId) && !p.scans.some((s) => s.userId === userId)).length
+      : 0
+    return c.json({ gifts: xmasRepo.listScanned(userId), openedOthers })
   })
 
   // Opening a gift from My gifts: only one on the caller's list, and nothing is recorded.

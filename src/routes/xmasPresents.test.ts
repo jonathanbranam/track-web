@@ -90,7 +90,7 @@ describe('present opening', () => {
     const scan = await send(sam, 'POST', '/scans', { publicId: a.publicId })
     expect(Object.keys(scan.body.gift).sort()).toEqual(['firstScannedAt', 'lastScannedAt'])
     const mine = (await send(sam, 'GET', '/scans')).body.gifts[0]
-    expect(Object.keys(mine).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'paper', 'ref'])
+    expect(Object.keys(mine).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'opened', 'paper', 'ref'])
   })
 
   it('is switched by hand, and turns the games off for players', async () => {

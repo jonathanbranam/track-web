@@ -38,10 +38,10 @@ export async function recordScan(publicId: string, viewAs?: number): Promise<Sca
   return { outcome, place: !!body.place, unlocked: !!body.unlocked, clue: body.clue }
 }
 
-export async function myScans(viewAs?: number): Promise<ScannedGift[]> {
+export async function myScans(viewAs?: number): Promise<{ gifts: ScannedGift[]; openedOthers: number }> {
   const res = await fetch(scansUrl(viewAs), { credentials: 'include' })
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
-  return ((await res.json()) as { gifts: ScannedGift[] }).gifts
+  return (await res.json()) as { gifts: ScannedGift[]; openedOthers: number }
 }
 
 export async function getPhase(viewAs?: number): Promise<Phase> {

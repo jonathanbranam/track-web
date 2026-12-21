@@ -5,7 +5,7 @@ import type { IXmasRepository, XmasConnGuess, XmasGuess, XmasPlayer } from '../r
 import type { AppEnv } from '../types'
 import { board } from '../utils/xmasConnections'
 import { xmasNow } from '../utils/xmasClock'
-import { counts } from '../utils/xmasGame'
+import { counts, scannedCount } from '../utils/xmasGame'
 import { xmasDate } from '../utils/xmasDay'
 import { MAX_GUESSES } from '../utils/xmasWordGuess'
 import { isReleasedGrid } from './xmasConnections'
@@ -76,7 +76,7 @@ export function familyBoards(xmasRepo: IXmasRepository, isStarted: () => boolean
     .map(({ userId, name }) => ({
       name,
       games: percent(all.filter((solves) => solves.some((s) => s.userId === userId)).length, all.length),
-      gifts: percent(gifts.filter((p) => p.scans.some((s) => s.userId === userId)).length, gifts.length),
+      gifts: percent(scannedCount(gifts, userId), gifts.length),
     }))
     .sort((a, b) => b.games - a.games || b.gifts - a.gifts || a.name.localeCompare(b.name))
 

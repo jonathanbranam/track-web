@@ -164,7 +164,7 @@ describe('xmas routes', () => {
     const list = await send(player, 'GET', '/scans')
     for (const body of [await first.json(), await list.json()] as { gift?: object; gifts?: object[] }[]) {
       const entry = body.gift ?? body.gifts![0]
-      const more = body.gift ? [] : ['paper', 'ref']
+      const more = body.gift ? [] : ['opened', 'paper', 'ref']
       expect(Object.keys(entry).sort()).toEqual(['firstScannedAt', 'lastScannedAt', ...more])
     }
 
@@ -330,7 +330,7 @@ describe('xmas routes', () => {
     const before = scanCount()
 
     const list = await send(admin, 'GET', `/scans?viewAs=${playerId}`)
-    expect(await list.json()).toEqual({ gifts: repo.listScanned(playerId) })
+    expect(await list.json()).toEqual({ gifts: repo.listScanned(playerId), openedOthers: 0 })
     const [first] = repo.listScanned(playerId)
     const count = scanCount()
     expect((await send(admin, 'GET', `/scans/${first.ref}?viewAs=${playerId}`)).status).toBe(200)
@@ -357,7 +357,7 @@ describe('xmas routes', () => {
     const repo = new SqliteXmasRepository(db)
 
     const list = await send(cookie, 'GET', `/scans?viewAs=${playerId}`)
-    expect(await list.json()).toEqual({ gifts: [] })
+    expect(await list.json()).toEqual({ gifts: [], openedOthers: 0 })
 
     const scan = await send(cookie, 'POST', `/scans?viewAs=${playerId}`, { publicId: publicIds[0] })
     expect(scan.status).toBe(201)
@@ -764,7 +764,7 @@ describe('xmas routes', () => {
     expect(await (await send(admin, 'GET', `/admin/tags/${id}`)).json()).toMatchObject({ retired: true, gift: null })
     expect(rows('xmas_scans', 'gift_id', made.id)).toBe(1)
     const mine = await (await send(player, 'GET', '/scans')).json() as { gifts: object[] }
-    for (const g of mine.gifts) expect(Object.keys(g).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'paper', 'ref'])
+    for (const g of mine.gifts) expect(Object.keys(g).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'opened', 'paper', 'ref'])
   })
 
   it('drops a deleted user\'s scans', () => {

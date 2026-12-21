@@ -14,7 +14,7 @@ import { clearSessionCookie, hashSessionToken, mintSessionToken, SESSION_COOKIE 
 import { datesFrom, daysBetween, XMAS_CALENDAR_END } from '../utils/xmasCalendar'
 import { xmasNow } from '../utils/xmasClock'
 import { xmasDate } from '../utils/xmasDay'
-import { counts, PLACEHOLDER_TEXT, progress, type ClueWorld } from '../utils/xmasGame'
+import { PLACEHOLDER_TEXT, progress, scannedCount, type ClueWorld } from '../utils/xmasGame'
 import { clueKey, clueSorting } from '../utils/xmasMysteries'
 import { xmasStage } from '../utils/xmasSystem'
 import { PairingCodes } from '../utils/xmasPairing'
@@ -117,7 +117,6 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
   const people = xmasRepo.listFamily() ?? []
   const family = people.map((p) => p.userId)
   const presents = xmasRepo.game.listPresents()
-  const underTree = presents.filter(counts)
 
   const board = {
     phase,
@@ -128,7 +127,7 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
     daysLeft: Math.max(0, daysBetween(today, XMAS_CALENDAR_END)),
     // The same counts every player can already see, in any phase.
     players: people
-      .map(({ userId, name }) => ({ name, gifts: underTree.filter((p) => p.scans.some((s) => s.userId === userId)).length }))
+      .map(({ userId, name }) => ({ name, gifts: scannedCount(presents, userId) }))
       .sort((a, b) => b.gifts - a.gifts || a.name.localeCompare(b.name)),
     remaining: phase === 'opening' ? xmasRepo.listGifts().filter(toOpen).length : null,
     games: null,

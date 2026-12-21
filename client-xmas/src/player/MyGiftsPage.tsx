@@ -23,6 +23,7 @@ const GAMES = [
 
 export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   const [gifts, setGifts] = useState<MyGift[]>()
+  const [openedOthers, setOpenedOthers] = useState(0)
   const [error, setError] = useState('')
   const [game, setGame] = useState<Game>()
 
@@ -44,7 +45,13 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
   }, [live])
 
   useEffect(() => {
-    myScans(viewAs).then((r) => setGifts(numberGifts(r)), (e: Error) => setError(e.message))
+    myScans(viewAs).then(
+      (r) => {
+        setGifts(numberGifts(r.gifts))
+        setOpenedOthers(r.openedOthers)
+      },
+      (e: Error) => setError(e.message),
+    )
   }, [])
 
   return (
@@ -101,13 +108,16 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
           )
         })}
       {live && <AdventCalendar viewAs={viewAs} />}
-      <h1 className="font-semibold">My gifts{gifts ? ` (${gifts.length})` : ''}</h1>
+      <h1 className="font-semibold">My gifts{gifts ? ` (${gifts.length + openedOthers})` : ''}</h1>
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {!gifts && !error && <p className="text-gray-400">Loading...</p>}
-      {gifts?.length === 0 && <p className="text-gray-400">No gifts registered yet.</p>}
+      {gifts?.length === 0 && openedOthers === 0 && <p className="text-gray-400">No gifts registered yet.</p>}
       {gifts?.map((gift) => (
         <Link key={gift.ref} to={`/found/${gift.ref}`} className="block rounded-xl bg-gray-800 p-3">
-          <div className="text-xl font-bold">Gift {gift.number}</div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xl font-bold">Gift {gift.number}</span>
+            {gift.opened && <span className="rounded bg-gray-700 px-2 text-sm">Opened</span>}
+          </div>
           {gift.paper && <div className="break-words">Wrapping paper: {gift.paper}</div>}
           <div className="text-sm text-gray-400">Registered {formatScanTime(gift.firstScannedAt)}</div>
           {gift.lastScannedAt !== gift.firstScannedAt && (
@@ -115,6 +125,11 @@ export default function MyGiftsPage({ viewAs }: { viewAs?: number }) {
           )}
         </Link>
       ))}
+      {openedOthers > 0 && (
+        <p className="text-sm text-gray-400">
+          {openedOthers === 1 ? '1 opened present also counts' : `${openedOthers} opened presents also count`} for everyone
+        </p>
+      )}
       {!live && !phase?.opening && counts && (
         <table className="mt-2 w-full text-sm">
           <caption className="text-left font-semibold text-base">Family gifts registered</caption>

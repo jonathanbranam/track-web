@@ -999,6 +999,7 @@ export interface XmasMyGift extends XmasScannedGift {
   /** Opens the gift again. The ID of the player's first scan of it, not of the gift. */
   ref: number
   paper: string | null
+  opened: boolean
 }
 
 export interface XmasGiftChanges {
@@ -1250,7 +1251,7 @@ export interface XmasPresent {
   failsafe: boolean
   /** Only these are counted for players. */
   underTree: boolean
-  /** Opened presents are not counted or listed, as if retired. */
+  /** An opened present counts as registered by every family member. */
   opened: boolean
   /** Oldest first. */
   scans: { userId: number; scannedAt: string }[]

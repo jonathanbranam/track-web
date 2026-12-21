@@ -205,34 +205,66 @@ describe('game routes', () => {
     expect(open.find((p: any) => p.name === 'Sam').scans).toBe(before.leaderboard.players.find((p: any) => p.name === 'Sam').scans)
   })
 
-  it('leaves an opened present out of every count and list, and brings it back when un-marked', async () => {
-    const [tag] = repo().createTags(1)
-    const res = repo().createGift(tag, 'Kim', 'opened one', null, { status: 'under_tree' })
-    if (!res.ok) throw new Error('gift not created')
-    const id = res.gift.id
-    expect((await scan(sam, tag)).status).toBe(201)
-    const yours = async () => (await send(sam, 'GET', '/leaderboard')).body.players.find((p: any) => p.name === 'Sam').scans
-    const mine = async () => (await send(sam, 'GET', '/scans')).body.gifts.length
-    const before = await game(sam)
-    const listed = await mine()
-    const scans = await yours()
+  it('counts an opened present as registered by everybody, and by scans again when un-marked', async () => {
+    const [scanned, unscanned] = repo().createTags(2)
+    const make = (publicId: string, note: string) => {
+      const res = repo().createGift(publicId, 'Kim', note, null, { status: 'under_tree' })
+      if (!res.ok) throw new Error('gift not created')
+      return res.gift.id
+    }
+    const ids = [make(scanned, 'opened one'), make(unscanned, 'tossed one')]
+    expect((await scan(sam, scanned)).status).toBe(201)
+    const player = async (who: string, name: string) => (await game(who)).leaderboard.players.find((p: any) => p.name === name)
+    const mine = async (who: string) => (await send(who, 'GET', '/scans')).body
+    const boards = async () => (await send(sam, 'GET', '/boards')).body.overall.map((p: any) => [p.name, p.gifts])
+    const tv = async () => (await send(admin, 'GET', '/admin/terminal/board')).body
+    const before = { sam: await game(sam), kim: await game(kim), mine: await mine(sam), boards: await boards() }
 
-    expect((await send(admin, 'POST', `/admin/gifts/${id}/opened`)).status).toBe(200)
-    const gone = await game(sam)
-    expect(gone.progress.total).toBe(before.progress.total - 1)
-    expect(gone.progress.found).toBe(before.progress.found - 1)
-    expect(await yours()).toBe(scans - 1)
-    expect(await mine()).toBe(listed - 1)
-    // Hidden, not deleted: the scan row stays, and so does the admin's view of it.
-    expect(db.prepare('SELECT COUNT(*) FROM xmas_scans WHERE gift_id = ?').pluck().get(id)).toBe(1)
-    const adminGift = (await send(admin, 'GET', '/admin/gifts')).body.gifts.find((g: any) => g.id === id)
-    expect(adminGift.scans).toHaveLength(1)
+    for (const id of ids) expect((await send(admin, 'POST', `/admin/gifts/${id}/opened`)).status).toBe(200)
 
-    expect((await send(admin, 'DELETE', `/admin/gifts/${id}/opened`)).status).toBe(200)
-    const back = await game(sam)
-    expect(back.progress).toEqual(before.progress)
-    expect(await yours()).toBe(scans)
-    expect(await mine()).toBe(listed)
+    for (const [who, name, was] of [[sam, 'Sam', before.sam], [kim, 'Kim', before.kim]] as const) {
+      const now = await game(who)
+      // Sam had scanned one of the two, Kim neither.
+      const gained = name === 'Sam' ? 1 : 2
+      expect(now.progress.total).toBe(was.progress.total)
+      expect(now.progress.yours).toBe(was.progress.yours + gained)
+      expect(now.progress.found).toBe(was.progress.found + 1)
+      expect((await player(who, name)).scans).toBe(now.progress.yours)
+      expect(now.leaderboard.familyScans).toBe(now.leaderboard.players.reduce((n: number, p: any) => n + p.scans, 0))
+      expect((await send(who, 'GET', '/leaderboard')).body.players.find((p: any) => p.name === name).scans).toBe(now.progress.yours)
+      const board = await tv()
+      expect(board.players.find((p: any) => p.name === name).gifts).toBe(now.progress.yours)
+      expect(board.games.progress.found).toBe(now.progress.found)
+      const percent = Math.floor((100 * now.progress.yours) / now.progress.total)
+      expect((await boards()).find(([n]: [string]) => n === name)![1]).toBe(percent)
+      expect(board.games.leaderboard.find((p: any) => p.name === name).gifts).toBe(percent)
+    }
+
+    // Only the first scanner of the scanned one is first; the unscanned one has none.
+    const firsts = (await game(sam)).leaderboard.firsts
+    expect(firsts).toHaveLength(before.sam.leaderboard.firsts.length)
+    expect((await player(sam, 'Sam')).firsts).toBe(before.sam.leaderboard.players.find((p: any) => p.name === 'Sam').firsts)
+
+    // My gifts: the scanned one stays, numbered and marked; the other is only counted.
+    const list = await mine(sam)
+    expect(list.gifts).toHaveLength(before.mine.gifts.length)
+    expect(list.gifts.filter((g: any) => g.opened)).toHaveLength(1)
+    expect(list.openedOthers).toBe(1)
+    expect((await send(sam, 'GET', `/scans/${list.gifts.find((g: any) => g.opened).ref}`)).status).toBe(200)
+    expect((await mine(kim)).openedOthers).toBe(2)
+    expect(db.prepare('SELECT COUNT(*) FROM xmas_scans WHERE gift_id IN (?, ?)').pluck().get(...ids)).toBe(1)
+
+    // A retired one does not count, opened or not.
+    db.prepare("UPDATE xmas_gifts SET retired_at = '2026-12-15T00:00:00.000Z' WHERE id = ?").run(ids[1])
+    expect((await game(kim)).progress.total).toBe(before.kim.progress.total - 1)
+    expect((await mine(kim)).openedOthers).toBe(1)
+    db.prepare('UPDATE xmas_gifts SET retired_at = NULL WHERE id = ?').run(ids[1])
+
+    for (const id of ids) expect((await send(admin, 'DELETE', `/admin/gifts/${id}/opened`)).status).toBe(200)
+    expect((await game(sam)).progress).toEqual(before.sam.progress)
+    expect((await game(kim)).progress).toEqual(before.kim.progress)
+    expect(await mine(sam)).toEqual(before.mine)
+    expect(await boards()).toEqual(before.boards)
   })
 
   it("counts a player's own scans apart from the family's, as the leaderboard does", async () => {

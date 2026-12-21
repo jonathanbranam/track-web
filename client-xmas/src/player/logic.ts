@@ -7,6 +7,7 @@ export interface ScannedGift {
   paper: string | null
   firstScannedAt: string
   lastScannedAt: string
+  opened: boolean
 }
 
 export interface MyGift extends ScannedGift {
