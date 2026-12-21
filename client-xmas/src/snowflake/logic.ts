@@ -4,7 +4,7 @@ import type { SnowResult } from './api'
 export function refusal(result: SnowResult, centre: string): string {
   if (result === 'short') return 'Too short: 4 letters or more.'
   if (result === 'letters') return 'Only these seven letters.'
-  if (result === 'centre') return `Every word needs the centre letter, ${centre.toUpperCase()}.`
+  if (result === 'centre') return `Every word needs the center letter, ${centre.toUpperCase()}.`
   if (result === 'found') return 'You already found that one.'
   return 'Not a word I know.'
 }

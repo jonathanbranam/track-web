@@ -325,10 +325,10 @@ export function addXmasSnowflakeRoutes(
     const date = c.req.param('date')
     if (!DATE.test(date)) return c.json({ error: 'The date is YYYY-MM-DD' }, 422)
     const { letters, centre, words, unlock } = c.req.valid('json')
-    if (!letters.includes(centre)) return c.json({ error: 'The centre must be one of the seven letters' }, 422)
+    if (!letters.includes(centre)) return c.json({ error: 'The center must be one of the seven letters' }, 422)
     const bad = words.filter((w) => snowflakeFault(w, letters, centre))
     if (bad.length) {
-      const why = { short: `shorter than ${SNOW_MIN_LENGTH} letters`, letters: 'uses other letters', centre: 'lacks the centre letter' }
+      const why = { short: `shorter than ${SNOW_MIN_LENGTH} letters`, letters: 'uses other letters', centre: 'lacks the center letter' }
       const list = bad.map((w) => `${w.toUpperCase()} ${why[snowflakeFault(w, letters, centre)!]}`)
       return c.json({ error: `Not possible with these letters: ${list.join(', ')}` }, 422)
     }

@@ -94,6 +94,7 @@
 
 ### Fixed
 
+- Xmas (tw-3e4p): the development reset now clears opened Easier mode hints too (`words`, `connections`, `snowflakes`), and Christmas-site text uses American spelling ("center", "canceled"). No migration.
 - Xmas (tw-pjbs): a present marked opened no longer counts in Family progress, Your progress, the start share, the leaderboard or overall completion, and drops off My gifts (hidden, scans kept); un-marking it brings it back. No migration.
 - Xmas admin (tw-37f4): date, time and date-time fields on the admin pages get `min-w-0 max-w-full box-border appearance-none` so they stay inside their box on a phone (the Fake today card on Settings > Game ran past its edge on iPhone Safari). Players' screens are unchanged.
 - Xmas finale TV: no ELF or Rudy reaction line under a solved game once the system is restored (tw-gwfk).

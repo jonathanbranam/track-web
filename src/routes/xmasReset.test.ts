@@ -22,6 +22,7 @@ const HISTORY = [
   'xmas_conn_grants',
   'xmas_gift_failsafes',
   'xmas_visits',
+  'xmas_hints_opened',
 ]
 const CONTENT = [
   'xmas_tags',
@@ -34,6 +35,7 @@ const CONTENT = [
   'xmas_settings',
   'xmas_easier_mode',
   'xmas_type_code',
+  'xmas_hints',
 ]
 
 describe('xmas development reset', () => {
@@ -108,6 +110,7 @@ describe('xmas development reset', () => {
     }
     clues.push(...rows('xmas_clues').map((r) => r.id as number))
     add('xmas_clue_texts', { clue_id: clues[0], user_id: samId, text: 'for sam' })
+    add('xmas_hints', { game: 'words', key: '2026-12-10', hints: '["look up"]' })
   })
 
   // Two of everything: both players, on both items.
@@ -132,6 +135,11 @@ describe('xmas development reset', () => {
         add('xmas_clue_seen', { clue_id, user_id, state: 'unlocked' })
       }
       add('xmas_visits', { user_id, opened: 1 })
+      for (const i of [0, 1]) {
+        add('xmas_hints_opened', { game: 'words', key: ['2026-12-10', '2026-12-11'][i], user_id, opened: 1 })
+        add('xmas_hints_opened', { game: 'connections', key: String(grids[i]), user_id, opened: 1 })
+        add('xmas_hints_opened', { game: 'snowflakes', key: ['2026-12-10', '2026-12-11'][i], user_id, opened: 1 })
+      }
     }
     for (const g of gifts) add('xmas_gift_failsafes', { gift_id: g.id })
     repo.game.saveSettings(XMAS_GAME_DEFAULTS)
@@ -143,10 +151,12 @@ describe('xmas development reset', () => {
   })
 
   const isAdminFind = (t: string, r: Record<string, unknown>) => t === 'xmas_clue_finds' && r.source === 'admin'
+  const isHint = (t: string, r: Record<string, unknown>, game: string) => t === 'xmas_hints_opened' && r.game === game
   const KINDS: Record<string, (t: string, r: Record<string, unknown>) => boolean> = {
     scans: (t) => t === 'xmas_scans',
-    words: (t) => t === 'xmas_word_guesses' || t === 'xmas_word_seen',
-    connections: (t) => t === 'xmas_conn_guesses' || t === 'xmas_conn_seen',
+    words: (t, r) => t === 'xmas_word_guesses' || t === 'xmas_word_seen' || isHint(t, r, 'words'),
+    connections: (t, r) => t === 'xmas_conn_guesses' || t === 'xmas_conn_seen' || isHint(t, r, 'connections'),
+    snowflakes: (t, r) => isHint(t, r, 'snowflakes'),
     clues: (t, r) => (t === 'xmas_clue_finds' && r.source !== 'admin') || t === 'xmas_clue_attempts' || t === 'xmas_clue_seen',
     unlocks: (t, r) => t === 'xmas_word_grants' || t === 'xmas_conn_grants' || isAdminFind(t, r),
     visits: (t) => t === 'xmas_visits',
@@ -197,11 +207,11 @@ describe('xmas development reset', () => {
   })
 
   it.each([
-    ['word', (): string | number => '2026-12-10', 'word_id', () => words[0]],
-    ['grid', () => grids[0], 'puzzle_id', () => grids[0]],
-    ['clue', () => clues[0], 'clue_id', () => clues[0]],
-  ] as const)('limits a reset to one %s', async (type, ref, column, id) => {
-    const expected = without((_, r) => r.user_id === samId && r[column] === id())
+    ['word', (): string | number => '2026-12-10', 'word_id', () => words[0], 'words', () => '2026-12-10'],
+    ['grid', () => grids[0], 'puzzle_id', () => grids[0], 'connections', () => String(grids[0])],
+    ['clue', () => clues[0], 'clue_id', () => clues[0], 'none', () => ''],
+  ] as const)('limits a reset to one %s', async (type, ref, column, id, game, key) => {
+    const expected = without((t, r) => r.user_id === samId && (r[column] === id() || (isHint(t, r, game) && r.key === key())))
     await removed({ who: samId, what: 'all', item: { [type]: ref() } })
     expect(snapshot(HISTORY)).toEqual(expected)
   })

@@ -15,7 +15,7 @@ function SnowCard({ puzzle, onEdit, onDelete }: { puzzle: AdminSnowflake; onEdit
     <div className="rounded-xl bg-gray-800 p-3 flex flex-col gap-2">
       <div className="flex justify-between gap-2">
         <strong>{puzzleDay(puzzle.date)}</strong>
-        <span className="font-mono uppercase">{puzzle.letters} (centre {puzzle.centre})</span>
+        <span className="font-mono uppercase">{puzzle.letters} (center {puzzle.centre})</span>
       </div>
       {puzzle.words.length > 0 ? (
         <div className="text-sm break-words">Bonus words: <span className="uppercase">{puzzle.words.map((w) => (puzzle.clues.includes(w) ? `${w} (clue)` : w)).join(', ')}</span></div>
@@ -114,11 +114,11 @@ export default function SnowflakesPage() {
           <input className={`${input} min-w-0 max-w-full box-border appearance-none`} type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
         </label>
         <label>
-          Seven different letters (centre included)
+          Seven different letters (center included)
           <input className={input} required pattern="[A-Za-z]{7}" autoCapitalize="none" autoCorrect="off" value={form.letters} onChange={(e) => setForm({ ...form, letters: e.target.value })} />
         </label>
         <label>
-          Centre letter
+          Center letter
           <input className={input} required pattern="[A-Za-z]" maxLength={1} autoCapitalize="none" autoCorrect="off" value={form.centre} onChange={(e) => setForm({ ...form, centre: e.target.value })} />
         </label>
         <label>

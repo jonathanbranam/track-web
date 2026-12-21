@@ -2,7 +2,7 @@
 // tags, words, grids, clues, settings) is never touched here; of a gift only its
 // "opened" mark is cleared.
 import type Database from 'better-sqlite3'
-import type { XmasReset, XmasResetKind } from '../interfaces'
+import type { XmasHintGame, XmasReset, XmasResetKind } from '../interfaces'
 
 type ItemType = NonNullable<XmasReset['item']>['type']
 
@@ -23,6 +23,12 @@ interface Target {
 }
 
 const word = { word: 'word_id = @item' }
+// Easier mode hints opened, keyed by the password's date or the grid's ID.
+const hints = (game: XmasHintGame, items: Target['items'] = {}): Target => ({
+  table: 'xmas_hints_opened',
+  where: `game = '${game}'`,
+  items,
+})
 const grid = { grid: 'puzzle_id = @item' }
 const clue = { clue: 'clue_id = @item', gift: 'clue_id IN (SELECT id FROM xmas_clues WHERE gift_id = @item)' }
 const gift = { gift: 'gift_id = @item' }
@@ -42,16 +48,19 @@ const TARGETS: Record<XmasResetKind, Target[]> = {
   words: [
     { table: 'xmas_word_guesses', items: word },
     { table: 'xmas_word_seen', items: word },
+    hints('words', { word: 'key = (SELECT date FROM xmas_words WHERE id = @item)' }),
   ],
   connections: [
     { table: 'xmas_conn_guesses', items: grid },
     { table: 'xmas_conn_seen', items: grid },
+    hints('connections', { grid: 'CAST(key AS INTEGER) = @item' }),
   ],
   snowflakes: [
     { table: 'xmas_snowflake_finds', items: {} },
     { table: 'xmas_snowflake_hints', items: {} },
     { table: 'xmas_snowflake_pattern_hints', items: {} },
     { table: 'xmas_snowflake_seen', items: {} },
+    hints('snowflakes'),
   ],
   clues: [
     { table: 'xmas_clue_finds', where: "source IN ('scan', 'answer')", items: clue },

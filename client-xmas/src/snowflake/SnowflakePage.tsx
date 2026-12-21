@@ -196,7 +196,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
         key={letter}
         className={`sf-hex ${centre ? 'sf-centre' : ''} ${broken ? 'cn-static' : ''}`}
         style={{ left: `${x}%`, top: `${y}%` }}
-        aria-label={broken ? 'Corrupted letter: tap to repair' : centre ? `${letter} (centre)` : letter}
+        aria-label={broken ? 'Corrupted letter: tap to repair' : centre ? `${letter} (center)` : letter}
         onPointerDown={() => pressed.current.set(letter, Date.now())}
         onClick={(e) => tap(letter, e.detail)}
       >
@@ -228,7 +228,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
         </div>
       </div>
       <p className="text-sm text-gray-400">
-        {puzzleDay(puzzle.date)}. Words of 4 letters or more, always using the centre letter. Letters can repeat.
+        {puzzleDay(puzzle.date)}. Words of 4 letters or more, always using the center letter. Letters can repeat.
       </p>
       {puzzle.total > 0 ? (
         <>
@@ -283,7 +283,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
         <p className="text-center text-sm">Bonus words still hidden have {puzzle.hint.join(', ')} letters.</p>
       )}
       {puzzle.patterns.length > 0 && (
-        <ul className="text-center font-mono tracking-widest" aria-label="Centre letters of hidden words">
+        <ul className="text-center font-mono tracking-widest" aria-label="Center letters of hidden words">
           {puzzle.patterns.map((p, i) => (
             <li key={`${i}-${p}`}>{[...p].map((l) => l.toUpperCase()).join(' ')}</li>
           ))}
@@ -291,7 +291,7 @@ export default function SnowflakePage({ viewAs, trial, onRestart }: { viewAs?: n
       )}
       {puzzle.hint !== null && puzzle.patternsLeft > 0 && !puzzle.solved && (
         <button className="self-center underline text-sm" disabled={viewAs !== undefined} onClick={askPattern}>
-          Show a word&apos;s centre letters{cost(puzzle.hintPrice)} ({puzzle.patternsLeft} left)
+          Show a word&apos;s center letters{cost(puzzle.hintPrice)} ({puzzle.patternsLeft} left)
         </button>
       )}
 

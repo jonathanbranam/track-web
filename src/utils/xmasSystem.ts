@@ -38,7 +38,7 @@ export const XMAS_SYSTEM_DEFAULTS: XmasSystemSettings = {
   lines: {
     1: [],
     2: ['Still trying, {ai}? Adorable.', 'I moved a few records. You will not mind.'],
-    3: ['{system} belongs to me now.', 'Give up, {ai}. Christmas is cancelled.', 'I see every gift you register.'],
+    3: ['{system} belongs to me now.', 'Give up, {ai}. Christmas is canceled.', 'I see every gift you register.'],
   },
   decoyNames: [
     'Grandma', 'Linda', 'Robert', 'Hal', 'Santa', 'Mrs. Claus', 'Rudolph', 'Frosty', 'Jack Frost', 'Krampus',
