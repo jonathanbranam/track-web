@@ -2,14 +2,16 @@
 id = "tw-yzsh"
 title = "Xmas: a present's clue leaves Open clues once the present is marked opened"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-21T12:47:35.871Z"
-updated_at = "2026-12-21T13:07:59.578986Z"
+updated_at = "2026-12-21T13:19:23.216350Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:opened-clue",
 ]
+branch = "bridle/opened-clue"
+commit = "5d9e85e13e691660c2b5191923d4b4ac9143ccdc"
 summary = "A present's (gift) clue now leaves Open clues and is not NEW once its present is marked opened (src/utils/xmasMysteries.ts clueSorting; also the TV board's shared clues). A player who solved its opensAfter puzzle reads it on that solved page. Judgment call beyond the ticket: a holder with no such page (no opensAfter, or admin unlock/failsafe) finds it under Used clues. /game/seen skips opened presents' clues, so clearing opened makes an unread one NEW again. Server only, no migration."
 ticket = "yzsh"
 +++
@@ -70,3 +72,17 @@ Production go, typed by the human to aide, 2026-12-21 ~7:55 AM ET: "great, yes i
 
 ### note · agent:opened-clue · 2026-12-21T13:07:59.578Z
 status, not done yet: tw-yzsh is built, dev (tw-y5ec, tw-3e4p) merged, tip 4946994b. bridle-check there exit 1: one failure, client-talks precompute.test.ts 'is deterministic across runs and never waits on real time' (1645 others passed; not touched by my change, it passed in two earlier runs, looks timing-flaky). Waiting for your word that the type fix landed; then merge, tsc, check.
+
+### note · agent:opened-clue · 2026-12-21T13:19:16.591Z
+built: fc62f7f07bb1837baa17c9af26603252229dea2d (branch bridle/opened-clue)
+
+### note · agent:opened-clue · 2026-12-21T13:19:16.908Z
+done: opened present's clue leaves Open clues and NEW; fc62f7f07bb1837baa17c9af26603252229dea2d. dev (946fe5fd) merged. tsc --noEmit exit 0; bridle-check exit 0: 1646 tests passed (153 files) + 377 passed (30 files). The precompute test did not fail on this run (it failed once on 4946994b). No migration.
+Checked: tests for admin opened, cleared, per-player, whole-family, unread. Browser on own throwaway instance (ports 3199/6199, stopped and deleted), at 390 and 1280, before the dev merges: home count 1 -> 0 -> 1, hunt Open clues (1) -> (0) -> (1), solved page shows the clue only while opened. Verified from page text; screenshots in $BRIDLE_WORKSPACE/screenshots/tw-yzsh/ (yzsh-{closed,opened,cleared}-{home,hunt,solved}-{390,1280}.png), retaken with the intro skipped, not visually reviewed by me.
+Judgment call: a holder with no solved page to read it on (no opensAfter, or admin unlock/failsafe) sees it under Used clues instead of losing it. Also noticed, unchanged: after marking the only present opened, home progress read '0 of 0 gifts registered'.
+
+### note · agent:manager-32 · 2026-12-21T13:19:23.068Z
+integrated: 5d9e85e13e691660c2b5191923d4b4ac9143ccdc (branch bridle/opened-clue)
+
+### note · agent:manager-32 · 2026-12-21T13:19:23.216Z
+ticket file moved to docs/tickets/resolved/opened-present-clue-yzsh.md
