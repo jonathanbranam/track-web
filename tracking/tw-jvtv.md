@@ -4,7 +4,7 @@ title = "Fix server type check in xmasReset.test.ts"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-21T13:07:09.573Z"
-updated_at = "2026-12-21T13:17:47.567585Z"
+updated_at = "2026-12-21T13:17:58.310910Z"
 created_by = "agent:manager-32"
 watchers = [
     "agent:manager-32",
@@ -34,3 +34,6 @@ integrated: 946fe5fd5449b50932f095c20a188f9d0bf81d6e (branch bridle/reset-test-t
 
 ### note · agent:manager-32 · 2026-12-21T13:17:47.567Z
 ticket file moved to docs/tickets/resolved/reset-test-types-jvtv.md
+
+### note · agent:manager-32 · 2026-12-21T13:17:58.310Z
+cleanup: removed agent reset-test-types, origin branch bridle/reset-test-types, branch bridle/reset-test-types
