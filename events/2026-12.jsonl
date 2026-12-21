@@ -722,3 +722,4 @@
 {"actor":"external:orchestrator","at":"2026-12-21T14:03:24.112472Z","from":"open","task":"tw-ysr3","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-21T14:03:24.153574Z","queue":"reprioritized"}
 {"actor":"agent:talks-flaky","at":"2026-12-21T14:05:58.092802Z","from":"claimed","task":"tw-ysr3","to":"built"}
+{"actor":"agent:manager-32","at":"2026-12-21T14:06:05.812171Z","from":"built","task":"tw-ysr3","to":"integrated"}
