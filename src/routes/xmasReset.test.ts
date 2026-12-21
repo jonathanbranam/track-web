@@ -207,9 +207,9 @@ describe('xmas development reset', () => {
   })
 
   it.each([
-    ['word', (): string | number => '2026-12-10', 'word_id', () => words[0], 'words', () => '2026-12-10'],
+    ['word', (): string | number => '2026-12-10', 'word_id', (): number => words[0], 'words', (): string => '2026-12-10'],
     ['grid', () => grids[0], 'puzzle_id', () => grids[0], 'connections', () => String(grids[0])],
-    ['clue', () => clues[0], 'clue_id', () => clues[0], 'none', () => ''],
+    ['clue', () => clues[0], 'clue_id', (): number => clues[0], 'none', (): string => ''],
   ] as const)('limits a reset to one %s', async (type, ref, column, id, game, key) => {
     const expected = without((t, r) => r.user_id === samId && (r[column] === id() || (isHint(t, r, game) && r.key === key())))
     await removed({ who: samId, what: 'all', item: { [type]: ref() } })

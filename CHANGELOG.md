@@ -86,6 +86,7 @@
 
 ### Internal
 
+- Tests (tw-jvtv): annotate two item arrow functions in `xmasReset.test.ts` (`word_id`, `clue_id`) as returning `number`, fixing the TS7024 errors that made `npx tsc --noEmit -p .` fail. No behaviour change.
 - Docs: docs/xmas/exit-the-game.md, how EXIT: The Game works and what the Xmas hunt borrows (tw-qrux).
 - Every client's page title starts with "(dev)" on a Vite dev server (local dev and the preview), to tell its tabs from production's.
 - Preview data guard: `scripts/preview.sh seed` always refuses, `seed:xmas` refuses the preview database by any path, and the `dev-servers` rule forbids wiping or restoring over it without the human's confirmation (tw-ebhh).
