@@ -2,9 +2,9 @@
 id = "tw-ysr3"
 title = "Flaky test: talks precompute asserts 50 ms wall-clock time"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-21T13:56:46.538Z"
-updated_at = "2026-12-21T13:56:47.335385Z"
+updated_at = "2026-12-21T14:03:24.112472Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 priority = "low"
