@@ -2,11 +2,14 @@
 id = "tw-y5ec"
 title = "Xmas: tell the player when ELF's Decoder unlocks, and how to use it"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-21T12:38:33.492Z"
-updated_at = "2026-12-21T12:52:23.722947Z"
+updated_at = "2026-12-21T12:53:41.925889Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:decoder-unlocked",
+]
 priority = "urgent"
 priority_at = "2026-12-21T12:40:51.568858Z"
 ticket = "y5ec"

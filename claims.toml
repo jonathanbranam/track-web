@@ -2,3 +2,8 @@
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
+
+[[claim]]
+task = "tw-y5ec"
+claimed_by = "agent:decoder-unlocked"
+claimed_at = "2026-12-21T12:53:41.925889Z"
