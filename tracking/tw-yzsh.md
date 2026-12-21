@@ -2,11 +2,14 @@
 id = "tw-yzsh"
 title = "Xmas: a present's clue leaves Open clues once the present is marked opened"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-21T12:47:35.871Z"
-updated_at = "2026-12-21T12:54:24.237730Z"
+updated_at = "2026-12-21T12:56:47.781519Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:opened-clue",
+]
 ticket = "yzsh"
 +++
 
