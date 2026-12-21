@@ -4,7 +4,7 @@ title = "Xmas: an opened present counts as registered by everybody"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-21T15:52:28.341Z"
-updated_at = "2026-12-21T16:15:44.412109Z"
+updated_at = "2026-12-21T16:18:21.804780Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -51,3 +51,6 @@ Landed on dev as 7d34484d and pushed; preview restarted, data kept. Still unclic
 
 ### note · external:aide · 2026-12-21T16:15:44.412Z
 From the human, via aide, 2026-12-21: "Push tw-cz2v to production yes". Pushed 7d34484d to main.
+
+### note · external:aide · 2026-12-21T16:18:21.804Z
+Live: 7d34484d on production, 2026-12-21.
