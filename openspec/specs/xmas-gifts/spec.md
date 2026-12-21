@@ -888,6 +888,12 @@ A place tag SHALL be an xmas tag on a place clue instead of a gift. It SHALL NOT
 
 A present's clue MAY also open after one story puzzle (`opensAfter`, as for a typed step; `requiresId` SHALL be refused on it with 400). Until a player has solved that puzzle, nothing sent to them SHALL show a clue: not for their own scan, the present's page, the game or clue list, NEW marks or family sharing. The scan still counts for progress and the leaderboard. Once they solve it, a present they scanned earlier SHALL give its message without a second scan, as a NEW clue. The admin's unlock and the failsafe still give it. A present's clue with no shared text but texts for some players SHALL show nothing at all to a player without one; with no text at all it reads "[Clue to come]".
 
+Once a present is marked opened (by the admin, or by a player in present opening), its clue SHALL leave Open clues and SHALL NOT be NEW, for every player who has it, looked at or not. A player who has solved the puzzle it opens after SHALL read it on that puzzle's solved page; a player who has it with no such page (no `opensAfter`, or only the admin's unlock or the failsafe) SHALL find it under Used clues. Clearing opened SHALL put it back in Open clues, NEW for a player who had not looked at it. Clues of other kinds and the used mark are unchanged.
+
+#### Scenario: Present opened
+- **WHEN** a present with a clue is marked opened
+- **THEN** the clue is in no player's Open clues or NEW marks, and is on the solved page of the puzzle it opens after
+
 #### Scenario: Scanned before solving
 - **WHEN** a player scans their present and later solves the story puzzle
 - **THEN** the message is in their clues, NEW, without scanning again
@@ -1288,8 +1294,9 @@ are no buttons or keys on the finale's screens, or in pre-launch and present
 opening.
 
 A clue's text SHALL be left out once every family member has solved every story
-puzzle it is linked to (the rule that moves it out of a player's Open clues). A
-clue of no story puzzle stays. Texts SHALL be left out before the three newest
+puzzle it is linked to (the rule that moves it out of a player's Open clues), and
+once it is the clue of a present marked opened.
+Any other clue of no story puzzle stays. Texts SHALL be left out before the three newest
 are picked, and the number found and who found the latest are unaffected. With no
 text left, the clue box shows only those two.
 

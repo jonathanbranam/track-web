@@ -8,17 +8,21 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasMystery, XmasOpening, XmasPlayer, XmasSolution } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { easternTime, type ClueWorld } from '../utils/xmasGame'
-import { clueKey, clueSorting } from '../utils/xmasMysteries'
+import { clueKey, clueSorting, openedPresentClues } from '../utils/xmasMysteries'
 import { receivedClues, type ReceivedClue } from './xmasClueList'
 import { makesLoop, requirementOptions } from './xmasOpensAfter'
 
 /** The player's clues still among the open ones. */
 export function openClues(xmasRepo: IXmasRepository, userId: number, received: ReceivedClue[]): ReceivedClue[] {
-  const { linked, moved } = clueSorting(xmasRepo, userId)
-  return received
-    .filter((c) => !moved.has(clueKey(c)))
+  const { linked, moved, shelved } = clueSorting(xmasRepo, userId)
+  return received.flatMap((c) => {
+    const key = clueKey(c)
+    // An opened present's clue with no solved page to be read on goes to the used ones.
+    if (shelved.has(key)) return [{ ...c, used: true, isNew: false }]
+    if (moved.has(key)) return []
     // The family-wide used mark is for clues of no puzzle.
-    .map((c) => (linked.has(clueKey(c)) ? { ...c, used: false } : c))
+    return [linked.has(key) ? { ...c, used: false } : c]
+  })
 }
 
 /** The other family members who have solved it, earliest first. */
@@ -149,6 +153,10 @@ export function addXmasMysteryRoutes(
     const received = receivedClues(xmasRepo, world(), userId).map((r) => ({ ...r, used: false, isNew: false }))
     const reward = rewardKeys(xmasRepo, mystery)
     const linked = new Set(mystery.clues.map(clueKey))
+    // An opened present's clue is read on the page of the puzzle it opens after.
+    for (const clue of openedPresentClues(xmasRepo)) {
+      if (clue.opensAfter?.id === mystery.id) linked.add(clueKey({ source: 'hunt', id: clue.id }))
+    }
     return c.json({
       name: mystery.name,
       solvedAt: solve.solvedAt,

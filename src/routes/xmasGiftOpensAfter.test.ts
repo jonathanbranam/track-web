@@ -142,6 +142,44 @@ describe("a present's clue and a story puzzle", () => {
     expect((await ok(sam, 'GET', '/game')).clues[0].text).toBe('SECRET message')
   })
 
+  const mine = async (who: string) => (await ok(who, 'GET', '/game')).received
+  const setOpened = async (opened: boolean, gift = box) =>
+    ok(admin, opened ? 'POST' : 'DELETE', `/admin/gifts/${repo().getGiftByBoxId(gift.boxId)!.id}/opened`)
+  const pageClues = async (who: string) => (await ok(who, 'GET', `/solved/${puzzle}`)).clues.map((c: any) => c.text)
+
+  it('leaves the open clues while its present is marked opened, unseen or not', async () => {
+    await add()
+    await scan(sam)
+    await solve(samId)
+    // Not looked at: Sam has it as news.
+    expect((await ok(sam, 'GET', '/game')).clues[0].isNew).toBe(true)
+    expect(await mine(sam)).toHaveLength(1)
+    expect(await pageClues(sam)).toEqual([])
+
+    await setOpened(true)
+    const game = await ok(sam, 'GET', '/game')
+    expect(game.received).toEqual([])
+    expect(game.clues[0].isNew).toBe(false)
+    expect(await pageClues(sam)).toEqual(['SECRET message'])
+    // Someone else's present opened says nothing of it.
+    await solve(kimId)
+    expect(await pageClues(kim)).toEqual([])
+    // A visit meanwhile does not count as reading it.
+    await ok(sam, 'POST', '/game/seen')
+
+    await setOpened(false)
+    expect(await mine(sam)).toEqual([expect.objectContaining({ text: 'SECRET message', used: false, isNew: true })])
+    expect((await ok(sam, 'GET', '/game')).clues[0].isNew).toBe(true)
+    expect(await pageClues(sam)).toEqual([])
+  })
+
+  it('moves an opened present clue with no puzzle page to the used ones', async () => {
+    await add({ opensAfter: null })
+    await scan(sam)
+    await setOpened(true)
+    expect(await mine(sam)).toEqual([expect.objectContaining({ text: 'SECRET message', used: true, isNew: false })])
+  })
+
   it('without opensAfter, unlocks on a scan, with nothing for a player who has no text', async () => {
     await add({ opensAfter: null })
     expect((await scan(sam)).unlocked).toBe(true)

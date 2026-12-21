@@ -130,6 +130,21 @@ describe("a present's clue that waits for everyone", () => {
     expect((await hunt(kim))[0].isNew).toBe(false)
   })
 
+  it('leaves every player\'s open clues once the present is opened', async () => {
+    await addClue()
+    for (const id of ids) await mark(id)
+    const id = repo().getGiftByBoxId(box.boxId)!.id
+    await ok(admin, 'POST', `/admin/gifts/${id}/opened`)
+    // Sam scanned nothing and had not looked.
+    for (const who of [sam, kim, lee]) {
+      expect(await hunt(who)).toEqual([])
+      expect((await game(who)).clues[0].isNew).toBe(false)
+      expect((await ok(who, 'GET', `/solved/${puzzle}`)).clues).toEqual([expect.objectContaining({ text: 'SECRET present' })])
+    }
+    await ok(admin, 'DELETE', `/admin/gifts/${id}/opened`)
+    expect(await hunt(sam)).toEqual([expect.objectContaining({ text: 'SECRET present', isNew: true })])
+  })
+
   it('counts a solve the admin marks, as the last one too', async () => {
     await addClue()
     await mark(ids[0])

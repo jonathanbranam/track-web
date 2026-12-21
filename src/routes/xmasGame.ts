@@ -12,7 +12,7 @@ import { receivedClues, snowClueDate, type ReceivedClue } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
 import { openOrders } from './xmasTagOrder'
 import { makesLoop, requirementOptions } from './xmasOpensAfter'
-import { clueSorting } from '../utils/xmasMysteries'
+import { clueSorting, openedPresentClues } from '../utils/xmasMysteries'
 
 const optional = (max: number) => z.string().trim().max(max).nullish()
 const localTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullish()
@@ -222,7 +222,9 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         if (!who) return notPlayer(c)
         if (!who.viewing) {
           const game = gameFor(who.userId)
-          repo.markSeen(who.userId, game.clues.map((q) => ({ clueId: q.id, state: q.state })))
+          // Not an opened present's clue: not looked at, it is new again if the mark is cleared.
+          const opened = new Set(openedPresentClues(xmasRepo).map((q) => q.id))
+          repo.markSeen(who.userId, game.clues.filter((q) => !opened.has(q.id)).map((q) => ({ clueId: q.id, state: q.state })))
           // The clue list shows the puzzles' clues in full, so they are read too.
           for (const { source, id } of game.received) {
             if (source === 'word') xmasRepo.words.markSeen(id, who.userId, 'clue')
