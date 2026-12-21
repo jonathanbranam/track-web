@@ -727,3 +727,4 @@
 {"actor":"external:advisor/xmas","at":"2026-12-21T15:52:29.097810Z","from":"pending","task":"tw-cz2v","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-21T15:58:26.375004Z","from":"open","task":"tw-cz2v","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-21T15:58:26.424870Z","queue":"reprioritized"}
+{"actor":"agent:cz2v","at":"2026-12-21T16:06:05.135168Z","from":"claimed","task":"tw-cz2v","to":"built"}
