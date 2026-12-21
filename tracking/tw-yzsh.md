@@ -4,7 +4,7 @@ title = "Xmas: a present's clue leaves Open clues once the present is marked ope
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-21T12:47:35.871Z"
-updated_at = "2026-12-21T13:19:23.216350Z"
+updated_at = "2026-12-21T13:20:06.205468Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -86,3 +86,6 @@ integrated: 5d9e85e13e691660c2b5191923d4b4ac9143ccdc (branch bridle/opened-clue)
 
 ### note · agent:manager-32 · 2026-12-21T13:19:23.216Z
 ticket file moved to docs/tickets/resolved/opened-present-clue-yzsh.md
+
+### note · agent:manager-32 · 2026-12-21T13:20:06.205Z
+cleanup: removed agent opened-clue, origin branch bridle/opened-clue, branch bridle/opened-clue
