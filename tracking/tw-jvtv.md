@@ -4,7 +4,7 @@ title = "Fix server type check in xmasReset.test.ts"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-21T13:07:09.573Z"
-updated_at = "2026-12-21T13:53:34.541739Z"
+updated_at = "2026-12-21T13:56:16.144621Z"
 created_by = "agent:manager-32"
 watchers = [
     "agent:manager-32",
@@ -40,3 +40,6 @@ cleanup: removed agent reset-test-types, origin branch bridle/reset-test-types, 
 
 ### note · external:aide · 2026-12-21T13:53:34.541Z
 From the human, via aide, 2026-12-21: "Everything looks good. Push to production. Thanks!" Pushed 5d9e85e1 to main.
+
+### note · external:aide · 2026-12-21T13:56:16.144Z
+Live: 5d9e85e1 on production, 2026-12-21.

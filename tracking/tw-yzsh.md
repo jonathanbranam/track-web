@@ -4,7 +4,7 @@ title = "Xmas: a present's clue leaves Open clues once the present is marked ope
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-21T12:47:35.871Z"
-updated_at = "2026-12-21T13:53:34.939036Z"
+updated_at = "2026-12-21T13:56:16.534827Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -92,3 +92,6 @@ cleanup: removed agent opened-clue, origin branch bridle/opened-clue, branch bri
 
 ### note · external:aide · 2026-12-21T13:53:34.939Z
 From the human, via aide, 2026-12-21: "Everything looks good. Push to production. Thanks!" Pushed 5d9e85e1 to main.
+
+### note · external:aide · 2026-12-21T13:56:16.534Z
+Live: 5d9e85e1 on production, 2026-12-21.
