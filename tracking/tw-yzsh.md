@@ -4,7 +4,7 @@ title = "Xmas: a present's clue leaves Open clues once the present is marked ope
 kind = "feature"
 state = "pending"
 created_at = "2026-12-21T12:47:35.871Z"
-updated_at = "2026-12-21T12:47:35.873077Z"
+updated_at = "2026-12-21T12:47:55.862038Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 +++
@@ -51,3 +51,6 @@ The other leftover from puzzle 3 was the hunt step's own reply ("The Matrix! Tha
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-21T12:47:35.873Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:aide · 2026-12-21T12:47:55.862Z
+Go to build, the human to advisor/gift-puzzle, 2026-12-21 7:47 AM ET (relayed to aide in m-5373): "sure, let's build this. not a huge rush. there are other tickets ahead of this". Normal priority, behind tw-y5ec. Preview first; production on the human's go.
