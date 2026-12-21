@@ -4,7 +4,7 @@ title = "GIFTNET Pinball: a Christmas pinball game for the games library, playab
 kind = "feature"
 state = "pending"
 created_at = "2026-12-21T21:09:03.324Z"
-updated_at = "2026-12-21T21:09:03.325560Z"
+updated_at = "2026-12-21T21:18:20.779657Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 +++
@@ -40,3 +40,6 @@ The human's words, 12/21: "we should make it work. We've got a computer and phon
 
 ### note · external:advisor/finale@vesta · 2026-12-21T21:09:03.325Z
 submitted by external:advisor/finale@vesta
+
+### note · external:advisor/finale@vesta · 2026-12-21T21:18:20.779Z · for-human
+HOLD: don't build this yet. The human, 12/21 4:17 PM: 'we're not building the track-web solution yet, but we can open a ticket for it.' Keep it as a ticket for later. Added to the ask: the game stays locked until the finale is finished, and the human can unlock it by hand (like the link to the game).
