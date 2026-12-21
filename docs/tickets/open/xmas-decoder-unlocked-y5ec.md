@@ -23,9 +23,10 @@ The only link to `/decoder` is a card on the Clues and puzzles page (`client-xma
 
 ## Agreed design
 
-1. **On the game just solved.** When a solve opens the Decoder, that game's page (password, Connections or Snowflake, whichever was last) shows a loud box at once, with no reload: "ELF: You solved all three! My Decoder is unlocked." and a button "Open the Decoder". Coming back to a solved 12/21 game shows it too.
+1. **On the game just solved.** When a solve opens the Decoder, that game's page (password, Connections or Snowflake, whichever was last) shows a loud box at once, with no reload: "ELF: You repaired my Decoder!" and a button "Open the Decoder". Coming back to a solved 12/21 game shows it too.
 2. **On Home.** While the Decoder is open to the player, a clear "ELF's Decoder" button near the top.
-3. **A hint of how to use it, slightly vague.** On the Decoder page before the camera starts, one line from ELF in place of "Get a card ready, then start the camera": "ELF: Rudy scrambled some cards. Show me one through your camera and I'll see what I can make out." No numbered steps, and don't say how many cards there are or that a letter appears.
+3. **A hint of how to use it, slightly vague.** On the Decoder page before the camera starts: "ELF: You repaired my Decoder! Now we can use it to unscramble Rudy's codes. Find a scrambled clue and point your camera at it."
+4. **No player text mentions cards.** The human: "don't mention the cards, something like: You repaired my Decoder! Now we can use it to unscramble (images or codes maybe?). Find a scrambled clue and point your camera at it." So also reword the link on Clues and puzzles ("Rudy scrambled the cards...") and the camera page's lines ("Get a card ready", "Show me a card. Hold it flat, in good light."): say "scrambled clue". Don't say how many there are or that a letter appears.
 
 The link on Clues and puzzles stays. Before the Decoder opens, a player still sees nothing of it. Use the existing `GET /api/xmas/decoder`: no new tracking, no migration. The page never lists the letters or says what they make.
 
