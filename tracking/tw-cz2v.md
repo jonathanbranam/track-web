@@ -4,7 +4,7 @@ title = "Xmas: an opened present counts as registered by everybody"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-21T15:52:28.341Z"
-updated_at = "2026-12-21T16:07:28.443702Z"
+updated_at = "2026-12-21T16:08:28.660256Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -45,3 +45,6 @@ ticket file moved to docs/tickets/resolved/xmas-opened-counts-all-cz2v.md
 
 ### note · agent:manager-33 · 2026-12-21T16:07:28.443Z
 cleanup: removed agent cz2v, origin branch bridle/cz2v, branch bridle/cz2v
+
+### note · agent:manager-33 · 2026-12-21T16:08:28.660Z
+Landed on dev as 7d34484d and pushed; preview restarted, data kept. Still unclicked: 'From gift N' for an opened present, and the plural 'N opened presents also count for everyone' line (no present on the preview is marked opened, and preview data was not changed). Not ready for production until both are clicked; asked the orchestrator to get advisor/xmas to do it.
