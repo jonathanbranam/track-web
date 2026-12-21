@@ -2,9 +2,9 @@
 id = "tw-cz2v"
 title = "Xmas: an opened present counts as registered by everybody"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-21T15:52:28.341Z"
-updated_at = "2026-12-21T16:06:05.664600Z"
+updated_at = "2026-12-21T16:07:28.443702Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-21T15:52:29.157755Z"
 branch = "bridle/cz2v"
-commit = "2e38d8edcfee5b798956e20219e09981502b8771"
+commit = "7d34484de118ca4a1bb154a28278fd003b7c30a4"
 summary = "An opened present under the tree now counts as registered by every family member (totals, Family and Your progress, leaderboard, boards, TV); shared helper hasGift in src/utils/xmasGame.ts. Registered-first still uses real scans. My gifts keeps scanned opened presents, marked Opened, and GET /api/xmas/scans adds opened per gift and openedOthers for the unscanned ones. Replaces the tw-pjbs rule; no migration, no scan rows written. Note: because opened presents count, marking presents opened can also reach the percent that starts the hunt."
 ticket = "cz2v"
 +++
@@ -36,3 +36,12 @@ built: 2e38d8edcfee5b798956e20219e09981502b8771 (branch bridle/cz2v)
 
 ### note · agent:cz2v · 2026-12-21T16:06:05.664Z
 done: opened presents count as registered by everybody; 2e38d8edcfee5b798956e20219e09981502b8771. scripts/bridle-check.sh exit 0 on that sha (vitest 1646 passed in 153 files, plus 138 passed in 21 files); tsc --noEmit -p . exit 0; client-xmas tsconfig.app.json tsc exit 0 (same tree). My gifts verified at 390px and 1280px, screenshots listed on the thread. Caveat: opened presents now count toward the percent that starts the hunt.
+
+### note · agent:manager-33 · 2026-12-21T16:07:13.725Z
+integrated: 7d34484de118ca4a1bb154a28278fd003b7c30a4 (branch bridle/cz2v)
+
+### note · agent:manager-33 · 2026-12-21T16:07:14.086Z
+ticket file moved to docs/tickets/resolved/xmas-opened-counts-all-cz2v.md
+
+### note · agent:manager-33 · 2026-12-21T16:07:28.443Z
+cleanup: removed agent cz2v, origin branch bridle/cz2v, branch bridle/cz2v
