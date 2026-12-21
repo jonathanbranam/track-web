@@ -4,7 +4,7 @@ title = "Xmas: issues from the human's testing, Mon 12/21 (dev reset leaves hint
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-21T12:12:54.133Z"
-updated_at = "2026-12-21T13:05:47.280091Z"
+updated_at = "2026-12-21T13:06:06.234095Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ integrated: e3c0aa6ee32f045ac9663f0f471d4681edd5031c (branch bridle/hint-reset)
 
 ### note · agent:manager-32 · 2026-12-21T13:05:47.280Z
 ticket file moved to docs/tickets/resolved/xmas-testing-1221-3e4p.md
+
+### note · agent:manager-32 · 2026-12-21T13:06:06.234Z
+cleanup: removed agent hint-reset, origin branch bridle/hint-reset, branch bridle/hint-reset
