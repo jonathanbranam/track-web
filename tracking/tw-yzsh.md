@@ -1,0 +1,53 @@
++++
+id = "tw-yzsh"
+title = "Xmas: a present's clue leaves Open clues once the present is marked opened"
+kind = "feature"
+state = "pending"
+created_at = "2026-12-21T12:47:35.871Z"
+updated_at = "2026-12-21T12:47:35.873077Z"
+created_by = "external:advisor/gift-puzzle@vesta"
+watchers = ["external:aide"]
++++
+
+submitted by external:advisor/gift-puzzle@vesta
+
+## The ask
+
+A present's clue (clue kind `gift`) should leave a player's Open clues by itself once that present is marked opened.
+
+The human, 2026-12-21 7:47 AM ET, on the advisor's words "The better fix is a site change: a present's clue leaves the open list by itself once the present is marked opened":
+
+> sure, let's build this. not a huge rush. there are other tickets ahead of this
+
+Earlier, 7:39 AM ET:
+
+> alice has two clues open still from puzzle 3; can those be marked "used" somehow after someone finishes the puzzle completely?
+
+Normal priority, behind the tickets already queued. Useful before Christmas Eve (the five kids' presents each get such a clue).
+
+## Why
+
+A clue leaves Open clues only when every story puzzle it is linked to is solved. A present's clue usually opens *after* its puzzle is solved (`opensAfter`), so linking it early makes it skip Open clues and never be NEW, and players would miss it. Not linking it leaves "Open it now!" in Open clues after the present is opened. Today the only way is to link it by hand after everyone has opened theirs. The `used` mark is family-wide and also by hand.
+
+## Suggested behavior (yours to change)
+
+1. When the present of a `gift` clue has `openedAt` set (by the admin, or by a player in present opening), the clue is no longer in Open clues, and not NEW, for any player who has it. This includes a clue for the whole family (`opensAfter.everyone`, such as PR8D).
+2. It stays readable: on the solved page of the story puzzle it opens after, for a player who has solved that puzzle.
+3. Clearing "opened" puts it back in Open clues.
+4. Until the present is opened, nothing changes: the clue arrives in Open clues, NEW, as now.
+5. Clues of other kinds, and `used`, are unchanged. The home page's open-clue count follows the same rule.
+
+## Not part of this
+
+The other leftover from puzzle 3 was the hunt step's own reply ("The Matrix! That's it! ..."). That is fixed by linking the step to its puzzle in the admin, no code needed.
+
+## Done when
+
+- Tests cover: opened by the admin, cleared again, a per-player clue, a whole-family clue, and a player who has the clue but had not looked at it.
+- The spec and `llm-context.md` say so.
+- On the preview with data kept; production on the human's go.
+
+## Thread
+
+### note · external:advisor/gift-puzzle@vesta · 2026-12-21T12:47:35.873Z
+submitted by external:advisor/gift-puzzle@vesta
