@@ -44,10 +44,21 @@ Use this text as written.
 
 The camera problem messages stay as they are.
 
-The link on Clues and puzzles stays. Before the Decoder opens, a player still sees nothing of it. Use the existing `GET /api/xmas/decoder`: no new tracking, no migration. The page never lists the letters or says what they make.
+### It goes away once the puzzle is solved
+
+The human: "when this puzzle is solved, all of this should disappear from the UI and the clues should sort under "solved clues" right?"
+
+Today the Decoder stays open forever: `isOpen` in `src/routes/xmasDecoder.ts` checks only the three games. Wanted: once this player has solved the story puzzle that uses it (puzzle 4, "Rudy's Code"), `GET /api/xmas/decoder` answers `{ open: false }` for them, so the box, the Home button and the link all go and `/decoder` goes home. Per player: others who have not solved it keep theirs. The admin always has it; View As shows what that player has.
+
+Don't hardcode the puzzle's ID (it differs between preview and production). Suggested: closed when the 12/21 games' clues are all in `moved` from `clueSorting` (`src/utils/xmasMysteries.ts`). If they are linked to no puzzle, it stays open.
+
+The clues need no code: linked clues already move to Solved puzzles.
+
+The link on Clues and puzzles stays until then. Before the Decoder opens, a player still sees nothing of it. Use the existing `GET /api/xmas/decoder`: no new tracking, no migration. The page never lists the letters or says what they make.
 
 ## Done when
 
 - Tests or a browser check at phone width: solving the third game shows the box without a reload, with each of the three kinds solved last; two of three shows nothing.
 - Home shows the button only when the Decoder is open to that player; View As shows what that player has.
+- Tests: after a player solves the puzzle the Decoder is closed to them and still open to a player who has not; linked to no puzzle, it stays open.
 - The xmas-gifts spec (Decoder) and changelog are updated.
