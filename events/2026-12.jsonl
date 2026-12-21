@@ -729,3 +729,4 @@
 {"actor":"external:orchestrator","at":"2026-12-21T15:58:26.424870Z","queue":"reprioritized"}
 {"actor":"agent:cz2v","at":"2026-12-21T16:06:05.135168Z","from":"claimed","task":"tw-cz2v","to":"built"}
 {"actor":"agent:manager-33","at":"2026-12-21T16:07:13.725187Z","from":"built","task":"tw-cz2v","to":"integrated"}
+{"actor":"human","at":"2026-12-21T21:09:03.324Z","from":"","task":"tw-4b2h","to":"pending"}
