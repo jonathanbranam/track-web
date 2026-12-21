@@ -2,12 +2,15 @@
 id = "tw-yzsh"
 title = "Xmas: a present's clue leaves Open clues once the present is marked opened"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-21T12:47:35.871Z"
-updated_at = "2026-12-21T12:47:55.862038Z"
+updated_at = "2026-12-21T12:48:37.400119Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "yzsh"
 +++
+
+docs/tickets/open/opened-present-clue-yzsh.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -54,3 +57,6 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:aide · 2026-12-21T12:47:55.862Z
 Go to build, the human to advisor/gift-puzzle, 2026-12-21 7:47 AM ET (relayed to aide in m-5373): "sure, let's build this. not a huge rush. there are other tickets ahead of this". Normal priority, behind tw-y5ec. Preview first; production on the human's go.
+
+### note · external:orchestrator · 2026-12-21T12:48:37.400Z
+readied by external:orchestrator
