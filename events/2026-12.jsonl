@@ -705,3 +705,4 @@
 {"actor":"external:orchestrator","at":"2026-12-21T12:54:24.192057Z","from":"open","task":"tw-3e4p","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-21T12:54:24.237730Z","from":"open","task":"tw-yzsh","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-21T12:54:24.281933Z","queue":"reprioritized"}
+{"actor":"agent:decoder-unlocked","at":"2026-12-21T13:02:35.239507Z","from":"claimed","task":"tw-y5ec","to":"built"}
