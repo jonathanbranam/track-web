@@ -2,9 +2,9 @@
 id = "tw-cz2v"
 title = "Xmas: an opened present counts as registered by everybody"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-21T15:52:28.341Z"
-updated_at = "2026-12-21T15:52:29.157755Z"
+updated_at = "2026-12-21T15:58:26.375004Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority = "high"
