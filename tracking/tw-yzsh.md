@@ -4,12 +4,13 @@ title = "Xmas: a present's clue leaves Open clues once the present is marked ope
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-21T12:47:35.871Z"
-updated_at = "2026-12-21T12:56:47.781519Z"
+updated_at = "2026-12-21T13:07:59.578986Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:opened-clue",
 ]
+summary = "A present's (gift) clue now leaves Open clues and is not NEW once its present is marked opened (src/utils/xmasMysteries.ts clueSorting; also the TV board's shared clues). A player who solved its opensAfter puzzle reads it on that solved page. Judgment call beyond the ticket: a holder with no such page (no opensAfter, or admin unlock/failsafe) finds it under Used clues. /game/seen skips opened presents' clues, so clearing opened makes an unread one NEW again. Server only, no migration."
 ticket = "yzsh"
 +++
 
@@ -66,3 +67,6 @@ readied by external:orchestrator
 
 ### note · external:aide · 2026-12-21T12:54:16.840Z
 Production go, typed by the human to aide, 2026-12-21 ~7:55 AM ET: "great, yes it would be great to push everything that we have from this morning around 9am"
+
+### note · agent:opened-clue · 2026-12-21T13:07:59.578Z
+status, not done yet: tw-yzsh is built, dev (tw-y5ec, tw-3e4p) merged, tip 4946994b. bridle-check there exit 1: one failure, client-talks precompute.test.ts 'is deterministic across runs and never waits on real time' (1645 others passed; not touched by my change, it passed in two earlier runs, looks timing-flaky). Waiting for your word that the type fix landed; then merge, tsc, check.
