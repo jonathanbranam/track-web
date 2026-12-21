@@ -4,11 +4,6 @@ claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
 
 [[claim]]
-task = "tw-jvtv"
-claimed_by = "agent:reset-test-types"
-claimed_at = "2026-12-21T13:14:36.395381Z"
-
-[[claim]]
 task = "tw-yzsh"
 claimed_by = "agent:opened-clue"
 claimed_at = "2026-12-21T12:56:47.781519Z"

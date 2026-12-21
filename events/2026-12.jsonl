@@ -713,3 +713,5 @@
 {"actor":"agent:manager-32","at":"2026-12-21T13:07:13.627668Z","from":"pending","task":"tw-jvtv","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-21T13:13:24.377025Z","from":"open","task":"tw-jvtv","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-21T13:13:24.437835Z","queue":"reprioritized"}
+{"actor":"agent:reset-test-types","at":"2026-12-21T13:17:41.348686Z","from":"claimed","task":"tw-jvtv","to":"built"}
+{"actor":"agent:manager-32","at":"2026-12-21T13:17:47.382689Z","from":"built","task":"tw-jvtv","to":"integrated"}
