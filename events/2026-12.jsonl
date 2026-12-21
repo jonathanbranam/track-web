@@ -694,3 +694,4 @@
 {"actor":"external:orchestrator","at":"2026-12-20T23:36:16.438190Z","queue":"reprioritized"}
 {"actor":"agent:pjbs","at":"2026-12-20T23:40:01.629723Z","from":"claimed","task":"tw-pjbs","to":"built"}
 {"actor":"agent:manager-31","at":"2026-12-20T23:40:11.840776Z","from":"built","task":"tw-pjbs","to":"integrated"}
+{"actor":"human","at":"2026-12-21T12:12:54.133Z","from":"","task":"tw-3e4p","to":"pending"}
