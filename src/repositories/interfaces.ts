@@ -1012,6 +1012,8 @@ export interface XmasGiftChanges {
   openWith?: number[]
   size?: XmasSize | null
   openAfter?: number | null
+  /** Lower case, already checked with idHolder. Left out: unchanged. */
+  boxId?: string
 }
 
 /** One gift to import; a gift made this way has no tag. */
@@ -1021,6 +1023,8 @@ export interface XmasGiftImport {
   status: XmasStatus
   notes: string | null
 }
+
+export type XmasIdHolder = 'a gift tag' | 'a clue tag' | 'a box ID'
 
 export type XmasCreateGiftResult =
   | { ok: true; gift: XmasGift }
@@ -1587,6 +1591,10 @@ export interface IXmasRepository {
    * result names each one that can't be made, and is empty when all were.
    */
   createChosenTags(kind: 'gift' | 'clue', ids: string[]): { id: string; heldBy: string }[]
+  /** What already has exactly this ID, ignoring case; `exceptGiftId`'s own box ID is left out. */
+  idHolder(id: string, exceptGiftId?: number): XmasIdHolder | null
+  /** Every tag and box ID that differs from `id` only by look-alikes; `exceptGiftId`'s box ID is left out. */
+  similarIds(id: string, exceptGiftId?: number): { id: string; what: XmasIdHolder }[]
   /** The next clue tag to write: the oldest unwritten, or a new one. */
   nextUnwrittenClueTag(): string
   readonly finale: IXmasFinaleRepository
@@ -1621,7 +1629,7 @@ export interface IXmasRepository {
    */
   setRetired(publicId: string, retired: boolean): XmasRetireResult
   /**
-   * A new gift with a freshly generated box ID, on an unassigned tag or (null) with no tag.
+   * A new gift with the given or a freshly generated box ID, on an unassigned tag or (null) with no tag.
    * Status defaults to 'wrapped' for a tagged gift and 'not_purchased' otherwise.
    */
   createGift(
@@ -1629,7 +1637,8 @@ export interface IXmasRepository {
     recipient: string | null,
     note: string | null,
     paper?: string | null,
-    extra?: { status?: XmasStatus; notes?: string | null; size?: XmasSize | null; openAfter?: number | null }
+    /** `boxId`: lower case, already checked with idHolder; left out, one is generated. */
+    extra?: { status?: XmasStatus; notes?: string | null; size?: XmasSize | null; openAfter?: number | null; boxId?: string }
   ): XmasCreateGiftResult
   /** Whether making `openAfter` come before gift `id` would loop back to `id`. */
   openAfterLoops(id: number, openAfter: number): boolean

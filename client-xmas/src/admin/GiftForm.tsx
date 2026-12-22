@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { adminApi, ApiError, type Gift, type Size } from './api'
+import { adminApi, ApiError, type BoxIdCheck, type Gift, type GiftChanges, type Size } from './api'
 import { confirmDeleteGift } from './deleteTag'
-import { familyNames, giftChanges, parseTagInput, STATUSES, type Status } from './logic'
+import { changeBoxIdQuestion, familyNames, giftChanges, parseTagInput, similarWarning, STATUSES, type Status } from './logic'
 import { OpenAfterSelect, SizeSelect } from './OpeningSelects'
 import PaperField, { field } from './PaperField'
 import { changeGiftRetired } from './retireGift'
@@ -27,6 +27,8 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
   const [gifts, setGifts] = useState<Gift[]>()
   const [giftsError, setGiftsError] = useState('')
   const [tagInput, setTagInput] = useState('')
+  const [boxId, setBoxId] = useState(gift?.boxId ?? '')
+  const [boxRules, setBoxRules] = useState<BoxIdCheck>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { family, problem } = useFamily()
@@ -36,14 +38,38 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
 
   useEffect(() => {
     adminApi.gifts().then((r) => setGifts(r.gifts), (e: Error) => setGiftsError(e.message))
+    // Only the hint under Box ID: the server checks what is saved.
+    adminApi.checkBoxId().then(setBoxRules, () => undefined)
   }, [])
+
+  // Creates the gift, asking first when its box ID is easy to misread. Null when the answer is no.
+  const create = async (changes: GiftChanges): Promise<Gift | null> => {
+    try {
+      return (await adminApi.createUntaggedGift(changes)).gift
+    } catch (err) {
+      if (!(err instanceof ApiError) || !err.similar) throw err
+      if (!window.confirm(`${similarWarning(boxId, err.similar)} Use it anyway?`)) return null
+      return (await adminApi.createUntaggedGift({ ...changes, allowSimilar: true })).gift
+    }
+  }
+
+  // Saves the edit, asking first when the box ID changes. Null when the answer is no.
+  const update = async (current: Gift, changes: GiftChanges): Promise<Gift | null> => {
+    if (boxId.trim().toUpperCase() === current.boxId) return (await adminApi.updateGift(current.id, changes)).gift
+    // Also refuses a bad or taken ID before anything is asked.
+    const { similar } = await adminApi.checkBoxId(boxId, current.id)
+    if (!window.confirm(changeBoxIdQuestion(current.boxId, boxId, similar))) return null
+    return (await adminApi.updateGift(current.id, { ...changes, boxId, allowSimilar: similar.length > 0 })).gift
+  }
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      const changes = giftChanges({ recipient, note, paper, status, notes, size, openAfter })
+      const changes: GiftChanges = giftChanges({ recipient, note, paper, status, notes, size, openAfter })
+      // A new gift's blank box ID asks for a random one.
+      if (!gift && boxId.trim()) changes.boxId = boxId
       if (!gift && withTag && tagInput.trim()) {
         const publicId = parseTagInput(tagInput)
         if (!publicId) throw new Error('Type a tag ID or its https://xmas.branam.us/g/ link')
@@ -55,7 +81,8 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
         }
         if (tag.place) throw new Error('That tag is on a place clue')
         if (tag.gift) throw new Error('That tag is already on another gift')
-        const made = (await adminApi.createUntaggedGift(changes)).gift
+        const made = await create(changes)
+        if (!made) return setBusy(false)
         try {
           return onSaved((await adminApi.linkTag(made.id, publicId, 'free')).gift)
         } catch (err) {
@@ -64,7 +91,9 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
           throw err
         }
       }
-      onSaved((await (gift ? adminApi.updateGift(gift.id, changes) : adminApi.createUntaggedGift(changes))).gift)
+      const saved = await (gift ? update(gift, changes) : create(changes))
+      if (!saved) return setBusy(false)
+      onSaved(saved)
     } catch (err) {
       setError((err as Error).message)
       setBusy(false)
@@ -139,6 +168,26 @@ export default function GiftForm({ gift, withTag, onSaved, onCancel, onDeleted }
           {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
       </label>
+      <div className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-gray-400">Box ID</span>
+          <input
+            className={`${field} font-mono uppercase placeholder:normal-case`}
+            placeholder={gift ? undefined : 'Leave blank for a random one'}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
+            value={boxId}
+            onChange={(e) => setBoxId(e.target.value)}
+          />
+        </label>
+        {boxRules && (
+          <span className="text-sm text-gray-400 break-all">
+            {boxRules.length} of: <span className="font-mono">{boxRules.allowed}</span>
+          </span>
+        )}
+      </div>
       {gift && <PaperField paper={paper} onChange={setPaper} />}
       <label className="flex flex-col gap-1">
         <span className="text-sm text-gray-400">Size of the box</span>

@@ -12,6 +12,7 @@
 
 ### Added
 
+- Xmas (tw-xge8): the admin can set a present's box ID, on the New gift and Edit forms and over the API (`boxId`): 4 characters from the box ID alphabet, never one already in use, with a warning (`allowSimilar`) for one easy to misread as another. No migration.
 - Xmas (tw-wzg6): the admin can make gift tags and clue tags with their own IDs (2 to 20 letters, digits and dashes, case ignored), on the Tags and Tag puzzles pages ("Or type your own IDs") and over the API (`ids`); a taken or repeated ID makes none.
 - Xmas (tw-r37c): the home page and the other pages with the "new" banners point to an ordered puzzle you have begun and not solved ("Keep finding them" or "Put them in order", with how many you have found). No migration.
 - Xmas Snowflake (tw-vn9r): a second hint, "Show a word's centre letters", shows the pattern of one hidden bonus word per press (shortest first, e.g. `_ _ S _ S`); and on Snowflakes dated 2026-12-21 or later each hint costs 5 points, shown on the buttons and as "Score 41 (hints -15)" (never below 0). Earlier Snowflakes, solves, leaderboards and Easier mode hints are unchanged. Migration 0087 (one new table).

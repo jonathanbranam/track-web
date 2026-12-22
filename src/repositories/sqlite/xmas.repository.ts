@@ -6,6 +6,7 @@ import type {
   IXmasRepository,
   XmasArmed,
   XmasCreateGiftResult,
+  XmasIdHolder,
   XmasLinkResult,
   XmasOldTag,
   XmasGift,
@@ -34,7 +35,7 @@ import { SqliteXmasDevTodayRepository } from './xmasDevToday.repository'
 import { SqliteXmasHintRepository } from './xmasHints.repository'
 import { SqliteXmasSnowflakeRepository } from './xmasSnowflake.repository'
 import { XMAS_DEFAULT_TAUNTS, type XmasTaunts } from '../../utils/xmasTaunts'
-import { generateXmasId } from '../../utils/xmasIds'
+import { generateXmasId, tooSimilar } from '../../utils/xmasIds'
 import { XMAS_DOGS, XMAS_EVERYONE, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
 import { splitDuplicateGifts } from '../../utils/xmasImport'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
@@ -181,15 +182,30 @@ export class SqliteXmasRepository implements IXmasRepository {
     })()
   }
 
+  // Every ID there is, retired ones too, with what has it.
+  private heldIds(exceptGiftId?: number): { id: string; what: XmasIdHolder }[] {
+    return this.db
+      .prepare(
+        `SELECT public_id AS id, 'a gift tag' AS what FROM xmas_tags
+          UNION ALL SELECT public_id, 'a clue tag' FROM xmas_clue_tags
+          UNION ALL SELECT box_id, 'a box ID' FROM xmas_gifts WHERE id IS NOT ?`
+      )
+      .all(exceptGiftId ?? null) as { id: string; what: XmasIdHolder }[]
+  }
+
+  idHolder(id: string, exceptGiftId?: number): XmasIdHolder | null {
+    const wanted = id.toLowerCase()
+    return this.heldIds(exceptGiftId).find((held) => held.id.toLowerCase() === wanted)?.what ?? null
+  }
+
+  similarIds(id: string, exceptGiftId?: number): { id: string; what: XmasIdHolder }[] {
+    return this.heldIds(exceptGiftId).filter((held) => tooSimilar(id, held.id))
+  }
+
   createChosenTags(kind: 'gift' | 'clue', ids: string[]): { id: string; heldBy: string }[] {
     return this.db.transaction(() => {
-      const holder = this.db.prepare(
-        `SELECT 'a gift tag' FROM xmas_tags WHERE lower(public_id) = @id
-          UNION ALL SELECT 'a clue tag' FROM xmas_clue_tags WHERE lower(public_id) = @id
-          UNION ALL SELECT 'a box ID' FROM xmas_gifts WHERE lower(box_id) = @id`
-      ).pluck()
       const taken = [...new Set(ids)].flatMap((id) => {
-        const heldBy = (holder.get({ id }) as string | undefined) ?? (ids.indexOf(id) !== ids.lastIndexOf(id) ? 'listed twice' : null)
+        const heldBy = this.idHolder(id) ?? (ids.indexOf(id) !== ids.lastIndexOf(id) ? 'listed twice' : null)
         return heldBy ? [{ id, heldBy }] : []
       })
       if (taken.length) return taken
@@ -351,6 +367,7 @@ export class SqliteXmasRepository implements IXmasRepository {
       notes?: string | null
       size?: XmasSize | null
       openAfter?: number | null
+      boxId?: string
     } = {}
   ): XmasCreateGiftResult {
     const tag = publicId?.toLowerCase() ?? null
@@ -368,7 +385,8 @@ export class SqliteXmasRepository implements IXmasRepository {
         paper && normalizeXmasPaper(paper),
         // A gift made on a tag is being wrapped.
         extra.status ?? (tag === null ? 'not_purchased' : 'wrapped'),
-        extra.notes ?? null
+        extra.notes ?? null,
+        extra.boxId
       )
       // A new gift has nothing after it, so no loop is possible here.
       this.db
@@ -386,14 +404,15 @@ export class SqliteXmasRepository implements IXmasRepository {
     note: string | null,
     paper: string | null,
     status: XmasStatus,
-    notes: string | null
+    notes: string | null,
+    boxId?: string
   ): number {
     return Number(
       this.db
         .prepare(
           'INSERT INTO xmas_gifts (public_id, box_id, recipient, note, paper, status, notes) VALUES (?, ?, ?, ?, ?, ?, ?)'
         )
-        .run(publicId, generateXmasId(this.allIds()), recipient, note, paper, status, notes).lastInsertRowid
+        .run(publicId, boxId ?? generateXmasId(this.allIds()), recipient, note, paper, status, notes).lastInsertRowid
     )
   }
 
@@ -473,7 +492,7 @@ export class SqliteXmasRepository implements IXmasRepository {
     if (!row) return null
     this.db
       .prepare(
-        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, size = ?, open_after = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        `UPDATE xmas_gifts SET recipient = ?, note = ?, paper = ?, status = ?, notes = ?, size = ?, open_after = ?, box_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           WHERE id = ?`
       )
       .run(
@@ -484,6 +503,7 @@ export class SqliteXmasRepository implements IXmasRepository {
         changes.notes === undefined ? row.notes : changes.notes,
         changes.size === undefined ? row.size : changes.size,
         changes.openAfter === undefined ? row.open_after : changes.openAfter,
+        changes.boxId ?? row.box_id,
         id
       )
     if (changes.openWith !== undefined) this.setOpenWith(id, changes.openWith)

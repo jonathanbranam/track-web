@@ -59,6 +59,23 @@ export interface GiftChanges {
   notes: string | null
   size: Size | null
   openAfter: number | null
+  /** Left out: a random one for a new gift, unchanged on an edit. */
+  boxId?: string
+  /** Save a box ID that is easy to misread as another. */
+  allowSimilar?: boolean
+}
+
+/** A tag or box ID easily misread for the one typed. */
+export interface SimilarId {
+  id: string
+  what: string
+}
+
+/** What may be typed as a box ID, and what saving the one asked about would run into. */
+export interface BoxIdCheck {
+  allowed: string
+  length: number
+  similar: SimilarId[]
 }
 
 /** What happens to the tag a gift had when it gets another. */
@@ -213,7 +230,7 @@ export interface AdminConnections {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public similar?: SimilarId[]) {
     super(message)
   }
 }
@@ -227,7 +244,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new ApiError(res.status, typeof data.error === 'string' ? data.error : `Request failed (${res.status})`)
+    throw new ApiError(res.status, typeof data.error === 'string' ? data.error : `Request failed (${res.status})`, data.similar)
   }
   return data as T
 }
@@ -461,6 +478,13 @@ export const adminApi = {
   createGift: (publicId: string) => request<{ gift: Gift }>('/gifts', 'POST', { publicId }),
   createUntaggedGift: (changes: GiftChanges) => request<{ gift: Gift }>('/gifts', 'POST', changes),
   gift: (id: number) => request<{ gift: Gift }>(`/gifts/${id}`),
+  /** Saves nothing; throws the server's refusal of `typed`. */
+  checkBoxId: (typed?: string, giftId?: number) => {
+    const query = new URLSearchParams()
+    if (typed !== undefined) query.set('boxId', typed)
+    if (giftId !== undefined) query.set('giftId', String(giftId))
+    return request<BoxIdCheck>(`/box-id?${query}`)
+  },
   armed: () => request<{ armed: Armed | null }>('/arm'),
   arm: (id: number, oldTag: OldTag) => request<{ armed: Armed }>(`/gifts/${id}/arm`, 'POST', { oldTag }),
   disarm: () => request<{ armed: null }>('/arm', 'DELETE'),

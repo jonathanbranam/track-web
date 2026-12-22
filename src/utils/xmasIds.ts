@@ -4,6 +4,32 @@ import { randomInt } from 'crypto'
 // handwriting (2/Z, 5/S, 6/B, 9/G/Q, U/V, 7/T): 24 characters.
 export const XMAS_ID_ALPHABET = 'abcdefghjkmnprstvwxyz348'
 export const XMAS_ID_LENGTH = 4
+// Pairs easy to mistake for each other when written by hand in capitals. A pair
+// is only that pair: 'ef' and 'cg' say nothing about E and C.
+export const XMAS_LOOK_ALIKES = [
+  'br', 'b8', 'r8', 'b3', '38', 's8', 'pr', 'cg', 'ef', 'hn', 'mn', 'vw', 'vy', 'xy', 'kx', 'a4',
+]
+
+/** True when two IDs of one length differ only by look-alikes, ignoring case. */
+export function tooSimilar(a: string, b: string): boolean {
+  const [x, y] = [a.toLowerCase(), b.toLowerCase()]
+  if (x.length !== y.length) return false
+  return [...x].every((c, i) => c === y[i] || XMAS_LOOK_ALIKES.includes(c + y[i]) || XMAS_LOOK_ALIKES.includes(y[i] + c))
+}
+
+/** A box ID the admin chose, trimmed and lower-cased, or why it can't be one. */
+export function cleanBoxId(typed: string): { id: string } | { error: string } {
+  const id = typed.trim().toLowerCase()
+  const use = `Use ${XMAS_ID_LENGTH} of: ${XMAS_ID_ALPHABET.toUpperCase()}`
+  const bad = [...new Set(id)].filter((c) => !XMAS_ID_ALPHABET.includes(c))
+  if (bad.length) {
+    return { error: `Not allowed in a box ID: ${bad.map((c) => `"${c.toUpperCase()}"`).join(', ')}. ${use}` }
+  }
+  if (id.length !== XMAS_ID_LENGTH) {
+    return { error: `A box ID is exactly ${XMAS_ID_LENGTH} characters, not ${id.length}. ${use}` }
+  }
+  return { id }
+}
 
 /** True when two IDs differ in fewer than 2 positions. */
 export function tooClose(a: string, b: string): boolean {

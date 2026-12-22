@@ -29,6 +29,8 @@ import { addXmasDecoderRoutes } from './xmasDecoder'
 import { addXmasTerminalRoutes } from './xmasTerminal'
 import { addXmasTagRoutes } from './xmasTags'
 import { createChosen } from './xmasChosenIds'
+import { checkBoxId, takeBoxId } from './xmasBoxIds'
+import { XMAS_ID_ALPHABET, XMAS_ID_LENGTH } from '../utils/xmasIds'
 import { addXmasTagOrderRoutes } from './xmasTagOrder'
 import { addXmasMysteryRoutes } from './xmasMysteries'
 import { addXmasFinaleRoutes } from './xmasFinale'
@@ -63,9 +65,12 @@ const giftFields = {
   openAfter: z.number().int().nullable().optional(),
 }
 
-const createGiftSchema = z.object({ publicId: z.string().trim().min(1).max(20).nullish(), ...giftFields })
+// Checked by hand (cleanBoxId), so the refusal can say what is wrong.
+const boxIdFields = { boxId: z.string().max(100).nullable().optional(), allowSimilar: z.boolean().optional() }
+
+const createGiftSchema = z.object({ publicId: z.string().trim().min(1).max(20).nullish(), ...giftFields, ...boxIdFields })
 const openWithSchema = z.array(z.number().int()).max(500).nullable().optional()
-const updateGiftSchema = z.object({ ...giftFields, openWith: openWithSchema })
+const updateGiftSchema = z.object({ ...giftFields, openWith: openWithSchema, ...boxIdFields })
 // Strict, so a misspelled key in a hand-made file is reported rather than dropped.
 const importSchema = z.object({
   gifts: z
@@ -452,13 +457,17 @@ export function createXmasRouter(
   router.get('/admin/papers', (c) => c.json({ papers: xmasRepo.listPapers() }))
 
   router.post('/admin/gifts', validate(createGiftSchema), (c) => {
-    const { publicId, recipient, note, paper, status, notes, size, openAfter } = c.req.valid('json')
+    const { publicId, recipient, note, paper, status, notes, size, openAfter, boxId, allowSimilar } = c.req.valid('json')
     if (openAfter != null && !xmasRepo.getGift(openAfter)) return c.json({ error: noGiftToOpenAfter(openAfter) }, 422)
+    // Blank asks for a random one.
+    const chosen = boxId?.trim() ? takeBoxId(c, xmasRepo, boxId, allowSimilar) : undefined
+    if (chosen instanceof Response) return chosen
     const result = xmasRepo.createGift(publicId ?? null, recipient ?? null, note || null, paper || null, {
       status,
       notes: notes || null,
       size,
       openAfter,
+      boxId: chosen,
     })
     if (!result.ok) {
       return result.error === 'unknown-tag'
@@ -546,6 +555,18 @@ export function createXmasRouter(
     return c.json({ armed: armed() })
   })
 
+  // For the site's Box ID field: what may be typed and, given `boxId`, what saving
+  // it (on gift `giftId`, else a new one) would run into. Changes nothing.
+  router.get('/admin/box-id', (c) => {
+    const typed = c.req.query('boxId')
+    const rules = { allowed: XMAS_ID_ALPHABET.toUpperCase(), length: XMAS_ID_LENGTH }
+    if (typed === undefined) return c.json({ ...rules, similar: [] })
+    if (!typed.trim()) return c.json({ error: 'A present always has a box ID' }, 422)
+    const giftId = c.req.query('giftId')
+    const checked = checkBoxId(c, xmasRepo, typed, giftId === undefined ? undefined : Number(giftId))
+    return checked instanceof Response ? checked : c.json({ ...rules, similar: checked.similar })
+  })
+
   router.get('/admin/gifts/:id', (c) => {
     const id = giftId(c)
     if (id === null) return c.json({ error: 'Invalid gift ID' }, 422)
@@ -579,7 +600,7 @@ export function createXmasRouter(
   router.patch('/admin/gifts/:id', validate(updateGiftSchema), (c) => {
     const id = Number(c.req.param('id'))
     if (!Number.isInteger(id)) return c.json({ error: 'Invalid gift ID' }, 422)
-    const { recipient, note, paper, status, notes, openWith, size, openAfter } = c.req.valid('json')
+    const { recipient, note, paper, status, notes, openWith, size, openAfter, boxId, allowSimilar } = c.req.valid('json')
     if (openAfter != null) {
       if (openAfter === id) return c.json({ error: 'A gift cannot be opened after itself' }, 422)
       if (!xmasRepo.getGift(openAfter)) return c.json({ error: noGiftToOpenAfter(openAfter) }, 422)
@@ -592,7 +613,16 @@ export function createXmasRouter(
       const unknown = openWith.filter((other) => !xmasRepo.getGift(other))
       if (unknown.length) return c.json({ error: `No such gift to open together with: ${unknown.join(', ')}` }, 422)
     }
+    let chosen: string | undefined
+    if (boxId !== undefined) {
+      if (!boxId?.trim()) return c.json({ error: 'A present always has a box ID' }, 422)
+      if (!xmasRepo.getGift(id)) return c.json({ error: 'No such gift' }, 404)
+      const taken = takeBoxId(c, xmasRepo, boxId, allowSimilar, id)
+      if (taken instanceof Response) return taken
+      chosen = taken
+    }
     const gift = xmasRepo.updateGift(id, {
+      boxId: chosen,
       openWith: openWith === null ? [] : openWith,
       size,
       openAfter,

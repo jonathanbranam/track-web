@@ -160,6 +160,18 @@ export function giftChanges(form: { recipient: string | null; note: string; pape
   }
 }
 
+/** "STAB is easy to misread as STAR (a box ID)." */
+export function similarWarning(typed: string, similar: { id: string; what: string }[]): string {
+  return `${typed.trim().toUpperCase()} is easy to misread as ${similar.map((s) => `${s.id} (${s.what})`).join(' and ')}.`
+}
+
+/** The one question before an edit changes a box ID, with any look-alikes in it. */
+export function changeBoxIdQuestion(from: string, typed: string, similar: { id: string; what: string }[]): string {
+  const to = typed.trim().toUpperCase()
+  const warning = similar.length ? ` ${similarWarning(to, similar)}` : ''
+  return `Change box ID ${from} to ${to}?${warning} Write the new ID on the box: the old one will stop working.`
+}
+
 export const SIZES: Size[] = ['S', 'M', 'L']
 
 /** The gifts that could be opened before gift `id`, by box ID; retired ones last. */

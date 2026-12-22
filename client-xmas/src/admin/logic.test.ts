@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { parseClueInput, splitIds, retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary, boxLabel, openAfterChoices } from './logic'
+import { parseClueInput, splitIds, retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary, boxLabel, openAfterChoices, changeBoxIdQuestion, similarWarning } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -333,5 +333,24 @@ describe('chosen IDs', () => {
   it('splits typed IDs at lines, spaces and commas', () => {
     expect(splitIds(' star-1, star2\nstar3 ,\n\n')).toEqual(['star-1', 'star2', 'star3'])
     expect(splitIds('  ')).toEqual([])
+  })
+})
+
+describe('box ID questions', () => {
+  const similar = [{ id: 'STAR', what: 'a box ID' }]
+
+  it('names each look-alike and what has it', () => {
+    expect(similarWarning(' stab ', [...similar, { id: '5TAB', what: 'a gift tag' }])).toBe(
+      'STAB is easy to misread as STAR (a box ID) and 5TAB (a gift tag).'
+    )
+  })
+
+  it('asks once about a change, warning included', () => {
+    expect(changeBoxIdQuestion('ABCD', 'wxyz', [])).toBe(
+      'Change box ID ABCD to WXYZ? Write the new ID on the box: the old one will stop working.'
+    )
+    expect(changeBoxIdQuestion('ABCD', 'stab', similar)).toBe(
+      'Change box ID ABCD to STAB? STAB is easy to misread as STAR (a box ID). Write the new ID on the box: the old one will stop working.'
+    )
   })
 })

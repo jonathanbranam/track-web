@@ -8321,7 +8321,7 @@ paths:
         '403': { description: Not the admin }
     post:
       tags: [Xmas]
-      summary: New gift, on a blank tag or with no tag; the box ID is generated (admin)
+      summary: New gift, on a blank tag or with no tag; the box ID is generated unless given (admin)
       operationId: createXmasGift
       security:
         - cookieAuth: []
@@ -8334,6 +8334,14 @@ paths:
               type: object
               properties:
                 publicId: { type: string, nullable: true, description: Omit for a gift with no tag }
+                boxId:
+                  type: string
+                  nullable: true
+                  description: >-
+                    Exactly 4 characters from abcdefghjkmnprstvwxyz348, trimmed, any case. Left out, null or
+                    blank: one is generated. Anything else is 422; one already a box ID (retired presents too),
+                    gift tag or clue tag is 409.
+                allowSimilar: { type: boolean, description: Save a boxId that differs from an existing ID only by look-alikes }
                 status: { $ref: '#/components/schemas/XmasStatus' }
                 notes: { type: string, nullable: true, maxLength: 2000 }
                 size: { type: string, enum: [S, M, L], nullable: true }
@@ -8353,8 +8361,44 @@ paths:
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
         '404': { description: No such tag }
-        '409': { description: Tag already assigned or retired }
-        '422': { description: Invalid body }
+        '409':
+          description: >-
+            Tag already assigned or retired; boxId taken; or (without allowSimilar) easy to misread as another
+            ID, with `{ error, similar: [{ id, what }] }`. Nothing is created.
+        '422': { description: Invalid body or boxId }
+
+  /api/xmas/admin/box-id:
+    get:
+      tags: [Xmas]
+      summary: The box ID rules, and what saving one would run into; changes nothing (admin)
+      operationId: checkXmasBoxId
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: boxId, in: query, schema: { type: string }, description: Left out, only the rules are returned }
+        - { name: giftId, in: query, schema: { type: integer }, description: The present being edited; its own box ID is left out }
+      responses:
+        '200':
+          description: "`similar` lists the IDs the one asked about is easy to misread as (in capitals)"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  allowed: { type: string }
+                  length: { type: integer }
+                  similar:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        what: { type: string, enum: [a gift tag, a clue tag, a box ID] }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '409': { description: Taken }
+        '422': { description: Blank, or not a box ID }
 
   /api/xmas/admin/gifts/{id}/tag:
     post:
@@ -8573,7 +8617,7 @@ paths:
         '404': { description: No such gift }
     patch:
       tags: [Xmas]
-      summary: Change a gift's recipient, note, paper, status or notes; omitted fields are kept, null clears (admin)
+      summary: Change a gift's recipient, note, paper, status, notes or box ID; omitted fields are kept, null clears (admin)
       operationId: updateXmasGift
       security:
         - cookieAuth: []
@@ -8590,6 +8634,12 @@ paths:
             schema:
               type: object
               properties:
+                boxId:
+                  type: string
+                  description: >-
+                    A new box ID, by the rules of creating one (POST /api/xmas/admin/gifts). Left out:
+                    unchanged; null or blank is 422. Everything tied to the present stays; the old ID is free.
+                allowSimilar: { type: boolean, description: Save a boxId that differs from an existing ID only by look-alikes }
                 recipient: { type: string, nullable: true, maxLength: 50 }
                 note: { type: string, nullable: true, maxLength: 200 }
                 paper: { type: string, nullable: true, maxLength: 100 }
@@ -8623,7 +8673,11 @@ paths:
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
         '404': { description: No such gift }
-        '422': { description: Invalid ID or body }
+        '409':
+          description: >-
+            boxId taken, or (without allowSimilar) easy to misread as another ID, with
+            `{ error, similar: [{ id, what }] }`. Nothing changes.
+        '422': { description: Invalid ID, body or boxId }
 
   /api/xmas/admin/gifts/{id}/unlocked:
     post:

@@ -14,7 +14,7 @@ A date on the xmas site SHALL begin at 6 AM by the US Eastern clock and run to 5
 - **THEN** the site is still on 2026-12-19, and the 2026-12-20 puzzles are closed until 6:00
 
 ### Requirement: App-owned public and box IDs
-A **public ID** goes in a tag's URL; a **box ID** is written on the gift by hand. The system SHALL generate every box ID, and every public ID the admin has not chosen (see "Chosen tag IDs"), at random and store it. Generated IDs SHALL be 4 characters from `abcdefghjkmnprstvwxyz348`, and every generated ID SHALL differ from every existing ID, chosen ones included, in at least 2 positions. Matching SHALL be case-insensitive, and box IDs SHALL be presented in capitals.
+A **public ID** goes in a tag's URL; a **box ID** is written on the gift by hand. The system SHALL generate at random and store every box ID and public ID the admin has not chosen (see "Chosen box IDs" and "Chosen tag IDs"). Generated IDs SHALL be 4 characters from `abcdefghjkmnprstvwxyz348`, and every generated ID SHALL differ from every existing ID, chosen ones included, in at least 2 positions. Matching SHALL be case-insensitive, and box IDs SHALL be presented in capitals.
 
 #### Scenario: One wrong character finds nothing
 - **WHEN** the admin looks up a box ID with one character wrong
@@ -30,6 +30,23 @@ The admin (session or API token) SHALL be able to make gift tags and clue tags w
 #### Scenario: A dashed ID in capitals
 - **WHEN** a gift tag `rudy-star-1` is made and `/g/RUDY-STAR-1` is opened
 - **THEN** it is that tag
+
+### Requirement: Chosen box IDs
+The admin (session or API token) SHALL be able to give a present's box ID, when creating it (`boxId` on `POST /api/xmas/admin/gifts`; left out, null or blank, one is generated) and afterwards (`boxId` on `PATCH /api/xmas/admin/gifts/:id`; left out, unchanged; null or blank, 422). A box ID is exactly 4 characters from `abcdefghjkmnprstvwxyz348`, trimmed, matched ignoring case, stored in lower case and shown in capitals; anything else is 422, naming the length or the characters not allowed and listing those that are. Nothing marks an ID as chosen. One that is exactly another present's box ID (retired ones too), a gift tag's or a clue tag's is 409, saying what has it; a present's own box ID is accepted.
+
+An ID that differs from a gift tag ID, clue tag ID or box ID (retired ones too, the present's own current box ID left out) only by look-alikes SHALL be warned of: two IDs of one length are too similar when every position is the same or one of the pairs B R, B 8, R 8, B 3, 3 8, S 8, P R, C G, E F, H N, M N, V W, V Y, X Y, K X, A 4. The API answers 409 with `{ error, similar: [{ id, what }] }` and saves nothing unless `allowSimilar` is true. This does not change the IDs the system generates.
+
+A changed box ID keeps everything tied to the present (tag, scans, clue, opened mark, open-after and open-together links); the old ID is free and finds nothing. Typed text that mentions it is not changed.
+
+The New gift form ("Leave blank for a random one") and a present's Edit form SHALL have a "Box ID" field with the allowed characters listed under it. A new gift with a too-similar ID asks "STAB is easy to misread as STAR (a box ID). Use it anyway?". Saving a changed box ID on Edit asks once, "Change box ID ABCD to WXYZ? Write the new ID on the box: the old one will stop working.", with any too-similar warning in the same question. No keeps the form as typed. An error shows the server's message and keeps what was typed. `GET /api/xmas/admin/box-id` gives the site the allowed characters and, saving nothing, the refusal or look-alikes of an ID. The JSON import takes no box ID.
+
+#### Scenario: A look-alike needs a yes
+- **WHEN** a box is STAR and the admin sets another to STAB
+- **THEN** nothing is saved until the admin allows it; STXB, like STAA beside STAX, saves without a warning
+
+#### Scenario: Change a box ID
+- **WHEN** the admin changes a present's box ID
+- **THEN** the present is found by the new ID, not the old, with its scans and clue
 
 ### Requirement: Admin-only tag batches and tag URLs
 The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, at most 200) and list all of them with their tag URLs `https://xmas.branam.us/g/<publicId>`, whether each is assigned and whether it is retired.
@@ -129,7 +146,7 @@ The admin SHALL be able to retire a gift and to un-retire it, with or without a 
 - **THEN** the server responds 403 and nothing changes
 
 ### Requirement: Assign a blank tag to a new gift
-The admin SHALL be able to check whether a scanned tag is blank, and bind a blank tag to a new gift. The gift gets a generated box ID, and an optional recipient name, description ("What it is", stored as `note`) and wrapping paper, each of which may be set later.
+The admin SHALL be able to check whether a scanned tag is blank, and bind a blank tag to a new gift. The gift gets a generated box ID unless one is chosen, and an optional recipient name, description ("What it is", stored as `note`) and wrapping paper, each of which may be set later.
 
 #### Scenario: New present
 - **WHEN** the admin creates a gift for a blank tag
@@ -140,7 +157,7 @@ The admin SHALL be able to check whether a scanned tag is blank, and bind a blan
 - **THEN** the server responds 409 and nothing changes
 
 ### Requirement: Gifts without a tag
-The admin SHALL be able to create a gift with no tag: what it is, an optional recipient, a status and notes. Every gift SHALL get its box ID when created and SHALL keep it. A gift with no tag SHALL have no public ID or URL. The admin SHALL be able to delete a gift, with its scans and its tag if it has one.
+The admin SHALL be able to create a gift with no tag: what it is, an optional recipient, a status and notes. Every gift SHALL get a box ID when created and SHALL keep it unless the admin changes it (see "Chosen box IDs"). A gift with no tag SHALL have no public ID or URL. The admin SHALL be able to delete a gift, with its scans and its tag if it has one.
 
 #### Scenario: One New gift button
 - **WHEN** the admin opens the Gifts page
@@ -258,7 +275,7 @@ Wherever the admin chooses a wrapping paper (the gift form and linking a tag to 
 - **THEN** it saves at once and shows "Saved" inline beside the drop-down for 10 seconds, as Status does; "No paper" clears it; a paper not in the list is shown as the first option, and a retired gift shows its paper as plain text
 
 ### Requirement: Admin list, reassignment and lookup
-The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper, status, notes and every scan (who and when), change or clear a gift's recipient, note, paper or notes, change its status, and find a gift by box ID in the Gifts list search (there is no separate Box ID look-up; a retired gift is found under Show retired). Reassignment SHALL NOT change either ID.
+The admin SHALL be able to list all gifts with box ID, public ID, recipient, note, paper, status, notes and every scan (who and when), change or clear a gift's recipient, note, paper or notes, change its status, and find a gift by box ID in the Gifts list search (there is no separate Box ID look-up; a retired gift is found under Show retired). Reassignment SHALL NOT change either ID; only the admin setting a box ID (see "Chosen box IDs") changes one.
 
 #### Scenario: Reassign
 - **WHEN** the admin changes a gift's recipient
