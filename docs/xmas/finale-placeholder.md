@@ -1,13 +1,15 @@
 # Finale: the placeholder story, loaded and played
 
-Draft 1 of the whole finale, to play through and change. It is for the preview
-or a throwaway instance, never production.
+Draft 1 of the whole finale, to play through and change. Agents load it on the
+preview or a throwaway instance only. The human alone loads production, with
+`--production` ([Production](#production)).
 
 ## Load it, or load it again
 
     EMAIL=preview@example.com PASSWORD=preview npx tsx scripts/xmas-finale/load.ts
 
 `--api` gives another server (default `http://localhost:3100`, the preview).
+`--tags` and the picture options ([Production](#production)) work here too.
 
 - The text is in `scripts/xmas-finale/draft.json`. Edit it and run again: the
   same five games are updated, found by title. Changing a message's title adds a
@@ -23,6 +25,69 @@ or a throwaway instance, never production.
 - The `rudy` and `fade` lines in the draft are Rudy's replies on the TV's story
   screens and his lines as the memory modules come out. What has been shown is
   in the log on the players' finale page.
+
+## Production
+
+Run by the human only, from the repo root on your own machine, with the code
+already pushed and deployed. Without `--production` the script refuses
+`*.branam.us`; with it, it refuses any other server, and writes nothing unless
+`--write` is given. It never puts a stand-in picture on production.
+
+The two real pictures are committed beside the script (`tv-power.svg`, the POWER
+score display, and `tv-pattern.svg`, the test pattern) and are used at width 100,
+so there is no file to restore or name. `--power-picture FILE --power-width N` and
+`--test-picture FILE --test-width N` override them.
+
+1. Back up production: Admin app (`admin.branam.us`) > Backups > run a timestamped
+   backup.
+2. Write the memory tags **first**: on `xmas.branam.us`, Admin > Write tags >
+   Clue tags. Take six tags that say "Not in a puzzle yet", one for each
+   module: tap Copy, write the NFC tag, tap Written, and note which address
+   is on which module (TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE).
+   The page hands out any unwritten clue tag, also one that already belongs to a
+   tag puzzle: don't use that one (the script refuses it). So do the dry run
+   **before the modules are glued or wrapped**. Once the finale is loaded, the
+   page never hands out these six again.
+3. Set the login, without putting the password in your shell history:
+
+       read -r "EMAIL?Admin email: "
+       read -rs "PASSWORD?Password: "; echo
+       export EMAIL PASSWORD
+
+4. Dry run. The six tags are the last part of each address (`/c/<tag>`), in the
+   order TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE, separated by commas:
+
+       TAGS=aaaa,bbbb,cccc,dddd,eeee,ffff
+       npx tsx scripts/xmas-finale/load.ts --production --api https://xmas.branam.us --tags $TAGS
+
+   It should say it would add five games and two pictures, list your tags beside
+   the right modules, and report both switches off. If it refuses a tag, write
+   another one for that module (step 2) and run this again.
+5. Write: the same command with `--write` added.
+6. Check: run the command of step 4 once more (it should say "would update" and
+   "picture kept"). On `xmas.branam.us`, Finale > Remote lists the five games and
+   the finale is off. Do not turn it on to check: the family would see it.
+   Then `unset EMAIL PASSWORD`.
+
+To change the text later, edit `draft.json` and run steps 3 to 5 again. A picture
+already there is never replaced by the script, also with the picture options.
+
+### Undo
+
+Delete the five games by the admin API (there is no page for it). With an admin
+API token (Admin app > Tokens) in `TOKEN`:
+
+    G=https://xmas.branam.us/api/xmas/admin/finale/games
+    curl -s -H "Authorization: Bearer $TOKEN" $G     # ids and titles
+    curl -X DELETE -H "Authorization: Bearer $TOKEN" $G/ID     # once for each of the five
+
+Delete only those titled "Rudy takes the screen", "ELF breaks in", "Repair the
+GIFTNET", "Rudy bargains" and "Memory modules". Their pictures go with them. A
+running game can't be deleted: press "Start everything over" on the Remote first.
+
+What stays behind: the six clue tags (in no puzzle, and marked written, so Write
+tags does not hand them out; use the same six to load again), the addresses on
+the NFC tags, and your login sessions. The switches were never touched.
 
 ## Play it
 
