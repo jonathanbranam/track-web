@@ -2,11 +2,14 @@
 id = "tw-uxhp"
 title = "Xmas TV: a bar at the bottom that fills until the next screen"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T23:35:15.565Z"
-updated_at = "2026-12-22T23:55:41.785828Z"
+updated_at = "2026-12-22T23:58:08.167941Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:tvboard",
+]
 priority = "low"
 priority_at = "2026-12-22T23:35:38.373954Z"
 ticket = "uxhp"

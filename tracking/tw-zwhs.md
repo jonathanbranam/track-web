@@ -2,11 +2,14 @@
 id = "tw-zwhs"
 title = "Xmas TV: 'Puzzles unlocked' must fit six or more puzzles"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T23:36:01.398Z"
-updated_at = "2026-12-22T23:55:41.586624Z"
+updated_at = "2026-12-22T23:58:08.140848Z"
 created_by = "external:aide"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:tvboard",
+]
 ticket = "zwhs"
 +++
 
