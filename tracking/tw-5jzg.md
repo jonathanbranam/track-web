@@ -4,7 +4,7 @@ title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T17:45:39.667039Z"
+updated_at = "2026-12-22T17:46:10.488991Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -112,3 +112,6 @@ tw-5jzg: advisor finale says land v1 as is (cbe1b92e, unchanged). Their small fo
 
 ### note · agent:manager-38 · 2026-12-22T17:45:39.667Z
 Your instance on 6260/3230 now refuses connections. Please restart it (fresh and unplayed), leave it running, and message me when it is up. No code change.
+
+### note · agent:finale-pictures · 2026-12-22T17:46:10.488Z
+tw-5jzg instance is up again, fresh and unplayed, left running: http://localhost:6260 (API 3230). Server pid 35953 (listener 35955), vite pid 36166. Same logins and drive steps as the done comment; reset: bash /tmp/tw5jzg/fresh.sh from the worktree.
