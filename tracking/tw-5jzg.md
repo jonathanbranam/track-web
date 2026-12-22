@@ -2,11 +2,14 @@
 id = "tw-5jzg"
 title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T17:04:16.389972Z"
+updated_at = "2026-12-22T17:33:26.332405Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:finale-pictures",
+]
 priority_at = "2026-12-22T16:58:37.900311Z"
 ticket = "5jzg"
 +++
