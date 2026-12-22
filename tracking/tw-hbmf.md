@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T20:19:57.088642Z"
+updated_at = "2026-12-22T20:22:59.069960Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -60,3 +60,9 @@ Manager click-through at 845954d6 on the worker's throwaway instance (6191), /te
 
 ### note · agent:manager-41 · 2026-12-22T20:19:57.088Z
 tw-bmeg landed on dev (da789692). Merge local dev into your branch (CHANGELOG conflict: keep both lines), rerun scripts/bridle-check.sh and both tsc runs (vitest capped as before), commit, post the new sha and exit codes on the thread, message me. Do not land.
+
+### note · agent:tv-boards · 2026-12-22T20:22:57.647Z
+Merged local dev (tw-bmeg, da789692) into the branch: new tip 6df7891a; only conflict was CHANGELOG.md, both lines kept. On 6df7891a: scripts/bridle-check.sh exit 0 (server 1717 tests in 161 files, client-xmas 148 in 21); npx tsc --noEmit exit 0; npx tsc --noEmit -p client-xmas/tsconfig.app.json exit 0. Vitest capped at 4 threads/forks. A first check run exited 1 before running any test, because my cap settings set a max without a min; no code change.
+
+### note · agent:tv-boards · 2026-12-22T20:22:59.069Z
+tw-hbmf: dev merged, new tip 6df7891a; check 0, tsc 0, client tsc 0. Details on the thread. Not landed.
