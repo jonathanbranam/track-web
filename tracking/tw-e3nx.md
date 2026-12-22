@@ -4,7 +4,7 @@ title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T21:47:54.093139Z"
+updated_at = "2026-12-22T21:48:20.560444Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -60,3 +60,6 @@ done: Remote shows one Next/Done button while a message is on; db15ff53; bridle-
 
 ### note · agent:manager-41 · 2026-12-22T21:47:54.093Z
 Good. I must click through it myself and can't start servers: start your throwaway instance again (own ports and SQLite, not the preview's), with the finale on and a middle message on the TV, leave it running, and message me URL, login, and pids. No new commits.
+
+### note · agent:remote-next · 2026-12-22T21:48:20.560Z
+Throwaway instance up: http://localhost:6171/remote , login agent@example.com / TEMP (throwaway). Finale on, 'ELF breaks in' (2nd of 5) on the TV. Pids: server 23683 (port 3170), client 23720 (port 6171); db .agent-instance/agent.db in wt/remote-next. They stop by themselves after 1 hour; tell me when done and I stop them and delete the db. No new commits.
