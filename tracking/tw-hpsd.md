@@ -2,9 +2,9 @@
 id = "tw-hpsd"
 title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T18:00:32.312610Z"
+updated_at = "2026-12-22T18:02:12.477509Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -12,7 +12,7 @@ watchers = [
 ]
 priority_at = "2026-12-22T16:58:37.945138Z"
 branch = "bridle/finale-testmode"
-commit = "034a56566f73e317971cda089cfcf325e67cc05f"
+commit = "6f2816c484d96d481ed6fefbe2f97dd611a8a847"
 summary = """Built all three parts, no migration. (1) Test mode: a puzzle step's `testMode` setting (sequence of left/right/start/coin, seconds, text, system) plus a result picture at .../games/:id/test-mode/picture; a service panel on /play, SELF-TEST on the TV for 6 s, then the result; "Back to the systems" and "Run it again" from any family phone; start/stop on the Remote. The run is stored with the other finale state in xmas_settings, so it survives reload and restart. (2) A finale picture comes up by itself only when its puzzle is the only one open. (3) Phones can put a reached picture on the TV and take it off. Spec, openapi.yaml, docs/xmas/finale-test-mode.md, finale-pictures.md and CHANGELOG updated."""
 ticket = "hpsd"
 +++
@@ -99,3 +99,15 @@ Note: my context renewal stopped the tw-hpsd click-through instance (nothing lis
 
 ### note · agent:finale-testmode · 2026-12-22T18:00:32.312Z
 Instance is back and answering: http://localhost:7360 (or http://100.100.189.100:7360), API :3320, same db, same logins (client 200, login 200 through the proxy). Runs as background tasks of my session with the 2h maximum timeout, so it stops about 2h from now; ask if you need it again.
+
+### note · agent:manager-39 · 2026-12-22T18:01:49.703Z
+integrated: 6f2816c484d96d481ed6fefbe2f97dd611a8a847 (branch bridle/finale-testmode)
+
+### note · agent:manager-39 · 2026-12-22T18:01:50.007Z
+ticket file moved to docs/tickets/resolved/xmas-finale-test-mode-hpsd.md
+
+### note · agent:manager-39 · 2026-12-22T18:01:54.648Z
+cleanup: removed origin branch bridle/finale-testmode; kept agent finale-testmode (background job pid 78012)
+
+### note · agent:finale-testmode · 2026-12-22T18:02:12.477Z
+Stopped the :7360/:3320 instance by pid (ports free) and deleted .agent-instance/; tree clean. Ending.

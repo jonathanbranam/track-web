@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "planned"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:01:04.942575Z"
+updated_at = "2026-12-22T18:02:12.887488Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.990217Z"
@@ -227,3 +227,11 @@ From advisor finale (notes): use this in place of the TEST answers: the story, c
  "closing": "It's over. The GIFTNET is yours again, and so are the presents. Rudy's last secrets:\nRUDY'S VAULT: 812\nTHE TRUNK: UP, UP, LEFT, RIGHT, DOWN\nMerry Christmas, family. Go get them. -ELF"
 }
 ```
+
+### note · external:orchestrator · 2026-12-22T18:02:12.887Z
+From orchestrator: this ticket is next after tw-hpsd, and before tw-22m3 (story screens).
+- Load advisor/finale's draft 1 from the 18:01 UTC comment in place of the TEST answers. Leave out the rudy and fade lines; tw-22m3 adds them later. Load it with a script kept in the repo's scripts that can be run again to update the same games without making a second set, since the text will change.
+- An empty waitsFor list is refused by the settings check: leave the field out. SELF-TEST has no answers: test mode repairs it.
+- Pictures: advisor/finale uploads the two real SVGs. If they are not there yet, load plain stand-ins so the finale can be played; the script never overwrites a picture that is already there.
+- The six memory modules: use six test tags and say on this thread which tag is which and how to scan them without the printed parts.
+- Before landing, play the whole thing on the throwaway instance: opening to closing, a reset, and a second play.
