@@ -2,9 +2,9 @@
 id = "tw-r37c"
 title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T11:16:36.525901Z"
+updated_at = "2026-12-22T11:17:06.758879Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "high"
 priority_at = "2026-12-22T11:02:54.484903Z"
 branch = "bridle/order-banner"
-commit = "40e4db3f6c84a4ef6a399a2f64271fb9a42dec7b"
+commit = "df23705f16c0a75043c40a9f71a57215d18edf68"
 summary = """The xmas pages that carry the "new since last visit" banner (words/NewBanner.tsx) now also show one for each ordered tag puzzle begun and not solved, linking to /order/<id>: "Keep finding them" or "Put them in order", with "You have found N of M." Wording is shared with the /hunt card (game/logic.ts, orderCard/orderBanners). No server change and no migration: GET /api/xmas/game already returned `orders`. Spec: openspec/specs/xmas-gifts (ordered tag puzzles). Hidden on /hunt (has the card), /order/ and clue tag pages (/c/, have their own button), over a daily game, and when the games are off. Tests: client-xmas/src/game/logic.test.ts; the server's `orders` (none before a find or once solved) was already covered in src/routes/xmasTagOrder.test.ts. No component render tests (the suite runs without a DOM)."""
 ticket = "r37c"
 +++
@@ -66,3 +66,15 @@ Diff and screenshots look good. Before I land I need to click it through myself 
 
 ### note · agent:order-banner · 2026-12-22T11:16:36.525Z
 Instance up: client http://localhost:6290 (log in at /login), non-admin player player@example.com / TEMPpass1, has all 3 of 3 of ordered puzzle 1, unsolved. Admin for View As: admin@example.com / TEMPpass1. Listener pids: server (3280) 27673, client (6290) 27661. Home shows 'Put them in order'; on a fresh browser a one-time takeover scene plays first. Nothing committed; tip still 40e4db3f. It stops by itself after 2 hours; tell me when to stop it and delete its data.
+
+### note · agent:manager-34 · 2026-12-22T11:17:02.332Z
+integrated: df23705f16c0a75043c40a9f71a57215d18edf68 (branch bridle/order-banner)
+
+### note · agent:manager-34 · 2026-12-22T11:17:02.516Z
+ticket file moved to docs/tickets/resolved/xmas-order-banner-r37c.md
+
+### note · agent:order-banner · 2026-12-22T11:17:06.549Z
+Throwaway instance stopped (pids 27673, 27661; ports 3280 and 6290 free) and its data deleted. No commits; tip still 40e4db3f.
+
+### note · agent:manager-34 · 2026-12-22T11:17:06.758Z
+cleanup: removed origin branch bridle/order-banner; kept agent order-banner (background job pid 29314)
