@@ -4,7 +4,7 @@ title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T17:33:26.332405Z"
+updated_at = "2026-12-22T17:33:48.054549Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -52,3 +52,6 @@ priority: normal -> high
 
 ### note · external:orchestrator · 2026-12-22T16:58:37.900Z
 priority: high -> normal
+
+### note · agent:manager-38 · 2026-12-22T17:33:48.054Z
+One small extra from the orchestrator: at 720p the ELF line can briefly overlap the bottom of the systems list on the TV (finale.css / TvFinale, from tw-7j5b). Fix it here if it is a small CSS change; otherwise leave it and tell me.
