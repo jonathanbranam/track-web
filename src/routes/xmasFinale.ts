@@ -111,6 +111,18 @@ export function solveFinaleGame(xmasRepo: IXmasRepository, game: XmasFinaleGame)
   restoreProgress(xmasRepo)
 }
 
+/** Runs the test mode. A first run that solves the step's last puzzle solves the game, with the test still on the TV. */
+export function runTest(xmasRepo: IXmasRepository, game: XmasFinaleGame, userId: number) {
+  const { finale } = xmasRepo
+  startTest(finale, (g) => playContext(xmasRepo, g), game, userId)
+  if (!testModeOf(game)!.solves || game.run!.status !== 'running') return
+  if (!puzzleState(playContext(xmasRepo, game)).puzzles.every((p) => p.solved)) return
+  // Solving ends whatever test is up: put this one back.
+  const run = finale.testRun()
+  solveFinaleGame(xmasRepo, game)
+  finale.setTestRun(run)
+}
+
 /** A picture as a response. Opened by its address, an SVG can still run nothing. */
 export function sendPicture(c: Context<AppEnv>, picture: Picture) {
   return c.body(Buffer.from(picture.data, 'base64'), 200, {
@@ -450,7 +462,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
           finale.setTestRun(null)
           hidePicture(finale)
         }
-      } else if (!up) startTest(finale, contextOf, game, c.get('userId'))
+      } else if (!up) runTest(xmasRepo, game, c.get('userId'))
     })
   )
 

@@ -1792,6 +1792,15 @@ or starting a game, the status board, the finale switch and starting everything
 over end it.
 
 Its system, if named, SHALL be FAULT until the test is first run, then OK.
+
+Instead of a system, a test mode MAY name a puzzle of its step to solve
+(`solves`). It SHALL be refused when there is no such puzzle, the puzzle has
+answers or a tag, or a system is named too. The panel SHALL be there only from
+when that puzzle is open, and stay; before that a sequence SHALL be refused
+without saying whether it was right. The first run SHALL solve the puzzle, by
+the player who ran it, and the test SHALL stay on the TV, also when that solves
+the step. Later runs change nothing. The puzzle solved from the Remote SHALL
+leave the panel usable.
 Neither the sequence nor the result SHALL be sent to a TV or player before it is
 entered.
 
@@ -1802,6 +1811,10 @@ entered.
 #### Scenario: Not yet
 - **WHEN** the self-test is still running and the Terminal's pass asks for the result's picture
 - **THEN** it is refused
+
+#### Scenario: The test solves a puzzle
+- **WHEN** a player enters the sequence while the puzzle the test solves is open
+- **THEN** that puzzle is solved by them, what waits on it opens, and the test is on the TV
 
 #### Scenario: Run again after solving
 - **WHEN** the step is solved and the sequence is entered

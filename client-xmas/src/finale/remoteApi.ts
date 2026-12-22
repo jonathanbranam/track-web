@@ -54,7 +54,7 @@ export interface RemoteView {
       waiting: string[]
       solved: boolean
       by: string | null
-      solve: 'answer' | 'scan' | 'remote'
+      solve: 'answer' | 'scan' | 'test' | 'remote'
       clue: string
       hints: string[]
       nextHint: string | null

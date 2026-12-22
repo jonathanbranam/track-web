@@ -8,11 +8,11 @@ import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
 import { hidePicture, picturesOf, reachedPictures, showPicture, shownPicture } from '../utils/xmasPictures'
-import { TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, rightSequence, startTest, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
+import { TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
-import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, solveFinaleGame } from './xmasFinale'
+import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, runTest, solveFinaleGame } from './xmasFinale'
 
 const scanSchema = z.object({ publicId: z.string().trim().toLowerCase().min(1).max(20) }).strict()
 
@@ -256,7 +256,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       const game = testGame(finale)
       if (!game) return c.notFound()
       const up = testRun(finale)
-      const start = () => startTest(finale, (g) => playContext(xmasRepo, g), game, userId)
+      const start = () => runTest(xmasRepo, game, userId)
       let wrong = false
       if ('off' in body) {
         if (up) {

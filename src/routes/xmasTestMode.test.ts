@@ -159,6 +159,60 @@ describe("the finale's test mode", () => {
     expect((await send('POST', `${ADMIN}/test`, { on: true }, sam)).status).toBe(403)
   })
 
+  it('solves a puzzle, from when that puzzle is open, on the first run', async () => {
+    const settings = {
+      puzzles: [
+        { symbol: 'star', answers: ['pie'] },
+        { symbol: 'stocking', system: 'SELF-TEST', waitsFor: ['star'], gives: 'IT RUNS' },
+        { symbol: 'bell', answers: ['cake'], waitsFor: ['stocking'], clue: 'LOOK' },
+      ],
+      testMode: { sequence: SEQUENCE, seconds: 60, solves: 'stocking' },
+    }
+    const id = ((await json('POST', GAMES, { kind: 'puzzle', title: 'Room', settings })) as any).game.id
+    await start(id)
+    expect(await panel()).toBeUndefined()
+    // Refused alike, right or wrong.
+    for (const pressed of [SEQUENCE, ['coin']]) expect((await send('POST', '/api/xmas/play/test', { pressed }, sam)).status).toBe(404)
+    await answer('star:pie')
+    expect(await panel()).toEqual({ up: false })
+    await press({ pressed: SEQUENCE }, kit)
+    expect(tv().screen).toBe('test')
+    const solved = (await view()).puzzles
+    expect(solved[1]).toMatchObject({ solved: true, by: 'Kit', gives: 'IT RUNS' })
+    expect(solved[2]).toMatchObject({ clue: 'LOOK' })
+    expect(await system()).toMatchObject({ ok: true })
+    expect((await json('GET', ADMIN)).games[0].systems).toEqual(['SELF-TEST'])
+    later(SELF_TEST_MS + 60_000)
+    await press({ pressed: SEQUENCE })
+    expect((await view()).puzzles[1].by).toBe('Kit')
+  })
+
+  it('keeps the test on the TV when it solves the last puzzle, and the panel after the Remote solved it', async () => {
+    const room = async () => {
+      const settings = { puzzles: [{ symbol: 'stocking', system: 'SELF-TEST' }], testMode: { sequence: SEQUENCE, solves: 'stocking' } }
+      return ((await json('POST', GAMES, { kind: 'puzzle', title: 'Room', settings })) as any).game.id as number
+    }
+    const id = await room()
+    await start(id)
+    await press({ pressed: SEQUENCE })
+    expect(tv()).toEqual({ screen: 'test', phase: 'running' })
+    expect((await json('GET', '/api/xmas/play', undefined, sam)).solved).toBe(true)
+    await send('POST', `${GAMES}/${id}/start`)
+    await send('POST', `${GAMES}/${id}/start-now`)
+    await send('POST', `${GAMES}/${id}/mark`, { puzzle: 'stocking' })
+    expect((await json('GET', '/api/xmas/play', undefined, sam)).solved).toBe(true)
+    await press({ pressed: SEQUENCE })
+    expect(tv().screen).toBe('test')
+  })
+
+  it('refuses solves on a puzzle it cannot solve', async () => {
+    const puzzles = [{ symbol: 'star', answers: ['pie'] }, { symbol: 'bell' }]
+    for (const testMode of [{ solves: 'tree' }, { solves: 'star' }, { solves: 'bell', system: 'X' }]) {
+      const settings = { puzzles, testMode: { sequence: SEQUENCE, ...testMode } }
+      expect((await send('POST', GAMES, { kind: 'puzzle', title: 'Room', settings })).status).toBe(422)
+    }
+  })
+
   it('shows a picture result, served only while it is up, also after the puzzle is solved', async () => {
     const id = await room()
     const result = `${GAMES}/${id}/test-mode/picture`

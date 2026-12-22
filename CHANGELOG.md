@@ -4,6 +4,8 @@
 
 ### Added
 
+- Xmas finale (tw-6a6f): a script loads the draft 1 story with placeholder answers, stand-in pictures and six memory test tags, to play through on the preview, and updates it on a re-run (docs/xmas/finale-placeholder.md).
+- Xmas finale (tw-6a6f): a test mode can solve a puzzle of its step (`solves`): the service panel comes with that puzzle, and the first run solves it (docs/xmas/finale-test-mode.md). No migration.
 - Xmas finale (tw-hpsd): test mode. A service panel on the family's phones; the right button sequence makes the TV run a self-test and show a result (picture or words) for a set time, as often as they like. Set up in a puzzle step's settings. No migration.
 - Xmas finale (tw-hpsd): a picture comes up on the TV by itself only when its puzzle is the only one open, and any family player can put a reached picture on the TV, or go back to the systems, from their phone.
 

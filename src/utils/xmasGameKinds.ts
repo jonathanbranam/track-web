@@ -166,8 +166,22 @@ const testMode = z
     seconds: z.number().int().min(10).max(3600).optional(),
     text: z.string().trim().max(500).optional(),
     system: system.optional(),
+    solves: z.enum(PUZZLE_SYMBOLS).optional(),
   })
   .strict()
+
+/** The puzzle the test solves can be solved no other way, and names the system itself. */
+function checkSolves(
+  { puzzles, testMode }: { puzzles: { symbol: string; answers?: string[]; tag?: string }[]; testMode?: { solves?: string; system?: string } },
+  ctx: z.RefinementCtx
+) {
+  if (!testMode?.solves) return
+  const issue = (message: string) => ctx.addIssue({ code: 'custom', path: ['testMode', 'solves'], message })
+  const solved = puzzles.find((p) => p.symbol === testMode.solves)
+  if (!solved) return issue('must name a puzzle of this step')
+  if (solved.answers || solved.tag) issue('must name a puzzle with no answers or tag')
+  if (testMode.system) issue('takes solves or system, not both')
+}
 
 const puzzle = (knownTag: (publicId: string) => boolean) =>
   z
@@ -205,6 +219,7 @@ const puzzle = (knownTag: (publicId: string) => boolean) =>
       testMode: testMode.optional(),
     })
     .strict()
+    .superRefine(checkSolves)
 
 type Schema = z.ZodType<Record<string, unknown>, z.ZodTypeDef, unknown>
 

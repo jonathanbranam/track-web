@@ -162,7 +162,7 @@ function FirstControls({ first, running, start, hint, skip, disabled }: {
   )
 }
 
-const SOLVE_BY = { answer: 'a typed answer', scan: 'a scan', remote: 'your button' }
+const SOLVE_BY = { answer: 'a typed answer', scan: 'a scan', test: 'the service panel', remote: 'your button' }
 
 // A puzzle step: each puzzle, and every answer tried.
 function PuzzleControls({ puzzle, running, solve, hint, disabled }: {

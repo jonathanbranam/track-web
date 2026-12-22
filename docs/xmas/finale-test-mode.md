@@ -14,6 +14,13 @@ replaced whole on `PUT`, so send them with the puzzles:
       "system": "DIAGNOSTICS"
     }
 
+Or, instead of `system`, `"solves": "stocking"`: the symbol of a puzzle of the
+same step that has no `answers` or `tag` (give the system, clue, `gives` and
+`waitsFor` on the puzzle). The panel is then there from when that puzzle is open,
+and stays; before that the server refuses any sequence alike. The first run
+solves the puzzle, by whoever ran it, and the test stays on the TV even when that
+solves the step. After the Remote's "They solved it" the panel still works.
+
 The result picture, under the size rule in [[docs/xmas/finale-pictures]]:
 
     curl -X PUT -H "Authorization: Bearer $TOKEN" \

@@ -5,6 +5,9 @@
 // The sequence and the result never leave the server before it is entered.
 import type { IXmasFinaleRepository, XmasFinaleGame } from '../repositories/interfaces'
 import { gettingReady, type PlayContext } from './xmasFinaleKinds'
+import { TEST_RAN, puzzleOpen, type PuzzleSymbol } from './xmasPuzzleStep'
+
+export { TEST_RAN }
 
 export const TEST_BUTTONS = ['left', 'right', 'start', 'coin'] as const
 export type TestButton = (typeof TEST_BUTTONS)[number]
@@ -13,8 +16,6 @@ export const TEST_PICTURE = 'test-mode'
 /** How long SELF-TEST RUNNING shows before the result. */
 export const SELF_TEST_MS = 6_000
 export const TEST_SECONDS = 300
-/** What running the test is recorded as, once, in the game's actions. */
-export const TEST_RAN = 'test:ran'
 
 export interface TestMode {
   sequence: TestButton[]
@@ -24,6 +25,8 @@ export interface TestMode {
   text?: string
   /** The system on the TV's list that the first run repairs. */
   system?: string
+  /** A puzzle of the step, with no answers or tag, that the first run solves. Instead of `system`. */
+  solves?: PuzzleSymbol
 }
 
 export interface TestRun {
@@ -36,10 +39,16 @@ export const testModeOf = (game: XmasFinaleGame) =>
 
 const reached = (game: XmasFinaleGame) => !!game.run && game.run.status !== 'skipped' && !gettingReady(game)
 
+// With `solves`, the panel comes with that puzzle.
+function available(finale: IXmasFinaleRepository, game: XmasFinaleGame) {
+  const mode = testModeOf(game)
+  return !!mode && reached(game) && (!mode.solves || puzzleOpen(game, finale.listActions(game.id), mode.solves))
+}
+
 /** The game whose test mode the family has now, or null. */
 export function testGame(finale: IXmasFinaleRepository): XmasFinaleGame | null {
   if (!finale.isOn()) return null
-  return finale.listGames().find((g) => testModeOf(g) && reached(g)) ?? null
+  return finale.listGames().find((g) => available(finale, g)) ?? null
 }
 
 /** The test on the TV now, or null. It ends by itself; nothing runs on a timer. */

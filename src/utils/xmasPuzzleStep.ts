@@ -4,7 +4,7 @@
 // Remote. The run stays at step 0; everything done is an action of its own. The
 // TV and phones are built field by field: an answer, a tag, a hint not yet shown
 // and what an unsolved puzzle gives never leave the server.
-import type { XmasFinaleAction } from '../repositories/interfaces'
+import type { XmasFinaleAction, XmasFinaleGame } from '../repositories/interfaces'
 import type { FinaleKind, PlayContext } from './xmasFinaleKinds'
 import { normalizeAnswer } from './xmasGame'
 import { FINALE_WAITS, waitEndsAt, waitTimes } from './xmasWait'
@@ -36,6 +36,8 @@ const SCAN = 'scan:'
 /** Marked solved from the Remote. */
 export const SOLVED = 'done:'
 export const PUZZLE_HINT = 'hint:'
+/** What running the test mode is recorded as, once. It solves the puzzle the test mode names. */
+export const TEST_RAN = 'test:ran'
 
 const puzzlesOf = (ctx: PlayContext) => (ctx.game.settings as unknown as { puzzles: Puzzle[] }).puzzles
 
@@ -62,20 +64,32 @@ function triesOf(ctx: PlayContext) {
   })
 }
 
+/** The action that solved this puzzle, if one did. */
+function solverOf(game: XmasFinaleGame, all: XmasFinaleAction[], puzzle: Puzzle) {
+  const byTest = (game.settings as { testMode?: { solves?: string } }).testMode?.solves === puzzle.symbol
+  return all.find((a) => {
+    if (a.value === SOLVED + puzzle.symbol || a.value === SCAN + puzzle.symbol || (byTest && a.value === TEST_RAN)) return true
+    const typed = parseTry(a.value)
+    return typed?.symbol === puzzle.symbol && isRight(puzzle, typed.answer)
+  })
+}
+
+/** Whether this puzzle is solved, or waits on nothing unsolved. */
+export function puzzleOpen(game: XmasFinaleGame, all: XmasFinaleAction[], symbol: string): boolean {
+  const puzzles = (game.settings as unknown as { puzzles: Puzzle[] }).puzzles
+  if (game.run?.status === 'solved') return true
+  const solved = (s: string) => puzzles.some((p) => p.symbol === s && solverOf(game, all, p))
+  return solved(symbol) || (puzzles.find((p) => p.symbol === symbol)?.waitsFor ?? []).every(solved)
+}
+
 export function puzzleState(ctx: PlayContext) {
   const tries = triesOf(ctx)
   // Finished from the Remote, every puzzle is solved however far they got.
   const finished = ctx.game.run?.status === 'solved'
-  const solverOf = (puzzle: Puzzle) =>
-    ctx.all.find((a: XmasFinaleAction) => {
-      if (a.value === SOLVED + puzzle.symbol || a.value === SCAN + puzzle.symbol) return true
-      const typed = parseTry(a.value)
-      return typed?.symbol === puzzle.symbol && isRight(puzzle, typed.answer)
-    })
-  const done = new Set(puzzlesOf(ctx).filter((p) => finished || solverOf(p)).map((p) => p.symbol))
+  const done = new Set(puzzlesOf(ctx).filter((p) => finished || solverOf(ctx.game, ctx.all, p)).map((p) => p.symbol))
   const puzzles = puzzlesOf(ctx).map((puzzle) => {
     const { symbol } = puzzle
-    const solver = solverOf(puzzle)
+    const solver = solverOf(ctx.game, ctx.all, puzzle)
     /** What it still waits on; empty once it is solved or open. */
     const waiting = done.has(symbol) ? [] : (puzzle.waitsFor ?? []).filter((s) => !done.has(s))
     const shown = ctx.all.filter((a) => a.value === PUZZLE_HINT + symbol).length
@@ -122,7 +136,13 @@ export function puzzleRemote(ctx: PlayContext) {
       waiting,
       solved,
       by,
-      solve: puzzle.answers ? ('answer' as const) : puzzle.tag ? ('scan' as const) : ('remote' as const),
+      solve: puzzle.answers
+        ? ('answer' as const)
+        : puzzle.tag
+          ? ('scan' as const)
+          : (ctx.game.settings as { testMode?: { solves?: string } }).testMode?.solves === symbol
+            ? ('test' as const)
+            : ('remote' as const),
       clue: puzzle.clue ?? '',
       hints,
       nextHint: waiting.length ? null : (puzzle.hints?.[hints.length] ?? null),
