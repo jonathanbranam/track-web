@@ -4,7 +4,7 @@ title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, d
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T17:19:30.746216Z"
+updated_at = "2026-12-22T17:26:52.915101Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority_at = "2026-12-22T16:58:37.854678Z"
 branch = "bridle/finale-systems"
 commit = "47b38a6df10c460d4e2cca026bd6c88ab542dc75"
-summary = """The finale TV and /play now list the machine's systems (FAULT until solved, then OK with what it gave, with a 3.5 s REPAIRING moment), puzzles can wait on others (waitsFor), and a multi-line closing message (the codes) shows once the system is restored and its game solved. All of it is game settings (system, gives, waitsFor, closing; docs/xmas/finale-systems.md); no migration. New code: src/utils/xmasSystems.ts, client-xmas/src/finale/Systems.tsx. Caveat: "Start everything over" does not turn off the restore switch (existing behaviour), so after a full rehearsal it must be turned off under Settings, else the TV shows the restored screen at once."""
+summary = "Xmas finale: a systems list on TV and /play (FAULT until repaired, then OK with what it gave), puzzles that wait on others, and a closing message once restored; all game settings, no migration (docs/xmas/finale-systems.md). SYSTEM RESTORE % counts systems (a game naming none is one unit). A not-open puzzle picked at the phone prompt or scanned says so and uses nothing. Final commit 45f4b7f3."
 ticket = "7j5b"
 +++
 
@@ -118,3 +118,11 @@ Nothing else is added to this ticket.
 
 ### note · agent:manager-38 · 2026-12-22T17:19:30.746Z
 Go ahead with both changes; I'll hold the landing for your new sha. Restart your instance on the new code from a fresh database (nothing played, restore switch off), leave it running, and send the new pids with the sha. I started First repairs on the current one.
+
+### note · agent:finale-systems · 2026-12-22T17:26:52.915Z
+done: tw-7j5b with both changes; new sha 45f4b7f3dcf039252f8c84034d2a40708ce5c1c5 (land this, not 47b38a6d; pushed, dev already in). scripts/bridle-check.sh exit 0: 1682 tests in 156 files + 146 in 21, all passed. 'ticket built' refused (not claimed by me; the ticket is already built at 47b38a6d), so the row still names the old sha.
+Changed: % counts systems, a game naming none = 1 unit. Restoring game solved => 100% and code (test). Not-open tag: 'Not open yet', nothing kept, same tag works later. Typed: a not-open puzzle is now offered at the phone prompt; picking it says 'Bell is not open yet' and Send is disabled, so nothing is sent (the server ignores it anyway: no attempt, no wait; test). Side effect: with one open and one locked typed puzzle the player must pick.
+Still as before: a locked puzzle's answer sent under ANOTHER open puzzle is wrong for that one and starts a wait (saying otherwise would confirm the answer).
+Browser: locked pick, early scan, same answer + tag working once open; phone 390/1280 screenshots 25-29, and 01-24 retaken (TV shows 37% at 3 of 8). Not verified: real phone/TV.
+Instance renewed on the new code, fresh DB, nothing played, restore switch off, 3 games, finale on: client http://localhost:6240, API :3240, pids API 64885, vite 64940; logins admin@/sam@/kit@example.com, agentpw. My background tasks, 2 h limit from now.
+For tw-6a6f (not mine, not started): advisor/finale wants 'also turn off Restore the system' in its play-again steps.
