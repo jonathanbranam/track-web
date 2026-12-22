@@ -2,9 +2,9 @@
 id = "tw-wzg6"
 title = "Xmas: make gift and clue tags with our own IDs"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T14:13:13.772Z"
-updated_at = "2026-12-22T14:15:15.635012Z"
+updated_at = "2026-12-22T14:21:25.313505Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T14:13:43.825256Z"
