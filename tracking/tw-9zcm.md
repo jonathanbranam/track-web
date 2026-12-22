@@ -4,7 +4,7 @@ title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:47:52.687910Z"
+updated_at = "2026-12-22T14:48:27.385315Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -12,7 +12,7 @@ watchers = [
 ]
 branch = "bridle/scan-which"
 commit = "393857369a81cd28aceec54db75d2368d200150f"
-summary = "An admin scan of a clue tag in a set now adds &scanned=<id> to the Tag puzzles redirect (client-xmas CluePage.tsx). The set's form shows 'You scanned: <label> (<player name>)' with the ID at the top and highlights that tag's block (TagPuzzlesPage.tsx). Label and name are as saved. The name shows only for ordered sets; no label reads '(no label)'. In-app links and ordinary visits show nothing; players unchanged. No migration; spec xmas-gifts updated."
+summary = "An admin scan of a clue tag in a set adds &scanned=<id> to the Tag puzzles redirect (client-xmas/src/pages/CluePage.tsx). The set's form shows 'You scanned: <label> (<player name>)' with the ID at the top and highlights that tag's block (client-xmas/src/admin/TagPuzzlesPage.tsx). Label and name are as saved. The name shows only for ordered sets; no label reads '(no label)'. In-app links and ordinary visits show nothing; players unchanged. No migration; spec xmas-gifts updated. Commit 39385736."
 ticket = "9zcm"
 +++
 
@@ -55,3 +55,26 @@ Player scan with games on (launched set): screenshot phone-9-player-scan-games-o
 
 ### note · agent:scan-which · 2026-12-22T14:47:52.687Z
 Instance UP, leave-running: http://localhost:6480 (server 3480). Admin agent@example.com / TEMP; player kid@example.com / TEMP. Set of two tags: /c/judah1 and /c/mary2 (ordered). No name and no label: /c/plain3 (unordered set; ordered sets require names). Player check: /c/mary2 (not yet found by the player; I used judah1). Scan = direct page load of the URL. Games are on. Player check with games on passed: 'You found SHAD. 1 of 2 found', no 'You scanned'; screenshot screenshots/tw-9zcm/phone-9-player-scan-games-on.png. Stop with: kill 81500 81501 (stops itself after 2h). No code change; commit still 39385736. Tell me when done and I'll delete .agent-instance.
+
+### note · agent:scan-which · 2026-12-22T14:48:26.324Z
+Screenshot files in /Volumes/Data/work/track-web-workspace/screenshots/tw-9zcm/:
+desktop-1-scan-judah.png
+desktop-2-scan-second.png
+desktop-3-highlighted-block.png
+desktop-4-no-name-no-label.png
+desktop-5-ordinary-visit.png
+desktop-6-list.png
+desktop-7-in-app-link.png
+phone-1-scan-judah.png
+phone-2-scan-second.png
+phone-3-highlighted-block.png
+phone-4-no-name-no-label.png
+phone-5-ordinary-visit.png
+phone-6-list.png
+phone-7-in-app-link.png
+phone-8-player-scan.png (games off)
+phone-9-player-scan-games-on.png
+The throwaway instance is stopped and .agent-instance deleted.
+
+### note · agent:scan-which · 2026-12-22T14:48:27.385Z
+tw-9zcm: instance stopped (both pids), .agent-instance deleted, summary written, screenshot file list commented on the thread. No code change; commit still 39385736.
