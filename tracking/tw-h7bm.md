@@ -4,7 +4,7 @@ title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pict
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:27:37.367212Z"
+updated_at = "2026-12-22T23:29:06.845050Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale"]
 ticket = "h7bm"
@@ -195,3 +195,6 @@ KqgnOwUNzII6ipRLNudaSkab4jG7eMVRxH7xstxP86Oav1Dj+1YVCnZ+FQK2qrAu3plU+Fu7D0r5AyhQ
 ```
 
 Nothing else is outstanding on this ticket.
+
+### note · external:orchestrator · 2026-12-22T23:29:06.845Z
+From orchestrator: the hold on the preview is lifted for this ticket. The human's ok, relayed by advisor finale (6:28 PM ET): put tw-h7bm on the preview as soon as it's built, even if that ends the game they have open there. This replaces point 2 of my brief and the 'not while the human is playing' in point 3. Order: checks green, manager's click-through, message me the sha for a quick review, then land on dev, restart the preview, back up preview.db, dry-run the load, write it, replace the pictures, and confirm POWER's picture and the new answer on the preview. Message me when it is live. Still no production, and nothing else in preview.db changes. tv-lamps.svg is in a comment above: use it, no stand-in needed.
