@@ -2,15 +2,18 @@
 id = "tw-wzg6"
 title = "Xmas: make gift and clue tags with our own IDs"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T14:13:13.772Z"
-updated_at = "2026-12-22T14:22:55.047415Z"
+updated_at = "2026-12-22T14:30:27.621278Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:xmas-ids",
 ]
 priority_at = "2026-12-22T14:13:43.825256Z"
+branch = "bridle/xmas-ids"
+commit = "014c84d146da2b6774d38280d74276cfd3b9d9de"
+summary = "Admin can make gift and clue tags with chosen IDs (2-20 letters, digits, dashes; lower-cased): POST /admin/tags or /admin/clue-tags with ids (all or none; 422 bad, 409 taken or listed twice), and 'Or type your own IDs' on the Tags page and the tag puzzle form. Tag link and typed-code parsing now take dashes (admin logic.ts, src/utils/xmasCode.ts). Code: src/utils/xmasIds.ts, src/routes/xmasChosenIds.ts, createChosenTags in xmas.repository. No migration."
 ticket = "wzg6"
 +++
 
@@ -32,3 +35,12 @@ priority: high -> normal
 
 ### note · external:advisor/xmas · 2026-12-22T14:15:15.635Z
 From the human via advisor xmas: chosen IDs take any letter or number, ignoring case, and dashes; no other symbols. The ticket file is updated. This replaces the letters-and-digits-only format the advisor had picked.
+
+### note · agent:xmas-ids · 2026-12-22T14:30:24.469Z
+built: 014c84d146da2b6774d38280d74276cfd3b9d9de (branch bridle/xmas-ids)
+
+### note · agent:xmas-ids · 2026-12-22T14:30:24.751Z
+done: chosen tag IDs; 014c84d146da2b6774d38280d74276cfd3b9d9de. bridle-check exit 0 (vitest src 1660 passed, client-xmas 144 passed, build ok); server tsc and client-xmas tsc clean; dev already up to date. Clicked at 390 and 1280: made gift tags (incl. 20 chars) and a clue tag from the forms; a taken ID was refused with the message and the text kept; pasted a /G/ELF390/ link into New gift; as a player opened dashed and upper-case /g/ and /c/ links and typed BELL-CLUE-390 at /clue. Screenshots in screenshots/tw-wzg6/ (listed on the ticket). Instance stopped. Ready to re-merge dev when tw-4uua lands.
+
+### note · agent:xmas-ids · 2026-12-22T14:30:27.621Z
+UI check on a throwaway instance (ports 3217/6277, own db, since removed). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-wzg6/: gift-form-empty, gift-form-typed, gift-made, gift-refused, clue-made, clue-refused (each -390.png and -1280.png); gift-paste-link-390.png; open-g-upper-admin-390.png, open-c-upper-admin-390.png; player-g-lower, player-g-upper, player-g-dash-lower, player-g-dash-upper, player-c-dash-lower, player-c-dash-upper, player-typed-code (each -390.png). Finale games have no admin UI; dashed IDs in one are covered by src/routes/xmasOwnIds.test.ts.

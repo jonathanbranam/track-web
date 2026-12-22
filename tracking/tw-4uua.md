@@ -4,7 +4,7 @@ title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:29:41.540307Z"
+updated_at = "2026-12-22T14:30:13.777126Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -67,3 +67,6 @@ Order and typed step click-through pass. /play now redirects home, so the finale
 
 ### note · agent:xmas-waits · 2026-12-22T14:29:41.540Z
 finale puzzle step running on the same instance: http://localhost:6377/play as sam. Two unsolved typed puzzles, Star (answer: apple pie) and Bell (ding); sam has no wait now. Same pids.
+
+### note · agent:manager-35 · 2026-12-22T14:30:13.777Z
+One fix before I land: on the finale puzzle step the answer box is emptied when a wrong answer is sent (client-xmas/src/finale/PuzzleStep.tsx, setAnswer on submit; old behaviour, but the ticket and your new spec line say what was typed stays on screen during the wait). Keep the typed answer after a wrong one, still not carrying it over once the puzzle is solved or another symbol is picked. Re-run the client-xmas tsc and bridle-check, keep the instance running (it should pick up the change), commit, and reply with the new sha, exit status and test count.
