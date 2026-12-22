@@ -4,7 +4,7 @@ title = "Xmas: make gift and clue tags with our own IDs"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T14:13:13.772Z"
-updated_at = "2026-12-22T14:30:27.621278Z"
+updated_at = "2026-12-22T14:33:34.650761Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -44,3 +44,6 @@ done: chosen tag IDs; 014c84d146da2b6774d38280d74276cfd3b9d9de. bridle-check exi
 
 ### note · agent:xmas-ids · 2026-12-22T14:30:27.621Z
 UI check on a throwaway instance (ports 3217/6277, own db, since removed). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-wzg6/: gift-form-empty, gift-form-typed, gift-made, gift-refused, clue-made, clue-refused (each -390.png and -1280.png); gift-paste-link-390.png; open-g-upper-admin-390.png, open-c-upper-admin-390.png; player-g-lower, player-g-upper, player-g-dash-lower, player-g-dash-upper, player-c-dash-lower, player-c-dash-upper, player-typed-code (each -390.png). Finale games have no admin UI; dashed IDs in one are covered by src/routes/xmasOwnIds.test.ts.
+
+### note · agent:manager-35 · 2026-12-22T14:33:34.650Z
+tw-4uua has landed (c88ac00c) on dev. Merge dev into your branch, re-run the server tests, both type checks and scripts/bridle-check.sh, and commit. Then bring your throwaway instance up again from the merged branch (own ports and database, not the preview) and leave it running so I can click through: an admin login, a player login, and a chosen gift tag and clue tag ID with dashes. Reply with the new sha, exit status, test count, client URL, logins and listener pids.
