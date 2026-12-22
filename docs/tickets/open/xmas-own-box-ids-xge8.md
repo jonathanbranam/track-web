@@ -39,7 +39,14 @@ Every box ID is made by the app when the present is created (`insertGift` in `sr
 **Duplicates**
 
 - Refused with 409, saying what has it: another present (retired ones too), a gift tag or a clue tag. Same check as tw-wzg6: exact match, ignoring case. Saving a present with the box ID it already has is fine.
-- The "2 positions apart" rule stays for IDs the app makes only.
+- An ID that is only similar to another is allowed, after a warning (next section).
+
+**Too similar: a warning, not a refusal**
+
+- The human, 2026-12-22: "And issue a warning if the chosen ID is "too similar" to an existing ID using the same logic".
+- The same logic as for the IDs the app makes: `tooClose` in `src/utils/xmasIds.ts` (fewer than 2 positions differ), against every gift tag ID, clue tag ID and box ID, retired ones too. On an edit, the present's own current box ID is left out.
+- API: a too-similar `boxId` answers 409 with `{ error, similar: [{ id, what }] }` and saves nothing, unless the request has `allowSimilar: true`; then it is saved. A taken ID is refused with or without it.
+- Site: it asks before saving, naming each similar ID and what has it: "STAB is very close to STAR (a box ID). One misread letter could find the wrong present. Use it anyway?" Yes saves it; no goes back to the form with everything kept. On an edit, this and the change question below are one question, not two.
 
 **Changing an existing one**
 
@@ -58,6 +65,6 @@ Not in this ticket: `boxId` in the JSON import.
 
 ### Done when
 
-- Server tests, on create and on edit: a chosen ID is set, also from upper case and with spaces round it; a blank one on create gives a random ID; characters outside the alphabet, a dash, and 3 or 5 characters refused; taken by a present, a retired present, a gift tag or a clue tag refused, with nothing changed or created; saving the same ID is fine; after a change the present is found by the new ID and not the old, with its scans, clue, opened mark and links kept; a non-admin refused; user 1's API token works.
-- Clicked through on a throwaway instance at phone and desktop width, with screenshots: a new present with a chosen ID, a change with its confirm, a refused duplicate and a refused character.
+- Server tests, on create and on edit: a chosen ID is set, also from upper case and with spaces round it; a blank one on create gives a random ID; characters outside the alphabet, a dash, and 3 or 5 characters refused; taken by a present, a retired present, a gift tag or a clue tag refused, with nothing changed or created; saving the same ID is fine; an ID one character from a box ID, a gift tag and a clue tag gives the warning and saves nothing, and is saved with `allowSimilar`; two characters apart gives none; `allowSimilar` does not get past a taken ID; an edit is not warned about the present's own old ID; after a change the present is found by the new ID and not the old, with its scans, clue, opened mark and links kept; a non-admin refused; user 1's API token works.
+- Clicked through on a throwaway instance at phone and desktop width, with screenshots: a new present with a chosen ID, a change with its confirm, a refused duplicate, a refused character, and the too-similar warning answered both ways.
 - On dev and the preview, data kept. To production on the human's go.
