@@ -46,7 +46,7 @@ describe('load', () => {
     writeFileSync(path, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><title>${name}</title></svg>`)
     return path
   }
-  const pictures = ['--power-picture', picture('power.svg'), '--power-width', '100', '--test-picture', picture('pattern.svg'), '--test-width', '80']
+  const pictures = ['--power-picture', picture('power.svg'), '--power-width', '100', '--lamps-picture', picture('lamps.svg'), '--lamps-width', '90', '--test-picture', picture('pattern.svg'), '--test-width', '80']
 
   let repo: SqliteXmasRepository
   let app: Hono<AppEnv>
@@ -89,6 +89,12 @@ describe('load', () => {
     expect(lines.join('\n')).toMatch(/DRY RUN[\s\S]*would add: \(puzzle\)[\s\S]*would add picture: test-mode/)
   })
 
+  it('writes nothing with --dry-run', async () => {
+    await run('--dry-run')
+    expect(writes).toEqual([])
+    expect(lines[0]).toMatch(/Leave out --dry-run/)
+  })
+
   it('writes with --write, and a second write makes nothing new', async () => {
     const args = ['--write', '--tags', tags.join().toUpperCase()]
     await production(...args, ...pictures)
@@ -97,7 +103,7 @@ describe('load', () => {
     const [puzzle, memory] = [first[2], first[4]]
     expect((memory.settings.items as { tag: string }[]).map((i) => i.tag)).toEqual(tags)
     expect((puzzle.settings.testMode as { text: string }).text).toBe('TEST PATTERN')
-    expect(puzzle.settings.pictures).toMatchObject({ star: { width: 100 }, 'test-mode': { width: 80 } })
+    expect(puzzle.settings.pictures).toMatchObject({ star: { width: 100 }, bell: { width: 90 }, 'test-mode': { width: 80 } })
 
     // Again, without the files: the pictures are there.
     writes = []
@@ -112,7 +118,7 @@ describe('load', () => {
   it('takes the committed pictures on production, at full width', async () => {
     await production('--write', '--tags', tags.join())
     const stored = games()[2].settings.pictures as Record<string, { data: string; width: number }>
-    for (const [key, file] of [['star', 'tv-power.svg'], ['test-mode', 'tv-pattern.svg']]) {
+    for (const [key, file] of [['star', 'tv-power.svg'], ['bell', 'tv-lamps.svg'], ['test-mode', 'tv-pattern.svg']]) {
       expect(stored[key].width).toBe(100)
       expect(Buffer.from(stored[key].data, 'base64')).toEqual(readFileSync(join(__dirname, '../../scripts/xmas-finale', file)))
     }

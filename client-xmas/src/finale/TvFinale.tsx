@@ -6,6 +6,7 @@ import { OverTv, type OverData } from './GameOver'
 import { ReadyTv } from './GetReady'
 import PictureTv from './PictureTv'
 import { KIND_VIEWS } from './kinds'
+import { PuzzleTv } from './PuzzleStep'
 import RestoreBar from './RestoreBar'
 import StoryBeat, { useStoryBeat } from './StoryBeat'
 import Systems from './Systems'
@@ -51,6 +52,8 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
     return <Ending restore={restore} systemName={systemName} play={!before} />
   }
   const inGame = finale.screen === 'game'
+  // A puzzle step's cards take in every system, so the list under them is left out.
+  const cards = finale.screen === 'game' && finale.kind === 'puzzle' && !finale.over && !finale.ready
   return (
     <main className={`tv tv-stage${stage} ${restore ? `restore-band${restore.band}` : ''} ${inGame ? 'tv-ingame' : ''}`}>
       <header className="tv-header">
@@ -67,6 +70,8 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
               <OverTv data={finale.data as OverData} />
             ) : finale.ready ? (
               <ReadyTv ready={finale.ready} />
+            ) : cards ? (
+              <PuzzleTv data={finale.data} solved={finale.solved} extra={restore?.systems?.filter((r) => !r.onCard)} />
             ) : Game ? (
               <Game data={finale.data} solved={finale.solved} />
             ) : (
@@ -80,7 +85,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
             {restore && <Between restore={restore} />}
           </>
         )}
-        {systems && <Systems rows={systems} tv cards />}
+        {systems && !cards && <Systems rows={systems} tv />}
       </div>
       <footer />
       {inGame && restore && (

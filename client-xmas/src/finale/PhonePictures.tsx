@@ -1,7 +1,7 @@
 // The finale's pictures reached so far, to put on the TV from a phone.
 import { useState } from 'react'
 import { sendPictureChoice, type PhonePicture } from './api'
-import { SymbolArt, symbolName } from './symbols'
+import { SymbolArt, puzzleName } from './symbols'
 
 export default function PhonePictures({ pictures, changed }: { pictures: PhonePicture[]; changed: () => void }) {
   const [busy, setBusy] = useState(false)
@@ -23,7 +23,7 @@ export default function PhonePictures({ pictures, changed }: { pictures: PhonePi
       {pictures.map((p) => (
         <div key={`${p.gameId}:${p.symbol}`} className="flex items-center gap-3 text-left">
           <SymbolArt symbol={p.symbol} className="size-8 shrink-0" />
-          <span className="min-w-0 flex-1 break-words">{symbolName(p.symbol)}</span>
+          <span className="min-w-0 flex-1 break-words">{puzzleName(p)}</span>
           <button
             type="button"
             className={`shrink-0 rounded-lg border-2 px-3 py-2 font-bold disabled:opacity-50 ${p.shown ? 'border-green-400 bg-green-900' : 'border-gray-500 bg-gray-800'}`}

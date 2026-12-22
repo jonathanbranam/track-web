@@ -147,9 +147,10 @@ function testPanel(xmasRepo: IXmasRepository) {
 function phonePictures(xmasRepo: IXmasRepository) {
   const context = (game: XmasFinaleGame) => playContext(xmasRepo, game)
   const on = shownPicture(xmasRepo.finale, context)
-  const pictures = reachedPictures(xmasRepo.finale, context).map(({ gameId, symbol }) => ({
+  const pictures = reachedPictures(xmasRepo.finale, context).map(({ gameId, symbol, system }) => ({
     gameId,
     symbol,
+    ...(system && { system }),
     shown: on?.gameId === gameId && on.symbol === symbol && !testRun(xmasRepo.finale),
   }))
   return pictures.length ? { pictures } : {}

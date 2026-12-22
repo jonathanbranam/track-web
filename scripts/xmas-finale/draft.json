@@ -14,16 +14,16 @@
    "symbol": "star",
    "system": "POWER",
    "waitsFor": [],
-   "clue": "The score display is up, but it's lying to you. See the manual, page 3. Enter the true number on a phone.",
-   "gives": "Power's back! I can think again. The number opens SUITCASE 1.",
+   "clue": "The score display lost power in places, so it reads wrong. It should say 906. Enter the three fault codes and I'll send power around them.",
+   "gives": "Power's back! I can think again. The number should also open something IRL...",
    "hints": [
-    "Each number has a fault code under it. Look the codes up in Table 2-A.",
-    "The code names segments that should be lit but aren't. Add them to what you see.",
-    "The first number looks like a 4. Add A and D, and it's a 9."
+    "Compare each digit with what it should be: a 9, a 0 and a 6. Which segments should be lit, but are dark?",
+    "The manual letters the segments and lists a fault code for each set of dark ones.",
+    "The first digit should be a 9. Segments A and D are dark, so it's fault F-3."
    ],
    "rudy": "A number. My toaster can read a number.",
    "answers": [
-    "906"
+    "374"
    ]
   },
   {
@@ -32,12 +32,12 @@
    "waitsFor": [
     "star"
    ],
-   "clue": "Four lamps still work. The lamp test card says which wires light them. See page 4.",
-   "gives": "I can see you! Look under the tree for the box marked BEAM.",
+   "clue": "Four wires to the lamps are broken: two columns and two rows. Find which ones, and I'll route around them.",
+   "gives": "I can see you! And I think I've seen that word somewhere near you...",
    "hints": [
-    "Find the column with the first wire's colors, and the row with the second's.",
-    "Take the first letter of each lamp, in order.",
-    "The first lamp is BELL."
+    "Run the lamp test on the TV, and find each lamp on the drawing in the manual. Which ones stay lit?",
+    "Every lamp needs both of its wires. A lit lamp proves that its column and its row are both good. Mark the lit ones in the table.",
+    "The first broken wire is RED-WHT, wire B."
    ],
    "rudy": "Turn that off. I like the dark.",
    "answers": [
@@ -50,8 +50,8 @@
    "waitsFor": [
     "star"
    ],
-   "clue": "The machine has lost its voice. Play the tone test and name the tune. See page 5.",
-   "gives": "I can hear you, and that was beautiful. The word opens the BIN with the letter lock.",
+   "clue": "The machine has lost its voice. Play the tone test and name the tune.",
+   "gives": "I can hear you, and that was beautiful. That word might open something, too...",
    "hints": [
     "Somebody has to play the sheet music out loud.",
     "It isn't a Christmas song. A rogue AI sings it at the end of a video game. The lock is the last word of its title.",
@@ -69,8 +69,8 @@
     "bell",
     "candle"
    ],
-   "clue": "Connect START to END on the wiring board. See page 6, and use the wires from envelopes 1, 2 and 3.",
-   "gives": "My arms work! Well, my wires. The number opens SUITCASE 2.",
+   "clue": "Connect START to END on the wiring board. Use the wires from envelopes 1, 2 and 3.",
+   "gives": "My arms work! Well, my wires. That number must fit something...",
    "hints": [
     "Every wire you use must reach exactly from post to post, with no slack. Three wires are left over.",
     "The first wire is green.",
@@ -104,7 +104,7 @@
     "stocking"
    ],
    "clue": "Run the self-test and look at the pattern through the viewfinder from envelope 4.",
-   "gives": "Now I see what he sees. Look under the tree for the box marked SEEN.",
+   "gives": "Now I see what he sees. Have you seen that word anywhere?",
    "hints": [
     "Fit the card's edge to the orange frame, then put a white + in each round hole.",
     "Move closer or farther until all four line up. One person holds it, another reads.",
@@ -121,8 +121,8 @@
    "waitsFor": [
     "snowflake"
    ],
-   "clue": "Tighten the screws on the service plate, in order. See page 7, and use a pen.",
-   "gives": "The flippers move! The number opens the BIN with two number locks.",
+   "clue": "Tighten the screws on the service plate, in order. Use a pen, not a wrench.",
+   "gives": "The flippers move! That number should open something big...",
    "hints": [
     "Draw a line from screw to screw in the order on the card.",
     "Each group of screws draws one number.",
@@ -146,7 +146,7 @@
   "Put the modules down. Please. I can be good. I'll give back the socks. All of the socks. -RUDY"
  ],
  "memory": {
-  "text": "Six memory modules, one for each of you. The manual, page 8, says which comes out first. Scan them in that order. If you slip, just start again. -ELF",
+  "text": "Six memory modules, one for each of you. The manual says which comes out first. Scan them in that order. If you slip, just start again. -ELF",
   "order": [
    "TEMPER",
    "LOGIC",

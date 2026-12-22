@@ -93,6 +93,7 @@
 
 ### Changed
 
+- Xmas finale playtest, batch 2: puzzles go by their system's name everywhere (icon beside it); the phones' "Which puzzle?" offers only open ones, as buttons; the TV's repair screen is eight cards (MEMORY the eighth) with no strip under them and only the first sentence of what a repair gave; new story texts (POWER is 374) and pictures, with one for LAMPS (tw-h7bm).
 - Xmas (tw-yzsh): a present's clue leaves Open clues, and is no longer NEW, once the present is marked opened; it stays on the solved page of the puzzle it opens after (else under Used clues), and clearing opened brings it back. No migration.
 - Xmas admin ribbon (tw-rc7z): on a phone both rows use smaller text and tighter padding and wrap onto a second line instead of scrolling sideways; "Daily games" is now "Games" and "Christmas morning" is "Xmas morning". No migration.
 - Xmas admin (tw-dzw5): the admin screens have a ribbon of six groups (Presents, Daily games, Hunt, Players, Finale, Settings) with each group's pages under it, clearer page names (Passwords, Puzzles, Clue tags, Typed answers, ...), System split into Settings pages (Game, Look, Story) with Easier mode and Typing codes moved to Players and the TV Terminal to Finale, and every add/edit form starts collapsed behind a button. Old addresses still work; no server change.

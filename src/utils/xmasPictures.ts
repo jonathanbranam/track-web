@@ -5,7 +5,7 @@
 import { createHash } from 'crypto'
 import type { IXmasFinaleRepository, XmasFinaleGame } from '../repositories/interfaces'
 import { finaleScreen, gettingReady, type PlayContext } from './xmasFinaleKinds'
-import { puzzleState } from './xmasPuzzleStep'
+import { puzzleState, type Puzzle } from './xmasPuzzleStep'
 import { TEST_PICTURE, testRun } from './xmasTestMode'
 
 export const PICTURE_TYPES = ['image/png', 'image/svg+xml'] as const
@@ -123,8 +123,10 @@ export const hidePicture = (finale: IXmasFinaleRepository) => finale.choosePictu
 /** For the Remote and the phones: every picture reached, in the games' order. */
 export function reachedPictures(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
   return finale.listGames().flatMap((game) =>
-    Object.entries(picturesOf(game)).flatMap(([symbol, picture]) =>
-      pictureReached(context, game, symbol) ? [{ gameId: game.id, title: game.title, symbol, v: picture.v }] : []
-    )
+    Object.entries(picturesOf(game)).flatMap(([symbol, picture]) => {
+      if (!pictureReached(context, game, symbol)) return []
+      const system = (game.settings as unknown as { puzzles: Puzzle[] }).puzzles.find((p) => p.symbol === symbol)?.system
+      return [{ gameId: game.id, title: game.title, symbol, ...(system && { system }), v: picture.v }]
+    })
   )
 }

@@ -29,7 +29,7 @@ export interface RemoteView {
   /** The test mode the family has, if any, and whether it is on the TV. */
   test: null | { title: string; up: boolean }
   /** Every picture reached, and the one on the TV. */
-  pictures: { gameId: number; title: string; symbol: string; v: string }[]
+  pictures: { gameId: number; title: string; symbol: string; system?: string; v: string }[]
   picture: { gameId: number; symbol: string } | null
   /** The game on the screen is getting ready: who is still missing. */
   ready: null | { waiting: string[] }

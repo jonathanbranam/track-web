@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { usePolled } from '../player/poll'
 import { pictureUrl } from './PictureTv'
 import { remoteRequest, type RemoteGame, type RemoteView, type Status } from './remoteApi'
-import { SymbolArt, symbolName } from './symbols'
+import { SymbolArt, puzzleName } from './symbols'
 
 const POLL_MS = 2_000
 
@@ -205,6 +205,7 @@ function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
   hint: (symbol: string, shown: number) => void
   disabled: boolean
 }) {
+  const nameOf = (symbol: string) => puzzleName(puzzle.puzzles.find((p) => p.symbol === symbol) ?? { symbol })
   return (
     <div className="flex flex-col gap-2">
       <ul className="flex flex-col gap-2">
@@ -212,12 +213,12 @@ function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
           <li key={p.symbol} className="flex flex-col gap-1 rounded-lg border border-gray-600 p-2">
             <p className="flex items-center gap-2">
               <SymbolArt symbol={p.symbol} className="size-6 shrink-0" />
-              <span className="font-semibold">{p.system ? `${p.system} (${symbolName(p.symbol)})` : symbolName(p.symbol)}</span>
+              <span className="font-semibold">{puzzleName(p)}</span>
               <span className={`text-sm ${p.solved ? 'text-green-400' : 'text-gray-400'}`}>
                 {p.solved
                   ? p.by ? `solved by ${p.by}` : 'solved'
                   : p.waiting.length
-                    ? `not open yet, waits for ${p.waiting.map(symbolName).join(', ')}`
+                    ? `not open yet, waits for ${p.waiting.map(nameOf).join(', ')}`
                     : `open, solved by ${SOLVE_BY[p.solve]}`}
               </span>
             </p>
@@ -229,9 +230,9 @@ function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
               <>
                 {p.nextHint && <p className="text-sm break-words text-gray-400">Next hint: {p.nextHint}</p>}
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className={GOOD} aria-label={`Mark ${symbolName(p.symbol)} solved`} disabled={disabled} onClick={() => solve(p.symbol)}>They solved it</button>
+                  <button type="button" className={GOOD} aria-label={`Mark ${puzzleName(p)} solved`} disabled={disabled} onClick={() => solve(p.symbol)}>They solved it</button>
                   {p.nextHint && (
-                    <button type="button" className={MAIN} aria-label={`Show the next hint for ${symbolName(p.symbol)}`} disabled={disabled} onClick={() => hint(p.symbol, p.hints.length)}>Show the next hint</button>
+                    <button type="button" className={MAIN} aria-label={`Show the next hint for ${puzzleName(p)}`} disabled={disabled} onClick={() => hint(p.symbol, p.hints.length)}>Show the next hint</button>
                   )}
                 </div>
               </>
@@ -244,7 +245,7 @@ function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
         {puzzle.attempts.map((a, i) => (
           <li key={puzzle.attempts.length - i} className="break-words">
             <span className={a.right ? 'text-green-400' : 'text-red-400'}>{a.right ? 'Right' : 'Wrong'}</span>
-            {`: ${a.name ?? 'Someone'}, ${symbolName(a.symbol)}: `}
+            {`: ${a.name ?? 'Someone'}, ${nameOf(a.symbol)}: `}
             <span className="font-mono">{a.answer}</span>
           </li>
         ))}
@@ -266,7 +267,7 @@ function Pictures({ pictures, shown, show, disabled }: {
       <ul className="flex flex-col gap-2">
         {pictures.map((p) => {
           const on = shown?.gameId === p.gameId && shown.symbol === p.symbol
-          const name = `${symbolName(p.symbol)}, ${p.title}`
+          const name = `${puzzleName(p)}, ${p.title}`
           return (
             <li key={`${p.gameId}:${p.symbol}`} className="flex items-center gap-3">
               <img src={pictureUrl(p, true)} alt="" className="h-12 w-20 shrink-0 rounded border border-gray-600 bg-black object-contain" />
@@ -373,7 +374,7 @@ export default function RemotePage() {
   const onTv = view.test?.up
     ? 'the test mode'
     : view.picture
-    ? `the picture for ${symbolName(view.picture.symbol)}`
+    ? `the picture for ${puzzleName(view.pictures.find((p) => p.gameId === view.picture!.gameId && p.symbol === view.picture!.symbol) ?? view.picture)}`
     : screen === 'off'
       ? 'the status board (the finale is off)'
       : screen === 'begun'

@@ -79,6 +79,7 @@ export interface TestPanel {
 export interface PhonePicture {
   gameId: number
   symbol: string
+  system?: string
   shown: boolean
 }
 

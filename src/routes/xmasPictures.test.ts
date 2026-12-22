@@ -152,6 +152,22 @@ describe("the finale's pictures", () => {
     expect(tv().picture.symbol).toBe('bell')
   })
 
+  it("names a puzzle's system to the phones, which bring its picture up while another is open too", async () => {
+    const res = await send('POST', GAMES, { kind: 'puzzle', title: 'Both', settings: { puzzles: [{ symbol: 'bell', system: 'LAMPS', answers: ['beam'] }, { symbol: 'candle', system: 'SOUND', answers: ['alive'] }] } })
+    const id = ((await res.json()) as any).game.id
+    await upload(picture(id, 'bell'), SVG, 'image/svg+xml')
+    await start(id)
+    expect(tv().screen).toBe('game')
+    const listed = async () => (await json('GET', '/api/xmas/play', undefined, sam)).pictures
+    const show = (body: object) => send('POST', '/api/xmas/play/picture', body, sam)
+    expect(await listed()).toEqual([{ gameId: id, symbol: 'bell', system: 'LAMPS', shown: false }])
+    await show({ gameId: id, symbol: 'bell' })
+    expect(tv().picture.symbol).toBe('bell')
+    expect((await json('GET', ADMIN)).pictures).toMatchObject([{ symbol: 'bell', system: 'LAMPS' }])
+    await show({ off: true })
+    expect(tv().screen).toBe('game')
+  })
+
   it('lets a player show a reached picture and go back, and tells of no other', async () => {
     const id = await room()
     await upload(picture(id, 'star'), PNG, 'image/png')

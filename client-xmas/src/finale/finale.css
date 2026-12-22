@@ -125,7 +125,8 @@
   font-size: 1.2em;
 }
 .tv-puzzles.tv-puzzles-one li { width: min(100%, 30em); }
-.tv-puzzles.tv-puzzles-many li { width: calc(25% - 0.6em); font-size: 1em; }
+.tv-puzzles.tv-puzzles-many li { width: calc(25% - 0.6em); font-size: 1.3em; }
+.tv-puzzles-many .tv-symbol { width: 2.6em; height: 2.6em; }
 .tv-symbol { width: 3.5em; height: 3.5em; color: var(--term-muted); opacity: 0.55; }
 .tv-puzzle-name { font-weight: 700; text-transform: uppercase; }
 .tv-puzzle-clue, .tv-puzzle-gives { white-space: pre-wrap; }

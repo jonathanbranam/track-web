@@ -11,10 +11,9 @@ const known = new Map<string, boolean>()
 
 /**
  * The machine's systems: FAULT until repaired, then OK and what it gave. On the
- * TV the list shrinks to fit rather than cut a clue off. `cards`: the puzzle
- * cards are on the screen too, so what theirs gave is not said twice.
+ * TV the list shrinks to fit rather than cut a clue off.
  */
-export default function Systems({ rows, tv, cards }: { rows: SystemRow[]; tv?: boolean; cards?: boolean }) {
+export default function Systems({ rows, tv }: { rows: SystemRow[]; tv?: boolean }) {
   const fit = useFit()
   const [repairing, setRepairing] = useState<string[]>([])
   const seen = rows.map((r) => `${r.id}=${r.ok}`).join()
@@ -38,7 +37,7 @@ export default function Systems({ rows, tv, cards }: { rows: SystemRow[]; tv?: b
               <span className="system-name">{r.name}</span>
               <span className="system-state" role="status">{busy ? 'REPAIRING...' : r.ok ? 'OK' : r.locked ? 'NOT OPEN' : 'FAULT'}</span>
             </span>
-            {r.ok && !busy && r.gives && !(cards && r.onCard) && <span className="system-gives">{r.gives}</span>}
+            {r.ok && !busy && r.gives && <span className="system-gives">{r.gives}</span>}
           </li>
         )
       })}

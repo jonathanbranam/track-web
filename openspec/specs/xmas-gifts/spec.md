@@ -1733,8 +1733,9 @@ one of typed answers (with other accepted spellings) or one gift tag or clue tag
 (under the same tag rules as scan in order), an optional text it gives once
 solved, and optional hints.
 
-A family player SHALL answer at a GIFTNET prompt on their phone, picking the
-symbol when more than one unsolved puzzle takes an answer. Answers SHALL be
+A family player SHALL answer at a GIFTNET prompt on their phone. It SHALL offer
+only the puzzles that are open, unsolved and take an answer; with more than one
+they pick with a button, and with one they just type. Answers SHALL be
 compared ignoring case, spaces and punctuation. A wrong answer SHALL make that
 player wait (see "Waits after wrong answers", with the finale's own times), the
 count running per player across the whole puzzle step, with no other penalty,
@@ -1744,12 +1745,18 @@ a puzzle's next hint, and see every answer tried. A puzzle SHALL be solved once,
 for the whole family, naming who did it unless the admin did. The game SHALL be
 solved when every puzzle is, or when the admin finishes it.
 
+Wherever a puzzle that names a system (see "Finale systems") is shown to the
+family or on the Remote, it SHALL be called by the system's name beside its
+symbol, and the symbol's name SHALL not be shown; one without a system goes by
+its symbol's name. The TV's card SHALL show only the first sentence of what a
+system's puzzle gave; phones and story screens show all of it.
+
 The TV and phones SHALL show the game's text and, for each puzzle, its symbol,
 and either the clue and hints shown so far or who solved it and what it gave.
 A puzzle MAY name other puzzles of its step that it waits on (never itself or a
 loop). Until they are all solved it SHALL show only its symbol and system as not
-open yet, and take no answer, scan or hint. A phone SHALL say it is not open yet
-when a player picks it at the prompt or opens its tag, using up no try and
+open yet, and take no answer, scan or hint. The prompt SHALL not offer it. A
+phone SHALL say it is not open yet when a player opens its tag, using up no try and
 starting no wait; the same answer or tag SHALL work once it opens. The admin MAY
 still mark it solved.
 They SHALL never be sent an answer, a tag, a hint not yet shown, or what an
@@ -1782,7 +1789,7 @@ picture is reached, checked on every request; players SHALL never be served one.
 
 While the puzzle step is on the TV and only one of its puzzles is open and
 unsolved, that puzzle's picture SHALL be shown, from 8 seconds after any solve;
-with several open the TV stays on the systems list. The Remote SHALL be
+with several open the TV stays on the puzzle cards. The Remote SHALL be
 able to show any reached picture, or take the picture off, and so SHALL any
 family player from `/play` ("Show it on the TV", "Back to the systems"); the
 choice lasts until something is solved or the screen moves on. A player SHALL be
@@ -1912,11 +1919,14 @@ games not skipped, in the games' order, SHALL be listed on every TV finale scree
 but the status board, and on `/play`, whatever game is on. Each SHALL show FAULT
 until its puzzle or game is solved, then OK; a puzzle waiting on others shows as
 not open yet, and so does the system of a game that is not a puzzle step until
-that game is played (getting ready counts). The TV SHALL show the systems four to
+that game is played (getting ready counts). While a puzzle step's cards are on the
+TV there SHALL be no list: each system that is not one of its cards SHALL be a
+card of its own after them, saying whether it is open. The TV's list SHALL show
+the systems four to
 a row, all boxes of a row alike, with name and state on one line. A signature
 ending a line of a message SHALL be on its own line. What it gave SHALL be shown with it on the TV only between games
-(while a game is on, the TV's list has just the name and OK, and a puzzle step's
-own cards show what theirs gave), and on phones in the finale log, which keeps it
+(while a game is on, the TV's list has just the name and OK, and the cards of a
+puzzle step show the first sentence of what was given), and on phones in the finale log, which keeps it
 readable for the rest of the finale. A screen that sees a system become OK SHALL show it being repaired for a few
 seconds; a screen opened afterwards SHALL not.
 

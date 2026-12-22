@@ -20,6 +20,8 @@ const SYMBOLS: Record<string, { name: string; art: ReactNode }> = {
 }
 
 export const symbolName = (symbol: string) => SYMBOLS[symbol]?.name ?? symbol
+/** What a puzzle is called: its system's name, or its symbol's when it has none. */
+export const puzzleName = ({ symbol, system }: { symbol: string; system?: string | null }) => system ?? symbolName(symbol)
 
 export function SymbolArt({ symbol, className }: { symbol: string; className?: string }) {
   return (

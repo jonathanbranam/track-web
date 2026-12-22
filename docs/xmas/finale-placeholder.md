@@ -10,14 +10,17 @@ preview or a throwaway instance only. The human alone loads production, with
 
 `--api` gives another server (default `http://localhost:3100`, the preview).
 `--tags` and the picture options ([Production](#production)) work here too.
+`--dry-run` writes nothing and says what would be done.
 
 - The text is in `scripts/xmas-finale/draft.json`. Edit it and run again: the
   same five games are updated, found by title. Changing a message's title adds a
   new game and leaves the old one.
 - It adds six clue tags for the memory modules the first time and keeps them.
   It prints their addresses.
-- It adds plain stand-in pictures (score display, test pattern) only where there
-  is none. It never overwrites a picture.
+- It adds plain stand-in pictures (score display, lamp board, test pattern) only
+  where there is none. It never overwrites a picture. The real ones are committed
+  beside the script: give them with the picture options ([Production](#production)),
+  or `PUT` them over the stand-ins.
 - It refuses while one of its puzzle or scan games is running: press "Start
   everything over" first.
 - It touches no other game, no player and neither switch. New games go to the
@@ -33,9 +36,10 @@ already pushed and deployed. Without `--production` the script refuses
 `*.branam.us`; with it, it refuses any other server, and writes nothing unless
 `--write` is given. It never puts a stand-in picture on production.
 
-The two real pictures are committed beside the script (`tv-power.svg`, the POWER
-score display, and `tv-pattern.svg`, the test pattern) and are used at width 100,
-so there is no file to restore or name. `--power-picture FILE --power-width N` and
+The three real pictures are committed beside the script (`tv-power.svg`, the
+POWER score display; `tv-lamps.svg`, the LAMPS board; `tv-pattern.svg`, the test
+pattern) and are used at width 100, so there is no file to restore or name.
+`--power-picture FILE --power-width N`, `--lamps-picture FILE --lamps-width N` and
 `--test-picture FILE --test-width N` override them.
 
 1. Back up production: Admin app (`admin.branam.us`) > Backups > run a timestamped
@@ -60,7 +64,7 @@ so there is no file to restore or name. `--power-picture FILE --power-width N` a
        TAGS=aaaa,bbbb,cccc,dddd,eeee,ffff
        npx tsx scripts/xmas-finale/load.ts --production --api https://xmas.branam.us --tags $TAGS
 
-   It should say it would add five games and two pictures, list your tags beside
+   It should say it would add five games and three pictures, list your tags beside
    the right modules, and report both switches off. If it refuses a tag, write
    another one for that module (step 2) and run this again.
 5. Write: the same command with `--write` added.
@@ -101,15 +105,21 @@ the NFC tags, and your login sessions. The switches were never touched.
    ready"; "Start now" on the Remote skips that.
 7. When all the repairs are done, "Next" brings Rudy's message.
 
-| Puzzle | System | What to do on a phone |
+| System | Symbol on paper | What to do on a phone |
 |---|---|---|
-| Star | POWER | `906` |
-| Bell | LAMPS | `BEAM` |
-| Candle | SOUND | `ALIVE` |
-| Tree | WIRING | `5264` |
-| Stocking | SELF-TEST | Service panel: left flipper, left flipper, coin, right flipper, start, then Run test |
-| Snowflake | DISPLAY | `SEEN` (run the test again to see the pattern) |
-| Holly | MECHANICAL | `257` |
+| POWER | star | `374` |
+| LAMPS | bell | `BEAM` |
+| SOUND | candle | `ALIVE` |
+| WIRING | tree | `5264` |
+| SELF-TEST | stocking | Service panel: left flipper, left flipper, coin, right flipper, start, then Run test |
+| DISPLAY | snowflake | `SEEN` (run the test again to see the pattern) |
+| MECHANICAL | holly | `257` |
+
+The screens name a puzzle by its system and show its symbol beside it.
+
+POWER's picture comes up on the TV by itself when the repairs begin. While LAMPS
+and SOUND are both open, the TV stays on the cards: on a phone, under Pictures,
+press "Show it on the TV" beside LAMPS, and "Back to the systems" to take it off.
 
 Then the memory modules, in this order: TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE.
 Without printed parts, open the address the script printed for each on a

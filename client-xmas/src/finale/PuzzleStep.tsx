@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { PhoneProps, TvProps } from './kinds'
 import { useWait, WaitLine } from '../wait'
 import { useFit } from './RoundViews'
-import { SymbolArt, symbolName } from './symbols'
+import type { SystemRow } from './api'
+import { SymbolArt, puzzleName } from './symbols'
 import './finale.css'
 import { signed } from './signed'
 
@@ -37,26 +38,31 @@ const state = (p: { solved: boolean; locked?: boolean }) => (p.solved ? 'OK' : p
 
 const solvedLine = ({ by }: Puzzle) => (by ? `Solved by ${by}` : 'Solved!')
 
-export function PuzzleTv({ data, solved }: TvProps) {
+// A card on the TV has room for only the start of what a repair gave.
+const firstSentence = (text: string) => /^[\s\S]*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text
+
+/** `extra`: systems repaired elsewhere than in this step, each a card of its own. */
+export function PuzzleTv({ data, solved, extra = [] }: TvProps & { extra?: SystemRow[] }) {
   const d = data as PuzzleData
   const fit = useFit()
+  const cards = d.puzzles.length + extra.length
   return (
     <div className="tv-round" ref={fit}>
       {d.text && !solved && <p className="tv-puzzle-text">{signed(d.text)}</p>}
       {solved && d.puzzles.length > 1 && <p className="tv-tally" role="status">All solved!</p>}
       {/* Keyed by the wrong answer's number, so he laughs again each time. */}
       {d.jeer && <p key={d.jeer.n} className="tv-laugh tv-jeer" role="status">{d.jeer.line}</p>}
-      <ul className={`tv-puzzles${d.puzzles.length === 1 ? ' tv-puzzles-one' : d.puzzles.length > 4 ? ' tv-puzzles-many' : ''}`}>
+      <ul className={`tv-puzzles${cards === 1 ? ' tv-puzzles-one' : cards > 4 ? ' tv-puzzles-many' : ''}`}>
         {d.puzzles.map((p) => (
           <li key={p.symbol} className={p.solved ? 'tv-puzzle-solved' : ''}>
             <SymbolArt symbol={p.symbol} className="tv-symbol" />
-            <span className="tv-puzzle-name">{symbolName(p.symbol)}</span>
-            {p.system && <span className="tv-puzzle-system">{p.system}: {state(p)}</span>}
+            <span className="tv-puzzle-name">{puzzleName(p)}</span>
+            {p.system && <span className="tv-puzzle-system">{state(p)}</span>}
             {p.locked && !p.system && <span>Not open yet</span>}
             {p.solved ? (
               <>
                 <span className="tv-puzzle-by">{solvedLine(p)}</span>
-                {p.gives && <span className="tv-puzzle-gives">{p.gives}</span>}
+                {p.gives && <span className="tv-puzzle-gives">{p.system ? firstSentence(p.gives) : p.gives}</span>}
               </>
             ) : (
               <>
@@ -68,20 +74,28 @@ export function PuzzleTv({ data, solved }: TvProps) {
             )}
           </li>
         ))}
+        {extra.map((r) => (
+          <li key={r.id} className={r.ok ? 'tv-puzzle-solved' : ''}>
+            {/* No symbol: the space keeps its name level with the others. */}
+            <span className="tv-symbol" />
+            <span className="tv-puzzle-name">{r.name}</span>
+            <span className="tv-puzzle-system">{state({ solved: r.ok, locked: r.locked })}</span>
+            {r.ok && r.gives && <span className="tv-puzzle-gives">{firstSentence(r.gives)}</span>}
+          </li>
+        ))}
       </ul>
     </div>
   )
 }
 
 function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) => void; busy: boolean }) {
-  const open = data.puzzles.filter((p) => p.typed && !p.solved)
+  const open = data.puzzles.filter((p) => p.typed && !p.solved && !p.locked)
   const [chosen, setChosen] = useState<string | null>(null)
   const [answer, setAnswer] = useState('')
   const wait = useWait(data.waitSeconds, data)
   // One open puzzle needs no choosing.
-  const symbol = open.length === 1 ? open[0].symbol : (open.find((p) => p.symbol === chosen)?.symbol ?? null)
-  // Nothing is sent for one that isn't open yet, so no try or wait is used up.
-  const locked = !!open.find((p) => p.symbol === symbol)?.locked
+  const picked = open.length === 1 ? open[0] : open.find((p) => p.symbol === chosen)
+  const symbol = picked?.symbol ?? null
   // What was typed stays after a wrong answer, but never goes over to another puzzle.
   const typedFor = useRef(symbol)
   useEffect(() => {
@@ -89,12 +103,13 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
     typedFor.current = symbol
   }, [symbol])
   if (!open.length) return null
+  const wrong = data.puzzles.find((p) => p.symbol === data.wrong)
   return (
     <form
       className="puzzle-prompt"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!symbol || locked || !answer.trim() || wait > 0 || busy) return
+        if (!symbol || !answer.trim() || wait > 0 || busy) return
         send(`${symbol}:${answer.trim()}`)
       }}
     >
@@ -103,16 +118,23 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
           <legend className="mb-2">GIFTNET&gt; Which puzzle?</legend>
           <div className="grid grid-cols-2 gap-2">
             {open.map((p) => (
-              <label key={p.symbol} className={`flex items-center gap-2 rounded-lg border-2 px-2 py-2 ${symbol === p.symbol ? 'border-green-400 bg-green-900' : 'border-gray-600'}`}>
-                <input type="radio" name="puzzle" className="sr-only" checked={symbol === p.symbol} onChange={() => setChosen(p.symbol)} />
+              <button
+                key={p.symbol}
+                type="button"
+                aria-pressed={symbol === p.symbol}
+                className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 border-b-4 px-3 py-3 text-left font-bold active:translate-y-px active:border-b-2 ${
+                  symbol === p.symbol ? 'border-green-300 bg-green-700 text-white' : 'border-gray-400 bg-gray-700 text-white hover:bg-gray-600'
+                }`}
+                onClick={() => setChosen(p.symbol)}
+              >
                 <SymbolArt symbol={p.symbol} className="size-7 shrink-0" />
-                <span className="min-w-0 break-words">{symbolName(p.symbol)}</span>
-              </label>
+                <span className="min-w-0 break-words">{puzzleName(p)}</span>
+              </button>
             ))}
           </div>
         </fieldset>
       )}
-      <label htmlFor="puzzle-answer">GIFTNET&gt; {symbol ? `Answer for ${symbolName(symbol)}:` : 'Pick a symbol first.'}</label>
+      <label htmlFor="puzzle-answer">GIFTNET&gt; {picked ? `Answer for ${puzzleName(picked)}:` : 'Pick a puzzle first.'}</label>
       <div className="flex gap-2">
         <input
           id="puzzle-answer"
@@ -125,18 +147,13 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
         />
-        <button type="submit" className="shrink-0 rounded-lg bg-green-700 px-4 py-2 font-bold text-white disabled:opacity-50" disabled={busy || wait > 0 || !symbol || locked || !answer.trim()}>
+        <button type="submit" className="shrink-0 cursor-pointer rounded-lg bg-green-700 px-4 py-2 font-bold text-white disabled:cursor-default disabled:opacity-50" disabled={busy || wait > 0 || !symbol || !answer.trim()}>
           Send
         </button>
       </div>
-      {symbol && locked && (
-        <p role="status" className="font-bold text-amber-300">
-          {symbolName(symbol)} is not open yet.
-        </p>
-      )}
-      {data.wrong && (
+      {wrong && (
         <p role="status" className="font-bold text-red-400">
-          {symbolName(data.wrong)}: that's not it.{wait > 0 ? '' : ' Try again.'}
+          {puzzleName(wrong)}: that's not it.{wait > 0 ? '' : ' Try again.'}
         </p>
       )}
       {wait > 0 && <WaitLine wait={wait} />}
@@ -156,8 +173,8 @@ export function PuzzlePhone({ data, solved, send, busy, readOnly }: PhoneProps) 
           <li key={p.symbol} className={`flex gap-3 rounded-lg border-2 p-3 ${p.solved ? 'border-green-400 bg-green-900' : 'border-gray-600'}`}>
             <SymbolArt symbol={p.symbol} className="size-10 shrink-0" />
             <div className="min-w-0 flex-1 break-words">
-              <p className="font-bold">{symbolName(p.symbol)}</p>
-              {p.system && <p className={p.solved ? 'font-semibold' : 'font-semibold text-amber-300'}>{p.system}: {state(p)}</p>}
+              <p className="font-bold">{puzzleName(p)}</p>
+              {p.system && <p className={p.solved ? 'font-semibold' : 'font-semibold text-amber-300'}>{state(p)}</p>}
               {p.locked && !p.system && <p className="text-gray-400">Not open yet</p>}
               {p.solved ? (
                 <>

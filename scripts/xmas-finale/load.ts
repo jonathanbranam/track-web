@@ -7,6 +7,7 @@
 //
 // TOKEN=<admin API token> may be used instead of EMAIL and PASSWORD.
 //
+// --dry-run only says what it would do.
 // Production is run by the human only: --production, a dry run unless --write.
 import { load } from './run'
 

@@ -94,9 +94,12 @@ export async function load(
       content: { type: 'string', default: join(__dirname, 'draft.json') },
       production: { type: 'boolean', default: false },
       write: { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
       tags: { type: 'string' },
       'power-picture': { type: 'string' },
       'power-width': { type: 'string' },
+      'lamps-picture': { type: 'string' },
+      'lamps-width': { type: 'string' },
       'test-picture': { type: 'string' },
       'test-width': { type: 'string' },
     },
@@ -106,16 +109,21 @@ export async function load(
   const refused = targetProblem(api, production)
   if (refused) throw new Error(refused)
   if (values.write && !production) throw new Error('--write goes with --production: without it, the script always writes')
-  const writing = !production || values.write!
+  if (values.write && values['dry-run']) throw new Error('--write and --dry-run are opposites: give one')
+  const writing = !values['dry-run'] && (!production || values.write!)
   const draft = JSON.parse(readFileSync(values.content!, 'utf8')) as Draft
-  // On production the two real pictures beside this script, unless others are given.
-  const fileFor = (name: 'power' | 'test', real: string) => {
+  // On production the three real pictures beside this script, unless others are given.
+  const fileFor = (name: 'power' | 'lamps' | 'test', real: string) => {
     const path = values[`${name}-picture`]
     const width = values[`${name}-width`]
     if (path !== undefined || !production) return pictureFile(name, path, width)
     return pictureFile(name, join(__dirname, real), width ?? '100')
   }
-  const files = { power: fileFor('power', 'tv-power.svg'), test: fileFor('test', 'tv-pattern.svg') }
+  const files = {
+    power: fileFor('power', 'tv-power.svg'),
+    lamps: fileFor('lamps', 'tv-lamps.svg'),
+    test: fileFor('test', 'tv-pattern.svg'),
+  }
 
   const modules = draft.memory.order
   const given = values.tags?.split(',').map((t) => t.trim().toLowerCase())
@@ -176,9 +184,11 @@ export async function load(
   }
 
   const repairs = find('puzzle', PUZZLES_TITLE)
-  const star = draft.puzzles.find((p) => p.system === 'POWER')!.symbol
+  const symbolOf = (system: string) => draft.puzzles.find((p) => p.system === system)!.symbol
+  const [power, lamps] = [symbolOf('POWER'), symbolOf('LAMPS')]
   const pictures = [
-    { key: star, path: `puzzles/${star}/picture`, file: files.power, words: 'SCORE DISPLAY', color: '#fc3' },
+    { key: power, path: `puzzles/${power}/picture`, file: files.power, words: 'SCORE DISPLAY', color: '#fc3' },
+    { key: lamps, path: `puzzles/${lamps}/picture`, file: files.lamps, words: 'LAMP BOARD', color: '#f66' },
     { key: 'test-mode', path: 'test-mode/picture', file: files.test, words: 'TEST PATTERN', color: '#3f9' },
   ].map((p) => ({ ...p, kept: !!repairs?.pictures[p.key] }))
 
@@ -217,7 +227,7 @@ export async function load(
     if (!parsed.ok) throw new Error(`${title}: ${parsed.error}`)
   }
 
-  if (!writing) log('DRY RUN: nothing is written. Add --write to do this:')
+  if (!writing) log(`DRY RUN: nothing is written. ${production ? 'Add --write' : 'Leave out --dry-run'} to do this:`)
   for (let i = 0; writing && i < newTags; i++) tags.push((await get<{ publicId: string }>('POST', '/api/xmas/admin/clue-tags')).publicId)
 
   let puzzlesId: number | undefined
