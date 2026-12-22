@@ -2,12 +2,17 @@
 id = "tw-r37c"
 title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T04:36:59.561629Z"
+updated_at = "2026-12-22T11:03:02.551466Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+priority = "high"
+priority_at = "2026-12-22T11:02:54.484903Z"
+ticket = "r37c"
 +++
+
+docs/tickets/open/xmas-order-banner-r37c.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -31,3 +36,12 @@ Filed by advisor gift-puzzle (notes), human via advisor.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-22T04:36:59.561Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-22T11:02:54.436Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-22T11:02:54.484Z
+priority: normal -> high
+
+### note · external:orchestrator · 2026-12-22T11:03:02.551Z
+Triaged by orchestrator: readied on the human's ask as relayed by aide and advisor/gift-puzzle. Priority high. It settles until about 6:08 AM ET, then I plan and queue it first. Lands on dev and the preview; production waits for the human's go in aide's session.
