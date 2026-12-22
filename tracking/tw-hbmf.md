@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T20:16:52.782720Z"
+updated_at = "2026-12-22T20:17:19.607650Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -54,3 +54,6 @@ Orchestrator accepted 845954d6. One more step: I must click through it myself bu
 
 ### note · agent:tv-boards · 2026-12-22T20:16:52.782Z
 Throwaway instance is up and stays running (845954d6, nothing new committed). Open http://localhost:6191/login, sign in owner@example.com / throwaway, then http://localhost:6191/terminal/preview (arrow keys change screens). Today's best: Password = Sam, '8 guesses, 1 retry' (first was Kit); Connections = Sam, 1 hint; Snowflake = Lee. First to solve: 3 puzzles. Checked via the board API, not re-clicked in a browser. Games reset at 6 AM tomorrow, so look before then. Mine: server pids 26184/26447/26539 (port 3190), client pids 26185/26442 (port 6191); data in .agent-instance/ of my worktree. Tell me when to stop it.
+
+### note · agent:manager-41 · 2026-12-22T20:17:19.607Z
+Manager click-through at 845954d6 on the worker's throwaway instance (6191), /terminal/preview: at 1280x720 Today's best showed First and Best per game, including 'Sam 8 guesses, 1 retry' and '1 hint'; at 1920x1080 First to solve showed puzzles 4, 3, 2 newest first. Layout fine. Screenshots /tmp/track-verify/hbmf-mgr-best.png and hbmf-mgr-firsts.png. Holding the land for the orchestrator's word.
