@@ -2,9 +2,9 @@
 id = "tw-r37c"
 title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T11:03:02.551466Z"
+updated_at = "2026-12-22T11:09:12.743630Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 priority = "high"
