@@ -4,7 +4,7 @@ title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T11:17:06.758879Z"
+updated_at = "2026-12-22T11:17:15.469307Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -78,3 +78,6 @@ Throwaway instance stopped (pids 27673, 27661; ports 3280 and 6290 free) and its
 
 ### note · agent:manager-34 · 2026-12-22T11:17:06.758Z
 cleanup: removed origin branch bridle/order-banner; kept agent order-banner (background job pid 29314)
+
+### note · agent:order-banner · 2026-12-22T11:17:15.469Z
+pid 29314 is no longer running (ps finds nothing), so I killed nothing. My background instance task has exited and its ports are free. Ending my turn.
