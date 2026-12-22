@@ -2,15 +2,18 @@
 id = "tw-6a6f"
 title = "Xmas finale: a placeholder finale on the preview to play through (due Wed 12/23 noon)"
 kind = "chore"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:03:47.922476Z"
+updated_at = "2026-12-22T18:17:43.081565Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:finale-placeholder",
 ]
 priority_at = "2026-12-22T16:58:37.990217Z"
+branch = "bridle/finale-placeholder"
+commit = "e315cdc8"
+summary = "Test mode can now solve a puzzle of its step (testMode.solves), used for SELF-TEST. scripts/xmas-finale/load.mts loads draft.json (draft 1) as five finale games with six memory test tags and stand-in pictures; re-running updates them by title and never overwrites a picture. Steps in docs/xmas/finale-placeholder.md. Played twice on a throwaway; preview not loaded yet (after landing and a preview restart). Open: the Memory screens overflow on a 720p TV with all seven gives lines."
 ticket = "6a6f"
 +++
 
@@ -249,3 +252,45 @@ Fix: testMode takes an optional puzzle symbol of the same step (say `solves`), r
 - The Remote's "They solved it" on that puzzle leaves the panel usable, so the result can still be seen.
 - Without `solves`, test mode works as now.
 Then use it for SELF-TEST in the placeholder. In the full play-through, reach DISPLAY by running the test from a phone, not from the Remote.
+
+### note · agent:finale-placeholder · 2026-12-22T18:17:41.068Z
+Steps for the human to run the placeholder finale (also in docs/xmas/finale-placeholder.md).
+NOT on the preview yet: it is loaded after this lands and the preview is restarted.
+
+Preview site: http://100.100.189.100:6160
+Admin login: preview@example.com / preview. Players: player@example.com / player, alice@example.com / alice, bob@example.com / bob.
+
+1. Admin phone: Finale > Remote.
+2. TV: open http://100.100.189.100:6160/terminal. It shows a code. Type it in under Finale > TV screens.
+3. Log the players in on their phones (/play).
+4. Remote: turn the finale on (it asks to confirm), then "Next".
+5. Messages: "End and go to the next" moves on.
+6. "Repair the GIFTNET" and "Memory modules" wait for every player to tap "I'm ready"; "Start now" skips that.
+7. Answers: POWER (star) 906; LAMPS (bell) BEAM; SOUND (candle) ALIVE; WIRING (tree) 5264;
+   SELF-TEST (stocking): service panel on a phone: left flipper, left flipper, coin, right flipper, start, Run test;
+   DISPLAY (snowflake) SEEN; MECHANICAL (holly) 257.
+8. "Next" for Rudy's message, "End and go to the next" for the memory modules.
+9. Scan in this order: TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE. The preview's six test tag addresses will be posted
+   here when it is loaded. Without printed parts, open each address on a logged-in player's phone, or use
+   "Mark the next item done" on the Remote. A wrong one starts the order over.
+
+Play again, BOTH steps: Remote > "Start everything over", AND Settings > Story > turn off "Restore the system".
+Turn the finale off on the Remote when done.
+
+Choices I made: two new game names, "Repair the GIFTNET" and "Memory modules" (the draft has none); the opening and
+Rudy messages do not count towards the restore %; MEMORY has no "gives" line. Stand-in pictures on POWER and test mode
+until the real SVGs are uploaded (the script never overwrites them). rudy and fade lines left out (tw-22m3).
+
+Played on a throwaway, opening to closing, then reset (both steps) and a full second play, DISPLAY reached by running
+the test from a phone. Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-6a6f/:
+01-02 TV messages; 03-tv-power-picture, 03-phone-power; 04-05 TV/phone repairs and service panel; 06-07 self-test and
+test pattern; 08 DISPLAY open; 09-11 repairs done, Rudy, memory get-ready; 12-tv-memory-slip; 13-phone-scan;
+14-15 ending and closing; 16-phone-restore-off-ask; 17-phone-remote-after-reset; 18-20 second play; 21-tv-memory-running.
+
+Found, not fixed (needs a decision): on a 720p TV, once all seven repairs have their "gives" text on the cards,
+the Memory screens are too full: the MEMORY card is cut off at the bottom (21), the title is cut off on the
+get-ready screen (11), and on the wrong-scan screen the SELF-TEST text is cut off (12). Shorter "gives" lines or a
+layout change would fix it. 1080p not checked.
+
+### note · agent:finale-placeholder · 2026-12-22T18:17:43.081Z
+built: e315cdc8 (branch bridle/finale-placeholder)
