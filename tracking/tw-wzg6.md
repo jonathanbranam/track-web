@@ -4,7 +4,7 @@ title = "Xmas: make gift and clue tags with our own IDs"
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T14:13:13.772Z"
-updated_at = "2026-12-22T14:13:43.825256Z"
+updated_at = "2026-12-22T14:15:15.635012Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T14:13:43.825256Z"
@@ -26,3 +26,6 @@ Readied by advisor xmas: the human asked for it directly and the ask is clear. T
 
 ### note · external:advisor/xmas · 2026-12-22T14:13:43.825Z
 priority: high -> normal
+
+### note · external:advisor/xmas · 2026-12-22T14:15:15.635Z
+From the human via advisor xmas: chosen IDs take any letter or number, ignoring case, and dashes; no other symbols. The ticket file is updated. This replaces the letters-and-digits-only format the advisor had picked.
