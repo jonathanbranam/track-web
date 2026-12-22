@@ -2,6 +2,7 @@
 // src/utils/xmasFirstScan.ts. It never says which thing is to be scanned.
 import type { PhoneProps, TvProps } from './kinds'
 import './finale.css'
+import { signed } from './signed'
 
 export interface FirstData {
   text: string
@@ -41,7 +42,7 @@ export function FirstTv({ data, solved }: TvProps) {
         </>
       ) : d.phase === 'ready' ? (
         <>
-          {d.text && <p className="tv-say">{d.text}</p>}
+          {d.text && <p className="tv-say">{signed(d.text)}</p>}
           <p className="tv-tally">Get ready...</p>
         </>
       ) : (
@@ -65,7 +66,7 @@ export function FirstPhone({ data, solved }: Pick<PhoneProps, 'data' | 'solved'>
     <>
       {d.phase === 'ready' && !solved ? (
         <>
-          {d.text && <p className="whitespace-pre-wrap">{d.text}</p>}
+          {d.text && <p className="whitespace-pre-wrap">{signed(d.text)}</p>}
           <p className="text-lg font-bold">Get ready...</p>
         </>
       ) : (

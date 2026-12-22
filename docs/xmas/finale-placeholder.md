@@ -81,7 +81,7 @@ API token (Admin app > Tokens) in `TOKEN`:
     curl -s -H "Authorization: Bearer $TOKEN" $G     # ids and titles
     curl -X DELETE -H "Authorization: Bearer $TOKEN" $G/ID     # once for each of the five
 
-Delete only those titled "Rudy takes the screen", "ELF breaks in", "Repair the
+Delete only those titled "Rudy is in charge now", "Message from ELF", "Repair the
 GIFTNET", "Rudy bargains" and "Memory modules". Their pictures go with them. A
 running game can't be deleted: press "Start everything over" on the Remote first.
 

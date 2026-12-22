@@ -153,7 +153,7 @@
 .tv-puzzle-solved .tv-puzzle-system { color: inherit; }
 .systems { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0.4rem; width: 100%; }
 .systems li { display: flex; flex-direction: column; gap: 0.1em; border: 2px solid; border-radius: 0.4em; padding: 0.25em 0.6em; overflow-wrap: anywhere; min-width: 0; }
-.system-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8em; font-weight: 700; }
+.system-line { display: flex; justify-content: space-between; gap: 0.5em; font-weight: 700; white-space: nowrap; }
 .system-name { text-transform: uppercase; }
 .system-state { margin-left: auto; }
 .system-gives { white-space: pre-wrap; }
@@ -164,11 +164,14 @@
 .systems li.system-repair { border-color: #facc15; color: #facc15; animation: system-repair 0.35s steps(2) infinite alternate; }
 @keyframes system-repair { from { background: transparent; } to { background: #4d3b00; } }
 .systems-phone { flex-direction: column; align-items: stretch; text-align: left; }
-.systems-box { flex-shrink: 0; width: 100%; min-height: 0; max-height: 50%; overflow: hidden; }
-.systems-tv li { flex: 1 1 11em; max-width: 24em; text-align: left; }
-.tv-ingame .systems-tv { font-size: 0.9em; }
+.systems-box { container-type: inline-size; flex-shrink: 0; width: 100%; min-height: 0; max-height: 50%; overflow: hidden; }
+/* Always four to a row, all alike. The lettering follows the width (cqw), so that
+   the longest name and state (MECHANICAL REPAIRING...) stay on one line. */
+.systems-tv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+.systems-tv li { padding-inline: 0.4em; text-align: left; }
+.tv-ingame .systems-tv { font-size: min(0.9em, 1.6cqw); }
 /* Between games there is room to read them. */
-.tv:not(.tv-ingame) .systems-tv { font-size: 1.2em; }
+.tv:not(.tv-ingame) .systems-tv { font-size: min(1.2em, 1.6cqw); }
 .tv:not(.tv-ingame):has(.systems) .restore-say { font-size: 1.2em; }
 .tv:not(.tv-ingame):has(.systems) footer { display: none; }
 .tv:not(.tv-ingame):has(.systems) { grid-template-rows: auto minmax(0, 1fr); }

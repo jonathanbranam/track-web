@@ -3,6 +3,7 @@
 import type { PhoneProps, TvProps } from './kinds'
 import { useFit } from './RoundViews'
 import './finale.css'
+import { signed } from './signed'
 
 export interface OrderData {
   text: string
@@ -42,7 +43,7 @@ export function OrderTv({ data, solved }: TvProps) {
   // Shrunk to fit: the systems list under it leaves little room.
   return (
     <div className="tv-round" ref={fit}>
-      {d.text && !d.last && !solved && <p className="tv-say tv-say-small">{d.text}</p>}
+      {d.text && !d.last && !solved && <p className="tv-say tv-say-small">{signed(d.text)}</p>}
       <Lights total={d.total} right={d.right} className="tv-lights" />
       {d.line && !solved && <p className="tv-say tv-say-small" role="status">RUDY: {d.line}</p>}
       {solved ? (
@@ -61,7 +62,7 @@ export function OrderPhone({ data, solved }: Pick<PhoneProps, 'data' | 'solved'>
   const d = data as OrderData
   return (
     <>
-      {d.text && <p className="whitespace-pre-wrap">{d.text}</p>}
+      {d.text && <p className="whitespace-pre-wrap">{signed(d.text)}</p>}
       <Lights total={d.total} right={d.right} className="justify-center" />
       {solved ? (
         <p role="status" className="rounded-xl border-2 border-green-400 p-6 text-xl font-bold">{d.elf}: {DONE}</p>

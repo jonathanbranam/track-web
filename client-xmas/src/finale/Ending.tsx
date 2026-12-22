@@ -3,6 +3,7 @@ import type { TvRestore } from './api'
 import RestoreBar from './RestoreBar'
 import { useFit } from './RoundViews'
 import Systems from './Systems'
+import { signed } from './signed'
 import './finale.css'
 import './restore.css'
 
@@ -49,7 +50,7 @@ function Back({ systemName, elfName, systems, closing }: { systemName: string; e
       <p className="ending-status">SYSTEM RESTORED</p>
       <p className="ending-say">{elfName}: I'm back! You did it!</p>
       <p className="ending-say">Every gift is safe. Merry Christmas!</p>
-      {closing && <p className="ending-closing">{closing}</p>}
+      {closing && <p className="ending-closing">{signed(closing)}</p>}
       {systems && <Systems rows={systems} tv />}
       <RestoreBar percent={100} band={3} />
     </div>

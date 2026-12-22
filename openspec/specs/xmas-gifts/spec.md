@@ -1879,7 +1879,10 @@ settings (other games MAY also say what the system gives). The systems of the
 games not skipped, in the games' order, SHALL be listed on every TV finale screen
 but the status board, and on `/play`, whatever game is on. Each SHALL show FAULT
 until its puzzle or game is solved, then OK; a puzzle waiting on others shows as
-not open yet. What it gave SHALL be shown with it on the TV only between games
+not open yet, and so does the system of a game that is not a puzzle step until
+that game is played (getting ready counts). The TV SHALL show the systems four to
+a row, all boxes of a row alike, with name and state on one line. A signature
+ending a line of a message SHALL be on its own line. What it gave SHALL be shown with it on the TV only between games
 (while a game is on, the TV's list has just the name and OK, and a puzzle step's
 own cards show what theirs gave), and on phones in the finale log, which keeps it
 readable for the rest of the finale. A screen that sees a system become OK SHALL show it being repaired for a few

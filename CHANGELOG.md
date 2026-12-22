@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- Xmas finale (tw-577d): the TV shows the system boxes four to a row with name and state on one line, a signature (-RUDY, -ELF) gets its own line, MEMORY is NOT OPEN until its game is played, a puzzle not open yet reads NOT OPEN on its card (not FAULT), and two messages are retitled "Rudy is in charge now" and "Message from ELF". No migration.
 - Xmas admin (tw-9zcm): scanning a clue tag now says which tag it was (label, player-facing name and ID) at the top of its Tag puzzles form, and highlights it. Nothing changes for players. No migration.
 
 - Xmas (tw-4uua): every wrong answer now starts a wait, to stop spamming: 15 s, then 30 s, starting over after 2 idle minutes (a repeated answer counts too); Easier mode waits a flat 5 s. Typed steps, orders and the finale puzzle step share one rule and countdown. No migration.

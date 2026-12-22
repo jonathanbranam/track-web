@@ -2,6 +2,7 @@
 // src/utils/xmasScanTogether.ts. It never says which thing is to be scanned.
 import type { PhoneProps, TvProps } from './kinds'
 import './finale.css'
+import { signed } from './signed'
 
 export interface TogetherData {
   text: string
@@ -25,7 +26,7 @@ export function TogetherTv({ data, solved }: TvProps) {
   const d = data as TogetherData
   return (
     <>
-      {d.text && !solved && <p className="tv-say tv-say-small">{d.text}</p>}
+      {d.text && !solved && <p className="tv-say tv-say-small">{signed(d.text)}</p>}
       {solved ? (
         <p className="tv-tally" role="status">{d.elf}: {DONE}</p>
       ) : (
@@ -50,7 +51,7 @@ export function TogetherPhone({ data, solved }: Pick<PhoneProps, 'data' | 'solve
   const d = data as TogetherData
   return (
     <>
-      {d.text && <p className="whitespace-pre-wrap">{d.text}</p>}
+      {d.text && <p className="whitespace-pre-wrap">{signed(d.text)}</p>}
       {solved ? (
         <p role="status" className="rounded-xl border-2 border-green-400 p-6 text-xl font-bold">{d.elf}: {DONE}</p>
       ) : (

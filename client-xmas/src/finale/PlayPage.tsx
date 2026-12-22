@@ -10,6 +10,7 @@ import PhonePictures from './PhonePictures'
 import RestoreBar from './RestoreBar'
 import StoryLog from './StoryLog'
 import ServicePanel from './ServicePanel'
+import { signed } from './signed'
 import Systems from './Systems'
 import './finale.css'
 
@@ -55,7 +56,7 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
       <RestoreBar percent={data.restore.percent} band={data.restore.band} />
       {data.restore.closing && (
         <p role="status" className="whitespace-pre-wrap break-words rounded-xl border-2 border-green-400 p-4 text-2xl font-bold">
-          {data.restore.closing}
+          {signed(data.restore.closing)}
         </p>
       )}
       {data.screen === 'game' && Game ? (

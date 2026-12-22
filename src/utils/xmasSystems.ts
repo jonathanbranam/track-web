@@ -13,7 +13,7 @@ export interface SystemRow {
   id: string
   name: string
   ok: boolean
-  /** It waits on others and is not open yet. */
+  /** Not open yet: it waits on others, or its game has not been played. */
   locked?: boolean
   /** Null until repaired. */
   gives: string | null
@@ -42,7 +42,8 @@ export function finaleSystems(games: XmasFinaleGame[], context: (game: XmasFinal
       // The last light's line, which the ending would otherwise cover.
       const order = ok && game.kind === 'scan-order' ? orderState(context(game)) : null
       const rudy = order && order.lit.length === order.items.length ? order.items.at(-1)!.rudy : undefined
-      return [{ id: `${game.id}`, name: system!, ok, gives: ok ? (gives ?? '') : null, ...(rudy && { rudy }) }]
+      // A game of its own is not open until it is the one played.
+      return [{ id: `${game.id}`, name: system!, ok, ...(!game.run && { locked: true }), gives: ok ? (gives ?? '') : null, ...(rudy && { rudy }) }]
     }
     const ctx = context(game)
     const test = testModeOf(game)?.system

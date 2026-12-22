@@ -6,6 +6,7 @@ import { useWait, WaitLine } from '../wait'
 import { useFit } from './RoundViews'
 import { SymbolArt, symbolName } from './symbols'
 import './finale.css'
+import { signed } from './signed'
 
 export interface PuzzleData {
   text: string
@@ -32,7 +33,7 @@ export interface PuzzleData {
 
 type Puzzle = PuzzleData['puzzles'][number]
 
-const state = (p: { solved: boolean; locked?: boolean }) => (p.solved ? 'OK' : p.locked ? 'FAULT: not open yet' : 'FAULT')
+const state = (p: { solved: boolean; locked?: boolean }) => (p.solved ? 'OK' : p.locked ? 'NOT OPEN' : 'FAULT')
 
 const solvedLine = ({ by }: Puzzle) => (by ? `Solved by ${by}` : 'Solved!')
 
@@ -41,7 +42,7 @@ export function PuzzleTv({ data, solved }: TvProps) {
   const fit = useFit()
   return (
     <div className="tv-round" ref={fit}>
-      {d.text && !solved && <p className="tv-puzzle-text">{d.text}</p>}
+      {d.text && !solved && <p className="tv-puzzle-text">{signed(d.text)}</p>}
       {solved && d.puzzles.length > 1 && <p className="tv-tally" role="status">All solved!</p>}
       {/* Keyed by the wrong answer's number, so he laughs again each time. */}
       {d.jeer && <p key={d.jeer.n} className="tv-laugh tv-jeer" role="status">{d.jeer.line}</p>}
@@ -148,7 +149,7 @@ export function PuzzlePhone({ data, solved, send, busy, readOnly }: PhoneProps) 
   const d = data as PuzzleData
   return (
     <>
-      {d.text && <p className="whitespace-pre-wrap break-words">{d.text}</p>}
+      {d.text && <p className="whitespace-pre-wrap break-words">{signed(d.text)}</p>}
       {!solved && !readOnly && <Prompt data={d} send={send} busy={busy} />}
       <ul className="flex flex-col gap-2 text-left">
         {d.puzzles.map((p) => (

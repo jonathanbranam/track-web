@@ -8,6 +8,7 @@ import { RoundPhone, RoundTv, useFit } from './RoundViews'
 import { PuzzlePhone, PuzzleTv } from './PuzzleStep'
 import { OrderPhone, OrderTv } from './ScanOrder'
 import { TogetherPhone, TogetherTv } from './ScanTogether'
+import { signed } from './signed'
 
 export interface TvProps {
   data: any
@@ -32,7 +33,7 @@ function MessageTv({ data }: TvProps) {
   const fit = useFit()
   return (
     <div className="tv-round" ref={fit}>
-      <p className="tv-say">{data.text}</p>
+      <p className="tv-say">{signed(data.text)}</p>
     </div>
   )
 }
@@ -45,7 +46,7 @@ function RollCallTv({ data, solved }: TvProps) {
   const players = data.players as { name: string; here: boolean }[]
   return (
     <>
-      {data.text && <p className="tv-say tv-say-small">{data.text}</p>}
+      {data.text && <p className="tv-say tv-say-small">{signed(data.text)}</p>}
       <p className="tv-tally" role="status">
         {solved ? 'Everyone is here!' : `${players.filter((p) => p.here).length} of ${players.length} here`}
       </p>
@@ -64,7 +65,7 @@ function RollCallTv({ data, solved }: TvProps) {
 function RollCallPhone({ data, solved, send, busy }: PhoneProps) {
   return (
     <>
-      {data.text && <p className="whitespace-pre-wrap">{data.text}</p>}
+      {data.text && <p className="whitespace-pre-wrap">{signed(data.text)}</p>}
       {data.here || solved ? (
         <p role="status" className="rounded-xl border-2 border-green-400 p-6 text-xl font-bold">
           {solved ? 'Everyone is here!' : "You're in. Watch your name light up on the TV."}
