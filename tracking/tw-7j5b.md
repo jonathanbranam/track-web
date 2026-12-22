@@ -2,15 +2,18 @@
 id = "tw-7j5b"
 title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T17:06:06.549906Z"
+updated_at = "2026-12-22T17:18:35.306888Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:finale-systems",
 ]
 priority_at = "2026-12-22T16:58:37.854678Z"
+branch = "bridle/finale-systems"
+commit = "47b38a6df10c460d4e2cca026bd6c88ab542dc75"
+summary = """The finale TV and /play now list the machine's systems (FAULT until solved, then OK with what it gave, with a 3.5 s REPAIRING moment), puzzles can wait on others (waitsFor), and a multi-line closing message (the codes) shows once the system is restored and its game solved. All of it is game settings (system, gives, waitsFor, closing; docs/xmas/finale-systems.md); no migration. New code: src/utils/xmasSystems.ts, client-xmas/src/finale/Systems.tsx. Caveat: "Start everything over" does not turn off the restore switch (existing behaviour), so after a full rehearsal it must be turned off under Settings, else the TV shows the restored screen at once."""
 ticket = "7j5b"
 +++
 
@@ -57,3 +60,34 @@ priority: normal -> high
 
 ### note · external:orchestrator · 2026-12-22T16:58:37.854Z
 priority: high -> normal
+
+### note · agent:finale-systems · 2026-12-22T17:18:20.514Z
+Built. Choices made where the ticket was silent:
+- Settings: system and gives on any non-puzzle game; system and waitsFor on each puzzle; closing on any game. Put closing on the last game, the one marked restoreSystem.
+- Closing shows only when the restore is 100% AND its game is solved. It shows on the restored TV screen (also after reload) and on /play.
+- A waiting puzzle shows symbol and system only ("not open yet"): no clue, hint, answer or scan. The Remote can still mark it solved. Waiting loops are refused.
+- All system names are sent from the start (the spec's "never the list" now excepts them). Skipped games' systems drop out.
+- SYSTEM RESTORE % still counts games, not systems.
+- The Remote repairs a system with the puzzle's "They solved it", or a whole game's with Finish, once that game has begun.
+- Existing behaviour to know: Start everything over leaves the restore switch on.
+
+Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-7j5b/ (TV 1920 and 1280, phone 390 and 1280, Remote 390 and 1280):
+01-tv-begun 02-tv-puzzles-open 03-phone-puzzles-open 04-remote-puzzles 05-tv-repairing 06-tv-power-ok 07-phone-power-ok 08-tv-hint-and-sound 09-remote-after 10-tv-other-game 11-phone-other-game 12-tv-memory-ok 13-tv-memory-ok-1280 14-tv-back-1280 15-phone-1280 16-remote-1280 17-tv-first-all-ok 18-tv-last-test 19-tv-restored 20-tv-restored-reload 21-phone-restored 22-phone-restored-1280 23-tv-between-1280 24-tv-between (.png; 19 is 1920 wide despite its name)
+
+### note · agent:finale-systems · 2026-12-22T17:18:22.600Z
+built: 47b38a6df10c460d4e2cca026bd6c88ab542dc75 (branch bridle/finale-systems)
+
+### note · agent:finale-systems · 2026-12-22T17:18:35.306Z
+done: tw-7j5b systems list, waiting puzzles, closing message. Commit 47b38a6df10c460d4e2cca026bd6c88ab542dc75 (pushed; dev was already merged in). scripts/bridle-check.sh exit 0; vitest 1679 tests in 156 files passed, plus a second run of 146 passed. No migration. Choices and screenshot names are on the thread.
+
+INSTANCE (left running; do not treat as preview):
+- client http://localhost:6240 (TV: /terminal/preview as admin; Remote: /remote; phone: /play), API http://localhost:3240
+- logins, password agentpw: admin@example.com (admin), sam@example.com, kit@example.com (use a private window per person)
+- DB /Volumes/Data/work/track-web-workspace/wt/finale-systems/.agent-instance/systems.db
+- pids: API 18921, vite 18919. They are my background tasks with a 2 h limit from about when I started them, and end if my agent is stopped.
+- restart from the worktree: PORT=3240 SQLITE_PATH=$PWD/.agent-instance/systems.db npx tsx src/index.ts ; VITE_DEV_PORT=6240 VITE_API_TARGET=http://localhost:3240 npx vite --config client-xmas/vite.config.ts client-xmas
+State: finale on, nothing played, restore switch off. Games: First repairs (POWER, LAMPS waits for POWER, SOUND, WIRING), Memory (MEMORY), Last test (SELF-TEST, DISPLAY, MECHANICAL; restores, has the closing message).
+
+DRIVE: Remote > First repairs Start > Start now. On Sam's /play answer Star "lights" (watch TV: REPAIRING then OK), then Bell "seven" opens. Candle "jingle bells". Tree: "They solved it". Start Memory to see clues persist during another game, Finish. Start Last test > Start now, solve all three (go, glass, button): ending, then the closing codes. Reload TV. Afterwards Start everything over AND turn off Settings > Restore the system (Start over leaves it on; existing behaviour).
+
+NOT VERIFIED: a real TV paired by code (used /terminal/preview); a real phone; scanning the tag of a not-yet-open puzzle (no browser run and no test for it); scan-order or other tag games carrying a system name in the browser (server code path is the same as for message); reduced motion; many systems with long clue text at 720p (the list shrinks to fit, so very long text gets small).
