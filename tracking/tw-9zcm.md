@@ -2,11 +2,14 @@
 id = "tw-9zcm"
 title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:42:25.645974Z"
+updated_at = "2026-12-22T14:43:40.102834Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:scan-which",
+]
 ticket = "9zcm"
 +++
 
