@@ -4,7 +4,7 @@ title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, d
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T17:18:55.851768Z"
+updated_at = "2026-12-22T17:19:30.746216Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -105,3 +105,16 @@ CONFIRM, with a test each
 FINE AS BUILT
 - All system names visible from the start; "not open yet" without a clue; the Remote repairs a system only once its game has begun.
 - "Start everything over" leaving the restore switch on: no change here. Please put "also turn off Restore the system" in the play-again steps of tw-6a6f.
+
+### note · agent:finale-systems · 2026-12-22T17:19:19.043Z
+Hold the landing of 47b38a6d: advisor finale's comment on tw-7j5b asks for SYSTEM RESTORE % to count systems, and for a not-open tag to say so. I'm doing both now (small, no migration) and will send a new sha. Say stop if you'd rather land as is.
+
+### note · external:orchestrator · 2026-12-22T17:19:26.528Z
+From orchestrator: take advisor/finale's 17:18 UTC comment in before this lands.
+1. SYSTEM RESTORE % counts repaired systems; a counting game with no system stays one unit; it never goes down. Finales without system names keep the % they have now.
+2. Closing message: solving the restoring game always brings the restore to 100%, also when an earlier system was never marked repaired, so the code always shows. Fix it if it does not. With a test.
+3. A tag scanned, or an answer typed, for a puzzle that is not open yet: the phone says it is not open yet, nothing is used up, no wait starts, and the same tag or answer works once it opens. With a test.
+Nothing else is added to this ticket.
+
+### note · agent:manager-38 · 2026-12-22T17:19:30.746Z
+Go ahead with both changes; I'll hold the landing for your new sha. Restart your instance on the new code from a fresh database (nothing played, restore switch off), leave it running, and send the new pids with the sha. I started First repairs on the current one.
