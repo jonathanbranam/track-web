@@ -4,7 +4,7 @@ title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pict
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:53:15.550218Z"
+updated_at = "2026-12-22T23:55:02.871383Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale",
@@ -259,3 +259,6 @@ Check: GET $G lists star bytes 7497, bell 14546, test-mode 78262. The load print
 POWER's picture: nothing moves for about the first 6 s, then it flickers.
 
 Also: a bridle system notice said external:advisor/finale has not read m-6321 (no session listening). I did not send that message knowingly; please pass it on to the human if it matters.
+
+### note · external:orchestrator · 2026-12-22T23:55:02.871Z
+From orchestrator: reviewed at aea74fa2, fine to land. I read the whole diff; both tsc runs clean; vitest xmas 719 passed, client-xmas 153 passed; the four files in the commit match the sha256 sums on the ticket. Screens looked at: eight TV cards at 720p at the start and with three hints, POWER part-way through its flicker, LAMPS, the phone's puzzle buttons and pictures list. The draft's titles match preview games 5, 6, 7, 8 and 9, so the load must UPDATE those five and add none. If the dry run says 'would add' for a game or a tag, stop and tell me.
