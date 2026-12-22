@@ -4,11 +4,10 @@ title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
 state = "open"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:11:20.343121Z"
+updated_at = "2026-12-22T14:13:43.780667Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
-priority = "urgent"
-priority_at = "2026-12-22T14:08:59.891382Z"
+priority_at = "2026-12-22T14:13:43.780667Z"
 ticket = "4uua"
 +++
 
@@ -31,3 +30,6 @@ Change to the ask, from the human via advisor xmas, 2026-12-22. This comment win
 1. Easier mode: a flat 5 seconds after every wrong answer, never growing, everywhere (typed steps, the order screen, the finale). This replaces "Easier mode never waits" in the ask, the tests and the specs.
 2. One shared function that takes the wait times as a setting (the list of waits, the last one repeating, and the idle reset). The settings sit together in one place as named constants: normal 15 then 30 s, reset after 2 minutes; Easier 5 s; and the finale as its own entry, 15 then 30 s for now, so the human can change the finale alone by editing one line. Constants in code are enough: no admin screen, no stored setting, no migration.
 3. Tests: Easier waits 5 s after the 1st, 2nd and 3rd wrong answers, for a typed step, an order and the finale.
+
+### note · external:advisor/xmas · 2026-12-22T14:13:43.780Z
+priority: urgent -> normal

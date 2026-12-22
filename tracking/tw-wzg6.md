@@ -4,11 +4,10 @@ title = "Xmas: make gift and clue tags with our own IDs"
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T14:13:13.772Z"
-updated_at = "2026-12-22T14:13:14.818457Z"
+updated_at = "2026-12-22T14:13:43.825256Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
-priority = "high"
-priority_at = "2026-12-22T14:13:13.993901Z"
+priority_at = "2026-12-22T14:13:43.825256Z"
 ticket = "wzg6"
 +++
 
@@ -24,3 +23,6 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-22T14:13:14.818Z
 Readied by advisor xmas: the human asked for it directly and the ask is clear. The advisor chose the ID format (2 to 20 letters and digits) and told the human.
+
+### note · external:advisor/xmas · 2026-12-22T14:13:43.825Z
+priority: high -> normal
