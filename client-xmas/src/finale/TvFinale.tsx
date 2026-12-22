@@ -14,13 +14,25 @@ import './finale.css'
 export default function TvFinale({ screen, offline, preview = false }: { screen: TvScreen; offline: boolean; preview?: boolean }) {
   const { finale, stage, systemName } = screen
   const Game = finale.screen === 'game' ? KIND_VIEWS[finale.kind]?.Tv : undefined
-  const restore = finale.screen === 'board' || finale.screen === 'picture' ? undefined : finale.restore
+  const restore = finale.screen === 'board' || finale.screen === 'picture' || finale.screen === 'test' ? undefined : finale.restore
   const restored = restore?.percent === 100
   // The ending plays only when this screen sees the system become restored; one
   // opened afterwards goes straight to how it finishes.
   const [before] = useState(restored)
   // Alone on the screen: nothing over it, not even the no-signal mark.
   if (finale.screen === 'picture') return <PictureTv picture={finale.picture} preview={preview} />
+  if (finale.screen === 'test') {
+    return (
+      <main className="tv tv-test">
+        {finale.phase === 'running' ? (
+          <p className="tv-test-running" role="status">SELF-TEST running...</p>
+        ) : (
+          <p className="tv-test-result">{finale.text}</p>
+        )}
+        <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
+      </main>
+    )
+  }
   // Restored: ELF keeps the screen, except for a game played afterwards.
   if (restore && restored && (finale.screen !== 'game' || finale.ending)) {
     return <Ending restore={restore} systemName={systemName} play={!before} />

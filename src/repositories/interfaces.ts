@@ -1,4 +1,5 @@
 import type { PictureChoice } from '../utils/xmasPictures'
+import type { TestRun } from '../utils/xmasTestMode'
 import type { XmasTaunts } from '../utils/xmasTaunts'
 import type { XmasStatus } from '../utils/xmasStatus'
 import type { XmasSystemSettings } from '../utils/xmasSystem'
@@ -1545,6 +1546,9 @@ export interface IXmasFinaleRepository {
   /** The Remote's last word on the TV's picture; forgotten when the screen moves on. */
   pictureChoice(): PictureChoice | null
   choosePicture(choice: PictureChoice | null): void
+  /** The test mode's last run. Forgotten along with the picture choice: `choosePicture(null)`. */
+  testRun(): TestRun | null
+  setTestRun(run: TestRun | null): void
   restoreHigh(): number
   setRestoreHigh(percent: number): void
   clearRuns(): void

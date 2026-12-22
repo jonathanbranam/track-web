@@ -26,6 +26,8 @@ export interface RemoteView {
   /** What the family's screens show of the system restore. */
   restorePercent: number
   games: RemoteGame[]
+  /** The test mode the family has, if any, and whether it is on the TV. */
+  test: null | { title: string; up: boolean }
   /** Every picture reached, and the one on the TV. */
   pictures: { gameId: number; title: string; symbol: string; v: string }[]
   picture: { gameId: number; symbol: string } | null

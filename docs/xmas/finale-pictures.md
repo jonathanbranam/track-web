@@ -31,19 +31,22 @@ fonts or images (draw text as paths if the font matters).
 
 ## When the TV shows it
 
-- By itself: while the puzzle step is on the TV, the first puzzle that is open,
-  unsolved and has a picture. After a solve the puzzle screen keeps the TV for
+- By itself: while the puzzle step is on the TV, the picture of its open,
+  unsolved puzzle, only when that is the one puzzle open. With several open the
+  TV stays on the systems list. After a solve the puzzle screen keeps the TV for
   8 seconds first.
+- From a phone, "Pictures" on `/play` lists every picture reached; "Show it on
+  the TV" puts one up and "Back to the systems" takes it off.
 - From the Remote, "Pictures" lists every picture reached so far (any game);
   Show puts it on the TV, "Take the picture off the TV" puts the screen back.
-- The Remote's choice lasts until something is solved, a game is started or
+- A choice, from a phone or the Remote, lasts until something is solved, a game is started or
   started over, the status board is asked for, or the finale is turned off.
 - While a picture is up the TV shows nothing else (no wrong-answer jeer, no
-  no-signal mark). Phones are unchanged.
+  no-signal mark).
 
 A picture is reached once its game has begun (past getting ready) and its puzzle
 is not waiting on others. Until then the TV is refused it at any address.
-Players are never served pictures.
+A player is told only of reached pictures, and is never served the file.
 
 ## Storage
 

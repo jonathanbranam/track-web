@@ -26,7 +26,7 @@ import { createXmasGame } from './xmasGame'
 import { toOpen } from './xmasPresents'
 import { tvFinale, versioned } from './xmasFinalePlay'
 import { playContext, sendPicture } from './xmasFinale'
-import { pictureReached, picturesOf } from '../utils/xmasPictures'
+import { pictureServed, picturesOf } from '../utils/xmasPictures'
 import { unlockedPuzzles } from './xmasMysteries'
 import { isReleasedSnowflake, snowStandingOf } from './xmasSnowflake'
 
@@ -223,7 +223,7 @@ export function createXmasTerminalRouter(xmasRepo: IXmasRepository) {
     if (!pass || !xmasRepo.terminal.seen(hashSessionToken(pass))) return c.json({ error: 'Unauthorized' }, 401)
     const symbol = c.req.param('symbol')
     const found = xmasRepo.finale.isOn() ? xmasRepo.finale.getGame(Number(c.req.param('gameId'))) : null
-    if (!found || !pictureReached((g) => playContext(xmasRepo, g), found, symbol)) return c.json({ error: 'Not found' }, 404)
+    if (!found || !pictureServed(xmasRepo.finale, (g) => playContext(xmasRepo, g), found, symbol)) return c.json({ error: 'Not found' }, 404)
     const picture = picturesOf(found)[symbol]
     return picture ? sendPicture(c, picture) : c.json({ error: 'Not found' }, 404)
   })

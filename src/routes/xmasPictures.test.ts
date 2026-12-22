@@ -140,6 +140,36 @@ describe("the finale's pictures", () => {
     expect((await fetchTv(id, 'star', screen)).status).toBe(404)
   })
 
+  it('comes up by itself only when its puzzle is the only one open', async () => {
+    const res = await send('POST', GAMES, { kind: 'puzzle', title: 'Two', settings: { puzzles: [{ symbol: 'star', answers: ['pie'] }, { symbol: 'bell', answers: ['cake'] }] } })
+    const id = ((await res.json()) as any).game.id
+    await upload(picture(id, 'bell'), PNG, 'image/png')
+    await start(id)
+    expect(tv().screen).toBe('game')
+    later(1000)
+    await answer('star:pie')
+    later(PICTURE_HOLD_MS)
+    expect(tv().picture.symbol).toBe('bell')
+  })
+
+  it('lets a player show a reached picture and go back, and tells of no other', async () => {
+    const id = await room()
+    await upload(picture(id, 'star'), PNG, 'image/png')
+    await upload(picture(id, 'bell'), SVG, 'image/svg+xml')
+    await start(id)
+    const listed = async () => (await json('GET', '/api/xmas/play', undefined, sam)).pictures
+    const show = (body: object) => send('POST', '/api/xmas/play/picture', body, sam)
+    expect(await listed()).toEqual([{ gameId: id, symbol: 'star', shown: true }])
+    expect((await show({ off: true })).status).toBe(200)
+    expect(tv().screen).toBe('game')
+    expect(await listed()).toEqual([{ gameId: id, symbol: 'star', shown: false }])
+    await show({ gameId: id, symbol: 'star' })
+    expect(tv().picture.symbol).toBe('star')
+    // Not reached and no such picture answer alike.
+    expect((await show({ gameId: id, symbol: 'bell' })).status).toBe(404)
+    expect((await show({ gameId: id, symbol: 'tree' })).status).toBe(404)
+  })
+
   it('shows the open picture, makes way after a solve, and brings any back', async () => {
     const id = await room()
     await upload(`${picture(id, 'star')}?width=40`, PNG, 'image/png')

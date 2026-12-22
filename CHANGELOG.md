@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Xmas finale (tw-hpsd): test mode. A service panel on the family's phones; the right button sequence makes the TV run a self-test and show a result (picture or words) for a set time, as often as they like. Set up in a puzzle step's settings. No migration.
+- Xmas finale (tw-hpsd): a picture comes up on the TV by itself only when its puzzle is the only one open, and any family player can put a reached picture on the TV, or go back to the systems, from their phone.
+
 ### Fixed
 
 - Xmas admin (tw-9zcm): scanning a clue tag now says which tag it was (label, player-facing name and ID) at the top of its Tag puzzles form, and highlights it. Nothing changes for players. No migration.

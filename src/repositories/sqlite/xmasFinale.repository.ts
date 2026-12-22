@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3'
 import type { PictureChoice } from '../../utils/xmasPictures'
+import type { TestRun } from '../../utils/xmasTestMode'
 import type {
   IXmasFinaleRepository,
   XmasFinaleAction,
@@ -74,8 +75,28 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
     return json ? (JSON.parse(json) as PictureChoice) : null
   }
 
+  testRun(): TestRun | null {
+    const json = this.db.prepare("SELECT json_extract(data, '$.finaleTest') FROM xmas_settings WHERE id = 1").pluck().get() as string | null | undefined
+    return json ? (JSON.parse(json) as TestRun) : null
+  }
+
+  setTestRun(run: TestRun | null): void {
+    if (!run) {
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleTest') WHERE id = 1").run()
+      return
+    }
+    this.db
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleTest', json(@run)))
+         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.finaleTest', json(@run))`
+      )
+      .run({ run: JSON.stringify(run) })
+  }
+
+  // Null is the screen moving on, which also ends a test.
   choosePicture(choice: PictureChoice | null): void {
     if (!choice) {
+      this.setTestRun(null)
       this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleShown') WHERE id = 1").run()
       return
     }
@@ -213,7 +234,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
 
   clearRuns(): void {
     this.db.transaction(() => {
-      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown') WHERE id = 1").run()
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown', '$.finaleTest') WHERE id = 1").run()
       this.db.prepare('DELETE FROM xmas_finale_runs').run()
       this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL, board = 0').run()
     })()

@@ -337,7 +337,9 @@ export default function RemotePage() {
   const saveText = (game: RemoteGame, text: string) => run(`/finale/games/${game.id}`, 'PUT', { text })
   const off = busy || !on
 
-  const onTv = view.picture
+  const onTv = view.test?.up
+    ? 'the test mode'
+    : view.picture
     ? `the picture for ${symbolName(view.picture.symbol)}`
     : screen === 'off'
       ? 'the status board (the finale is off)'
@@ -394,6 +396,15 @@ export default function RemotePage() {
           </div>
         </section>
       ))}
+
+      {on && view.test && (
+        <section aria-label="Test mode" className="flex flex-col gap-2 rounded-lg border border-gray-600 p-3">
+          <h2 className="font-semibold">Test mode</h2>
+          <button type="button" className={view.test.up ? PLAIN : MAIN} disabled={off} onClick={() => run('/finale/test', 'POST', { on: !view.test!.up })}>
+            {view.test.up ? 'Stop the test' : 'Start the test'}
+          </button>
+        </section>
+      )}
 
       {on && view.pictures.length > 0 && (
         <Pictures pictures={view.pictures} shown={view.picture} disabled={off} show={(body) => run('/finale/picture', 'POST', body)} />

@@ -46,6 +46,8 @@ export interface TvPicture {
 export type TvFinale =
   | { screen: 'board' }
   | { screen: 'picture'; picture: TvPicture }
+  // The test mode: its self-test, then a result that has no picture.
+  | { screen: 'test'; phase: 'running' | 'result'; text?: string }
   | { screen: 'begun' | 'restore'; restore: TvRestore }
   // `over`: ended early, and `data` is then an OverData.
   // `ready`: getting ready, and `data` is then null.
@@ -66,9 +68,21 @@ export interface TvScreen {
 }
 
 /** What this player's phone can do now. */
+/** The machine's service panel, once there is one, and whether a test is on the TV. */
+export interface TestPanel {
+  up: boolean
+}
+
+/** A picture reached, which a phone may put on the TV. */
+export interface PhonePicture {
+  gameId: number
+  symbol: string
+  shown: boolean
+}
+
 export type PlayView =
-  | { screen: 'watch'; restore: Restore }
-  | { screen: 'game'; restore: Restore; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
+  | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[] }
+  | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
 
 /** Null when there is no such page: the finale is off, or the caller doesn't play. */
 export async function getPlay(): Promise<PlayView | null> {
@@ -89,6 +103,34 @@ export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, va
   })
   // 404: the finale was switched off, which the next poll finds.
   if (!res.ok && res.status !== 404) throw new Error(`Request failed (${res.status})`)
+}
+
+export async function sendPictureChoice(body: { gameId: number; symbol: string } | { off: true }): Promise<void> {
+  const res = await fetch('/api/xmas/play/picture', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000),
+  })
+  // 404: gone since the page was shown, which the next poll finds.
+  if (!res.ok && res.status !== 404) throw new Error(`Request failed (${res.status})`)
+}
+
+export type TestButton = 'left' | 'right' | 'start' | 'coin'
+
+/** True when the sequence was wrong. */
+export async function sendTest(body: { pressed: TestButton[] } | { again: true } | { off: true }): Promise<boolean> {
+  const res = await fetch('/api/xmas/play/test', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000),
+  })
+  if (res.status === 404) return false
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return ((await res.json()) as { wrong: boolean }).wrong
 }
 
 /** What a tag's page is told while the finale is on. */

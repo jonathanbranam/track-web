@@ -17,13 +17,15 @@ import {
   keptPictures,
   makePicture,
   pictureProblem,
-  pictureReached,
+  hidePicture,
   picturesOf,
   reachedPictures,
+  showPicture,
   shownPicture,
   withoutPictures,
   type Picture,
 } from '../utils/xmasPictures'
+import { TEST_PICTURE, startTest, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -73,6 +75,8 @@ const showSchema = z.union([
   z.object({ gameId: z.number().int(), symbol: z.enum(PUZZLE_SYMBOLS) }).strict(),
   z.object({ off: z.literal(true) }).strict(),
 ])
+// Start the test mode's run from the top, or stop it.
+const testSwitchSchema = z.object({ on: z.boolean() }).strict()
 const timeLimitSchema = z.object({ seconds: z.number().int().min(5).max(3600) }).strict()
 const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 
@@ -238,8 +242,15 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   const contextOf = (game: XmasFinaleGame) => playContext(xmasRepo, game)
 
+  const testRemote = () => {
+    const game = testGame(finale)
+    return game ? { title: game.title, up: !!testRun(finale) } : null
+  }
+
   const remote = () => ({
     pictures: reachedPictures(finale, contextOf),
+    /** The test mode the family has, if any, and whether it is on the TV. */
+    test: testRemote(),
     /** The picture on the TV. */
     picture: shownPicture(finale, contextOf),
     restorePercent: restoreProgress(xmasRepo),
@@ -362,15 +373,18 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   // ── Pictures. Replacing one is fine while the game runs. ──
 
-  const PICTURE = '/admin/finale/games/:id/puzzles/:symbol/picture'
+  // A puzzle's, or the test mode's result.
+  const PICTURES = ['/admin/finale/games/:id/puzzles/:symbol/picture', '/admin/finale/games/:id/test-mode/picture']
   /** The game, symbol and picture the address names, or what is wrong with it. */
   const pictureAt = (c: Context<AppEnv>) => {
     const game = found(c)
     if (!game) return { error: noGame(c) }
-    const symbol = c.req.param('symbol')
+    const symbol = c.req.param('symbol') ?? TEST_PICTURE
     const puzzles = game.kind === 'puzzle' ? (game.settings.puzzles as { symbol: string }[]) : []
-    if (!puzzles.some((p) => p.symbol === symbol)) return { error: c.json({ error: 'That game has no such puzzle' }, 404) }
-    return { game, symbol: symbol!, picture: picturesOf(game)[symbol!] as Picture | undefined }
+    if (symbol === TEST_PICTURE ? !testModeOf(game) : !puzzles.some((p) => p.symbol === symbol)) {
+      return { error: c.json({ error: symbol === TEST_PICTURE ? 'That game has no test mode' : 'That game has no such puzzle' }, 404) }
+    }
+    return { game, symbol, picture: picturesOf(game)[symbol] as Picture | undefined }
   }
   const savePictures = (game: XmasFinaleGame, pictures: Record<string, Picture>) => {
     finale.updateGame(game.id, { ...game, settings: { ...game.settings, pictures } })
@@ -378,7 +392,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   }
 
   // The file itself is the request body: PNG or SVG.
-  router.put(PICTURE, async (c) => {
+  router.on('PUT', PICTURES, async (c) => {
     const at = pictureAt(c)
     if (at.error) return at.error
     const type = PICTURE_TYPES.find((t) => t === c.req.header('Content-Type')?.split(';')[0].trim().toLowerCase())
@@ -400,13 +414,13 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return c.json(savePictures(game, { ...picturesOf(game), [at.symbol]: makePicture(type, bytes, width) }))
   })
 
-  router.get(PICTURE, (c) => {
+  router.on('GET', PICTURES, (c) => {
     const at = pictureAt(c)
     if (at.error) return at.error
     return at.picture ? sendPicture(c, at.picture) : c.json({ error: 'No picture' }, 404)
   })
 
-  router.delete(PICTURE, (c) => {
+  router.on('DELETE', PICTURES, (c) => {
     const at = pictureAt(c)
     if (at.error) return at.error
     const { [at.symbol]: _, ...rest } = picturesOf(at.game)
@@ -418,15 +432,27 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     whenOn(c, () => {
       const body = c.req.valid('json')
       catchUp(xmasRepo)
-      if ('off' in body) return finale.choosePicture({ picture: null, at: new Date().toISOString() })
-      const game = finale.getGame(body.gameId)
-      if (!game || !picturesOf(game)[body.symbol]) return 'That puzzle has no picture'
-      if (!pictureReached(contextOf, game, body.symbol)) return 'That picture has not been reached yet'
-      finale.choosePicture({ picture: body, at: new Date().toISOString() })
+      if ('off' in body) return hidePicture(finale)
+      if (!showPicture(finale, contextOf, body)) return 'No picture to show has been reached there'
     })
   )
 
   // ── The Remote's actions. Each is harmless when sent twice. ──
+
+  router.post('/admin/finale/test', validate(testSwitchSchema), (c) =>
+    whenOn(c, () => {
+      catchUp(xmasRepo)
+      const game = testGame(finale)
+      if (!game) return 'No test mode has been reached'
+      const up = testRun(finale)
+      if (!c.req.valid('json').on) {
+        if (up) {
+          finale.setTestRun(null)
+          hidePicture(finale)
+        }
+      } else if (!up) startTest(finale, contextOf, game, c.get('userId'))
+    })
+  )
 
   const whenOn = (c: Context<AppEnv>, act: () => string | void) => {
     if (!finale.isOn()) return c.json({ error: 'The finale is not on' }, 409)

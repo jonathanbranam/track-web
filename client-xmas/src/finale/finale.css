@@ -187,5 +187,11 @@ div.ending-back.ending-full { min-height: 0; max-height: 100%; overflow: hidden;
 .tv-picture { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: #000; cursor: none; }
 .tv-picture img { flex-shrink: 0; max-width: none; height: 100%; object-fit: contain; }
 
+/* The test mode: the self-test, and a result given in words. */
+.tv.tv-test { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 6vmin; background: #000; text-align: center; }
+.tv-test-running { font-size: 3em; font-weight: 700; color: #4ade80; animation: tv-test-blink 1s steps(2, start) infinite; }
+.tv-test-result { max-width: 100%; font-size: 3em; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+@keyframes tv-test-blink { to { opacity: 0.3; } }
+
 /* The line after a solve sits above the restore bar: give it room of its own. */
 .tv.tv-ingame:has(.tv-restore-edge .restore-say) { padding-bottom: calc(2vh + 3.4em); }

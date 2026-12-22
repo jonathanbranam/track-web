@@ -7,7 +7,9 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
-import { shownPicture } from '../utils/xmasPictures'
+import { hidePicture, picturesOf, reachedPictures, showPicture, shownPicture } from '../utils/xmasPictures'
+import { TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, rightSequence, startTest, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
+import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
 import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, solveFinaleGame } from './xmasFinale'
@@ -23,6 +25,19 @@ const actionSchema = z
     value: z.string().max(200),
   })
   .strict()
+
+// One of: the service panel's buttons as pressed, the test run again while its
+// result is up, or "Back to the systems".
+const testSchema = z.union([
+  z.object({ pressed: z.array(z.enum(TEST_BUTTONS)).min(1).max(12) }).strict(),
+  z.object({ again: z.literal(true) }).strict(),
+  z.object({ off: z.literal(true) }).strict(),
+])
+
+const pictureSchema = z.union([
+  z.object({ gameId: z.number().int(), symbol: z.enum(PUZZLE_SYMBOLS) }).strict(),
+  z.object({ off: z.literal(true) }).strict(),
+])
 
 /** JSON with an ETag, so an unchanged answer to a poll is a bare 304. */
 export function versioned(c: Context<AppEnv>, body: object) {
@@ -88,6 +103,14 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen === 'off') return null
+  const test = testRun(xmasRepo.finale)
+  if (test) {
+    const stored = picturesOf(test.game)[TEST_PICTURE]
+    // Nothing of the result until the self-test is over.
+    if (test.phase === 'running') return { screen: 'test' as const, phase: test.phase }
+    if (stored) return { screen: 'picture' as const, picture: { gameId: test.game.id, symbol: TEST_PICTURE, width: stored.width, v: stored.v } }
+    return { screen: 'test' as const, phase: test.phase, text: test.mode.text ?? '' }
+  }
   // A picture is all the screen has: nothing to cover it or take its room.
   const picture = shownPicture(xmasRepo.finale, (game) => playContext(xmasRepo, game))
   if (picture) return { screen: 'picture' as const, picture }
@@ -113,6 +136,24 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   }
 }
 
+// What a phone has of the test mode: that there is a service panel, and whether a
+// test is on the TV. Never the sequence or the result.
+function testPanel(xmasRepo: IXmasRepository) {
+  return testGame(xmasRepo.finale) ? { test: { up: !!testRun(xmasRepo.finale) } } : {}
+}
+
+// The pictures a phone may put on the TV: those reached, and no word of any other.
+function phonePictures(xmasRepo: IXmasRepository) {
+  const context = (game: XmasFinaleGame) => playContext(xmasRepo, game)
+  const on = shownPicture(xmasRepo.finale, context)
+  const pictures = reachedPictures(xmasRepo.finale, context).map(({ gameId, symbol }) => ({
+    gameId,
+    symbol,
+    shown: on?.gameId === gameId && on.symbol === symbol && !testRun(xmasRepo.finale),
+  }))
+  return pictures.length ? { pictures } : {}
+}
+
 // A player hears of the game on the screen only, and only of a playable kind.
 function playerView(xmasRepo: IXmasRepository, userId: number) {
   catchUp(xmasRepo)
@@ -120,12 +161,14 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   const kind = shown.screen === 'game' ? FINALE_KINDS[shown.game.kind] : undefined
   const percent = restoreProgress(xmasRepo)
   const restore = { percent, band: restoreBand(Math.min(percent, 99)), ...systemsNow(xmasRepo, percent) }
-  if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore }
+  const panel = { ...testPanel(xmasRepo), ...phonePictures(xmasRepo) }
+  if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore, ...panel }
   const { game } = shown
   const over = game.run!.status === 'ended-early'
   const ready = !over && gettingReady(game) ? { me: readiness(xmasRepo, game).some((p) => p.userId === userId && p.ready) } : null
   return {
     restore,
+    ...panel,
     screen: 'game' as const,
     gameId: game.id,
     run: game.run!.startedAt!,
@@ -184,6 +227,54 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       // A present is registered as on any scan of it.
       xmasRepo.recordScan(publicId, userId)
       return c.json({ counted: true as const, ...counted })
+    }
+  )
+
+  router.post(
+    '/play/picture',
+    async (c, next) => (playsFinale(xmasRepo, c.get('userId')) ? next() : c.notFound()),
+    zValidator('json', pictureSchema),
+    (c) => {
+      const body = c.req.valid('json')
+      catchUp(xmasRepo)
+      if ('off' in body) hidePicture(xmasRepo.finale)
+      // The same answer for no picture and for one not reached.
+      else if (!showPicture(xmasRepo.finale, (g) => playContext(xmasRepo, g), body)) return c.notFound()
+      return c.json(playerView(xmasRepo, c.get('userId')))
+    }
+  )
+
+  router.post(
+    '/play/test',
+    async (c, next) => (playsFinale(xmasRepo, c.get('userId')) ? next() : c.notFound()),
+    zValidator('json', testSchema),
+    (c) => {
+      const userId = c.get('userId')
+      const body = c.req.valid('json')
+      catchUp(xmasRepo)
+      const { finale } = xmasRepo
+      const game = testGame(finale)
+      if (!game) return c.notFound()
+      const up = testRun(finale)
+      const start = () => startTest(finale, (g) => playContext(xmasRepo, g), game, userId)
+      let wrong = false
+      if ('off' in body) {
+        if (up) {
+          finale.setTestRun(null)
+          // To the systems, not to a picture that was waiting underneath.
+          hidePicture(finale)
+        }
+      } else if ('again' in body) {
+        // Only of a result that is up: a second tap finds the self-test running.
+        if (up?.phase === 'result') start()
+      } else if (!rightSequence(testModeOf(game)!, body.pressed)) {
+        // Nothing is kept: no wait, and no lock.
+        wrong = true
+      } else if (!up) {
+        // Two phones at once start one run.
+        start()
+      }
+      return c.json({ wrong, game: playerView(xmasRepo, userId) })
     }
   )
 

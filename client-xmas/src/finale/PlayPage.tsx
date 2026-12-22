@@ -6,7 +6,9 @@ import { getPlay, sendAction, type PlayView } from './api'
 import { OverPhone, type OverData } from './GameOver'
 import { ReadyPhone } from './GetReady'
 import { KIND_VIEWS } from './kinds'
+import PhonePictures from './PhonePictures'
 import RestoreBar from './RestoreBar'
+import ServicePanel from './ServicePanel'
 import Systems from './Systems'
 import './finale.css'
 
@@ -69,6 +71,8 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
       ) : (
         <p className="py-12 text-2xl font-bold">Look at the TV.</p>
       )}
+      {data.test && <ServicePanel test={data.test} changed={() => setRound((n) => n + 1)} />}
+      {data.pictures && <PhonePictures pictures={data.pictures} changed={() => setRound((n) => n + 1)} />}
       {data.restore.systems && <Systems rows={data.restore.systems} />}
       {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
       {typeCode && <CodeForm label="Type the code from a present or a clue" />}

@@ -5,6 +5,7 @@
 import type { XmasFinaleGame } from '../repositories/interfaces'
 import type { PlayContext } from './xmasFinaleKinds'
 import { puzzleState, type Puzzle } from './xmasPuzzleStep'
+import { TEST_PICTURE, TEST_RAN, testModeOf } from './xmasTestMode'
 
 export interface SystemRow {
   /** Stays the same from poll to poll, so a screen can see it change. */
@@ -24,7 +25,7 @@ const settingsOf = (game: XmasFinaleGame) =>
 
 export function systemNames(game: XmasFinaleGame): string[] {
   const { system, puzzles } = settingsOf(game)
-  if (game.kind === 'puzzle') return (puzzles ?? []).flatMap((p) => p.system ?? [])
+  if (game.kind === 'puzzle') return [...(puzzles ?? []), testModeOf(game)].flatMap((p) => p?.system ?? [])
   return system ? [system] : []
 }
 
@@ -37,7 +38,12 @@ export function finaleSystems(games: XmasFinaleGame[], context: (game: XmasFinal
       const ok = game.run?.status === 'solved'
       return [{ id: `${game.id}`, name: system!, ok, gives: ok ? (gives ?? '') : null }]
     }
-    return puzzleState(context(game)).puzzles.flatMap(({ puzzle, symbol, solved, waiting }) =>
+    const ctx = context(game)
+    const test = testModeOf(game)?.system
+    // Repaired the first time the test runs.
+    const ran = test && ctx.all.some((a) => a.value === TEST_RAN)
+    const rows: SystemRow[] = test ? [{ id: `${game.id}:${TEST_PICTURE}`, name: test, ok: !!ran, gives: ran ? '' : null }] : []
+    return puzzleState(ctx).puzzles.flatMap(({ puzzle, symbol, solved, waiting }) =>
       puzzle.system
         ? {
             id: `${game.id}:${symbol}`,
@@ -48,7 +54,7 @@ export function finaleSystems(games: XmasFinaleGame[], context: (game: XmasFinal
             ...(game.id === onScreen && { onCard: true }),
           }
         : []
-    )
+    ).concat(rows)
   })
 }
 

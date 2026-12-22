@@ -1,0 +1,184 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Hono } from 'hono'
+import Database from 'better-sqlite3'
+import { migrate } from '../db'
+import { createTestSession } from '../test-utils/db'
+import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
+import { SqliteApiTokenRepository } from '../repositories/sqlite/apiToken.repository'
+import { SqliteSessionRepository } from '../repositories/sqlite/session.repository'
+import { SqliteSocialRepository } from '../repositories/sqlite/social.repository'
+import { SqliteUserRepository } from '../repositories/sqlite/user.repository'
+import { createXmasRouter } from './xmas'
+import { createXmasTerminalRouter } from './xmasTerminal'
+import { tvFinale } from './xmasFinalePlay'
+import { SELF_TEST_MS } from '../utils/xmasTestMode'
+import { createAuthMiddleware } from '../middleware/auth'
+import type { AppEnv } from '../types'
+
+const ADMIN = '/api/xmas/admin/finale'
+const GAMES = `${ADMIN}/games`
+
+describe("the finale's test mode", () => {
+  let db: Database.Database
+  let app: Hono<AppEnv>
+  let repo: SqliteXmasRepository
+  let admin: string
+  let sam: string
+  let kit: string
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-24T20:00:00Z'))
+    db = new Database(':memory:')
+    db.pragma('foreign_keys = ON')
+    migrate(db)
+    const users = new SqliteUserRepository(db)
+    users.upsert('owner@example.com', 'x')
+    const ids = ['Sam', 'Kit'].map((name) => users.createUser(`${name}@example.com`, 'x', name).id)
+    const social = new SqliteSocialRepository(db)
+    const group = social.createGroup('Branams', null, 1)
+    for (const id of ids) social.addMember(group.id, id)
+    const sessions = new SqliteSessionRepository(db)
+    ;[admin, sam, kit] = [1, ...ids].map((id) => `sid=${createTestSession(sessions, id)}`)
+    repo = new SqliteXmasRepository(db)
+    const tokens = new SqliteApiTokenRepository(db)
+    app = new Hono<AppEnv>()
+    app.route('/api/xmas', createXmasTerminalRouter(repo))
+    app.use('/api/xmas/*', createAuthMiddleware(tokens, sessions))
+    app.route('/api/xmas', createXmasRouter(repo, sessions, tokens))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const send = (method: string, path: string, body?: unknown, cookie = admin) =>
+    app.request(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  const json = async (method: string, path: string, body?: unknown, cookie = admin) =>
+    (await send(method, path, body, cookie)).json() as Promise<any>
+  const later = (ms: number) => vi.setSystemTime(Date.now() + ms)
+
+  const start = async (id: number) => {
+    await send('PUT', ADMIN, { on: true })
+    await send('POST', `${GAMES}/${id}/start`)
+    await send('POST', `${GAMES}/${id}/start-now`)
+  }
+  const view = async (cookie = sam) => (await json('GET', '/api/xmas/play', undefined, cookie)).data
+  const answer = async (value: string, cookie = sam) => {
+    const shown = await json('GET', '/api/xmas/play', undefined, cookie)
+    const { gameId, run, step } = shown
+    return (await json('POST', '/api/xmas/play', { gameId, run, step, value }, cookie)).data
+  }
+  const tv = () => tvFinale(repo) as any
+  const remote = () => json('GET', ADMIN)
+
+  const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')
+  const picture = (game: number, symbol: string) => `${GAMES}/${game}/puzzles/${symbol}/picture`
+  const pass = async () => {
+    const started = await json('POST', '/api/xmas/terminal/pair', undefined, '')
+    await send('POST', '/api/xmas/admin/terminal/approve', { code: started.code })
+    const claimed = await send('POST', '/api/xmas/terminal/pair/claim', { secret: started.secret }, '')
+    return claimed.headers.get('set-cookie')!.split(';')[0]
+  }
+  const fetchTv = (game: number, symbol: string, cookie: string) => send('GET', `/api/xmas/terminal/picture/${game}/${symbol}`, undefined, cookie)
+
+  const upload = (path: string, body: Buffer, type: string, cookie = admin) =>
+    app.request(path, { method: 'PUT', headers: { 'Content-Type': type, Cookie: cookie }, body: new Uint8Array(body) })
+
+  const SEQUENCE = ['left', 'left', 'right', 'coin']
+  const room = async (testMode: object = { sequence: SEQUENCE, seconds: 60, text: 'WATCH THE CORNERS', system: 'SELF-TEST' }) => {
+    const settings = { puzzles: [{ symbol: 'star', answers: ['pie'], system: 'POWER' }, { symbol: 'bell', answers: ['cake'] }], testMode }
+    const res = await send('POST', GAMES, { kind: 'puzzle', title: 'Room', settings })
+    return ((await res.json()) as any).game.id as number
+  }
+  const press = (body: object, cookie = sam) => json('POST', '/api/xmas/play/test', body, cookie)
+  const panel = async (cookie = sam) => (await json('GET', '/api/xmas/play', undefined, cookie)).test
+  const system = async () => (await json('GET', '/api/xmas/play', undefined, sam)).restore.systems.find((s: any) => s.name === 'SELF-TEST')
+
+  it('has a panel only once the game has begun, and never tells the sequence or the result', async () => {
+    const id = await room()
+    await send('PUT', ADMIN, { on: true })
+    await send('POST', `${GAMES}/${id}/start`)
+    expect(await panel()).toBeUndefined()
+    expect((await send('POST', '/api/xmas/play/test', { pressed: SEQUENCE }, sam)).status).toBe(404)
+    await send('POST', `${GAMES}/${id}/start-now`)
+    expect(await panel()).toEqual({ up: false })
+    const told = JSON.stringify([await json('GET', '/api/xmas/play', undefined, sam), tv()])
+    expect(told).not.toContain('coin')
+    expect(told).not.toContain('CORNERS')
+    expect(await system()).toMatchObject({ ok: false, gives: null })
+    expect((await json('GET', ADMIN)).games[0].systems).toEqual(['POWER', 'SELF-TEST'])
+  })
+
+  it('says a wrong one is wrong and starts no wait', async () => {
+    await start(await room())
+    for (let i = 0; i < 5; i++) expect((await press({ pressed: ['coin'] })).wrong).toBe(true)
+    expect(tv().screen).toBe('game')
+    expect((await press({ pressed: SEQUENCE })).wrong).toBe(false)
+  })
+
+  it('runs the self-test then the result, once for two phones, and ends by itself', async () => {
+    await start(await room())
+    await press({ pressed: SEQUENCE })
+    expect(tv()).toEqual({ screen: 'test', phase: 'running' })
+    later(2000)
+    expect((await press({ pressed: SEQUENCE }, kit)).wrong).toBe(false)
+    later(SELF_TEST_MS - 2000)
+    expect(tv()).toEqual({ screen: 'test', phase: 'result', text: 'WATCH THE CORNERS' })
+    expect(await panel(kit)).toEqual({ up: true })
+    expect(await system()).toMatchObject({ ok: true })
+    later(60_000)
+    expect(tv().screen).toBe('game')
+    expect(await panel()).toEqual({ up: false })
+    // Again, as often as they like; still repaired.
+    await press({ pressed: SEQUENCE })
+    expect(tv().phase).toBe('running')
+  })
+
+  it('is ended and run again by any player, and by the Remote', async () => {
+    const id = await room()
+    await upload(picture(id, 'star'), PNG, 'image/png')
+    await start(id)
+    await press({ pressed: SEQUENCE })
+    later(SELF_TEST_MS)
+    later(30_000)
+    await press({ again: true }, kit)
+    expect(tv().phase).toBe('running')
+    await press({ off: true }, kit)
+    // To the systems, not to a picture underneath.
+    expect(tv().screen).toBe('game')
+    // Again does nothing with no result up.
+    await press({ again: true })
+    expect(tv().screen).toBe('game')
+    await send('POST', `${ADMIN}/test`, { on: true })
+    expect(tv().screen).toBe('test')
+    expect((await json('GET', ADMIN)).test).toEqual({ title: 'Room', up: true })
+    await send('POST', `${ADMIN}/test`, { on: false })
+    expect(tv().screen).toBe('game')
+    expect((await send('POST', `${ADMIN}/test`, { on: true }, sam)).status).toBe(403)
+  })
+
+  it('shows a picture result, served only while it is up, also after the puzzle is solved', async () => {
+    const id = await room()
+    const result = `${GAMES}/${id}/test-mode/picture`
+    expect((await upload(`${result}?width=70`, PNG, 'image/png')).status).toBe(200)
+    const screen = await pass()
+    await start(id)
+    expect((await fetchTv(id, 'test-mode', screen)).status).toBe(404)
+    expect((await json('GET', ADMIN)).pictures).toEqual([])
+    await answer('star:pie')
+    await answer('bell:cake')
+    await press({ pressed: SEQUENCE })
+    expect((await fetchTv(id, 'test-mode', screen)).status).toBe(404)
+    later(SELF_TEST_MS)
+    expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'test-mode', width: 70 } })
+    expect((await fetchTv(id, 'test-mode', screen)).status).toBe(200)
+    // The run is kept in the database, so a restart has it.
+    expect(new SqliteXmasRepository(db).finale.testRun()).toMatchObject({ gameId: id })
+    repo.saveSystemSettings(repo.getSystemSettings())
+    expect(tv().screen).toBe('picture')
+    await send('PUT', ADMIN, { on: false })
+    expect((await fetchTv(id, 'test-mode', screen)).status).toBe(404)
+  })
+})

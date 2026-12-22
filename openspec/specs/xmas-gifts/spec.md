@@ -1748,10 +1748,14 @@ A picture is reached once its game has begun and its puzzle is not waiting on
 others. The TV pass SHALL be served it only while the finale is on and the
 picture is reached, checked on every request; players SHALL never be served one.
 
-While the puzzle step is on the TV, the first open, unsolved puzzle with a
-picture SHALL have it shown, from 8 seconds after any solve. The Remote SHALL be
-able to show any reached picture, or take the picture off; its choice lasts until
-something is solved or the screen moves on. A shown picture SHALL be the only
+While the puzzle step is on the TV and only one of its puzzles is open and
+unsolved, that puzzle's picture SHALL be shown, from 8 seconds after any solve;
+with several open the TV stays on the systems list. The Remote SHALL be
+able to show any reached picture, or take the picture off, and so SHALL any
+family player from `/play` ("Show it on the TV", "Back to the systems"); the
+choice lasts until something is solved or the screen moves on. A player SHALL be
+told of reached pictures only, and a request for any other SHALL be refused as
+for one that does not exist. A shown picture SHALL be the only
 thing on the TV, centred, `width` percent of the screen's width (less only where
 its height would not fit), never cropped or stretched. A replaced picture SHALL
 show on an open TV without a reload.
@@ -1765,6 +1769,43 @@ show on an open TV without a reload.
 
 - **WHEN** a picture's puzzle is solved and the Remote shows its picture again
 - **THEN** the TV shows it alone at its set width
+
+### Requirement: Finale test mode
+**App**: xmas
+
+A puzzle step's settings MAY hold a test mode (`testMode`): a sequence of 1-12
+presses of `left`, `right`, `start` and `coin`, how long its result stays
+(10-3600 seconds, default 300), words, and a system name. Its result picture is
+set as a puzzle's is, at `.../games/:id/test-mode/picture`. The family has it
+while the finale is on and that game has begun (also once solved; not while
+skipped or getting ready): the first such game in the list.
+
+`/play` SHALL then show a service panel. The server alone SHALL check what is
+entered; a wrong sequence SHALL be said to that phone, with no wait and no lock.
+A right one SHALL put SELF-TEST running on the TV for 6 seconds, then the result
+for its time: the picture, alone and sized as any finale picture, or without one
+the words. It ends by itself; any family player or the Remote MAY end it ("Back
+to the systems", which leaves no picture up) or, while the result is up, run it
+again. It can be run any number of times. Two phones entering it at once SHALL
+start one run, and a run SHALL survive a TV reload and a server restart. Solving
+or starting a game, the status board, the finale switch and starting everything
+over end it.
+
+Its system, if named, SHALL be FAULT until the test is first run, then OK.
+Neither the sequence nor the result SHALL be sent to a TV or player before it is
+entered.
+
+#### Scenario: Wrong sequence
+- **WHEN** a player sends a wrong sequence several times and then the right one
+- **THEN** each wrong one is refused and the right one runs at once
+
+#### Scenario: Not yet
+- **WHEN** the self-test is still running and the Terminal's pass asks for the result's picture
+- **THEN** it is refused
+
+#### Scenario: Run again after solving
+- **WHEN** the step is solved and the sequence is entered
+- **THEN** the test runs
 
 ### Requirement: Finale restore progress
 **App**: xmas

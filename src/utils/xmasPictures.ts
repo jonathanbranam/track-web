@@ -6,6 +6,7 @@ import { createHash } from 'crypto'
 import type { IXmasFinaleRepository, XmasFinaleGame } from '../repositories/interfaces'
 import { finaleScreen, gettingReady, type PlayContext } from './xmasFinaleKinds'
 import { puzzleState } from './xmasPuzzleStep'
+import { TEST_PICTURE, testRun } from './xmasTestMode'
 
 export const PICTURE_TYPES = ['image/png', 'image/svg+xml'] as const
 export const PICTURE_MAX_BYTES = 1024 * 1024
@@ -39,7 +40,7 @@ export function withoutPictures(settings: Record<string, unknown>) {
 /** The pictures of the symbols these settings still have. */
 export function keptPictures(game: XmasFinaleGame, settings: Record<string, unknown>) {
   const symbols = new Set((settings.puzzles as { symbol: string }[] | undefined)?.map((p) => p.symbol))
-  const kept = Object.entries(picturesOf(game)).filter(([symbol]) => symbols.has(symbol))
+  const kept = Object.entries(picturesOf(game)).filter(([symbol]) => symbols.has(symbol) || (symbol === TEST_PICTURE && !!settings.testMode))
   return kept.length ? { ...settings, pictures: Object.fromEntries(kept) } : settings
 }
 
@@ -65,6 +66,13 @@ export function pictureProblem(type: Picture['type'], bytes: Buffer): string | n
   return /\sviewBox\s*=/.test(tag[0]) ? null : 'The SVG needs a viewBox on its <svg> element, or it cannot be sized'
 }
 
+/** Whether the TV may be served this picture now. */
+export function pictureServed(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string): boolean {
+  if (symbol !== TEST_PICTURE) return pictureReached(context, game, symbol)
+  const test = testRun(finale)
+  return test?.phase === 'result' && test.game.id === game.id
+}
+
 /** Begun, with this puzzle open (or solved). Start over takes it away again. */
 export function pictureReached(context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string): boolean {
   if (game.kind !== 'puzzle' || !game.run || game.run.status === 'skipped' || gettingReady(game)) return false
@@ -75,7 +83,7 @@ export function pictureReached(context: (game: XmasFinaleGame) => PlayContext, g
 /**
  * The picture the TV is to show now, or null. The Remote's choice stands until
  * something is solved or the screen moves on. Otherwise the game on the screen
- * shows the first picture of a puzzle that is open and unsolved.
+ * shows the picture of its puzzle that is open and unsolved, if only one is.
  */
 export function shownPicture(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
   const screen = finaleScreen(finale)
@@ -95,11 +103,24 @@ export function shownPicture(finale: IXmasFinaleRepository, context: (game: Xmas
   }
   if (current?.run?.status !== 'running') return null
   if (solvedAt && Date.now() < Date.parse(solvedAt) + PICTURE_HOLD_MS) return null
-  const next = puzzles.find((p) => !p.solved && !p.waiting.length && picturesOf(current)[p.symbol])
-  return next ? found(current, next.symbol) : null
+  // By itself only when there is nothing else to work on.
+  const open = puzzles.filter((p) => !p.solved && !p.waiting.length)
+  return open.length === 1 ? found(current, open[0].symbol) : null
 }
 
-/** For the Remote: every picture reached, in the games' order. */
+/** Puts a picture reached on the TV. False when there is no such picture, or it is not reached. */
+export function showPicture(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, { gameId, symbol }: { gameId: number; symbol: string }) {
+  const game = finale.getGame(gameId)
+  if (!game || !picturesOf(game)[symbol] || !pictureReached(context, game, symbol)) return false
+  finale.setTestRun(null)
+  finale.choosePicture({ picture: { gameId, symbol }, at: new Date().toISOString() })
+  return true
+}
+
+/** Takes whatever picture is up off the TV, until something is solved. */
+export const hidePicture = (finale: IXmasFinaleRepository) => finale.choosePicture({ picture: null, at: new Date().toISOString() })
+
+/** For the Remote and the phones: every picture reached, in the games' order. */
 export function reachedPictures(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
   return finale.listGames().flatMap((game) =>
     Object.entries(picturesOf(game)).flatMap(([symbol, picture]) =>

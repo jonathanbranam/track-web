@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { XmasGameKind, XmasPlayer } from '../repositories/interfaces'
 import { normalizeAnswer } from './xmasGame'
 import { PUZZLE_SYMBOLS } from './xmasPuzzleStep'
+import { TEST_BUTTONS } from './xmasTestMode'
 
 const MAX_QUESTIONS = 100
 
@@ -159,6 +160,15 @@ function checkWaits(all: { symbol: string; waitsFor?: string[] }[], ctx: z.Refin
   }
 }
 
+const testMode = z
+  .object({
+    sequence: z.array(z.enum(TEST_BUTTONS)).min(1).max(12),
+    seconds: z.number().int().min(10).max(3600).optional(),
+    text: z.string().trim().max(500).optional(),
+    system: system.optional(),
+  })
+  .strict()
+
 const puzzle = (knownTag: (publicId: string) => boolean) =>
   z
     .object({
@@ -192,6 +202,7 @@ const puzzle = (knownTag: (publicId: string) => boolean) =>
         .refine((all) => new Set(all.map((p) => p.symbol)).size === all.length, 'a symbol can be used only once')
         .refine((all) => new Set(all.flatMap((p) => p.tag ?? [])).size === all.filter((p) => p.tag).length, 'a tag can be used only once')
         .superRefine(checkWaits),
+      testMode: testMode.optional(),
     })
     .strict()
 

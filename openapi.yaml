@@ -5840,6 +5840,49 @@ paths:
         "401": { description: Not logged in }
         "404": { description: "The finale is off, or the caller is not a family player" }
 
+  /api/xmas/play/picture:
+    post:
+      summary: "Put a reached picture on the TV from a phone, or take it off"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string } } }
+                - { type: object, required: [off], properties: { off: { type: boolean, enum: [true] } } }
+      responses:
+        "200": { description: "The player's view (see GET /api/xmas/play; pictures? lists the reached ones as [{ gameId, symbol, shown }])" }
+        "400": { description: Bad body }
+        "401": { description: Not logged in }
+        "404": { description: "The finale is off, the caller is not a family player, or there is no such reached picture" }
+
+  /api/xmas/play/test:
+    post:
+      summary: "The test mode's service panel: enter the sequence, run the result again, or end it"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { type: object, additionalProperties: false, required: [pressed], properties: { pressed: { type: array, minItems: 1, maxItems: 12, items: { type: string, enum: [left, right, start, coin] } } } }
+                - { type: object, additionalProperties: false, required: [again], properties: { again: { type: boolean, enum: [true] } } }
+                - { type: object, additionalProperties: false, required: [off], properties: { off: { type: boolean, enum: [true] } } }
+      responses:
+        "200": { description: "{ wrong (the sequence was not right; nothing is kept and no wait starts), game: the player's view (see GET /api/xmas/play; it has test: { up } while there is a panel) }" }
+        "400": { description: Bad body }
+        "401": { description: Not logged in }
+        "404": { description: "The finale is off, the caller is not a family player, or no test mode has been reached" }
+
   /api/xmas/play/scan:
     post:
       summary: A family player opened a tag's page while the finale is on; counts it for the game on the screen
@@ -6207,6 +6250,60 @@ paths:
         - bearerAuth: []
       responses:
         "200": { description: "The game" }
+  /api/xmas/admin/finale/games/{id}/test-mode/picture:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      summary: "Set or replace the test mode's result picture; as a puzzle's picture"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: width, in: query, schema: { type: integer, minimum: 10, maximum: 100 } }
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, format: binary } }
+          image/svg+xml: { schema: { type: string } }
+      responses:
+        "200": { description: "The game, listing its pictures (this one as test-mode)" }
+        "404": { description: "No such game, or it has no test mode" }
+        "413": { description: "Over 1 MB" }
+        "415": { description: "Not PNG or SVG" }
+        "422": { description: "Not a valid file or width" }
+    get:
+      summary: "The picture's file"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The file" }
+        "404": { description: "No picture" }
+    delete:
+      summary: "Remove the picture"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The game" }
+  /api/xmas/admin/finale/test:
+    post:
+      summary: "Run the test mode's result, or stop it"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false, required: [on], properties: { on: { type: boolean } } }
+      responses:
+        "200": { description: "The Remote's view; test is null or { title, up }" }
+        "409": { description: "Finale off, or no test mode reached" }
   /api/xmas/admin/finale/picture:
     post:
       summary: "Put a reached picture on the TV, or take it off"
@@ -6227,7 +6324,7 @@ paths:
         "409": { description: "Finale off, no picture, or not reached" }
   /api/xmas/terminal/picture/{gameId}/{symbol}:
     get:
-      summary: "A reached puzzle's picture, for a screen holding the Terminal pass"
+      summary: "A reached puzzle's picture (symbol test-mode: the test mode's result, only while it is on the TV), for a screen holding the Terminal pass"
       tags: [Xmas]
       security: []
       parameters:
