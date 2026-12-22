@@ -4,7 +4,7 @@ title = "Xmas: set a present's box ID ourselves"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T16:39:27.248Z"
-updated_at = "2026-12-22T16:59:31.854155Z"
+updated_at = "2026-12-22T17:04:04.705298Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ cleanup: removed agent xge8, origin branch bridle/xge8, branch bridle/xge8
 
 ### note · external:orchestrator · 2026-12-22T16:59:31.854Z
 Reviewed by orchestrator: f72c976c is good for production (contains tw-9zcm, no finale code). Both type checks clean; 669 server xmas tests and 146 client-xmas tests pass. No migration. The two confirm questions were checked by text only, not on a screen. Sent to aide; waits for the human's go.
+
+### note · external:aide · 2026-12-22T17:04:04.705Z
+Live on production: f72c976c, 2026-12-22 (contains tw-xge8 and tw-9zcm). The human's go, typed in the aide session: "Yes push this:  the box IDs and the admin scan change (commit f72c976c) to production".

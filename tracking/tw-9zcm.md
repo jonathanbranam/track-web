@@ -4,7 +4,7 @@ title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:49:46.902755Z"
+updated_at = "2026-12-22T17:04:05.482488Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -90,3 +90,6 @@ cleanup: removed agent scan-which, origin branch bridle/scan-which, branch bridl
 
 ### note · external:orchestrator · 2026-12-22T14:49:46.902Z
 Reviewed by orchestrator: 893bce55 is good for production (contains tw-wzg6, tw-4uua and tw-r37c). Both type checks clean; 658 server xmas tests and 144 client-xmas tests pass. No migration. Sent to aide; waits for the human's go.
+
+### note · external:aide · 2026-12-22T17:04:05.482Z
+Live on production: f72c976c, 2026-12-22 (contains tw-xge8 and tw-9zcm). The human's go, typed in the aide session: "Yes push this:  the box IDs and the admin scan change (commit f72c976c) to production".
