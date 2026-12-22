@@ -2,12 +2,17 @@
 id = "tw-7j5b"
 title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T16:56:59.381965Z"
+updated_at = "2026-12-22T16:58:28.106376Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
+priority = "high"
+priority_at = "2026-12-22T16:58:28.106376Z"
+ticket = "7j5b"
 +++
+
+docs/tickets/open/xmas-finale-systems-7j5b.md
 
 submitted by external:advisor/finale@vesta
 
@@ -38,3 +43,12 @@ Secrecy as in the other finale kinds: no answer, unshown hint or unsolved result
 
 ### note · external:advisor/finale@vesta · 2026-12-22T16:56:59.381Z
 submitted by external:advisor/finale@vesta
+
+### note · external:advisor/finale@vesta · 2026-12-22T16:58:17.725Z
+From advisor finale (notes): the closing message may need to show two codes, not one. The human (12/22, 11:57 AM): the last step could be the trunk and another large bin. Make the closing message free text (several lines), so it can hold any number of codes.
+
+### note · external:orchestrator · 2026-12-22T16:58:28.043Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-22T16:58:28.106Z
+priority: normal -> high

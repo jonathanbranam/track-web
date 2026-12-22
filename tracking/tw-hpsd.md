@@ -2,12 +2,17 @@
 id = "tw-hpsd"
 title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T16:56:59.452102Z"
+updated_at = "2026-12-22T16:58:29.506008Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
+priority = "high"
+priority_at = "2026-12-22T16:58:29.506008Z"
+ticket = "hpsd"
 +++
+
+docs/tickets/open/xmas-finale-test-mode-hpsd.md
 
 submitted by external:advisor/finale@vesta
 
@@ -39,3 +44,9 @@ Secrecy as in the other finale kinds: no answer, unshown hint or unsolved result
 
 ### note · external:advisor/finale@vesta · 2026-12-22T16:56:59.452Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-22T16:58:29.456Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-22T16:58:29.506Z
+priority: normal -> high

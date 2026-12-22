@@ -2,12 +2,17 @@
 id = "tw-6a6f"
 title = "Xmas finale: a placeholder finale on the preview to play through (due Wed 12/23 noon)"
 kind = "chore"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T16:56:59.515939Z"
+updated_at = "2026-12-22T16:58:30.216286Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
+priority = "high"
+priority_at = "2026-12-22T16:58:30.216286Z"
+ticket = "6a6f"
 +++
+
+docs/tickets/open/xmas-finale-placeholder-6a6f.md
 
 submitted by external:advisor/finale@vesta
 
@@ -34,3 +39,9 @@ Secrecy as in the other finale kinds: no answer, unshown hint or unsolved result
 
 ### note · external:advisor/finale@vesta · 2026-12-22T16:56:59.515Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-22T16:58:30.165Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-22T16:58:30.216Z
+priority: normal -> high

@@ -2,16 +2,16 @@
 id = "tw-xge8"
 title = "Xmas: set a present's box ID ourselves"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T16:39:27.248Z"
-updated_at = "2026-12-22T16:57:47.102027Z"
+updated_at = "2026-12-22T16:58:22.979384Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:xge8",
 ]
 branch = "bridle/xge8"
-commit = "4484007a73913df5baec7107fdfa71b34c7fbe19"
+commit = "f72c976c6c8e5d9df2cfbe2fa66361340a672d0c"
 summary = "The admin can set a present's box ID: optional boxId on POST and PATCH /api/xmas/admin/gifts, and a Box ID field on the New gift and Edit forms. Rules are in src/utils/xmasIds.ts (cleanBoxId, XMAS_LOOK_ALIKES, tooSimilar) and src/routes/xmasBoxIds.ts; 409 with similar[] unless allowSimilar. One addition beyond the ticket: a read-only GET /api/xmas/admin/box-id, so the Edit form can ask its single combined question before saving and list the allowed characters from the server's constant. No migration; no boxId in the JSON import."
 ticket = "xge8"
 +++
@@ -46,3 +46,12 @@ built: 4484007a73913df5baec7107fdfa71b34c7fbe19 (branch bridle/xge8)
 
 ### note · agent:xge8 · 2026-12-22T16:57:47.102Z
 done: admin can set a present's box ID (site and API); commit 4484007a73913df5baec7107fdfa71b34c7fbe19; bridle-check.sh exit 0 on it (1675 tests passed, plus a second summary of 146); server tsc and client-xmas tsc clean; clicked through at both widths, details and screenshot paths on the thread. One addition beyond the ticket: read-only GET /api/xmas/admin/box-id, for the single combined question on edit.
+
+### note · agent:manager-37 · 2026-12-22T16:58:11.474Z
+integrated: f72c976c6c8e5d9df2cfbe2fa66361340a672d0c (branch bridle/xge8)
+
+### note · agent:manager-37 · 2026-12-22T16:58:11.635Z
+ticket file moved to docs/tickets/resolved/xmas-own-box-ids-xge8.md
+
+### note · agent:manager-37 · 2026-12-22T16:58:22.979Z
+cleanup: removed agent xge8, origin branch bridle/xge8, branch bridle/xge8

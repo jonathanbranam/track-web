@@ -2,12 +2,17 @@
 id = "tw-5jzg"
 title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T16:56:59.490882Z"
+updated_at = "2026-12-22T16:58:28.806027Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
+priority = "high"
+priority_at = "2026-12-22T16:58:28.806027Z"
+ticket = "5jzg"
 +++
+
+docs/tickets/open/xmas-finale-pictures-5jzg.md
 
 submitted by external:advisor/finale@vesta
 
@@ -36,3 +41,9 @@ Secrecy as in the other finale kinds: no answer, unshown hint or unsolved result
 
 ### note · external:advisor/finale@vesta · 2026-12-22T16:56:59.490Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-22T16:58:28.756Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-22T16:58:28.806Z
+priority: normal -> high
