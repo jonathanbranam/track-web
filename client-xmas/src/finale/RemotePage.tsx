@@ -36,6 +36,39 @@ const Badge = ({ status }: { status: Status }) => (
   <span className={`rounded px-2 py-0.5 text-xs text-white ${STATUS_COLORS[status]}`}>{STATUS_NAMES[status]}</span>
 )
 
+const QUIET = 'rounded-lg border border-gray-600 px-3 py-1 text-sm text-gray-300 disabled:opacity-40'
+
+// How the game on the TV ends. A message has nothing to solve: one button moves on.
+export function EndButtons({ game, last, finish, end, disabled }: {
+  game: RemoteGame
+  last: boolean
+  finish: () => void
+  end: (what: 'end' | 'end-and-next') => void
+  disabled: boolean
+}) {
+  if (game.kind === 'message') {
+    return (
+      <div className="flex flex-col gap-4">
+        <button type="button" className={`${MAIN} py-5 text-2xl`} disabled={disabled} onClick={() => end('end-and-next')}>
+          {last ? 'Done' : 'Next'}
+        </button>
+        {!last && (
+          <button type="button" className={`${QUIET} self-end`} disabled={disabled} onClick={() => end('end')}>End early</button>
+        )}
+      </div>
+    )
+  }
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {!notBegun(game) && <button type="button" className={GOOD} disabled={disabled} onClick={finish}>Finish (solved)</button>}
+      <button type="button" className={`${BAD} ${notBegun(game) ? 'col-span-2' : ''}`} disabled={disabled} onClick={() => end('end')}>End early</button>
+      <button type="button" className={`${BAD} col-span-2`} disabled={disabled} onClick={() => end('end-and-next')}>
+        End and go to the next
+      </button>
+    </div>
+  )
+}
+
 // The running game's step: who is still to answer, and moving it on.
 function RoundControls({ round, now, move, addTime, disabled }: {
   round: NonNullable<RemoteView['round']>
@@ -391,8 +424,8 @@ export default function RemotePage() {
           <p className="text-sm text-gray-300">Next never goes back to it.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={MAIN} disabled={off} onClick={() => act(game, 'start')}>Back to it</button>
-            {!notBegun(game) && <button type="button" className={GOOD} disabled={off} onClick={() => finish(game)}>Finish (solved)</button>}
-            <button type="button" className={BAD} disabled={off} onClick={() => end(game, 'end')}>End early</button>
+            {game.kind !== 'message' && !notBegun(game) && <button type="button" className={GOOD} disabled={off} onClick={() => finish(game)}>Finish (solved)</button>}
+            <button type="button" className={game.kind === 'message' ? QUIET : BAD} disabled={off} onClick={() => end(game, 'end')}>End early</button>
           </div>
         </section>
       ))}
@@ -496,23 +529,22 @@ export default function RemotePage() {
             />
           )}
           {currentRunning && (
-            <div className="grid grid-cols-2 gap-2">
-              {!notBegun(current) && <button type="button" className={GOOD} disabled={off} onClick={() => finish(current)}>Finish (solved)</button>}
-              <button type="button" className={`${BAD} ${notBegun(current) ? 'col-span-2' : ''}`} disabled={off} onClick={() => end(current, 'end')}>End early</button>
-              <button type="button" className={`${BAD} col-span-2`} disabled={off} onClick={() => end(current, 'end-and-next')}>
-                End and go to the next
-              </button>
-            </div>
+            <EndButtons game={current} last={!next} disabled={off} finish={() => finish(current)} end={(what) => end(current, what)} />
           )}
           <button type="button" className={`${PLAIN} self-start`} disabled={off} onClick={() => restart(current)}>Start over</button>
         </section>
       )}
 
       <div className="flex flex-col gap-2">
-        <button type="button" className={`${MAIN} py-4 text-lg`} disabled={off || !next || currentRunning} onClick={() => run('/finale/next')}>
-          {next ? `Next: ${next.title}` : 'No more games to play'}
-        </button>
-        {on && currentRunning && next && <p className="text-sm text-gray-400">Next waits until the game on the TV is over.</p>}
+        {/* A message on the TV has its own Next above: not two of them. */}
+        {!(on && currentRunning && current?.kind === 'message') && (
+          <>
+            <button type="button" className={`${MAIN} py-4 text-lg`} disabled={off || !next || currentRunning} onClick={() => run('/finale/next')}>
+              {next ? `Next: ${next.title}` : 'No more games to play'}
+            </button>
+            {on && currentRunning && next && <p className="text-sm text-gray-400">Next waits until the game on the TV is over.</p>}
+          </>
+        )}
         <button type="button" className={PLAIN} disabled={off || screen === 'board'} onClick={() => run('/finale/board')}>
           Show the status board
         </button>

@@ -96,7 +96,7 @@ the NFC tags, and your login sessions. The switches were never touched.
    TV screens.
 3. Log the players in on their phones.
 4. Remote: turn the finale on (it asks), then "Next".
-5. Messages: move on with "End and go to the next".
+5. Messages: move on with "Next" ("Done" on a message that is last).
 6. "Repair the GIFTNET" and "Memory modules" wait for everyone to press "I'm
    ready"; "Start now" on the Remote skips that.
 7. When all the repairs are done, "Next" brings Rudy's message.
