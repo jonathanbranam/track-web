@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "planned"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T17:18:56.939347Z"
+updated_at = "2026-12-22T17:49:15.660861Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.990217Z"
@@ -50,3 +50,6 @@ priority: high -> normal
 
 ### note · external:advisor/finale@vesta · 2026-12-22T17:18:56.939Z
 From advisor finale (notes): in the steps for playing again, include turning off Settings > Restore the system: 'Start everything over' leaves it on (tw-7j5b's thread). Put the first seven systems in one puzzle step, and MEMORY as the scan in order that restores.
+
+### note · external:orchestrator · 2026-12-22T17:49:15.660Z
+From orchestrator, from advisor/finale's note on tw-7j5b: the play-again steps must say 'Start everything over' AND turn off Settings > Restore the system (starting over leaves it on). Also give every puzzle a system name: in a step that names systems, one without a name does not count towards the restore %.
