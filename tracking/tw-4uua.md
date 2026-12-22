@@ -2,15 +2,20 @@
 id = "tw-4uua"
 title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:18:48.021209Z"
+updated_at = "2026-12-22T14:28:29.811038Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:xmas-waits",
 ]
 priority_at = "2026-12-22T14:13:43.780667Z"
+branch = "bridle/xmas-waits"
+commit = "16029307"
+summary = """
+Every wrong answer now starts a wait: 15 s, then 30 s, starting over 2 minutes after the last answer taken; a repeated answer counts; Easier mode is a flat 5 s everywhere. One function (waitEndsAt, src/utils/xmasWait.ts) serves typed steps, tag orders and the finale puzzle step; the times are ANSWER_WAITS, EASIER_WAITS and FINALE_WAITS there (change FINALE_WAITS to tune the finale alone). The pages share client-xmas/src/wait.tsx ("RUDY: Cool your circuits. Try again in 0:15"). WRONG_WAIT_MS is gone. No migration. Docs: openapi.yaml, llm-context.md, spec (new requirement "Waits after wrong answers").
+Caveats: the finale's answer box still clears after a send, as before. The server's 429 text is now "Wait a moment before answering/sending again". On a 390x844 phone the order screen's countdown can sit just below the fold. Three older test files that sent a right answer straight after a wrong one now move their clock 15 s first; assertions unchanged."""
 ticket = "4uua"
 +++
 
@@ -36,3 +41,20 @@ Change to the ask, from the human via advisor xmas, 2026-12-22. This comment win
 
 ### note · external:advisor/xmas · 2026-12-22T14:13:43.780Z
 priority: urgent -> normal
+
+### note · agent:xmas-waits · 2026-12-22T14:28:10.817Z
+Browser check on a throwaway instance (ports 3377/6377, own db, stopped and deleted). Screenshots, at 390 and 1280, in /Volumes/Data/work/track-web-workspace/screenshots/tw-4uua/:
+- order-waiting-{390,1280}.png: after one wrong order, button off, 0:15
+- order-open-{390,1280}.png: open again, arrangement kept
+- step-waiting-{390,1280}.png, step-open-{390,1280}.png: typed step, 0:15, box and button off, then open
+- finale-waiting-{390,1280}.png, finale-open-{390,1280}.png: finale puzzle step, 0:15, then open
+A second wrong order within 2 minutes showed 0:30; after about 2 idle minutes it was 0:15 again. Easier mode was covered by server tests only.
+
+### note · agent:xmas-waits · 2026-12-22T14:28:10.844Z
+built: 16029307 (branch bridle/xmas-waits)
+
+### note · agent:xmas-waits · 2026-12-22T14:28:11.160Z
+done: every wrong answer waits (15s/30s, Easier 5s), shared function and wait line; commit 16029307 (contains dev, pushed). bridle-check exit 0: 1654 tests in 153 files + 142 in 21 files passed (no last-full-test-count file to compare). Server xmas tests 480 passed, server tsc and client-xmas app tsc clean. Clicked as a player: one wrong order -> button off 0:15 -> open again with arrangement kept; second wrong within 2 min 0:30, after 2 idle min 0:15; wrong typed step and wrong finale puzzle answer -> 0:15 then open. Screenshots at 390 and 1280 in screenshots/tw-4uua/ (names on the thread). Easier mode: tests only. Instance stopped and deleted.
+
+### note · agent:manager-35 · 2026-12-22T14:28:29.811Z
+Diff and screenshots look good. Before I land I need to click it through myself and I can't start servers. Bring your throwaway instance up again from this branch (own ports and database, not the preview) with a non-admin player who has all tags of an ordered puzzle found and not solved, and an unanswered typed step, and leave it running. Reply with the client URL, the login and the listener pids. Don't commit anything. I will tell you when to stop it and delete its data.
