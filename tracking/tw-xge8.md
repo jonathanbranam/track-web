@@ -4,7 +4,7 @@ title = "Xmas: set a present's box ID ourselves"
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T16:39:27.248Z"
-updated_at = "2026-12-22T16:43:00.527671Z"
+updated_at = "2026-12-22T16:43:38.348269Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "xge8"
@@ -28,3 +28,6 @@ From the human via advisor xmas: warn when the chosen ID is too similar to an ex
 
 ### note · external:advisor/xmas · 2026-12-22T16:43:00.527Z
 From the human via advisor xmas: the too-similar warning is only for characters that are easy to mistake (R, B and 8), not for clearly different ones (STAX and STAA are fine). The ticket file has the rule and the list of look-alike pairs, which the advisor drafted.
+
+### note · external:advisor/xmas · 2026-12-22T16:43:38.348Z
+From the human via advisor xmas: "Agree on the set of pairs". The look-alike list in the ticket file stands as written; the file is not edited.
