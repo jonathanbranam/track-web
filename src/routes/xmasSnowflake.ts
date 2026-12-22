@@ -86,6 +86,13 @@ const solvedBy = (puzzle: XmasSnowflake, found: string[]) => snowflakeSolvingInd
 export const isReleasedSnowflake = (xmasRepo: IXmasRepository, puzzle: XmasSnowflake) =>
   puzzle.date <= xmasDate(xmasNow(xmasRepo))
 
+/** The score shown for what has been found, less what the hints cost. */
+export function snowScoreOf(puzzle: XmasSnowflake, found: string[], hint: boolean, patternWords: string[]) {
+  const price = puzzle.date >= SNOW_HINT_FROM ? SNOW_HINT_COST : 0
+  const hintCost = price * ((hint ? 1 : 0) + patternWords.length)
+  return { score: Math.max(0, snowflakeScore(found, puzzle.letters, puzzle.words) - hintCost), hintCost, price }
+}
+
 // One player's standing on one puzzle.
 export function snowStandingOf(xmasRepo: IXmasRepository, puzzle: XmasSnowflake, userId: number) {
   const finds = xmasRepo.snowflakes.listFinds(puzzle.date)
@@ -153,8 +160,7 @@ export function addXmasSnowflakeRoutes(
   /** The puzzle as someone who has found `found` sees it. */
   const boardView = (puzzle: XmasSnowflake, found: string[], hint: boolean, patternWords: string[]) => {
     const solved = solvedBy(puzzle, found)
-    const price = puzzle.date >= SNOW_HINT_FROM ? SNOW_HINT_COST : 0
-    const hintCost = price * ((hint ? 1 : 0) + patternWords.length)
+    const { score, hintCost, price } = snowScoreOf(puzzle, found, hint, patternWords)
     const hidden = puzzle.words.filter((w) => !found.includes(w))
     return {
       date: puzzle.date,
@@ -169,7 +175,7 @@ export function addXmasSnowflakeRoutes(
       clueWords: found.filter((w) => puzzle.clues.includes(w)),
       regularWords: found.filter((w) => !puzzle.words.includes(w)),
       blizzards: found.filter((w) => isBlizzard(w, puzzle.letters)),
-      score: Math.max(0, snowflakeScore(found, puzzle.letters, puzzle.words) - hintCost),
+      score,
       /** Points the hints have cost so far, and what the next hint costs. */
       hintCost,
       hintPrice: price,

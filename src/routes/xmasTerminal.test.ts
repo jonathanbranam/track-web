@@ -288,7 +288,7 @@ describe('GIFTNET Terminal', () => {
 
       const b = JSON.parse(text) as Board
       expect(Object.keys(b).sort()).toEqual(['daysLeft', 'games', 'phase', 'players', 'remaining', 'stage', 'systemName', 'theme', 'today'])
-      expect(Object.keys(b.games!).sort()).toEqual(['calendar', 'clues', 'familySize', 'goodAiName', 'leaderboard', 'lines', 'progress', 'puzzles', 'storyPuzzles'])
+      expect(Object.keys(b.games!).sort()).toEqual(['best', 'calendar', 'clues', 'familySize', 'firstSolves', 'goodAiName', 'leaderboard', 'lines', 'progress', 'puzzles', 'storyPuzzles'])
       expect(b.daysLeft).toBe(10)
       expect(b.players).toEqual([{ name: 'Sam', gifts: 1 }, { name: 'Kit', gifts: 0 }])
       expect(b.games!.progress).toEqual({ found: 1, total: 1, percent: 100 })

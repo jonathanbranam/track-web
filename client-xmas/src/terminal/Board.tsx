@@ -4,14 +4,18 @@ import { puzzleDay } from '../words/logic'
 import type { Board as BoardData, BoardDay } from './api'
 import { useFilledRows, useFittedClues } from './fit'
 import {
+  bestDetail,
   countdownWords,
   messageAt,
   puzzleName,
+  solveClock,
+  solveWhen,
   startTurns,
   STATUS,
   togglePause,
   turnBy,
   turnEnded,
+  wrongTries,
   type Message,
 } from './logic'
 
@@ -229,6 +233,77 @@ function StoryPuzzles({ puzzles }: { puzzles: Games['storyPuzzles'] }) {
   )
 }
 
+function TodaysBest({ games }: { games: Games }) {
+  const ref = useFilledRows(0.6, 1.7)
+  return (
+    <div className="tv-box tv-story" ref={ref}>
+      <h2>Today&apos;s best</h2>
+      {games.best.length === 0 ? (
+        <p className="tv-muted">No games today.</p>
+      ) : (
+        <table className="tv-table tv-rows tv-records tv-best">
+          <thead>
+            <tr>
+              <th scope="col">Game</th>
+              <th scope="col">First</th>
+              <th scope="col">Best</th>
+            </tr>
+          </thead>
+          <tbody>
+            {games.best.map((game) => (
+              <tr key={puzzleName(game)}>
+                <th scope="row">{puzzleName(game)}</th>
+                {game.first ? (
+                  <>
+                    <td>
+                      <span className="tv-nowrap">{game.first.name}</span>{' '}
+                      <span className="tv-detail tv-nowrap">{solveClock(game.first.at)}</span>
+                    </td>
+                    <td>
+                      {game.best.map((solver) => (
+                        <span key={solver.name} className="tv-winner">
+                          <span className="tv-nowrap">{solver.name}</span>{' '}
+                          <span className="tv-detail">{bestDetail(game.kind, solver)}</span>
+                        </span>
+                      ))}
+                    </td>
+                  </>
+                ) : (
+                  <td colSpan={2} className="tv-muted">
+                    Nobody yet
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  )
+}
+
+// By number only, as on "Puzzles unlocked". The oldest are left off when they don't fit.
+function FirstToSolve({ solves, today }: { solves: Games['firstSolves']; today: string }) {
+  const ref = useFilledRows(0.8, 1.8)
+  return (
+    <div className="tv-box tv-story" ref={ref}>
+      <h2>First to solve</h2>
+      <table className="tv-table tv-rows tv-records tv-firsts">
+        <tbody>
+          {solves.map((s) => (
+            <tr key={s.number} data-trim>
+              <th scope="row">Puzzle {s.number}</th>
+              <td className="tv-nowrap">{s.name}</td>
+              <td className="tv-nowrap">{solveWhen(s.at, today)}</td>
+              <td className="tv-detail">{wrongTries(s.wrong)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 // Two boxes side by side, their rows sized together.
 function Columns({ children }: { children: ReactNode }) {
   const ref = useFilledRows(0.8, 1.7)
@@ -325,12 +400,14 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
           <Leaderboard games={games} />
           <DailyGames games={games} />
         </Columns>,
+        <TodaysBest key="best" games={games} />,
         <Columns key="gifts">
           <Gifts board={board} />
           <Clues games={games} />
         </Columns>,
-        // Last, so that its coming does not renumber the others.
+        // Last, so that their coming does not renumber the others.
         ...(games.storyPuzzles.numbers.length ? [<StoryPuzzles key="story" puzzles={games.storyPuzzles} />] : []),
+        ...(games.firstSolves.length ? [<FirstToSolve key="firsts" solves={games.firstSolves} today={board.today} />] : []),
       ]
     : []
   const { shown, paused, step, pause } = useTurns(panels.length)

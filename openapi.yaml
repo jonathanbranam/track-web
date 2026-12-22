@@ -5922,7 +5922,13 @@ paths:
             leaderboard: [{ name, games, gifts }],
             puzzles: [{ kind: word|connections|snowflake, part, solvers }],
             clues: { found, latest: { name } or null, shared },
-            storyPuzzles: { numbers, players: [{ name, solved }] } } }. storyPuzzles holds the
+            storyPuzzles: { numbers, players: [{ name, solved }] },
+            best: [{ kind, part, first: { name, at } or null, best: [{ name, count, hints, retries }] }],
+            firstSolves: [{ number, name, at, wrong }] } }. best is today's games: first by time,
+            and all who tie for best (password: retries, guesses, hints; connections: retries, wrong
+            guesses, hints; snowflake: score now, then hints); count is guesses, wrong guesses or
+            points. firstSolves is each story puzzle a player solved (not an admin mark), newest
+            first, with the first solver's wrong tries. storyPuzzles holds the
             numbers of the story puzzles unlocked for or solved by anyone, and those each has
             solved; no name, clue, question or solution.
             Never a puzzle word, a clue some family member lacks, or a gift detail.

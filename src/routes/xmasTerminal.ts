@@ -18,17 +18,16 @@ import { PLACEHOLDER_TEXT, progress, scannedCount, type ClueWorld } from '../uti
 import { clueKey, clueSorting } from '../utils/xmasMysteries'
 import { xmasStage } from '../utils/xmasSystem'
 import { PairingCodes } from '../utils/xmasPairing'
-import { familyBoards, solvesOfGrid, solvesOfWord } from './xmasBoards'
+import { familyBoards } from './xmasBoards'
+import { firstSolves, todaysBest, todaysGames, todaysPuzzles } from './xmasTvBoards'
 import { dayState, releasedItems } from './xmasCalendar'
 import { receivedClues } from './xmasClueList'
-import { isReleasedGrid } from './xmasConnections'
 import { createXmasGame } from './xmasGame'
 import { toOpen } from './xmasPresents'
 import { tvFinale, versioned } from './xmasFinalePlay'
 import { playContext, sendPicture } from './xmasFinale'
 import { pictureServed, picturesOf } from '../utils/xmasPictures'
 import { unlockedPuzzles } from './xmasMysteries'
-import { isReleasedSnowflake, snowStandingOf } from './xmasSnowflake'
 
 export const TERMINAL_COOKIE = 'xmas_terminal'
 /** The only path the browser sends the pass to. */
@@ -75,41 +74,6 @@ function clueSummary(xmasRepo: IXmasRepository, world: ClueWorld, people: XmasPl
   }
 }
 
-// Today's puzzles and who in the family has solved each, first solver first.
-function todaysPuzzles(xmasRepo: IXmasRepository, isStarted: () => boolean, people: XmasPlayer[], today: string) {
-  const family = people.map((p) => p.userId)
-  const names = (solves: { userId: number; at: string }[]) =>
-    [...solves].sort((a, b) => a.at.localeCompare(b.at)).map((s) => people.find((p) => p.userId === s.userId)!.name)
-  const guesses = xmasRepo.words.listGuesses()
-  const words = xmasRepo.words
-    .listWords()
-    .filter((w) => w.date === today)
-    .map((w) => ({ kind: 'word' as const, part: null as number | null, solvers: names(solvesOfWord(w, family, guesses)) }))
-  const gridGuesses = xmasRepo.connections.listGuesses()
-  const grids = xmasRepo.connections
-    .listPuzzles()
-    .filter((p) => p.releaseDate === today && isReleasedGrid(xmasRepo, isStarted, p))
-    .map((p, i, all) => ({
-      kind: 'connections' as const,
-      part: all.length > 1 ? i + 1 : null,
-      solvers: names(solvesOfGrid(p.id, family, gridGuesses)),
-    }))
-  const snowflakes = xmasRepo.snowflakes
-    .listPuzzles()
-    .filter((p) => p.date === today && isReleasedSnowflake(xmasRepo, p))
-    .map((p) => ({
-      kind: 'snowflake' as const,
-      part: null as number | null,
-      solvers: names(
-        family.flatMap((userId) => {
-          const at = snowStandingOf(xmasRepo, p, userId).solvedAt
-          return at ? [{ userId, at }] : []
-        })
-      ),
-    }))
-  return [...words, ...grids, ...snowflakes]
-}
-
 /** Everything the Terminal is told. Add a field only if the whole family may see it. */
 export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
   const settings = xmasRepo.getSystemSettings()
@@ -143,6 +107,7 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
     const state = date > today ? 'future' : days.every((d) => d === 'empty') ? 'empty' : 'open'
     return { date, state, done: days.filter((d) => d === 'done').length }
   })
+  const todays = todaysGames(xmasRepo, game.isStarted, people, today)
   const fill = (line: string) => line.split('{ai}').join(goodAiName).split('{system}').join(systemName)
 
   return {
@@ -152,9 +117,11 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
       progress: progress(presents, family),
       calendar,
       leaderboard: familyBoards(xmasRepo, game.isStarted, people).overall,
-      puzzles: todaysPuzzles(xmasRepo, game.isStarted, people, today),
+      puzzles: todaysPuzzles(todays, people),
+      best: todaysBest(todays, people),
       clues: clueSummary(xmasRepo, world, people),
       storyPuzzles: unlockedPuzzles(xmasRepo, people, world.now),
+      firstSolves: firstSolves(xmasRepo, people),
       goodAiName,
       // Rudy's lines for the current stage; a restored system has none.
       lines: stage === 4 ? [] : settings.lines[stage].map(fill),

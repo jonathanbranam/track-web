@@ -18,7 +18,8 @@ function useMeasured<T extends HTMLElement>(measure: (element: T) => void) {
 /**
  * Sizes the rows of a screen's boxes to fill them: --grow for the text, then
  * --gap for the space between rows, the same in every box. Nothing marked
- * .tv-fit may be cut short that was whole at the smallest size.
+ * .tv-fit may be cut short that was whole at the smallest size. Rows marked
+ * data-trim are left off from the last while they don't fit even then.
  */
 export function useFilledRows(min: number, max: number) {
   return useMeasured<HTMLDivElement>((screen) => {
@@ -29,8 +30,13 @@ export function useFilledRows(min: number, max: number) {
     const set = (name: string, value: number) => screen.style.setProperty(name, String(value))
     set('--gap', 0)
     set('--grow', min)
+    const rows = [...screen.querySelectorAll<HTMLElement>('[data-trim]')]
+    rows.forEach((row) => (row.style.display = ''))
+    for (let i = rows.length - 1; i > 0 && boxes.some((b) => b.scrollHeight > b.clientHeight); i--) rows[i].style.display = 'none'
     const before = cutShort()
-    const fits = () => cutShort() <= before && boxes.every((b) => b.scrollHeight <= b.clientHeight)
+    // A table of unbroken words can also grow too wide.
+    const wide = () => [...screen.querySelectorAll('.tv-records')].some((t) => t.scrollWidth > t.parentElement!.clientWidth)
+    const fits = () => cutShort() <= before && !wide() && boxes.every((b) => b.scrollHeight <= b.clientHeight)
     const tryOut = (name: string) => (value: number) => {
       set(name, value)
       return fits()

@@ -9,6 +9,24 @@ export interface Puzzle {
   solvers: string[]
 }
 
+/** Today's first and best solves of one game. */
+export interface GameBest {
+  kind: Puzzle['kind']
+  part: number | null
+  /** Null when nobody has solved it. */
+  first: { name: string; at: string } | null
+  /** Everyone who ties. `count`: password guesses, Connections wrong guesses, or Snowflake points. */
+  best: { name: string; count: number; hints: number; retries: number }[]
+}
+
+/** A story puzzle's first solver, and their wrong tries before the solve. */
+export interface FirstSolve {
+  number: number
+  name: string
+  at: string
+  wrong: number
+}
+
 export interface BoardDay {
   date: string
   state: 'future' | 'empty' | 'open'
@@ -36,9 +54,12 @@ export interface Board {
     calendar: BoardDay[]
     leaderboard: { name: string; games: number; gifts: number }[]
     puzzles: Puzzle[]
+    best: GameBest[]
     clues: { found: number; latest: { name: string | null } | null; shared: string[] }
     /** Story puzzles unlocked for anyone, by number, and which each has solved. */
     storyPuzzles: { numbers: number[]; players: { name: string; solved: number[] }[] }
+    /** Newest puzzle first; only those a player solved. */
+    firstSolves: FirstSolve[]
     goodAiName: string
     lines: string[]
   }

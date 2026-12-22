@@ -12,6 +12,10 @@ import {
   togglePause,
   turnBy,
   turnEnded,
+  bestDetail,
+  solveClock,
+  solveWhen,
+  wrongTries,
 } from './logic'
 
 describe('Terminal messages', () => {
@@ -79,5 +83,26 @@ describe('fitting', () => {
     expect(fitClues(3, () => false)).toEqual({ shown: 1, scale: 0.75, cut: true })
     expect(fitClues(0, () => false)).toEqual({ shown: 0, scale: 0.75, cut: false })
     expect(Math.min(...CLUE_SCALES)).toBeGreaterThanOrEqual(0.75)
+  })
+})
+
+describe("today's best and first to solve", () => {
+  const solver = { name: 'Sam', count: 1, hints: 0, retries: 0 }
+
+  it('words the details, leaving out no hints and no retries', () => {
+    expect(bestDetail('word', solver)).toBe('1 guess')
+    expect(bestDetail('word', { ...solver, count: 9, hints: 2, retries: 1 })).toBe('9 guesses, 2 hints, 1 retry')
+    expect(bestDetail('connections', { ...solver, count: 0 })).toBe('no mistakes')
+    expect(bestDetail('connections', { ...solver, retries: 2 })).toBe('1 wrong, 2 retries')
+    expect(bestDetail('snowflake', { ...solver, count: 84, hints: 1 })).toBe('84 points, 1 hint')
+    expect([wrongTries(0), wrongTries(1), wrongTries(2)]).toEqual(['', '1 wrong try', '2 wrong tries'])
+  })
+
+  it('tells when in Eastern time, with the date after 6 days', () => {
+    expect(solveClock('2026-12-19T12:12:00.000Z')).toBe('7:12 AM')
+    expect(solveWhen('2026-12-19T12:12:00.000Z', '2026-12-25')).toBe('Sat 7:12 AM')
+    expect(solveWhen('2026-12-19T12:12:00.000Z', '2026-12-26')).toBe('Sat, Dec 19, 7:12 AM')
+    // Late evening is still that day in Eastern time.
+    expect(solveWhen('2026-12-20T02:00:00.000Z', '2026-12-19')).toBe('Sat 9:00 PM')
   })
 })

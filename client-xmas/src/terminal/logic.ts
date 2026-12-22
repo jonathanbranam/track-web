@@ -1,4 +1,4 @@
-import type { Puzzle } from './api'
+import type { GameBest, Puzzle } from './api'
 
 export interface Message {
   from: string
@@ -22,10 +22,45 @@ export function messageAt(n: number, goodAiName: string, rudy: string[], restore
   return { from: goodAiName, text: elf[(rudy.length ? (n - 1) / 2 : n) % elf.length], rogue: false }
 }
 
-export function puzzleName({ kind, part }: Puzzle): string {
+export function puzzleName({ kind, part }: Partial<Puzzle> & Pick<Puzzle, 'kind' | 'part'>): string {
   if (kind === 'word') return 'Password'
   if (kind === 'snowflake') return 'Snowflake'
   return part ? `Connections ${part}` : 'Connections'
+}
+
+const counted = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** Beside a best solver's name; no hints or retries go unsaid. */
+export function bestDetail(kind: GameBest['kind'], { count, hints, retries }: GameBest['best'][number]): string {
+  const main =
+    kind === 'word'
+      ? counted(count, 'guess', 'guesses')
+      : kind === 'connections'
+        ? count === 0
+          ? 'no mistakes'
+          : `${count} wrong`
+        : counted(count, 'point')
+  return [main, hints && counted(hints, 'hint'), retries && counted(retries, 'retry', 'retries')].filter(Boolean).join(', ')
+}
+
+export const wrongTries = (n: number) => (n ? counted(n, 'wrong try', 'wrong tries') : '')
+
+const ZONE = 'America/New_York'
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' })
+const weekday = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, weekday: 'short' })
+const monthDay = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, month: 'short', day: 'numeric' })
+// As YYYY-MM-DD.
+const isoDay = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
+
+// Some versions put a narrow no-break space before AM and PM.
+export const solveClock = (at: string) => clock.format(new Date(at)).replace(/\s/g, ' ')
+
+/** "Sat 7:12 AM", with the date once it is more than 6 days before `today`. */
+export function solveWhen(at: string, today: string): string {
+  const date = new Date(at)
+  const days = (Date.parse(today) - Date.parse(isoDay.format(date))) / 86_400_000
+  const day = days > 6 ? `${weekday.format(date)}, ${monthDay.format(date)},` : weekday.format(date)
+  return `${day} ${solveClock(at)}`
 }
 
 export const countdownWords = (daysLeft: number) => (daysLeft === 1 ? 'day until Christmas' : 'days until Christmas')

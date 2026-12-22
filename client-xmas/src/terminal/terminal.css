@@ -27,10 +27,11 @@
 .tv-countdown strong { font-size: 2.6em; line-height: 1; color: var(--term-ok); }
 .tv-countdown span { max-width: 9em; }
 
-.tv-main { min-height: 0; display: flex; flex-direction: column; }
+.tv-main { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .tv-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; }
 .tv-box {
   min-height: 0;
+  min-width: 0;
   overflow: hidden;
   border: 2px solid var(--xb-border);
   border-radius: 0.5em;
@@ -110,6 +111,24 @@
 .tv-solved { border: 2px solid var(--hit-border); border-radius: 0.25em; background: var(--hit-bg); color: var(--hit-fg); }
 .tv-solved svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4; }
 .tv-unsolved::after { content: ''; width: 0.5em; border-top: 2px solid var(--term-muted); }
+
+/* "Today's best" and "First to solve": rows of words, read from the left. The
+   columns take what their words need; a name or a time is never broken. */
+.tv-table.tv-records { table-layout: auto; }
+.tv-table.tv-records th, .tv-table.tv-records td {
+  width: auto;
+  text-align: left;
+  vertical-align: top;
+  padding: calc(0.2em + var(--gap, 0) * 0.6em) 0.9em calc(0.2em + var(--gap, 0) * 0.6em) 0;
+  border-bottom: 1px dashed var(--tile-border);
+}
+.tv-table.tv-records thead th { color: var(--term-muted); font-size: 0.7em; border-bottom: 0; padding-block: 0; }
+.tv-table.tv-records tbody th { color: inherit; font-size: 1em; white-space: nowrap; }
+.tv-table.tv-records td:last-child { width: 100%; padding-right: 0; }
+.tv-records span.tv-nowrap { display: inline-block; white-space: nowrap; }
+.tv-records td.tv-nowrap { white-space: nowrap; }
+.tv-detail { color: var(--term-muted); font-size: 0.85em; }
+.tv-winner { display: inline-block; margin-right: 1.2em; }
 
 .tv-waiting { align-items: center; justify-content: center; gap: 0.8em; }
 .tv-waiting .tv-countdown { font-size: 2em; }

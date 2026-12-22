@@ -626,7 +626,7 @@ Rudy's lines in Word Guess, Connections and Snowflake, and ELF's and Rudy's in t
 - **THEN** a player with one guess left sees one of them
 
 ### Requirement: Easier mode hints
-Each daily password, Connections grid and Snowflake puzzle SHALL have one ordered list of hint texts, set by the admin over the API and in each game's admin editor (a Hints box, one hint per line), with no link to groups or words. Only a player in Easier mode SHALL get hints: no response to another player SHALL contain one, and the game page SHALL show them nothing new. The page of an Easier mode player SHALL have one Hint button when the puzzle has hints left; each press SHALL open the next hint, and every hint opened so far SHALL be listed at the bottom of the page, in order. The button SHALL be gone when the list is used up, and there SHALL be no button for an empty list. Solving a group or finding a word SHALL NOT change the list. How many hints a player has opened SHALL be kept on the server, and the server SHALL send only the opened ones. Hints SHALL count for nothing: scores, solves, leaderboards, streaks and the NEW banner SHALL be unchanged. The Snowflake length hint stays for everyone. View As SHALL show the viewed player's hints and record nothing; "Try it" has none.
+Each daily password, Connections grid and Snowflake puzzle SHALL have one ordered list of hint texts, set by the admin over the API and in each game's admin editor (a Hints box, one hint per line), with no link to groups or words. Only a player in Easier mode SHALL get hints: no response to another player SHALL contain one, and the game page SHALL show them nothing new. The page of an Easier mode player SHALL have one Hint button when the puzzle has hints left; each press SHALL open the next hint, and every hint opened so far SHALL be listed at the bottom of the page, in order. The button SHALL be gone when the list is used up, and there SHALL be no button for an empty list. Solving a group or finding a word SHALL NOT change the list. How many hints a player has opened SHALL be kept on the server, and the server SHALL send only the opened ones. Opened hints SHALL change nothing in scores, solves, leaderboards, streaks or the NEW banner; their only other use is to break ties for Best on the GIFTNET Terminal. The Snowflake length hint stays for everyone. View As SHALL show the viewed player's hints and record nothing; "Try it" has none.
 
 #### Scenario: Hints one at a time
 - **WHEN** an Easier mode player presses Hint on a password with three hints
@@ -1336,6 +1336,30 @@ further panel SHALL show how many are unlocked and, by puzzle number only, who
 has solved which. It SHALL say nothing else about any story puzzle, and nothing
 at all about one nobody has unlocked.
 
+A "Today's best" panel, after the leaderboard and daily games, SHALL show for
+each daily game out today (each Connections grid by itself) its First and Best
+solve among the family. First is whoever solved it first, by time alone, retries
+or not (the players' leaderboards, which leave out a password solved after a
+retry, are unchanged), with the time. Best names everyone who ties, in this
+order: password, fewest retries, then guesses, then hints; Connections, fewest
+retries, then wrong guesses, then hints; Snowflake, highest score now (which hint
+costs already lower), then fewest hints. Beside each name are the guesses
+("3 guesses"), wrong guesses ("1 wrong", or "no mistakes") or score ("84
+points"), then hints and retries, each left out at zero. Guesses and wrong
+guesses count over every try. Hints are the Easier mode hints opened, and for
+Snowflake also the lengths hint and each pattern hint. A game nobody has solved
+says "Nobody yet", and a day with none "No games today."
+
+A "First to solve" panel, after the puzzles unlocked, SHALL give each story
+puzzle a family member has solved: its number, the first solver, when ("Sat 7:12
+AM", with the date once more than 6 days ago), and that player's wrong tries
+before the solve, left out at zero: wrong typed answers for a typed step, wrong
+orders for a put-in-order puzzle, wrong tags opened (each once) for a tag puzzle,
+none for others. A solve the admin marked does not count, and a puzzle with only
+those has no row. Newest puzzle first; rows that do not fit are left off, oldest
+first. With no such solve there is no panel. It names a puzzle by number only.
+Times on both panels are US Eastern.
+
 The panels SHALL be changed by hand with "Previous screen" and "Next screen"
 buttons or the left and right arrow keys, both wrapping; the panel chosen stays
 60 seconds before the turns go on. A pause button SHALL stop the turns, saying
@@ -1364,6 +1388,14 @@ it carries only the look, the countdown and the gift counts already public then.
 #### Scenario: A story puzzle unlocked for one member
 - **WHEN** a story puzzle is open to one family member only, and another is open to nobody
 - **THEN** the first is counted and has a column, and the second appears nowhere
+
+#### Scenario: First and best are different people
+- **WHEN** Sam solves today's password first after a retry, and Kit solves it later without one
+- **THEN** First is Sam and Best is Kit
+
+#### Scenario: A marked solve
+- **WHEN** the only solves of a story puzzle are ones the admin marked
+- **THEN** it has no row on "First to solve"
 
 #### Scenario: A clue everyone is done with
 - **WHEN** the last family member solves the last story puzzle a shared clue is linked to
