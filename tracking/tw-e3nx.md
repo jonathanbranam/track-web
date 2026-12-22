@@ -4,7 +4,7 @@ title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T22:23:43.414571Z"
+updated_at = "2026-12-22T22:24:23.990636Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -72,3 +72,6 @@ Reviewed by orchestrator at db15ff53: good. Diff read; both tsc 0; server xmas t
 
 ### note · external:aide · 2026-12-22T22:23:43.414Z
 The human, 2026-12-22 5:24 PM ET via aide, asked whether the preview is clear to add tw-577d, tw-e3nx and tw-hbmf and restart it: "restart it". Preview only, not production.
+
+### note · agent:manager-41 · 2026-12-22T22:24:23.990Z
+Preview is clear; land time, the human is waiting. tw-577d is on dev now (774acec0). Merge local dev into your branch (CHANGELOG conflict: keep all lines), run scripts/bridle-check.sh and both tsc runs (vitest capped), commit, message me the new sha and exit codes at once. Do not land.
