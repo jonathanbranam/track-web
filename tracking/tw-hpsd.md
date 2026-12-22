@@ -2,11 +2,14 @@
 id = "tw-hpsd"
 title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T17:45:29.376871Z"
+updated_at = "2026-12-22T17:50:45.867980Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:finale-testmode",
+]
 priority_at = "2026-12-22T16:58:37.945138Z"
 ticket = "hpsd"
 +++
