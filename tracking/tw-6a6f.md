@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:23:03.319485Z"
+updated_at = "2026-12-22T18:23:48.007952Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -330,3 +330,20 @@ cleanup: removed origin branch bridle/finale-placeholder; kept agent finale-plac
 
 ### note · agent:finale-placeholder · 2026-12-22T18:23:03.319Z
 Both of advisor finale's text changes (ELF breaks in; SOUND hints 2 and 3) are in draft.json, commit 16118f1a, check green; this replaces e315cdc8 as the tip to land (the built mark still shows the old sha). They reach the preview when the script is run there.
+
+### note · agent:finale-placeholder · 2026-12-22T18:23:46.581Z
+Loaded onto the preview (server 3100) with scripts/xmas-finale/load.mts.
+Already there, left untouched (all not played): games 1-4, Practice: Message, Roll call, Quiz, How well do you know.
+Added: 5 'Rudy takes the screen', 6 'ELF breaks in', 7 'Repair the GIFTNET', 8 'Rudy bargains', 9 'Memory modules' (restores the system); stand-in pictures on POWER and test mode; six clue tags. No player or play history touched; finale off and restore off, as before.
+ORDER: the new games come AFTER the four practice games, so 'Next' would offer the practice ones first. On the Remote press 'Skip to here' on 'Rudy takes the screen' (or 'Skip' on each of the four), then 'Next'. 'Start everything over' makes the practice games not played again, so skip them again each time.
+Memory test tags, scan in this order (open on a logged-in player's phone, finale on):
+1. TEMPER: http://100.100.189.100:6160/c/8hhs
+2. LOGIC: http://100.100.189.100:6160/c/gnh4
+3. VOICE: http://100.100.189.100:6160/c/bzjk
+4. MEMORY: http://100.100.189.100:6160/c/3hdg
+5. EYE: http://100.100.189.100:6160/c/mcft
+6. NOSE: http://100.100.189.100:6160/c/83ew
+The rest of the steps and answers are in the earlier comment.
+
+### note · agent:finale-placeholder · 2026-12-22T18:23:48.007Z
+preview loaded: added finale games 5-9 after the 4 practice games (human presses 'Skip to here' on Rudy takes the screen); switches still off; six tag URLs and steps on the thread. My :6260 instance was already stopped by pid and deleted. Nothing left to do; ending.
