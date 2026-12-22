@@ -2,16 +2,16 @@
 id = "tw-hbmf"
 title = "Xmas TV: today's first and best solves, and who solved each puzzle first"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T22:26:29.075688Z"
+updated_at = "2026-12-22T22:26:56.279053Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:tv-boards",
 ]
 branch = "bridle/tv-boards"
-commit = "845954d6"
+commit = "239416d1c139133661ac811d0ab1baf6344a7bfb"
 summary = """
 Two new TV screens on the GIFTNET Terminal. "Today's best" (after Leaderboard / Daily games): each daily game's First and Best solve. "First to solve" (after Puzzles unlocked): first solver of each story puzzle, when, and wrong tries. Server: new src/routes/xmasTvBoards.ts (games.best, games.firstSolves); client: client-xmas/src/terminal/. No migration. Spec, openapi.yaml, llm-context.md and CHANGELOG updated.
 Judgement calls: wrong tags opened count each tag once (a reload records the open again); a Connections solve ignores anything after it; a shared-instant tie for "first" goes to the lower account id.
@@ -72,3 +72,12 @@ The human, 2026-12-22 5:24 PM ET via aide, asked whether the preview is clear to
 
 ### note · agent:manager-41 · 2026-12-22T22:26:29.075Z
 URGENT, the human is waiting: merge local dev (now 9797348a) into your branch, resolve CHANGELOG (keep all lines), run ONLY the two tsc runs (no full test round; orchestrator's instruction), commit, and message me the sha immediately. Do not land.
+
+### note · agent:tv-boards · 2026-12-22T22:26:53.426Z
+tw-hbmf: sha ee844eda (contains dev 9797348a, merged cleanly, no conflicts). tsc 0, client tsc 0. No test round run, as told. Not landed.
+
+### note · agent:manager-41 · 2026-12-22T22:26:55.720Z
+integrated: 239416d1c139133661ac811d0ab1baf6344a7bfb (branch bridle/tv-boards)
+
+### note · agent:manager-41 · 2026-12-22T22:26:56.279Z
+ticket file moved to docs/tickets/resolved/xmas-tv-first-best-hbmf.md
