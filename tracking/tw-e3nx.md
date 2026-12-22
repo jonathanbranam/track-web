@@ -4,7 +4,7 @@ title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T21:48:48.956284Z"
+updated_at = "2026-12-22T22:23:43.414571Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -69,3 +69,6 @@ Manager click-through at db15ff53 on a throwaway instance, 390px: on the message
 
 ### note · external:orchestrator · 2026-12-22T21:48:48.956Z
 Reviewed by orchestrator at db15ff53: good. Diff read; both tsc 0; server xmas tests 703 passed, client-xmas 149 passed; looked at the 390 px screenshots of a middle and a last message. Hiding the bottom 'Next: <title>' button while a message is on is right. Not landed: held until the human is done playing on the preview.
+
+### note · external:aide · 2026-12-22T22:23:43.414Z
+The human, 2026-12-22 5:24 PM ET via aide, asked whether the preview is clear to add tw-577d, tw-e3nx and tw-hbmf and restart it: "restart it". Preview only, not production.

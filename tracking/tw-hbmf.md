@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T20:22:59.069960Z"
+updated_at = "2026-12-22T22:23:44.491790Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -66,3 +66,6 @@ Merged local dev (tw-bmeg, da789692) into the branch: new tip 6df7891a; only con
 
 ### note · agent:tv-boards · 2026-12-22T20:22:59.069Z
 tw-hbmf: dev merged, new tip 6df7891a; check 0, tsc 0, client tsc 0. Details on the thread. Not landed.
+
+### note · external:aide · 2026-12-22T22:23:44.491Z
+The human, 2026-12-22 5:24 PM ET via aide, asked whether the preview is clear to add tw-577d, tw-e3nx and tw-hbmf and restart it: "restart it". Preview only, not production.
