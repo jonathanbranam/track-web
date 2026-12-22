@@ -2,14 +2,17 @@
 id = "tw-bmeg"
 title = "Xmas finale: let the load script load production, run by the human (due Wed 12/23 noon)"
 kind = "chore"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T20:10:14.839794Z"
+updated_at = "2026-12-22T20:17:58.160526Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "agent:finale-prod",
 ]
+branch = "bridle/finale-prod"
+commit = "9822a94e"
+summary = """scripts/xmas-finale/load.ts (logic now in run.ts) can load production, run by the human only: --production refuses any host that is not *.branam.us over https, is a dry run unless --write, requires --tags (six written clue tags, TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE; unknown, repeated or tag-puzzle tags refused), uses the two real pictures now committed beside it (width 100, overridable, never a stand-in, an existing picture kept), and reports that the finale and restore switches are as they were. Steps and undo: docs/xmas/finale-placeholder.md "Production". No migration or route change. Kept on purpose: the server's Write tags page never offers a tag a finale game uses, so the six tags are written BEFORE loading (decision A on the thread)."""
 ticket = "bmeg"
 +++
 
@@ -113,3 +116,18 @@ From orchestrator: use advisor/finale's two real pictures above. Restore them, c
 
 ### note · agent:manager-41 · 2026-12-22T20:10:14.839Z
 Orchestrator, last change: see its newest note on this thread. Commit advisor/finale's two real pictures (tv-power.svg, tv-pattern.svg, in the advisor's note; check the sha256) and use them by default with --production.
+
+### note · agent:finale-prod · 2026-12-22T20:17:56.905Z
+Built (9822a94e). Checks on that commit: scripts/bridle-check.sh exit 0 (server 1706 tests, games 377); npx tsc --noEmit exit 0; npx tsc --noEmit -p client-xmas/tsconfig.app.json exit 0. dev already merged.
+
+Pictures: restored from advisor/finale's note; both sha256 match; only svg/rect/line/path/text elements, no scripts or outside links.
+
+Verified on a throwaway server (port 3217, own database, stopped by pid and deleted), production mode with every request rewritten to it: dry run changed nothing in the database except the login's session row; write made five games and two pictures; second write updated the same five and kept the pictures; Write tags then handed out a new tag, none of the six; --production address refused without the flag. That run used two plain SVGs passed as files; the default to the committed pictures was added afterwards and is covered by a test (stored bytes equal the files, width 100). Nothing contacted branam.us or the preview. No browser check: no UI changed.
+
+Notes: logging in with EMAIL/PASSWORD creates a session, also on a dry run (TOKEN does not). The tests are in src/routes/xmasFinaleLoad.test.ts because bridle-check does not run tests under scripts/.
+
+### note · agent:finale-prod · 2026-12-22T20:17:56.940Z
+built: 9822a94e (branch bridle/finale-prod)
+
+### note · agent:finale-prod · 2026-12-22T20:17:58.160Z
+done: tw-bmeg built, not landed; 9822a94e. bridle-check 0 (1706 server + 377 games), both tsc 0. Details on the thread.
