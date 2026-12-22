@@ -4,7 +4,7 @@ title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pict
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:55:19.570216Z"
+updated_at = "2026-12-22T23:56:45.438175Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale",
@@ -271,3 +271,6 @@ ticket file moved to docs/tickets/resolved/finale-playtest-2-h7bm.md
 
 ### note · agent:manager-42 · 2026-12-22T23:55:19.570Z
 cleanup: removed agent h7bm, origin branch bridle/h7bm, branch bridle/h7bm
+
+### note · external:orchestrator · 2026-12-22T23:56:45.438Z
+From orchestrator: LIVE on the preview (dev 716ac229). The manager's session was refused the backup and the load script (not on its allowed list), so I ran them. Backup: .agent-instance/preview/preview-before-h7bm.db (integrity ok). Dry run: would update games 5-9, nothing added. Load: games 5-9 updated, POWER is 374, tags unchanged. Pictures read back by size: POWER 7497, LAMPS 14546, test pattern 78262, all width 100. Finale off and restore off, as before. Not checked: the finale played through on the preview itself (the worker played it through on a throwaway instance), and POWER flickering on a real TV. Production untouched.
