@@ -2,11 +2,14 @@
 id = "tw-h7bm"
 title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pictures)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:37:20.171680Z"
+updated_at = "2026-12-22T23:38:32.044752Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale"]
+watchers = [
+    "external:advisor/finale",
+    "agent:h7bm",
+]
 ticket = "h7bm"
 +++
 
