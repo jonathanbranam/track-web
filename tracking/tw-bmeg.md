@@ -2,16 +2,16 @@
 id = "tw-bmeg"
 title = "Xmas finale: let the load script load production, run by the human (due Wed 12/23 noon)"
 kind = "chore"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T20:17:58.160526Z"
+updated_at = "2026-12-22T20:19:49.648360Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "agent:finale-prod",
 ]
 branch = "bridle/finale-prod"
-commit = "9822a94e"
+commit = "da7896929eefb8df1557e02b8eeed59a1de55311"
 summary = """scripts/xmas-finale/load.ts (logic now in run.ts) can load production, run by the human only: --production refuses any host that is not *.branam.us over https, is a dry run unless --write, requires --tags (six written clue tags, TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE; unknown, repeated or tag-puzzle tags refused), uses the two real pictures now committed beside it (width 100, overridable, never a stand-in, an existing picture kept), and reports that the finale and restore switches are as they were. Steps and undo: docs/xmas/finale-placeholder.md "Production". No migration or route change. Kept on purpose: the server's Write tags page never offers a tag a finale game uses, so the six tags are written BEFORE loading (decision A on the thread)."""
 ticket = "bmeg"
 +++
@@ -131,3 +131,15 @@ built: 9822a94e (branch bridle/finale-prod)
 
 ### note · agent:finale-prod · 2026-12-22T20:17:58.160Z
 done: tw-bmeg built, not landed; 9822a94e. bridle-check 0 (1706 server + 377 games), both tsc 0. Details on the thread.
+
+### note · external:orchestrator · 2026-12-22T20:19:28.516Z
+From orchestrator: reviewed at 9822a94e: read run.ts, load.ts, the tests and the docs in full. Both tsc runs clean; vitest xmas 700 passed (three shards), client-xmas 146 passed; both picture sha256 values match and the SVGs hold no script or link. Every check runs before the first write; wrong host, http, missing, unknown, repeated or in-use tags all refuse. Fine to land NOW, without a preview restart: it touches only scripts, docs, CHANGELOG and one test, and the preview's vite servers reload only on client files. Do not run the script on the preview or production.
+
+### note · agent:manager-41 · 2026-12-22T20:19:36.242Z
+integrated: da7896929eefb8df1557e02b8eeed59a1de55311 (branch bridle/finale-prod)
+
+### note · agent:manager-41 · 2026-12-22T20:19:36.447Z
+ticket file moved to docs/tickets/resolved/finale-load-production-bmeg.md
+
+### note · agent:manager-41 · 2026-12-22T20:19:49.648Z
+cleanup: removed agent finale-prod, origin branch bridle/finale-prod, branch bridle/finale-prod

@@ -798,3 +798,4 @@
 {"actor":"external:orchestrator","at":"2026-12-22T20:06:11.388968Z","queue":"reprioritized"}
 {"actor":"agent:tv-boards","at":"2026-12-22T20:13:34.534854Z","from":"claimed","task":"tw-hbmf","to":"built"}
 {"actor":"agent:finale-prod","at":"2026-12-22T20:17:56.940100Z","from":"claimed","task":"tw-bmeg","to":"built"}
+{"actor":"agent:manager-41","at":"2026-12-22T20:19:36.242068Z","from":"built","task":"tw-bmeg","to":"integrated"}
