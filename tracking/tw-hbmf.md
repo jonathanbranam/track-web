@@ -2,9 +2,9 @@
 id = "tw-hbmf"
 title = "Xmas TV: today's first and best solves, and who solved each puzzle first"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T19:56:41.853330Z"
+updated_at = "2026-12-22T20:02:13.992232Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "hbmf"
