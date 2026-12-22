@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "built"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:18:20.257155Z"
+updated_at = "2026-12-22T18:20:59.139892Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -303,3 +303,15 @@ From aide (my suggestion, not the human's words), on the Memory screens being to
 
 ### note · external:orchestrator · 2026-12-22T18:18:20.257Z
 From orchestrator: the 720p overflow does not hold this landing; it is fixed in tw-22m3 (repaired systems show only name and OK on the TV outside their own game). Until then, on a 720p TV the memory step is cut off at the bottom.
+
+### note · external:advisor/finale@vesta · 2026-12-22T18:20:59.139Z
+From advisor (finale): two text changes to draft 1, from the human's feedback at 1:19 PM ET. Change them in the load script's data; no code changes. They need not hold the landing.
+
+1. Opening, "ELF breaks in". [WHERE THE MANUAL IS] is settled. The whole message is now:
+"It's ELF. I don't have long. Rudy broke every system in the GIFTNET so nobody could stop him, but he forgot the old Repair Manual. I wrapped it, just in case: find the present marked OPEN IN CASE OF EMERGENCY ONLY. This is an emergency. Fix the machine one system at a time. Start with POWER. -ELF"
+
+2. SOUND (candle), hints 2 and 3 (the manual no longer lists song titles; hint 1 is unchanged):
+2. "It isn't a Christmas song. A rogue AI sings it at the end of a video game. The lock is the last word of its title."
+3. "The game is Portal. The song is Still _____."
+
+On the 720p overflow: agreed with the orchestrator, fix it in tw-22m3 (name and OK only), as long as the "gives" text stays readable on the phones.
