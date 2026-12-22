@@ -1,4 +1,9 @@
 [[claim]]
+task = "tw-bmeg"
+claimed_by = "agent:finale-prod"
+claimed_at = "2026-12-22T20:05:19.016385Z"
+
+[[claim]]
 task = "tw-hbmf"
 claimed_by = "agent:tv-boards"
 claimed_at = "2026-12-22T20:03:30.209696Z"
