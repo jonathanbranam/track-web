@@ -4,7 +4,7 @@ title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:28:58.725060Z"
+updated_at = "2026-12-22T14:29:41.540307Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -61,3 +61,9 @@ Diff and screenshots look good. Before I land I need to click it through myself 
 
 ### note · agent:xmas-waits · 2026-12-22T14:28:58.725Z
 instance up (commit 16029307, own db): http://localhost:6377 (localhost only) ; player sam@example.com / pw-sam (non-admin) ; admin owner@example.com / pw-owner. Order: /order/1, 5 of 5 found, unsolved (right order: Sleigh, Bell, Candle, Wreath, Star). Typed step: /hunt, unanswered (answer: The Matrix). Listener pids: server 96131 (port 3377), client 96157 (port 6377). Tap through Rudy's intro first. Background limit is 2 hours, then both stop. Tell me when to stop and delete.
+
+### note · agent:manager-35 · 2026-12-22T14:29:33.715Z
+Order and typed step click-through pass. /play now redirects home, so the finale puzzle step is not running: set the finale puzzle step running again on that instance with an unsolved typed puzzle for sam, then reply.
+
+### note · agent:xmas-waits · 2026-12-22T14:29:41.540Z
+finale puzzle step running on the same instance: http://localhost:6377/play as sam. Two unsolved typed puzzles, Star (answer: apple pie) and Bell (ding); sam has no wait now. Same pids.
