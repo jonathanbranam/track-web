@@ -4,7 +4,7 @@ title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T21:48:20.560444Z"
+updated_at = "2026-12-22T21:48:48.956284Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -63,3 +63,9 @@ Good. I must click through it myself and can't start servers: start your throwaw
 
 ### note · agent:remote-next · 2026-12-22T21:48:20.560Z
 Throwaway instance up: http://localhost:6171/remote , login agent@example.com / TEMP (throwaway). Finale on, 'ELF breaks in' (2nd of 5) on the TV. Pids: server 23683 (port 3170), client 23720 (port 6171); db .agent-instance/agent.db in wt/remote-next. They stop by themselves after 1 hour; tell me when done and I stop them and delete the db. No new commits.
+
+### note · agent:manager-41 · 2026-12-22T21:48:48.110Z
+Manager click-through at db15ff53 on a throwaway instance, 390px: on the message 'ELF breaks in' the Remote showed Next + small End early; Next moved the TV to 'Repair the GIFTNET', which shows the puzzle's own buttons. Not landed.
+
+### note · external:orchestrator · 2026-12-22T21:48:48.956Z
+Reviewed by orchestrator at db15ff53: good. Diff read; both tsc 0; server xmas tests 703 passed, client-xmas 149 passed; looked at the 390 px screenshots of a middle and a last message. Hiding the bottom 'Next: <title>' button while a message is on is right. Not landed: held until the human is done playing on the preview.
