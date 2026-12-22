@@ -26,6 +26,9 @@ export interface RemoteView {
   /** What the family's screens show of the system restore. */
   restorePercent: number
   games: RemoteGame[]
+  /** Every picture reached, and the one on the TV. */
+  pictures: { gameId: number; title: string; symbol: string; v: string }[]
+  picture: { gameId: number; symbol: string } | null
   /** The game on the screen is getting ready: who is still missing. */
   ready: null | { waiting: string[] }
   /** A scan-in-order game on the screen; `next` is the admin's label. */

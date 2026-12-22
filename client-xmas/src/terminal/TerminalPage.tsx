@@ -112,7 +112,7 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
     if (data) {
       return (
         <Suspense fallback={<main className="tv" />}>
-          <TvFinale screen={data as TvScreen} offline={!!error} />
+          <TvFinale screen={data as TvScreen} offline={!!error} preview={preview} />
         </Suspense>
       )
     }

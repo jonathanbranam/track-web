@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import type { PictureChoice } from '../../utils/xmasPictures'
 import type {
   IXmasFinaleRepository,
   XmasFinaleAction,
@@ -67,7 +68,27 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
     return this.db.prepare('SELECT is_on FROM xmas_finale WHERE id = 1').pluck().get() === 1
   }
 
+  // Kept with the system settings, as the restore's high mark is.
+  pictureChoice(): PictureChoice | null {
+    const json = this.db.prepare("SELECT json_extract(data, '$.finaleShown') FROM xmas_settings WHERE id = 1").pluck().get() as string | null | undefined
+    return json ? (JSON.parse(json) as PictureChoice) : null
+  }
+
+  choosePicture(choice: PictureChoice | null): void {
+    if (!choice) {
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleShown') WHERE id = 1").run()
+      return
+    }
+    this.db
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleShown', json(@choice)))
+         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.finaleShown', json(@choice))`
+      )
+      .run({ choice: JSON.stringify(choice) })
+  }
+
   setOn(on: boolean): void {
+    if (!on) this.choosePicture(null)
     this.db
       .prepare(
         `INSERT INTO xmas_finale (id, is_on) VALUES (1, @on) ON CONFLICT(id) DO UPDATE SET
@@ -82,6 +103,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   }
 
   setCurrent(gameId: number | null): void {
+    this.choosePicture(null)
     this.db
       .prepare(
         'INSERT INTO xmas_finale (id, current_game_id) VALUES (1, @gameId) ON CONFLICT(id) DO UPDATE SET current_game_id = @gameId, board = 0'
@@ -94,6 +116,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   }
 
   showBoard(): void {
+    this.choosePicture(null)
     this.db
       .prepare('INSERT INTO xmas_finale (id, board) VALUES (1, 1) ON CONFLICT(id) DO UPDATE SET current_game_id = NULL, board = 1')
       .run()
@@ -146,6 +169,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   }
 
   startRun(gameId: number, stepEndsAt: string | null): void {
+    this.choosePicture(null)
     this.db.transaction(() => {
       this.db.prepare('DELETE FROM xmas_finale_actions WHERE game_id = ?').run(gameId)
       this.db
@@ -189,7 +213,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
 
   clearRuns(): void {
     this.db.transaction(() => {
-      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh') WHERE id = 1").run()
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown') WHERE id = 1").run()
       this.db.prepare('DELETE FROM xmas_finale_runs').run()
       this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL, board = 0').run()
     })()

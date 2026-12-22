@@ -83,6 +83,7 @@ export function puzzleState(ctx: PlayContext) {
       puzzle,
       symbol,
       solved: done.has(symbol),
+      solvedAt: solver?.at,
       waiting,
       // Nobody by name when the Remote did it.
       by: solver && solver.value !== SOLVED + symbol ? (ctx.family.find((p) => p.userId === solver.userId)?.name ?? null) : null,

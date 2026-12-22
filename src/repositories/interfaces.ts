@@ -1,3 +1,4 @@
+import type { PictureChoice } from '../utils/xmasPictures'
 import type { XmasTaunts } from '../utils/xmasTaunts'
 import type { XmasStatus } from '../utils/xmasStatus'
 import type { XmasSystemSettings } from '../utils/xmasSystem'
@@ -1541,6 +1542,9 @@ export interface IXmasFinaleRepository {
   unskip(gameId: number): void
   /** Forget every run and show the status board; the games stay. */
   /** The most the restore progress has shown since the last clearRuns. */
+  /** The Remote's last word on the TV's picture; forgotten when the screen moves on. */
+  pictureChoice(): PictureChoice | null
+  choosePicture(choice: PictureChoice | null): void
   restoreHigh(): number
   setRestoreHigh(percent: number): void
   clearRuns(): void

@@ -4,20 +4,23 @@ import type { TvRestore, TvScreen } from './api'
 import Ending from './Ending'
 import { OverTv, type OverData } from './GameOver'
 import { ReadyTv } from './GetReady'
+import PictureTv from './PictureTv'
 import { KIND_VIEWS } from './kinds'
 import RestoreBar from './RestoreBar'
 import Systems from './Systems'
 import './finale.css'
 
 /** The finale on the TV: that it has begun, or the game on the screen. */
-export default function TvFinale({ screen, offline }: { screen: TvScreen; offline: boolean }) {
+export default function TvFinale({ screen, offline, preview = false }: { screen: TvScreen; offline: boolean; preview?: boolean }) {
   const { finale, stage, systemName } = screen
   const Game = finale.screen === 'game' ? KIND_VIEWS[finale.kind]?.Tv : undefined
-  const restore = finale.screen === 'board' ? undefined : finale.restore
+  const restore = finale.screen === 'board' || finale.screen === 'picture' ? undefined : finale.restore
   const restored = restore?.percent === 100
   // The ending plays only when this screen sees the system become restored; one
   // opened afterwards goes straight to how it finishes.
   const [before] = useState(restored)
+  // Alone on the screen: nothing over it, not even the no-signal mark.
+  if (finale.screen === 'picture') return <PictureTv picture={finale.picture} preview={preview} />
   // Restored: ELF keeps the screen, except for a game played afterwards.
   if (restore && restored && (finale.screen !== 'game' || finale.ending)) {
     return <Ending restore={restore} systemName={systemName} play={!before} />

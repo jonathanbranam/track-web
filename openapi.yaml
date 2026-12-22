@@ -6167,6 +6167,76 @@ paths:
         "401": { description: Not logged in }
         "403": { description: Not the admin }
 
+  /api/xmas/admin/finale/games/{id}/puzzles/{symbol}/picture:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+      - { name: symbol, in: path, required: true, schema: { type: string } }
+    put:
+      summary: "Set or replace a puzzle's picture; the file is the body"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: width, in: query, schema: { type: integer, minimum: 10, maximum: 100 }, description: "Percent of the screen width; default 100, or as before" }
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, format: binary } }
+          image/svg+xml: { schema: { type: string } }
+      responses:
+        "200": { description: "The game, listing its pictures" }
+        "404": { description: "No such game or puzzle" }
+        "413": { description: "Over 1 MB" }
+        "415": { description: "Not PNG or SVG" }
+        "422": { description: "Not a valid file or width" }
+    get:
+      summary: "The picture's file"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The file" }
+        "404": { description: "No picture" }
+    delete:
+      summary: "Remove the picture"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200": { description: "The game" }
+  /api/xmas/admin/finale/picture:
+    post:
+      summary: "Put a reached picture on the TV, or take it off"
+      tags: [Xmas]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string } } }
+                - { type: object, required: [off], properties: { off: { type: boolean, enum: [true] } } }
+      responses:
+        "200": { description: "The Remote's view" }
+        "409": { description: "Finale off, no picture, or not reached" }
+  /api/xmas/terminal/picture/{gameId}/{symbol}:
+    get:
+      summary: "A reached puzzle's picture, for a screen holding the Terminal pass"
+      tags: [Xmas]
+      security: []
+      parameters:
+        - { name: gameId, in: path, required: true, schema: { type: integer } }
+        - { name: symbol, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "The file" }
+        "401": { description: "No Terminal pass" }
+        "404": { description: "Not reached, finale off, or no picture" }
   /api/xmas/admin/finale/games/{id}/start:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer } }

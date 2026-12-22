@@ -11,6 +11,19 @@ import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
 import { PUZZLE_HINT, PUZZLE_SYMBOLS, SOLVED, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
 import { restorePercent } from '../utils/xmasRestore'
 import { finaleSystems, systemNames } from '../utils/xmasSystems'
+import {
+  PICTURE_MAX_BYTES,
+  PICTURE_TYPES,
+  keptPictures,
+  makePicture,
+  pictureProblem,
+  pictureReached,
+  picturesOf,
+  reachedPictures,
+  shownPicture,
+  withoutPictures,
+  type Picture,
+} from '../utils/xmasPictures'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -55,6 +68,11 @@ const hintSchema = z.union([
   z.object({ step: z.number().int().min(1), shown: z.number().int().min(0) }).strict(),
   z.object({ puzzle: z.enum(PUZZLE_SYMBOLS), shown: z.number().int().min(0) }).strict(),
 ])
+// A picture the Remote puts on the TV, or `off` for the puzzle screen.
+const showSchema = z.union([
+  z.object({ gameId: z.number().int(), symbol: z.enum(PUZZLE_SYMBOLS) }).strict(),
+  z.object({ off: z.literal(true) }).strict(),
+])
 const timeLimitSchema = z.object({ seconds: z.number().int().min(5).max(3600) }).strict()
 const advanceSchema = z.object({ step: z.number().int().min(0) }).strict()
 
@@ -82,9 +100,21 @@ export function restoreProgress(xmasRepo: IXmasRepository): number {
  * the restore switch. Skipping and ending early never do.
  */
 export function solveFinaleGame(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  // The picture makes way for what solving did.
+  xmasRepo.finale.choosePicture(null)
   if (game.restoreSystem) xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), restored: true })
   xmasRepo.finale.endRun(game.id, 'solved')
   restoreProgress(xmasRepo)
+}
+
+/** A picture as a response. Opened by its address, an SVG can still run nothing. */
+export function sendPicture(c: Context<AppEnv>, picture: Picture) {
+  return c.body(Buffer.from(picture.data, 'base64'), 200, {
+    'Content-Type': picture.type,
+    'Cache-Control': 'no-store',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
+    'X-Content-Type-Options': 'nosniff',
+  })
 }
 
 /** A step counts answers that arrive this long after its time is up. */
@@ -206,7 +236,12 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return puzzleRemote(playContext(xmasRepo, game))
   }
 
+  const contextOf = (game: XmasFinaleGame) => playContext(xmasRepo, game)
+
   const remote = () => ({
+    pictures: reachedPictures(finale, contextOf),
+    /** The picture on the TV. */
+    picture: shownPicture(finale, contextOf),
     restorePercent: restoreProgress(xmasRepo),
     ready: ready(),
     puzzle: puzzle(),
@@ -233,8 +268,13 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     })),
   })
 
+  // A picture's bytes are never listed, only what it is.
   const adminGame = (game: XmasFinaleGame) => ({
     ...game,
+    settings: withoutPictures(game.settings),
+    pictures: Object.fromEntries(
+      Object.entries(picturesOf(game)).map(([symbol, p]) => [symbol, { type: p.type, width: p.width, bytes: Buffer.byteLength(p.data, 'base64'), v: p.v }])
+    ),
     status: statusOf(game),
     ...(game.kind === 'how-well' && { subjects: subjectCounts(game.settings, family()) }),
   })
@@ -267,7 +307,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   router.post('/admin/finale/games', validate(createSchema), (c) => {
     const { kind, settings, ...rest } = c.req.valid('json')
-    const parsed = parseGameSettings(kind, settings, family(), knownTag)
+    const parsed = parseGameSettings(kind, withoutPictures(settings), family(), knownTag)
     if (!parsed.ok) return c.json({ error: parsed.error }, 422)
     return c.json({ game: adminGame(finale.createGame(kind, { ...rest, settings: parsed.settings })) }, 201)
   })
@@ -297,13 +337,14 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     }
     let next = game.settings
     if (settings !== undefined) {
-      const parsed = parseGameSettings(game.kind, settings, family(), knownTag)
+      // Pictures sent back, as a GET lists them or otherwise, are left as they are.
+      const parsed = parseGameSettings(game.kind, withoutPictures(settings), family(), knownTag)
       if (!parsed.ok) return c.json({ error: parsed.error }, 422)
       // The same settings sent back are no change.
-      if (statusOf(game) === 'running' && JSON.stringify(parsed.settings) !== JSON.stringify(game.settings)) {
+      if (statusOf(game) === 'running' && JSON.stringify(parsed.settings) !== JSON.stringify(withoutPictures(game.settings))) {
         return c.json({ error: "This game is running: finish it or start everything over before changing its settings" }, 409)
       }
-      next = parsed.settings
+      next = keptPictures(game, parsed.settings)
     }
     finale.updateGame(game.id, { ...game, ...changes, settings: next })
     return c.json({ game: adminGame(finale.getGame(game.id)!) })
@@ -318,6 +359,72 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     finale.deleteGame(game.id)
     return c.json({ games: finale.listGames().map(adminGame) })
   })
+
+  // ── Pictures. Replacing one is fine while the game runs. ──
+
+  const PICTURE = '/admin/finale/games/:id/puzzles/:symbol/picture'
+  /** The game, symbol and picture the address names, or what is wrong with it. */
+  const pictureAt = (c: Context<AppEnv>) => {
+    const game = found(c)
+    if (!game) return { error: noGame(c) }
+    const symbol = c.req.param('symbol')
+    const puzzles = game.kind === 'puzzle' ? (game.settings.puzzles as { symbol: string }[]) : []
+    if (!puzzles.some((p) => p.symbol === symbol)) return { error: c.json({ error: 'That game has no such puzzle' }, 404) }
+    return { game, symbol: symbol!, picture: picturesOf(game)[symbol!] as Picture | undefined }
+  }
+  const savePictures = (game: XmasFinaleGame, pictures: Record<string, Picture>) => {
+    finale.updateGame(game.id, { ...game, settings: { ...game.settings, pictures } })
+    return { game: adminGame(finale.getGame(game.id)!) }
+  }
+
+  // The file itself is the request body: PNG or SVG.
+  router.put(PICTURE, async (c) => {
+    const at = pictureAt(c)
+    if (at.error) return at.error
+    const type = PICTURE_TYPES.find((t) => t === c.req.header('Content-Type')?.split(';')[0].trim().toLowerCase())
+    if (!type) return c.json({ error: 'Send a PNG or an SVG, with Content-Type image/png or image/svg+xml' }, 415)
+    const width = Number(c.req.query('width') ?? at.picture?.width ?? 100)
+    if (!Number.isInteger(width) || width < 10 || width > 100) {
+      return c.json({ error: 'width is a whole percent of the screen width, from 10 to 100' }, 422)
+    }
+    const tooBig = () => c.json({ error: `The picture is too large: at most ${PICTURE_MAX_BYTES} bytes (1 MB)` }, 413)
+    // Before reading it, where the sender says how long it is.
+    if (Number(c.req.header('Content-Length') ?? 0) > PICTURE_MAX_BYTES) return tooBig()
+    const bytes = Buffer.from(await c.req.arrayBuffer())
+    if (bytes.length > PICTURE_MAX_BYTES) return tooBig()
+    const problem = pictureProblem(type, bytes)
+    if (problem) return c.json({ error: problem }, 422)
+    // Read again: the body may have taken a while to arrive.
+    const game = finale.getGame(at.game.id)
+    if (!game) return noGame(c)
+    return c.json(savePictures(game, { ...picturesOf(game), [at.symbol]: makePicture(type, bytes, width) }))
+  })
+
+  router.get(PICTURE, (c) => {
+    const at = pictureAt(c)
+    if (at.error) return at.error
+    return at.picture ? sendPicture(c, at.picture) : c.json({ error: 'No picture' }, 404)
+  })
+
+  router.delete(PICTURE, (c) => {
+    const at = pictureAt(c)
+    if (at.error) return at.error
+    const { [at.symbol]: _, ...rest } = picturesOf(at.game)
+    return c.json(savePictures(at.game, rest))
+  })
+
+  // `off` puts the puzzle screen back. Sent twice, the same.
+  router.post('/admin/finale/picture', validate(showSchema), (c) =>
+    whenOn(c, () => {
+      const body = c.req.valid('json')
+      catchUp(xmasRepo)
+      if ('off' in body) return finale.choosePicture({ picture: null, at: new Date().toISOString() })
+      const game = finale.getGame(body.gameId)
+      if (!game || !picturesOf(game)[body.symbol]) return 'That puzzle has no picture'
+      if (!pictureReached(contextOf, game, body.symbol)) return 'That picture has not been reached yet'
+      finale.choosePicture({ picture: body, at: new Date().toISOString() })
+    })
+  )
 
   // ── The Remote's actions. Each is harmless when sent twice. ──
 

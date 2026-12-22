@@ -12,6 +12,7 @@
 
 ### Added
 
+- Xmas finale (tw-5jzg): a puzzle of a puzzle step can have a picture (PNG or SVG, set through the admin API) that the TV shows alone at an exact size; the Remote can bring back any picture already reached (docs/xmas/finale-pictures.md). Also fixes the ELF line crowding the systems list on a 720p TV. No migration.
 - Xmas finale (tw-7j5b): a list of the pinball machine's systems on the TV and on `/play`, each FAULT until its puzzle or game is solved, then OK with what it gave; a puzzle can wait on others (a phone says it isn't open yet and nothing is used up); SYSTEM RESTORE % counts systems; a closing message (the trunk code) shows once the system is restored. All in game settings (`docs/xmas/finale-systems.md`). No migration.
 - Xmas (tw-xge8): the admin can set a present's box ID, on the New gift and Edit forms and over the API (`boxId`): 4 characters from the box ID alphabet, never one already in use, with a warning (`allowSimilar`) for one easy to misread as another. No migration.
 - Xmas (tw-wzg6): the admin can make gift tags and clue tags with their own IDs (2 to 20 letters, digits and dashes, case ignored), on the Tags and Tag puzzles pages ("Or type your own IDs") and over the API (`ids`); a taken or repeated ID makes none.

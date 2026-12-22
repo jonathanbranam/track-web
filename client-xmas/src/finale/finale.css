@@ -182,3 +182,10 @@ div.ending-back.ending-full { min-height: 0; max-height: 100%; overflow: hidden;
 .ending-full .systems-box { max-height: none; }
 .ending-closing { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 2em; font-weight: 700; border: 3px solid #4ade80; border-radius: 0.4em; padding: 0.3em 0.8em; }
 @media (prefers-reduced-motion: reduce) { .systems li.system-repair { animation: none; } }
+
+/* A picture: above everything, sized by its own width in percent of the screen. */
+.tv-picture { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: #000; cursor: none; }
+.tv-picture img { flex-shrink: 0; max-width: none; height: 100%; object-fit: contain; }
+
+/* The line after a solve sits above the restore bar: give it room of its own. */
+.tv.tv-ingame:has(.tv-restore-edge .restore-say) { padding-bottom: calc(2vh + 3.4em); }

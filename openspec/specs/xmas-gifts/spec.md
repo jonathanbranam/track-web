@@ -1735,6 +1735,37 @@ unsolved puzzle gives.
 - **WHEN** two players send the right answer at the same moment
 - **THEN** the puzzle is solved once, by one of them
 
+### Requirement: Finale pictures
+
+A puzzle of a finale puzzle step MAY have one picture, a PNG or an SVG with a
+`viewBox` of at most 1 MB, set, replaced, fetched and removed by the admin at
+`/api/xmas/admin/finale/games/:id/puzzles/:symbol/picture` (the file as the
+body). Other types and larger files SHALL be refused with a message. Pictures
+SHALL be kept in the game's settings, not listed with them, and left alone when
+the settings are saved.
+
+A picture is reached once its game has begun and its puzzle is not waiting on
+others. The TV pass SHALL be served it only while the finale is on and the
+picture is reached, checked on every request; players SHALL never be served one.
+
+While the puzzle step is on the TV, the first open, unsolved puzzle with a
+picture SHALL have it shown, from 8 seconds after any solve. The Remote SHALL be
+able to show any reached picture, or take the picture off; its choice lasts until
+something is solved or the screen moves on. A shown picture SHALL be the only
+thing on the TV, centred, `width` percent of the screen's width (less only where
+its height would not fit), never cropped or stretched. A replaced picture SHALL
+show on an open TV without a reload.
+
+#### Scenario: Not reached yet
+
+- **WHEN** the Terminal's pass asks for the picture of a puzzle that waits on another
+- **THEN** it is refused
+
+#### Scenario: Brought back
+
+- **WHEN** a picture's puzzle is solved and the Remote shows its picture again
+- **THEN** the TV shows it alone at its set width
+
 ### Requirement: Finale restore progress
 **App**: xmas
 

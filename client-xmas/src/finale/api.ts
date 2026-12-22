@@ -34,8 +34,18 @@ export interface TvRestore extends Restore {
 }
 
 /** What the TV is told of the finale (src/routes/xmasFinalePlay.ts). */
+export interface TvPicture {
+  gameId: number
+  symbol: string
+  /** Percent of the screen's width. */
+  width: number
+  /** Changes when the file does. */
+  v: string
+}
+
 export type TvFinale =
   | { screen: 'board' }
+  | { screen: 'picture'; picture: TvPicture }
   | { screen: 'begun' | 'restore'; restore: TvRestore }
   // `over`: ended early, and `data` is then an OverData.
   // `ready`: getting ready, and `data` is then null.

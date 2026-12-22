@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
+import { shownPicture } from '../utils/xmasPictures'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
 import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, solveFinaleGame } from './xmasFinale'
@@ -87,6 +88,9 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   catchUp(xmasRepo)
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen === 'off') return null
+  // A picture is all the screen has: nothing to cover it or take its room.
+  const picture = shownPicture(xmasRepo.finale, (game) => playContext(xmasRepo, game))
+  if (picture) return { screen: 'picture' as const, picture }
   if (shown.screen === 'board') return { screen: shown.screen }
   if (shown.screen !== 'game') return { screen: shown.screen, restore: tvRestore(xmasRepo) }
   const { game } = shown
