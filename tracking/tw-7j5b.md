@@ -2,11 +2,14 @@
 id = "tw-7j5b"
 title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T17:04:16.343408Z"
+updated_at = "2026-12-22T17:06:06.549906Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:finale-systems",
+]
 priority_at = "2026-12-22T16:58:37.854678Z"
 ticket = "7j5b"
 +++
