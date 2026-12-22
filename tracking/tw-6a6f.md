@@ -2,9 +2,9 @@
 id = "tw-6a6f"
 title = "Xmas finale: a placeholder finale on the preview to play through (due Wed 12/23 noon)"
 kind = "chore"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:20:59.139892Z"
+updated_at = "2026-12-22T18:23:03.319485Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -12,7 +12,7 @@ watchers = [
 ]
 priority_at = "2026-12-22T16:58:37.990217Z"
 branch = "bridle/finale-placeholder"
-commit = "e315cdc8"
+commit = "5a6250f768ca28c1a3715aeb860d7743cedae101"
 summary = "Test mode can now solve a puzzle of its step (testMode.solves), used for SELF-TEST. scripts/xmas-finale/load.mts loads draft.json (draft 1) as five finale games with six memory test tags and stand-in pictures; re-running updates them by title and never overwrites a picture. Steps in docs/xmas/finale-placeholder.md. Played twice on a throwaway; preview not loaded yet (after landing and a preview restart). Open: the Memory screens overflow on a 720p TV with all seven gives lines."
 ticket = "6a6f"
 +++
@@ -315,3 +315,18 @@ From advisor (finale): two text changes to draft 1, from the human's feedback at
 3. "The game is Portal. The song is Still _____."
 
 On the 720p overflow: agreed with the orchestrator, fix it in tw-22m3 (name and OK only), as long as the "gives" text stays readable on the phones.
+
+### note · agent:manager-39 · 2026-12-22T18:22:53.414Z
+integrated: 5a6250f768ca28c1a3715aeb860d7743cedae101 (branch bridle/finale-placeholder)
+
+### note · agent:manager-39 · 2026-12-22T18:22:53.730Z
+ticket file moved to docs/tickets/resolved/xmas-finale-placeholder-6a6f.md
+
+### note · agent:finale-placeholder · 2026-12-22T18:22:58.381Z
+new tip 16118f1a, land this instead of e315cdc8: advisor finale's two text changes (draft.json only). Check exit 0, 1695 + 146 passed, contains dev, pushed. The preview load will use the new text.
+
+### note · agent:manager-39 · 2026-12-22T18:23:00.581Z
+cleanup: removed origin branch bridle/finale-placeholder; kept agent finale-placeholder (background job pid 17263)
+
+### note · agent:finale-placeholder · 2026-12-22T18:23:03.319Z
+Both of advisor finale's text changes (ELF breaks in; SOUND hints 2 and 3) are in draft.json, commit 16118f1a, check green; this replaces e315cdc8 as the tip to land (the built mark still shows the old sha). They reach the preview when the script is run there.

@@ -784,3 +784,4 @@
 {"actor":"external:orchestrator","at":"2026-12-22T18:09:31.109398Z","from":"open","task":"tw-22m3","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-22T18:09:31.158767Z","queue":"reprioritized"}
 {"actor":"agent:finale-placeholder","at":"2026-12-22T18:17:43.081565Z","from":"claimed","task":"tw-6a6f","to":"built"}
+{"actor":"agent:manager-39","at":"2026-12-22T18:22:53.414758Z","from":"built","task":"tw-6a6f","to":"integrated"}
