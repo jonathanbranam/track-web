@@ -4,11 +4,10 @@ title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, d
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T16:58:28.106376Z"
+updated_at = "2026-12-22T16:58:37.854678Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
-priority = "high"
-priority_at = "2026-12-22T16:58:28.106376Z"
+priority_at = "2026-12-22T16:58:37.854678Z"
 ticket = "7j5b"
 +++
 
@@ -52,3 +51,6 @@ readied by external:orchestrator
 
 ### note · external:orchestrator · 2026-12-22T16:58:28.106Z
 priority: normal -> high
+
+### note · external:orchestrator · 2026-12-22T16:58:37.854Z
+priority: high -> normal

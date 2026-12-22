@@ -4,11 +4,10 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "open"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T16:58:30.216286Z"
+updated_at = "2026-12-22T16:58:37.990217Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
-priority = "high"
-priority_at = "2026-12-22T16:58:30.216286Z"
+priority_at = "2026-12-22T16:58:37.990217Z"
 ticket = "6a6f"
 +++
 
@@ -45,3 +44,6 @@ readied by external:orchestrator
 
 ### note · external:orchestrator · 2026-12-22T16:58:30.216Z
 priority: normal -> high
+
+### note · external:orchestrator · 2026-12-22T16:58:37.990Z
+priority: high -> normal

@@ -4,11 +4,10 @@ title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T16:58:29.506008Z"
+updated_at = "2026-12-22T16:58:37.945138Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
-priority = "high"
-priority_at = "2026-12-22T16:58:29.506008Z"
+priority_at = "2026-12-22T16:58:37.945138Z"
 ticket = "hpsd"
 +++
 
@@ -50,3 +49,6 @@ readied by external:orchestrator
 
 ### note · external:orchestrator · 2026-12-22T16:58:29.506Z
 priority: normal -> high
+
+### note · external:orchestrator · 2026-12-22T16:58:37.945Z
+priority: high -> normal
