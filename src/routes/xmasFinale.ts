@@ -10,6 +10,7 @@ import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady, type PlayContext 
 import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
 import { PUZZLE_HINT, PUZZLE_SYMBOLS, SOLVED, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
 import { restorePercent } from '../utils/xmasRestore'
+import { finaleSystems, systemNames } from '../utils/xmasSystems'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -66,7 +67,9 @@ const statusOf = ({ run }: XmasFinaleGame): XmasFinaleStatus => run?.status ?? '
  */
 export function restoreProgress(xmasRepo: IXmasRepository): number {
   const { finale } = xmasRepo
-  const percent = restorePercent(finale.listGames(), xmasRepo.getSystemSettings().restored)
+  const percent = restorePercent(finale.listGames(), xmasRepo.getSystemSettings().restored, (game) =>
+    finaleSystems([game], (g) => playContext(xmasRepo, g))
+  )
   if (percent === 100) return 100
   const high = finale.restoreHigh()
   if (percent <= high || !finale.isOn()) return Math.max(percent, high)
@@ -221,6 +224,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       kind: game.kind,
       title: game.title,
       text: game.text,
+      systems: systemNames(game),
       playable: game.kind in FINALE_KINDS,
       restoreSystem: game.restoreSystem,
       counts: game.counts,

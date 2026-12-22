@@ -128,6 +128,37 @@ const firstScan = (knownTag: (publicId: string) => boolean) =>
     })
     .strict()
 
+// The name of a system on the TV's list (xmasSystems).
+const system = z.string().trim().min(1).max(30)
+
+// What the settings of any game may hold besides its kind's own.
+const extras = z.object({
+  /** Shown once the system is restored and this game is solved: the last code. */
+  closing: z.string().trim().max(2000).optional(),
+})
+// A puzzle step names its systems on each puzzle instead.
+const gameExtras = extras
+  .extend({ system: system.optional(), gives: z.string().trim().max(500).optional() })
+  .refine((s) => s.gives === undefined || s.system !== undefined, { message: 'needs a system to show it under', path: ['gives'] })
+
+/** Puzzles that wait on each other, or on nothing in the step, would never open. */
+function checkWaits(all: { symbol: string; waitsFor?: string[] }[], ctx: z.RefinementCtx) {
+  const open = new Set<string>()
+  all.forEach((p, i) => {
+    if (p.waitsFor?.some((s) => s === p.symbol || !all.some((other) => other.symbol === s))) {
+      ctx.addIssue({ code: 'custom', path: [i, 'waitsFor'], message: 'must name other puzzles of this step' })
+    }
+  })
+  let size = -1
+  while (size < open.size) {
+    size = open.size
+    for (const p of all) if ((p.waitsFor ?? []).every((s) => open.has(s))) open.add(p.symbol)
+  }
+  if (open.size < new Set(all.map((p) => p.symbol)).size) {
+    ctx.addIssue({ code: 'custom', message: 'some puzzles wait on each other and would never open' })
+  }
+}
+
 const puzzle = (knownTag: (publicId: string) => boolean) =>
   z
     .object({
@@ -149,6 +180,9 @@ const puzzle = (knownTag: (publicId: string) => boolean) =>
               gives: z.string().trim().max(500).optional(),
               // Shown one at a time from the Remote.
               hints: z.array(z.string().trim().min(1).max(300)).max(10).optional(),
+              system: system.optional(),
+              // Not open until these are solved.
+              waitsFor: z.array(z.enum(PUZZLE_SYMBOLS)).min(1).max(7).optional(),
             })
             .strict()
             .refine((p) => !p.answers || !p.tag, { message: 'takes answers or a tag, not both', path: ['tag'] })
@@ -156,7 +190,8 @@ const puzzle = (knownTag: (publicId: string) => boolean) =>
         .min(1, 'needs at least 1 puzzle')
         .max(8, 'takes at most 8 puzzles')
         .refine((all) => new Set(all.map((p) => p.symbol)).size === all.length, 'a symbol can be used only once')
-        .refine((all) => new Set(all.flatMap((p) => p.tag ?? [])).size === all.filter((p) => p.tag).length, 'a tag can be used only once'),
+        .refine((all) => new Set(all.flatMap((p) => p.tag ?? [])).size === all.filter((p) => p.tag).length, 'a tag can be used only once')
+        .superRefine(checkWaits),
     })
     .strict()
 
@@ -181,8 +216,14 @@ export function parseGameSettings(
   /** Whether this is a gift or clue tag in use. */
   knownTag: (publicId: string) => boolean
 ): { ok: true; settings: Record<string, unknown> } | { ok: false; error: string } {
-  const result = SCHEMAS[kind](family, knownTag).safeParse(settings)
-  return result.success ? { ok: true, settings: result.data } : { ok: false, error: describeIssues(result.error, 'settings') }
+  const schema = kind === 'puzzle' ? extras : gameExtras
+  const keys = kind === 'puzzle' ? ['closing'] : ['closing', 'system', 'gives']
+  const entries = Object.entries(settings as Record<string, unknown>)
+  const extra = schema.safeParse(Object.fromEntries(entries.filter(([key]) => keys.includes(key))))
+  const own = SCHEMAS[kind](family, knownTag).safeParse(Object.fromEntries(entries.filter(([key]) => !keys.includes(key))))
+  if (extra.success && own.success) return { ok: true, settings: { ...own.data, ...extra.data } }
+  const error = [own, extra].flatMap((r) => (r.success ? [] : [describeIssues(r.error, 'settings')])).join('; ')
+  return { ok: false, error }
 }
 
 /** One readable line: `settings.questions.0.choices: needs at least 2 choices; ...` */

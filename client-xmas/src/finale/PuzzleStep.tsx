@@ -11,9 +11,12 @@ export interface PuzzleData {
   text: string
   puzzles: {
     symbol: string
+    system?: string
+    /** Waits on other puzzles: nothing of it is sent. */
+    locked?: boolean
     solved: boolean
     by: string | null
-    /** Takes a typed answer. */
+    /** Takes a typed answer, once open. */
     typed: boolean
     clue: string
     hints: string[]
@@ -28,6 +31,8 @@ export interface PuzzleData {
 }
 
 type Puzzle = PuzzleData['puzzles'][number]
+
+const state = (p: { solved: boolean; locked?: boolean }) => (p.solved ? 'OK' : p.locked ? 'FAULT: not open yet' : 'FAULT')
 
 const solvedLine = ({ by }: Puzzle) => (by ? `Solved by ${by}` : 'Solved!')
 
@@ -45,6 +50,8 @@ export function PuzzleTv({ data, solved }: TvProps) {
           <li key={p.symbol} className={p.solved ? 'tv-puzzle-solved' : ''}>
             <SymbolArt symbol={p.symbol} className="tv-symbol" />
             <span className="tv-puzzle-name">{symbolName(p.symbol)}</span>
+            {p.system && <span className="tv-puzzle-system">{p.system}: {state(p)}</span>}
+            {p.locked && !p.system && <span>Not open yet</span>}
             {p.solved ? (
               <>
                 <span className="tv-puzzle-by">{solvedLine(p)}</span>
@@ -72,6 +79,8 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
   const wait = useWait(data.waitSeconds, data)
   // One open puzzle needs no choosing.
   const symbol = open.length === 1 ? open[0].symbol : (open.find((p) => p.symbol === chosen)?.symbol ?? null)
+  // Nothing is sent for one that isn't open yet, so no try or wait is used up.
+  const locked = !!open.find((p) => p.symbol === symbol)?.locked
   // What was typed stays after a wrong answer, but never goes over to another puzzle.
   const typedFor = useRef(symbol)
   useEffect(() => {
@@ -84,7 +93,7 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
       className="puzzle-prompt"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!symbol || !answer.trim() || wait > 0 || busy) return
+        if (!symbol || locked || !answer.trim() || wait > 0 || busy) return
         send(`${symbol}:${answer.trim()}`)
       }}
     >
@@ -115,10 +124,15 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
         />
-        <button type="submit" className="shrink-0 rounded-lg bg-green-700 px-4 py-2 font-bold text-white disabled:opacity-50" disabled={busy || wait > 0 || !symbol || !answer.trim()}>
+        <button type="submit" className="shrink-0 rounded-lg bg-green-700 px-4 py-2 font-bold text-white disabled:opacity-50" disabled={busy || wait > 0 || !symbol || locked || !answer.trim()}>
           Send
         </button>
       </div>
+      {symbol && locked && (
+        <p role="status" className="font-bold text-amber-300">
+          {symbolName(symbol)} is not open yet.
+        </p>
+      )}
       {data.wrong && (
         <p role="status" className="font-bold text-red-400">
           {symbolName(data.wrong)}: that's not it.{wait > 0 ? '' : ' Try again.'}
@@ -142,6 +156,8 @@ export function PuzzlePhone({ data, solved, send, busy, readOnly }: PhoneProps) 
             <SymbolArt symbol={p.symbol} className="size-10 shrink-0" />
             <div className="min-w-0 flex-1 break-words">
               <p className="font-bold">{symbolName(p.symbol)}</p>
+              {p.system && <p className={p.solved ? 'font-semibold' : 'font-semibold text-amber-300'}>{p.system}: {state(p)}</p>}
+              {p.locked && !p.system && <p className="text-gray-400">Not open yet</p>}
               {p.solved ? (
                 <>
                   <p role="status">{solvedLine(p)}</p>

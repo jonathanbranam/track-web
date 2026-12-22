@@ -6,6 +6,21 @@ export type Kind = 'message' | 'roll-call' | 'quiz' | 'how-well' | 'scan-order' 
 export interface Restore {
   percent: number
   band: 0 | 1 | 2 | 3
+  /** The machine's systems, for a finale that names any. */
+  systems?: SystemRow[]
+  /** The last words and code: sent only once the system is restored. */
+  closing?: string
+}
+
+export interface SystemRow {
+  id: string
+  name: string
+  ok: boolean
+  /** Not open yet. */
+  locked?: boolean
+  gives: string | null
+  /** On the TV: its card is on the screen too. */
+  onCard?: boolean
 }
 
 export interface TvRestore extends Restore {
@@ -69,7 +84,7 @@ export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, va
 /** What a tag's page is told while the finale is on. */
 export type TagScan =
   | { counted: false }
-  | { counted: true; result: 'right' | 'wrong' | 'repeat' | 'found'; game: Extract<PlayView, { screen: 'game' }> | { screen: 'watch' } }
+  | { counted: true; result: 'right' | 'wrong' | 'repeat' | 'found' | 'locked'; game: Extract<PlayView, { screen: 'game' }> | { screen: 'watch' } }
 
 export async function scanTag(publicId: string): Promise<TagScan> {
   const res = await fetch('/api/xmas/play/scan', {

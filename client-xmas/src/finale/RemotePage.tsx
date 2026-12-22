@@ -178,9 +178,13 @@ function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
           <li key={p.symbol} className="flex flex-col gap-1 rounded-lg border border-gray-600 p-2">
             <p className="flex items-center gap-2">
               <SymbolArt symbol={p.symbol} className="size-6 shrink-0" />
-              <span className="font-semibold">{symbolName(p.symbol)}</span>
+              <span className="font-semibold">{p.system ? `${p.system} (${symbolName(p.symbol)})` : symbolName(p.symbol)}</span>
               <span className={`text-sm ${p.solved ? 'text-green-400' : 'text-gray-400'}`}>
-                {p.solved ? (p.by ? `solved by ${p.by}` : 'solved') : `open, solved by ${SOLVE_BY[p.solve]}`}
+                {p.solved
+                  ? p.by ? `solved by ${p.by}` : 'solved'
+                  : p.waiting.length
+                    ? `not open yet, waits for ${p.waiting.map(symbolName).join(', ')}`
+                    : `open, solved by ${SOLVE_BY[p.solve]}`}
               </span>
             </p>
             {p.clue && <p className="text-sm whitespace-pre-wrap break-words">{p.clue}</p>}
@@ -359,6 +363,7 @@ export default function RemotePage() {
             <Badge status={current.status} />
             <span className="text-sm text-gray-300">{KIND_NAMES[current.kind]}</span>
           </div>
+          {current.systems.length > 0 && <p className="text-sm break-words text-gray-300">Repairs: {current.systems.join(', ')}</p>}
           {!current.playable && <p className="text-sm text-amber-300">This kind can't be played yet: the TV shows only its title.</p>}
           {current.restoreSystem && (
             <p className="text-sm text-amber-300">Solving or finishing this game restores the system. Ending or skipping it does not.</p>
@@ -474,6 +479,7 @@ export default function RemotePage() {
                     {!game.playable && <span className="text-amber-300">not playable yet</span>}
                     {game.restoreSystem && <span className="text-amber-300">restores the system</span>}
                     {!game.counts && <span>just for fun</span>}
+                    {game.systems.length > 0 && <span className="break-words">repairs {game.systems.join(', ')}</span>}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">

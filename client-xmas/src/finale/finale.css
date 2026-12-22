@@ -147,3 +147,38 @@
   text-align: left;
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
+
+/* The machine's systems, on the TV under the game and on the phones. */
+.tv-puzzle-system { font-weight: 700; color: var(--term-warn); }
+.tv-puzzle-solved .tv-puzzle-system { color: inherit; }
+.systems { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0.4rem; width: 100%; }
+.systems li { display: flex; flex-direction: column; gap: 0.1em; border: 2px solid; border-radius: 0.4em; padding: 0.25em 0.6em; overflow-wrap: anywhere; min-width: 0; }
+.system-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8em; font-weight: 700; }
+.system-name { text-transform: uppercase; }
+.system-state { margin-left: auto; }
+.system-gives { white-space: pre-wrap; }
+.systems li.system-fault { border-color: #ff6b6b; }
+.system-fault .system-state { color: #ff6b6b; }
+.systems li.system-locked { border-color: #6b7280; border-style: dashed; color: #9ca3af; }
+.systems li.system-ok { border-color: #22c55e; background: #06381f; color: #eafff0; }
+.systems li.system-repair { border-color: #facc15; color: #facc15; animation: system-repair 0.35s steps(2) infinite alternate; }
+@keyframes system-repair { from { background: transparent; } to { background: #4d3b00; } }
+.systems-phone { flex-direction: column; align-items: stretch; text-align: left; }
+.systems-box { flex-shrink: 0; width: 100%; min-height: 0; max-height: 50%; overflow: hidden; }
+.systems-tv li { flex: 1 1 11em; max-width: 24em; text-align: left; }
+.tv-ingame .systems-tv { font-size: 0.9em; }
+/* Between games there is room to read them. */
+.tv:not(.tv-ingame) .systems-tv { font-size: 1.2em; }
+.tv:not(.tv-ingame):has(.systems) .restore-say { font-size: 1.2em; }
+.tv:not(.tv-ingame):has(.systems) footer { display: none; }
+.tv:not(.tv-ingame):has(.systems) { grid-template-rows: auto minmax(0, 1fr); }
+
+/* The restored screen, with the closing message and the list. */
+div.ending-back.ending-full { min-height: 0; max-height: 100%; overflow: hidden; justify-content: safe center; gap: 0.4em; }
+.ending-full > * { flex-shrink: 0; max-width: 100%; }
+.ending-full .tv-title { font-size: 1.8em; }
+.ending-full .ending-status { font-size: 2.2em; }
+.ending-full .ending-say { font-size: 1.3em; }
+.ending-full .systems-box { max-height: none; }
+.ending-closing { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 2em; font-weight: 700; border: 3px solid #4ade80; border-radius: 0.4em; padding: 0.3em 0.8em; }
+@media (prefers-reduced-motion: reduce) { .systems li.system-repair { animation: none; } }

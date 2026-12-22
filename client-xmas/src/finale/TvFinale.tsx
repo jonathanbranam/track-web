@@ -6,6 +6,7 @@ import { OverTv, type OverData } from './GameOver'
 import { ReadyTv } from './GetReady'
 import { KIND_VIEWS } from './kinds'
 import RestoreBar from './RestoreBar'
+import Systems from './Systems'
 import './finale.css'
 
 /** The finale on the TV: that it has begun, or the game on the screen. */
@@ -19,7 +20,7 @@ export default function TvFinale({ screen, offline }: { screen: TvScreen; offlin
   const [before] = useState(restored)
   // Restored: ELF keeps the screen, except for a game played afterwards.
   if (restore && restored && (finale.screen !== 'game' || finale.ending)) {
-    return <Ending elfName={restore.elfName} systemName={systemName} play={!before} />
+    return <Ending restore={restore} systemName={systemName} play={!before} />
   }
   const inGame = finale.screen === 'game'
   return (
@@ -51,6 +52,7 @@ export default function TvFinale({ screen, offline }: { screen: TvScreen; offlin
             {restore && <Between restore={restore} />}
           </>
         )}
+        {restore?.systems && <Systems rows={restore.systems} tv cards />}
       </div>
       <footer />
       {inGame && restore && (

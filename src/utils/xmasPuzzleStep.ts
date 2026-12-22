@@ -20,6 +20,10 @@ export interface Puzzle {
   tag?: string
   gives?: string
   hints?: string[]
+  /** The system on the TV's list that solving this repairs (xmasSystems). */
+  system?: string
+  /** Not open until these other puzzles of the step are solved. */
+  waitsFor?: PuzzleSymbol[]
 }
 
 /** How long the TV jeers at a wrong answer. */
@@ -62,18 +66,24 @@ export function puzzleState(ctx: PlayContext) {
   const tries = triesOf(ctx)
   // Finished from the Remote, every puzzle is solved however far they got.
   const finished = ctx.game.run?.status === 'solved'
+  const solverOf = (puzzle: Puzzle) =>
+    ctx.all.find((a: XmasFinaleAction) => {
+      if (a.value === SOLVED + puzzle.symbol || a.value === SCAN + puzzle.symbol) return true
+      const typed = parseTry(a.value)
+      return typed?.symbol === puzzle.symbol && isRight(puzzle, typed.answer)
+    })
+  const done = new Set(puzzlesOf(ctx).filter((p) => finished || solverOf(p)).map((p) => p.symbol))
   const puzzles = puzzlesOf(ctx).map((puzzle) => {
     const { symbol } = puzzle
-    const solver = ctx.all.find((a: XmasFinaleAction) => {
-      if (a.value === SOLVED + symbol || a.value === SCAN + symbol) return true
-      const typed = parseTry(a.value)
-      return typed?.symbol === symbol && isRight(puzzle, typed.answer)
-    })
+    const solver = solverOf(puzzle)
+    /** What it still waits on; empty once it is solved or open. */
+    const waiting = done.has(symbol) ? [] : (puzzle.waitsFor ?? []).filter((s) => !done.has(s))
     const shown = ctx.all.filter((a) => a.value === PUZZLE_HINT + symbol).length
     return {
       puzzle,
       symbol,
-      solved: finished || !!solver,
+      solved: done.has(symbol),
+      waiting,
       // Nobody by name when the Remote did it.
       by: solver && solver.value !== SOLVED + symbol ? (ctx.family.find((p) => p.userId === solver.userId)?.name ?? null) : null,
       hints: puzzle.hints?.slice(0, shown) ?? [],
@@ -84,28 +94,37 @@ export function puzzleState(ctx: PlayContext) {
 
 // What the whole family may see of each puzzle.
 const open = (ctx: PlayContext) =>
-  puzzleState(ctx).puzzles.map(({ puzzle, symbol, solved, by, hints }) => ({
-    symbol,
-    solved,
-    by,
-    typed: !!puzzle.answers,
-    clue: puzzle.clue ?? '',
-    hints,
-    gives: solved ? (puzzle.gives ?? '') : null,
-  }))
+  puzzleState(ctx).puzzles.map(({ puzzle, symbol, solved, by, waiting, hints }) => {
+    // Nothing of a puzzle that is not open yet but its symbol and system.
+    const locked = waiting.length > 0
+    return {
+      symbol,
+      ...(puzzle.system && { system: puzzle.system }),
+      ...(locked && { locked }),
+      solved,
+      by,
+      // Also while locked, so a phone can offer it and say it isn't open.
+      typed: !!puzzle.answers,
+      clue: locked ? '' : (puzzle.clue ?? ''),
+      hints: locked ? [] : hints,
+      gives: solved ? (puzzle.gives ?? '') : null,
+    }
+  })
 
 /** For the Remote: each puzzle, and every answer tried, newest first. */
 export function puzzleRemote(ctx: PlayContext) {
   const { puzzles, tries } = puzzleState(ctx)
   return {
-    puzzles: puzzles.map(({ puzzle, symbol, solved, by, hints }) => ({
+    puzzles: puzzles.map(({ puzzle, symbol, solved, by, waiting, hints }) => ({
       symbol,
+      system: puzzle.system ?? null,
+      waiting,
       solved,
       by,
       solve: puzzle.answers ? ('answer' as const) : puzzle.tag ? ('scan' as const) : ('remote' as const),
       clue: puzzle.clue ?? '',
       hints,
-      nextHint: puzzle.hints?.[hints.length] ?? null,
+      nextHint: waiting.length ? null : (puzzle.hints?.[hints.length] ?? null),
     })),
     attempts: tries
       .map(({ symbol, answer, right, userId }) => ({ symbol, answer, right, name: ctx.family.find((p) => p.userId === userId)?.name ?? null }))
@@ -160,7 +179,7 @@ export const puzzleKind: FinaleKind = {
   act: {
     accepts(ctx, userId, value) {
       const to = sent(ctx, value)
-      return !!to && !to.solved && !!to.puzzle.answers && normalizeAnswer(to.answer) !== '' && to.answer.length <= 100 && !waitLeft(ctx, userId)
+      return !!to && !to.solved && !to.waiting.length && !!to.puzzle.answers && normalizeAnswer(to.answer) !== '' && to.answer.length <= 100 && !waitLeft(ctx, userId)
     },
     // Every try is kept, each at a place of its own.
     record: (ctx, _userId, value) => ({ step: ctx.all.length, value: TRY + value }),
@@ -172,6 +191,8 @@ export const puzzleKind: FinaleKind = {
     scan(ctx, publicId) {
       const found = puzzleState(ctx).puzzles.find((p) => p.puzzle.tag === publicId)
       if (!found) return null
+      // Not open yet: nothing is kept, and the same tag works later.
+      if (found.waiting.length) return { result: 'locked' }
       return found.solved ? { result: 'repeat' } : { result: 'right', record: SCAN + found.symbol }
     },
     solved: allSolved,

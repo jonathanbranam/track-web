@@ -9,6 +9,8 @@ export interface RemoteGame {
   text: string
   /** Whether this kind has screens yet. */
   playable: boolean
+  /** The systems this game repairs. */
+  systems: string[]
   restoreSystem: boolean
   /** False for a game that is just for fun: no part of the restore progress. */
   counts: boolean
@@ -42,6 +44,9 @@ export interface RemoteView {
   puzzle: null | {
     puzzles: {
       symbol: string
+      system: string | null
+      /** Symbols it still waits on. */
+      waiting: string[]
       solved: boolean
       by: string | null
       solve: 'answer' | 'scan' | 'remote'

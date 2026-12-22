@@ -1714,6 +1714,12 @@ solved when every puzzle is, or when the admin finishes it.
 
 The TV and phones SHALL show the game's text and, for each puzzle, its symbol,
 and either the clue and hints shown so far or who solved it and what it gave.
+A puzzle MAY name other puzzles of its step that it waits on (never itself or a
+loop). Until they are all solved it SHALL show only its symbol and system as not
+open yet, and take no answer, scan or hint. A phone SHALL say it is not open yet
+when a player picks it at the prompt or opens its tag, using up no try and
+starting no wait; the same answer or tag SHALL work once it opens. The admin MAY
+still mark it solved.
 They SHALL never be sent an answer, a tag, a hint not yet shown, or what an
 unsolved puzzle gives.
 
@@ -1733,11 +1739,14 @@ unsolved puzzle gives.
 **App**: xmas
 
 Each finale game SHALL count towards the system restore unless set otherwise
-(`counts`, admin only). The progress SHALL be the solved games that count, out of
-all that count and are not skipped, as a whole percentage rounded down. It SHALL
+(`counts`, admin only). Of the games that count and are not skipped, each system
+a game names (see "Finale systems") is one unit, done once repaired, and a game
+that names none is one unit, done once solved. The progress SHALL be the units
+done out of all of them, as a whole percentage rounded down. It SHALL
 NOT go down: where a change to the list or a run would lower it, it holds until it
 catches up; starting everything over resets it. It SHALL be 100 only when the
-system is restored, and at most 99 until then.
+system is restored, and at most 99 until then. Solving the game that restores the
+system SHALL make it 100 even with other systems not repaired.
 
 The TV SHALL show "SYSTEM RESTORE n%": large on the finale screen (with the title
 of the last thing solved and a line each from ELF and Rudy), and as a thin bar at
@@ -1745,7 +1754,8 @@ the edge during a game, with a line from one of them once it is solved, unless
 the system is restored: then no reaction line shows. The
 phones' page SHALL show the bar. The lines and colors SHALL follow four bands, 0
 to 24, 25 to 49, 50 to 74 and 75 to 99, from Rudy's red to ELF's green. Neither
-the list of games nor how many it has SHALL be sent to the TV or a player.
+the list of games nor how many it has SHALL be sent to the TV or a player, beyond
+the systems they name (see "Finale systems").
 
 When the TV sees the system become restored it SHALL play, with no input, in about
 20 seconds: the bar filling to 100%, Rudy's last words breaking up, a dark
@@ -1755,6 +1765,14 @@ started. A screen opened after the restore SHALL show the end of it at once.
 #### Scenario: Skipped and fun games
 - **WHEN** one of five counting games is solved, one is skipped and a game just for fun is solved
 - **THEN** the progress is 25%
+
+#### Scenario: Systems count one by one
+- **WHEN** one of two systems of a puzzle step is repaired, and one other counting game names none
+- **THEN** the progress is 33%
+
+#### Scenario: Restored with a system unrepaired
+- **WHEN** the restoring game is solved and an earlier system was never repaired
+- **THEN** the progress is 100% and the closing message shows
 
 #### Scenario: The list grows
 - **WHEN** games are added while the progress is 50%
@@ -1767,3 +1785,34 @@ started. A screen opened after the restore SHALL show the end of it at once.
 #### Scenario: Between games
 - **WHEN** the finale is on, a game has been played and none is on the screen
 - **THEN** the TV shows the restore progress screen, also after a restart
+
+### Requirement: Finale systems
+**App**: xmas
+
+A puzzle of a puzzle step, and any other finale game, MAY name a system in its
+settings (other games MAY also say what the system gives). The systems of the
+games not skipped, in the games' order, SHALL be listed on every TV finale screen
+but the status board, and on `/play`, whatever game is on. Each SHALL show FAULT
+until its puzzle or game is solved, then OK with what it gave, which stays
+readable for the rest of the finale; a puzzle waiting on others shows as not open
+yet. A screen that sees a system become OK SHALL show it being repaired for a few
+seconds; a screen opened afterwards SHALL not.
+
+Any game's settings MAY hold a closing message of several lines (the last codes).
+It SHALL be sent only once the system is restored and that game is solved, and
+SHALL then stay on the restored TV screen (also after a reload) and on `/play`.
+
+The TV and phones SHALL never be sent what an unsolved system gives. A finale
+that names no system SHALL look and be sent as without this requirement.
+
+#### Scenario: Two open at once
+- **WHEN** a puzzle step names three systems and one puzzle is solved
+- **THEN** that system is OK with what it gave and the other two are FAULT
+
+#### Scenario: Another game is on
+- **WHEN** a later game is on the screen
+- **THEN** what repaired systems gave still shows on the TV and the phones
+
+#### Scenario: The closing message
+- **WHEN** the system is not yet restored
+- **THEN** no TV or player response holds the closing message

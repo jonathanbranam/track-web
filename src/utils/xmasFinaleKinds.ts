@@ -55,7 +55,8 @@ export interface FinaleKind {
     afterSolved?: boolean
     /** Null when the tag is not this game's. `record` is the action to keep, if any. */
     scan(ctx: PlayContext, publicId: string, userId: number): {
-      result: 'right' | 'wrong' | 'repeat' | 'found'
+      /** `locked`: what the tag belongs to is not open yet. */
+      result: 'right' | 'wrong' | 'repeat' | 'found' | 'locked'
       record?: string
       /** The step to keep the record at; its place in the run unless given. */
       step?: number

@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
+import { closingMessage, finaleSystems } from '../utils/xmasSystems'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
 import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, solveFinaleGame } from './xmasFinale'
 
@@ -41,9 +42,18 @@ const overData = (xmasRepo: IXmasRepository, game: XmasFinaleGame) => ({
   scores: FINALE_KINDS[game.kind]?.scoresSoFar?.(playContext(xmasRepo, game)) ?? null,
 })
 
+// The systems list and the closing message, for a finale that has them. Read
+// after the progress, which decides whether the closing message is due.
+function systemsNow(xmasRepo: IXmasRepository, percent: number, onScreen?: number) {
+  const games = xmasRepo.finale.listGames()
+  const systems = finaleSystems(games, (game) => playContext(xmasRepo, game), onScreen)
+  const closing = percent === 100 ? closingMessage(games) : null
+  return { ...(systems.length && { systems }), ...(closing && { closing }) }
+}
+
 // The restore progress as the TV has it: the lines of the band it is in, and
 // what was solved last. Never the list or how many steps it has.
-function tvRestore(xmasRepo: IXmasRepository) {
+function tvRestore(xmasRepo: IXmasRepository, onScreen?: number) {
   const percent = restoreProgress(xmasRepo)
   const band = restoreBand(Math.min(percent, 99))
   const solved = solvedSteps(xmasRepo.finale.listGames())
@@ -53,6 +63,7 @@ function tvRestore(xmasRepo: IXmasRepository) {
   return {
     percent,
     band,
+    ...systemsNow(xmasRepo, percent, onScreen),
     elfName: goodAiName,
     elf: fill(elf),
     rudy: fill(rudy),
@@ -81,8 +92,9 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   const { game } = shown
   const solved = game.run!.status === 'solved'
   const over = game.run!.status === 'ended-early'
-  const restore = tvRestore(xmasRepo)
   const ready = !over && gettingReady(game) ? tvReady(xmasRepo, game) : null
+  // A puzzle step's own cards show what its systems gave.
+  const restore = tvRestore(xmasRepo, !over && !ready && game.kind === 'puzzle' ? game.id : undefined)
   return {
     screen: shown.screen,
     kind: game.kind,
@@ -103,7 +115,7 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   const shown = finaleScreen(xmasRepo.finale)
   const kind = shown.screen === 'game' ? FINALE_KINDS[shown.game.kind] : undefined
   const percent = restoreProgress(xmasRepo)
-  const restore = { percent, band: restoreBand(Math.min(percent, 99)) }
+  const restore = { percent, band: restoreBand(Math.min(percent, 99)), ...systemsNow(xmasRepo, percent) }
   if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore }
   const { game } = shown
   const over = game.run!.status === 'ended-early'

@@ -7,6 +7,8 @@ import { OverPhone, type OverData } from './GameOver'
 import { ReadyPhone } from './GetReady'
 import { KIND_VIEWS } from './kinds'
 import RestoreBar from './RestoreBar'
+import Systems from './Systems'
+import './finale.css'
 
 const WATCHING_MS = 10_000
 const PLAYING_MS = 2_000
@@ -48,6 +50,11 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
       <RestoreBar percent={data.restore.percent} band={data.restore.band} />
+      {data.restore.closing && (
+        <p role="status" className="whitespace-pre-wrap break-words rounded-xl border-2 border-green-400 p-4 text-2xl font-bold">
+          {data.restore.closing}
+        </p>
+      )}
       {data.screen === 'game' && Game ? (
         <>
           <h1 className="text-2xl font-bold">{data.title}</h1>
@@ -62,6 +69,7 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
       ) : (
         <p className="py-12 text-2xl font-bold">Look at the TV.</p>
       )}
+      {data.restore.systems && <Systems rows={data.restore.systems} />}
       {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
       {typeCode && <CodeForm label="Type the code from a present or a clue" />}
     </main>

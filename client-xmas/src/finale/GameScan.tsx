@@ -9,6 +9,7 @@ const WORDS = {
   wrong: { title: 'Wrong!', colour: 'border-red-500 bg-red-900' },
   repeat: { title: 'Already counted', colour: 'border-green-400 bg-green-900' },
   found: { title: 'Already found', colour: 'border-amber-400 bg-amber-900' },
+  locked: { title: 'Not open yet', colour: 'border-amber-400 bg-amber-900' },
 }
 
 /**
