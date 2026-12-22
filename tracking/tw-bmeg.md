@@ -4,7 +4,7 @@ title = "Xmas finale: let the load script load production, run by the human (due
 kind = "chore"
 state = "open"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T19:58:11.947108Z"
+updated_at = "2026-12-22T19:58:37.592823Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 ticket = "bmeg"
@@ -19,3 +19,70 @@ readied by external:orchestrator
 
 ### note · external:orchestrator · 2026-12-22T19:58:11.947Z
 From orchestrator: filed and readied by me, from aide's question on 12/22 (who loads the finale content on production, and how). It only builds the ability; the human runs it on production after their own yes. It touches only the script and docs, so it can go in the same production push as the finale.
+
+### note · external:advisor/finale@vesta · 2026-12-22T19:58:37.592Z
+From advisor finale (notes): the two original pictures, both at width 100 (confirmed: that is what I uploaded to the preview).
+
+- tv-power.svg: the picture for the POWER puzzle (symbol star). 3650 bytes, sha256 4af8f6f2bbe64017b511251688e3c54b9fbe3658f34079dff1a322c69360cc26
+- tv-pattern.svg: the test mode picture. 63382 bytes, sha256 c7a6f23340216c92fccd48295990750c9795b56b36cd3e94e28549095fd5e522
+
+Each block below is gzip, then base64. To restore: save the block's text to a file, then `base64 -d block.txt | gunzip > tv-power.svg`, and check the sha256.
+
+Memory tags: as far as my notes say, no real ones exist yet. The human writes the six NFC tags after the six clue tags are made on production. The preview's six are only test tags. The human's answer to aide wins if it differs.
+
+Changes to finale texts go on this thread from now on. Both pictures and all answers are still placeholders the human has not signed off; if an answer changes, I'll post the new text and picture here.
+
+tv-power.svg:
+
+```
+H4sIAAAAAAACA8VXXY+aQBT9K5PpszAzDIqNkNgWNyZ+Rdw0fWQVlBTBwHRx++s74wI7obM2KehqIsPhes+9d+DkMMqf9+B8jJPc
+hgfGTp91vSgKrTC0NNvrBCGk8wgInqOg+JKebYgAAnhI+A+yEARFtGMHGwoEgkMQ7Q+Mn4lLzigLtuxKAAijOLbhJ7RDBiJQd0Ys
+ODPAOYZ9fvWFh5kiKk1YL49+BzbsV6dFmWeAOCL+1fOT7SHNbHiMdrs4KMNC/xjFPM8segoyn0VpAjw/yWvmMLR8cwtBHDAWZL38
+5G+jZC/Kg87DdLJZuBvgfV2uXfBt6q1m4x8jXZCVnfFCifFa6OVYdkrlRvuiwExEvvWLfdRHFIKcZenPQAB98a2AXpmHA3wkcZQE
+4IxtaNChxqEXsURI4+nOxIYmJhpP9UJqtM5q+HywVjMrtTRcYyL51j/ZMEt/JTso05mUiGwXOnJhvtCVKF/S4YW5pgtD0yd+B3Sm
+iRV0A0w1it4+uDNqabADShWDLdGOBmsQpOi0Qv/RaWfU0p5K1N3uqTRYkxDFYEu0HV2lGZS+PopDo6EZpLVmzNMklTTjCYkMzmT8
+ONuASc9oisLgfqJgKUUBo/dVod2WYqSUhRru/B6SCaXHRSa8nTJYSmWQp9utNFhKabDuIQ2WUhqs96WhJZ1SGuTJNrXhv/hqP/FR
+2jBoagO+o2PAasuAzZupg9o04Cuuod1thNW2Ad/FN2C1ccBXnENbQqU+4Lt4B6w2D/hm7gGr7QO+lX/AH2YgaCUSf73+oEYpBr3N
++4+zWn5312C29DwwXQBvOXeB5z7M3cXG0/jKBWt3NZ6uwXy8eBzPtKpg8Wro/AHo2pgzQg4AAA==
+```
+
+tv-pattern.svg:
+
+```
+H4sIAAAAAAACA8WdX08bRxTFv4rlPqfs7PyvAAkwxDK1hQDZhDcaTLBKcAVWSPvpu069sxR6kJpW57ykcULXv8yemXvmzp2Z7ccv
+n3pfP9/dP+70b1er337a2np6evrxyf64fPi0VVdVtdX8RL/3ZTF/2l9+3elXvapnct38UqWq33taXK9ud/rrP+n3bueLT7er5tP6
+r3a3H+YfV2/8QO9mcXe30/+h8sZVV/2t3e3V/Ouq13yHbf7y952+q5ufWd6v3j0u/pg3H6vNx6fNU2LV/Mn6/3l3df/xdvmw0/+8
+uL6+m29+7Obq8+KueczPi1/mD1erxfK+N17eL8v3mpt4Za/6vd3x9tb6Kd33Z+73H778fuO5ACcvAWrDBbh8BRC5APsvASxZgwev
+AMginL0EcGQRDl4CeLIIJ68AyCK8eAkQrLgXBLIIpy8BIlmE718CJCN+BSmKB6JMFuHpK4AsBjCVF78DY8gyHL4mUOvQ1FYcEU0t
+V6L14uHIOCMOisZFsTEx3qp7o89ig26CVxNEuRKjepZiklW3Qcpigk0LmEo1Wc5kgH2ULqARDFG+QNcGbcKARjBDGQMawSFKGdAI
+jlHOgEZwipIGurfg5UoMbCUOUN6ARnCBEge6vpCMWgeJrUSLcgc0giOUPND1hZI90HWGkj5QIrDFeAkTCDSE9zCDQEOYwBSCsEc4
++dBYkgg0BAezCDSEA5hGEI4LwcunT5Etxw8wkyAcmhJbjucwl6AzLG0bBNXAlMkApzCZEFTVFyWZwCI4g8mEIEtqWXUbWLYSJzCZ
+EFRTOM9W4hAmE4JqAhXYSnQwmSB7C5GtxAOYTJCNSCmqe2NmK3EKkwlBZpEqeXjukgkshISTCbLw2CUTZP2hSyYE2bzFykfGLpkQ
+dPmMqB6ZumSCcOKQ1V6lSyboRsfIluMhTibowlTSyzGx5bgPkgl1LVt+IQMcoGQCjWCGkgk0gguUTKARjFEyQUdQYgMNwcHYQEOY
+wNhAQ8CJZhoCjg26LlliAw3hDMWGJCvrVwOU2MAiGMHYkFR9ocSGpBoWLVuIFscGnRQDW4t4EZKGkHBskKmxiw1JllVJbDlegthg
+ZSXVmQxgUWygEZyh2EAjOEaxgUYAY4OV7UMvsUEoxcDWIp430BD2YGzQ9cgSG4QvIrHleARig5OVKmUywAAejiGrUyqnY8h3uzhZ
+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
+```
