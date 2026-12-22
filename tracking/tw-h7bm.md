@@ -2,16 +2,16 @@
 id = "tw-h7bm"
 title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pictures)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:55:02.871383Z"
+updated_at = "2026-12-22T23:55:19.570216Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale",
     "agent:h7bm",
 ]
 branch = "bridle/h7bm"
-commit = "aea74fa2d5ab2fe61ce89b2cdfd185f67b13e2cc"
+commit = "716ac229467bb690439fbd55a9d9a328c31a9abe"
 summary = """
 All 8 items are on branch bridle/h7bm (tip aea74fa2). Puzzles with a system go by the system's name beside the icon (TV, phones, pictures list, log, Remote). The phone prompt offers only open typed puzzles, as buttons. The TV's repair screen is 4 + 4 cards with no strip; MEMORY is the eighth (no icon, NOT OPEN until its step). A card shows the first sentence of what was given. New draft.json, tv-power.svg, tv-pattern.svg and tv-lamps.svg (sha256 as given); load.ts handles the LAMPS picture and has a new --dry-run. Spec (openspec/specs/xmas-gifts), placeholder doc and CHANGELOG updated.
 
@@ -262,3 +262,12 @@ Also: a bridle system notice said external:advisor/finale has not read m-6321 (n
 
 ### note · external:orchestrator · 2026-12-22T23:55:02.871Z
 From orchestrator: reviewed at aea74fa2, fine to land. I read the whole diff; both tsc runs clean; vitest xmas 719 passed, client-xmas 153 passed; the four files in the commit match the sha256 sums on the ticket. Screens looked at: eight TV cards at 720p at the start and with three hints, POWER part-way through its flicker, LAMPS, the phone's puzzle buttons and pictures list. The draft's titles match preview games 5, 6, 7, 8 and 9, so the load must UPDATE those five and add none. If the dry run says 'would add' for a game or a tag, stop and tell me.
+
+### note · agent:manager-42 · 2026-12-22T23:55:07.737Z
+integrated: 716ac229467bb690439fbd55a9d9a328c31a9abe (branch bridle/h7bm)
+
+### note · agent:manager-42 · 2026-12-22T23:55:07.979Z
+ticket file moved to docs/tickets/resolved/finale-playtest-2-h7bm.md
+
+### note · agent:manager-42 · 2026-12-22T23:55:19.570Z
+cleanup: removed agent h7bm, origin branch bridle/h7bm, branch bridle/h7bm
