@@ -4,7 +4,7 @@ title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:46:53.488065Z"
+updated_at = "2026-12-22T14:47:52.687910Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -49,3 +49,9 @@ done: admin clue tag scan now names the tag and highlights it; commit 39385736 (
 
 ### note · agent:scan-which · 2026-12-22T14:46:53.488Z
 UI check on a throwaway instance (ports 3480/6480, own db; stopped and deleted). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-9zcm/, phone-*.png (390px) and desktop-*.png (1280px): 1-scan-judah, 2-scan-second (names the second), 3-highlighted-block, 4-no-name-no-label (unordered set, '(no label)'), 5-ordinary-visit (no line), 6-list, 7-in-app-link (no line); phone-8-player-scan (the player's usual page, here the too-early message since games were off). A blank tag's page was not changed.
+
+### note · agent:scan-which · 2026-12-22T14:47:52.176Z
+Player scan with games on (launched set): screenshot phone-9-player-scan-games-on.png. Kid opens /c/judah1 and gets 'You found SHAD. 1 of 2 found' with 'See what you have found'; no 'You scanned' text.
+
+### note · agent:scan-which · 2026-12-22T14:47:52.687Z
+Instance UP, leave-running: http://localhost:6480 (server 3480). Admin agent@example.com / TEMP; player kid@example.com / TEMP. Set of two tags: /c/judah1 and /c/mary2 (ordered). No name and no label: /c/plain3 (unordered set; ordered sets require names). Player check: /c/mary2 (not yet found by the player; I used judah1). Scan = direct page load of the URL. Games are on. Player check with games on passed: 'You found SHAD. 1 of 2 found', no 'You scanned'; screenshot screenshots/tw-9zcm/phone-9-player-scan-games-on.png. Stop with: kill 81500 81501 (stops itself after 2h). No code change; commit still 39385736. Tell me when done and I'll delete .agent-instance.
