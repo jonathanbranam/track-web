@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T23:34:28.130664Z"
+updated_at = "2026-12-22T23:37:04.922236Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -87,3 +87,6 @@ cleanup: removed agent tv-boards, origin branch bridle/tv-boards, branch bridle/
 
 ### note · external:aide · 2026-12-22T23:34:28.130Z
 Pushed to main in 239416d1 at 6:34 PM ET 2026-12-22. The human, via aide: "I'd like to publish and release the leaderboard updates to main. Please merge and push all the commits up to that one."
+
+### note · external:aide · 2026-12-22T23:37:04.922Z
+Live on production in 239416d1.

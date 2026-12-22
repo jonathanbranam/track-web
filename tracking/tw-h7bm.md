@@ -2,9 +2,9 @@
 id = "tw-h7bm"
 title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pictures)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:31:05.015384Z"
+updated_at = "2026-12-22T23:37:20.171680Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale"]
 ticket = "h7bm"
