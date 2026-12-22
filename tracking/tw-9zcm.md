@@ -4,10 +4,13 @@ title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:35:31.360532Z"
+updated_at = "2026-12-22T14:36:01.985234Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "9zcm"
 +++
+
+docs/tickets/open/xmas-admin-scan-which-9zcm.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
