@@ -33,8 +33,8 @@ Every box ID is made by the app when the present is created (`insertGift` in `sr
 **What a box ID may be**
 
 - Only the letters and digits the app uses for box IDs, `XMAS_ID_ALPHABET` in `src/utils/xmasIds.ts`: `abcdefghjkmnprstvwxyz348`. So no I, L, O, Q or U, no digit but 3, 4 and 8, no dash. Take the set from the constant, don't copy it.
-- 2 to 10 characters (10 is what the clue routes take for a box ID already). Trimmed, matched ignoring case, stored in lower case and shown in capitals, as now.
-- Anything else is 422, naming the characters that are not allowed and listing the ones that are.
+- Exactly 4 characters (`XMAS_ID_LENGTH`). The human, 2026-12-22: "Length four. They should be indistinguishable from other box IDs". So nothing on the site or in the API marks an ID as chosen. Trimmed, matched ignoring case, stored in lower case and shown in capitals, as now.
+- Anything else is 422, naming what is wrong (the length, or the characters that are not allowed) and listing the ones that are.
 
 **Duplicates**
 
@@ -51,7 +51,6 @@ Every box ID is made by the app when the present is created (`insertGift` in `sr
 - A "Box ID" field on the New gift form ("Leave blank for a random one") and on a present's Edit form. The allowed characters are listed under it.
 - On Edit, saving a changed box ID asks first: "Change box ID ABCD to WXYZ? Write the new ID on the box: the old one will stop working."
 - An error shows the server's message and keeps what was typed.
-- A 10-character ID must fit at phone width wherever the box ID is shown large.
 
 No migration should be needed. Update `openapi.yaml`, `llm-context.md` and `openspec/specs/xmas-gifts/spec.md` (App-owned public and box IDs, Gifts without a tag, and any other text that says a present keeps its box ID).
 
@@ -59,6 +58,6 @@ Not in this ticket: `boxId` in the JSON import.
 
 ### Done when
 
-- Server tests, on create and on edit: a chosen ID is set, also from upper case and with spaces round it; a blank one on create gives a random ID; characters outside the alphabet, a dash and wrong lengths refused; taken by a present, a retired present, a gift tag or a clue tag refused, with nothing changed or created; saving the same ID is fine; after a change the present is found by the new ID and not the old, with its scans, clue, opened mark and links kept; a non-admin refused; user 1's API token works.
-- Clicked through on a throwaway instance at phone and desktop width, with screenshots: a new present with a chosen ID, a change with its confirm, a refused duplicate, a refused character, and a 10-character ID shown large.
+- Server tests, on create and on edit: a chosen ID is set, also from upper case and with spaces round it; a blank one on create gives a random ID; characters outside the alphabet, a dash, and 3 or 5 characters refused; taken by a present, a retired present, a gift tag or a clue tag refused, with nothing changed or created; saving the same ID is fine; after a change the present is found by the new ID and not the old, with its scans, clue, opened mark and links kept; a non-admin refused; user 1's API token works.
+- Clicked through on a throwaway instance at phone and desktop width, with screenshots: a new present with a chosen ID, a change with its confirm, a refused duplicate and a refused character.
 - On dev and the preview, data kept. To production on the human's go.
