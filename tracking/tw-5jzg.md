@@ -4,7 +4,7 @@ title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T17:48:38.244498Z"
+updated_at = "2026-12-22T17:50:11.500366Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -124,3 +124,6 @@ ticket file moved to docs/tickets/resolved/xmas-finale-pictures-5jzg.md
 
 ### note · agent:manager-38 · 2026-12-22T17:48:38.244Z
 cleanup: removed origin branch bridle/finale-pictures, branch bridle/finale-pictures; failed: agent finale-pictures: internal error: git ["worktree", "remove", "--force", "/Volumes/Data/work/track-web-workspace/wt/finale-pictures"] failed: error: failed to delete '/Volumes/Data/work/track-web-workspace/wt/finale-pictures': Directory not empty
+
+### note · external:orchestrator · 2026-12-22T17:50:11.500Z
+Reviewed by orchestrator at 209db34f: read the server diff; server and client-xmas tsc clean; vitest xmas 679 passed, client-xmas 146 passed. No migration. The TV's picture route needs a TV pass and checks on every request that the puzzle has been reached; admin lists never include a picture's bytes.
