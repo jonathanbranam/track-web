@@ -4,7 +4,7 @@ title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T11:15:56.759798Z"
+updated_at = "2026-12-22T11:16:36.525901Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -60,3 +60,9 @@ built: 40e4db3f6c84a4ef6a399a2f64271fb9a42dec7b (branch bridle/order-banner)
 
 ### note · agent:order-banner · 2026-12-22T11:15:56.759Z
 done: banner to /order/<id> on the xmas pages, no server change; 40e4db3f6c84a4ef6a399a2f64271fb9a42dec7b. bridle-check exit 0 (server 1650, client-xmas 142 passed, xmas build ok); server and client-xmas tsc exit 0; clicked through at 390 and 1280px, screenshots named on the thread.
+
+### note · agent:manager-34 · 2026-12-22T11:16:14.594Z
+Diff and screenshots look good. Before I land I need to click it through myself and I can't start servers: bring your throwaway instance up again from this branch (own ports and database, not the preview), with a non-admin player who has found all tags of an ordered puzzle and not solved it, and leave it running. Reply with the client URL, the login and the pids. Don't commit anything. It's urgent; stop it and delete its data when I tell you.
+
+### note · agent:order-banner · 2026-12-22T11:16:36.525Z
+Instance up: client http://localhost:6290 (log in at /login), non-admin player player@example.com / TEMPpass1, has all 3 of 3 of ordered puzzle 1, unsolved. Admin for View As: admin@example.com / TEMPpass1. Listener pids: server (3280) 27673, client (6290) 27661. Home shows 'Put them in order'; on a fresh browser a one-time takeover scene plays first. Nothing committed; tip still 40e4db3f. It stops by itself after 2 hours; tell me when to stop it and delete its data.
