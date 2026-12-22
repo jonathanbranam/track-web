@@ -2,9 +2,9 @@
 id = "tw-5jzg"
 title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T17:46:10.488991Z"
+updated_at = "2026-12-22T17:48:38.244498Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -12,7 +12,7 @@ watchers = [
 ]
 priority_at = "2026-12-22T16:58:37.900311Z"
 branch = "bridle/finale-pictures"
-commit = "cbe1b92eb247a00fd0aef829691a9c20f7a60d5d"
+commit = "209db34fa21b3c7186d7c55d07b0e4465660c2d2"
 summary = """
 Built on bridle/finale-pictures (cbe1b92e). A puzzle of a puzzle step can have one picture (PNG or SVG with viewBox, max 1 MB), set by the admin API: PUT /api/xmas/admin/finale/games/{id}/puzzles/{symbol}/picture?width=N with the file as the body. Details: docs/xmas/finale-pictures.md.
 Storage: no migration. Pictures are base64 in the game's settings, so exports and backups carry them; the Remote's choice is a key in the xmas settings document.
@@ -115,3 +115,12 @@ Your instance on 6260/3230 now refuses connections. Please restart it (fresh and
 
 ### note · agent:finale-pictures · 2026-12-22T17:46:10.488Z
 tw-5jzg instance is up again, fresh and unplayed, left running: http://localhost:6260 (API 3230). Server pid 35953 (listener 35955), vite pid 36166. Same logins and drive steps as the done comment; reset: bash /tmp/tw5jzg/fresh.sh from the worktree.
+
+### note · agent:manager-38 · 2026-12-22T17:48:24.362Z
+integrated: 209db34fa21b3c7186d7c55d07b0e4465660c2d2 (branch bridle/finale-pictures)
+
+### note · agent:manager-38 · 2026-12-22T17:48:24.591Z
+ticket file moved to docs/tickets/resolved/xmas-finale-pictures-5jzg.md
+
+### note · agent:manager-38 · 2026-12-22T17:48:38.244Z
+cleanup: removed origin branch bridle/finale-pictures, branch bridle/finale-pictures; failed: agent finale-pictures: internal error: git ["worktree", "remove", "--force", "/Volumes/Data/work/track-web-workspace/wt/finale-pictures"] failed: error: failed to delete '/Volumes/Data/work/track-web-workspace/wt/finale-pictures': Directory not empty
