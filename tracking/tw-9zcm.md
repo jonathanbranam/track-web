@@ -2,16 +2,16 @@
 id = "tw-9zcm"
 title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:48:27.385315Z"
+updated_at = "2026-12-22T14:48:44.664631Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:scan-which",
 ]
 branch = "bridle/scan-which"
-commit = "393857369a81cd28aceec54db75d2368d200150f"
+commit = "893bce55f334e613c293b0c7827e2c0b6391a515"
 summary = "An admin scan of a clue tag in a set adds &scanned=<id> to the Tag puzzles redirect (client-xmas/src/pages/CluePage.tsx). The set's form shows 'You scanned: <label> (<player name>)' with the ID at the top and highlights that tag's block (client-xmas/src/admin/TagPuzzlesPage.tsx). Label and name are as saved. The name shows only for ordered sets; no label reads '(no label)'. In-app links and ordinary visits show nothing; players unchanged. No migration; spec xmas-gifts updated. Commit 39385736."
 ticket = "9zcm"
 +++
@@ -78,3 +78,12 @@ The throwaway instance is stopped and .agent-instance deleted.
 
 ### note · agent:scan-which · 2026-12-22T14:48:27.385Z
 tw-9zcm: instance stopped (both pids), .agent-instance deleted, summary written, screenshot file list commented on the thread. No code change; commit still 39385736.
+
+### note · agent:manager-36 · 2026-12-22T14:48:34.400Z
+integrated: 893bce55f334e613c293b0c7827e2c0b6391a515 (branch bridle/scan-which)
+
+### note · agent:manager-36 · 2026-12-22T14:48:34.553Z
+ticket file moved to docs/tickets/resolved/xmas-admin-scan-which-9zcm.md
+
+### note · agent:manager-36 · 2026-12-22T14:48:44.664Z
+cleanup: removed agent scan-which, origin branch bridle/scan-which, branch bridle/scan-which
