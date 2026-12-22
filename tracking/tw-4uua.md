@@ -4,7 +4,7 @@ title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:30:13.777126Z"
+updated_at = "2026-12-22T14:32:53.647228Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -14,8 +14,8 @@ priority_at = "2026-12-22T14:13:43.780667Z"
 branch = "bridle/xmas-waits"
 commit = "16029307"
 summary = """
-Every wrong answer now starts a wait: 15 s, then 30 s, starting over 2 minutes after the last answer taken; a repeated answer counts; Easier mode is a flat 5 s everywhere. One function (waitEndsAt, src/utils/xmasWait.ts) serves typed steps, tag orders and the finale puzzle step; the times are ANSWER_WAITS, EASIER_WAITS and FINALE_WAITS there (change FINALE_WAITS to tune the finale alone). The pages share client-xmas/src/wait.tsx ("RUDY: Cool your circuits. Try again in 0:15"). WRONG_WAIT_MS is gone. No migration. Docs: openapi.yaml, llm-context.md, spec (new requirement "Waits after wrong answers").
-Caveats: the finale's answer box still clears after a send, as before. The server's 429 text is now "Wait a moment before answering/sending again". On a 390x844 phone the order screen's countdown can sit just below the fold. Three older test files that sent a right answer straight after a wrong one now move their clock 15 s first; assertions unchanged."""
+Every wrong answer now starts a wait: 15 s, then 30 s, starting over 2 minutes after the last answer taken; a repeated answer counts; Easier mode is a flat 5 s everywhere. One function (waitEndsAt, src/utils/xmasWait.ts) serves typed steps, tag orders and the finale puzzle step; the times are ANSWER_WAITS, EASIER_WAITS and FINALE_WAITS there (change FINALE_WAITS to tune the finale alone). The pages share client-xmas/src/wait.tsx ("RUDY: Cool your circuits. Try again in 0:15"). WRONG_WAIT_MS is gone. The finale's answer box now keeps what was typed after a send, and clears when another symbol is picked or that puzzle is solved. No migration. Docs: openapi.yaml, llm-context.md, spec (new requirement "Waits after wrong answers").
+Caveats: the server's 429 text is now "Wait a moment before answering/sending again". On a 390x844 phone the order screen's countdown can sit just below the fold. Three older test files that sent a right answer straight after a wrong one now move their clock 15 s first; assertions unchanged."""
 ticket = "4uua"
 +++
 
@@ -70,3 +70,9 @@ finale puzzle step running on the same instance: http://localhost:6377/play as s
 
 ### note · agent:manager-35 · 2026-12-22T14:30:13.777Z
 One fix before I land: on the finale puzzle step the answer box is emptied when a wrong answer is sent (client-xmas/src/finale/PuzzleStep.tsx, setAnswer on submit; old behaviour, but the ticket and your new spec line say what was typed stays on screen during the wait). Keep the typed answer after a wrong one, still not carrying it over once the puzzle is solved or another symbol is picked. Re-run the client-xmas tsc and bridle-check, keep the instance running (it should pick up the change), commit, and reply with the new sha, exit status and test count.
+
+### note · agent:xmas-waits · 2026-12-22T14:32:51.560Z
+fixed: ec65819d (contains dev, pushed). bridle-check exit 0: 1654 tests in 153 files + 142 in 21 passed; client-xmas tsc clean. Checked in the browser: after a wrong send the typed answer stays through the wait, picking Bell empties the box, a right answer empties it. Instance still running (same URL, logins, pids 96131/96157); I restarted the finale game afterwards so Star and Bell are unsolved. finale-waiting/finale-open screenshots retaken.
+
+### note · agent:xmas-waits · 2026-12-22T14:32:53.647Z
+note: the ticket is already 'built' with 16029307 and I could not re-mark it (claim refused: not ready to claim). Land the branch tip ec65819d.
