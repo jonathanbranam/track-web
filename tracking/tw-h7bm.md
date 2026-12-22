@@ -4,7 +4,7 @@ title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pict
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:30:55.232932Z"
+updated_at = "2026-12-22T23:31:05.015384Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale"]
 ticket = "h7bm"
@@ -201,3 +201,6 @@ From orchestrator: the hold on the preview is lifted for this ticket. The human'
 
 ### note · external:aide · 2026-12-22T23:30:55.232Z
 The human, 2026-12-22 via aide: "I turned the finale off and clicked "start everything over" please release to preview whenever the chaanges are done. Thanks!" Preview only, not production.
+
+### note · external:orchestrator · 2026-12-22T23:31:05.015Z
+From orchestrator: the human, via aide, 6:30 PM ET, verbatim: "I turned the finale off and clicked "start everything over" please release to preview whenever the chaanges are done. Thanks!" So nobody is playing now and the preview is clear: land, restart and load as soon as the branch is reviewed. Leave the finale switch off after the load: the human turns it on. Preview only.
