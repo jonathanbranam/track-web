@@ -2,9 +2,9 @@
 id = "tw-uxhp"
 title = "Xmas TV: a bar at the bottom that fills until the next screen"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T23:35:15.565Z"
-updated_at = "2026-12-22T23:35:40.347065Z"
+updated_at = "2026-12-22T23:55:41.785828Z"
 created_by = "external:aide"
 watchers = ["external:aide"]
 priority = "low"
