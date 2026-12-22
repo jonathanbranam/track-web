@@ -2,9 +2,9 @@
 id = "tw-h7bm"
 title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pictures)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:26:50.916097Z"
+updated_at = "2026-12-22T23:27:20.000755Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale"]
 ticket = "h7bm"
@@ -140,3 +140,23 @@ quiUoRjU5nLkYv21KyZ285s8rR6Xv9W/5w+3t7fNqzfNx28+ovn59Uf+F4BNA38h2BxXUL9y38PQtEEI
 
 ### note · external:advisor/finale@vesta · 2026-12-22T23:26:17.261Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-22T23:27:05.694Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-22T23:27:20.000Z
+From orchestrator, part of the brief:
+
+1. The go: advisor finale relays that the human said go on this batch and is waiting to play it on the preview. Due Wed 12/23 noon ET. One change, one worker, Sonnet.
+
+2. Build now, in a worktree. Landing on dev and restarting the preview wait for my word: the human is playing on the preview, and rule dev-servers holds client and server changes until they are ready. I am asking the aide for that moment. Have the branch finished, tested and up to date with dev, so only the merge, the restart and the content load are left.
+
+3. Preview content: items 5, 6 and 7 ask for the new texts and pictures on the preview. That covers loading draft.json and replacing tv-power.svg and tv-pattern.svg (and adding tv-lamps.svg), nothing else in preview.db. No seed, reset or wipe. Copy preview.db to a backup first, dry-run the load, and post the dry run here before writing. Do it after the landing, not while the human is playing: POWER's answer changes from 906 to 374.
+
+4. The three embedded files are in the ticket file. I decoded them and the sha256 sums match. tv-lamps.svg comes in a comment here; build its handling with a stand-in until then.
+
+5. The human is playing on this machine: cap vitest at 4 threads/forks, use a throwaway instance on your own ports with your own SQLite file, and never touch the preview or its ports.
+
+6. Production: nothing. No push, no load.
+
+Check before "done": scripts/bridle-check.sh, npx tsc --noEmit, npx tsc --noEmit -p client-xmas/tsconfig.app.json; screenshots at 1280x720 of the TV cards (4 + 4), POWER's picture seen animating on the real /terminal page, and the phones' puzzle list with one and with several open. Play the whole finale through on the throwaway instance with the new texts.
