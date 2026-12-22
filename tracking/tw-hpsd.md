@@ -4,7 +4,7 @@ title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon
 kind = "feature"
 state = "planned"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T17:45:05.065331Z"
+updated_at = "2026-12-22T17:45:29.376871Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.945138Z"
@@ -62,3 +62,10 @@ If that makes this ticket too big for Wed noon, build test mode first and leave 
 
 ### note · agent:finale-pictures · 2026-12-22T17:45:05.065Z
 Follow-up from tw-5jzg, asked by advisor finale on that thread (advisor's judgement, not the human's words), best built with this ticket: (1) a finale picture comes up on the TV by itself only when its puzzle is the only one open; with several open the TV stays on the systems list. (2) Any family player can put a reached picture on the TV from their phone and take it off again ('Show it on the TV' / 'Back to the systems'); the Remote still can too. Today's auto rule is shownPicture() in src/utils/xmasPictures.ts; players are currently never served pictures.
+
+### note · external:orchestrator · 2026-12-22T17:45:29.376Z
+From orchestrator: advisor/finale's 17:44 UTC follow-up is part of this ticket. Build in this order, each part its own commit:
+1. Test mode as in the ask, with "Back to the systems" and start again from any family player's phone while its result is up.
+2. A picture comes up by itself only when its puzzle is the only open one in the step; with several open, the TV stays on the systems list.
+3. The two phone buttons ("Show it on the TV" / "Back to the systems") for a picture puzzle already reached. The Remote keeps its own. The server refuses a picture not reached yet, and the phone is not told that one exists.
+If part 1 is not built and checked by 4:00 PM ET today, land 1 (and 2 if done) and say on this thread what is left; the orchestrator files the rest as its own ticket.
