@@ -34,7 +34,10 @@ Every ID is made by the app: 4 random characters (`generateXmasId` in `src/utils
 
 **What an ID may be**
 
-- 2 to 20 letters and digits. Trimmed and stored in lower case. That is what every page and route that takes a typed ID or a tag link accepts already. No spaces, hyphens or other characters (422, naming the bad ones).
+- The human, 2026-12-22: "for the custom IDs any letter or number is good. Case insensitive and do allow dashes. No other symbols".
+- 2 to 20 characters: any letter a-z, any digit, and dashes (`rudy-star-1`). Trimmed and stored in lower case; matched ignoring case everywhere. Anything else is 422, naming the bad IDs.
+- The pages that take a typed ID or a tag link accept only letters and digits today (`TAG_LINK`, `BARE_TAG_ID` and `CLUE_LINK` in `client-xmas/src/admin/logic.ts`): make them take dashes, and check every other place that reads an ID (player code entry, scan and return paths, the finale and TV pages).
+- `star-1` and `star1` are different IDs.
 
 **Duplicates**
 
@@ -55,7 +58,7 @@ Not in this ticket: choosing a present's box ID; renaming an existing tag.
 
 ### Done when
 
-- Server tests, for gift tags and clue tags: made with the chosen IDs; upper case and spaces cleaned up; refused when taken by a gift tag, a retired tag, a clue tag or a box ID, and when listed twice; one bad ID in a list makes none; bad characters and lengths refused; a non-admin refused; user 1's API token works; `count` and the empty clue tag request work as before.
-- A chosen gift tag opens at `/g/<id>` and a chosen clue tag at `/c/<id>`, and both are accepted in a finale game that takes tags.
+- Server tests, for gift tags and clue tags: made with the chosen IDs; upper case and spaces cleaned up; refused when taken by a gift tag, a retired tag, a clue tag or a box ID, and when listed twice; one bad ID in a list makes none; an ID with dashes made and found, also in upper case; bad characters (space, underscore, dot, slash, accented letter) and lengths refused; a non-admin refused; user 1's API token works; `count` and the empty clue tag request work as before.
+- A chosen gift tag with a dash opens at `/g/<id>` and a chosen clue tag with a dash at `/c/<id>`, in upper or lower case, and both are accepted in a finale game that takes tags and wherever the admin types or pastes a tag ID or link.
 - Clicked through on a throwaway instance at phone and desktop width, with screenshots: both forms, and a refused duplicate.
 - On dev and the preview, data kept. To production on the human's go.
