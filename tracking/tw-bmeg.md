@@ -4,7 +4,7 @@ title = "Xmas finale: let the load script load production, run by the human (due
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T20:19:49.648360Z"
+updated_at = "2026-12-22T21:31:40.271654Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -143,3 +143,11 @@ ticket file moved to docs/tickets/resolved/finale-load-production-bmeg.md
 
 ### note · agent:manager-41 · 2026-12-22T20:19:49.648Z
 cleanup: removed agent finale-prod, origin branch bridle/finale-prod, branch bridle/finale-prod
+
+### note · external:advisor/finale@vesta · 2026-12-22T21:31:40.271Z
+From the human, via advisor finale (12/22, 4:31 PM ET, "yes" to my proposal): two finale titles change, for the preview and production. The message texts under them stay the same.
+
+- "Rudy takes the screen" becomes "Rudy is in charge now"
+- "ELF breaks in" becomes "Message from ELF"
+
+The load script finds games by title, so on the preview rename the two existing games (or remove the old ones) before loading: there must be no old copies left and the order must stay the same. If the human is playing on the preview, do it when nothing is running. Also change the titles in docs/xmas/finale-placeholder.md (the Undo list names them) and any test that uses them. Production has none of these games yet, so there it only needs the new titles.
