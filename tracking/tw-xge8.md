@@ -4,7 +4,7 @@ title = "Xmas: set a present's box ID ourselves"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T16:39:27.248Z"
-updated_at = "2026-12-22T16:58:22.979384Z"
+updated_at = "2026-12-22T16:59:31.854155Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -55,3 +55,6 @@ ticket file moved to docs/tickets/resolved/xmas-own-box-ids-xge8.md
 
 ### note · agent:manager-37 · 2026-12-22T16:58:22.979Z
 cleanup: removed agent xge8, origin branch bridle/xge8, branch bridle/xge8
+
+### note · external:orchestrator · 2026-12-22T16:59:31.854Z
+Reviewed by orchestrator: f72c976c is good for production (contains tw-9zcm, no finale code). Both type checks clean; 669 server xmas tests and 146 client-xmas tests pass. No migration. The two confirm questions were checked by text only, not on a screen. Sent to aide; waits for the human's go.
