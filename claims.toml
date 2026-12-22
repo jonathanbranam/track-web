@@ -2,8 +2,3 @@
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
-
-[[claim]]
-task = "tw-r37c"
-claimed_by = "agent:order-banner"
-claimed_at = "2026-12-22T11:10:25.764591Z"

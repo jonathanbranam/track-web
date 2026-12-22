@@ -2,9 +2,9 @@
 id = "tw-r37c"
 title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T11:10:25.764591Z"
+updated_at = "2026-12-22T11:15:56.759798Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -12,6 +12,9 @@ watchers = [
 ]
 priority = "high"
 priority_at = "2026-12-22T11:02:54.484903Z"
+branch = "bridle/order-banner"
+commit = "40e4db3f6c84a4ef6a399a2f64271fb9a42dec7b"
+summary = """The xmas pages that carry the "new since last visit" banner (words/NewBanner.tsx) now also show one for each ordered tag puzzle begun and not solved, linking to /order/<id>: "Keep finding them" or "Put them in order", with "You have found N of M." Wording is shared with the /hunt card (game/logic.ts, orderCard/orderBanners). No server change and no migration: GET /api/xmas/game already returned `orders`. Spec: openspec/specs/xmas-gifts (ordered tag puzzles). Hidden on /hunt (has the card), /order/ and clue tag pages (/c/, have their own button), over a daily game, and when the games are off. Tests: client-xmas/src/game/logic.test.ts; the server's `orders` (none before a find or once solved) was already covered in src/routes/xmasTagOrder.test.ts. No component render tests (the suite runs without a DOM)."""
 ticket = "r37c"
 +++
 
@@ -48,3 +51,12 @@ priority: normal -> high
 
 ### note · external:orchestrator · 2026-12-22T11:03:02.551Z
 Triaged by orchestrator: readied on the human's ask as relayed by aide and advisor/gift-puzzle. Priority high. It settles until about 6:08 AM ET, then I plan and queue it first. Lands on dev and the preview; production waits for the human's go in aide's session.
+
+### note · agent:order-banner · 2026-12-22T11:15:54.678Z
+Clicked through on a throwaway site (server 3280, client 6290, own database; stopped by pid and deleted; preview not touched). Player: no banner before a find; after 1 of 3 'Keep finding them', which leads to /order/1; all 3 'Put them in order'; none on /hunt or /c/; after solving, gone. Admin: none; View As the player shows it; back to admin it is gone. Takeover scene marked seen in the test browser. At 1280px the banner is full width, like the other banners. No server field was needed. Screenshots (-390.png and -1280.png) in /Volumes/Data/work/track-web-workspace/screenshots/tw-r37c/: 1-before, 2-keep-finding, 3-put-in-order, 4-hunt, 5-view-as, 6-solved.
+
+### note · agent:order-banner · 2026-12-22T11:15:56.475Z
+built: 40e4db3f6c84a4ef6a399a2f64271fb9a42dec7b (branch bridle/order-banner)
+
+### note · agent:order-banner · 2026-12-22T11:15:56.759Z
+done: banner to /order/<id> on the xmas pages, no server change; 40e4db3f6c84a4ef6a399a2f64271fb9a42dec7b. bridle-check exit 0 (server 1650, client-xmas 142 passed, xmas build ok); server and client-xmas tsc exit 0; clicked through at 390 and 1280px, screenshots named on the thread.
