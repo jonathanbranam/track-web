@@ -2,11 +2,14 @@
 id = "tw-6a6f"
 title = "Xmas finale: a placeholder finale on the preview to play through (due Wed 12/23 noon)"
 kind = "chore"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:03:26.784706Z"
+updated_at = "2026-12-22T18:03:47.922476Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:finale-placeholder",
+]
 priority_at = "2026-12-22T16:58:37.990217Z"
 ticket = "6a6f"
 +++
