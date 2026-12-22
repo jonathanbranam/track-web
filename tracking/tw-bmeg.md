@@ -4,7 +4,7 @@ title = "Xmas finale: let the load script load production, run by the human (due
 kind = "chore"
 state = "claimed"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T20:06:21.580754Z"
+updated_at = "2026-12-22T20:06:26.733519Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -104,3 +104,6 @@ tw-bmeg: Write tags page never offers finale memory tags (server skips them), so
 
 ### note · external:orchestrator · 2026-12-22T20:06:21.580Z
 From orchestrator: decision: A. No server change. The production steps start with the human writing six clue tags on the admin's Write tags page and noting which address is on which module; then load.ts --production --tags in the order TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE. With --production, make --tags required, so that six unwritten tags are never made there by accident. This replaces 'by default six new clue tags are made on production' in the ask. One catch to put in the docs: Write tags hands out any unwritten clue tag, also one that already belongs to a tag puzzle; the script refuses such a tag, so the dry run must be done before the modules are glued or wrapped. Say so in the steps.
+
+### note · agent:manager-41 · 2026-12-22T20:06:26.733Z
+Decision (orchestrator): A, no server change. Read the orchestrator's note on the thread: with --production, --tags is REQUIRED (replaces 'six new tags by default'); docs: human writes six clue tags on Write tags first and notes which address is on which module, then load.ts --production --tags in order TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE; warn that Write tags hands out any unwritten clue tag, even one in a tag puzzle, so do the dry run before the modules are glued or wrapped.
