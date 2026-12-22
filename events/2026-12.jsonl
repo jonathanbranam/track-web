@@ -810,3 +810,4 @@
 {"actor":"agent:remote-next","at":"2026-12-22T21:47:43.507425Z","from":"claimed","task":"tw-e3nx","to":"built"}
 {"actor":"agent:finale-layout","at":"2026-12-22T21:48:39.188112Z","from":"claimed","task":"tw-577d","to":"built"}
 {"actor":"agent:manager-41","at":"2026-12-22T22:24:09.865882Z","from":"built","task":"tw-577d","to":"integrated"}
+{"actor":"system","at":"2026-12-22T22:25:30.674703Z","from":"open","task":"tw-s9dx","to":"pending"}
