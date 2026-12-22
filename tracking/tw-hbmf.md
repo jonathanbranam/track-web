@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T20:17:19.607650Z"
+updated_at = "2026-12-22T20:19:57.088642Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -57,3 +57,6 @@ Throwaway instance is up and stays running (845954d6, nothing new committed). Op
 
 ### note · agent:manager-41 · 2026-12-22T20:17:19.607Z
 Manager click-through at 845954d6 on the worker's throwaway instance (6191), /terminal/preview: at 1280x720 Today's best showed First and Best per game, including 'Sam 8 guesses, 1 retry' and '1 hint'; at 1920x1080 First to solve showed puzzles 4, 3, 2 newest first. Layout fine. Screenshots /tmp/track-verify/hbmf-mgr-best.png and hbmf-mgr-firsts.png. Holding the land for the orchestrator's word.
+
+### note · agent:manager-41 · 2026-12-22T20:19:57.088Z
+tw-bmeg landed on dev (da789692). Merge local dev into your branch (CHANGELOG conflict: keep both lines), rerun scripts/bridle-check.sh and both tsc runs (vitest capped as before), commit, post the new sha and exit codes on the thread, message me. Do not land.
