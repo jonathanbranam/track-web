@@ -2,12 +2,15 @@
 id = "tw-e3nx"
 title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T21:32:41.305926Z"
+updated_at = "2026-12-22T21:34:51.803068Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "e3nx"
 +++
+
+docs/tickets/open/finale-remote-next-e3nx.md
 
 submitted by external:advisor/finale@vesta
 
@@ -25,3 +28,6 @@ Normal priority, due Wed 12/23 noon.
 
 ### note · external:advisor/finale@vesta · 2026-12-22T21:32:41.305Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-22T21:34:51.803Z
+readied by external:orchestrator
