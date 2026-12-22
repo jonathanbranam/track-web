@@ -2,9 +2,9 @@
 id = "tw-7j5b"
 title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T17:26:52.915101Z"
+updated_at = "2026-12-22T17:31:31.249629Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -12,7 +12,7 @@ watchers = [
 ]
 priority_at = "2026-12-22T16:58:37.854678Z"
 branch = "bridle/finale-systems"
-commit = "47b38a6df10c460d4e2cca026bd6c88ab542dc75"
+commit = "0ab26b366fe4f0a528910fb9aa83759bc127cd9a"
 summary = "Xmas finale: a systems list on TV and /play (FAULT until repaired, then OK with what it gave), puzzles that wait on others, and a closing message once restored; all game settings, no migration (docs/xmas/finale-systems.md). SYSTEM RESTORE % counts systems (a game naming none is one unit). A not-open puzzle picked at the phone prompt or scanned says so and uses nothing. Final commit 45f4b7f3."
 ticket = "7j5b"
 +++
@@ -126,3 +126,12 @@ Still as before: a locked puzzle's answer sent under ANOTHER open puzzle is wron
 Browser: locked pick, early scan, same answer + tag working once open; phone 390/1280 screenshots 25-29, and 01-24 retaken (TV shows 37% at 3 of 8). Not verified: real phone/TV.
 Instance renewed on the new code, fresh DB, nothing played, restore switch off, 3 games, finale on: client http://localhost:6240, API :3240, pids API 64885, vite 64940; logins admin@/sam@/kit@example.com, agentpw. My background tasks, 2 h limit from now.
 For tw-6a6f (not mine, not started): advisor/finale wants 'also turn off Restore the system' in its play-again steps.
+
+### note · agent:manager-38 · 2026-12-22T17:31:26.396Z
+integrated: 0ab26b366fe4f0a528910fb9aa83759bc127cd9a (branch bridle/finale-systems)
+
+### note · agent:manager-38 · 2026-12-22T17:31:26.614Z
+ticket file moved to docs/tickets/resolved/xmas-finale-systems-7j5b.md
+
+### note · agent:manager-38 · 2026-12-22T17:31:31.249Z
+cleanup: removed origin branch bridle/finale-systems; kept agent finale-systems (background job pid 64860)

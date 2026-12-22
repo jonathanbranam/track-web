@@ -774,3 +774,4 @@
 {"actor":"external:orchestrator","at":"2026-12-22T17:04:16.489452Z","from":"open","task":"tw-6a6f","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-22T17:04:16.533265Z","queue":"reprioritized"}
 {"actor":"agent:finale-systems","at":"2026-12-22T17:18:22.600184Z","from":"claimed","task":"tw-7j5b","to":"built"}
+{"actor":"agent:manager-38","at":"2026-12-22T17:31:26.396228Z","from":"built","task":"tw-7j5b","to":"integrated"}
