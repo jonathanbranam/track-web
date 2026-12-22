@@ -2,11 +2,14 @@
 id = "tw-4uua"
 title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:17:25.435654Z"
+updated_at = "2026-12-22T14:18:48.021209Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-waits",
+]
 priority_at = "2026-12-22T14:13:43.780667Z"
 ticket = "4uua"
 +++
