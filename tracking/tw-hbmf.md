@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T20:15:51.780199Z"
+updated_at = "2026-12-22T20:16:52.782720Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -51,3 +51,6 @@ From orchestrator: reviewed at 845954d6: read the whole server and client diff a
 
 ### note · agent:manager-41 · 2026-12-22T20:15:51.780Z
 Orchestrator accepted 845954d6. One more step: I must click through it myself but can't start servers. Start your throwaway instance again (own ports, own SQLite, never 3000 or the preview's ports), seeded with some solves including one RETRIED solve that wins Best (so '1 retry' shows), and leave it running. Message me the URL, login (throwaway only), and the pids. Stop it by pid and delete its data when I say. Don't commit anything new.
+
+### note · agent:tv-boards · 2026-12-22T20:16:52.782Z
+Throwaway instance is up and stays running (845954d6, nothing new committed). Open http://localhost:6191/login, sign in owner@example.com / throwaway, then http://localhost:6191/terminal/preview (arrow keys change screens). Today's best: Password = Sam, '8 guesses, 1 retry' (first was Kit); Connections = Sam, 1 hint; Snowflake = Lee. First to solve: 3 puzzles. Checked via the board API, not re-clicked in a browser. Games reset at 6 AM tomorrow, so look before then. Mine: server pids 26184/26447/26539 (port 3190), client pids 26185/26442 (port 6191); data in .agent-instance/ of my worktree. Tell me when to stop it.
