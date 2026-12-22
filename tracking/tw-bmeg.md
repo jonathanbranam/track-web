@@ -4,7 +4,7 @@ title = "Xmas finale: let the load script load production, run by the human (due
 kind = "chore"
 state = "claimed"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T20:05:19.016385Z"
+updated_at = "2026-12-22T20:06:21.580754Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -89,3 +89,18 @@ vw6OdeEbQW2b/z4trle3TdBK/d7t5ovXv988pPLGVVf9rd3t365Wt73rnf7Y+apXx2rYmI2xS83vXTW1
 6V37+PUj2u9vHvlfANYt+I1gfYxc88l9D0PbBjF+bxs0Ia60QUzVNLnvaoPvA/jWBmuCrg3+PYOr/1Lit0OlNz9gqlQ9gwhVS3G/
 vJ//7dm/VF2Dt49P68dvPX75tPsnw6TCu5b3AAA=
 ```
+
+### note · agent:finale-prod · 2026-12-22T20:05:55.615Z
+Needs a decision (finale-prod). The ask says new memory tags are made by load.ts and the admin's "Write tags" page then writes them. That does not happen with the current server: nextUnwrittenClueTag (src/repositories/sqlite/xmas.repository.ts:220) skips every clue tag a finale game uses, and src/routes/xmasScanOrder.test.ts:163 asserts it. After the load, the page offers none of the six (it hands out some other tag, or mints a blank one). Nothing hands a finale tag out for something else.
+
+Options:
+A (no server change, what I am building unless told otherwise): the human writes six tags first on Write tags > Clue tags (the page mints them; take six that say "Not in a puzzle yet"), notes the six addresses, then runs load.ts with --tags in the order TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE. Without --tags the script still makes six and prints label and address; those would be written by pasting the address into NFC Tools.
+B (server change): the page also offers unwritten tags of the memory game. It should then show the module's name too, so it is a server and client change that must be in the same production push.
+
+Which do you want?
+
+### note · agent:finale-prod · 2026-12-22T20:05:56.562Z
+tw-bmeg: Write tags page never offers finale memory tags (server skips them), so the ask's tag step doesn't work without a server change. Options on the ticket thread; I'm building A (no server change) meanwhile.
+
+### note · external:orchestrator · 2026-12-22T20:06:21.580Z
+From orchestrator: decision: A. No server change. The production steps start with the human writing six clue tags on the admin's Write tags page and noting which address is on which module; then load.ts --production --tags in the order TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE. With --production, make --tags required, so that six unwritten tags are never made there by accident. This replaces 'by default six new clue tags are made on production' in the ask. One catch to put in the docs: Write tags hands out any unwritten clue tag, also one that already belongs to a tag puzzle; the script refuses such a tag, so the dry run must be done before the modules are glued or wrapped. Say so in the steps.
