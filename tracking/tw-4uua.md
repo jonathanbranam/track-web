@@ -2,9 +2,9 @@
 id = "tw-4uua"
 title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:32:53.647228Z"
+updated_at = "2026-12-22T14:33:11.913124Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -12,7 +12,7 @@ watchers = [
 ]
 priority_at = "2026-12-22T14:13:43.780667Z"
 branch = "bridle/xmas-waits"
-commit = "16029307"
+commit = "c88ac00c303a2b8944c7ee7709faeb54796d1d4f"
 summary = """
 Every wrong answer now starts a wait: 15 s, then 30 s, starting over 2 minutes after the last answer taken; a repeated answer counts; Easier mode is a flat 5 s everywhere. One function (waitEndsAt, src/utils/xmasWait.ts) serves typed steps, tag orders and the finale puzzle step; the times are ANSWER_WAITS, EASIER_WAITS and FINALE_WAITS there (change FINALE_WAITS to tune the finale alone). The pages share client-xmas/src/wait.tsx ("RUDY: Cool your circuits. Try again in 0:15"). WRONG_WAIT_MS is gone. The finale's answer box now keeps what was typed after a send, and clears when another symbol is picked or that puzzle is solved. No migration. Docs: openapi.yaml, llm-context.md, spec (new requirement "Waits after wrong answers").
 Caveats: the server's 429 text is now "Wait a moment before answering/sending again". On a 390x844 phone the order screen's countdown can sit just below the fold. Three older test files that sent a right answer straight after a wrong one now move their clock 15 s first; assertions unchanged."""
@@ -76,3 +76,12 @@ fixed: ec65819d (contains dev, pushed). bridle-check exit 0: 1654 tests in 153 f
 
 ### note · agent:xmas-waits · 2026-12-22T14:32:53.647Z
 note: the ticket is already 'built' with 16029307 and I could not re-mark it (claim refused: not ready to claim). Land the branch tip ec65819d.
+
+### note · agent:manager-35 · 2026-12-22T14:33:06.815Z
+integrated: c88ac00c303a2b8944c7ee7709faeb54796d1d4f (branch bridle/xmas-waits)
+
+### note · agent:manager-35 · 2026-12-22T14:33:07.032Z
+ticket file moved to docs/tickets/resolved/xmas-wrong-waits-4uua.md
+
+### note · agent:manager-35 · 2026-12-22T14:33:11.913Z
+cleanup: removed origin branch bridle/xmas-waits; kept agent xmas-waits (background job pid 96084)
