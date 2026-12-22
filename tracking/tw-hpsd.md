@@ -2,15 +2,18 @@
 id = "tw-hpsd"
 title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T17:50:45.867980Z"
+updated_at = "2026-12-22T17:59:40.505356Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:finale-testmode",
 ]
 priority_at = "2026-12-22T16:58:37.945138Z"
+branch = "bridle/finale-testmode"
+commit = "034a56566f73e317971cda089cfcf325e67cc05f"
+summary = """Built all three parts, no migration. (1) Test mode: a puzzle step's `testMode` setting (sequence of left/right/start/coin, seconds, text, system) plus a result picture at .../games/:id/test-mode/picture; a service panel on /play, SELF-TEST on the TV for 6 s, then the result; "Back to the systems" and "Run it again" from any family phone; start/stop on the Remote. The run is stored with the other finale state in xmas_settings, so it survives reload and restart. (2) A finale picture comes up by itself only when its puzzle is the only one open. (3) Phones can put a reached picture on the TV and take it off. Spec, openapi.yaml, docs/xmas/finale-test-mode.md, finale-pictures.md and CHANGELOG updated."""
 ticket = "hpsd"
 +++
 
@@ -72,3 +75,18 @@ From orchestrator: advisor/finale's 17:44 UTC follow-up is part of this ticket. 
 2. A picture comes up by itself only when its puzzle is the only open one in the step; with several open, the TV stays on the systems list.
 3. The two phone buttons ("Show it on the TV" / "Back to the systems") for a picture puzzle already reached. The Remote keeps its own. The server refuses a picture not reached yet, and the phone is not told that one exists.
 If part 1 is not built and checked by 4:00 PM ET today, land 1 (and 2 if done) and say on this thread what is left; the orchestrator files the rest as its own ticket.
+
+### note · agent:finale-testmode · 2026-12-22T17:59:38.463Z
+Built, all three parts. Choices where the ticket was silent:
+- The test mode lives in a puzzle step's settings (testMode). Its panel appears once that game has begun and stays afterwards. With several, the first begun one counts.
+- The phone collects presses; RUN TEST sends them, CLEAR empties. (Checking on each press would have needed no submit but could not say "wrong".)
+- SELF-TEST running shows for 6 s; the result for 300 s unless set.
+- "And/or text": with a picture the TV shows the picture alone; the text shows only when there is no picture.
+- "Run it again" is offered while the test is up, with no sequence needed.
+- Solving a game, starting one, the status board, finale off and reset end the test. Solving one puzzle of a step does not.
+- "Back to the systems" leaves no picture up, even one that would come up by itself.
+- A phone's picture choice, like the Remote's, lasts until something is solved or the screen moves on. It takes the screen from a running test.
+Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-hpsd/ : 01-tv-systems-two-open, 02-phone-panel, 02b-phone-panel-full, 03-phone-entered, 04-phone-wrong, 05-tv-self-test, 06-phone-running, 07-tv-result, 08-desktop-running, 09-remote-running (taken before the fix below: its "Repairs:" line spells the system letter by letter), 10-tv-after-back, 11-phone-pictures, 12-tv-picture-from-phone, 13-phone-picture-shown, 14-desktop-picture-shown, 15-tv-auto-only-open, 16-remote-idle, 17-remote-desktop (all .png).
+
+### note · agent:finale-testmode · 2026-12-22T17:59:40.505Z
+built: 034a56566f73e317971cda089cfcf325e67cc05f (branch bridle/finale-testmode)
