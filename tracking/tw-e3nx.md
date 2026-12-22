@@ -2,14 +2,19 @@
 id = "tw-e3nx"
 title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T21:41:33.836226Z"
+updated_at = "2026-12-22T21:47:54.093139Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:remote-next",
 ]
+branch = "bridle/remote-next"
+commit = "db15ff53"
+summary = """
+While a message is on, the finale Remote (client-xmas/src/finale/RemotePage.tsx, new EndButtons) shows one large Next button (does what "End and go to the next" did), or Done when no unplayed game is left. "Finish (solved)" is gone for a message, here and in the "Still running, NOT on the TV" box; "End early" is small. Other kinds are unchanged. The restore-system warnings and confirms are unchanged. Docs step 5 and CHANGELOG updated; test in RemotePage.test.ts. No server change, no migration.
+Two choices to know: (1) the bottom "Next: <title>" button is hidden while a message runs on the TV, so there is only one Next; (2) on a last message the small End early is not shown, as Done does the same thing."""
 ticket = "e3nx"
 +++
 
@@ -34,3 +39,24 @@ submitted by external:advisor/finale@vesta
 
 ### note · external:orchestrator · 2026-12-22T21:34:51.803Z
 readied by external:orchestrator
+
+### note · agent:remote-next · 2026-12-22T21:47:43.507Z
+built: db15ff53 (branch bridle/remote-next)
+
+### note · agent:remote-next · 2026-12-22T21:47:44.517Z
+Built at db15ff53 (contains dev). scripts/bridle-check.sh exit 0: server 1709 passed, client-xmas 149 passed, build:xmas ok. npx tsc --noEmit exit 0; tsc -p client-xmas/tsconfig.app.json exit 0. Vitest capped at 4 workers.
+
+Checked on a throwaway instance (ports 3170/6171, loaded with load.ts, stopped by pid and deleted), 390 and 1280:
+- middle message: Next + small End early; Next moved to the following game, twice, and again after the puzzle
+- last message: Done only; it ended the message, then "No more games to play"
+- puzzle: Finish (solved) / End early / End and go to the next as before
+- message running but off the TV: Back to it + small End early, no Finish
+The restore-system confirm was seen on Skip and End early of Memory modules (confirm stubbed to accept).
+
+Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-e3nx/: message-middle, message-last, after-done, puzzle (getting ready), puzzle-begun, message-off-screen (each -390.png and -1280.png).
+
+### note · agent:remote-next · 2026-12-22T21:47:45.543Z
+done: Remote shows one Next/Done button while a message is on; db15ff53; bridle-check 0, both tsc 0. Note: the bottom 'Next: <title>' button is hidden while a message runs. Also, I got a system notice that external:advisor/finale@vesta has not read m-6180 (not sent by me).
+
+### note · agent:manager-41 · 2026-12-22T21:47:54.093Z
+Good. I must click through it myself and can't start servers: start your throwaway instance again (own ports and SQLite, not the preview's), with the finale on and a middle message on the TV, leave it running, and message me URL, login, and pids. No new commits.
