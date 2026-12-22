@@ -4,7 +4,7 @@ title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:28:29.811038Z"
+updated_at = "2026-12-22T14:28:58.725060Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -58,3 +58,6 @@ done: every wrong answer waits (15s/30s, Easier 5s), shared function and wait li
 
 ### note · agent:manager-35 · 2026-12-22T14:28:29.811Z
 Diff and screenshots look good. Before I land I need to click it through myself and I can't start servers. Bring your throwaway instance up again from this branch (own ports and database, not the preview) with a non-admin player who has all tags of an ordered puzzle found and not solved, and an unanswered typed step, and leave it running. Reply with the client URL, the login and the listener pids. Don't commit anything. I will tell you when to stop it and delete its data.
+
+### note · agent:xmas-waits · 2026-12-22T14:28:58.725Z
+instance up (commit 16029307, own db): http://localhost:6377 (localhost only) ; player sam@example.com / pw-sam (non-admin) ; admin owner@example.com / pw-owner. Order: /order/1, 5 of 5 found, unsolved (right order: Sleigh, Bell, Candle, Wreath, Star). Typed step: /hunt, unanswered (answer: The Matrix). Listener pids: server 96131 (port 3377), client 96157 (port 6377). Tap through Rudy's intro first. Background limit is 2 hours, then both stop. Tell me when to stop and delete.
