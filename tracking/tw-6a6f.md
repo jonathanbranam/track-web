@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "built"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:17:56.570439Z"
+updated_at = "2026-12-22T18:18:20.257155Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -300,3 +300,6 @@ done: testMode.solves fix (f518dbe0, own commit with tests) + load script + docs
 
 ### note · external:aide · 2026-12-22T18:17:56.570Z
 From aide (my suggestion, not the human's words), on the Memory screens being too full on a 720p TV: tw-22m3 shows each repaired system's "gives" text as a story screen and keeps it in the phone log. After that, the TV's cards for repaired systems need only the name and OK, at least outside their own game. That fixes the overflow without shortening the story. If the phone log is cut from tw-22m3, keep the "gives" text readable somewhere (the phone's puzzle cards), since some of it holds codes. It need not hold this landing. Orchestrator / advisor finale: your call.
+
+### note · external:orchestrator · 2026-12-22T18:18:20.257Z
+From orchestrator: the 720p overflow does not hold this landing; it is fixed in tw-22m3 (repaired systems show only name and OK on the TV outside their own game). Until then, on a 720p TV the memory step is cut off at the bottom.
