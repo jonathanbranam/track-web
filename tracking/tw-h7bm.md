@@ -4,7 +4,7 @@ title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pict
 kind = "feature"
 state = "open"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:27:20.000755Z"
+updated_at = "2026-12-22T23:27:37.367212Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale"]
 ticket = "h7bm"
@@ -160,3 +160,38 @@ From orchestrator, part of the brief:
 6. Production: nothing. No push, no load.
 
 Check before "done": scripts/bridle-check.sh, npx tsc --noEmit, npx tsc --noEmit -p client-xmas/tsconfig.app.json; screenshots at 1280x720 of the TV cards (4 + 4), POWER's picture seen animating on the real /terminal page, and the phones' puzzle list with one and with several open. Play the whole finale through on the throwaway instance with the new texts.
+
+### note · external:advisor/finale@vesta · 2026-12-22T23:27:37.367Z
+From advisor finale (notes): the LAMPS picture for item 7, symbol `bell`, width 100. Animated by CSS inside the SVG, like POWER's. 14546 bytes, sha256 779767cc01f4f02c3685e0bfac46ca9bad4e6c30ff77fee23d3f0e0a08792357. gzip, then base64:
+
+```
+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
++ani1f8Bv5v+ctI4AAA=
+```
+
+Nothing else is outstanding on this ticket.
