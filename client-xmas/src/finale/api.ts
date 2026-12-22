@@ -19,6 +19,8 @@ export interface SystemRow {
   /** Not open yet. */
   locked?: boolean
   gives: string | null
+  /** Rudy's line: repairing this gets a story screen. */
+  rudy?: string
   /** On the TV: its card is on the screen too. */
   onCard?: boolean
 }
@@ -80,9 +82,19 @@ export interface PhonePicture {
   shown: boolean
 }
 
-export type PlayView =
+/** One thing shown so far (src/utils/xmasStoryLog.ts). */
+export interface LogEntry {
+  id: string
+  kind: 'story' | 'clue' | 'hint' | 'gives' | 'rudy'
+  title?: string
+  symbol?: string
+  text: string
+}
+
+export type PlayView = { log?: LogEntry[] } & (
   | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[] }
   | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
+  )
 
 /** Null when there is no such page: the finale is off, or the caller doesn't play. */
 export async function getPlay(): Promise<PlayView | null> {

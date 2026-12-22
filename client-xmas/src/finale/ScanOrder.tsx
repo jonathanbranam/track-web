@@ -1,6 +1,7 @@
 // "Scan in order" on the TV and the phones; what `data` holds is
 // src/utils/xmasScanOrder.ts. It never says which thing is which.
 import type { PhoneProps, TvProps } from './kinds'
+import { useFit } from './RoundViews'
 import './finale.css'
 
 export interface OrderData {
@@ -11,6 +12,8 @@ export interface OrderData {
   /** `name` is null when it was marked from the Remote. */
   last: { name: string | null; result: 'right' | 'wrong' } | null
   elf: string
+  /** Rudy's line as the last light came on. */
+  line?: string
 }
 
 const DONE = 'All lights green. You did it!'
@@ -34,11 +37,14 @@ function Lights({ total, right, className }: { total: number; right: number; cla
 
 export function OrderTv({ data, solved }: TvProps) {
   const d = data as OrderData
+  const fit = useFit()
   const wrong = d.last?.result === 'wrong' && !solved
+  // Shrunk to fit: the systems list under it leaves little room.
   return (
-    <>
+    <div className="tv-round" ref={fit}>
       {d.text && !d.last && !solved && <p className="tv-say tv-say-small">{d.text}</p>}
       <Lights total={d.total} right={d.right} className="tv-lights" />
+      {d.line && !solved && <p className="tv-say tv-say-small" role="status">RUDY: {d.line}</p>}
       {solved ? (
         <p className="tv-tally" role="status">{d.elf}: {DONE}</p>
       ) : (
@@ -47,7 +53,7 @@ export function OrderTv({ data, solved }: TvProps) {
       {/* Keyed by the try, so he laughs again each time. */}
       {wrong && <p key={d.tries} className="tv-laugh">RUDY: Ha! Ha! Ha!</p>}
       <p>{d.right} of {d.total} - try {d.tries}</p>
-    </>
+    </div>
   )
 }
 

@@ -195,3 +195,14 @@ div.ending-back.ending-full { min-height: 0; max-height: 100%; overflow: hidden;
 
 /* The line after a solve sits above the restore bar: give it room of its own. */
 .tv.tv-ingame:has(.tv-restore-edge .restore-say) { padding-bottom: calc(2vh + 3.4em); }
+
+/* A story screen: a repair, what ELF says of it and Rudy's reply. */
+.tv.tv-story { display: flex; align-items: center; justify-content: center; padding: 6vmin; text-align: center; }
+.tv-beat { display: flex; flex-direction: column; gap: 0.8em; max-width: 100%; max-height: 100%; overflow: hidden; }
+.tv-beat p { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 700; }
+.tv-beat-system { font-size: 1.6em; text-transform: uppercase; color: var(--term-ok); }
+.tv-beat-elf { font-size: 2.6em; }
+.tv-beat-rudy { font-size: 2.2em; color: var(--term-warn); }
+/* He answers once ELF has had time to be read. */
+.tv-beat-reply { animation: tv-beat-reply 0.4s 5s both; }
+@keyframes tv-beat-reply { from { opacity: 0; } to { opacity: 1; } }

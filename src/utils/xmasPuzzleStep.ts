@@ -19,6 +19,8 @@ export interface Puzzle {
   answers?: string[]
   tag?: string
   gives?: string
+  /** Rudy's reply once it is solved, on the TV's story screen. */
+  rudy?: string
   hints?: string[]
   /** The system on the TV's list that solving this repairs (xmasSystems). */
   system?: string
@@ -65,7 +67,7 @@ function triesOf(ctx: PlayContext) {
 }
 
 /** The action that solved this puzzle, if one did. */
-function solverOf(game: XmasFinaleGame, all: XmasFinaleAction[], puzzle: Puzzle) {
+export function solverOf(game: XmasFinaleGame, all: XmasFinaleAction[], puzzle: Puzzle) {
   const byTest = (game.settings as { testMode?: { solves?: string } }).testMode?.solves === puzzle.symbol
   return all.find((a) => {
     if (a.value === SOLVED + puzzle.symbol || a.value === SCAN + puzzle.symbol || (byTest && a.value === TEST_RAN)) return true

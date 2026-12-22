@@ -8,6 +8,7 @@ import { ReadyPhone } from './GetReady'
 import { KIND_VIEWS } from './kinds'
 import PhonePictures from './PhonePictures'
 import RestoreBar from './RestoreBar'
+import StoryLog from './StoryLog'
 import ServicePanel from './ServicePanel'
 import Systems from './Systems'
 import './finale.css'
@@ -73,9 +74,11 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
       )}
       {data.test && <ServicePanel test={data.test} changed={() => setRound((n) => n + 1)} />}
       {data.pictures && <PhonePictures pictures={data.pictures} changed={() => setRound((n) => n + 1)} />}
-      {data.restore.systems && <Systems rows={data.restore.systems} />}
+      {/* What each repaired system gave is in the log below, once. */}
+      {data.restore.systems && <Systems rows={data.restore.systems.map((r) => ({ ...r, gives: null }))} />}
       {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
       {typeCode && <CodeForm label="Type the code from a present or a clue" />}
+      {data.log && <StoryLog entries={data.log} />}
     </main>
   )
 }

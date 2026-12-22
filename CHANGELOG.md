@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale (tw-22m3): story screens on the TV when a system is repaired (what it gave, then Rudy's reply), a line from Rudy as each memory module comes out, and a log on the phones of everything shown so far. While a game is on, the TV's systems list shows just name and OK. The load script compiles again with the production build. No migration.
 - Xmas finale (tw-6a6f): a script loads the draft 1 story with placeholder answers, stand-in pictures and six memory test tags, to play through on the preview, and updates it on a re-run (docs/xmas/finale-placeholder.md).
 - Xmas finale (tw-6a6f): a test mode can solve a puzzle of its step (`solves`): the service panel comes with that puzzle, and the first run solves it (docs/xmas/finale-test-mode.md). No migration.
 - Xmas finale (tw-hpsd): test mode. A service panel on the family's phones; the right button sequence makes the TV run a self-test and show a result (picture or words) for a set time, as often as they like. Set up in a puzzle step's settings. No migration.

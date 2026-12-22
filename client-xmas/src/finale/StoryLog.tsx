@@ -1,0 +1,25 @@
+// The log on a phone: what has been shown of the finale so far, oldest first;
+// what `entries` holds is src/utils/xmasStoryLog.ts.
+import type { LogEntry } from './api'
+import { symbolName } from './symbols'
+
+const WHAT: Record<LogEntry['kind'], string> = { story: '', clue: 'Clue', hint: 'Hint', gives: 'Repaired', rudy: 'Rudy' }
+
+const heading = ({ kind, title, symbol }: LogEntry) =>
+  [WHAT[kind], title, symbol && symbolName(symbol)].filter(Boolean).join(' - ')
+
+export default function StoryLog({ entries }: { entries: LogEntry[] }) {
+  return (
+    <section className="flex flex-col gap-2 text-left" aria-label="Log">
+      <h2 className="text-xl font-bold">Log</h2>
+      <ol className="flex flex-col gap-2">
+        {entries.map((e) => (
+          <li key={e.id} className={`break-words rounded-lg border p-3 ${e.kind === 'gives' ? 'border-green-400 bg-green-900' : 'border-gray-600'}`}>
+            <p className="text-sm font-semibold text-gray-400">{heading(e)}</p>
+            <p className={`whitespace-pre-wrap ${e.kind === 'gives' ? 'text-lg font-bold' : e.kind === 'hint' ? 'text-amber-300' : ''}`}>{e.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

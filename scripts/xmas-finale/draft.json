@@ -74,7 +74,7 @@
    "hints": [
     "Every wire you use must reach exactly from post to post, with no slack. Three wires are left over.",
     "The first wire is green.",
-    "Go START, B, C, A, END, then turn the colors into numbers with Table 5-A."
+    "Go START, C, B, A, END, then turn the colors into numbers with Table 5-A."
    ],
    "rudy": "That tickled. Never do that again.",
    "answers": [

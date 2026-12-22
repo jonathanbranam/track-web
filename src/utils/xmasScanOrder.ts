@@ -6,6 +6,7 @@ import type { FinaleKind, PlayContext } from './xmasFinaleKinds'
 export interface ScanItem {
   tag: string
   label: string
+  rudy?: string
 }
 
 /** Before a tag in an action's value: the Remote marked the item, nobody scanned it. */
@@ -18,20 +19,25 @@ export function orderState(ctx: PlayContext) {
   let right = 0
   let wrong = 0
   let last: { userId: number | null; result: 'right' | 'wrong' } | null = null
-  for (const { userId, value } of [...ctx.all].sort((a, b) => a.step - b.step)) {
+  /** When each item's light first came on, in the items' order: what has been heard. */
+  const lit: string[] = []
+  for (const { userId, value, at } of [...ctx.all].sort((a, b) => a.step - b.step)) {
     const marked = value.startsWith(MARKED)
     const ok = (marked ? value.slice(MARKED.length) : value) === items[right]?.tag
     right = ok ? right + 1 : 0
     if (!ok) wrong++
+    if (right > lit.length) lit.push(at)
     last = { userId: marked ? null : userId, result: ok ? 'right' : 'wrong' }
   }
+  /** His line for the light that came on last, if the last scan was right. */
+  const line = (last?.result === 'right' && items[right - 1]?.rudy) || null
   // Finished from the Remote, every light is green however far they got.
   if (ctx.game.run?.status === 'solved') right = items.length
-  return { items, right, tries: wrong + 1, last }
+  return { items, right, tries: wrong + 1, last, line, lit }
 }
 
 function view(ctx: PlayContext) {
-  const { items, right, tries, last } = orderState(ctx)
+  const { items, right, tries, last, line } = orderState(ctx)
   return {
     text: ctx.game.text,
     total: items.length,
@@ -39,6 +45,7 @@ function view(ctx: PlayContext) {
     tries,
     last: last && { name: ctx.family.find((p) => p.userId === last.userId)?.name ?? null, result: last.result },
     elf: ctx.elfName,
+    ...(line && { line }),
   }
 }
 

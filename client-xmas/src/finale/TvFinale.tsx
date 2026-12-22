@@ -7,6 +7,7 @@ import { ReadyTv } from './GetReady'
 import PictureTv from './PictureTv'
 import { KIND_VIEWS } from './kinds'
 import RestoreBar from './RestoreBar'
+import StoryBeat, { useStoryBeat } from './StoryBeat'
 import Systems from './Systems'
 import './finale.css'
 
@@ -19,6 +20,10 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   // The ending plays only when this screen sees the system become restored; one
   // opened afterwards goes straight to how it finishes.
   const [before] = useState(restored)
+  const beat = useStoryBeat(restore?.systems)
+  // While a game is on, a repaired system is only its name and OK: what each
+  // gave would not fit, and the phones have it.
+  const systems = finale.screen === 'game' ? restore?.systems?.map((r) => ({ ...r, gives: null })) : restore?.systems
   // Alone on the screen: nothing over it, not even the no-signal mark.
   if (finale.screen === 'picture') return <PictureTv picture={finale.picture} preview={preview} />
   if (finale.screen === 'test') {
@@ -29,6 +34,14 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
         ) : (
           <p className="tv-test-result">{finale.text}</p>
         )}
+        <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
+      </main>
+    )
+  }
+  if (restore && beat) {
+    return (
+      <main className={`tv tv-stage${stage} restore-band${restore.band} tv-story`}>
+        <StoryBeat row={beat} elfName={restore.elfName} />
         <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
       </main>
     )
@@ -67,7 +80,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
             {restore && <Between restore={restore} />}
           </>
         )}
-        {restore?.systems && <Systems rows={restore.systems} tv cards />}
+        {systems && <Systems rows={systems} tv cards />}
       </div>
       <footer />
       {inGame && restore && (

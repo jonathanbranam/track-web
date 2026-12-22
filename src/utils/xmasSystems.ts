@@ -5,6 +5,7 @@
 import type { XmasFinaleGame } from '../repositories/interfaces'
 import type { PlayContext } from './xmasFinaleKinds'
 import { puzzleState, type Puzzle } from './xmasPuzzleStep'
+import { orderState } from './xmasScanOrder'
 import { TEST_PICTURE, TEST_RAN, testModeOf } from './xmasTestMode'
 
 export interface SystemRow {
@@ -16,6 +17,8 @@ export interface SystemRow {
   locked?: boolean
   /** Null until repaired. */
   gives: string | null
+  /** Rudy's line: with it, repairing this gets a story screen on the TV. */
+  rudy?: string
   /** Its card is on the screen too. */
   onCard?: boolean
 }
@@ -36,7 +39,10 @@ export function finaleSystems(games: XmasFinaleGame[], context: (game: XmasFinal
     if (game.kind !== 'puzzle') {
       const { system, gives } = settingsOf(game)
       const ok = game.run?.status === 'solved'
-      return [{ id: `${game.id}`, name: system!, ok, gives: ok ? (gives ?? '') : null }]
+      // The last light's line, which the ending would otherwise cover.
+      const order = ok && game.kind === 'scan-order' ? orderState(context(game)) : null
+      const rudy = order && order.lit.length === order.items.length ? order.items.at(-1)!.rudy : undefined
+      return [{ id: `${game.id}`, name: system!, ok, gives: ok ? (gives ?? '') : null, ...(rudy && { rudy }) }]
     }
     const ctx = context(game)
     const test = testModeOf(game)?.system
@@ -51,6 +57,7 @@ export function finaleSystems(games: XmasFinaleGame[], context: (game: XmasFinal
             ok: solved,
             ...(waiting.length && { locked: true }),
             gives: solved ? (puzzle.gives ?? '') : null,
+            ...(solved && puzzle.rudy && { rudy: puzzle.rudy }),
             ...(game.id === onScreen && { onCard: true }),
           }
         : []

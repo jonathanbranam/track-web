@@ -1878,9 +1878,11 @@ A puzzle of a puzzle step, and any other finale game, MAY name a system in its
 settings (other games MAY also say what the system gives). The systems of the
 games not skipped, in the games' order, SHALL be listed on every TV finale screen
 but the status board, and on `/play`, whatever game is on. Each SHALL show FAULT
-until its puzzle or game is solved, then OK with what it gave, which stays
-readable for the rest of the finale; a puzzle waiting on others shows as not open
-yet. A screen that sees a system become OK SHALL show it being repaired for a few
+until its puzzle or game is solved, then OK; a puzzle waiting on others shows as
+not open yet. What it gave SHALL be shown with it on the TV only between games
+(while a game is on, the TV's list has just the name and OK, and a puzzle step's
+own cards show what theirs gave), and on phones in the finale log, which keeps it
+readable for the rest of the finale. A screen that sees a system become OK SHALL show it being repaired for a few
 seconds; a screen opened afterwards SHALL not.
 
 Any game's settings MAY hold a closing message of several lines (the last codes).
@@ -1896,8 +1898,57 @@ that names no system SHALL look and be sent as without this requirement.
 
 #### Scenario: Another game is on
 - **WHEN** a later game is on the screen
-- **THEN** what repaired systems gave still shows on the TV and the phones
+- **THEN** the TV lists repaired systems as OK without what they gave
+- **AND** the phones' log still has it
 
 #### Scenario: The closing message
 - **WHEN** the system is not yet restored
 - **THEN** no TV or player response holds the closing message
+
+### Requirement: Finale story screens
+**App**: xmas
+
+A puzzle MAY have a line from Rudy, and so MAY each item of a `scan-order` game.
+When a TV screen sees a system become OK whose puzzle has such a line, it SHALL
+show a story screen for about 15 seconds (what the system gave, then Rudy's
+reply) and then go back by itself; two repairs SHALL be shown one after the
+other. A story screen SHALL only cover the TV: puzzles stay open and answers are
+taken. While a test or a picture is on the TV it SHALL wait, and show afterwards.
+A screen opened afterwards SHALL not show it.
+
+In a `scan-order` game the TV SHALL show an item's line while its light is the
+last one lit by a right scan. The last item's line, once every light has been lit
+by the family's scans, SHALL get a story screen before the restored ending.
+
+A finale with no such lines SHALL have no story screens.
+
+#### Scenario: A repair
+- **WHEN** a puzzle with a line from Rudy is solved
+- **THEN** the TV shows what it gave and then his reply, and returns to the systems
+
+#### Scenario: A test is on the TV
+- **WHEN** a system is repaired while a test result or a chosen picture is up
+- **THEN** the story screen waits until it is gone
+
+### Requirement: Finale log
+**App**: xmas
+
+`/play` SHALL carry a log of everything of the finale shown so far, oldest first:
+the words of messages and of puzzle and `scan-order` games reached, the clue of
+each puzzle that has been open, hints shown, what each repaired system gave,
+Rudy's lines heard, and a test's result in words. It SHALL stay whatever game is
+on and after the end, and SHALL be worked out from the games' runs, so starting a
+game or everything over empties it. It SHALL never hold an answer, a hint not
+shown, a clue never open or anything of an unsolved puzzle's result. A
+`scan-order` line stays in the log after a wrong scan. A puzzle step ended early
+keeps what its solved puzzles gave, and drops the clues and hints of the
+unsolved ones.
+
+#### Scenario: Solved or finished from the Remote
+- **WHEN** the Remote solves a puzzle or finishes a step
+- **THEN** what those puzzles gave is in the log
+- **AND** the clue of a puzzle that never opened is not
+
+#### Scenario: Started over
+- **WHEN** everything is started over
+- **THEN** the log is empty

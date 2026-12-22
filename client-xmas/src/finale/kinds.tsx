@@ -4,7 +4,7 @@
 import type { ComponentType } from 'react'
 import type { Kind } from './api'
 import { FirstPhone, FirstTv } from './FirstScan'
-import { RoundPhone, RoundTv } from './RoundViews'
+import { RoundPhone, RoundTv, useFit } from './RoundViews'
 import { PuzzlePhone, PuzzleTv } from './PuzzleStep'
 import { OrderPhone, OrderTv } from './ScanOrder'
 import { TogetherPhone, TogetherTv } from './ScanTogether'
@@ -27,8 +27,14 @@ interface KindViews {
   Phone: ComponentType<PhoneProps>
 }
 
+// Shrunk to fit: the systems list under it leaves less room.
 function MessageTv({ data }: TvProps) {
-  return <p className="tv-say">{data.text}</p>
+  const fit = useFit()
+  return (
+    <div className="tv-round" ref={fit}>
+      <p className="tv-say">{data.text}</p>
+    </div>
+  )
 }
 
 function MessagePhone() {

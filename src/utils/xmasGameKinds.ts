@@ -100,6 +100,8 @@ const scanOrder = (knownTag: (publicId: string) => boolean) =>
             .object({
               tag: tagOf(knownTag),
               label: z.string().trim().min(1).max(100),
+              // Said on the TV as this one's light comes on.
+              rudy: z.string().trim().max(500).optional(),
             })
             .strict()
         )
@@ -202,6 +204,8 @@ const puzzle = (knownTag: (publicId: string) => boolean) =>
               tag: tagOf(knownTag).optional(),
               // What the family sees once it is solved.
               gives: z.string().trim().max(500).optional(),
+              // His reply on the TV's story screen, after what it gives.
+              rudy: z.string().trim().max(500).optional(),
               // Shown one at a time from the Remote.
               hints: z.array(z.string().trim().min(1).max(300)).max(10).optional(),
               system: system.optional(),

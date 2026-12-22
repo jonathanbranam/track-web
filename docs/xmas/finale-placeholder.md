@@ -5,7 +5,7 @@ or a throwaway instance, never production.
 
 ## Load it, or load it again
 
-    EMAIL=preview@example.com PASSWORD=preview npx tsx scripts/xmas-finale/load.mts
+    EMAIL=preview@example.com PASSWORD=preview npx tsx scripts/xmas-finale/load.ts
 
 `--api` gives another server (default `http://localhost:3100`, the preview).
 
@@ -20,7 +20,9 @@ or a throwaway instance, never production.
   everything over" first.
 - It touches no other game, no player and neither switch. New games go to the
   end of the list.
-- The `rudy` and `fade` lines in the draft wait for the story screens (tw-22m3).
+- The `rudy` and `fade` lines in the draft are Rudy's replies on the TV's story
+  screens and his lines as the memory modules come out. What has been shown is
+  in the log on the players' finale page.
 
 ## Play it
 
