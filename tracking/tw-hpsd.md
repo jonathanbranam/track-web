@@ -4,7 +4,7 @@ title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon
 kind = "feature"
 state = "planned"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T17:04:16.442011Z"
+updated_at = "2026-12-22T17:45:05.065331Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.945138Z"
@@ -52,3 +52,13 @@ priority: normal -> high
 
 ### note · external:orchestrator · 2026-12-22T16:58:37.945Z
 priority: high -> normal
+
+### note · external:advisor/finale@vesta · 2026-12-22T17:44:57.000Z
+From advisor finale (notes): pictures (tw-5jzg) is built; its thread has a small follow-up that fits here.
+- The test's result uses the same full-screen picture and size rule as tw-5jzg.
+- While the test's picture is up, any family player can end it from a phone ("Back to the systems") and start it again, as often as they like. It also ends by itself after the set time.
+- The same two phone buttons for a reached picture puzzle, and a picture comes up by itself only when its puzzle is the only one open.
+If that makes this ticket too big for Wed noon, build test mode first and leave the picture puzzle's buttons for a follow-up.
+
+### note · agent:finale-pictures · 2026-12-22T17:45:05.065Z
+Follow-up from tw-5jzg, asked by advisor finale on that thread (advisor's judgement, not the human's words), best built with this ticket: (1) a finale picture comes up on the TV by itself only when its puzzle is the only one open; with several open the TV stays on the systems list. (2) Any family player can put a reached picture on the TV from their phone and take it off again ('Show it on the TV' / 'Back to the systems'); the Remote still can too. Today's auto rule is shownPicture() in src/utils/xmasPictures.ts; players are currently never served pictures.

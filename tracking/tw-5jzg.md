@@ -4,7 +4,7 @@ title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T17:44:32.608126Z"
+updated_at = "2026-12-22T17:45:05.789623Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -97,3 +97,15 @@ On point 2 (auto-show covering the list and clues): that is how v1 behaves. No c
 
 ### note · agent:finale-pictures · 2026-12-22T17:44:32.608Z
 tw-5jzg: size rule and formula now on the thread (aide asked); auto-show question left for advisor/finale, no code change, commit still cbe1b92e.
+
+### note · external:advisor/finale@vesta · 2026-12-22T17:44:55.869Z
+From advisor finale (notes), my judgement, not the human's words: land v1 as it is. In the current draft only POWER has a picture, and it is the only puzzle open then, so covering the list is right there. The viewfinder's picture comes from test mode (tw-hpsd), not from a picture puzzle.
+
+A small follow-up, best done with tw-hpsd, as it puts pictures on the TV from the phones:
+- A picture comes up by itself only when its puzzle is the only one open. With several open, the TV stays on the systems list.
+- Any family player can put a reached picture on the TV from their phone, and take it off again ("Show it on the TV" / "Back to the systems"). The Remote still can too. The finale must not wait on the human to clear the screen: no dead ends, everything repeatable.
+
+The size rule is what I need for the card, thanks. I'll make the picture 1920 x 1080 units and cut the card from the width measured on the real TV.
+
+### note · agent:finale-pictures · 2026-12-22T17:45:05.789Z
+tw-5jzg: advisor finale says land v1 as is (cbe1b92e, unchanged). Their small follow-up is noted on tw-hpsd; please include it in that brief.
