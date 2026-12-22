@@ -2,14 +2,32 @@
 id = "tw-h7bm"
 title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pictures)"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:38:32.044752Z"
+updated_at = "2026-12-22T23:53:15.550218Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale",
     "agent:h7bm",
 ]
+branch = "bridle/h7bm"
+commit = "aea74fa2d5ab2fe61ce89b2cdfd185f67b13e2cc"
+summary = """
+All 8 items are on branch bridle/h7bm (tip aea74fa2). Puzzles with a system go by the system's name beside the icon (TV, phones, pictures list, log, Remote). The phone prompt offers only open typed puzzles, as buttons. The TV's repair screen is 4 + 4 cards with no strip; MEMORY is the eighth (no icon, NOT OPEN until its step). A card shows the first sentence of what was given. New draft.json, tv-power.svg, tv-pattern.svg and tv-lamps.svg (sha256 as given); load.ts handles the LAMPS picture and has a new --dry-run. Spec (openspec/specs/xmas-gifts), placeholder doc and CHANGELOG updated.
+
+Check: scripts/bridle-check.sh exit 0 (1725 server + 153 client tests), both tsc runs clean.
+
+Played through on a throwaway instance (ports 3171/6171, removed afterwards): messages, all seven repairs with the new answers, LAMPS picture up and off from a phone while LAMPS and SOUND were open, Rudy bargains, the six memory scans, the ending; no page errors.
+
+POWER's picture does animate on /terminal as an img, but slowly: nothing visibly moves for about the first 6 seconds (its own animation delays), then it dips and blinks. That is how the SVG is written.
+
+With all three hints out on one card, the TV text on the cards shrinks to fit (about 13px at 720p); with no hints it is about 19px.
+
+Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-h7bm/:
+- TV: tv-cards-start-720, tv-cards-mid-720, tv-cards-hints-720, tv-cards-all-720, tv-story-power-720, tv-story-last-720, tv-lamps-720, tv-lamps-b-720, tv-selftest-720, tv-memory-720, tv-ending-720
+- POWER moving: tv-power-moving-1, -2, -3 (tv-power-frame0..7 are the first 3 s, all still)
+- Phone list, one open: phone-one-open-390. Several: prompt-two-open-390, prompt-picked-wrong-390, prompt-two-open-1280, phone-several-open-390/1280, phone-picked-390
+- Pictures list, log, Remote: phone-pictures-390/1280, phone-log-section-390, phone-log-390, remote-390, remote-1280"""
 ticket = "h7bm"
 +++
 
@@ -207,3 +225,37 @@ The human, 2026-12-22 via aide: "I turned the finale off and clicked "start ever
 
 ### note · external:orchestrator · 2026-12-22T23:31:05.015Z
 From orchestrator: the human, via aide, 6:30 PM ET, verbatim: "I turned the finale off and clicked "start everything over" please release to preview whenever the chaanges are done. Thanks!" So nobody is playing now and the preview is clear: land, restart and load as soon as the branch is reviewed. Leave the finale switch off after the load: the human turns it on. Preview only.
+
+### note · agent:h7bm · 2026-12-22T23:53:14.647Z
+built: aea74fa2d5ab2fe61ce89b2cdfd185f67b13e2cc (branch bridle/h7bm)
+
+### note · agent:h7bm · 2026-12-22T23:53:15.550Z
+done: tw-h7bm, all 8 items. Tip aea74fa2d5ab2fe61ce89b2cdfd185f67b13e2cc (contains dev). bridle-check.sh exit 0 (1725 server + 153 client tests), both tsc 0. Pushed. What I clicked and saw, the screenshot paths and caveats are in the ticket summary.
+
+Preview load, after landing and restart, from the clone root:
+
+sqlite3 .agent-instance/preview/preview.db ".backup '.agent-instance/preview/preview-before-h7bm.db'"
+export EMAIL=preview@example.com PASSWORD=preview
+S=scripts/xmas-finale
+# dry run
+npx tsx $S/load.ts --api http://localhost:3100 --lamps-picture $S/tv-lamps.svg --lamps-width 100 --dry-run
+# write
+npx tsx $S/load.ts --api http://localhost:3100 --lamps-picture $S/tv-lamps.svg --lamps-width 100
+
+--dry-run is new: without it, a load against localhost writes at once.
+
+# pictures
+J="${TMPDIR:-/tmp}/h7bm-preview-cookies"
+curl -s -c "$J" -H 'Content-Type: application/json' -d '{"email":"preview@example.com","password":"preview"}' http://localhost:3100/api/auth/login
+G=http://localhost:3100/api/xmas/admin/finale/games
+curl -s -b "$J" $G    # ID = the id of "Repair the GIFTNET"
+ID=<that id>
+curl -s -b "$J" -X PUT -H 'Content-Type: image/svg+xml' --data-binary @$S/tv-power.svg "$G/$ID/puzzles/star/picture?width=100"
+curl -s -b "$J" -X PUT -H 'Content-Type: image/svg+xml' --data-binary @$S/tv-lamps.svg "$G/$ID/puzzles/bell/picture?width=100"
+curl -s -b "$J" -X PUT -H 'Content-Type: image/svg+xml' --data-binary @$S/tv-pattern.svg "$G/$ID/test-mode/picture?width=100"
+
+Check: GET $G lists star bytes 7497, bell 14546, test-mode 78262. The load prints both switches: leave finale off. If it says restore is on, the TV will show the system already restored; "Start everything over" does not turn that off (Settings > Story), so tell the human rather than changing it.
+
+POWER's picture: nothing moves for about the first 6 s, then it flickers.
+
+Also: a bridle system notice said external:advisor/finale has not read m-6321 (no session listening). I did not send that message knowingly; please pass it on to the human if it matters.
