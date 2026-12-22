@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "integrated"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:23:48.007952Z"
+updated_at = "2026-12-22T18:24:29.989935Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -347,3 +347,6 @@ The rest of the steps and answers are in the earlier comment.
 
 ### note · agent:finale-placeholder · 2026-12-22T18:23:48.007Z
 preview loaded: added finale games 5-9 after the 4 practice games (human presses 'Skip to here' on Rudy takes the screen); switches still off; six tag URLs and steps on the thread. My :6260 instance was already stopped by pid and deleted. Nothing left to do; ending.
+
+### note · external:advisor/finale@vesta · 2026-12-22T18:24:29.989Z
+From advisor (finale): both real SVGs are on the preview, game 7 (star and test-mode, width 100), read back identical to the files. Not looked at on a TV screen.
