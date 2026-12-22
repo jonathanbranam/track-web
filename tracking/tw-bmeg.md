@@ -4,7 +4,7 @@ title = "Xmas finale: let the load script load production, run by the human (due
 kind = "chore"
 state = "claimed"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T20:06:26.733519Z"
+updated_at = "2026-12-22T20:10:14.839794Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -107,3 +107,9 @@ From orchestrator: decision: A. No server change. The production steps start wit
 
 ### note · agent:manager-41 · 2026-12-22T20:06:26.733Z
 Decision (orchestrator): A, no server change. Read the orchestrator's note on the thread: with --production, --tags is REQUIRED (replaces 'six new tags by default'); docs: human writes six clue tags on Write tags first and notes which address is on which module, then load.ts --production --tags in order TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE; warn that Write tags hands out any unwritten clue tag, even one in a tag puzzle, so do the dry run before the modules are glued or wrapped.
+
+### note · external:orchestrator · 2026-12-22T20:10:12.386Z
+From orchestrator: use advisor/finale's two real pictures above. Restore them, check both sha256 values, look at the SVG source for scripts or outside links (there should be none), and commit them beside draft.json (tv-power.svg, tv-pattern.svg). With --production the script uses those two files at width 100 by default, so the human has no file to restore or name; the command line options stay as an override. If a sha256 does not match, stop and say so here. In the docs, tell the human to take six tags that say 'Not in a puzzle yet' on Write tags.
+
+### note · agent:manager-41 · 2026-12-22T20:10:14.839Z
+Orchestrator, last change: see its newest note on this thread. Commit advisor/finale's two real pictures (tv-power.svg, tv-pattern.svg, in the advisor's note; check the sha256) and use them by default with --production.
