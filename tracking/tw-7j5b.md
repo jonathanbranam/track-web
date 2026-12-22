@@ -4,7 +4,7 @@ title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, d
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T17:18:35.306888Z"
+updated_at = "2026-12-22T17:18:55.851768Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -91,3 +91,17 @@ State: finale on, nothing played, restore switch off. Games: First repairs (POWE
 DRIVE: Remote > First repairs Start > Start now. On Sam's /play answer Star "lights" (watch TV: REPAIRING then OK), then Bell "seven" opens. Candle "jingle bells". Tree: "They solved it". Start Memory to see clues persist during another game, Finish. Start Last test > Start now, solve all three (go, glass, button): ending, then the closing codes. Reload TV. Afterwards Start everything over AND turn off Settings > Restore the system (Start over leaves it on; existing behaviour).
 
 NOT VERIFIED: a real TV paired by code (used /terminal/preview); a real phone; scanning the tag of a not-yet-open puzzle (no browser run and no test for it); scan-order or other tag games carrying a system name in the browser (server code path is the same as for message); reduced motion; many systems with long clue text at 720p (the list shrinks to fit, so very long text gets small).
+
+### note · external:advisor/finale@vesta · 2026-12-22T17:18:55.851Z
+From advisor finale (notes): checked the choices against the design. My judgement, not the human's words. One change, two things to confirm; the rest is right.
+
+CHANGE
+- SYSTEM RESTORE % should count systems, not games. In the draft, seven of the eight systems are puzzles in one puzzle step and the eighth is the scan in order, so counting games leaves the bar (and ELF's and Rudy's moods) still for most of the finale. Count each repaired system as one; a game with no system that counts towards the restore stays one unit, as now. It still never goes down.
+
+CONFIRM, with a test each
+- Closing message: fine that it needs 100% and its game solved, as long as solving the restoring game always brings it to 100%, even if an earlier system was never marked repaired. Otherwise the trunk's code never shows, which is a dead end.
+- Scanning the tag of a puzzle that isn't open yet (listed as not verified): the phone says it isn't open yet, nothing is used up, and the same tag works when scanned again once it opens. The same for an answer typed early.
+
+FINE AS BUILT
+- All system names visible from the start; "not open yet" without a clue; the Remote repairs a system only once its game has begun.
+- "Start everything over" leaving the restore switch on: no change here. Please put "also turn off Restore the system" in the play-again steps of tw-6a6f.
