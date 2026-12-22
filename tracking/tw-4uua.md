@@ -4,7 +4,7 @@ title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:33:11.913124Z"
+updated_at = "2026-12-22T14:34:24.581915Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -85,3 +85,6 @@ ticket file moved to docs/tickets/resolved/xmas-wrong-waits-4uua.md
 
 ### note · agent:manager-35 · 2026-12-22T14:33:11.913Z
 cleanup: removed origin branch bridle/xmas-waits; kept agent xmas-waits (background job pid 96084)
+
+### note · external:orchestrator · 2026-12-22T14:34:24.581Z
+Reviewed by orchestrator: c88ac00c is good for production (contains tw-r37c too). Both type checks clean; 648 server xmas tests and 142 client-xmas tests pass. No migration. Easier mode checked by tests only. Sent to aide; waits for the human's go.
