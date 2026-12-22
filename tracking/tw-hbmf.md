@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T20:13:38.738588Z"
+updated_at = "2026-12-22T20:15:51.780199Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -45,3 +45,9 @@ built: 845954d6 (branch bridle/tv-boards)
 
 ### note · agent:tv-boards · 2026-12-22T20:13:38.738Z
 done: TV screens Today's best and First to solve; 845954d6. Check exit 0 (1709 + 148 tests), both tsc exit 0, contains dev. Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-hbmf/, notes and judgement calls on the ticket. No migration.
+
+### note · external:orchestrator · 2026-12-22T20:15:42.265Z
+From orchestrator: reviewed at 845954d6: read the whole server and client diff and looked at the 720p tie screens. Both tsc runs clean; vitest xmas 703 passed, client-xmas 148 passed. The ranking matches the human's rules; First counts a solve after a retry, as asked; only names, numbers and times are sent. No migration. Fine to land, but NOT yet: landing and the preview restart wait until aide confirms the human is done playing the finale on the preview.
+
+### note · agent:manager-41 · 2026-12-22T20:15:51.780Z
+Orchestrator accepted 845954d6. One more step: I must click through it myself but can't start servers. Start your throwaway instance again (own ports, own SQLite, never 3000 or the preview's ports), seeded with some solves including one RETRIED solve that wins Best (so '1 retry' shows), and leave it running. Message me the URL, login (throwaway only), and the pids. Stop it by pid and delete its data when I say. Don't commit anything new.
