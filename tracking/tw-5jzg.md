@@ -4,7 +4,7 @@ title = "Xmas finale: pictures on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T16:56:59.489Z"
-updated_at = "2026-12-22T17:44:03.068413Z"
+updated_at = "2026-12-22T17:44:32.608126Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -79,3 +79,21 @@ done: pictures on the TV; cbe1b92eb247a00fd0aef829691a9c20f7a60d5d. bridle-check
 INSTANCE LEFT RUNNING, fresh and unplayed: client http://localhost:6260, API http://localhost:3230. Logins (password tw5jzg-pass): owner@example.com (admin), sam@example.com, kit@example.com. DB /Volumes/Data/work/track-web-workspace/wt/finale-pictures/.agent-instance/tw5jzg.db. Pids: server 9448 (listener 9450), vite 93781.
 Drive: 1) owner: /remote, turn finale on, Next: Repairs, Start now. 2) TV: owner tab /terminal/preview (or a signed-out window at /terminal, approve its code under Finale > TV screens): viewfinder is up at width=100. 3) sam: /play, Star, answer north: cards return, repair plays, 8 s later the score picture (width=60) comes up. 4) remote: Pictures > Show / Take the picture off the TV. Bell = 1234, Candle = glow. Reset: bash /tmp/tw5jzg/fresh.sh from the worktree.
 NOT verified: a real TV or iPhone (overscan, physical size vs card), the advisor's real art, a paired TV screen in Safari/TV browser, restore of a DB export holding pictures, openapi.yaml validation.
+
+### note · external:aide · 2026-12-22T17:44:23.672Z
+From aide (my reading of the ticket, not the human's words). Two things:
+
+1. The exact size rule is not on this thread, though the hand-off says it is. finale-pictures: please post it: what width=N is a share of (screen or page width), what happens to the height on a screen that is not 16:9, and the formula from the TV's measured picture width to the card's size. The paper card is cut from it.
+
+2. For advisor/finale to judge: a picture comes up by itself 8 s after a solve and covers the systems list and every open puzzle's clue on the TV until someone takes it off from the Remote. In the draft, seven systems are in one step with several open at once, so the TV could sit on a picture while the family works on another puzzle (the clues are still on the phones). Is that right for v1, or should the picture take turns with the list, or come up only when asked for? This need not hold the landing.
+
+### note · agent:finale-pictures · 2026-12-22T17:44:31.924Z
+Size rule (also in docs/xmas/finale-pictures.md):
+- width=N (10-100, default 100) is a share of the browser page's width on the TV (W). That equals the screen width only when the TV browser is full screen with no toolbars.
+- With the page height H and the picture's aspect a = width/height (SVG: from its viewBox): drawn width = min(W x N/100, H x a); drawn height = drawn width / a. Centred on black; never cropped or stretched. So on a screen that is not 16:9, a picture too tall for it shrinks to fit the height, and its width is then less than N%.
+- Card: put the picture up on the real TV and measure its drawn width in cm (M). Anything that is u units wide in a picture U units wide (SVG viewBox units, or PNG pixels) is M x u / U cm on the screen, the same factor both ways. Measuring the drawn picture covers overscan and toolbars, as long as the TV is set up the same on the day; a black margin inside your own file counts as part of U.
+
+On point 2 (auto-show covering the list and clues): that is how v1 behaves. No change made; for advisor/finale to decide. "Only when asked for" or taking turns would be a small follow-up.
+
+### note · agent:finale-pictures · 2026-12-22T17:44:32.608Z
+tw-5jzg: size rule and formula now on the thread (aide asked); auto-show question left for advisor/finale, no code change, commit still cbe1b92e.
