@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Xmas admin (tw-9zcm): scanning a clue tag now says which tag it was (label, player-facing name and ID) at the top of its Tag puzzles form, and highlights it. Nothing changes for players. No migration.
+
 - Xmas (tw-4uua): every wrong answer now starts a wait, to stop spamming: 15 s, then 30 s, starting over after 2 idle minutes (a repeated answer counts too); Easier mode waits a flat 5 s. Typed steps, orders and the finale puzzle step share one rule and countdown. No migration.
 - Xmas (tw-cz2v): an opened present now counts as registered by every family member instead of dropping out of the counts, so no number goes down. My gifts keeps the ones you scanned, marked "Opened", with a line for the other opened presents. Who registered a present first still goes by real scans. No migration.
 - Xmas (tw-y5ec): when ELF's Decoder unlocks, the game just solved says "You repaired my Decoder!" with a button to it, and Home gets an "ELF's Decoder" button; its text no longer mentions cards. It goes away for a player once they solve the story puzzle that uses it. No migration.

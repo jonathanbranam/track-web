@@ -54,7 +54,7 @@ export default function TagPuzzlesPage() {
   }
   const puzzle = puzzles.find((p) => String(p.id) === editing)
   if (editing === 'new' || puzzle) {
-    return <PuzzleForm key={editing} puzzle={puzzle} options={options} add={params.get('add')} onDone={done} />
+    return <PuzzleForm key={editing} puzzle={puzzle} options={options} add={params.get('add')} scanned={params.get('scanned')} onDone={done} />
   }
 
   return (
@@ -90,7 +90,7 @@ export default function TagPuzzlesPage() {
   )
 }
 
-function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; options: Options; add: string | null; onDone: () => void }) {
+function PuzzleForm({ puzzle, options, add, scanned, onDone }: { puzzle?: TagPuzzle; options: Options; add: string | null; scanned: string | null; onDone: () => void }) {
   const [form, setForm] = useState<TagPuzzleInput>(() => {
     const saved = puzzle ? toForm(puzzle) : { name: '', launchAt: '', tooEarly: null, opensAfter: null, ordered: false, tags: [] }
     return add && !saved.tags.some((t) => t.publicId === add) ? { ...saved, tags: [...saved.tags, newTag(add)] } : saved
@@ -151,6 +151,9 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
     })
   }
 
+  // As saved: what is on the paper does not change while the form is edited.
+  const found = puzzle?.tags.find((t) => t.publicId === scanned)
+
   const remove = () => {
     if (!puzzle || !window.confirm(`Delete "${puzzle.name}"?\n\nIts messages and who opened it are lost. The tags stay, blank.`)) return
     run(async () => {
@@ -161,6 +164,12 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
 
   return (
     <form className="p-4 flex flex-col gap-3 max-w-md mx-auto" onSubmit={save}>
+      {found && (
+        <p role="status" className="rounded-xl border-2 border-yellow-300 bg-gray-800 p-3 break-words">
+          You scanned: <strong>{found.label || '(no label)'}{puzzle?.ordered && found.name ? ` (${found.name})` : ''}</strong>
+          <span className="block font-mono text-sm text-gray-400">{found.publicId}</span>
+        </p>
+      )}
       <label>
         Your name for it (players never see this)
         <input className={input} required maxLength={100} value={form.name} onChange={(e) => set({ name: e.target.value })} />
@@ -229,7 +238,7 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
       {form.tags.map((tag) => {
         const saved = puzzle?.tags.find((t) => t.publicId === tag.publicId)
         return (
-          <fieldset key={tag.publicId} className="rounded-xl border border-gray-600 p-3 flex flex-col gap-2">
+          <fieldset key={tag.publicId} className={`rounded-xl border p-3 flex flex-col gap-2 ${tag.publicId === found?.publicId ? 'border-2 border-yellow-300' : 'border-gray-600'}`}>
             <legend className="px-1 font-mono">{tag.publicId}{saved?.written ? ' (written)' : ''}</legend>
             <div className="flex items-center gap-2">
               <span className="mr-auto min-w-0 break-all font-mono text-sm select-all">{clueUrl(tag.publicId)}</span>
