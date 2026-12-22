@@ -2,11 +2,14 @@
 id = "tw-r37c"
 title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T11:09:12.743630Z"
+updated_at = "2026-12-22T11:10:25.764591Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:order-banner",
+]
 priority = "high"
 priority_at = "2026-12-22T11:02:54.484903Z"
 ticket = "r37c"
