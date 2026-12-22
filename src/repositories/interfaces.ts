@@ -1582,6 +1582,11 @@ export interface IXmasRepository {
   readonly tags: IXmasTagRepository
   /** New clue tag IDs, distinct from every gift tag ID, box ID and clue tag ID. */
   createClueTag(): string
+  /**
+   * Gift or clue tags with IDs the admin chose (lower case). All or none: the
+   * result names each one that can't be made, and is empty when all were.
+   */
+  createChosenTags(kind: 'gift' | 'clue', ids: string[]): { id: string; heldBy: string }[]
   /** The next clue tag to write: the oldest unwritten, or a new one. */
   nextUnwrittenClueTag(): string
   readonly finale: IXmasFinaleRepository

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { adminApi, type ClueTag, type PuzzleTagInput, type TagPuzzle, type TagPuzzleInput } from './api'
 import { copyText } from './copyText'
 import { formatScanTime, IN_APP, parseClueInput, tagCopyText } from './logic'
+import OwnIds from './OwnIds'
 
 const input = 'w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2'
 const clueUrl = (publicId: string) => `https://xmas.branam.us/c/${publicId}`
@@ -95,6 +96,7 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
     return add && !saved.tags.some((t) => t.publicId === add) ? { ...saved, tags: [...saved.tags, newTag(add)] } : saved
   })
   const [typed, setTyped] = useState('')
+  const [own, setOwn] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -119,6 +121,14 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
   }
 
   const getNew = () => run(async () => addTag((await adminApi.newClueTag()).publicId))
+
+  const makeOwn = (ids: string[]) =>
+    run(async () => {
+      // They are new, so none is in the set already.
+      const made = (await adminApi.createClueTags(ids)).tags
+      setForm((f) => ({ ...f, tags: [...f.tags, ...made.map((t) => newTag(t.publicId))] }))
+      setOwn('')
+    })
 
   const addTyped = () => {
     const publicId = parseClueInput(typed)
@@ -275,6 +285,7 @@ function PuzzleForm({ puzzle, options, add, onDone }: { puzzle?: TagPuzzle; opti
       <button type="button" className="py-3 rounded-xl bg-violet-600 font-semibold disabled:opacity-50" disabled={busy} onClick={getNew}>
         Get a new ID
       </button>
+      <OwnIds value={own} busy={busy} onChange={setOwn} onMake={makeOwn} />
       <div className="flex gap-2">
         <input
           className="min-w-0 flex-1 rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 font-mono"

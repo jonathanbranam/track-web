@@ -30,3 +30,18 @@ export function generateXmasId(
   }
   throw new Error('Could not generate a free ID')
 }
+
+// An ID the admin chose. Stored in lower case, like the app's own.
+export const XMAS_CHOSEN_ID = /^[a-z0-9-]{2,20}$/
+export const XMAS_CHOSEN_MAX = 200
+
+/** The chosen IDs trimmed and lower-cased, or why the list can't be taken. */
+export function cleanChosenIds(typed: string[]): { ids: string[] } | { error: string } {
+  if (typed.length < 1 || typed.length > XMAS_CHOSEN_MAX) return { error: `Give 1 to ${XMAS_CHOSEN_MAX} IDs` }
+  const ids = typed.map((id) => id.trim().toLowerCase())
+  const bad = typed.filter((_, i) => !XMAS_CHOSEN_ID.test(ids[i]))
+  if (bad.length) {
+    return { error: `Not an ID: ${bad.map((id) => `"${id}"`).join(', ')}. Use 2 to 20 letters, digits and dashes` }
+  }
+  return { ids }
+}

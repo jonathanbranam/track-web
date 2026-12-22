@@ -181,6 +181,24 @@ export class SqliteXmasRepository implements IXmasRepository {
     })()
   }
 
+  createChosenTags(kind: 'gift' | 'clue', ids: string[]): { id: string; heldBy: string }[] {
+    return this.db.transaction(() => {
+      const holder = this.db.prepare(
+        `SELECT 'a gift tag' FROM xmas_tags WHERE lower(public_id) = @id
+          UNION ALL SELECT 'a clue tag' FROM xmas_clue_tags WHERE lower(public_id) = @id
+          UNION ALL SELECT 'a box ID' FROM xmas_gifts WHERE lower(box_id) = @id`
+      ).pluck()
+      const taken = [...new Set(ids)].flatMap((id) => {
+        const heldBy = (holder.get({ id }) as string | undefined) ?? (ids.indexOf(id) !== ids.lastIndexOf(id) ? 'listed twice' : null)
+        return heldBy ? [{ id, heldBy }] : []
+      })
+      if (taken.length) return taken
+      const insert = this.db.prepare(`INSERT INTO ${kind === 'gift' ? 'xmas_tags' : 'xmas_clue_tags'} (public_id) VALUES (?)`)
+      for (const id of ids) insert.run(id)
+      return []
+    })()
+  }
+
   nextUnwrittenClueTag(): string {
     return this.db.transaction(() => this.tags.listTags().find((t) => !t.written && !this.finale.usesTag(t.publicId))?.publicId ?? this.createClueTag())()
   }

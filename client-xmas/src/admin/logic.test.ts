@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { parseClueInput, retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary, boxLabel, openAfterChoices } from './logic'
+import { parseClueInput, splitIds, retryQuietly, ALL_GIFTS, NOT_UNDER_TREE, filterByStatus, parseImport, pickOrder, statusLabel, statusPillClass, STATUSES, tagCopyText, blankTags, deleteBlankWarning, deleteWarning, familyNames, familyProblem, filterGifts, editDistance, typoLimit, normalizeText, formatScanTime, giftChanges, giftsByRetired, isAdmin, NO_RECIPIENT, paperOptions, parseTagInput, personChoices, pickedPaper, retireWarning, retiredParam, statusParam, urlCsv, urlText, importSummary, boxLabel, openAfterChoices } from './logic'
 import type { Gift } from './api'
 
 const tags = [
@@ -320,5 +320,18 @@ describe('parseClueInput', () => {
     expect(parseClueInput('https://xmas.branam.us/c/djxa')).toBe('djxa')
     expect(parseClueInput('xmas.branam.us/c/djxa')).toBe('djxa')
     expect(parseClueInput('https://xmas.branam.us/g/djxa')).toBeNull()
+  })
+})
+
+describe('chosen IDs', () => {
+  it('reads an ID with a dash, bare or as its link', () => {
+    for (const typed of ['Rudy-Star-1', 'https://xmas.branam.us/g/RUDY-STAR-1/']) expect(parseTagInput(typed)).toBe('rudy-star-1')
+    for (const typed of ['rudy-star-1', 'xmas.branam.us/c/Rudy-Star-1']) expect(parseClueInput(typed)).toBe('rudy-star-1')
+    expect(parseTagInput('rudy_star')).toBeNull()
+  })
+
+  it('splits typed IDs at lines, spaces and commas', () => {
+    expect(splitIds(' star-1, star2\nstar3 ,\n\n')).toEqual(['star-1', 'star2', 'star3'])
+    expect(splitIds('  ')).toEqual([])
   })
 })

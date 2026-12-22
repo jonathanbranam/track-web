@@ -10,6 +10,7 @@ import type { AppEnv } from '../types'
 import { xmasNow } from '../utils/xmasClock'
 import { clueState, everyonePlayers, type ClueWorld } from '../utils/xmasGame'
 import { isTagPuzzleOpen, tagMessage, TOO_EARLY } from '../utils/xmasTags'
+import { createChosen } from './xmasChosenIds'
 import { receivedClues } from './xmasClueList'
 import { makesLoop, requirementOptions, solvedCheck } from './xmasOpensAfter'
 import { foundIds, isOrderSolved, solvedMessage } from './xmasTagOrder'
@@ -48,6 +49,9 @@ const puzzleSchema = z.object({
     .max(50)
     .default([]),
 })
+
+// Strict, so that a `count` sent along is refused.
+const chosenClueSchema = z.object({ ids: z.array(z.string()).optional() }).strict()
 
 type PuzzleBody = z.infer<typeof puzzleSchema>
 
@@ -209,7 +213,23 @@ export function addXmasTagRoutes(
     return c.json({ tags: tags.listTags().map((t) => describe(t, puzzles)) })
   })
 
-  router.post('/admin/clue-tags', (c) => c.json(oneTag(xmasRepo.createClueTag()), 201))
+  // With no body, one new ID. With `ids`, tags with the admin's own.
+  router.post('/admin/clue-tags', async (c) => {
+    const text = await c.req.text()
+    let body: unknown
+    try {
+      body = text.trim() ? JSON.parse(text) : {}
+    } catch {
+      return c.json({ error: 'Invalid JSON' }, 422)
+    }
+    const parsed = chosenClueSchema.safeParse(body)
+    if (!parsed.success) return c.json({ error: 'Send { "ids": [...] } or no body' }, 422)
+    if (!parsed.data.ids) return c.json(oneTag(xmasRepo.createClueTag()), 201)
+    const made = createChosen(c, xmasRepo, 'clue', parsed.data.ids)
+    if (made instanceof Response) return made
+    const puzzles = tags.listPuzzles()
+    return c.json({ tags: made.map((id) => describe(tags.getTag(id)!, puzzles)) }, 201)
+  })
 
   router.post('/admin/clue-tags/next-unwritten', (c) => c.json(oneTag(xmasRepo.nextUnwrittenClueTag())))
 

@@ -377,6 +377,7 @@ export const adminApi = {
   unmarkSolved: (id: number, userId: number) => request<Mysteries>(`/mysteries/${id}/solved/${userId}`, 'DELETE'),
   clueTags: () => request<{ tags: ClueTag[] }>('/clue-tags'),
   newClueTag: () => request<ClueTag>('/clue-tags', 'POST'),
+  createClueTags: (ids: string[]) => request<{ tags: ClueTag[] }>('/clue-tags', 'POST', { ids }),
   clueTagById: (publicId: string) => request<ClueTag>(`/clue-tags/${encodeURIComponent(publicId)}`),
   nextUnwrittenClueTag: () => request<ClueTag>('/clue-tags/next-unwritten', 'POST'),
   markClueTagWritten: (publicId: string) => request<{ ok: boolean }>(`/clue-tags/${encodeURIComponent(publicId)}/written`, 'POST'),
@@ -445,6 +446,7 @@ export const adminApi = {
   saveCalendar: (start: string) => request<{ start: string }>('/calendar', 'PUT', { start }),
   tags: () => request<{ tags: Tag[] }>('/tags'),
   createTags: (count: number) => request<{ tags: Tag[] }>('/tags', 'POST', { count }),
+  createChosenTags: (ids: string[]) => request<{ tags: Tag[] }>('/tags', 'POST', { ids }),
   tag: (publicId: string) =>
     request<{ publicId: string; retired: boolean; game?: boolean; gift: Gift | null; place?: { clueId: number; label: string } }>(`/tags/${encodeURIComponent(publicId)}`),
   deleteTag: (publicId: string) =>

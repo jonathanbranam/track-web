@@ -14,11 +14,22 @@ A date on the xmas site SHALL begin at 6 AM by the US Eastern clock and run to 5
 - **THEN** the site is still on 2026-12-19, and the 2026-12-20 puzzles are closed until 6:00
 
 ### Requirement: App-owned public and box IDs
-The system SHALL generate every ID at random and store it. A **public ID** goes in a tag's URL; a **box ID** is written on the gift by hand. IDs SHALL be 4 characters from `abcdefghjkmnprstvwxyz348`, and every new ID SHALL differ from every existing public and box ID in at least 2 positions. Matching SHALL be case-insensitive, and box IDs SHALL be presented in capitals.
+A **public ID** goes in a tag's URL; a **box ID** is written on the gift by hand. The system SHALL generate every box ID, and every public ID the admin has not chosen (see "Chosen tag IDs"), at random and store it. Generated IDs SHALL be 4 characters from `abcdefghjkmnprstvwxyz348`, and every generated ID SHALL differ from every existing ID, chosen ones included, in at least 2 positions. Matching SHALL be case-insensitive, and box IDs SHALL be presented in capitals.
 
 #### Scenario: One wrong character finds nothing
 - **WHEN** the admin looks up a box ID with one character wrong
 - **THEN** the server responds 404 and returns no other gift
+
+### Requirement: Chosen tag IDs
+The admin (session or API token) SHALL be able to make gift tags and clue tags with IDs of their own: `{ "ids": [...] }` to `/api/xmas/admin/tags` (instead of `count`; both together are 422) or `/api/xmas/admin/clue-tags`, 1 to 200 of them. An ID is 2 to 20 letters a-z, digits and dashes, trimmed and stored in lower case, and matched ignoring case everywhere; any other is 422, naming the bad IDs. An ID already a gift tag's (retired ones too), a clue tag's or a box ID, or listed twice in the request, is 409, naming each and what has it. Only an exact match is taken: the two-positions rule does not apply to chosen IDs. The list is all or nothing. A chosen tag is afterwards an ordinary tag. The Tags page ("+ Add gift tags") and the tag puzzle form SHALL offer a box "Or type your own IDs" (separated by lines, spaces or commas) with "Make these tags"; a clue tag made there joins the puzzle being edited. An error shows the server's message and keeps what was typed.
+
+#### Scenario: A taken ID makes none
+- **WHEN** the admin posts `ids` `["star2", "STAR1"]` and `star1` is a clue tag
+- **THEN** the server responds 409 naming `star1` as a clue tag, and `star2` is not made
+
+#### Scenario: A dashed ID in capitals
+- **WHEN** a gift tag `rudy-star-1` is made and `/g/RUDY-STAR-1` is opened
+- **THEN** it is that tag
 
 ### Requirement: Admin-only tag batches and tag URLs
 The admin (user 1) SHALL be able to generate a batch of public IDs (default 80, at most 200) and list all of them with their tag URLs `https://xmas.branam.us/g/<publicId>`, whether each is assigned and whether it is retired.
@@ -915,7 +926,7 @@ The page of a clue tag whose tag puzzle is that story puzzle's solution SHALL, a
 - **THEN** every player has the clue with its box ID, open pages show it within seconds, and those who have not viewed it get the new-clue box
 
 ### Requirement: Clue tags
-A clue tag is a second kind of tag, for things that are not presents, with the URL `https://xmas.branam.us/c/<id>`; `/g/` is for gift tags. Its ID is app-made, with the length and letters of a gift tag ID, and differs in at least 2 positions from every gift tag ID, box ID and other clue tag ID, so no ID is ever both. `/g/<clue tag id>` and `/c/<gift tag id>` SHALL answer as an unknown ID. The Write tags page SHALL also write clue tags (next unwritten ID, Copy, Written), apart from gift tags, and a clue tag is never offered for a present. The admin MAY type or paste only an ID the app made. Place clues already on a `/g/` tag keep working; the admin screens no longer put a new one on a gift tag (the API still can).
+A clue tag is a second kind of tag, for things that are not presents, with the URL `https://xmas.branam.us/c/<id>`; `/g/` is for gift tags. Its ID is chosen by the admin (see "Chosen tag IDs") or app-made, with the length and letters of a generated gift tag ID, differing in at least 2 positions from every gift tag ID, box ID and other clue tag ID, so no ID is ever both. `/g/<clue tag id>` and `/c/<gift tag id>` SHALL answer as an unknown ID. The Write tags page SHALL also write clue tags (next unwritten ID, Copy, Written), apart from gift tags, and a clue tag is never offered for a present. The admin MAY type or paste only an ID the app made. Place clues already on a `/g/` tag keep working; the admin screens no longer put a new one on a gift tag (the API still can).
 
 #### Scenario: Wrong prefix
 - **WHEN** a clue tag's ID is opened under `/g/`, or a gift tag's under `/c/`

@@ -28,6 +28,7 @@ import { addXmasCalendarRoutes } from './xmasCalendar'
 import { addXmasDecoderRoutes } from './xmasDecoder'
 import { addXmasTerminalRoutes } from './xmasTerminal'
 import { addXmasTagRoutes } from './xmasTags'
+import { createChosen } from './xmasChosenIds'
 import { addXmasTagOrderRoutes } from './xmasTagOrder'
 import { addXmasMysteryRoutes } from './xmasMysteries'
 import { addXmasFinaleRoutes } from './xmasFinale'
@@ -46,7 +47,10 @@ const paperSchema = z.string().trim().max(100).nullable().optional()
 
 const noGiftToOpenAfter = (id: number) => `No such gift to open after: ${id}`
 
-const createTagsSchema = z.object({ count: z.number().int().min(1).max(200).default(80) })
+// Either a number of new IDs (80 if neither is given) or the admin's own.
+const createTagsSchema = z
+  .object({ count: z.number().int().min(1).max(200).optional(), ids: z.array(z.string()).optional() })
+  .refine((body) => body.count === undefined || body.ids === undefined, 'Give count or ids, not both')
 const notesSchema = z.string().trim().max(2000).nullable().optional()
 const statusSchema = z.enum(XMAS_STATUSES).optional()
 const giftFields = {
@@ -384,7 +388,15 @@ export function createXmasRouter(
   )
 
   router.post('/admin/tags', validate(createTagsSchema), (c) => {
-    const created = xmasRepo.createTags(c.req.valid('json').count)
+    const { count = 80, ids } = c.req.valid('json')
+    let created: string[]
+    if (ids) {
+      const chosen = createChosen(c, xmasRepo, 'gift', ids)
+      if (chosen instanceof Response) return chosen
+      created = chosen
+    } else {
+      created = xmasRepo.createTags(count)
+    }
     return c.json({ tags: created.map((publicId) => ({ publicId, assigned: false, place: false, written: false, retired: false, game: false, url: tagUrl(publicId) })) }, 201)
   })
 

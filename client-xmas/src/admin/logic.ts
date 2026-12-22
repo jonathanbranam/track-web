@@ -185,8 +185,8 @@ export function pickedPaper(papers: string[], typed: string): string {
   return papers.find((p) => p.toLowerCase() === key) ?? ''
 }
 
-const TAG_LINK = /^https:\/\/xmas\.branam\.us\/g\/([a-z0-9]+)\/?$/
-const BARE_TAG_ID = /^[a-z0-9]+$/
+const TAG_LINK = /^https:\/\/xmas\.branam\.us\/g\/([a-z0-9-]+)\/?$/
+const BARE_TAG_ID = /^[a-z0-9-]+$/
 
 /**
  * The public ID of a tag typed by hand: a bare ID or a full https://xmas.branam.us/g/<id>
@@ -331,10 +331,13 @@ export async function retryQuietly(fn: () => Promise<unknown>, delays: number[] 
   }
 }
 
-const CLUE_LINK = /^(?:https:\/\/)?xmas\.branam\.us\/c\/([a-z0-9]+)\/?$/
+const CLUE_LINK = /^(?:https:\/\/)?xmas\.branam\.us\/c\/([a-z0-9-]+)\/?$/
 
 /** A clue ID typed or pasted: bare, or its /c/ link. Null when it is neither. */
 export function parseClueInput(input: string): string | null {
   const text = input.trim().toLowerCase()
   return CLUE_LINK.exec(text)?.[1] ?? (BARE_TAG_ID.test(text) ? text : null)
 }
+
+/** The IDs typed into an "own IDs" box: one per line, or set apart by spaces or commas. */
+export const splitIds = (typed: string): string[] => typed.split(/[\s,]+/).filter(Boolean)

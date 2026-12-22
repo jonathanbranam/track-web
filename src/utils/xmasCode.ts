@@ -4,7 +4,7 @@
  */
 export function parseXmasCode(text: string): string | null {
   const typed = text.replace(/\s/g, '').toLowerCase()
-  const address = /\/[gc]\/([a-z0-9]+)\/?(?:[?#].*)?$/.exec(typed)
+  const address = /\/[gc]\/([a-z0-9-]+)\/?(?:[?#].*)?$/.exec(typed)
   if (address) return address[1]
-  return /^[a-z0-9]{1,20}$/.test(typed) ? typed : null
+  return /^[a-z0-9-]{1,20}$/.test(typed) ? typed : null
 }

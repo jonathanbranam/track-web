@@ -4,6 +4,7 @@ import { confirmDeleteTag } from './deleteTag'
 import { blankTags, deleteBlankWarning, urlCsv, urlText } from './logic'
 import TagList from './TagList'
 import FormToggle from './FormToggle'
+import OwnIds from './OwnIds'
 
 function download(name: string, type: string, content: string) {
   const href = URL.createObjectURL(new Blob([content], { type }))
@@ -20,6 +21,7 @@ export default function TagsPage() {
   // IDs of the batch just generated, so a deleted or retired tag drops out of it.
   const [batch, setBatch] = useState<string[]>()
   const [count, setCount] = useState('80')
+  const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -30,12 +32,13 @@ export default function TagsPage() {
   }, [])
 
   const [genOpen, setGenOpen] = useState(false)
-  const generate = async (e: React.FormEvent) => {
-    e.preventDefault()
+  // A new batch, generated or typed: it is listed, and the form closes.
+  const addBatch = async (create: () => Promise<{ tags: Tag[] }>) => {
     setBusy(true)
     setMessage('')
     try {
-      setBatch((await adminApi.createTags(Number(count))).tags.map((t) => t.publicId))
+      setBatch((await create()).tags.map((t) => t.publicId))
+      setTyped('')
       await load()
       setGenOpen(false)
     } catch (err) {
@@ -43,6 +46,10 @@ export default function TagsPage() {
     } finally {
       setBusy(false)
     }
+  }
+  const generate = (e: React.FormEvent) => {
+    e.preventDefault()
+    addBatch(() => adminApi.createTags(Number(count)))
   }
 
   // One change at a time; the list is reloaded afterwards, also after a failure.
@@ -121,6 +128,7 @@ export default function TagsPage() {
           Generate tag IDs
         </button>
       </form>
+      <OwnIds value={typed} busy={busy} onChange={setTyped} onMake={(ids) => addBatch(() => adminApi.createChosenTags(ids))} />
       </FormToggle>
       {tags && (
         <p className="text-gray-400">
