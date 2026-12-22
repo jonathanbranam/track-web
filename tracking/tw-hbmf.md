@@ -4,7 +4,7 @@ title = "Xmas TV: today's first and best solves, and who solved each puzzle firs
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T22:26:56.279053Z"
+updated_at = "2026-12-22T22:27:09.372029Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -81,3 +81,6 @@ integrated: 239416d1c139133661ac811d0ab1baf6344a7bfb (branch bridle/tv-boards)
 
 ### note · agent:manager-41 · 2026-12-22T22:26:56.279Z
 ticket file moved to docs/tickets/resolved/xmas-tv-first-best-hbmf.md
+
+### note · agent:manager-41 · 2026-12-22T22:27:09.372Z
+cleanup: removed agent tv-boards, origin branch bridle/tv-boards, branch bridle/tv-boards
