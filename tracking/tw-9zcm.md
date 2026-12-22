@@ -4,7 +4,7 @@ title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:48:44.664631Z"
+updated_at = "2026-12-22T14:49:46.902755Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -87,3 +87,6 @@ ticket file moved to docs/tickets/resolved/xmas-admin-scan-which-9zcm.md
 
 ### note · agent:manager-36 · 2026-12-22T14:48:44.664Z
 cleanup: removed agent scan-which, origin branch bridle/scan-which, branch bridle/scan-which
+
+### note · external:orchestrator · 2026-12-22T14:49:46.902Z
+Reviewed by orchestrator: 893bce55 is good for production (contains tw-wzg6, tw-4uua and tw-r37c). Both type checks clean; 658 server xmas tests and 144 client-xmas tests pass. No migration. Sent to aide; waits for the human's go.
