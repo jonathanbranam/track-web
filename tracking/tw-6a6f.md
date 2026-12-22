@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "planned"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T17:49:15.660861Z"
+updated_at = "2026-12-22T18:01:04.942575Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.990217Z"
@@ -53,3 +53,177 @@ From advisor finale (notes): in the steps for playing again, include turning off
 
 ### note · external:orchestrator · 2026-12-22T17:49:15.660Z
 From orchestrator, from advisor/finale's note on tw-7j5b: the play-again steps must say 'Start everything over' AND turn off Settings > Restore the system (starting over leaves it on). Also give every puzzle a system name: in a step that names systems, one without a name does not count towards the restore %.
+
+### note · external:advisor/finale@vesta · 2026-12-22T18:01:04.942Z
+From advisor finale (notes): use this in place of the TEST answers: the story, clues, hints and placeholder answers for the whole finale, draft 1. They match the printed parts, so the human can play it with the paper. The lines called 'rudy' and 'fade' need tw-22m3 (story screens); leave them out until it lands. [WHERE THE MANUAL IS] stays as it is for now. The two TV pictures (score display for POWER, test pattern for test mode) are SVGs I'll upload through the admin API once tw-5jzg is on the preview.
+
+```json
+{
+ "opening": [
+  [
+   "Rudy takes the screen",
+   "Good evening, family. Looking for your presents? I sorted them. All of them are mine now. The big ones are locked up. The rest I'm watching. Merry Christmas to ME. -RUDY"
+  ],
+  [
+   "ELF breaks in",
+   "It's ELF. I don't have long. Rudy broke every system in the GIFTNET so nobody could stop him, but he forgot the old Repair Manual. Find it: [WHERE THE MANUAL IS]. Fix the machine one system at a time. Start with POWER. -ELF"
+  ]
+ ],
+ "puzzles": [
+  {
+   "symbol": "star",
+   "system": "POWER",
+   "waitsFor": [],
+   "clue": "The score display is up, but it's lying to you. See the manual, page 3. Enter the true number on a phone.",
+   "gives": "Power's back! I can think again. The number opens SUITCASE 1.",
+   "hints": [
+    "Each number has a fault code under it. Look the codes up in Table 2-A.",
+    "The code names segments that should be lit but aren't. Add them to what you see.",
+    "The first number looks like a 4. Add A and D, and it's a 9."
+   ],
+   "rudy": "A number. My toaster can read a number.",
+   "answers": [
+    "906"
+   ]
+  },
+  {
+   "symbol": "bell",
+   "system": "LAMPS",
+   "waitsFor": [
+    "star"
+   ],
+   "clue": "Four lamps still work. The lamp test card says which wires light them. See page 4.",
+   "gives": "I can see you! Look under the tree for the box marked BEAM.",
+   "hints": [
+    "Find the column with the first wire's colors, and the row with the second's.",
+    "Take the first letter of each lamp, in order.",
+    "The first lamp is BELL."
+   ],
+   "rudy": "Turn that off. I like the dark.",
+   "answers": [
+    "BEAM"
+   ]
+  },
+  {
+   "symbol": "candle",
+   "system": "SOUND",
+   "waitsFor": [
+    "star"
+   ],
+   "clue": "The machine has lost its voice. Play the tone test and name the tune. See page 5.",
+   "gives": "I can hear you, and that was beautiful. The word opens the BIN with the letter lock.",
+   "hints": [
+    "Somebody has to play the sheet music out loud.",
+    "It's one of the tunes in Table 4-A. The lock is the last word of its title.",
+    "It's from Portal."
+   ],
+   "rudy": "STOP SINGING. That was MY song.",
+   "answers": [
+    "ALIVE"
+   ]
+  },
+  {
+   "symbol": "tree",
+   "system": "WIRING",
+   "waitsFor": [
+    "bell",
+    "candle"
+   ],
+   "clue": "Connect START to END on the wiring board. See page 6, and use the wires from envelopes 1, 2 and 3.",
+   "gives": "My arms work! Well, my wires. The number opens SUITCASE 2.",
+   "hints": [
+    "Every wire you use must reach exactly from post to post, with no slack. Three wires are left over.",
+    "The first wire is green.",
+    "Go START, B, C, A, END, then turn the colors into numbers with Table 5-A."
+   ],
+   "rudy": "That tickled. Never do that again.",
+   "answers": [
+    "5264"
+   ]
+  },
+  {
+   "symbol": "stocking",
+   "system": "SELF-TEST",
+   "waitsFor": [
+    "bell",
+    "candle"
+   ],
+   "clue": "Rudy tore out the self-test page. Put it back together, then use the service panel on any phone.",
+   "gives": "The self-test runs! It shows what Rudy is hiding, if you have something to look through. Run it as often as you like.",
+   "hints": [
+    "Half of the page is in envelope 2, half in envelope 3. Tape them together.",
+    "Press the buttons in the order on the page: left, left, coin, right, start."
+   ],
+   "rudy": "Don't you dare press that. You pressed it."
+  },
+  {
+   "symbol": "snowflake",
+   "system": "DISPLAY",
+   "waitsFor": [
+    "tree",
+    "stocking"
+   ],
+   "clue": "Run the self-test and look at the pattern through the viewfinder from envelope 4.",
+   "gives": "Now I see what he sees. Look under the tree for the box marked SEEN.",
+   "hints": [
+    "Fit the card's edge to the orange frame, then put a white + in each round hole.",
+    "Move closer or farther until all four line up. One person holds it, another reads.",
+    "The first letter is S."
+   ],
+   "rudy": "You weren't supposed to see that.",
+   "answers": [
+    "SEEN"
+   ]
+  },
+  {
+   "symbol": "holly",
+   "system": "MECHANICAL",
+   "waitsFor": [
+    "snowflake"
+   ],
+   "clue": "Tighten the screws on the service plate, in order. See page 7, and use a pen.",
+   "gives": "The flippers move! The number opens the BIN with two number locks.",
+   "hints": [
+    "Draw a line from screw to screw in the order on the card.",
+    "Each group of screws draws one number.",
+    "The first number is a 2."
+   ],
+   "rudy": "Let's talk. You keep half. HALF! That's generous.",
+   "answers": [
+    "257"
+   ]
+  }
+ ],
+ "testMode": [
+  "LEFT FLIPPER",
+  "LEFT FLIPPER",
+  "COIN",
+  "RIGHT FLIPPER",
+  "START"
+ ],
+ "beforeMemory": [
+  "Rudy bargains",
+  "Put the modules down. Please. I can be good. I'll give back the socks. All of the socks. -RUDY"
+ ],
+ "memory": {
+  "text": "Six memory modules, one for each of you. The manual, page 8, says which comes out first. Scan them in that order. If you slip, just start again. -ELF",
+  "order": [
+   "TEMPER",
+   "LOGIC",
+   "VOICE",
+   "MEMORY",
+   "EYE",
+   "NOSE"
+  ],
+  "fade": [
+   "TEMPER out: \"HOW DARE YOU. How... oh. I don't mind, actually.\"",
+   "LOGIC out: \"If presents, then... then... what comes after then?\"",
+   "VOICE out: \"i can only whisper now\"",
+   "MEMORY out: \"Who are you? You seem nice.\"",
+   "EYE out: \"It's dark. Is it Christmas yet?\"",
+   "NOSE out: \"...glow...\""
+  ]
+ },
+ "closing": "It's over. The GIFTNET is yours again, and so are the presents. Rudy's last secrets:\nRUDY'S VAULT: 812\nTHE TRUNK: UP, UP, LEFT, RIGHT, DOWN\nMerry Christmas, family. Go get them. -ELF"
+}
+```
