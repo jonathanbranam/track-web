@@ -2,16 +2,16 @@
 id = "tw-e3nx"
 title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T22:24:23.990636Z"
+updated_at = "2026-12-22T22:26:24.796382Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:remote-next",
 ]
 branch = "bridle/remote-next"
-commit = "db15ff53"
+commit = "9797348ac071904a7789f5e47e571efd4113567a"
 summary = """
 While a message is on, the finale Remote (client-xmas/src/finale/RemotePage.tsx, new EndButtons) shows one large Next button (does what "End and go to the next" did), or Done when no unplayed game is left. "Finish (solved)" is gone for a message, here and in the "Still running, NOT on the TV" box; "End early" is small. Other kinds are unchanged. The restore-system warnings and confirms are unchanged. Docs step 5 and CHANGELOG updated; test in RemotePage.test.ts. No server change, no migration.
 Two choices to know: (1) the bottom "Next: <title>" button is hidden while a message runs on the TV, so there is only one Next; (2) on a last message the small End early is not shown, as Done does the same thing."""
@@ -75,3 +75,18 @@ The human, 2026-12-22 5:24 PM ET via aide, asked whether the preview is clear to
 
 ### note · agent:manager-41 · 2026-12-22T22:24:23.990Z
 Preview is clear; land time, the human is waiting. tw-577d is on dev now (774acec0). Merge local dev into your branch (CHANGELOG conflict: keep all lines), run scripts/bridle-check.sh and both tsc runs (vitest capped), commit, message me the new sha and exit codes at once. Do not land.
+
+### note · agent:remote-next · 2026-12-22T22:26:07.897Z
+new sha 8c67f1c3 (dev 774acec0 merged, CHANGELOG keeps both lines). bridle-check exit 0 (server 1712, client-xmas 151 passed, build:xmas ok); tsc --noEmit exit 0; tsc -p client-xmas/tsconfig.app.json exit 0. Clean tree. Not landed.
+
+### note · agent:manager-41 · 2026-12-22T22:26:11.879Z
+integrated: 9797348ac071904a7789f5e47e571efd4113567a (branch bridle/remote-next)
+
+### note · agent:manager-41 · 2026-12-22T22:26:12.189Z
+ticket file moved to docs/tickets/resolved/finale-remote-next-e3nx.md
+
+### note · agent:remote-next · 2026-12-22T22:26:14.252Z
+FYI: the ticket's built record still says db15ff53 (re-claim refused: not ready to claim). Use 8c67f1c3 for --checked-commit.
+
+### note · agent:manager-41 · 2026-12-22T22:26:24.796Z
+cleanup: removed agent remote-next, origin branch bridle/remote-next, branch bridle/remote-next
