@@ -4,10 +4,13 @@ title = "Finale: playtest fixes, batch 2 (names, list, cards, new texts and pict
 kind = "feature"
 state = "pending"
 created_at = "2026-12-22T23:26:17.260Z"
-updated_at = "2026-12-22T23:26:17.261563Z"
+updated_at = "2026-12-22T23:26:50.916097Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale"]
+ticket = "h7bm"
 +++
+
+docs/tickets/open/finale-playtest-2-h7bm.md
 
 submitted by external:advisor/finale@vesta
 
