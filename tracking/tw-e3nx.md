@@ -2,11 +2,14 @@
 id = "tw-e3nx"
 title = "Finale Remote: one clear Next button while a message is on"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-22T21:32:41.303Z"
-updated_at = "2026-12-22T21:40:23.428325Z"
+updated_at = "2026-12-22T21:41:33.836226Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:remote-next",
+]
 ticket = "e3nx"
 +++
 

@@ -2,6 +2,9 @@
 tasks = ["tw-577d"]
 
 [[tier]]
+tasks = ["tw-e3nx"]
+
+[[tier]]
 tasks = ["tw-hbmf"]
 
 [[tier]]
