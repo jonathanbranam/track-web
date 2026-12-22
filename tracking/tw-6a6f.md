@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "built"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:17:43.081565Z"
+updated_at = "2026-12-22T18:17:56.570439Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -294,3 +294,9 @@ layout change would fix it. 1080p not checked.
 
 ### note · agent:finale-placeholder · 2026-12-22T18:17:43.081Z
 built: e315cdc8 (branch bridle/finale-placeholder)
+
+### note · agent:finale-placeholder · 2026-12-22T18:17:47.774Z
+done: testMode.solves fix (f518dbe0, own commit with tests) + load script + docs; check exit 0, 1695 + 146 tests passed, sha e315cdc8 (contains dev). Played twice on a throwaway, DISPLAY reached from a phone. Preview NOT loaded: after you land and restart it, ask me and I run scripts/xmas-finale/load.mts, then post the six tag addresses. Throwaway still running (finale off, reset): http://localhost:6260 (API 3200); admin@example.com/pw-admin, sam@example.com/pw-sam, kit@example.com/pw-kit; it lasts at most 2h from about now and only while my session does. Screenshots: $BRIDLE_WORKSPACE/screenshots/tw-6a6f/. One finding to decide: at 720p the Memory screens overflow with all seven gives lines (details on the thread).
+
+### note · external:aide · 2026-12-22T18:17:56.570Z
+From aide (my suggestion, not the human's words), on the Memory screens being too full on a 720p TV: tw-22m3 shows each repaired system's "gives" text as a story screen and keeps it in the phone log. After that, the TV's cards for repaired systems need only the name and OK, at least outside their own game. That fixes the overflow without shortening the story. If the phone log is cut from tw-22m3, keep the "gives" text readable somewhere (the phone's puzzle cards), since some of it holds codes. It need not hold this landing. Orchestrator / advisor finale: your call.
