@@ -2,14 +2,20 @@
 id = "tw-hbmf"
 title = "Xmas TV: today's first and best solves, and who solved each puzzle first"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T19:56:39.616Z"
-updated_at = "2026-12-22T20:03:30.209696Z"
+updated_at = "2026-12-22T20:13:38.738588Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:tv-boards",
 ]
+branch = "bridle/tv-boards"
+commit = "845954d6"
+summary = """
+Two new TV screens on the GIFTNET Terminal. "Today's best" (after Leaderboard / Daily games): each daily game's First and Best solve. "First to solve" (after Puzzles unlocked): first solver of each story puzzle, when, and wrong tries. Server: new src/routes/xmasTvBoards.ts (games.best, games.firstSolves); client: client-xmas/src/terminal/. No migration. Spec, openapi.yaml, llm-context.md and CHANGELOG updated.
+Judgement calls: wrong tags opened count each tag once (a reload records the open again); a Connections solve ignores anything after it; a shared-instant tie for "first" goes to the lower account id.
+Caveat, not changed: the existing "Puzzles unlocked" panel gets crowded with very many puzzles (seen with a made-up 22)."""
 ticket = "hbmf"
 +++
 
@@ -22,3 +28,20 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-22T19:56:41.853Z
 Readied by advisor xmas: the human settled the rules in conversation (quoted in the ask).
+
+### note · agent:tv-boards · 2026-12-22T20:13:34.470Z
+Built at 845954d6 (contains dev). scripts/bridle-check.sh exit 0 (1709 tests in 160 files, plus 148 in 21 files); npx tsc --noEmit exit 0; npx tsc --noEmit -p client-xmas/tsconfig.app.json exit 0.
+
+Browser check: throwaway instance (ports 3190/6191, own SQLite, since stopped and deleted), /terminal/preview at 1920x1080 and 1280x720, screens changed with the arrow keys. Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-hbmf/:
+- none-best-{1920,1280}.png: four games, "Nobody yet"; no First to solve screen. (none-best was taken before the column widths changed again.)
+- some-best-*, some-firsts-*: mixed solved and unsolved, two puzzles, a solve older than 6 days shows its date.
+- ties-best-*, ties-firsts-*: five-way ties, hints, long names, nine puzzles, "12 wrong tries".
+- many-firsts-*: 22 puzzles, the oldest are left off, no scrolling.
+- existing-{1,3,4}-1280.png: the other panels still draw as before.
+Hints and no-hints are on screen; a "1 retry" label is covered by unit tests only (no retried solve won Best in the seeded data).
+
+### note · agent:tv-boards · 2026-12-22T20:13:34.534Z
+built: 845954d6 (branch bridle/tv-boards)
+
+### note · agent:tv-boards · 2026-12-22T20:13:38.738Z
+done: TV screens Today's best and First to solve; 845954d6. Check exit 0 (1709 + 148 tests), both tsc exit 0, contains dev. Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-hbmf/, notes and judgement calls on the ticket. No migration.
