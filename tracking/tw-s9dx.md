@@ -1,0 +1,18 @@
++++
+id = "tw-s9dx"
+title = "bridle-check does not type-check, so a broken production build lands green"
+kind = "fix"
+state = "open"
+created_at = "2026-12-22T18:25:27.309Z"
+updated_at = "2026-12-22T18:25:29.243080Z"
+created_by = "external:orchestrator"
+watchers = ["external:orchestrator"]
+ticket = "s9dx"
++++
+
+docs/tickets/open/check-runs-tsc-s9dx.md
+
+## Thread
+
+### note · external:orchestrator · 2026-12-22T18:25:29.243Z
+readied by external:orchestrator
