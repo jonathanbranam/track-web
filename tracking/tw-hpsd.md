@@ -4,7 +4,7 @@ title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T17:59:40.505356Z"
+updated_at = "2026-12-22T17:59:44.816249Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -90,3 +90,6 @@ Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-hpsd/ : 01-
 
 ### note · agent:finale-testmode · 2026-12-22T17:59:40.505Z
 built: 034a56566f73e317971cda089cfcf325e67cc05f (branch bridle/finale-testmode)
+
+### note · agent:finale-testmode · 2026-12-22T17:59:44.816Z
+done: tw-hpsd all 3 parts, no migration; 034a5656 on bridle/finale-testmode (contains dev), pushed, marked built. scripts/bridle-check.sh exit 0, 1692 tests passed (158 files) + 146 (21 files), no failures. No last-full-test-count file to compare against. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-hpsd/, choices I made are on the thread. INSTANCE LEFT RUNNING: http://localhost:7360 (or http://100.100.189.100:7360), API :3320, db .agent-instance/agent.db in my worktree. Logins: owner@example.com/owner-pw (admin), sam@example.com/sam-pw, kit@example.com/kit-pw. State: finale on, 'Repairs' begun, star (answer pie) and bell (answer cake) open. Drive: owner -> /remote; players -> /play; TV -> /terminal in another browser profile and approve its code under Finale > TV screens (or owner /terminal/preview). Test sequence: Left flipper, Left flipper, Right flipper, Coin, then Run test. Solve star only and the bell picture comes up by itself after 8 s. Start everything over on the Remote, then Start + Start now, resets it. It dies if my agent is stopped; ask and I restart it.
