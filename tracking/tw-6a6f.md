@@ -2,9 +2,9 @@
 id = "tw-6a6f"
 title = "Xmas finale: a placeholder finale on the preview to play through (due Wed 12/23 noon)"
 kind = "chore"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T16:58:37.990217Z"
+updated_at = "2026-12-22T17:04:16.489452Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.990217Z"

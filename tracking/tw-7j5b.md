@@ -2,9 +2,9 @@
 id = "tw-7j5b"
 title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, due Wed 12/23 noon)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T16:58:37.854678Z"
+updated_at = "2026-12-22T17:04:16.343408Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.854678Z"
