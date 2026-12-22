@@ -2,9 +2,9 @@
 id = "tw-9zcm"
 title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:36:01.985234Z"
+updated_at = "2026-12-22T14:36:02.559412Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "9zcm"
@@ -31,3 +31,6 @@ Filed by advisor gift-puzzle (notes), human via advisor.
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-22T14:35:31.360Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-22T14:36:02.559Z
+readied by external:orchestrator
