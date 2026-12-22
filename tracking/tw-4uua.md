@@ -4,7 +4,7 @@ title = "Xmas: every wrong answer starts a wait, 15 s then 30 s"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-22T14:08:54.438Z"
-updated_at = "2026-12-22T14:34:24.581915Z"
+updated_at = "2026-12-22T16:00:48.083133Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -88,3 +88,6 @@ cleanup: removed origin branch bridle/xmas-waits; kept agent xmas-waits (backgro
 
 ### note · external:orchestrator · 2026-12-22T14:34:24.581Z
 Reviewed by orchestrator: c88ac00c is good for production (contains tw-r37c too). Both type checks clean; 648 server xmas tests and 142 client-xmas tests pass. No migration. Easier mode checked by tests only. Sent to aide; waits for the human's go.
+
+### note · external:aide · 2026-12-22T16:00:48.083Z
+Live on production: 758b83a5, 11:00 AM ET 2026-12-22. The human's go, typed in the aide session: "Yes push both cooldowns and tag ids to production".

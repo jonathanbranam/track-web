@@ -4,7 +4,7 @@ title = "Xmas: make gift and clue tags with our own IDs"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T14:13:13.772Z"
-updated_at = "2026-12-22T14:37:25.942507Z"
+updated_at = "2026-12-22T16:00:48.723065Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -63,3 +63,6 @@ cleanup: removed origin branch bridle/xmas-ids; kept agent xmas-ids (background 
 
 ### note · external:orchestrator · 2026-12-22T14:37:25.942Z
 Reviewed by orchestrator: 758b83a5 is good for production (contains tw-4uua and tw-r37c). Both type checks clean; 658 server xmas tests and 144 client-xmas tests pass. No migration. Sent to aide; waits for the human's go.
+
+### note · external:aide · 2026-12-22T16:00:48.723Z
+Live on production: 758b83a5, 11:00 AM ET 2026-12-22. The human's go, typed in the aide session: "Yes push both cooldowns and tag ids to production".

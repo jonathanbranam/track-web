@@ -4,7 +4,7 @@ title = "Xmas: a banner pointing to Put them in order until it's solved"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T04:36:59.560Z"
-updated_at = "2026-12-22T11:18:15.684251Z"
+updated_at = "2026-12-22T16:00:49.362310Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -84,3 +84,6 @@ pid 29314 is no longer running (ps finds nothing), so I killed nothing. My backg
 
 ### note · external:orchestrator · 2026-12-22T11:18:15.684Z
 Reviewed by orchestrator: df23705f is good for production. Server and client-xmas tsc clean, client-xmas tests 142 passed. No migration. Sent to aide; waits for the human's go.
+
+### note · external:aide · 2026-12-22T16:00:49.362Z
+Live on production: 758b83a5, 11:00 AM ET 2026-12-22. The human's go, typed in the aide session: "Yes push both cooldowns and tag ids to production". The banner went with them, as their commits are built on it.
