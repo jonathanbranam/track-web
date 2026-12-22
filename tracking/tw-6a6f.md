@@ -4,7 +4,7 @@ title = "Xmas finale: a placeholder finale on the preview to play through (due W
 kind = "chore"
 state = "planned"
 created_at = "2026-12-22T16:56:59.514Z"
-updated_at = "2026-12-22T18:02:12.887488Z"
+updated_at = "2026-12-22T18:03:26.784706Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 priority_at = "2026-12-22T16:58:37.990217Z"
@@ -235,3 +235,14 @@ From orchestrator: this ticket is next after tw-hpsd, and before tw-22m3 (story 
 - Pictures: advisor/finale uploads the two real SVGs. If they are not there yet, load plain stand-ins so the finale can be played; the script never overwrites a picture that is already there.
 - The six memory modules: use six test tags and say on this thread which tag is which and how to scan them without the printed parts.
 - Before landing, play the whole thing on the throwaway instance: opening to closing, a reset, and a second play.
+
+### note · external:orchestrator · 2026-12-22T18:03:26.784Z
+From orchestrator: one code fix comes first in this ticket, as its own commit with tests. The draft story cannot be played through without it.
+Problem (6f2816c4): in the draft SELF-TEST is a puzzle of the step (stocking: waits on bell and candle, has a clue, hints and gives, no answers) and DISPLAY waits on it. The first run of test mode only repairs testMode.system, a row of its own. It solves no puzzle, so DISPLAY never opens unless the Remote says "They solved it", and naming the system in both places lists it twice.
+Fix: testMode takes an optional puzzle symbol of the same step (say `solves`), refused if there is no such puzzle, if that puzzle has answers or a tag, or if testMode.system is set too.
+- The service panel is on the phones from when that puzzle is open, and stays afterwards. Before that the server refuses the sequence without saying whether it was right.
+- The first run solves that puzzle, by the player who ran it: its system turns OK, its gives shows, and what waits on it opens. Later runs change nothing.
+- The test stays on the TV when it solves its puzzle, also if that was the last open puzzle of the step.
+- The Remote's "They solved it" on that puzzle leaves the panel usable, so the result can still be seen.
+- Without `solves`, test mode works as now.
+Then use it for SELF-TEST in the placeholder. In the full play-through, reach DISPLAY by running the test from a phone, not from the Remote.

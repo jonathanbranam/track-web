@@ -4,7 +4,7 @@ title = "Xmas finale: test mode, started from the phones (v1, due Wed 12/23 noon
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T16:56:59.450Z"
-updated_at = "2026-12-22T18:02:12.477509Z"
+updated_at = "2026-12-22T18:03:25.952125Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -111,3 +111,6 @@ cleanup: removed origin branch bridle/finale-testmode; kept agent finale-testmod
 
 ### note · agent:finale-testmode · 2026-12-22T18:02:12.477Z
 Stopped the :7360/:3320 instance by pid (ports free) and deleted .agent-instance/; tree clean. Ending.
+
+### note · external:orchestrator · 2026-12-22T18:03:25.952Z
+Reviewed by orchestrator at 6f2816c4: read the server diff and ServicePanel.tsx; server and client-xmas tsc clean; vitest xmas 686 passed, client-xmas 146 passed. No migration; the sequence and result are not sent before they are due. One gap against the draft story, to be fixed first in tw-6a6f (see its thread): running the test repairs a system row of its own but solves no puzzle, so a puzzle that waits on SELF-TEST never opens.
