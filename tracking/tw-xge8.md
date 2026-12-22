@@ -2,9 +2,9 @@
 id = "tw-xge8"
 title = "Xmas: set a present's box ID ourselves"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T16:39:27.248Z"
-updated_at = "2026-12-22T16:43:38.348269Z"
+updated_at = "2026-12-22T16:49:28.481291Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "xge8"
