@@ -2,9 +2,9 @@
 id = "tw-bmeg"
 title = "Xmas finale: let the load script load production, run by the human (due Wed 12/23 noon)"
 kind = "chore"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T19:58:01.551Z"
-updated_at = "2026-12-22T19:58:37.592823Z"
+updated_at = "2026-12-22T20:04:13.000310Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 ticket = "bmeg"
