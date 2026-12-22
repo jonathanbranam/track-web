@@ -752,3 +752,4 @@
 {"actor":"agent:manager-35","at":"2026-12-22T14:36:14.105126Z","from":"built","task":"tw-wzg6","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-12-22T14:42:25.645974Z","from":"open","task":"tw-9zcm","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-22T14:42:25.690170Z","queue":"reprioritized"}
+{"actor":"agent:scan-which","at":"2026-12-22T14:46:50.254069Z","from":"claimed","task":"tw-9zcm","to":"built"}

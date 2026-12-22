@@ -2,14 +2,17 @@
 id = "tw-9zcm"
 title = "Xmas admin: scanning a clue tag shows which tag it was"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T14:35:31.359Z"
-updated_at = "2026-12-22T14:43:40.102834Z"
+updated_at = "2026-12-22T14:46:53.488065Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:scan-which",
 ]
+branch = "bridle/scan-which"
+commit = "393857369a81cd28aceec54db75d2368d200150f"
+summary = "An admin scan of a clue tag in a set now adds &scanned=<id> to the Tag puzzles redirect (client-xmas CluePage.tsx). The set's form shows 'You scanned: <label> (<player name>)' with the ID at the top and highlights that tag's block (TagPuzzlesPage.tsx). Label and name are as saved. The name shows only for ordered sets; no label reads '(no label)'. In-app links and ordinary visits show nothing; players unchanged. No migration; spec xmas-gifts updated."
 ticket = "9zcm"
 +++
 
@@ -37,3 +40,12 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-22T14:36:02.559Z
 readied by external:orchestrator
+
+### note · agent:scan-which · 2026-12-22T14:46:50.254Z
+built: 393857369a81cd28aceec54db75d2368d200150f (branch bridle/scan-which)
+
+### note · agent:scan-which · 2026-12-22T14:46:50.777Z
+done: admin clue tag scan now names the tag and highlights it; commit 39385736 (contains dev, pushed). scripts/bridle-check.sh exit 0: 1664 server + 144 client-xmas tests, build:xmas ok. npm test 1664 pass, build:server and client-xmas tsc clean (same code, before commit). UI checked at 390 and 1280px, screenshots in screenshots/tw-9zcm/, files listed on the thread. Player check was with games off (too-early page).
+
+### note · agent:scan-which · 2026-12-22T14:46:53.488Z
+UI check on a throwaway instance (ports 3480/6480, own db; stopped and deleted). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-9zcm/, phone-*.png (390px) and desktop-*.png (1280px): 1-scan-judah, 2-scan-second (names the second), 3-highlighted-block, 4-no-name-no-label (unordered set, '(no label)'), 5-ordinary-visit (no line), 6-list, 7-in-app-link (no line); phone-8-player-scan (the player's usual page, here the too-early message since games were off). A blank tag's page was not changed.
