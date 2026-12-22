@@ -20,3 +20,19 @@ export function huntSummary(game: { clues: Pick<GameClue, 'state'>[]; received: 
   if (game.solved.length) parts.push(`${game.solved.length} solved`)
   return parts.join(', ')
 }
+
+/** The way to an ordered puzzle begun and not solved: the card on `/hunt` and the banner. */
+export function orderCard(order: Game['orders'][number]): { to: string; title: string; detail: string } {
+  return {
+    to: `/order/${order.id}`,
+    title: order.found === order.total ? 'Put them in order' : 'Keep finding them',
+    detail: `You have found ${order.found} of ${order.total}.`,
+  }
+}
+
+/** The banners for those puzzles. None where the page shown already leads there. */
+export function orderBanners(orders: Game['orders'], pathname: string): ReturnType<typeof orderCard>[] {
+  // `/hunt` has the cards, and a clue's own page has its own button.
+  if (pathname === '/hunt' || pathname.startsWith('/order/') || pathname.startsWith('/c/')) return []
+  return orders.map(orderCard)
+}

@@ -957,6 +957,12 @@ Opening one of its tags, once the puzzle is open for the player, SHALL count it 
 
 A wrong order SHALL get a line from Rudy, never which are in the right place, and the wait that typed answers have (none for three wrong orders, then 15, 30, 30 and 60 seconds; a repeated order counts once; the count starts over 5 minutes after the last; none in Easier mode). The right order solves it once for that player: ELF's message, a clue in their list (shared as any right tag's), and it solves a story puzzle whose solution is this tag puzzle, or satisfies an "opens after" on it. No response to a player SHALL carry the right order, or that message, before they have solved it. The development reset's `clues` clears a player's finds, tries and solve.
 
+While a player has found at least one and not solved it, and the games are on, each page that carries the "New since last visit" banner SHALL show one for that puzzle, linking to `/order/<id>`: "Put them in order" with all found, "Keep finding them" before, with "You have found N of M." It SHALL NOT show on `/hunt` (which has the same as a card), on an `/order/` or clue tag page, or over a daily game. View As shows the viewed player's.
+
+#### Scenario: Banner to the order page
+- **WHEN** a player has opened two of five tags and goes to their home page
+- **THEN** a banner says "Keep finding them", "You have found 2 of 5." and leads to `/order/<id>`, and it is gone once they have solved it
+
 #### Scenario: Scan then order
 - **WHEN** a player has opened all five tags and sends them in the right order
 - **THEN** they see ELF's message, have it as a clue, and other players' progress is unchanged

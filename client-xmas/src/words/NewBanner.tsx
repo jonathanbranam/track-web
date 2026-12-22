@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { getGame } from '../game/api'
-import { clueNotice } from '../game/logic'
+import { getGame, type Game } from '../game/api'
+import { clueNotice, orderBanners } from '../game/logic'
 import { myPresents, type PresentRef } from '../player/api'
 import { gamesNotice, type DailyGame } from '../unfinished'
 import { dailyGames } from '../dailyGames'
@@ -13,11 +13,13 @@ export const CLUE_SEEN = 'xmas-clue-seen'
 
 /**
  * Loud notice of presents unlocked early and, with `games` on, one box for
- * today's games not opened yet and one for new clues.
+ * today's games not opened yet, one for new clues and one for each ordered
+ * puzzle begun and not solved.
  */
 export default function NewBanner({ viewAs, games }: { viewAs?: number; games: boolean }) {
   const { pathname } = useLocation()
   const [clues, setClues] = useState<string | null>(null)
+  const [orders, setOrders] = useState<Game['orders']>([])
   const [daily, setDaily] = useState<DailyGame[]>([])
   const [unlocked, setUnlocked] = useState<PresentRef[]>([])
 
@@ -43,13 +45,25 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
   useEffect(() => {
     if (!games) {
       setClues(null)
+      setOrders([])
       setDaily([])
       return
     }
     // A non-family login is refused: no banner.
     // An answer that comes after a newer question is dropped.
     let live = true
-    getGame(viewAs).then((r) => live && setClues(clueNotice(r)), () => live && setClues(null))
+    getGame(viewAs).then(
+      (r) => {
+        if (!live) return
+        setClues(clueNotice(r))
+        setOrders(r.orders)
+      },
+      () => {
+        if (!live) return
+        setClues(null)
+        setOrders([])
+      }
+    )
     dailyGames(viewAs).then((r) => live && setDaily([...r.words, ...r.grids, ...r.flakes]))
     return () => {
       live = false
@@ -64,7 +78,8 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
   // notice there would read as that clue's doing.
   const newClues = pathname === '/hunt' || pathname.startsWith('/c/') ? null : clues
   const presents = pathname.startsWith('/present/') ? 0 : unlocked.length
-  if ((!newGames && !newClues && !presents) || playingOne) return null
+  const toOrder = orderBanners(orders, pathname)
+  if ((!newGames && !newClues && !presents && !toOrder.length) || playingOne) return null
   return (
     <div role="status" className="m-3 flex flex-col gap-2">
       {presents > 0 && (
@@ -72,6 +87,12 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
           {presents === 1 ? 'You have an unlocked present' : `You have ${presents} unlocked presents`}. Tap to see.
         </Link>
       )}
+      {toOrder.map((o) => (
+        <Link key={o.to} to={o.to} className={box}>
+          <span className="block text-lg">{o.title}</span>
+          <span className="block text-sm font-normal">{o.detail}</span>
+        </Link>
+      ))}
       {newClues && (
         <Link to="/hunt" className={box}>
           {newClues}

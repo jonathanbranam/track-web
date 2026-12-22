@@ -6,6 +6,7 @@ import HomeLink from '../HomeLink'
 import { RudyLine } from '../takeover/context'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
 import { card, Clue, newMark } from './Clue'
+import { orderCard } from './logic'
 
 /** The player's own earlier answers, as typed. */
 export function Tried({ words }: { words?: string[] }) {
@@ -146,12 +147,10 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
           </p>
         </section>
       ))}
-      {game.orders.map((o) => (
-        <Link key={o.id} to={`/order/${o.id}`} className="block rounded-xl border border-violet-500 bg-gray-800 p-3">
-          <span className="block text-lg font-semibold">{o.found === o.total ? 'Put them in order' : 'Keep finding them'}</span>
-          <span className="block text-sm text-gray-400">
-            You have found {o.found} of {o.total}.
-          </span>
+      {game.orders.map(orderCard).map((o) => (
+        <Link key={o.to} to={o.to} className="block rounded-xl border border-violet-500 bg-gray-800 p-3">
+          <span className="block text-lg font-semibold">{o.title}</span>
+          <span className="block text-sm text-gray-400">{o.detail}</span>
         </Link>
       ))}
       {game.openPuzzles.length === 0 && game.orders.length === 0 && steps.every((s) => s.answerFrom) && (
