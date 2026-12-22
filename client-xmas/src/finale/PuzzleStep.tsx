@@ -1,7 +1,8 @@
 // A puzzle step on the TV and the phones; what `data` holds is
 // src/utils/xmasPuzzleStep.ts. A phone types an answer at a GIFTNET prompt.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PhoneProps, TvProps } from './kinds'
+import { useWait, WaitLine } from '../wait'
 import { useFit } from './RoundViews'
 import { SymbolArt, symbolName } from './symbols'
 import './finale.css'
@@ -64,25 +65,19 @@ export function PuzzleTv({ data, solved }: TvProps) {
   )
 }
 
-// The wait the server told of, counted down here between polls.
-function useCountdown(seconds: number) {
-  const [left, setLeft] = useState(seconds)
-  useEffect(() => setLeft(seconds), [seconds])
-  useEffect(() => {
-    if (left <= 0) return
-    const timer = setTimeout(() => setLeft(left - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [left])
-  return left
-}
-
 function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) => void; busy: boolean }) {
   const open = data.puzzles.filter((p) => p.typed && !p.solved)
   const [chosen, setChosen] = useState<string | null>(null)
   const [answer, setAnswer] = useState('')
-  const wait = useCountdown(data.waitSeconds ?? 0)
+  const wait = useWait(data.waitSeconds, data)
   // One open puzzle needs no choosing.
   const symbol = open.length === 1 ? open[0].symbol : (open.find((p) => p.symbol === chosen)?.symbol ?? null)
+  // What was typed stays after a wrong answer, but never goes over to another puzzle.
+  const typedFor = useRef(symbol)
+  useEffect(() => {
+    if (typedFor.current && typedFor.current !== symbol) setAnswer('')
+    typedFor.current = symbol
+  }, [symbol])
   if (!open.length) return null
   return (
     <form
@@ -91,7 +86,6 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
         e.preventDefault()
         if (!symbol || !answer.trim() || wait > 0 || busy) return
         send(`${symbol}:${answer.trim()}`)
-        setAnswer('')
       }}
     >
       {open.length > 1 && (
@@ -127,9 +121,10 @@ function Prompt({ data, send, busy }: { data: PuzzleData; send: (value: string) 
       </div>
       {data.wrong && (
         <p role="status" className="font-bold text-red-400">
-          {symbolName(data.wrong)}: that's not it.{wait > 0 ? ` Wait ${wait}s.` : ' Try again.'}
+          {symbolName(data.wrong)}: that's not it.{wait > 0 ? '' : ' Try again.'}
         </p>
       )}
+      {wait > 0 && <WaitLine wait={wait} />}
     </form>
   )
 }

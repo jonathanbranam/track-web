@@ -161,26 +161,56 @@ describe('a puzzle step', () => {
     expect((await remote()).puzzle.attempts).toEqual([])
   })
 
-  it('makes a phone wait 5 seconds after a wrong answer, and shows the Remote every try', async () => {
+  it('makes a phone wait after a wrong answer, and shows the Remote every try', async () => {
     await start((await create([star, tree])).id)
     const wrong = await answer('star:WRONGONE')
-    expect(wrong).toMatchObject({ wrong: 'star', waitSeconds: 5 })
+    expect(wrong).toMatchObject({ wrong: 'star', waitSeconds: 15 })
     expect(tv().data.jeer).toEqual({ n: 1, line: expect.stringContaining('RUDY') })
     expect(JSON.stringify(tv())).not.toContain('WRONGONE')
     // Refused, not counted, during the wait, even a right one.
     later(3000)
-    expect(await answer('star:apple pie')).toMatchObject({ waitSeconds: 2 })
-    // Another phone needs no wait.
-    expect(await answer('star:WRONGTWO', kit)).toMatchObject({ waitSeconds: 5 })
-    later(2001)
-    expect(await answer('star:WRONGTHREE')).toMatchObject({ waitSeconds: 5 })
+    expect(await answer('star:apple pie')).toMatchObject({ waitSeconds: 12 })
+    // Another phone has its own count.
+    expect(await answer('star:WRONGTWO', kit)).toMatchObject({ waitSeconds: 15 })
+    later(12_000)
+    expect(await answer('star:WRONGTHREE')).toMatchObject({ waitSeconds: 30 })
     expect((await remote()).puzzle.attempts.map((a: any) => [a.name, a.answer, a.right])).toEqual([
       ['Sam', 'WRONGTHREE', false],
       ['Kit', 'WRONGTWO', false],
       ['Sam', 'WRONGONE', false],
     ])
-    later(8001)
+    later(30_000)
     expect(tv().data.jeer).toBeNull()
+    expect((await answer('star:apple pie')).puzzles[0].solved).toBe(true)
+  })
+
+  const two = [star, { symbol: 'candle', answers: ['wax'] }]
+
+  it('waits 15s then 30s across all its puzzles, starting over after 2 idle minutes', async () => {
+    await start((await create(two)).id)
+    // The same answer again counts, and so does one to another puzzle.
+    for (const [value, seconds] of [['star:no', 15], ['star:no', 30], ['candle:no', 30], ['star:nope', 30]] as const) {
+      expect(await answer(value)).toMatchObject({ waitSeconds: seconds })
+      later(seconds * 1000)
+    }
+    later(89_000)
+    expect(await answer('star:no')).toMatchObject({ waitSeconds: 30 })
+    later(120_000)
+    expect(await answer('star:no')).toMatchObject({ waitSeconds: 15 })
+    later(15_000)
+    expect((await answer('candle:wax')).puzzles[1].solved).toBe(true)
+  })
+
+  it('makes a player in Easier mode wait 5s every time', async () => {
+    await start((await create(two)).id)
+    repo.setEasier(2, true)
+    for (const value of ['star:no', 'star:no', 'candle:no']) {
+      expect(await answer(value)).toMatchObject({ waitSeconds: 5 })
+      expect((await answer('star:apple pie')).puzzles[0].solved).toBe(false)
+      later(5000)
+    }
+    // Kit, not in Easier mode, waits the finale's time.
+    expect(await answer('star:no', kit)).toMatchObject({ waitSeconds: 15 })
     expect((await answer('star:apple pie')).puzzles[0].solved).toBe(true)
   })
 

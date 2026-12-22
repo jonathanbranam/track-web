@@ -2,6 +2,7 @@
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import type { XmasClue, XmasFind, XmasGameSettings, XmasPresent } from '../repositories/interfaces'
 import { xmasDayStart } from './xmasDay'
+import { waitEndsAt, type WaitTimes } from './xmasWait'
 
 const ZONE = 'America/New_York'
 
@@ -20,35 +21,18 @@ export const normalizeAnswer = (answer: string) => answer.toLowerCase().replace(
 /** A step's right answers, stored one per line. The first is the one solvers are shown. */
 export const stepAnswers = (stored: string | null): string[] => stored?.split('\n') ?? []
 
-// The wait after wrong answers to a step's question: the first is after the
-// FREE_ANSWERS'th wrong one, and the last repeats.
-const FREE_ANSWERS = 3
-const ANSWER_WAIT_SECONDS = [15, 30, 30, 60]
-/** This long after the player's last answer the count starts over. */
-const ANSWER_RESET_SECONDS = 5 * 60
-
 /**
- * When a player's wait on a step ends, or null when they may answer. `attempts`
- * are that player's stored answers to that step, oldest first. A wrong answer
- * given before counts once, and one stamped after `now` (a dev clock set back) not at all.
+ * When a player's wait on a step or an order ends, or null when they may answer.
+ * `attempts` are that player's stored answers to it, oldest first.
  */
-export function answerWaitEnds(attempts: { answer: string; createdAt: string }[], stored: string | null, now: Date): string | null {
+export function answerWaitEnds(attempts: { answer: string; createdAt: string }[], stored: string | null, times: WaitTimes, now: Date): string | null {
   const right = new Set(stepAnswers(stored).map(normalizeAnswer))
-  const wrong = new Set<string>()
-  let last = -Infinity
-  let until = 0
-  for (const attempt of attempts) {
-    const at = Date.parse(attempt.createdAt)
-    if (at > now.getTime()) continue
-    if (at - last >= ANSWER_RESET_SECONDS * 1000) wrong.clear()
-    last = at
-    const given = normalizeAnswer(attempt.answer)
-    if (!given || right.has(given) || wrong.has(given)) continue
-    wrong.add(given)
-    const over = wrong.size - FREE_ANSWERS
-    if (over >= 0) until = at + ANSWER_WAIT_SECONDS[Math.min(over, ANSWER_WAIT_SECONDS.length - 1)] * 1000
-  }
-  return until > now.getTime() ? new Date(until).toISOString() : null
+  const tries = attempts.map(({ answer, createdAt }) => {
+    const given = normalizeAnswer(answer)
+    return { at: createdAt, wrong: given !== '' && !right.has(given) }
+  })
+  const until = waitEndsAt(tries, times, now.getTime())
+  return until === null ? null : new Date(until).toISOString()
 }
 
 export function isReleased(releaseAt: string | null, now: Date): boolean {

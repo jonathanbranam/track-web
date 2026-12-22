@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatAnswerFrom, formatScanTime } from '../admin/logic'
 import { useDecoder } from '../decoder/useDecoder'
 import HomeLink from '../HomeLink'
 import { RudyLine } from '../takeover/context'
+import { useWait, WaitLine } from '../wait'
 import { getGame, markGameSeen, sendAnswer, type Game, type GameClue, type ReceivedClue } from './api'
 import { card, Clue, newMark } from './Clue'
 import { orderCard } from './logic'
@@ -19,19 +20,7 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
   const [answer, setAnswer] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [, tick] = useState(0)
-  // Counted from the seconds left, so the phone's clock doesn't matter.
-  const until = useMemo(() => (step.retryIn ? Date.now() + step.retryIn * 1000 : 0), [step])
-  const wait = Math.max(0, Math.ceil((until - Date.now()) / 1000))
-
-  useEffect(() => {
-    if (until <= Date.now()) return
-    const timer = setInterval(() => {
-      tick((n) => n + 1)
-      if (Date.now() >= until) clearInterval(timer)
-    }, 250)
-    return () => clearInterval(timer)
-  }, [until])
+  const wait = useWait(step.retryIn, step)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -76,10 +65,7 @@ function Step({ step, viewAs, onGame }: { step: GameClue; viewAs?: number; onGam
       )}
       <Tried words={step.tried} />
       {wait > 0 ? (
-        <p className="text-red-400">
-          RUDY: Too many wrong answers. Cool your circuits.{' '}
-          <span role="timer">Try again in {Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span>
-        </p>
+        <WaitLine wait={wait} />
       ) : (
         message && <p role="status" className="text-red-400">{message}</p>
       )}

@@ -109,7 +109,8 @@ describe('a step that takes answers from a time', () => {
     await ok(admin, 'POST', `/admin/mysteries/${puzzle}/solved`, { userId: 'family' })
     expect(await playerStep()).toMatchObject({ state: 'answer', answerFrom: AT })
     expect((await answer('the other program')).status).toBe(403)
-    vi.setSystemTime(new Date(AT))
+    // Past the wait the wrong answer at AT left.
+    vi.setSystemTime(new Date(Date.parse(AT) + 15_000))
     expect((await answer('the other program')).body.correct).toBe(true)
   })
 })

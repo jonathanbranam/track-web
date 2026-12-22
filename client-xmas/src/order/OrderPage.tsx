@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import HomeLink from '../HomeLink'
+import { useWait, WaitLine } from '../wait'
 import { getOrder, sendOrder, type TagOrder } from './api'
 import DragOrder, { type OrderItem } from './DragOrder'
 
@@ -11,41 +12,24 @@ export default function OrderPage({ viewAs }: { viewAs?: number }) {
   const [items, setItems] = useState<OrderItem[]>([])
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  // When the wait ends by this phone's clock, from the seconds left.
-  const [until, setUntil] = useState(0)
-  const [, tick] = useState(0)
-  const wait = Math.max(0, Math.ceil((until - Date.now()) / 1000))
-
-  const take = (next: TagOrder | null) => {
-    setOrder(next)
-    setUntil(next?.retryIn ? Date.now() + next.retryIn * 1000 : 0)
-  }
+  const wait = useWait(order?.retryIn, order)
 
   useEffect(() => {
     getOrder(id, viewAs).then(
       (next) => {
-        take(next)
+        setOrder(next)
         setItems(next?.items ?? [])
       },
       (e: Error) => setMessage(e.message)
     )
   }, [])
 
-  useEffect(() => {
-    if (until <= Date.now()) return
-    const timer = setInterval(() => {
-      tick((n) => n + 1)
-      if (Date.now() >= until) clearInterval(timer)
-    }, 250)
-    return () => clearInterval(timer)
-  }, [until])
-
   const submit = async () => {
     setBusy(true)
     setMessage('')
     try {
       const sent = await sendOrder(id, items.map((i) => i.id), viewAs)
-      take(sent?.order ?? null)
+      setOrder(sent?.order ?? null)
       // What they arranged stays on the screen, unless it is now solved.
       if (sent?.order.solved) setItems(sent.order.items)
       if (sent?.taunt) setMessage(`RUDY: ${sent.taunt}`)
@@ -90,12 +74,7 @@ export default function OrderPage({ viewAs }: { viewAs?: number }) {
                 Send my order
               </button>
               {message && <p role="status" className="text-center text-lg text-red-400">{message}</p>}
-              {wait > 0 && (
-                <p className="text-center text-red-400">
-                  RUDY: Too many wrong answers. Cool your circuits.{' '}
-                  <span role="timer">Try again in {Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}</span>
-                </p>
-              )}
+              {wait > 0 && <WaitLine wait={wait} className="text-center" />}
             </>
           ) : (
             <>

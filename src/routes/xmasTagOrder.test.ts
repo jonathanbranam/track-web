@@ -152,29 +152,51 @@ describe('tag puzzles to put in order', () => {
     expect((await send(sam, 'POST', order(), { order: [ids[0], ids[0], ids[1], ids[2], ids[3]] })).status).toBe(422)
   })
 
-  it('answers a wrong order with a taunt and a growing wait, and nothing about which are right', async () => {
-    const answers = []
-    for (const n of [1, 2]) answers.push(await ok(sam, 'POST', order(), { order: wrongOrder(n) }))
-    for (const a of answers) expect(a.order.retryIn).toBeNull()
-    const third = await ok(sam, 'POST', order(), { order: wrongOrder(3) })
-    expect(third).toMatchObject({ correct: false, order: { retryIn: 15, solved: false, message: null } })
-    expect(third.taunt).toBeTruthy()
+  it('answers a wrong order with a taunt and a wait, and nothing about which are right', async () => {
+    const first = await ok(sam, 'POST', order(), { order: wrongOrder(1) })
+    expect(first).toMatchObject({ correct: false, order: { retryIn: 15, solved: false, message: null } })
+    expect(first.taunt).toBeTruthy()
     // Two places of this one are right: the answer is the same as for none.
-    expect(Object.keys(third).sort()).toEqual(['correct', 'order', 'taunt'])
-    expect(third.order.items).toEqual(answers[0].order.items)
+    expect(Object.keys(first).sort()).toEqual(['correct', 'order', 'taunt'])
 
     const refused = await send(sam, 'POST', order(), { order: ids })
     expect(refused.status).toBe(429)
     expect(refused.body.order).toMatchObject({ solved: false, retryIn: 15 })
-    later(16)
-    expect((await ok(sam, 'POST', order(), { order: wrongOrder(4) })).order.retryIn).toBe(30)
-    // Easier mode never waits.
-    repo().setEasier(samId, true)
-    expect((await ok(sam, 'GET', order())).retryIn).toBeNull()
-    repo().setEasier(samId, false)
+    later(15)
+    // The same wrong order again counts, and it stays at 30s.
+    for (const n of [1, 1, 2]) {
+      const next = await ok(sam, 'POST', order(), { order: wrongOrder(n) })
+      expect(next.order.retryIn).toBe(30)
+      expect(next.order.items).toEqual(first.order.items)
+      expect((await send(sam, 'POST', order(), { order: ids })).status).toBe(429)
+      later(30)
+    }
+    later(90)
+    expect((await ok(sam, 'POST', order(), { order: wrongOrder(3) })).order.retryIn).toBe(15)
     // Kim is not held up.
     expect((await ok(kim, 'GET', order())).retryIn).toBeNull()
-    later(31)
+  })
+
+  it('keeps the wait to its own puzzle', async () => {
+    const two = [(await ok(admin, 'POST', '/admin/clue-tags')).publicId, (await ok(admin, 'POST', '/admin/clue-tags')).publicId]
+    const tags = two.map((publicId, i) => ({ publicId, label: `${i}`, name: NAMES[i], correct: i === 0, message: '' }))
+    const other = (await ok(admin, 'POST', '/admin/tag-puzzles', { name: 'Other', launchAt: LAUNCH, ordered: true, tags })).id
+    for (const id of two) await open(sam, id)
+    expect((await ok(sam, 'GET', `/game/order/${other}`)).retryIn).toBeNull()
+    expect((await ok(sam, 'GET', order())).retryIn).toBe(15)
+    await ok(admin, 'DELETE', `/admin/tag-puzzles/${other}`)
+  })
+
+  it('makes a player in Easier mode wait 5s every time', async () => {
+    repo().setEasier(samId, true)
+    later(15)
+    for (const n of [1, 1, 2]) {
+      expect((await ok(sam, 'POST', order(), { order: wrongOrder(n) })).order.retryIn).toBe(5)
+      expect((await send(sam, 'POST', order(), { order: ids })).status).toBe(429)
+      later(5)
+    }
+    repo().setEasier(samId, false)
+    later(30)
   })
 
   it('solves once, gives the clue and the story puzzle', async () => {

@@ -64,12 +64,10 @@ describe('the wait after wrong answers', () => {
     vi.useRealTimers()
   })
 
-  it('waits 15s, 30s, 30s, then a minute, from the third wrong answer', async () => {
-    expect(await wrong('a')).toBeNull()
-    expect(await wrong('b')).toBeNull()
-    for (const [text, seconds] of [['c', 15], ['d', 30], ['e', 30], ['f', 60], ['g', 60]] as const) {
+  it('waits 15s after the first wrong answer, then 30s and no longer', async () => {
+    for (const [text, seconds] of [['a', 15], ['b', 30], ['c', 30], ['d', 30]] as const) {
       expect(await wrong(text)).toBe(seconds)
-      if (text !== 'g') pass(seconds)
+      if (text !== 'd') pass(seconds)
     }
   })
 
@@ -78,44 +76,48 @@ describe('the wait after wrong answers', () => {
     pass(20)
     const res = await answer('the matrix')
     expect(res.status).toBe(429)
-    expect(res.body.retryAt).toBe(new Date(clock + 40_000).toISOString())
+    expect(res.body.retryAt).toBe(new Date(clock + 10_000).toISOString())
     expect(res.body).not.toHaveProperty('correct')
     expect(repo.game.listAttempts()).toHaveLength(stored)
-    expect(await shown()).toMatchObject({ state: 'answer', retryAt: res.body.retryAt, retryIn: 40 })
+    expect(await shown()).toMatchObject({ state: 'answer', retryAt: res.body.retryAt, retryIn: 10 })
   })
 
   it('leaves other players and other questions alone', async () => {
-    expect((await answer('nonsense', kim)).body.correct).toBe(false)
-    expect((await answer('nonsense', sam, other)).body.correct).toBe(false)
     expect((await shown(kim)).retryAt).toBeNull()
     expect((await shown(sam, other)).retryAt).toBeNull()
+    expect((await answer('nonsense', kim)).body.correct).toBe(false)
+    expect((await answer('nonsense', sam, other)).body.correct).toBe(false)
+    expect((await shown(kim)).retryIn).toBe(15)
+    expect((await shown(sam, other)).retryIn).toBe(15)
+    expect((await shown()).retryIn).toBe(10)
   })
 
-  it('does not count a repeated wrong answer or one with nothing to compare', async () => {
-    pass(40)
-    expect(await wrong('G!')).toBeNull()
+  it('counts a repeated wrong answer, but not one with nothing to compare', async () => {
+    pass(10)
+    expect(await wrong('d')).toBe(30)
+    pass(30)
     expect(await wrong('???')).toBeNull()
-    expect(await wrong('h')).toBe(60)
+    expect(await wrong('D!')).toBe(30)
   })
 
-  it('starts over 5 minutes after the last answer taken, a repeat included', async () => {
-    pass(299)
-    expect(await wrong('h')).toBeNull()
-    pass(299)
-    expect(await wrong('i')).toBe(60)
-    pass(300)
-    expect(await wrong('a')).toBeNull()
-    expect(await wrong('b')).toBeNull()
-    expect(await wrong('c')).toBe(15)
+  it('starts over 2 minutes after the last answer taken, not one refused', async () => {
+    pass(119)
+    expect(await wrong('e')).toBe(30)
+    pass(10)
+    expect((await answer('f')).status).toBe(429)
+    pass(110)
+    expect(await wrong('f')).toBe(15)
   })
 
-  it('never makes a player in Easier mode wait', async () => {
+  it('makes a player in Easier mode wait 5s every time', async () => {
     repo.setEasier(samId, true)
-    expect((await shown()).retryAt).toBeNull()
-    expect(await wrong('d')).toBeNull()
-    expect(await wrong('e')).toBeNull()
+    pass(15)
+    for (const text of ['g', 'g', 'h']) {
+      expect(await wrong(text)).toBe(5)
+      expect((await answer('the matrix')).status).toBe(429)
+      pass(5)
+    }
     repo.setEasier(samId, false)
-    expect((await shown()).retryIn).toBe(30)
   })
 
   it('accepts the right answer after the wait', async () => {

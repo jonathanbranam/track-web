@@ -955,7 +955,7 @@ A tag puzzle MAY be set `ordered` (left out on a change, it stays): players open
 
 Opening one of its tags, once the puzzle is open for the player, SHALL count it once, in any order, for that player alone, and say its name and how many of how many they have found. Before the launch time it answers as other tags and is not counted. Once a player has found one, "Clues and puzzles" SHALL lead to `/order/<id>`, which shows the names found; with all found, they drag them into order (or move them with up and down buttons, without the page scrolling under a drag) and send it. The order first shown is the same on each visit and is never the right one. Nothing can be sent before all are found. The admin and View As can send nothing.
 
-A wrong order SHALL get a line from Rudy, never which are in the right place, and the wait that typed answers have (none for three wrong orders, then 15, 30, 30 and 60 seconds; a repeated order counts once; the count starts over 5 minutes after the last; none in Easier mode). The right order solves it once for that player: ELF's message, a clue in their list (shared as any right tag's), and it solves a story puzzle whose solution is this tag puzzle, or satisfies an "opens after" on it. No response to a player SHALL carry the right order, or that message, before they have solved it. The development reset's `clues` clears a player's finds, tries and solve.
+A wrong order SHALL get a line from Rudy, never which are in the right place, and the wait that typed answers have (see "Waits after wrong answers"). The right order solves it once for that player: ELF's message, a clue in their list (shared as any right tag's), and it solves a story puzzle whose solution is this tag puzzle, or satisfies an "opens after" on it. No response to a player SHALL carry the right order, or that message, before they have solved it. The development reset's `clues` clears a player's finds, tries and solve.
 
 While a player has found at least one and not solved it, and the games are on, each page that carries the "New since last visit" banner SHALL show one for that puzzle, linking to `/order/<id>`: "Put them in order" with all found, "Keep finding them" before, with "You have found N of M." It SHALL NOT show on `/hunt` (which has the same as a card), on an `/order/` or clue tag page, or over a daily game. View As shows the viewed player's.
 
@@ -968,8 +968,25 @@ While a player has found at least one and not solved it, and the games are on, e
 - **THEN** they see ELF's message, have it as a clue, and other players' progress is unchanged
 
 #### Scenario: Wrong order
-- **WHEN** a player sends a wrong order for the fourth time
+- **WHEN** a player sends a wrong order
 - **THEN** Rudy taunts them and they must wait, and nothing says which were right
+
+### Requirement: Waits after wrong answers
+**App**: xmas
+
+Every wrong answer to a typed step, a tag puzzle to put in order or the finale's puzzle step SHALL start a wait: 15 seconds after the first, 30 seconds after the second and each later one, never longer. The count SHALL start over 2 minutes after that player's last answer taken there (from the answer, not the end of the wait; a refused one does not move it). The same wrong answer or order sent again counts like any other; an answer with nothing to compare does not count. A player in Easier mode SHALL wait 5 seconds after every wrong answer, never longer. The server SHALL work the wait out from the stored attempts and the site's clock, and refuse an answer sent during it without judging or storing it. The pages SHALL show "RUDY: Cool your circuits. Try again in 0:15", counting down, keep what was typed or arranged, and open the send button by themselves at zero. All the waits SHALL come from one function, with the normal, Easier and finale times set as named constants in one place (the finale's can be changed alone). The Connections retry time after a lost grid is not one of these waits.
+
+#### Scenario: Repeating a wrong answer
+- **WHEN** a player sends a wrong answer, waits it out and sends the same one again
+- **THEN** they wait 30 seconds
+
+#### Scenario: Idle
+- **WHEN** a player's next wrong answer comes 2 minutes or more after their last one
+- **THEN** they wait 15 seconds
+
+#### Scenario: Easier mode
+- **WHEN** a player in Easier mode sends a third wrong answer in a row
+- **THEN** they wait 5 seconds
 
 ### Requirement: Typed steps
 A typed step SHALL have a question and one or more right answers (`answers` on the admin API, the single `answer` meaning a list of one; on the Clues screen one per line), and MAY require another clue to be unlocked by that player first. Answers SHALL be compared ignoring case, spaces and punctuation, keeping `#`, so note letters can be typed for the piano step. Any of the right answers solves the step, with the same result. Every attempt SHALL be recorded and counted per player on the Clues screen. Only the first listed answer is sent to players, and only to a player who solved the step, in their clue list, whichever answer they typed; the others are never sent to a player.
@@ -988,10 +1005,10 @@ A typed step MAY also "open after" one story puzzle (`opensAfter: { type: "myste
 
 A typed step MAY also have a time from which it takes answers (`answerFrom`, Eastern, apart from the not-before time that decides when it is shown), set on the Clues screen or the admin API; left out of a PUT it is kept, and `null` clears it. Before that time a player for whom the step is open SHALL see its question with no answer box, and in its place when they can answer ("You can answer this from Sunday, Dec 20, 6 AM."). An answer sent before then SHALL be refused without being judged or stored. From that time, by the site's clock, the box SHALL appear at the latest on the next load. The admin's unlock still gives the step.
 
-Wrong answers to a typed step SHALL make that player wait before the next answer to it: nothing after the first two, 15 seconds after the third, 30 seconds after the fourth and the fifth, and 1 minute after the sixth and each later one, never longer. The count SHALL start over 5 minutes after that player's last answer taken on that step (a repeat included, a refused one not). The same wrong answer sent again, compared as answers are, SHALL not count again, nor SHALL an answer with nothing to compare. The wait is per player and per step, worked out by the server from the stored attempts and the site's clock. An answer sent during it SHALL be refused with the time the wait ends, without being judged or stored, even if right. During it the box and its button SHALL be disabled, keeping what was typed, with a line from Rudy and a countdown, and SHALL open by themselves at zero. A player in Easier mode SHALL never wait. The admin marking the step solved works during a wait, and the play-history reset clears it.
+Wrong answers to a typed step SHALL make that player wait before the next answer to it (see "Waits after wrong answers"). The wait is per player and per step. An answer sent during it SHALL be refused with the time the wait ends, without being judged or stored, even if right. During it the box and its button SHALL be disabled, keeping what was typed. The admin marking the step solved works during a wait, and the play-history reset clears it.
 
 #### Scenario: Waiting after wrong answers
-- **WHEN** a player sends a third different wrong answer to a step
+- **WHEN** a player sends a wrong answer to a step
 - **THEN** for 15 seconds their answers to that step are refused, and other players and other steps are unaffected
 
 #### Scenario: Shown but not yet answerable
@@ -1659,8 +1676,9 @@ solved, and optional hints.
 A family player SHALL answer at a GIFTNET prompt on their phone, picking the
 symbol when more than one unsolved puzzle takes an answer. Answers SHALL be
 compared ignoring case, spaces and punctuation. A wrong answer SHALL make that
-player wait 5 seconds, with no other penalty, and the TV MAY show a short line
-from Rudy without the answer. A puzzle with a tag SHALL be solved by a family
+player wait (see "Waits after wrong answers", with the finale's own times), the
+count running per player across the whole puzzle step, with no other penalty,
+and the TV MAY show a short line from Rudy without the answer. A puzzle with a tag SHALL be solved by a family
 player opening its page. The admin SHALL be able to mark any puzzle solved, show
 a puzzle's next hint, and see every answer tried. A puzzle SHALL be solved once,
 for the whole family, naming who did it unless the admin did. The game SHALL be
@@ -1676,7 +1694,7 @@ unsolved puzzle gives.
 - **THEN** the TV shows what it gave and who solved it, and the others stay open
 
 #### Scenario: Wrong answer
-- **WHEN** a player sends a wrong answer and another within 5 seconds
+- **WHEN** a player sends a wrong answer and another within 15 seconds
 - **THEN** the second is not taken, and other players may answer
 
 #### Scenario: Two at once

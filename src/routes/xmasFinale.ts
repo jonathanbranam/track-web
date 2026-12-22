@@ -90,7 +90,7 @@ const ADD_TIME_MS = 30_000
 
 export function playContext(xmasRepo: IXmasRepository, game: XmasFinaleGame): PlayContext {
   const all = xmasRepo.finale.listActions(game.id).filter((a) => a.step !== READY_STEP)
-  return { game, family: xmasRepo.listFamily() ?? [], elfName: xmasRepo.getSystemSettings().goodAiName, all, actions: all.filter((a) => a.step === game.run?.step) }
+  return { game, family: xmasRepo.listFamily() ?? [], elfName: xmasRepo.getSystemSettings().goodAiName, all, actions: all.filter((a) => a.step === game.run?.step), isEasier: (userId) => xmasRepo.isEasier(userId) }
 }
 
 export const deadline = (ctx: PlayContext, step: number) => {

@@ -144,6 +144,7 @@ describe('game routes', () => {
     await scan(sam, gifts[1].publicId)
     expect((await game(sam)).progress.started).toBe(true)
     expect((await answer('edc')).body.correct).toBe(false)
+    vi.setSystemTime(Date.now() + 15_000) // past the wait
     expect((await answer('edc#')).body.correct).toBe(true)
     expect(await texts(sam)).toContain('played')
     expect(await texts(kim)).not.toContain('played')
@@ -308,6 +309,7 @@ describe('game routes', () => {
     const answer = (who: string, value: string) => send(who, 'POST', `/game/clues/${id}/answer`, { answer: value })
     await answer(kim, 'zion')
     await answer(sam, 'Trinity')
+    vi.setSystemTime(Date.now() + 15_000) // past the wait
     await answer(sam, 'neo')
     const tried = async (who: string) => (await game(who)).clues.find((q: any) => q.id === id).tried
     expect(await tried(kim)).toEqual(['zion'])

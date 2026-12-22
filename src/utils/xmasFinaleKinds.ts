@@ -18,6 +18,8 @@ export interface PlayContext {
   all: XmasFinaleAction[]
   /** What the good AI is called. */
   elfName: string
+  /** Whether a player is in Easier mode. */
+  isEasier(userId: number): boolean
 }
 
 /**

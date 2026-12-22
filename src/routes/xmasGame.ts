@@ -7,6 +7,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasClue, XmasClueInput, XmasPlayer } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { answerWaitEnds, clueState, counts, easternTime, everyonePlayers, isWaiting, normalizeAnswer, PLACEHOLDER_TEXT, progress, scannedCount, stepAnswers, type ClueWorld } from '../utils/xmasGame'
+import { waitTimes } from '../utils/xmasWait'
 import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate, type ReceivedClue } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
@@ -80,11 +81,10 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
     return { clues: repo.listClues(), finds: repo.listFinds(), presents, settings, family: ids, started, now: xmasNow(xmasRepo), mysterySolves }
   }
 
-  // The player's wait on a step after wrong answers; Easier mode never waits.
+  // The player's wait on a step after wrong answers.
   const waitFor = (clue: XmasClue, userId: number, now: Date) => {
-    if (xmasRepo.isEasier(userId)) return null
     const mine = repo.listAttempts().filter((a) => a.clueId === clue.id && a.userId === userId)
-    const retryAt = answerWaitEnds(mine, clue.answer, now)
+    const retryAt = answerWaitEnds(mine, clue.answer, waitTimes(xmasRepo.isEasier(userId)), now)
     if (!retryAt) return null
     return { retryAt, retryIn: Math.ceil((Date.parse(retryAt) - now.getTime()) / 1000) }
   }
@@ -248,7 +248,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         if (answersLockedUntil(clue, w.now)) return c.json({ error: "You can't answer this yet" }, 403)
         // Likewise: not stored or judged, so it doesn't lengthen the wait.
         const wait = waitFor(clue, who.userId, w.now)
-        if (wait) return c.json({ error: 'Too many wrong answers: wait a moment', retryAt: wait.retryAt, game: gameFor(who.userId) }, 429)
+        if (wait) return c.json({ error: 'Wait a moment before answering again', retryAt: wait.retryAt, game: gameFor(who.userId) }, 429)
         const { answer } = c.req.valid('json')
         repo.addAttempt(clue.id, who.userId, answer)
         const given = normalizeAnswer(answer)

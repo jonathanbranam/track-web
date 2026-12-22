@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
@@ -54,7 +54,11 @@ describe('a typed step with several right answers', () => {
 
     expect((await answer(sam, step.id, 'the matrices')).body.correct).toBe(false)
     expect(await seen(sam)).not.toMatch(/Matrix|Zion/)
+    // Past the wait.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(Date.now() + 15_000)
     const first = await answer(sam, step.id, 'matrix!')
+    vi.useRealTimers()
     const other = await answer(kim, step.id, 'the matrix')
     const third = await answer(lee, step.id, 'ZION')
     expect([first, other, third].map((r) => r.body.correct)).toEqual([true, true, true])

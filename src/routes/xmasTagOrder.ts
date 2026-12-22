@@ -8,6 +8,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasTagPuzzle } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { answerWaitEnds, type ClueWorld } from '../utils/xmasGame'
+import { waitTimes } from '../utils/xmasWait'
 import { orderTaunt, startingOrder } from '../utils/xmasTagOrder'
 import { isTagPuzzleOpen, tagMessage } from '../utils/xmasTags'
 import { solvedCheck } from './xmasOpensAfter'
@@ -56,11 +57,12 @@ export function addXmasTagOrderRoutes(
     return { puzzle, solved, found, now: w.now }
   }
 
-  // As for typed answers: Easier mode never waits.
+  // As for typed answers.
   const waitEnds = (puzzleId: number, userId: number, now: Date) =>
-    xmasRepo.isEasier(userId) ? null : answerWaitEnds(
+    answerWaitEnds(
       xmasRepo.tags.listOrderTries(puzzleId, userId).map((t) => ({ answer: t.tried, createdAt: t.triedAt })),
       null,
+      waitTimes(xmasRepo.isEasier(userId)),
       now
     )
 
@@ -109,7 +111,7 @@ export function addXmasTagOrderRoutes(
       if (order.length !== ids.length || new Set(order).size !== ids.length || !order.every((o) => ids.includes(o))) {
         return c.json({ error: 'That is not the list you were given' }, 422)
       }
-      if (waitEnds(puzzle.id, userId, now)) return c.json({ error: 'Too many wrong orders: wait a moment', order: view(id, userId) }, 429)
+      if (waitEnds(puzzle.id, userId, now)) return c.json({ error: 'Wait a moment before sending again', order: view(id, userId) }, 429)
       const tries = xmasRepo.tags.listOrderTries(puzzle.id, userId).length
       xmasRepo.tags.addOrderTry(puzzle.id, userId, order.join(' '))
       const correct = order.every((o, i) => o === ids[i])

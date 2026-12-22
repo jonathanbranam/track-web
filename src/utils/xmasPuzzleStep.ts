@@ -7,6 +7,7 @@
 import type { XmasFinaleAction } from '../repositories/interfaces'
 import type { FinaleKind, PlayContext } from './xmasFinaleKinds'
 import { normalizeAnswer } from './xmasGame'
+import { FINALE_WAITS, waitEndsAt, waitTimes } from './xmasWait'
 
 /** Matching the drawings in client-xmas/src/finale/symbols.tsx. */
 export const PUZZLE_SYMBOLS = ['star', 'bell', 'candle', 'tree', 'stocking', 'snowflake', 'holly', 'sleigh', 'candy-cane', 'snowman'] as const
@@ -21,8 +22,6 @@ export interface Puzzle {
   hints?: string[]
 }
 
-/** How long a phone waits after its wrong answer. */
-export const WRONG_WAIT_MS = 5_000
 /** How long the TV jeers at a wrong answer. */
 export const JEER_MS = 8_000
 const JEERS = ['RUDY: Wrong! Ha! Ha! Ha!', 'RUDY: Not even close. Or is it?', 'RUDY: Nope! Keep guessing, humans.', 'RUDY: My circuits are laughing.']
@@ -114,11 +113,14 @@ export function puzzleRemote(ctx: PlayContext) {
   }
 }
 
-/** Milliseconds this player has still to wait after a wrong answer. */
+/** Milliseconds this player has still to wait, counted over the whole step. */
 function waitLeft(ctx: PlayContext, userId: number) {
-  const mine = triesOf(ctx).filter((t) => t.userId === userId)
-  const last = mine[mine.length - 1]
-  return last && !last.right ? Math.max(0, Date.parse(last.at) + WRONG_WAIT_MS - Date.now()) : 0
+  const mine = triesOf(ctx)
+    .filter((t) => t.userId === userId)
+    .map((t) => ({ at: t.at, wrong: !t.right && normalizeAnswer(t.answer) !== '' }))
+  const now = Date.now()
+  const until = waitEndsAt(mine, waitTimes(ctx.isEasier(userId), FINALE_WAITS), now)
+  return until === null ? 0 : until - now
 }
 
 // A phone sends `symbol:answer`.
