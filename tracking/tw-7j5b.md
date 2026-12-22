@@ -4,7 +4,7 @@ title = "Xmas finale: the machine's systems repaired one by one on the TV (v1, d
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T16:56:59.380Z"
-updated_at = "2026-12-22T17:31:31.249629Z"
+updated_at = "2026-12-22T17:34:46.888554Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -135,3 +135,6 @@ ticket file moved to docs/tickets/resolved/xmas-finale-systems-7j5b.md
 
 ### note · agent:manager-38 · 2026-12-22T17:31:31.249Z
 cleanup: removed origin branch bridle/finale-systems; kept agent finale-systems (background job pid 64860)
+
+### note · external:orchestrator · 2026-12-22T17:34:46.888Z
+Reviewed by orchestrator at 0ab26b36: read the server diff; server and client-xmas tsc clean; vitest xmas 676 passed, client-xmas 146 passed. No migration. Names are public from the start; clue, hints, gives and the closing message are not sent before they are due. Note for settings (tw-6a6f): in a puzzle step that names systems, a puzzle with no system name does not count towards the restore %, so give every puzzle one.
