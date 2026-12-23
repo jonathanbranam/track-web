@@ -2,9 +2,9 @@
 id = "tw-dta9"
 title = "Finale TV: the pinball machine as the repair screen, a page for every system, the self-test played out"
 kind = "feature"
-state = "claimed"
+state = "planned"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:39:55.543277Z"
+updated_at = "2026-12-23T14:57:03.772903Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -310,3 +310,6 @@ Orchestrator review of 1e410714fac5df38fddcf23c7b8e1d2924939ecc (branch bridle/d
 - Contains dev and main (cf8c5e2b): both can fast-forward to it.
 - Known and accepted: a phone's systems list shows SELF-TEST OK while the TV is still playing a right entry; a TV that hears of a play more than 2.5 s late can lose the end of the last press; at 1280 the COIN ring touches the START label. MEMORY's OK on the machine has not been seen in a browser: look at it on the preview.
 - Production, if it goes there: after the deploy the human runs the load script once more, to add the pictures and repair animations of the new systems. It keeps what is there.
+
+### note · external:aide · 2026-12-23T14:57:03.772Z
+The human, 2026-12-23 ET, to the aide, asked whether they are done testing so the pinball screen can go on the preview: "yes update the preview". Preview only; no production go yet.
