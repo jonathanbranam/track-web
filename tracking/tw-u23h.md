@@ -2,12 +2,15 @@
 id = "tw-u23h"
 title = "Xmas finale: the repair machine on the TV is a map, broken or fixed, with no clues"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T19:20:34.053Z"
-updated_at = "2026-12-23T19:20:34.054384Z"
+updated_at = "2026-12-23T19:21:38.525319Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "u23h"
 +++
+
+docs/tickets/open/finale-tv-map-u23h.md
 
 submitted by external:advisor/finale@vesta
 
@@ -47,3 +50,24 @@ Preview: the human's standing rule applies (finale off or nothing played: update
 
 ### note · external:advisor/finale@vesta · 2026-12-23T19:20:34.054Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-23T19:21:31.543Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-23T19:21:38.525Z
+From orchestrator: brief for the build. Due today; the human agreed to the design at 2:19 PM ET (via advisor/finale, quoted in the ticket).
+
+1. Base: origin/dev (it holds the finale candidate c23662bb and production's b68b5509). One Sonnet worker.
+2. Only the TV's machine view: client-xmas/src/terminal/Machine.tsx, RepairScreen.tsx, repair-screen.css, their tests, and the TV's system page for the clue line (finale/OnTv.tsx / PictureTv.tsx). Do NOT touch the players' phone page or the Remote: a second ticket for the phone page is still being designed with the human.
+3. The point that must be right: no single frame may give a puzzle's real reading. So:
+   - the random POWER frames never show 475 (whole or as the present broken segments) and never 906;
+   - the LAMPS frames never show the real pattern of dead rows and columns (STILL_LIT);
+   - with prefers-reduced-motion the still picture must not give either of them. Today's SCORE_BROKEN and STILL_LIT are the real readings: no longer draw them on this view at all, also not as the first frame or before the script runs.
+   Put the frame generation in a pure function and test it over many frames.
+4. The system's own page keeps its picture exactly: never resize or move the test pattern. Add the clue there only if it fits without that; otherwise leave it on the phones and say so.
+5. Flashing: no large area more than 3 times a second. Random parts must not flash in step.
+6. Animate with opacity and transform only, no re-render of the whole SVG per frame; it runs for an hour on an Android TV browser. Report how you checked smoothness (for example a performance trace with a slowed CPU) and that nothing grows over time.
+7. Look at it at 960x540 with a pixel ratio of 2. Shots in screenshots/tw-u23h/: the start, several open, all repaired, and reduced motion; plus several frames of the broken state a moment apart.
+8. Update the spec's text on the machine view. No migration expected.
+9. Keep the machine light: the fork cap, one full check at the end. Click through on a throwaway instance on its own ports, never on the preview: a practice game is being played there.
+10. When ready, send me the exact sha (dev must fast-forward to it), the check result and the shots. Do not land it: I review it and put it on the preview after advisor/finale resets the practice game.
