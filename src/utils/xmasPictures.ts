@@ -2,6 +2,10 @@
 // through the admin API and kept in the game's settings (`pictures`, by symbol),
 // so backups carry them. A picture is served only once its puzzle has been
 // reached, and only the TV and the admin are ever served one.
+//
+// A puzzle may have a second one, its repair animation (`repairs`, by symbol): an
+// SVG whose CSS plays once, which the TV shows as the puzzle is solved. It gives
+// the answer away, so before that it is neither served nor named.
 import { createHash } from 'crypto'
 import type { IXmasFinaleRepository, XmasFinaleGame } from '../repositories/interfaces'
 import { finaleScreen, gettingReady, type PlayContext } from './xmasFinaleKinds'
@@ -12,6 +16,12 @@ export const PICTURE_TYPES = ['image/png', 'image/svg+xml'] as const
 export const PICTURE_MAX_BYTES = 1024 * 1024
 /** How long the puzzle screen keeps the TV after a solve, before a picture comes up by itself. */
 export const PICTURE_HOLD_MS = 8_000
+/** How long the TV keeps a repair animation up (client-xmas/src/finale/show.ts). */
+export const REPAIR_MS = 20_000
+/** And a story screen (StoryBeat). */
+export const STORY_MS = 15_000
+/** How late a TV may be in starting one: it polls, then loads. */
+const TV_LAG_MS = 3_000
 
 export interface Picture {
   type: (typeof PICTURE_TYPES)[number]
@@ -31,9 +41,11 @@ export interface PictureChoice {
 
 export const picturesOf = (game: XmasFinaleGame) => (game.settings as { pictures?: Record<string, Picture> }).pictures ?? {}
 
+export const repairsOf = (game: XmasFinaleGame) => (game.settings as { repairs?: Record<string, Picture> }).repairs ?? {}
+
 /** The settings without the pictures, which have routes of their own. */
 export function withoutPictures(settings: Record<string, unknown>) {
-  const { pictures: _, ...rest } = settings
+  const { pictures: _, repairs: __, ...rest } = settings
   return rest
 }
 
@@ -41,7 +53,12 @@ export function withoutPictures(settings: Record<string, unknown>) {
 export function keptPictures(game: XmasFinaleGame, settings: Record<string, unknown>) {
   const symbols = new Set((settings.puzzles as { symbol: string }[] | undefined)?.map((p) => p.symbol))
   const kept = Object.entries(picturesOf(game)).filter(([symbol]) => symbols.has(symbol) || (symbol === TEST_PICTURE && !!settings.testMode))
-  return kept.length ? { ...settings, pictures: Object.fromEntries(kept) } : settings
+  const repairs = Object.entries(repairsOf(game)).filter(([symbol]) => symbols.has(symbol))
+  return {
+    ...settings,
+    ...(kept.length && { pictures: Object.fromEntries(kept) }),
+    ...(repairs.length && { repairs: Object.fromEntries(repairs) }),
+  }
 }
 
 export const makePicture = (type: Picture['type'], bytes: Buffer, width: number): Picture => ({
@@ -81,6 +98,58 @@ export function pictureReached(context: (game: XmasFinaleGame) => PlayContext, g
 }
 
 /**
+ * The solved puzzles of a puzzle step, oldest first, and when the TV shows what
+ * of each: its repair animation, then its story screen, one after the other. A
+ * repair skipped from the Remote ends when it was skipped.
+ */
+function solveShows(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame) {
+  if (game.kind !== 'puzzle' || !game.run || game.run.status === 'skipped' || gettingReady(game)) return []
+  const cuts = finale.repairCuts()
+  const repairs = repairsOf(game)
+  let end = 0
+  return puzzleState(context(game))
+    .puzzles.flatMap(({ puzzle, symbol, solved, solvedAt }) => {
+      // Finished from the Remote, a puzzle nobody solved was solved then.
+      const at = solvedAt ?? game.run!.finishedAt
+      return solved && at ? [{ puzzle, symbol, at }] : []
+    })
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .map(({ puzzle, symbol, at }) => {
+      const repair = repairs[symbol] as Picture | undefined
+      // One from before this solve belongs to a run since played again.
+      const skipped = cuts[`${game.id}:${symbol}`]
+      const cut = skipped && skipped >= at ? Date.parse(skipped) : undefined
+      const start = Math.max(end, Date.parse(at))
+      const repairEnd = start + (repair ? Math.max(0, Math.min(REPAIR_MS, (cut ?? Infinity) - start)) : 0)
+      end = repairEnd + (puzzle.system && puzzle.rudy ? STORY_MS : 0)
+      return { gameId: game.id, symbol, system: puzzle.system, at, repair, cut: cut !== undefined, start, repairEnd, end }
+    })
+}
+
+/** The repair animations of what has been solved: all the TV is told of any. */
+export function tvRepairs(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+  return finale
+    .listGames()
+    .flatMap((game) => (Object.keys(repairsOf(game)).length ? solveShows(finale, context, game) : []))
+    .flatMap(({ gameId, symbol, at, repair, cut }) => (repair ? [{ gameId, symbol, width: repair.width, v: repair.v, at, ...(cut && { cut }) }] : []))
+}
+
+/** The repair animation of a solved puzzle, or undefined: it may be served, or skipped. */
+export function solvedRepair(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string) {
+  return solveShows(finale, context, game).find((s) => s.symbol === symbol)?.repair
+}
+
+/** The repair animation the TV is playing about now, for the Remote. */
+export function playingRepair(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+  const now = Date.now()
+  const found = finale
+    .listGames()
+    .flatMap((game) => (Object.keys(repairsOf(game)).length ? solveShows(finale, context, game) : []))
+    .find((s) => s.repair && !s.cut && now >= s.start && now < s.repairEnd + TV_LAG_MS)
+  return found ? { gameId: found.gameId, symbol: found.symbol, ...(found.system && { system: found.system }) } : null
+}
+
+/**
  * The picture the TV is to show now, or null. The Remote's choice stands until
  * something is solved or the screen moves on. Otherwise the game on the screen
  * shows the picture of its puzzle that is open and unsolved, if only one is.
@@ -102,7 +171,9 @@ export function shownPicture(finale: IXmasFinaleRepository, context: (game: Xmas
     return choice.picture ? found(finale.getGame(choice.picture.gameId), choice.picture.symbol) : null
   }
   if (current?.run?.status !== 'running') return null
-  if (solvedAt && Date.now() < Date.parse(solvedAt) + PICTURE_HOLD_MS) return null
+  // Held until the repair animations and story screens are over.
+  const shown = solvedAt ? Math.max(Date.parse(solvedAt), ...solveShows(finale, context, current).map((s) => s.end)) : 0
+  if (solvedAt && Date.now() < shown + PICTURE_HOLD_MS) return null
   // By itself only when there is nothing else to work on.
   const open = puzzles.filter((p) => !p.solved && !p.waiting.length)
   return open.length === 1 ? found(current, open[0].symbol) : null

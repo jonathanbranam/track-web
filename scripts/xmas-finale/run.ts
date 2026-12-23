@@ -31,6 +31,7 @@ interface Game {
   status: string
   settings: { items?: { tag: string }[] }
   pictures: Record<string, unknown>
+  repairs?: Record<string, unknown>
 }
 
 interface PictureFile {
@@ -102,6 +103,8 @@ export async function load(
       'lamps-width': { type: 'string' },
       'test-picture': { type: 'string' },
       'test-width': { type: 'string' },
+      'power-repair': { type: 'string' },
+      'lamps-repair': { type: 'string' },
     },
   })
   const api = new URL(values.api!)
@@ -124,6 +127,10 @@ export async function load(
     lamps: fileFor('lamps', 'tv-lamps.svg'),
     test: fileFor('test', 'tv-pattern.svg'),
   }
+  // A repair animation has no stand-in, so every server gets the committed one.
+  const repairFor = (name: 'power' | 'lamps') =>
+    pictureFile(name, values[`${name}-repair`] ?? join(__dirname, `tv-${name}-fixed.svg`), '100')!
+  const repairFiles = { power: repairFor('power'), lamps: repairFor('lamps') }
 
   const modules = draft.memory.order
   const given = values.tags?.split(',').map((t) => t.trim().toLowerCase())
@@ -192,6 +199,11 @@ export async function load(
     { key: 'test-mode', path: 'test-mode/picture', file: files.test, words: 'TEST PATTERN', color: '#3f9' },
   ].map((p) => ({ ...p, kept: !!repairs?.pictures[p.key] }))
 
+  const animations = [
+    { key: power, file: repairFiles.power },
+    { key: lamps, file: repairFiles.lamps },
+  ].map((a) => ({ ...a, kept: !!repairs?.repairs?.[a.key] }))
+
   const tags = given ?? (find('scan-order', MEMORY_TITLE)?.settings.items ?? []).map((i) => i.tag)
   const newTags = Math.max(0, modules.length - tags.length)
 
@@ -255,6 +267,15 @@ export async function load(
     const what = `${file ? '' : 'stand-in '}picture`
     if (writing) await call('PUT', `${GAMES}/${puzzlesId}/${path}?width=${width}`, bytes, type)
     log(writing ? `${what} added: ${key} (width ${width})` : `would add ${what}: ${key} (width ${width})`)
+  }
+
+  for (const { key, file, kept } of animations) {
+    if (kept) {
+      log(`repair animation kept: ${key}`)
+      continue
+    }
+    if (writing) await call('PUT', `${GAMES}/${puzzlesId}/puzzles/${key}/repair?width=${file.width}`, file.bytes, file.type)
+    log(writing ? `repair animation added: ${key}` : `would add repair animation: ${key}`)
   }
 
   log('\nMemory module tags, in the order to scan them:')

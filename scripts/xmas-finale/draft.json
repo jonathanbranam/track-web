@@ -69,7 +69,7 @@
     "bell",
     "candle"
    ],
-   "clue": "Connect START to END on the wiring board. Use the wires from envelopes 1, 2 and 3.",
+   "clue": "Connect START to END on the wiring board.",
    "gives": "My arms work! Well, my wires. That number must fit something...",
    "hints": [
     "Every wire you use must reach exactly from post to post, with no slack. Three wires are left over.",

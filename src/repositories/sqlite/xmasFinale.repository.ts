@@ -75,6 +75,21 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
     return json ? (JSON.parse(json) as PictureChoice) : null
   }
 
+  // The repair animations skipped, and when: `gameId:symbol`.
+  repairCuts(): Record<string, string> {
+    const json = this.db.prepare("SELECT json_extract(data, '$.finaleCut') FROM xmas_settings WHERE id = 1").pluck().get() as string | null | undefined
+    return json ? (JSON.parse(json) as Record<string, string>) : {}
+  }
+
+  setRepairCuts(cuts: Record<string, string>): void {
+    this.db
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleCut', json(@cuts)))
+         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.finaleCut', json(@cuts))`
+      )
+      .run({ cuts: JSON.stringify(cuts) })
+  }
+
   testRun(): TestRun | null {
     const json = this.db.prepare("SELECT json_extract(data, '$.finaleTest') FROM xmas_settings WHERE id = 1").pluck().get() as string | null | undefined
     return json ? (JSON.parse(json) as TestRun) : null
@@ -234,7 +249,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
 
   clearRuns(): void {
     this.db.transaction(() => {
-      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown', '$.finaleTest') WHERE id = 1").run()
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown', '$.finaleTest', '$.finaleCut') WHERE id = 1").run()
       this.db.prepare('DELETE FROM xmas_finale_runs').run()
       this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL, board = 0').run()
     })()

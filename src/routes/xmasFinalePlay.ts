@@ -7,7 +7,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
-import { hidePicture, picturesOf, reachedPictures, showPicture, shownPicture } from '../utils/xmasPictures'
+import { hidePicture, picturesOf, reachedPictures, showPicture, shownPicture, tvRepairs } from '../utils/xmasPictures'
 import { TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
@@ -102,6 +102,14 @@ function tvReady(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
 /** What the TV is told, or null while the finale is off. */
 export function tvFinale(xmasRepo: IXmasRepository) {
   catchUp(xmasRepo)
+  const screen = tvNow(xmasRepo)
+  if (!screen) return null
+  // On every screen, so the TV sees a solve whatever it is showing.
+  const repairs = tvRepairs(xmasRepo.finale, (game) => playContext(xmasRepo, game))
+  return { ...screen, ...(repairs.length && { repairs }) }
+}
+
+function tvNow(xmasRepo: IXmasRepository) {
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen === 'off') return null
   const test = testRun(xmasRepo.finale)

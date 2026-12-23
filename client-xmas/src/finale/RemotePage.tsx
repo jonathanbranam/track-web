@@ -371,7 +371,9 @@ export default function RemotePage() {
   const saveText = (game: RemoteGame, text: string) => run(`/finale/games/${game.id}`, 'PUT', { text })
   const off = busy || !on
 
-  const onTv = view.test?.up
+  const onTv = view.repair
+    ? `the repair animation for ${puzzleName(view.repair)}`
+    : view.test?.up
     ? 'the test mode'
     : view.picture
     ? `the picture for ${puzzleName(view.pictures.find((p) => p.gameId === view.picture!.gameId && p.symbol === view.picture!.symbol) ?? view.picture)}`
@@ -430,6 +432,15 @@ export default function RemotePage() {
           </div>
         </section>
       ))}
+
+      {on && view.repair && (
+        <section aria-label="Repair animation" className="flex flex-col gap-2 rounded-lg border-2 border-blue-400 p-3">
+          <h2 className="font-semibold">Repair animation: {puzzleName(view.repair)}</h2>
+          <button type="button" className={`${PLAIN} py-3`} disabled={off} onClick={() => run('/finale/repair/skip', 'POST', { gameId: view.repair!.gameId, symbol: view.repair!.symbol })}>
+            Skip the animation
+          </button>
+        </section>
+      )}
 
       {on && view.test && (
         <section aria-label="Test mode" className="flex flex-col gap-2 rounded-lg border border-gray-600 p-3">

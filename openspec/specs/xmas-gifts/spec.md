@@ -1796,7 +1796,8 @@ others. The TV pass SHALL be served it only while the finale is on and the
 picture is reached, checked on every request; players SHALL never be served one.
 
 While the puzzle step is on the TV and only one of its puzzles is open and
-unsolved, that puzzle's picture SHALL be shown, from 8 seconds after any solve;
+unsolved, that puzzle's picture SHALL be shown, from 8 seconds after any solve
+and after the repair animations and story screens of what was solved;
 with several open the TV stays on the puzzle cards. The Remote SHALL be
 able to show any reached picture, or take the picture off, and so SHALL any
 family player from `/play` ("Show it on the TV", "Back to the systems"); the
@@ -1816,6 +1817,34 @@ show on an open TV without a reload.
 
 - **WHEN** a picture's puzzle is solved and the Remote shows its picture again
 - **THEN** the TV shows it alone at its set width
+
+### Requirement: Finale repair animations
+**App**: xmas
+
+A puzzle of a finale puzzle step MAY also have a repair animation: an SVG (or
+PNG) as a picture is, set, fetched and removed at
+`/api/xmas/admin/finale/games/:id/puzzles/:symbol/repair`, whose CSS plays once
+and holds its last frame. Until its puzzle is solved it SHALL NOT be served to
+the TV pass or named to a TV or a player, and a player SHALL never be served one.
+
+When a TV screen sees that puzzle solved, it SHALL show the animation at once,
+alone and over whatever else is up, for 20 seconds from its first frame, and then
+the story screen. Solves SHALL be shown one after the other, oldest first, none
+lost. A screen opened afterwards SHALL not show one, and after "Start everything
+over" it plays again. The Remote SHALL be able to cut short the one playing,
+which goes on to the story screen. A puzzle without one is as before.
+
+#### Scenario: Not solved
+- **WHEN** the Terminal's pass asks for the animation of an unsolved puzzle
+- **THEN** it is refused, and the TV has been told nothing of it
+
+#### Scenario: Another picture is up
+- **WHEN** a puzzle is solved while another puzzle's picture is on the TV
+- **THEN** its animation plays at once
+
+#### Scenario: Two in a row
+- **WHEN** a second puzzle is solved while the first's animation plays
+- **THEN** the first's animation and story screen finish, then the second's
 
 ### Requirement: Finale test mode
 **App**: xmas
@@ -1965,8 +1994,8 @@ A puzzle MAY have a line from Rudy, and so MAY each item of a `scan-order` game.
 When a TV screen sees a system become OK whose puzzle has such a line, it SHALL
 show a story screen for about 15 seconds (what the system gave, then Rudy's
 reply) and then go back by itself; two repairs SHALL be shown one after the
-other. A story screen SHALL only cover the TV: puzzles stay open and answers are
-taken. While a test or a picture is on the TV it SHALL wait, and show afterwards.
+other, each after its puzzle's repair animation if it has one. A story screen
+SHALL only cover the TV: puzzles stay open and answers are taken. While a test or a picture is on the TV it SHALL wait, and show afterwards.
 A screen opened afterwards SHALL not show it.
 
 In a `scan-order` game the TV SHALL show an item's line while its light is the

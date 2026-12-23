@@ -8,7 +8,9 @@ import PictureTv from './PictureTv'
 import { KIND_VIEWS } from './kinds'
 import { PuzzleTv } from './PuzzleStep'
 import RestoreBar from './RestoreBar'
-import StoryBeat, { useStoryBeat } from './StoryBeat'
+import RepairTv from './RepairTv'
+import StoryBeat from './StoryBeat'
+import { useShow } from './show'
 import Systems from './Systems'
 import './finale.css'
 
@@ -21,10 +23,12 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   // The ending plays only when this screen sees the system become restored; one
   // opened afterwards goes straight to how it finishes.
   const [before] = useState(restored)
-  const beat = useStoryBeat(restore?.systems)
+  const { repair, beat, done } = useShow(finale.repairs, restore?.systems)
   // While a game is on, a repaired system is only its name and OK: what each
   // gave would not fit, and the phones have it.
   const systems = finale.screen === 'game' ? restore?.systems?.map((r) => ({ ...r, gives: null })) : restore?.systems
+  // Over everything else, for as long as it plays.
+  if (repair) return <RepairTv key={repair.key} repair={repair.repair} preview={preview} done={() => done(repair.key)} />
   // Alone on the screen: nothing over it, not even the no-signal mark.
   if (finale.screen === 'picture') return <PictureTv picture={finale.picture} preview={preview} />
   if (finale.screen === 'test') {

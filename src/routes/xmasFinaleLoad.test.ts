@@ -115,6 +115,21 @@ describe('load', () => {
     expect(lines).toContain('\nSwitches as they were: finale off, restore off.')
   })
 
+  it('loads the committed repair animations on any server, and never replaces one', async () => {
+    await run()
+    const repairs = () => games()[2].settings.repairs as Record<string, { data: string; width: number }>
+    for (const [key, file] of [['star', 'tv-power-fixed.svg'], ['bell', 'tv-lamps-fixed.svg']]) {
+      expect(repairs()[key].width).toBe(100)
+      expect(Buffer.from(repairs()[key].data, 'base64')).toEqual(readFileSync(join(__dirname, '../../scripts/xmas-finale', file)))
+    }
+    const first = repairs()
+    writes = []
+    await run('--power-repair', picture('other.svg'))
+    expect(repairs()).toEqual(first)
+    expect(writes.filter((w) => w.endsWith('/repair'))).toEqual([])
+    expect(lines).toContain('repair animation kept: star')
+  })
+
   it('takes the committed pictures on production, at full width', async () => {
     await production('--write', '--tags', tags.join())
     const stored = games()[2].settings.pictures as Record<string, { data: string; width: number }>

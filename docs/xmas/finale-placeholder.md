@@ -21,6 +21,10 @@ preview or a throwaway instance only. The human alone loads production, with
   where there is none. It never overwrites a picture. The real ones are committed
   beside the script: give them with the picture options ([Production](#production)),
   or `PUT` them over the stand-ins.
+- It adds the repair animations of POWER and LAMPS (`tv-power-fixed.svg`,
+  `tv-lamps-fixed.svg`, committed beside it) where a puzzle has none, on any
+  server, and never replaces one. `--power-repair FILE` and `--lamps-repair FILE`
+  give others.
 - It refuses while one of its puzzle or scan games is running: press "Start
   everything over" first.
 - It touches no other game, no player and neither switch. New games go to the
@@ -120,6 +124,10 @@ The screens name a puzzle by its system and show its symbol beside it.
 POWER's picture comes up on the TV by itself when the repairs begin. While LAMPS
 and SOUND are both open, the TV stays on the cards: on a phone, under Pictures,
 press "Show it on the TV" beside LAMPS, and "Back to the systems" to take it off.
+
+Solving POWER or LAMPS plays its 20-second repair animation on the TV, then the
+story screen; the Remote's "Skip the animation" cuts it short. It plays again
+after "Start everything over". Reloading the TV does not replay it.
 
 Then the memory modules, in this order: TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE.
 Without printed parts, open the address the script printed for each on a

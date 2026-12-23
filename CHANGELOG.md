@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale (tw-k483): solving POWER or LAMPS plays a 20-second repair animation on the TV, then the story screen; the next picture waits for both, and the Remote can skip it. The new score display and lamp board pictures are committed beside the load script, which loads the animations; the WIRING clue lost its second sentence. No migration.
 - Xmas (tw-e6rp): a typed step can wait for a daily game (password, Connections, Snowflake), not only a story puzzle. Migration 0088 adds delete triggers only; no data changes.
 - Xmas TV (tw-uxhp): a thin bar along the bottom of the everyday board fills until the next screen; none while paused. No migration.
 - Xmas TV (tw-hbmf): two more screens on the GIFTNET Terminal. "Today's best" shows each daily game's first solver and best solve (with hints and retries); "First to solve" shows who solved each story puzzle first, when, and after how many wrong tries. Ties for Best are broken by Easier mode hints. No migration.

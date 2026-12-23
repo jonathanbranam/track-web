@@ -7,6 +7,10 @@
 //
 // TOKEN=<admin API token> may be used instead of EMAIL and PASSWORD.
 //
+// --power-repair FILE and --lamps-repair FILE give other repair animations than
+// the committed tv-power-fixed.svg and tv-lamps-fixed.svg; like a picture, one
+// already there is never replaced.
+//
 // --dry-run only says what it would do.
 // Production is run by the human only: --production, a dry run unless --write.
 import { load } from './run'

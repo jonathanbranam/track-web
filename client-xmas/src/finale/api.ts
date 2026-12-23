@@ -45,7 +45,15 @@ export interface TvPicture {
   v: string
 }
 
-export type TvFinale =
+/** The repair animation of a puzzle solved (show.ts). */
+export interface TvRepair extends TvPicture {
+  /** When it was solved: a solve after a start-over is another one. */
+  at: string
+  /** Cut short from the Remote. */
+  cut?: boolean
+}
+
+export type TvFinale = { repairs?: TvRepair[] } & (
   | { screen: 'board' }
   | { screen: 'picture'; picture: TvPicture }
   // The test mode: its self-test, then a result that has no picture.
@@ -54,6 +62,7 @@ export type TvFinale =
   // `over`: ended early, and `data` is then an OverData.
   // `ready`: getting ready, and `data` is then null.
   | { screen: 'game'; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; restore: TvRestore; ending: boolean; ready?: TvReady }
+)
 
 export interface TvReady {
   /** For the kinds that ask questions. */

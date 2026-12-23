@@ -1545,6 +1545,9 @@ export interface IXmasFinaleRepository {
   /** The most the restore progress has shown since the last clearRuns. */
   /** The Remote's last word on the TV's picture; forgotten when the screen moves on. */
   pictureChoice(): PictureChoice | null
+  /** The repair animations skipped from the Remote, and when: `gameId:symbol`. */
+  repairCuts(): Record<string, string>
+  setRepairCuts(cuts: Record<string, string>): void
   choosePicture(choice: PictureChoice | null): void
   /** The test mode's last run. Forgotten along with the picture choice: `choosePicture(null)`. */
   testRun(): TestRun | null

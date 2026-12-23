@@ -19,6 +19,9 @@ import {
   pictureProblem,
   hidePicture,
   picturesOf,
+  playingRepair,
+  repairsOf,
+  solvedRepair,
   reachedPictures,
   showPicture,
   shownPicture,
@@ -75,6 +78,8 @@ const showSchema = z.union([
   z.object({ gameId: z.number().int(), symbol: z.enum(PUZZLE_SYMBOLS) }).strict(),
   z.object({ off: z.literal(true) }).strict(),
 ])
+// The repair animation the Remote cuts short.
+const skipSchema = z.object({ gameId: z.number().int(), symbol: z.enum(PUZZLE_SYMBOLS) }).strict()
 // Start the test mode's run from the top, or stop it.
 const testSwitchSchema = z.object({ on: z.boolean() }).strict()
 const timeLimitSchema = z.object({ seconds: z.number().int().min(5).max(3600) }).strict()
@@ -265,6 +270,8 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     test: testRemote(),
     /** The picture on the TV. */
     picture: shownPicture(finale, contextOf),
+    /** The repair animation the TV is playing. */
+    repair: playingRepair(finale, contextOf),
     restorePercent: restoreProgress(xmasRepo),
     ready: ready(),
     puzzle: puzzle(),
@@ -292,12 +299,15 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   })
 
   // A picture's bytes are never listed, only what it is.
+  const listed = (pictures: Record<string, Picture>) =>
+    Object.fromEntries(
+      Object.entries(pictures).map(([symbol, p]) => [symbol, { type: p.type, width: p.width, bytes: Buffer.byteLength(p.data, 'base64'), v: p.v }])
+    )
   const adminGame = (game: XmasFinaleGame) => ({
     ...game,
     settings: withoutPictures(game.settings),
-    pictures: Object.fromEntries(
-      Object.entries(picturesOf(game)).map(([symbol, p]) => [symbol, { type: p.type, width: p.width, bytes: Buffer.byteLength(p.data, 'base64'), v: p.v }])
-    ),
+    pictures: listed(picturesOf(game)),
+    ...(Object.keys(repairsOf(game)).length && { repairs: listed(repairsOf(game)) }),
     status: statusOf(game),
     ...(game.kind === 'how-well' && { subjects: subjectCounts(game.settings, family()) }),
   })
@@ -385,8 +395,8 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   // ── Pictures. Replacing one is fine while the game runs. ──
 
-  // A puzzle's, or the test mode's result.
-  const PICTURES = ['/admin/finale/games/:id/puzzles/:symbol/picture', '/admin/finale/games/:id/test-mode/picture']
+  // A puzzle's, or the test mode's result; and a puzzle's repair animation.
+  const PICTURES = ['/admin/finale/games/:id/puzzles/:symbol/picture', '/admin/finale/games/:id/test-mode/picture', '/admin/finale/games/:id/puzzles/:symbol/repair']
   /** The game, symbol and picture the address names, or what is wrong with it. */
   const pictureAt = (c: Context<AppEnv>) => {
     const game = found(c)
@@ -396,10 +406,13 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     if (symbol === TEST_PICTURE ? !testModeOf(game) : !puzzles.some((p) => p.symbol === symbol)) {
       return { error: c.json({ error: symbol === TEST_PICTURE ? 'That game has no test mode' : 'That game has no such puzzle' }, 404) }
     }
-    return { game, symbol, picture: picturesOf(game)[symbol] as Picture | undefined }
+    const field = c.req.path.endsWith('/repair') ? ('repairs' as const) : ('pictures' as const)
+    const stored = field === 'repairs' ? repairsOf(game) : picturesOf(game)
+    return { game, symbol, field, picture: stored[symbol] as Picture | undefined }
   }
-  const savePictures = (game: XmasFinaleGame, pictures: Record<string, Picture>) => {
-    finale.updateGame(game.id, { ...game, settings: { ...game.settings, pictures } })
+  const storedIn = (game: XmasFinaleGame, field: 'pictures' | 'repairs') => (field === 'repairs' ? repairsOf(game) : picturesOf(game))
+  const savePictures = (game: XmasFinaleGame, field: 'pictures' | 'repairs', pictures: Record<string, Picture>) => {
+    finale.updateGame(game.id, { ...game, settings: { ...game.settings, [field]: pictures } })
     return { game: adminGame(finale.getGame(game.id)!) }
   }
 
@@ -423,7 +436,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     // Read again: the body may have taken a while to arrive.
     const game = finale.getGame(at.game.id)
     if (!game) return noGame(c)
-    return c.json(savePictures(game, { ...picturesOf(game), [at.symbol]: makePicture(type, bytes, width) }))
+    return c.json(savePictures(game, at.field, { ...storedIn(game, at.field), [at.symbol]: makePicture(type, bytes, width) }))
   })
 
   router.on('GET', PICTURES, (c) => {
@@ -435,8 +448,8 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   router.on('DELETE', PICTURES, (c) => {
     const at = pictureAt(c)
     if (at.error) return at.error
-    const { [at.symbol]: _, ...rest } = picturesOf(at.game)
-    return c.json(savePictures(at.game, rest))
+    const { [at.symbol]: _, ...rest } = storedIn(at.game, at.field)
+    return c.json(savePictures(at.game, at.field, rest))
   })
 
   // `off` puts the puzzle screen back. Sent twice, the same.
@@ -450,6 +463,19 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   )
 
   // ── The Remote's actions. Each is harmless when sent twice. ──
+
+  // Cuts a repair animation short: the TV goes on to its story screen.
+  router.post('/admin/finale/repair/skip', validate(skipSchema), (c) =>
+    whenOn(c, () => {
+      const { gameId, symbol } = c.req.valid('json')
+      const game = finale.getGame(gameId)
+      if (!game || !solvedRepair(finale, contextOf, game, symbol)) return 'No repair animation has played there'
+      const cuts = finale.repairCuts()
+      const key = `${gameId}:${symbol}`
+      // Sent twice, the first stands, unless it was of an earlier run.
+      if (!cuts[key] || cuts[key] < game.run!.startedAt!) finale.setRepairCuts({ ...cuts, [key]: new Date().toISOString() })
+    })
+  )
 
   router.post('/admin/finale/test', validate(testSwitchSchema), (c) =>
     whenOn(c, () => {

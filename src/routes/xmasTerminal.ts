@@ -26,7 +26,7 @@ import { createXmasGame } from './xmasGame'
 import { toOpen } from './xmasPresents'
 import { tvFinale, versioned } from './xmasFinalePlay'
 import { playContext, sendPicture } from './xmasFinale'
-import { pictureServed, picturesOf } from '../utils/xmasPictures'
+import { pictureServed, picturesOf, solvedRepair } from '../utils/xmasPictures'
 import { unlockedPuzzles } from './xmasMysteries'
 
 export const TERMINAL_COOKIE = 'xmas_terminal'
@@ -193,6 +193,16 @@ export function createXmasTerminalRouter(xmasRepo: IXmasRepository) {
     if (!found || !pictureServed(xmasRepo.finale, (g) => playContext(xmasRepo, g), found, symbol)) return c.json({ error: 'Not found' }, 404)
     const picture = picturesOf(found)[symbol]
     return picture ? sendPicture(c, picture) : c.json({ error: 'Not found' }, 404)
+  })
+
+  // And a repair animation, of a puzzle solved.
+  router.get('/terminal/repair/:gameId/:symbol', (c) => {
+    c.header('Cache-Control', 'no-store')
+    const pass = getCookie(c, TERMINAL_COOKIE)
+    if (!pass || !xmasRepo.terminal.seen(hashSessionToken(pass))) return c.json({ error: 'Unauthorized' }, 401)
+    const found = xmasRepo.finale.isOn() ? xmasRepo.finale.getGame(Number(c.req.param('gameId'))) : null
+    const repair = found && solvedRepair(xmasRepo.finale, (g) => playContext(xmasRepo, g), found, c.req.param('symbol'))
+    return repair ? sendPicture(c, repair) : c.json({ error: 'Not found' }, 404)
   })
 
   router.post('/terminal/pair', (c) => {
