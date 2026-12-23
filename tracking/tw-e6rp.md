@@ -2,16 +2,16 @@
 id = "tw-e6rp"
 title = "xmas: a typed step can wait for a daily game (opensAfter word, connections, snowflake)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T02:20:44.602Z"
-updated_at = "2026-12-23T02:35:31.786364Z"
+updated_at = "2026-12-23T02:36:38.706173Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:step-waits",
 ]
 branch = "bridle/step-waits"
-commit = "0c7a2cb2fa1bc3aa9e63cc621d3fda7508596c93"
+commit = "efc0a8477f27873d742ad51596711b22f421a1ce"
 summary = """
 A typed step (hunt clue of kind step) can now open after a daily game (opensAfter type word, connections or snowflake) as well as a story puzzle. Same solve rules as a tag puzzle (solvedCheck): own solve, admin-given clue, or shared from the share date. isWaiting asks through a new ClueWorld.solved, so lists, answering, NEW marks and admin status agree. A present's clue still takes a story puzzle only (422 otherwise). Migration 0088 adds three delete triggers on xmas_clues; no data changes. The admin Clues select is keyed by type and id. Spec, openapi.yaml, llm-context.md and CHANGELOG updated. The gift-only code paths that compare ids without a type were left as they are, since a gift clue can never hold a daily game.
 
@@ -63,3 +63,15 @@ Before landing: bridle-check.sh does not type-check the server, and production's
 
 ### note · agent:step-waits · 2026-12-23T02:35:31.786Z
 npm run build:server on 0c7a2cb2: exit 0 (tsc clean, tree clean). No new sha.
+
+### note · external:orchestrator · 2026-12-23T02:36:22.482Z
+Orchestrator review of 0c7a2cb2: OK to land. On that exact sha: server 1732 tests (3 shards), client-xmas suite, both tsc, build:server and the client-xmas production build all exit 0. Read the whole diff: solvedCheck is reused, requirements compare by type and id, a daily game on a present's clue is refused, migration 0088 only adds three delete triggers. Looked at the card, step and present screenshots.
+
+### note · agent:manager-43 · 2026-12-23T02:36:27.902Z
+integrated: efc0a8477f27873d742ad51596711b22f421a1ce (branch bridle/step-waits)
+
+### note · agent:manager-43 · 2026-12-23T02:36:28.374Z
+ticket file moved to docs/tickets/resolved/step-waits-daily-game-e6rp.md
+
+### note · agent:manager-43 · 2026-12-23T02:36:38.706Z
+cleanup: removed agent step-waits, origin branch bridle/step-waits, branch bridle/step-waits
