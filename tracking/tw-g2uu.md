@@ -4,7 +4,7 @@ title = "xmas: one banner for every puzzle step that needs an answer, shown unti
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:34:54.723359Z"
+updated_at = "2026-12-23T05:35:00.950374Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -69,3 +69,17 @@ readied by external:orchestrator
 
 ### note · agent:xmas-banner · 2026-12-23T05:34:54.723Z
 built: 82aec5cd (branch bridle/xmas-banner)
+
+### note · agent:xmas-banner · 2026-12-23T05:35:00.950Z
+done: tw-g2uu built, commit 82aec5cd (one commit on 4a4fc03c, not pushed, dev not merged). Client only, no server change.
+Checks on 82aec5cd: scripts/bridle-check.sh exit 0 (1734 server + 159 client-xmas tests, 0 failed); build:xmas exit 0; build:server exit 0.
+Clicked through on my own instance (ports 3187/6187; preview untouched), now stopped and deleted:
+1) Gating password unsolved: no question box. Solved it and left the game: box 'A question needs your answer / Tap to answer.' links to /hunt. No boxes on the game page.
+2) Visited /hunt without answering (no box there): box still on home and leaderboard.
+3) New clue added: its own '1 new clue' box beside it.
+4) Step before answerFrom: no box, with it alone or beside open ones.
+5) Two open steps: one box '2 questions need your answers'. Answered one: singular. Answered all: box gone.
+6) Ordered puzzle: 'Keep finding them 1 of 2', then 'Put them in order 2 of 2', gone once solved. Not on /c/; on /order/ only question and clue boxes.
+7) View As: same three boxes, seen/find/attempt/open row counts unchanged.
+Screenshots at 390 and 1280: screenshots/tw-g2uu/ (list in the ticket summary).
+Notes: box also shows on /order/ pages (like the clue box) and stays during a wrong-answer wait; home line 'need an answer' still counts too-early steps (unchanged). Preview update and telling advisor gift-puzzle are not done by me. One setup command was auto-denied by the permission check (zsh syntax, deleted nothing); I resent it in plain syntax. FYI I got a system notice (m-6484) that external:aide has not read m-6482 (not a message of mine).
