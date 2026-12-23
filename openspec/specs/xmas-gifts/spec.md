@@ -774,7 +774,7 @@ Every player page except a puzzle's own game screen (where it would push the key
 
 The games box counts today's password, Connections grids and Snowflake that are playable and never opened by that player (no guess, word found, hint or visit): "3 new games to play. Tap to see." ("1 new game" for one), linking to the home page. It SHALL NOT show on the home page, whose buttons say it, and an older unfinished game never makes it.
 
-The clue box counts every clue the player has received and not been shown, from any source (passwords, Connections, Snowflake, the hunt, clue tags): "2 new clues. Tap to see." ("1 new clue" for one), linking to `/hunt`. It SHALL be checked again when the page changes and when the player comes back to the site (no timer). With no new clue but a typed step newly open, the same box says a puzzle step is waiting. It SHALL NOT show on `/hunt` or on a clue tag's page (`/c/<id>`).
+The clue box counts every clue the player has received and not been shown, from any source (passwords, Connections, Snowflake, the hunt, clue tags): "2 new clues. Tap to see." ("1 new clue" for one), linking to `/hunt`. It SHALL be checked again when the page changes and when the player comes back to the site (no timer). It counts clues only; what waits for an answer has its own boxes (below). It SHALL NOT show on `/hunt` or on a clue tag's page (`/c/<id>`).
 
 #### Scenario: Several days behind
 - **WHEN** a player has opened nothing for four days and visits `/hunt` or `/words`
@@ -787,6 +787,25 @@ The clue box counts every clue the player has received and not been shown, from 
 #### Scenario: Clues from two sources
 - **WHEN** a player has a new password clue and a new hunt clue
 - **THEN** one box says "2 new clues. Tap to see."
+
+### Requirement: Banners for what waits for an answer
+**App**: xmas
+
+While the games are on, everything that waits for a player's answer SHALL have its own banner box, apart from the new-clue box, from when the player can act on it until they have solved it; seeing it SHALL NOT end it. One rule SHALL cover every kind. It SHALL be checked when the other banners are, on the same pages, never over a daily game, and View As shows the viewed player's and records nothing. NEW marks in lists are unaffected.
+
+A typed step counts while it is open to the player, unsolved and taking answers (not before `answerFrom`). One box covers all of them: "A question needs your answer" ("N questions need your answers" for more than one), "Tap to answer.", linking to `/hunt`. It SHALL NOT show on `/hunt` or `/c/<id>`, and SHALL NOT name the question, its label, its puzzle or its clues. Ordered tag puzzles are as in "Tag puzzles to put in order".
+
+#### Scenario: Seen but not answered
+- **WHEN** a step opens to a player, who visits `/hunt` and leaves without answering
+- **THEN** the box still shows, and it is gone once they have answered it
+
+#### Scenario: Too early to answer
+- **WHEN** a step is shown to a player before its `answerFrom`
+- **THEN** there is no box for it
+
+#### Scenario: With a new clue
+- **WHEN** a step waits and the player has a new clue
+- **THEN** there are two boxes, one for each
 
 ### Requirement: Unfinished games on the home page
 While the games are on, the home page's three game buttons (password, Connections, Snowflake) SHALL show what is unfinished: released to the player and not solved. A half-done game counts, and so does a lost password or Connections grid, which can be tried again (a grid also while its retry wait runs). A button with anything unfinished SHALL use the banner's alert style and say "3 unfinished", plus "NEW today" while one of today's is not opened. With exactly one unfinished it SHALL name the day ("1 unfinished: Sun, Dec 20") and open that game; otherwise it opens the game's list. With nothing unfinished it keeps the plain look and says "All done", or no line when none of that game has been released. Nothing of this is recorded as seen.
@@ -1125,7 +1144,7 @@ The admin SHALL be able to mark any hunt clue, password or Connections grid used
 - **THEN** it returns to Open clues, new again for a player who had not looked at it
 
 ### Requirement: Hunt page and leaderboard
-The player home page SHALL show two boxes: the gift progress bar, and "Clues and puzzles", linking to `/hunt`, with a line such as "3 open clues, 1 needs an answer, 2 solved" (open clues are those received and not used; the answer and solved parts are left out at zero) and a NEW badge while any clue is new. It SHALL link to `/leaderboard` separately. `/leaderboard` SHALL show the overall completion table and the gift leaderboard: gifts registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked hunt clues and newly open steps SHALL be announced by the clue box ("New since last visit") until the player visits `/hunt`. It SHALL count new clues only; when only unsolved steps are new it SHALL say a puzzle step is waiting. Visiting `/hunt` SHALL also count the listed password and grid clues as seen.
+The player home page SHALL show two boxes: the gift progress bar, and "Clues and puzzles", linking to `/hunt`, with a line such as "3 open clues, 1 needs an answer, 2 solved" (open clues are those received and not used; the answer and solved parts are left out at zero) and a NEW badge while any clue is new. It SHALL link to `/leaderboard` separately. `/leaderboard` SHALL show the overall completion table and the gift leaderboard: gifts registered and registered first per family member, the family totals, and who first found each present, numbered in the family's order of discovery. Newly unlocked hunt clues SHALL be announced by the clue box ("New since last visit") until the player visits `/hunt`. It SHALL count new clues only; open steps are announced as in "Banners for what waits for an answer". Visiting `/hunt` SHALL also count the listed password and grid clues as seen.
 
 #### Scenario: A time unlock passes
 - **WHEN** the player next loads a page after the time
@@ -1133,7 +1152,7 @@ The player home page SHALL show two boxes: the gift progress bar, and "Clues and
 
 #### Scenario: A step appears
 - **WHEN** a step opens to a player and nothing new is unlocked
-- **THEN** the banner says a puzzle step is waiting, not that there is a new clue
+- **THEN** a banner says a question needs an answer, not that there is a new clue
 
 ### Requirement: Puzzle leaderboards and overall completion
 While the games are on, `/words` SHALL show a Daily Word leaderboard `/connections` a Connections leaderboard, `/snowflake` a Snowflake leaderboard, and `/leaderboard` an overall completion table, each with every family member (`GET /api/xmas/boards`; 403 outside the games for players and View As, and for anyone outside the family). Only puzzles released to the whole family by now count: words dated today or earlier, grids whose release date has come and, if so marked, once the puzzle has started, and Snowflakes dated today or earlier. A puzzle the admin opened early for someone counts from its release.

@@ -1,14 +1,9 @@
 import type { Game, GameClue } from './api'
 
-/**
- * The one banner for what is new in the hunt, or null: the count of new clues
- * from every source, else a new step waiting for an answer.
- */
-export function clueNotice(game: { clues: Pick<GameClue, 'state' | 'isNew'>[]; received: { isNew: boolean }[] }): string | null {
+/** The banner for new clues from every source, or null. It only counts clues. */
+export function clueNotice(game: { received: { isNew: boolean }[] }): string | null {
   const count = game.received.filter((c) => c.isNew).length
-  if (count) return `${count} new ${count === 1 ? 'clue' : 'clues'}. Tap to see.`
-  if (game.clues.some((c) => c.isNew && c.state === 'answer')) return 'NEW: a puzzle step is waiting in the hunt. Tap to open.'
-  return null
+  return count ? `${count} new ${count === 1 ? 'clue' : 'clues'}. Tap to see.` : null
 }
 
 /** The home box's line: open clues, then steps to answer and solved puzzles when there are any. */
@@ -30,9 +25,25 @@ export function orderCard(order: Game['orders'][number]): { to: string; title: s
   }
 }
 
-/** The banners for those puzzles. None where the page shown already leads there. */
-export function orderBanners(orders: Game['orders'], pathname: string): ReturnType<typeof orderCard>[] {
-  // `/hunt` has the cards, and a clue's own page has its own button.
-  if (pathname === '/hunt' || pathname.startsWith('/order/') || pathname.startsWith('/c/')) return []
-  return orders.map(orderCard)
+/** What the banners need to know of what waits for this player's answer. */
+export interface Waiting {
+  clues: Pick<GameClue, 'state' | 'answerFrom'>[]
+  orders: Game['orders']
+}
+
+/**
+ * The one rule for what waits for a player's answer: a banner from when they can
+ * act on it until they have solved it, whether or not they have seen it. One box
+ * for all typed steps, then one for each ordered puzzle. A new kind belongs here.
+ * None where the page shown already leads there.
+ */
+export function answerBanners({ clues, orders }: Waiting, pathname: string): ReturnType<typeof orderCard>[] {
+  // `/hunt` has the answer boxes and cards, and a clue's own page has its own button.
+  if (pathname === '/hunt' || pathname.startsWith('/c/')) return []
+  // A solved step is no longer 'answer'; `answerFrom` is set only while it is too early.
+  const steps = clues.filter((c) => c.state === 'answer' && !c.answerFrom).length
+  const typed = steps
+    ? [{ to: '/hunt', title: steps === 1 ? 'A question needs your answer' : `${steps} questions need your answers`, detail: 'Tap to answer.' }]
+    : []
+  return [...typed, ...(pathname.startsWith('/order/') ? [] : orders.map(orderCard))]
 }

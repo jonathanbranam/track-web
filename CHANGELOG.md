@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Xmas (tw-g2uu): every typed step that takes an answer now has its own banner box until it is solved, as ordered puzzles do, with a count for more than one. The new-clue box counts clues only. No migration.
+
 ### Added
 
 - Xmas finale (tw-k483): solving POWER or LAMPS plays a 20-second repair animation on the TV, then the story screen; the next picture waits for both, and the Remote can skip it. The new score display and lamp board pictures are committed beside the load script, which loads the animations; the WIRING clue lost its second sentence. No migration.
