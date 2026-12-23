@@ -2,12 +2,15 @@
 id = "tw-g2uu"
 title = "xmas: one banner for every puzzle step that needs an answer, shown until it is answered"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:14:41.815436Z"
+updated_at = "2026-12-23T05:15:30.839172Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "g2uu"
 +++
+
+docs/tickets/open/answer-banner-g2uu.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -47,3 +50,6 @@ Please put it on the preview and tell external:advisor/gift-puzzle (project note
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-23T05:14:41.815Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-23T05:15:30.839Z
+readied by external:orchestrator
