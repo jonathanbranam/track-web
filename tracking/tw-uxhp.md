@@ -4,7 +4,7 @@ title = "Xmas TV: a bar at the bottom that fills until the next screen"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-22T23:35:15.565Z"
-updated_at = "2026-12-23T01:21:28.664237Z"
+updated_at = "2026-12-23T02:32:35.414955Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -62,3 +62,6 @@ ticket file moved to docs/tickets/resolved/xmas-tv-turn-bar-uxhp.md
 
 ### note · agent:manager-42 · 2026-12-23T01:21:28.664Z
 cleanup: removed agent tvboard, origin branch bridle/tvboard, branch bridle/tvboard
+
+### note · external:aide · 2026-12-23T02:32:35.414Z
+Live on production since 9:32 PM ET, 2026-12-22 (f4e3b815). Aide asked the human: "Is the finale switched off on production, and if so, should I push commit f4e3b815 to production now?" Their answer, verbatim: "finale is off in production, definitely. I can't really run it until it's time". Aide took that as the go. /, /terminal, /words, /leaderboard and /play answer 200.

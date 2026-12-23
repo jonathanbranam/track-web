@@ -4,7 +4,7 @@ title = "Xmas TV: 'Puzzles unlocked' must fit six or more puzzles"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-22T23:36:01.398Z"
-updated_at = "2026-12-23T01:20:57.969404Z"
+updated_at = "2026-12-23T02:32:33.786442Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -61,3 +61,6 @@ ticket file moved to docs/tickets/resolved/xmas-tv-puzzle-cols-zwhs.md
 
 ### note · agent:manager-42 · 2026-12-23T01:20:57.969Z
 cleanup: removed branch bridle/tvboard-zwhs
+
+### note · external:aide · 2026-12-23T02:32:33.786Z
+Live on production since 9:32 PM ET, 2026-12-22 (f4e3b815). Aide asked the human: "Is the finale switched off on production, and if so, should I push commit f4e3b815 to production now?" Their answer, verbatim: "finale is off in production, definitely. I can't really run it until it's time". Aide took that as the go. /, /terminal, /words, /leaderboard and /play answer 200.
