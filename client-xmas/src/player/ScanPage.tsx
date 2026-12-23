@@ -16,8 +16,11 @@ const TEXT: Record<ScanOutcome | 'error', { title: string; detail: string }> = {
   error: { title: 'Not registered', detail: 'Something went wrong. Try again.' },
 }
 
-// What a player sees on scanning a tag. Mounting records the scan, unless the admin is viewing as.
-export default function ScanPage({ publicId, viewAs }: { publicId: string; viewAs?: number }) {
+const UNKNOWN = { title: 'Nothing has that code', detail: 'Check it and try again.' }
+
+// What a player sees on scanning a tag, or on typing the box ID of a present with
+// no tag. Mounting records the scan, unless the admin is viewing as.
+export default function ScanPage({ scanKey, viewAs }: { scanKey: { publicId: string } | { boxId: string }; viewAs?: number }) {
   // One request per visit: the ref outlives StrictMode's second effect run.
   const request = useRef<Promise<ScanResult>>(undefined)
   const [result, setResult] = useState<ScanResult>()
@@ -28,7 +31,7 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
 
   useEffect(() => {
     let live = true
-    request.current ??= recordScan(publicId, viewAs)
+    request.current ??= recordScan(scanKey, viewAs)
     request.current.then(
       (r) => {
         if (!live) return
@@ -46,7 +49,7 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
   // A present unlocked early shows its present page, once the scan is saved,
   // unless the scan brought its clue's message: the banner leads to the present then.
   const gift = outcome === 'saved' && !result?.place && !result?.clue
-  const unlocked = useUnlockedPresent(gift ? { publicId } : null, viewAs)
+  const unlocked = useUnlockedPresent(gift ? scanKey : null, viewAs)
 
   // Any other saved scan shows the broken system. Without it, the plain text stands.
   useEffect(() => {
@@ -61,11 +64,14 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
   }
 
   if (gift && unlocked === undefined) return <p className="p-4 text-center text-gray-400">Loading...</p>
-  if (gift && unlocked) return <PresentPage presentKey={{ publicId }} viewAs={viewAs} />
+  if (gift && unlocked) return <PresentPage presentKey={scanKey} viewAs={viewAs} />
+
+  // A box ID no longer good for this player answers as an unknown code does.
+  const text = outcome && ('boxId' in scanKey && outcome === 'not-a-gift' ? UNKNOWN : TEXT[outcome])
 
   return (
     <div className="p-4 text-center flex flex-col gap-4 items-center">
-      {outcome === undefined ? (
+      {outcome === undefined || !text ? (
         <p className="text-gray-400">Loading...</p>
       ) : result?.place && !failed ? (
         <div>
@@ -78,8 +84,8 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
         <SavedGift system={system} />
       ) : (
         <div role={outcome === 'error' ? 'alert' : undefined}>
-          <h1 className="text-xl font-bold">{TEXT[outcome].title}</h1>
-          <p className="mt-2 text-gray-400">{TEXT[outcome].detail}</p>
+          <h1 className="text-xl font-bold">{text.title}</h1>
+          <p className="mt-2 text-gray-400">{text.detail}</p>
         </div>
       )}
       {outcome === 'error' && (

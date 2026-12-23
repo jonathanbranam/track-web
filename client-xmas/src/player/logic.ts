@@ -1,5 +1,6 @@
 // Pure logic for the player screens. A player is never shown a public ID,
 // box ID, recipient or note.
+import type { FoundCode } from './api'
 
 export interface ScannedGift {
   /** Opens the gift again; says nothing about it. */
@@ -34,7 +35,8 @@ export function scanOutcome(status: number): ScanOutcome {
 }
 
 /** The page a typed code's answer opens. With `clueOnly`, only a clue's. Null is as for an unknown code. */
-export function codePath(found: { kind: 'gift' | 'clue'; publicId: string } | null, clueOnly?: boolean): string | null {
+export function codePath(found: FoundCode | null, clueOnly?: boolean): string | null {
   if (!found || (clueOnly && found.kind !== 'clue')) return null
+  if (found.kind === 'box') return `/box/${found.boxId}`
   return `/${found.kind === 'clue' ? 'c' : 'g'}/${found.publicId}`
 }

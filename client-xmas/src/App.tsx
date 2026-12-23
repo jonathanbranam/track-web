@@ -4,6 +4,7 @@ import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from 
 import DevTodayBanner from './DevTodayBanner'
 import HomePage from './pages/HomePage'
 import GiftPage from './pages/GiftPage'
+import BoxPage from './pages/BoxPage'
 import CluePage from './pages/CluePage'
 import EnterCluePage from './pages/EnterCluePage'
 import TagPuzzlesPage from './admin/TagPuzzlesPage'
@@ -288,6 +289,7 @@ function AppShell() {
             path="/g/:publicId"
             element={!loading && !userId ? <LoggedOutScan /> : page(<GiftPage viewAs={viewAs} />)}
           />
+          <Route path="/box/:boxId" element={page(<BoxPage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route
             path="/c/:publicId"
             element={!loading && !userId ? <LoggedOutScan clue /> : page(<CluePage key={pathname} viewAs={viewAs?.userId} />)}

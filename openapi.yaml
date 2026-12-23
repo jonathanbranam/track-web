@@ -5390,6 +5390,9 @@ paths:
       tags: [Xmas]
       summary: Record a scan of a gift's tag
       operationId: recordXmasScan
+      description: >-
+        Send `publicId` for an opened tag, or `boxId` for the typed box ID of a present (one with no tag).
+        `boxId` needs Typing codes on for the caller (or the viewed player).
       parameters:
         - name: viewAs
           in: query
@@ -5406,10 +5409,15 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required: [publicId]
-              properties:
-                publicId: { type: string, description: Case-insensitive }
+              oneOf:
+                - type: object
+                  required: [publicId]
+                  properties:
+                    publicId: { type: string, description: Case-insensitive }
+                - type: object
+                  required: [boxId]
+                  properties:
+                    boxId: { type: string, description: Case-insensitive }
       responses:
         '200':
           description: Admin viewing as a player; nothing recorded
@@ -5435,7 +5443,7 @@ paths:
                   unlocked: { type: boolean, description: Present when a clue is visible }
                   clue: { $ref: '#/components/schemas/XmasScanClue' }
         '401': { description: Not authenticated }
-        '404': { description: No gift or place clue has that public ID }
+        '404': { description: 'No gift or place clue has that public ID; for boxId, an unknown code, a retired present or Typing codes off' }
         '410': { description: The tag is retired; nothing recorded }
         '422': { description: Invalid body }
 
@@ -7921,12 +7929,12 @@ paths:
     get:
       tags: [xmas]
       summary: Which page a typed code opens (any signed-in user)
-      description: "For a player typing a code instead of holding a phone to a tag. Takes the ID or a full /g/<id> or /c/<id> address, ignoring case and spaces. Records nothing; the client then opens that page, which behaves as for any open. A player with Typing codes on (in View As, the viewed player) may also give a present's box code, answered with its tag (kind gift); a present with no tag, or a player without the setting, gets 404."
+      description: "For a player typing a code instead of holding a phone to a tag. Takes the ID or a full /g/<id> or /c/<id> address, ignoring case and spaces. Records nothing; the client then opens that page, which behaves as for any open. A player with Typing codes on (in View As, the viewed player) may also give a present's box code, answered with its tag (kind gift), or with no tag as kind box, registered by POST /api/xmas/scans { boxId }; a retired present, or a player without the setting, gets 404."
       parameters:
         - { name: code, in: query, required: true, schema: { type: string } }
         - { name: viewAs, in: query, required: false, schema: { type: integer }, description: 'Admin session only' }
       responses:
-        '200': { description: "{ kind: gift | clue, publicId }" }
+        '200': { description: "{ kind: gift | clue, publicId } or { kind: box, boxId }" }
         '404': { description: Nothing has that code }
   /api/xmas/admin/type-code:
     get:

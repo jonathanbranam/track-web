@@ -26,12 +26,13 @@ export interface Phase {
   devTime?: string
 }
 
-export async function recordScan(publicId: string, viewAs?: number): Promise<ScanResult> {
+/** By the tag opened, or the box ID typed for a present with no tag. */
+export async function recordScan(key: { publicId: string } | { boxId: string }, viewAs?: number): Promise<ScanResult> {
   const res = await fetch(scansUrl(viewAs), {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ publicId }),
+    body: JSON.stringify(key),
   })
   const body = (await res.json().catch(() => ({}))) as { place?: boolean; unlocked?: boolean; idle?: boolean; clue?: ReceivedClue }
   const outcome = body.idle ? 'idle' : scanOutcome(res.status)
@@ -60,10 +61,7 @@ export async function openGift(ref: string, viewAs?: number): Promise<{ unlocked
   return { unlocked: !!((await res.json()) as { unlocked?: boolean }).unlocked }
 }
 
-export interface FoundCode {
-  kind: 'gift' | 'clue'
-  publicId: string
-}
+export type FoundCode = { kind: 'gift' | 'clue'; publicId: string } | { kind: 'box'; boxId: string }
 
 /** Which page a typed code opens. Null when nothing has it. Records nothing. */
 export async function findCode(code: string, viewAs?: number): Promise<FoundCode | null> {

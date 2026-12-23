@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Xmas (tw-zrfr): a typed box code now registers a present that has no tag, as opening a tag does, for players with Typing codes on. A retired present's box code now gets the unknown answer even if it has a tag. No migration.
 - Xmas (tw-jkkz): solving a story puzzle unlocks the player's present without registering the box, and goes straight to a congratulations page showing its box ID, paper, size and an "I've opened it" button. Presents already marked opened stay opened. No migration.
 
 ### Changed

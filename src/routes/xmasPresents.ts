@@ -220,11 +220,11 @@ export function addXmasPresentRoutes(
 
   return {
     /**
-     * Whether a scan of this tag leads this viewer to its present page rather than
+     * Whether a scan of this present leads this viewer to its present page rather than
      * to its clue's message. One a solve unlocked still shows the message.
      */
-    showsPresent(publicId: string, userId: number): boolean {
-      const gift = unlockedPresent(xmasRepo.getGiftByPublicId(publicId), userId)
+    showsPresent(scanned: XmasGift, userId: number): boolean {
+      const gift = unlockedPresent(scanned, userId)
       return !!gift && (isOpening() || gift.unlockedAt !== null)
     },
     /** The presents this player's solve of a story puzzle gave them, opened ones too, as their pages show them. */

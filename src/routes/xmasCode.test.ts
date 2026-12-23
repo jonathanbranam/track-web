@@ -120,16 +120,73 @@ describe('typed codes', () => {
     expect(await send(kim, 'GET', `/codes?code=${boxId}&viewAs=${samId}`)).toEqual(unknown)
   })
 
-  it('has no page for a present with no tag, and leads a retired one to its tag', async () => {
-    const bare = repo.createGift(null, 'Kim', 'socks', null)
-    if (!bare.ok) throw new Error('no gift')
-    expect(await find(bare.gift.boxId)).toEqual({ status: 404, body: { error: 'Nothing has that code' } })
+  const unknown = { status: 404, body: { error: 'Nothing has that code' } }
+  const bareGift = (note: string) => {
+    const made = repo.createGift(null, 'Kim', note, null)
+    if (!made.ok) throw new Error('no gift')
+    return made.gift
+  }
+  const scansOf = (giftId: number) => db.prepare('SELECT COUNT(*) FROM xmas_scans WHERE gift_id = ?').pluck().get(giftId)
+
+  it('registers a present with no tag by its box code, once, and a tag given later keeps it', async () => {
+    const bare = bareGift('socks')
+    const found = await find(` ${bare.boxId.toUpperCase()} `)
+    expect(found).toEqual({ status: 200, body: { kind: 'box', boxId: bare.boxId } })
+    expect(scansOf(bare.id)).toBe(0)
+
+    const typed = await send(sam, 'POST', '/scans', { boxId: bare.boxId.toUpperCase() })
+    expect(typed.status).toBe(201)
+    // No more about the present than opening a tag says.
+    expect(Object.keys(typed.body)).toEqual(['gift'])
+    expect(typed.body.gift).not.toHaveProperty('recipient')
+    expect(typed.body.gift).not.toHaveProperty('boxId')
+    await send(sam, 'POST', '/scans', { boxId: bare.boxId })
+    expect(scansOf(bare.id)).toBe(1)
+    expect((await send(sam, 'GET', '/scans')).body.gifts).toHaveLength(2)
+
+    const [tag] = repo.createTags(1)
+    repo.linkTag(bare.id, tag, 'retire')
+    expect((await find(bare.boxId)).body).toEqual({ kind: 'gift', publicId: tag })
+    expect((await send(sam, 'POST', '/scans', { publicId: tag })).status).toBe(201)
+    expect(scansOf(bare.id)).toBe(1)
+  })
+
+  it('shows its open clue', async () => {
+    const bare = bareGift('scarf')
+    repo.saveSystemSettings({ ...repo.getSystemSettings(), phase: 'live' })
+    repo.game.saveClue(null, {
+      kind: 'gift', label: 'On the scarf', text: 'Look up', prompt: null, answer: null, releaseAt: null,
+      needsStart: false, requiresId: null, giftId: bare.id, publicId: null, opensGiftId: null, opensAfter: null, texts: [],
+    } as any)
+    const typed = await send(sam, 'POST', '/scans', { boxId: bare.boxId })
+    expect(typed.body).toMatchObject({ unlocked: true, clue: { text: 'Look up' } })
+    repo.saveSystemSettings({ ...repo.getSystemSettings(), phase: 'prelaunch' })
+  })
+
+  it('answers unknown without the setting, for a retired present and for no present', async () => {
+    const bare = bareGift('mug')
+    const post = (who: Record<string, string>, id: string, query = '') => send(who, 'POST', `/scans${query}`, { boxId: id })
+    expect(await find(bare.boxId, kim)).toEqual(unknown)
+    expect(await post(kim, bare.boxId)).toEqual(unknown)
+    expect(await post(sam, 'zzzzzz')).toEqual(unknown)
+    repo.setGiftRetired(bare.id, true)
+    expect(await find(bare.boxId)).toEqual(unknown)
+    expect(await post(sam, bare.boxId)).toEqual(unknown)
+    expect(scansOf(bare.id)).toBe(0)
 
     const [tag] = repo.createTags(1)
     const old = repo.createGift(tag, 'Kim', 'hat', null)
     if (!old.ok) throw new Error('no gift')
     repo.setGiftRetired(old.gift.id, true)
-    expect((await find(old.gift.boxId)).body).toEqual({ kind: 'gift', publicId: tag })
+    expect(await find(old.gift.boxId)).toEqual(unknown)
+    expect(await post(sam, old.gift.boxId)).toEqual(unknown)
     expect((await send(sam, 'POST', '/scans', { publicId: tag })).status).toBe(410)
+  })
+
+  it('records nothing in View As', async () => {
+    const bare = bareGift('book')
+    expect((await send(admin, 'GET', `/codes?code=${bare.boxId}&viewAs=${samId}`)).body).toEqual({ kind: 'box', boxId: bare.boxId })
+    expect(await send(admin, 'POST', `/scans?viewAs=${samId}`, { boxId: bare.boxId })).toEqual({ status: 200, body: { recorded: false } })
+    expect(scansOf(bare.id)).toBe(0)
   })
 })

@@ -40,6 +40,7 @@ import { addXmasFinalePlayRoutes, playsFinale } from './xmasFinalePlay'
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
 const tagUrl = (publicId: string) => `${TAG_URL_BASE}${publicId}`
 const NOT_IN_USE = "This tag isn't in use"
+const UNKNOWN_CODE = { error: 'Nothing has that code' }
 // A tag only a finale game uses, while it does not count.
 const IDLE = { error: 'There is nothing here right now', idle: true }
 
@@ -99,7 +100,11 @@ const importSchema = z.object({
 const oldTagSchema = z.enum(['retire', 'free']).default('retire')
 const armSchema = z.object({ oldTag: oldTagSchema })
 const linkSchema = z.object({ publicId: z.string().trim().min(1).max(20), oldTag: oldTagSchema })
-const scanSchema = z.object({ publicId: z.string().trim().min(1).max(20) })
+// An opened tag, or the box ID of a present typed by hand that has no tag.
+const scanSchema = z.union([
+  z.object({ publicId: z.string().trim().min(1).max(20) }),
+  z.object({ boxId: z.string().trim().min(1).max(20) }),
+])
 
 const phaseSchema = z.object({ phase: z.enum(XMAS_PHASES) })
 
@@ -222,22 +227,28 @@ export function createXmasRouter(
 
   addXmasFinalePlayRoutes(router, xmasRepo)
 
+  // The present a typed box code means: only for someone with Typing codes on.
+  const typedGift = (boxId: string, userId: number | null) => {
+    if (userId === null || !xmasRepo.canTypeCode(userId)) return null
+    const gift = xmasRepo.getGiftByBoxId(boxId)
+    return gift && !gift.retired ? gift : null
+  }
+
   // Which page a typed code opens. It records nothing: the page it leads to does
   // what opening it on a phone does. A present's box code leads to its tag's page,
-  // only for a player (or the viewed one) who has Typing codes on.
+  // or with no tag to the box's own, which registers it the same way.
   router.get('/codes', (c) => {
     const viewed = viewedPlayer(c)
     const userId = viewed === undefined ? c.get('userId') : viewed
-    const publicId = parseXmasCode(c.req.query('code') ?? '')
-    if (publicId) {
-      if (xmasRepo.tags.getTag(publicId)) return c.json({ kind: 'clue' as const, publicId })
-      if (xmasRepo.getTag(publicId)) return c.json({ kind: 'gift' as const, publicId })
-      if (userId !== null && xmasRepo.canTypeCode(userId)) {
-        const tag = xmasRepo.getGiftByBoxId(publicId)?.publicId
-        if (tag) return c.json({ kind: 'gift' as const, publicId: tag })
-      }
+    const code = parseXmasCode(c.req.query('code') ?? '')
+    if (code) {
+      if (xmasRepo.tags.getTag(code)) return c.json({ kind: 'clue' as const, publicId: code })
+      if (xmasRepo.getTag(code)) return c.json({ kind: 'gift' as const, publicId: code })
+      const gift = typedGift(code, userId)
+      if (gift?.publicId) return c.json({ kind: 'gift' as const, publicId: gift.publicId })
+      if (gift) return c.json({ kind: 'box' as const, boxId: gift.boxId })
     }
-    return c.json({ error: 'Nothing has that code' }, 404)
+    return c.json(UNKNOWN_CODE, 404)
   })
 
   router.get('/system', (c) => c.json(systemPage(todayStage())))
@@ -268,32 +279,31 @@ export function createXmasRouter(
 
   // What a scan says about a gift's open clue: its text too, unless the scan leads
   // to the present page instead. `record` marks this one clue seen.
-  const scannedClue = (publicId: string, giftId: number, userId: number, record: boolean) => {
-    if (!isLive() || !game.giftUnlocked(giftId, userId)) return {}
-    const clue = presents.showsPresent(publicId, userId) ? null : game.giftClue(giftId, userId, record)
+  const scannedClue = (gift: XmasGift, userId: number, record: boolean) => {
+    if (!isLive() || !game.giftUnlocked(gift.id, userId)) return {}
+    const clue = presents.showsPresent(gift, userId) ? null : game.giftClue(gift.id, userId, record)
     return { unlocked: true, ...(clue && { clue }) }
   }
 
   router.post('/scans', validate(scanSchema), (c) => {
-    const { publicId } = c.req.valid('json')
+    const body = c.req.valid('json')
     const viewed = viewedPlayer(c)
+    if (viewed === null) return c.json({ error: 'No such player' }, 400)
+    const userId = viewed ?? c.get('userId')
+    const publicId = 'publicId' in body ? body.publicId : null
+    if (publicId && xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
+    const gift = 'boxId' in body ? typedGift(body.boxId, userId) : xmasRepo.getGiftByPublicId(body.publicId)
     // Viewing as a player answers like a scan but records nothing.
     if (viewed !== undefined) {
-      if (viewed === null) return c.json({ error: 'No such player' }, 400)
-      if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
-      const gift = xmasRepo.getGiftByPublicId(publicId)
-      if (gift) return c.json({ recorded: false, ...scannedClue(publicId, gift.id, viewed, false) })
+      if (gift) return c.json({ recorded: false, ...scannedClue(gift, userId, false) })
+      if (!publicId) return c.json(UNKNOWN_CODE, 404)
       // A hidden tag is like any blank one until the games are on.
-      const place = isLive() ? game.scanPlace(publicId, viewed, false) : null
+      const place = isLive() ? game.scanPlace(publicId, userId, false) : null
       return place ? c.json({ recorded: false, place: true, ...place }) : noGift(c, publicId)
     }
-    if (xmasRepo.getTag(publicId)?.retired) return c.json({ error: NOT_IN_USE }, 410)
-    const userId = c.get('userId')
-    const gift = xmasRepo.recordScan(publicId, userId)
-    if (gift) {
-      const { id } = xmasRepo.getGiftByPublicId(publicId)!
-      return c.json({ gift, ...scannedClue(publicId, id, userId, true) }, 201)
-    }
+    const scanned = gift && xmasRepo.recordScan(publicId ?? gift.boxId, userId, publicId ? 'tag' : 'box')
+    if (scanned) return c.json({ gift: scanned, ...scannedClue(gift, userId, true) }, 201)
+    if (!publicId) return c.json(UNKNOWN_CODE, 404)
     // Not on a gift: it may be a tag hidden somewhere.
     const place = isLive() ? game.scanPlace(publicId, userId, true) : null
     return place ? c.json({ place: true, ...place }, 201) : noGift(c, publicId)

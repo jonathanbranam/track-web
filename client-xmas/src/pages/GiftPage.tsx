@@ -43,5 +43,5 @@ export default function GiftPage({ viewAs }: { viewAs: ViewAs | null }) {
   }
   if (admin) return adminPage
 
-  return forGame(<ScanPage key={publicId} publicId={publicId} viewAs={viewAs?.userId} />)
+  return forGame(<ScanPage key={publicId} scanKey={{ publicId }} viewAs={viewAs?.userId} />)
 }
