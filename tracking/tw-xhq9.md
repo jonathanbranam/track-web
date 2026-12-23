@@ -2,9 +2,9 @@
 id = "tw-xhq9"
 title = "Xmas finale: settled texts into draft.json, and pictures that can be replaced"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T22:48:41.181Z"
-updated_at = "2026-12-23T22:51:16.706347Z"
+updated_at = "2026-12-23T22:57:04.645450Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "xhq9"
