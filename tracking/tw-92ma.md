@@ -4,7 +4,7 @@ title = "xmas TV: a faint (i) by the board's controls opens a debug popup (resol
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T13:31:09.096Z"
-updated_at = "2026-12-23T13:44:00.735119Z"
+updated_at = "2026-12-23T13:44:31.548660Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -28,3 +28,9 @@ built: cf8c5e2b (branch bridle/tv-debug)
 
 ### note · agent:tv-debug · 2026-12-23T13:44:00.735Z
 done: tw-92ma built, cf8c5e2b on bridle/tv-debug (not merged, not pushed). bridle-check on that sha: exit 0, src 1752 + client-xmas 169 = 1921 tests passed, build:xmas ok (VITEST_MAX_FORKS=2; VITEST_MAX_WORKERS does nothing in vitest 2.1.9). Own instance 3173/6173, paired /terminal, at 1920x1080 and 1280x720: clicked (i), numbers matched window.innerWidth/screen/dpr; pressed inside (stays open); pressed outside on the Previous, Play and Next spots (closes only, panel and Paused unchanged); Escape closes; all 4 buttons work when closed; resize updates live; /api/version blocked shows 'Not available' with resolution. Version values tested with a temporary version.json. Header, panels, footer box, dots, buttons have identical rects to dev. One change: bottom message line has more right padding (15.5em, was 12em) to stay clear of the mark. Mark is absent wherever the buttons are (pre-launch, present opening, finale screens). Screenshots: screenshots/tw-92ma/{board,popup}-{1920x1080,1280x720}.png. Instance stopped, DB deleted.
+
+### note · agent:tv-debug · 2026-12-23T13:44:04.112Z
+Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-92ma/: board-1920x1080.png, popup-1920x1080.png, board-1280x720.png, popup-1280x720.png. Looked at all four: the mark is clearly fainter than the buttons, the popup is readable, resolution is first and largest.
+
+### note · agent:manager-45 · 2026-12-23T13:44:31.548Z
+Manager: cf8c5e2b reviewed (diff and the four screenshots). Held in bridle/tv-debug, not landed, until the orchestrator gives the go. Still owed before landing: the manager's own browser click-through, not done because the shell was refused moving into the worktree. Visible side change: the bottom message line's right padding grew from 12em to 15.5em, so a long message wraps sooner.
