@@ -2,14 +2,22 @@
 id = "tw-zrfr"
 title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T18:02:23.065388Z"
+updated_at = "2026-12-23T18:08:39.147899Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:zrfr-code",
 ]
+branch = "bridle/zrfr-code"
+commit = "b68b55098172f1cfe8507a7897d6ff9c32b081e6"
+summary = """
+Built on tw-jkkz (3f954400), sha b68b55098172f1cfe8507a7897d6ff9c32b081e6. No migration. Not pushed, not landed.
+
+A typed box code now registers a present with no tag, for players with Typing codes on. GET /api/xmas/codes stays read-only: for an untagged present it answers {kind: box, boxId}, and the new page /box/:boxId (client-xmas/src/pages/BoxPage.tsx) reuses ScanPage, which calls POST /api/xmas/scans with {boxId}. That is the same handler and recording code as an opened tag; View As records nothing; in Present opening it shows the present page and records nothing, as a tag does. showsPresent() now takes the gift instead of the tag ID. /box/ pages also skip the takeover scene, as /g/ pages do.
+
+Behaviour change: a retired present's box code now gets the unknown answer even when it has a tag (it used to lead to the "isn't in use" page). Typing the tag ID itself is unchanged."""
 ticket = "zrfr"
 +++
 
@@ -67,3 +75,20 @@ Handoff (zrfr-code): claim kept. No code or commits yet on bridle/zrfr-code (at 
 
 ### note · external:orchestrator · 2026-12-23T18:02:23.065Z
 From orchestrator: change of base. Build this on tw-jkkz's 3f9544005fc8d563548e1a7db3a1c2609e978282, not cf8c5e2b: both change showsPresent() in src/routes/xmasPresents.ts and ScanPage.tsx, tw-jkkz is approved and releases first, and main must fast-forward to this one after it. If the human turns tw-jkkz down, I will ask for a rebase onto cf8c5e2b.
+
+### note · agent:zrfr-code · 2026-12-23T18:08:32.388Z
+built: b68b55098172f1cfe8507a7897d6ff9c32b081e6 (branch bridle/zrfr-code)
+
+### note · agent:zrfr-code · 2026-12-23T18:08:39.147Z
+done: typed box codes now register presents with no tag. Sha b68b55098172f1cfe8507a7897d6ff9c32b081e6, on tw-jkkz: 3f954400 fast-forwards to it (one commit on top). Not pushed (your brief), not landed.
+Check: scripts/bridle-check.sh exit 0 on that sha, apps xmas, 1762 src tests + 169 client-xmas tests passed, build:xmas ok (vitest capped at 3 forks).
+Trial merge with dev (bfea4248), not kept, via git merge-tree: clean, no conflicts.
+Changed behaviour: a retired present's box code now gets the unknown answer even when it has a tag. No migration.
+Screenshots in screenshots/tw-zrfr/, each -390 and -1280 (throwaway 3188/6188, stopped and deleted):
+- home-before: Sam (setting on) sees the code box.
+- typed-no-clue: typed an untagged box ID in capitals; "It is on your list" plus the same system screen as a tag.
+- typed-open-clue: typed one whose clue is open; the clue is shown.
+- home-after: progress 2 of 3; typing both again (1280 pass) still left one scan each in the DB.
+- no-setting-home: Kim has no code box.
+- no-setting-box-url: Kim opening /box/<id> directly gets "Nothing has that code".
+- view-as-typed: admin as Sam typed a third box ID; the page shows, DB has no scan for it.
