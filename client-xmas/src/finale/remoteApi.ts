@@ -22,6 +22,13 @@ export interface RemoteView {
   on: boolean
   currentGameId: number | null
   nextGameId: number | null
+  /**
+   * The step on the screen is solved: what comes next, and in how many seconds it
+   * starts by itself (null when it waits for Next).
+   */
+  after: null | { done: string; next: string | null; seconds: number | null }
+  /** Starting everything over turns the system restore off again. */
+  restoredByFinale: boolean
   screen: 'off' | 'begun' | 'restore' | 'board' | 'game'
   /** What the family's screens show of the system restore. */
   restorePercent: number

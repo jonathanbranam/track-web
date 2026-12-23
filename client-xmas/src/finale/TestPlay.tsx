@@ -74,6 +74,11 @@ export default function TestPlay({ test, name }: { test: Extract<TvFinale, { scr
           NO RESPONSE
         </text>
       )}
+      {test.phase === 'noresponse' && test.line && (
+        <foreignObject x={160} y={660} width={1600} height={300}>
+          <p className="test-mock">RUDY: {test.line}</p>
+        </foreignObject>
+      )}
       {lit && (
         <text className="test-running" role="status" textAnchor="middle">
           <tspan x={330} y={520}>SELF-TEST</tspan>

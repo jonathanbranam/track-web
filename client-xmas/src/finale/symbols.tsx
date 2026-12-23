@@ -16,6 +16,8 @@ const SYMBOLS: Record<string, { name: string; art: ReactNode }> = {
   },
   sleigh: { name: 'Sleigh', art: <path d="M3 6c0 7 3 9 8 9h8V7c-3 0-4 2-4 4-6 0-7-5-12-5zM7 15v4M16 15v4M3 19h15c3 0 3-4 1-4" /> },
   'candy-cane': { name: 'Candy cane', art: <path d="M8 22V8a5 5 0 0 1 10 0v2h-3.500V8a1.500 1.500 0 0 0-3 0v14zM8 12l3.500-2.500M8 18l3.500-2.500" /> },
+  // Not a puzzle's symbol: MEMORY's page on the TV.
+  memory: { name: 'Memory', art: <path d="M7 4h10v16H7zM10 8h4M10 12h4M10 16h4M3 7h4M3 12h4M3 17h4M17 7h4M17 12h4M17 17h4" /> },
   snowman: { name: 'Snowman', art: <path d="M12 2.500a3.500 3.500 0 1 0 .1 0M12 10a6 6 0 1 0 .1 0M12 13v.1M12 17v.1M3 10l4 3M21 10l-4 3" /> },
 }
 

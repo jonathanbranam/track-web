@@ -177,7 +177,8 @@ describe("the finale's systems", () => {
     const lastId = await id(await game('puzzle', 'Last', { puzzles: [{ symbol: 'tree', system: 'DISPLAY' }], closing: 'TRUNK 1234' }, { restoreSystem: true }))
     await start(lastId)
     await send('POST', `${GAMES}/${lastId}/mark`, { puzzle: 'tree' })
-    expect(rows(tv().restore.systems)[0]).toEqual(['MEMORY', 'fault', null])
+    // Never restored over a fault (tw-vjvj): every system is listed OK.
+    expect(rows(tv().restore.systems)[0]).toEqual(['MEMORY', 'ok', ''])
     for (const restore of [tv().restore, (await player()).restore]) {
       expect(restore.percent).toBe(100)
       expect(restore.closing).toBe('TRUNK 1234')

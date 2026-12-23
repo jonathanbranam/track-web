@@ -19,8 +19,10 @@ interface Draft {
     answers?: string[]
   }[]
   testMode: string[]
+  /** Rudy's lines after NO RESPONSE. */
+  mocks?: string[]
   beforeMemory: [title: string, text: string]
-  memory: { text: string; order: string[]; fade?: string[] }
+  memory: { text: string; order: string[]; fade?: string[]; about?: string; early?: string }
   closing: string
 }
 
@@ -209,6 +211,8 @@ export async function load(
       return {
         items: modules.map((label, i) => ({ tag: items[i], label, rudy: draft.memory.fade?.[i] })),
         system: 'MEMORY',
+        about: draft.memory.about,
+        early: draft.memory.early,
         closing: draft.closing,
       }
     }
@@ -223,7 +227,7 @@ export async function load(
         ...(waitsFor?.length && { waitsFor }),
         ...(answers && { answers }),
       })),
-      testMode: { sequence: draft.testMode.map(button), solves: selfTest.symbol, text: 'TEST PATTERN' },
+      testMode: { sequence: draft.testMode.map(button), solves: selfTest.symbol, text: 'TEST PATTERN', mocks: draft.mocks },
     }
   }
   // The server's own rules, so that a bad draft is found before anything is written.

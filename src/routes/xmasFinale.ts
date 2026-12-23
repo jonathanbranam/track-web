@@ -4,7 +4,7 @@
 import type { Context, Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFinaleStatus } from '../repositories/interfaces'
+import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFinaleStatus, type XmasGameKind } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady, type PlayContext } from '../utils/xmasFinaleKinds'
 import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
@@ -29,6 +29,7 @@ import {
   SELF_TEST_BUSY,
   pageOf,
   selfTesting,
+  showsEnd,
   tvPick,
   withoutPictures,
   type Picture,
@@ -36,6 +37,7 @@ import {
 import { TEST_PICTURE, startTest, testGame, testModeOf, testRun, type TestPlay } from '../utils/xmasTestMode'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
+import { MEMORY_PICTURE, isMemoryGame } from '../utils/xmasMemory'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
 
 const validate = <T extends z.ZodTypeAny>(schema: T) =>
@@ -78,8 +80,10 @@ const hintSchema = z.union([
   z.object({ step: z.number().int().min(1), shown: z.number().int().min(0) }).strict(),
   z.object({ puzzle: z.enum(PUZZLE_SYMBOLS), shown: z.number().int().min(0) }).strict(),
 ])
+const memorySchema = z.object({ gameId: z.number().int(), symbol: z.literal(MEMORY_PICTURE) }).strict()
 // A picture the Remote puts on the TV, or `off` for the puzzle screen.
 const showSchema = z.union([
+  memorySchema,
   z.object({ gameId: z.number().int(), symbol: z.enum(PUZZLE_SYMBOLS) }).strict(),
   z.object({ off: z.literal(true) }).strict(),
 ])
@@ -99,9 +103,14 @@ const statusOf = ({ run }: XmasFinaleGame): XmasFinaleStatus => run?.status ?? '
  */
 export function restoreProgress(xmasRepo: IXmasRepository): number {
   const { finale } = xmasRepo
-  const percent = restorePercent(finale.listGames(), xmasRepo.getSystemSettings().restored, (game) =>
-    finaleSystems([game], (g) => playContext(xmasRepo, g))
-  )
+  const games = finale.listGames()
+  const systems = (game: XmasFinaleGame) => finaleSystems([game], (g) => playContext(xmasRepo, g))
+  // Never 100 with a system still at fault, whatever the switch says. A finished
+  // finale, its last game solved and no game being played, lists them all as OK.
+  const shown = finaleScreen(finale)
+  const finished = games.some((g) => g.restoreSystem && g.run?.status === 'solved') && !(shown.screen === 'game' && shown.game.run!.status === 'running')
+  const restored = xmasRepo.getSystemSettings().restored && (finished || games.every((g) => systems(g).every((s) => s.ok)))
+  const percent = restorePercent(games, restored, systems)
   if (percent === 100) return 100
   const high = finale.restoreHigh()
   if (percent <= high || !finale.isOn()) return Math.max(percent, high)
@@ -116,7 +125,12 @@ export function restoreProgress(xmasRepo: IXmasRepository): number {
 export function solveFinaleGame(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
   // The picture makes way for what solving did.
   xmasRepo.finale.choosePicture(null)
-  if (game.restoreSystem) xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), restored: true })
+  const settings = xmasRepo.getSystemSettings()
+  if (game.restoreSystem) {
+    // One the human switched on by hand stays theirs.
+    if (!settings.restored) xmasRepo.finale.setRestoredByFinale(true)
+    xmasRepo.saveSystemSettings({ ...settings, restored: true })
+  }
   xmasRepo.finale.endRun(game.id, 'solved')
   restoreProgress(xmasRepo)
 }
@@ -180,11 +194,48 @@ export function moveOn(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
   if (final) solveFinaleGame(xmasRepo, game)
 }
 
+/** Where every game is started, so where every kind gets its getting-ready screen. */
+export function play(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  const { finale } = xmasRepo
+  finale.startRun(game.id, null)
+  if (FINALE_KINDS[game.kind]?.startsAtOnce) begin(xmasRepo, game)
+  else finale.setStep(game.id, READY_STEP, null)
+  finale.setCurrent(game.id)
+}
+
+/** The first game in the list not yet played or skipped. */
+export const upNext = (finale: IXmasRepository['finale']) => finale.listGames().find((g) => !g.run)
+
+/** How long the machine is looked at, once the last repair has played, before the next step starts. */
+export const AUTO_NEXT_MS = 10_000
+// The kinds that are solved, rather than finished: a message waits for the Remote,
+// and a quiz's scores stay up.
+const MOVES_ON: XmasGameKind[] = ['puzzle', 'scan-order', 'scan-together', 'first-scan']
+
+/**
+ * The step that starts by itself after the solved one on the screen, and when;
+ * or null. The finale's last game has its ending instead.
+ */
+export function autoNext(xmasRepo: IXmasRepository) {
+  const { finale } = xmasRepo
+  const shown = finaleScreen(finale)
+  if (shown.screen !== 'game') return null
+  const { game } = shown
+  if (game.run!.status !== 'solved' || game.restoreSystem || !MOVES_ON.includes(game.kind)) return null
+  const next = upNext(finale)
+  // A self-test being played is not cut off.
+  if (!next || selfTesting(finale)) return null
+  const repaired = showsEnd(finale, (g) => playContext(xmasRepo, g))
+  return { next, at: Math.max(Date.parse(game.run!.finishedAt!), repaired) + AUTO_NEXT_MS }
+}
+
 // There is no timer: whoever asks next moves a step on when its time is up.
 export function catchUp(xmasRepo: IXmasRepository) {
   markFinalePuzzle(xmasRepo, (g) => playContext(xmasRepo, g))
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen !== 'game') return
+  const due = autoNext(xmasRepo)
+  if (due && Date.now() >= due.at) return play(xmasRepo, due.next)
   const { run } = shown.game
   if (run!.status === 'running' && run!.stepEndsAt && Date.now() > Date.parse(run!.stepEndsAt) + LATE_MS) {
     moveOn(xmasRepo, shown.game)
@@ -203,14 +254,17 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   const noPuzzle = ({ marksPuzzle }: Record<string, unknown>) =>
     marksPuzzle !== undefined && !xmasRepo.mysteries.list().some((m) => m.id === marksPuzzle)
 
-  // The first game in the list not yet played or skipped.
-  const upNext = () => finale.listGames().find((g) => !g.run)
-  // Where every game is started, so where every kind gets its getting-ready screen.
-  const play = (game: XmasFinaleGame) => {
-    finale.startRun(game.id, null)
-    if (FINALE_KINDS[game.kind]?.startsAtOnce) begin(xmasRepo, game)
-    else finale.setStep(game.id, READY_STEP, null)
-    finale.setCurrent(game.id)
+  // What the Remote says of the next step once the one on the screen is solved.
+  const after = () => {
+    const shown = finaleScreen(finale)
+    if (shown.screen !== 'game' || shown.game.run!.status !== 'solved') return null
+    const auto = autoNext(xmasRepo)
+    const next = upNext(finale)
+    return {
+      done: shown.game.kind === 'puzzle' ? 'All repaired.' : 'Solved.',
+      next: next?.title ?? null,
+      seconds: auto ? Math.max(0, Math.ceil((auto.at - Date.now()) / 1000)) : null,
+    }
   }
 
   // The Remote's view, and the answer to each of its actions.
@@ -293,7 +347,10 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     on: finale.isOn(),
     round: round(),
     currentGameId: finale.currentGameId(),
-    nextGameId: upNext()?.id ?? null,
+    nextGameId: upNext(finale)?.id ?? null,
+    after: after(),
+    /** Starting everything over turns the restore off again. */
+    restoredByFinale: finale.restoredByFinale(),
     // What the TV shows.
     screen: finaleScreen(finale).screen,
     games: finale.listGames().map((game) => ({
@@ -347,6 +404,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   })
 
   router.post('/admin/finale/reset', (c) => {
+    if (finale.restoredByFinale()) xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), restored: false })
     finale.clearRuns()
     return c.json(remote())
   })
@@ -419,6 +477,10 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     const game = found(c)
     if (!game) return { error: noGame(c) }
     const symbol = c.req.param('symbol') ?? TEST_PICTURE
+    // MEMORY's page is drawn by the server: only ever read.
+    if (symbol === MEMORY_PICTURE && isMemoryGame(game) && c.req.method === 'GET' && !c.req.path.endsWith('/repair')) {
+      return { game, symbol, field: 'pictures' as const, picture: pageOf(finale, contextOf, game, symbol) }
+    }
     const puzzles = game.kind === 'puzzle' ? (game.settings.puzzles as { symbol: string }[]) : []
     if (symbol === TEST_PICTURE ? !testModeOf(game) : !puzzles.some((p) => p.symbol === symbol)) {
       return { error: c.json({ error: symbol === TEST_PICTURE ? 'That game has no test mode' : 'That game has no such puzzle' }, 404) }
@@ -537,8 +599,8 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     whenOn(c, () => {
       const current = finale.listGames().find(isCurrent)
       if (current && statusOf(current) === 'running') return
-      const game = upNext()
-      if (game) play(game)
+      const game = upNext(finale)
+      if (game) play(xmasRepo, game)
     })
   )
 
@@ -552,11 +614,11 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
         if (!isCurrent(game)) finale.setStep(game.id, game.run!.step, deadline(playContext(xmasRepo, game), game.run!.step))
         finale.setCurrent(game.id)
       }
-      else play(game)
+      else play(xmasRepo, game)
     })
   )
 
-  router.post('/admin/finale/games/:id/restart', (c) => action(c, play))
+  router.post('/admin/finale/games/:id/restart', (c) => action(c, (game) => play(xmasRepo, game)))
 
   // Begins a game without waiting for whoever is missing.
   router.post('/admin/finale/games/:id/start-now', (c) =>
@@ -719,8 +781,8 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       if (status === 'ended-early') return
       if (status !== 'running' || !isCurrent(game)) return 'This game is not the one running'
       finale.endRun(game.id, 'ended-early')
-      const next = upNext()
-      if (next) play(next)
+      const next = upNext(finale)
+      if (next) play(xmasRepo, next)
     })
   )
 

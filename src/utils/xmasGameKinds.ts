@@ -108,6 +108,10 @@ const scanOrder = (knownTag: (publicId: string) => boolean) =>
         .min(2, 'needs at least 2 items')
         .max(50)
         .refine((all) => new Set(all.map((i) => i.tag)).size === all.length, 'a tag can be listed only once'),
+      // For a memory step (xmasMemory): what a phone says of it before it is
+      // repaired, and what a module scanned before its step is told.
+      about: z.string().trim().max(300).optional(),
+      early: z.string().trim().max(300).optional(),
     })
     .strict()
 
@@ -174,6 +178,7 @@ const testMode = z
     text: z.string().trim().max(500).optional(),
     system: system.optional(),
     solves: z.enum(PUZZLE_SYMBOLS).optional(),
+    mocks: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
   })
   .strict()
 

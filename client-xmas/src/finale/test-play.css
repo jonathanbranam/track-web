@@ -4,6 +4,7 @@
 .test-name, .test-running { font-size: 96px; font-weight: 700; fill: #ffd34d; }
 .test-running { fill: #4ade80; font-size: 84px; animation: tv-test-blink 1s steps(2, start) infinite; }
 .test-dim { opacity: 0.3; }
+.test-mock { margin: 0; padding: 20px 32px; border-radius: 20px; background: rgba(0, 0, 0, 0.85); color: #fff3c4; font-size: 64px; font-weight: 700; line-height: 1.25; text-align: center; }
 .test-silent { font-size: 190px; font-weight: 700; fill: #ff4d3d; stroke: #000; stroke-width: 18px; paint-order: stroke; }
 .test-ring { fill: none; stroke: #ffd34d; stroke-width: 7; animation: test-ring 0.9s ease-out both; }
 @keyframes test-ring { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

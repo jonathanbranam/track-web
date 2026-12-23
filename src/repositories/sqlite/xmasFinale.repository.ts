@@ -271,6 +271,25 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
       .run({ runs: JSON.stringify(runs) })
   }
 
+  // Whether the finale's own last game turned the restore switch on, so that
+  // starting everything over may turn it off again.
+  restoredByFinale(): boolean {
+    return !!this.db.prepare("SELECT json_extract(data, '$.finaleRestored') FROM xmas_settings WHERE id = 1").pluck().get()
+  }
+
+  setRestoredByFinale(on: boolean): void {
+    if (!on) {
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleRestored') WHERE id = 1").run()
+      return
+    }
+    this.db
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleRestored', 1))
+         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.finaleRestored', 1)`
+      )
+      .run()
+  }
+
   restoreHigh(): number {
     return (this.db.prepare("SELECT json_extract(data, '$.finaleHigh') FROM xmas_settings WHERE id = 1").pluck().get() as number | null | undefined) ?? 0
   }
@@ -286,7 +305,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
 
   clearRuns(): void {
     this.db.transaction(() => {
-      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown', '$.finaleTest', '$.finaleCut', '$.finaleMarked', '$.finaleHold') WHERE id = 1").run()
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown', '$.finaleTest', '$.finaleCut', '$.finaleMarked', '$.finaleRestored', '$.finaleHold') WHERE id = 1").run()
       this.db.prepare('DELETE FROM xmas_finale_runs').run()
       this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL, board = 0').run()
     })()

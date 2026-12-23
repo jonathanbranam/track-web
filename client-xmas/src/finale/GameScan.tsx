@@ -48,7 +48,18 @@ export default function GameScan({ publicId, children }: { publicId: string; chi
     )
   }
   if (!scan) return <p className="p-4 text-center text-gray-400">Loading...</p>
-  if (!scan.counted) return <>{children}</>
+  if (!scan.counted) {
+    // Instead of the tag's page, so nothing is opened or recorded.
+    if (scan.say) {
+      return (
+        <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
+          <p role="alert" className="rounded-2xl border-2 border-amber-400 bg-amber-900 px-4 py-8 text-2xl font-bold text-white">{scan.say}</p>
+          <Link to="/play" className="block rounded-xl bg-violet-600 py-3 font-semibold text-white">Back to the game</Link>
+        </main>
+      )
+    }
+    return <>{children}</>
+  }
 
   const { game } = scan
   let { title, colour } = WORDS[scan.result]

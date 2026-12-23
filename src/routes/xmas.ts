@@ -350,6 +350,8 @@ export function createXmasRouter(
   })
 
   router.put('/admin/restored', validate(restoredSchema), (c) => {
+    // Switched by hand, it is the human's: starting the finale over leaves it.
+    xmasRepo.finale.setRestoredByFinale(false)
     xmasRepo.saveSystemSettings({ ...xmasRepo.getSystemSettings(), ...c.req.valid('json') })
     return c.json({ settings: xmasRepo.getSystemSettings(), stage: todayStage() })
   })

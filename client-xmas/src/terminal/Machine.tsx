@@ -210,8 +210,8 @@ export default function Machine({ state, name }: { state: MachineState; name: st
           {Array.from({ length: 9 }, (_, i) => (
             <rect
               key={i}
-              className={moving('SOUND', 'machine-jitter')}
-              style={fault('SOUND') ? uneven(side * 9 + i, 1.4) : undefined}
+              className={ok('SOUND') ? 'machine-beat' : moving('SOUND', 'machine-jitter')}
+              style={fault('SOUND') ? uneven(side * 9 + i, 1.4) : ok('SOUND') ? { animationDelay: `-${((i % 5) * 0.16).toFixed(2)}s` } : undefined}
               x={cx - 72 + i * 17}
               y={252}
               width={8}
@@ -223,7 +223,10 @@ export default function Machine({ state, name }: { state: MachineState; name: st
         </g>
       ))}
       {ok('SOUND') ? (
-        <path d="M900 287 q10 -40 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#3ddc84" strokeWidth={5} />
+        // One wave longer than the window it shows through, so that it can travel.
+        <svg x={896} y={260} width={120} height={54} viewBox="896 260 120 54">
+          <path className="machine-wave" d="M856 287 q10 -40 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#3ddc84" strokeWidth={5} />
+        </svg>
       ) : (
         <line x1={930} y1={286} x2={990} y2={286} stroke={COLORS.fault} strokeWidth={5} strokeLinecap="round" />
       )}

@@ -123,7 +123,7 @@ export default function SystemsPhone({ view, busy, send, notice, refused, change
                 onClick={() => {
                   setOpen(() => r.name)
                   const picture = pictureOf(r.name)
-                  if (PICK_SHOWS_ON_TV && picture && !held) tv.pick({ gameId: picture.gameId, symbol: picture.symbol as never })
+                  if (PICK_SHOWS_ON_TV && picture && !held) tv.pick({ gameId: picture.gameId, symbol: picture.symbol })
                 }}
               >
                 <SymbolArt symbol={symbolOf(r)} className="size-8 shrink-0" />
@@ -172,7 +172,7 @@ export default function SystemsPhone({ view, busy, send, notice, refused, change
               className="size-6 accent-green-500"
               checked={shown}
               disabled={off}
-              onChange={() => tv.pick(shown || !picture ? { off: true } : { gameId: picture.gameId, symbol: picture.symbol as never })}
+              onChange={() => tv.pick(shown || !picture ? { off: true } : { gameId: picture.gameId, symbol: picture.symbol })}
             />
             Show on the TV
           </label>

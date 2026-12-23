@@ -94,7 +94,13 @@ export function OrderPhone({ data, solved }: Pick<PhoneProps, 'data' | 'solved'>
       ) : (
         <>
           {d.last && <p role="status" className="text-lg font-bold">{lastLine(d)}</p>}
-          <p>Find the next thing and scan it with your phone.</p>
+          {d.system === 'MEMORY' ? (
+            <p>
+              Scan the modules one by one, in the order the manual gives. {d.right} of {d.total} are out.
+            </p>
+          ) : (
+            <p>Find the next thing and scan it with your phone.</p>
+          )}
           <p className="text-sm text-gray-400">{d.right} of {d.total} - try {d.tries}</p>
         </>
       )}

@@ -8,11 +8,12 @@ import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
 import { SELF_TEST_BUSY, hidePicture, picturesOf, reachedPictures, selfTesting, showPicture, shownPicture, tvFreeAt, tvPick, tvRepairs } from '../utils/xmasPictures'
-import { SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, playMs, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
+import { MEMORY_PICTURE, isMemoryGame } from '../utils/xmasMemory'
+import { MOCKED, SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, pickMock, playMs, rightSequence, testGame, testModeOf, testRun, testSolved } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { HOLD_MS, askTv, holdBar, holdFor } from '../utils/xmasTvHold'
 import { puzzleState } from '../utils/xmasPuzzleStep'
-import { closingMessage, finaleSystems } from '../utils/xmasSystems'
+import { closingMessage, finaleSystems, type SystemRow } from '../utils/xmasSystems'
 import { finalePresents } from '../utils/xmasFinalePresents'
 import { storyLog } from '../utils/xmasStoryLog'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
@@ -44,6 +45,7 @@ const testSchema = z.union([
 const pictureSchema = z.union([
   z.object({ gameId: z.number().int(), symbol: z.enum(PUZZLE_SYMBOLS) }).strict(),
   z.object({ off: z.literal(true) }).strict(),
+  z.object({ gameId: z.number().int(), symbol: z.literal(MEMORY_PICTURE) }).strict(),
 ])
 
 /** JSON with an ETag, so an unchanged answer to a poll is a bare 304. */
@@ -69,7 +71,9 @@ const overData = (xmasRepo: IXmasRepository, game: XmasFinaleGame) => ({
 // after the progress, which decides whether the closing message is due.
 function systemsNow(xmasRepo: IXmasRepository, percent: number, onScreen?: number) {
   const games = xmasRepo.finale.listGames()
-  const systems = finaleSystems(games, (game) => playContext(xmasRepo, game), onScreen)
+  const found = finaleSystems(games, (game) => playContext(xmasRepo, game), onScreen)
+  // Restored, nothing is listed at fault.
+  const systems: SystemRow[] = percent === 100 ? found.map(({ locked: _, last: __, note: ___, ...row }: SystemRow) => ({ ...row, ok: true, gives: row.gives ?? '' })) : found
   const closing = percent === 100 ? closingMessage(games) : null
   return { ...(systems.length && { systems }), ...(closing && { closing }) }
 }
@@ -155,7 +159,7 @@ function tvNow(xmasRepo: IXmasRepository) {
     const stored = picturesOf(test.game)[TEST_PICTURE]
     // Right or wrong look the same until the presses are played out.
     if (test.phase === 'playing') return { screen: 'test' as const, phase: test.phase, run: test.at, pressed: test.pressed!, systems: machineNow(xmasRepo) }
-    if (test.phase === 'noresponse') return { screen: 'test' as const, phase: test.phase, systems: machineNow(xmasRepo) }
+    if (test.phase === 'noresponse') return { screen: 'test' as const, phase: test.phase, systems: machineNow(xmasRepo), ...(test.line && { line: test.line }) }
     // Nothing of the result until the self-test is over.
     if (test.phase === 'running') return { screen: 'test' as const, phase: test.phase, ...(test.pressed && { lit: true }) }
     if (stored) return { screen: 'picture' as const, picture: { gameId: test.game.id, symbol: TEST_PICTURE, width: stored.width, v: stored.v } }
@@ -196,17 +200,22 @@ function testPanel(xmasRepo: IXmasRepository) {
   const system = mode.system ?? (game.settings as { puzzles?: { symbol: string; system?: string }[] }).puzzles?.find((p) => p.symbol === mode.solves)?.system
   const run = testRun(xmasRepo.finale)
   const playing = !!run && ['waiting', 'playing', 'running'].includes(run.phase)
+  // Once solved, it is not run again.
+  if (!playing && testSolved(playContext(xmasRepo, game))) return {}
   return { test: { ...(system && { system }), up: !!run && !run.wrong, ...(playing && { playing }), ...(run?.phase === 'noresponse' && { wait: true }) } }
 }
 
 // The pictures a phone may put on the TV: those reached, and no word of any other.
 function phonePictures(xmasRepo: IXmasRepository) {
   const context = (game: XmasFinaleGame) => playContext(xmasRepo, game)
+  // The solved self-test's page is its pattern, so a test still up is that page.
+  const run = testRun(xmasRepo.finale)
+  const pattern = run && !run.wrong ? testSolved(playContext(xmasRepo, run.game)) : null
   const pictures = reachedPictures(xmasRepo.finale, context).map(({ gameId, symbol, system, shown }) => ({
     gameId,
     symbol,
     ...(system && { system }),
-    shown,
+    shown: shown || (gameId === run?.game.id && symbol === pattern),
   }))
   if (!pictures.length) return {}
   return { pictures, ...(tvPick(xmasRepo.finale, context).waiting && { tvWaiting: true }) }
@@ -267,6 +276,19 @@ export function countScan(xmasRepo: IXmasRepository, publicId: string, userId: n
   return { result: counted.result, game: playerView(xmasRepo, userId) }
 }
 
+/**
+ * What a memory module scanned before its step is told, or undefined: then it is
+ * answered as any tag that does not count.
+ */
+function earlyModule(xmasRepo: IXmasRepository, publicId: string): string | undefined {
+  if (xmasRepo.getTag(publicId)?.retired) return
+  for (const game of xmasRepo.finale.listGames()) {
+    const { items, early } = game.settings as { items?: { tag: string }[]; early?: string }
+    const before = !game.run || (game.run.status === 'running' && gettingReady(game))
+    if (early && before && isMemoryGame(game) && items?.some((i) => i.tag === publicId)) return early
+  }
+}
+
 export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRepository) {
   // With the switch off, and to anyone who does not play, there is no such page.
   router.get('/play', (c) => {
@@ -283,7 +305,10 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       const userId = c.get('userId')
       const { publicId } = c.req.valid('json')
       const counted = countScan(xmasRepo, publicId, userId)
-      if (!counted) return c.json({ counted: false as const })
+      if (!counted) {
+        const say = earlyModule(xmasRepo, publicId)
+        return c.json({ counted: false as const, ...(say && { say }) })
+      }
       // A present is registered as on any scan of it.
       xmasRepo.recordScan(publicId, userId)
       return c.json({ counted: true as const, ...counted })
@@ -338,6 +363,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       let wrong = false
       let busy = false
       let out = 0
+      if (!('off' in body) && (!up || up.phase === 'result') && testSolved(playContext(xmasRepo, game))) return c.notFound()
       if ('off' in body) {
         if (up) {
           finale.setTestRun(null)
@@ -355,8 +381,14 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
         // A result that is up stays: a card is being held to it. No wait and no lock otherwise.
         if (!up) {
           const at = new Date(tvFreeAt(finale, (g) => playContext(xmasRepo, g))).toISOString()
-          if (wrong) finale.setTestRun({ gameId: game.id, at, pressed: body.pressed, wrong: true })
-          else start(body.pressed)
+          if (wrong) {
+            const { mocks } = testModeOf(game)!
+            const { all } = playContext(xmasRepo, game)
+            const line = mocks?.length ? pickMock(mocks, all.filter((a) => a.value.startsWith(MOCKED)).pop()?.value.split('|').slice(1).join('|')) : undefined
+            // Kept for the log, from when the TV says it. Not a try.
+            if (line) finale.addAction(game.id, all.length, userId, `${MOCKED}${new Date(Date.parse(at) + playMs(body.pressed)).toISOString()}|${line}`)
+            finale.setTestRun({ gameId: game.id, at, pressed: body.pressed, wrong: true, ...(line && { line }) })
+          } else start(body.pressed)
           out = outIn(body.pressed, at, wrong)
         }
       }
