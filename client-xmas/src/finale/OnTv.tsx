@@ -1,6 +1,6 @@
 // "On the TV": the machine or a system's page, picked with one tap. The phones
 // and the Remote have the same one.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { sendPictureChoice, type PhonePicture } from './api'
 import { SymbolArt, puzzleName } from './symbols'
 
@@ -44,6 +44,12 @@ export function OnTv({ pictures, testUp, waiting, disabled, pick }: Props) {
 export function PhoneOnTv({ changed, ...props }: Omit<Props, 'disabled' | 'pick'> & { changed: () => void }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState('')
+  // A refusal is soon out of date: the self-test ends by itself.
+  useEffect(() => {
+    if (!failed) return
+    const timer = setTimeout(() => setFailed(''), 8_000)
+    return () => clearTimeout(timer)
+  }, [failed])
   const pick = async (body: Choice) => {
     setBusy(true)
     setFailed('')
