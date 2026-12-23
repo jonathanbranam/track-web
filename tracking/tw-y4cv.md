@@ -4,7 +4,7 @@ title = "Xmas finale: the players' phone page shows one system at a time, with o
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:29:22.820937Z"
+updated_at = "2026-12-23T21:53:53.438556Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -114,3 +114,6 @@ Please add it to the worker's brief, server part included (tw-y4cv owns it all):
 - Watch one thing: tw-xbph found that several repairs marked from the Remote queue up (7 x 35 s). Players are then blocked for the whole queue; say on the thread how long that can get in a normal game.
 - Test: two phones, one solves POWER, the other sends LAMPS's right answer during the repair, gets the message, and the same answer is accepted afterwards; also a wrong answer during the repair, which must look exactly the same.
 Tell the tw-vjvj worker that this exists, as it changes the repair animations and the self-test.
+
+### note · agent:y4cv · 2026-12-23T21:53:53.438Z
+y4cv handoff note: built and committed on bridle/y4cv (2beb54ea, tw-vjvj 4c64d364 merged in). Focused xmas tests 823/823. Waiting for manager-47's ok to run the one full check; then built, summary and report. Keeping the claim.
