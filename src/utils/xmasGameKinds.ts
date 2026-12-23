@@ -138,6 +138,11 @@ const system = z.string().trim().min(1).max(30)
 const extras = z.object({
   /** Shown once the system is restored and this game is solved: the last code. */
   closing: z.string().trim().max(2000).optional(),
+  /**
+   * A story puzzle that solving this game, when it restores the system, marks
+   * solved for the whole family (xmasFinalePresents).
+   */
+  marksPuzzle: z.number().int().optional(),
 })
 // A puzzle step names its systems on each puzzle instead.
 const gameExtras = extras
@@ -247,7 +252,7 @@ export function parseGameSettings(
   knownTag: (publicId: string) => boolean
 ): { ok: true; settings: Record<string, unknown> } | { ok: false; error: string } {
   const schema = kind === 'puzzle' ? extras : gameExtras
-  const keys = kind === 'puzzle' ? ['closing'] : ['closing', 'system', 'gives']
+  const keys = kind === 'puzzle' ? ['closing', 'marksPuzzle'] : ['closing', 'marksPuzzle', 'system', 'gives']
   const entries = Object.entries(settings as Record<string, unknown>)
   const extra = schema.safeParse(Object.fromEntries(entries.filter(([key]) => keys.includes(key))))
   const own = SCHEMAS[kind](family, knownTag).safeParse(Object.fromEntries(entries.filter(([key]) => !keys.includes(key))))

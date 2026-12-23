@@ -13,7 +13,6 @@
   {
    "symbol": "star",
    "system": "POWER",
-   "waitsFor": [],
    "clue": "The score display lost power in places, so it reads wrong. It should say 906. Enter the three fault codes and I'll send power around them.",
    "gives": "Power's back! I can think again. The number should also open something IRL...",
    "hints": [
@@ -27,29 +26,8 @@
    ]
   },
   {
-   "symbol": "bell",
-   "system": "LAMPS",
-   "waitsFor": [
-    "star"
-   ],
-   "clue": "Four wires to the lamps are broken: two columns and two rows. Find which ones, and I'll route around them.",
-   "gives": "I can see you! And I think I've seen that word somewhere near you...",
-   "hints": [
-    "Run the lamp test on the TV, and find each lamp on the drawing in the manual. Which ones stay lit?",
-    "Every lamp needs both of its wires. A lit lamp proves that its column and its row are both good. Mark the lit ones in the table.",
-    "The first broken wire is RED-WHT, wire B."
-   ],
-   "rudy": "Turn that off. I like the dark.",
-   "answers": [
-    "BEAM"
-   ]
-  },
-  {
    "symbol": "candle",
    "system": "SOUND",
-   "waitsFor": [
-    "star"
-   ],
    "clue": "The machine has lost its voice. Play the tone test and name the tune.",
    "gives": "I can hear you, and that was beautiful. That word might open something, too...",
    "hints": [
@@ -63,12 +41,53 @@
    ]
   },
   {
+   "symbol": "bell",
+   "system": "LAMPS",
+   "clue": "Four wires to the lamps are broken: two columns and two rows. Find which ones, and I'll route around them.",
+   "gives": "I can see you! And I think I've seen that word somewhere near you...",
+   "hints": [
+    "Run the lamp test on the TV, and find each lamp on the drawing in the manual. Which ones stay lit?",
+    "Every lamp needs both of its wires. A lit lamp proves that its column and its row are both good. Mark the lit ones in the table.",
+    "The first broken wire is RED-WHT, wire B."
+   ],
+   "rudy": "Turn that off. I like the dark.",
+   "answers": [
+    "BEAM"
+   ]
+  },
+  {
+   "symbol": "holly",
+   "system": "MECHANICAL",
+   "clue": "Tighten the screws on the service plate, in order. Use a pen, not a wrench.",
+   "gives": "The flippers move! That number should open something big...",
+   "hints": [
+    "Draw a line from screw to screw in the order on the card.",
+    "Each group of screws draws one number.",
+    "The first number is a 2."
+   ],
+   "rudy": "Let's talk. You keep half. HALF! That's generous.",
+   "answers": [
+    "257"
+   ]
+  },
+  {
+   "symbol": "snowflake",
+   "system": "DISPLAY",
+   "clue": "Run the self-test and look at the pattern through the viewfinder from envelope 4.",
+   "gives": "Now I see what he sees. Have you seen that word anywhere?",
+   "hints": [
+    "Fit the card's edge to the orange frame, then put a white + in each round hole.",
+    "Move closer or farther until all four line up. One person holds it, another reads.",
+    "The first letter is S."
+   ],
+   "rudy": "You weren't supposed to see that.",
+   "answers": [
+    "SEEN"
+   ]
+  },
+  {
    "symbol": "tree",
    "system": "WIRING",
-   "waitsFor": [
-    "bell",
-    "candle"
-   ],
    "clue": "Connect START to END on the wiring board.",
    "gives": "My arms work! Well, my wires. That number must fit something...",
    "hints": [
@@ -84,10 +103,6 @@
   {
    "symbol": "stocking",
    "system": "SELF-TEST",
-   "waitsFor": [
-    "bell",
-    "candle"
-   ],
    "clue": "Rudy tore out the self-test page. Put it back together, then use the service panel on any phone.",
    "gives": "The self-test runs! It shows what Rudy is hiding, if you have something to look through. Run it as often as you like.",
    "hints": [
@@ -95,43 +110,6 @@
     "Press the buttons in the order on the page: left, left, coin, right, start."
    ],
    "rudy": "Don't you dare press that. You pressed it."
-  },
-  {
-   "symbol": "snowflake",
-   "system": "DISPLAY",
-   "waitsFor": [
-    "tree",
-    "stocking"
-   ],
-   "clue": "Run the self-test and look at the pattern through the viewfinder from envelope 4.",
-   "gives": "Now I see what he sees. Have you seen that word anywhere?",
-   "hints": [
-    "Fit the card's edge to the orange frame, then put a white + in each round hole.",
-    "Move closer or farther until all four line up. One person holds it, another reads.",
-    "The first letter is S."
-   ],
-   "rudy": "You weren't supposed to see that.",
-   "answers": [
-    "SEEN"
-   ]
-  },
-  {
-   "symbol": "holly",
-   "system": "MECHANICAL",
-   "waitsFor": [
-    "snowflake"
-   ],
-   "clue": "Tighten the screws on the service plate, in order. Use a pen, not a wrench.",
-   "gives": "The flippers move! That number should open something big...",
-   "hints": [
-    "Draw a line from screw to screw in the order on the card.",
-    "Each group of screws draws one number.",
-    "The first number is a 2."
-   ],
-   "rudy": "Let's talk. You keep half. HALF! That's generous.",
-   "answers": [
-    "257"
-   ]
   }
  ],
  "testMode": [

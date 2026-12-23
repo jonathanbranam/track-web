@@ -11,6 +11,7 @@ import { SELF_TEST_BUSY, hidePicture, picturesOf, reachedPictures, selfTesting, 
 import { SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, playMs, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
+import { finalePresents } from '../utils/xmasFinalePresents'
 import { storyLog } from '../utils/xmasStoryLog'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
 import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, runTest, solveFinaleGame } from './xmasFinale'
@@ -185,7 +186,8 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   const percent = restoreProgress(xmasRepo)
   const restore = { percent, band: restoreBand(Math.min(percent, 99)), ...systemsNow(xmasRepo, percent) }
   const log = storyLog(xmasRepo.finale.listGames(), (game) => playContext(xmasRepo, game))
-  const panel = { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...(log.length && { log }) }
+  const presents = finalePresents(xmasRepo, userId)
+  const panel = { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...(log.length && { log }), ...(presents.length && { presents }) }
   if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore, ...panel }
   const { game } = shown
   const over = game.run!.status === 'ended-early'

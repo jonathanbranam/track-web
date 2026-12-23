@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Xmas finale (tw-xbph): every system, MEMORY too, is a FAULT from the start and the seven repairs are all open at once; the memory step is played on the pinball machine with large modules, the whole machine is shown fixed before the ending, and a setting on the last game marks a story puzzle so each player's phone shows their own present. No migration.
+
 ### Fixed
 
 - Xmas (tw-zrfr): a typed box code now registers a present that has no tag, as opening a tag does, for players with Typing codes on. A retired present's box code now gets the unknown answer even if it has a tag. No migration.

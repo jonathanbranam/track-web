@@ -61,6 +61,16 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
           {signed(data.restore.closing)}
         </p>
       )}
+      {data.presents?.map((p) => (
+        <section key={p.boxId} aria-label="Your present" className="rounded-xl border-4 border-yellow-300 p-4">
+          <h2 className="text-lg font-bold uppercase text-yellow-300">Your present</h2>
+          <p className="text-2xl font-bold">
+            Box <span className="font-mono">{p.boxId}</span>
+          </p>
+          {p.paper && <p className="text-sm">in the {p.paper} paper</p>}
+          <p className="mt-2 whitespace-pre-wrap break-words text-lg">{p.text}</p>
+        </section>
+      ))}
       {data.screen === 'game' && Game ? (
         <>
           <h1 className="text-2xl font-bold">{data.title}</h1>

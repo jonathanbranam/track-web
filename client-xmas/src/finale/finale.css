@@ -158,6 +158,7 @@
 .system-name { text-transform: uppercase; }
 .system-state { margin-left: auto; }
 .system-gives { white-space: pre-wrap; }
+.system-note { font-size: 0.85em; }
 .systems li.system-fault { border-color: #ff6b6b; }
 .system-fault .system-state { color: #ff6b6b; }
 .systems li.system-locked { border-color: #6b7280; border-style: dashed; color: #9ca3af; }

@@ -6,7 +6,7 @@ import type { PuzzleData } from '../finale/PuzzleStep'
 import TvFinale from '../finale/TvFinale'
 import { DIGITS, LAMPS, lampFrame, scoreFrame } from './frames'
 import { lampLit } from './Machine'
-import { linePath, machineCards } from './RepairScreen'
+import { linePath, machineCards, rowCards } from './RepairScreen'
 
 const puzzle = (symbol: string, system: string, rest: Partial<PuzzleData['puzzles'][number]> = {}) => ({
   symbol, system, solved: false, by: null, typed: true, clue: `clue for ${system}`, hints: [], gives: null, ...rest,
@@ -63,6 +63,44 @@ describe('the repair screen', () => {
   it('draws a line from the card to its part, at the height the card has', () => {
     expect(linePath('SOUND', 400)).toBe('M470 400L562 400L562 287L676 287')
     expect(linePath('MEMORY', 900)).toBe('M1450 900L1400 900L1400 1022L1216 1022')
+  })
+})
+
+describe('the memory step', () => {
+  const rows = [
+    { id: '1:star', name: 'POWER', ok: true, gives: null },
+    { id: '1:test-mode', name: 'SELF-TEST', ok: true, gives: null },
+    { id: '3', name: 'MEMORY', ok: false, gives: null },
+  ]
+  const memoryScreen = screen(data)
+  const restore = { percent: 80, band: 3 as const, elfName: 'ELF', elf: '', rudy: '', reacts: 'elf' as const, last: null, systems: rows }
+  const html = renderToStaticMarkup(
+    createElement(TvFinale, {
+      screen: {
+        ...memoryScreen,
+        finale: {
+          screen: 'game', kind: 'scan-order', title: 'Memory modules', solved: false, over: false, ending: false, restore,
+          data: { text: '', system: 'MEMORY', total: 6, right: 3, tries: 2, last: { name: 'Sam', result: 'right' }, elf: 'ELF', line: 'Who are you?' },
+        },
+      },
+      offline: false,
+    })
+  )
+
+  it('shows the machine, the modules, the count and the line', () => {
+    for (const text of ['tv-machine', 'data-system="MEMORY"', 'repair-bay', 'aria-label="3 of 6 right"', 'RUDY: Who are you?', 'Sam: right!', '3 of 6 - try 2']) {
+      expect(html).toContain(text)
+    }
+    expect(html).not.toContain('Use your phone')
+  })
+
+  it('draws every system OK once all is repaired', () => {
+    expect(rowCards(rows, true)).toEqual([
+      { system: 'POWER', state: 'ok', symbol: 'star' },
+      { system: 'SELF-TEST', state: 'ok' },
+      { system: 'MEMORY', state: 'ok' },
+    ])
+    expect(rowCards([...rows, { id: '4', name: 'TOASTER', ok: true, gives: null }])).toBeNull()
   })
 })
 

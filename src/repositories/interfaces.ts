@@ -1552,6 +1552,9 @@ export interface IXmasFinaleRepository {
   /** The test mode's last run. Forgotten along with the picture choice: `choosePicture(null)`. */
   testRun(): TestRun | null
   setTestRun(run: TestRun | null): void
+  /** The runs whose story puzzle has been marked (xmasFinalePresents). */
+  markedRuns(): string[]
+  setMarkedRuns(runs: string[]): void
   restoreHigh(): number
   setRestoreHigh(percent: number): void
   clearRuns(): void

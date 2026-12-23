@@ -18,6 +18,8 @@ export interface SystemRow {
   ok: boolean
   /** Not open yet. */
   locked?: boolean
+  /** Can only be repaired once everything else is. */
+  last?: boolean
   gives: string | null
   /** Rudy's line: repairing this gets a story screen. */
   rudy?: string
@@ -113,7 +115,14 @@ export interface LogEntry {
   text: string
 }
 
-export type PlayView = { log?: LogEntry[] } & (
+/** This player's own present, once the TV's closing screen is up. */
+export interface FinalePresent {
+  boxId: string
+  paper: string | null
+  text: string
+}
+
+export type PlayView = { log?: LogEntry[]; presents?: FinalePresent[] } & (
   | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean }
   | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
   )

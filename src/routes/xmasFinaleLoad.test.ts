@@ -138,6 +138,19 @@ describe('load', () => {
     expect(lines).toContain('repair animation missing: stocking (no tv-selftest-fixed.svg beside the script)')
   })
 
+  it('keeps the story puzzle set by hand on the last game', async () => {
+    await run()
+    const memory = games()[4]
+    const marksPuzzle = repo.mysteries.save(null, { name: 'Tree', note: '', solution: { type: 'admin' }, clues: [], opening: { always: false, at: null, after: null } })
+    repo.finale.updateGame(memory.id, { ...memory, settings: { ...memory.settings, marksPuzzle } })
+    await run()
+    expect(games()[4].settings.marksPuzzle).toBe(marksPuzzle)
+    // All seven are a fault from the start.
+    expect((games()[2].settings.puzzles as { system: string; waitsFor?: string[] }[]).map((p) => [p.system, p.waitsFor])).toEqual(
+      ['POWER', 'SOUND', 'LAMPS', 'MECHANICAL', 'DISPLAY', 'WIRING', 'SELF-TEST'].map((system) => [system, undefined])
+    )
+  })
+
   it('never replaces one that is there', async () => {
     await run()
     const { pictures: before, repairs } = games()[2].settings

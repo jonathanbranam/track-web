@@ -65,6 +65,24 @@ export function OrderTv({ data, solved }: TvProps) {
   )
 }
 
+/** Under the machine, while the memory modules come out (TvFinale). */
+export function MemoryWords({ data: d, solved }: { data: OrderData; solved: boolean }) {
+  const wrong = d.last?.result === 'wrong' && !solved
+  return (
+    <>
+      {d.text && !d.last && !solved && <p className="tv-machine-say">{signed(d.text)}</p>}
+      {d.line && !solved && <p className="tv-machine-say" role="status">RUDY: {d.line}</p>}
+      {solved && <p className="tv-machine-say" role="status">{d.elf}: {DONE}</p>}
+      {/* Keyed by the try, so he laughs again each time. */}
+      {wrong && <p key={d.tries} className="tv-machine-say tv-laugh">RUDY: Ha! Ha! Ha!</p>}
+      <p className="tv-machine-count" role="status">
+        {!solved && d.last && `${lastLine(d)} - `}
+        {d.right} of {d.total} - try {d.tries}
+      </p>
+    </>
+  )
+}
+
 export function OrderPhone({ data, solved }: Pick<PhoneProps, 'data' | 'solved'>) {
   const d = data as OrderData
   return (

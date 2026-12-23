@@ -7,7 +7,9 @@ import { ReadyTv } from './GetReady'
 import PictureTv from './PictureTv'
 import { KIND_VIEWS } from './kinds'
 import { PuzzleTv, type PuzzleData } from './PuzzleStep'
-import RepairScreen, { machineCards } from '../terminal/RepairScreen'
+import RepairScreen, { machineCards, rowCards } from '../terminal/RepairScreen'
+import MemoryModules from './MemoryModules'
+import { MemoryWords, type OrderData } from './ScanOrder'
 import RestoreBar from './RestoreBar'
 import RepairTv from './RepairTv'
 import StoryBeat from './StoryBeat'
@@ -72,6 +74,24 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
     return <Ending restore={restore} systemName={systemName} play={!before} />
   }
   const inGame = finale.screen === 'game'
+  // The memory modules come out of the machine itself.
+  if (finale.screen === 'game' && finale.kind === 'scan-order' && !finale.over && !finale.ready) {
+    const data = finale.data as OrderData
+    const machine = data.system === 'MEMORY' ? rowCards(restore?.systems ?? []) : null
+    if (machine) {
+      return (
+        <main className="tv-machine">
+          <h1 className="sr-only">{finale.title}</h1>
+          <RepairScreen cards={machine} name={systemName} bay={<MemoryModules total={data.total} right={data.right} solved={finale.solved} />} />
+          <div className="tv-machine-foot tv-machine-memory">
+            <MemoryWords data={data} solved={finale.solved} />
+            {restore && <RestoreBar percent={restore.percent} band={restore.band} />}
+          </div>
+          {offline && <p role="status" className="tv-machine-lost">No signal: showing the last picture</p>}
+        </main>
+      )
+    }
+  }
   // A puzzle step's cards take in every system, so the list under them is left out.
   const cards = finale.screen === 'game' && finale.kind === 'puzzle' && !finale.over && !finale.ready
   const elsewhere = restore?.systems?.filter((r) => !r.onCard)
@@ -83,7 +103,8 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
       return (
         <main className="tv-machine">
           <h1 className="sr-only">{finale.title}</h1>
-          {machine.some((c) => c.state === 'fault') && <p className="tv-machine-guide">Use your phone to solve one of the open problems.</p>}
+          {/* Only of the step's own: the memory modules are not solved on a phone. */}
+            {machine.some((c) => c.state === 'fault' && data.puzzles.some((p) => p.symbol === c.symbol)) && <p className="tv-machine-guide">Use your phone to solve one of the open problems.</p>}
           <RepairScreen cards={machine} name={systemName} />
           <div className="tv-machine-foot">
             {/* Keyed by the wrong answer's number, so he laughs again each time. */}

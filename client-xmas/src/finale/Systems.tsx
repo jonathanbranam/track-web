@@ -37,6 +37,7 @@ export default function Systems({ rows, tv }: { rows: SystemRow[]; tv?: boolean 
               <span className="system-name">{r.name}</span>
               <span className="system-state" role="status">{busy ? 'REPAIRING...' : r.ok ? 'OK' : r.locked ? 'NOT OPEN' : 'FAULT'}</span>
             </span>
+            {!tv && !r.ok && r.last && <span className="system-note">Can only be repaired when everything else is.</span>}
             {r.ok && !busy && r.gives && <span className="system-gives">{r.gives}</span>}
           </li>
         )

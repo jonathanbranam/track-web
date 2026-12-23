@@ -2,7 +2,7 @@
 // for each system on either side with only its symbol, name and state, and a line
 // from each box to its part. All of it is laid out at 1920x1080 and scaled to the
 // room it has.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { SystemRow } from '../finale/api'
 import type { PuzzleData } from '../finale/PuzzleStep'
 import { SymbolArt } from '../finale/symbols'
@@ -37,6 +37,24 @@ export function machineCards(data: PuzzleData, extra: SystemRow[] = []): Card[] 
   ]
   const names = new Set<string>(cards.map((c) => c.system))
   return data.puzzles.length && names.size === cards.length && cards.every((c) => SYSTEMS.includes(c.system)) ? cards : null
+}
+
+/**
+ * Every system as a card, for the screens with no puzzle step on: during the
+ * memory modules, and once all is repaired (`allOk`). A puzzle's row names its
+ * symbol in its ID. Null when the machine can't show them all.
+ */
+export function rowCards(rows: SystemRow[], allOk = false): Card[] | null {
+  const cards = rows.map((r) => {
+    const symbol = r.id.split(':')[1]
+    return {
+      system: r.name.toUpperCase() as System,
+      state: (allOk || r.ok ? 'ok' : r.locked ? 'locked' : 'fault') as SystemState,
+      ...(symbol && symbol !== 'test-mode' && { symbol }),
+    }
+  })
+  const names = new Set<string>(cards.map((c) => c.system))
+  return cards.length && names.size === cards.length && cards.every((c) => SYSTEMS.includes(c.system)) ? cards : null
 }
 
 const STATE_WORD: Record<SystemState, string> = { fault: 'FAULT', ok: 'OK', locked: 'NOT OPEN' }
@@ -92,7 +110,8 @@ function Column({ cards, side }: { cards: Card[]; side: 'left' | 'right' }) {
   )
 }
 
-export default function RepairScreen({ cards, name }: { cards: Card[]; name: string }) {
+/** `bay`: drawn large over the foot of the machine. */
+export default function RepairScreen({ cards, name, bay }: { cards: Card[]; name: string; bay?: ReactNode }) {
   const room = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [heights, setHeights] = useState<Partial<Record<System, number>>>({})
@@ -144,6 +163,7 @@ export default function RepairScreen({ cards, name }: { cards: Card[]; name: str
         </svg>
         <Column cards={cards} side="left" />
         <Column cards={cards} side="right" />
+        {bay && <div className="repair-bay">{bay}</div>}
       </div>
     </div>
   )

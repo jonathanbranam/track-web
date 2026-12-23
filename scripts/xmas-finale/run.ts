@@ -29,7 +29,7 @@ interface Game {
   kind: 'message' | 'puzzle' | 'scan-order'
   title: string
   status: string
-  settings: { items?: { tag: string }[] }
+  settings: { items?: { tag: string }[]; marksPuzzle?: number }
   pictures: Record<string, unknown>
   repairs?: Record<string, unknown>
 }
@@ -244,7 +244,10 @@ export async function load(
     if (old?.status === 'running') log(`left alone (running): ${old.id} ${title}`)
     else if (!writing) log(old ? `would update: game ${old.id} (${kind}) ${title}` : `would add: (${kind}) ${title}`)
     else {
-      const body = { kind, title, text, settings: settingsOf(kind, tags), restoreSystem: kind === 'scan-order', counts: kind !== 'message' }
+      // Set by hand, for the presents at the end: a reload keeps it.
+      const marksPuzzle = old?.settings.marksPuzzle
+      const settings = { ...settingsOf(kind, tags), ...(marksPuzzle !== undefined && { marksPuzzle }) }
+      const body = { kind, title, text, settings, restoreSystem: kind === 'scan-order', counts: kind !== 'message' }
       const { game } = await get<{ game: Game }>(old ? 'PUT' : 'POST', old ? `${GAMES}/${old.id}` : GAMES, body)
       log(`${old ? 'updated' : 'added'}: game ${game.id} (${kind}) ${title}`)
       if (kind === 'puzzle') puzzlesId = game.id

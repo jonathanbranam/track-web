@@ -10,6 +10,7 @@ import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady, type PlayContext 
 import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
 import { PUZZLE_HINT, PUZZLE_SYMBOLS, SOLVED, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
 import { restorePercent } from '../utils/xmasRestore'
+import { markFinalePuzzle } from '../utils/xmasFinalePresents'
 import { finaleSystems, systemNames } from '../utils/xmasSystems'
 import {
   PICTURE_MAX_BYTES,
@@ -181,6 +182,7 @@ export function moveOn(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
 
 // There is no timer: whoever asks next moves a step on when its time is up.
 export function catchUp(xmasRepo: IXmasRepository) {
+  markFinalePuzzle(xmasRepo, (g) => playContext(xmasRepo, g))
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen !== 'game') return
   const { run } = shown.game
@@ -196,6 +198,10 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     const gift = xmasRepo.getTag(publicId)
     return gift ? !gift.retired : !!xmasRepo.tags.getTag(publicId)
   }
+
+  const NO_PUZZLE = 'settings.marksPuzzle: there is no such story puzzle'
+  const noPuzzle = ({ marksPuzzle }: Record<string, unknown>) =>
+    marksPuzzle !== undefined && !xmasRepo.mysteries.list().some((m) => m.id === marksPuzzle)
 
   // The first game in the list not yet played or skipped.
   const upNext = () => finale.listGames().find((g) => !g.run)
@@ -328,7 +334,10 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
 
   // Turning it on starts nothing; turning it off shows the board and keeps progress.
   router.put('/admin/finale', validate(switchSchema), (c) => {
-    finale.setOn(c.req.valid('json').on)
+    const { on } = c.req.valid('json')
+    // Turned off before the closing screen was up, what it opens is not held back.
+    if (!on) markFinalePuzzle(xmasRepo, contextOf, true)
+    finale.setOn(on)
     return c.json(remote())
   })
 
@@ -348,6 +357,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     const { kind, settings, ...rest } = c.req.valid('json')
     const parsed = parseGameSettings(kind, withoutPictures(settings), family(), knownTag)
     if (!parsed.ok) return c.json({ error: parsed.error }, 422)
+    if (noPuzzle(parsed.settings)) return c.json({ error: NO_PUZZLE }, 422)
     return c.json({ game: adminGame(finale.createGame(kind, { ...rest, settings: parsed.settings })) }, 201)
   })
 
@@ -379,6 +389,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       // Pictures sent back, as a GET lists them or otherwise, are left as they are.
       const parsed = parseGameSettings(game.kind, withoutPictures(settings), family(), knownTag)
       if (!parsed.ok) return c.json({ error: parsed.error }, 422)
+      if (noPuzzle(parsed.settings)) return c.json({ error: NO_PUZZLE }, 422)
       // The same settings sent back are no change.
       if (statusOf(game) === 'running' && JSON.stringify(parsed.settings) !== JSON.stringify(withoutPictures(game.settings))) {
         return c.json({ error: "This game is running: finish it or start everything over before changing its settings" }, 409)

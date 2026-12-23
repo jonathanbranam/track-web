@@ -109,6 +109,14 @@ describe("the finale's repair animations", () => {
   const press = (pressed: string[]) => json('POST', '/api/xmas/play/test', { pressed }, sam)
   const past = () => later(REPAIR_MS + STORY_MS + 5_000)
 
+  it("lists the pictures on a phone in the puzzles' order, not the order they were uploaded", async () => {
+    const puzzles = [{ symbol: 'star', answers: ['pie'] }, { symbol: 'bell', answers: ['cake'] }]
+    const id: number = (await json('POST', GAMES, { kind: 'puzzle', title: 'Room', settings: { puzzles } })).game.id
+    for (const symbol of ['bell', 'star']) expect((await upload(id, symbol, 'picture')).status).toBe(200)
+    await start(id)
+    expect((await json('GET', '/api/xmas/play', undefined, sam)).pictures.map((p: any) => p.symbol)).toEqual(['star', 'bell'])
+  })
+
   it('shows the picture and then the repair animation of every symbol', async () => {
     const { id, sequence } = await everySymbol()
     const terminal = await pass()

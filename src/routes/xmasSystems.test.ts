@@ -102,7 +102,7 @@ describe("the finale's systems", () => {
     const roomId = await id(await room())
     await memory()
     await start(roomId)
-    expect(rows(tv().restore.systems)).toEqual([['POWER', 'fault', null], ['LAMPS', 'locked', null], ['MEMORY', 'locked', null]])
+    expect(rows(tv().restore.systems)).toEqual([['POWER', 'fault', null], ['LAMPS', 'locked', null], ['MEMORY', 'fault', null]])
     const sent = JSON.stringify([tv(), await player()])
     for (const secret of ['POWERGIVES', 'LAMPSGIVES', 'MEMGIVES', 'LAMPCLUE', 'LAMPHINT', 'TRUNK', 'cake']) expect(sent).not.toContain(secret)
 
@@ -113,26 +113,33 @@ describe("the finale's systems", () => {
     expect((await remote()).puzzle.puzzles[1]).toMatchObject({ system: 'LAMPS', waiting: ['star'], nextHint: null })
 
     await answer('star:pie')
-    expect(rows(tv().restore.systems)).toEqual([['POWER', 'ok', 'POWERGIVES'], ['LAMPS', 'fault', null], ['MEMORY', 'locked', null]])
+    expect(rows(tv().restore.systems)).toEqual([['POWER', 'ok', 'POWERGIVES'], ['LAMPS', 'fault', null], ['MEMORY', 'fault', null]])
     expect((await view()).puzzles[1]).toMatchObject({ typed: true, clue: 'LAMPCLUE' })
     expect(JSON.stringify([tv(), await player()])).not.toContain('TRUNK')
   })
 
-  it('has a game of its own not open until that game is played', async () => {
+  it("has a game of its own at fault from the start, and counts no scan for it early", async () => {
     const [first, second] = repo.createTags(2)
-    const roomId = await id(await room())
-    const memoryId = await id(await game('scan-order', 'Modules', { items: [{ tag: first, label: 'EYE' }, { tag: second, label: 'NOSE' }], system: 'MEMORY' }))
+    const roomId = await id(await game('puzzle', 'Room', { puzzles }))
+    const items = [{ tag: first, label: 'EYE' }, { tag: second, label: 'NOSE' }]
+    const memoryId = await id(await game('scan-order', 'Modules', { items, system: 'MEMORY' }, { restoreSystem: true }))
     const state = async () => [rows(tv().restore.systems).at(-1)![1], rows((await player()).restore.systems).at(-1)![1], tv().restore.percent]
+    const last = async () => (await player()).restore.systems.at(-1).last
     await start(roomId)
-    expect(await state()).toEqual(['locked', 'locked', 0])
-    // Getting ready counts as played.
+    expect(await state()).toEqual(['fault', 'fault', 0])
+    expect(await last()).toBe(true)
+    // Nothing begins it early: not its tags, and not an action sent for it.
+    for (const publicId of [first, second]) expect(await json('POST', '/api/xmas/play/scan', { publicId }, sam)).toEqual({ counted: false })
+    await json('POST', '/api/xmas/play', { gameId: memoryId, run: 'x', step: 0, value: first }, sam)
+    expect(repo.finale.getGame(memoryId)!.run).toBeNull()
+    await send('POST', `${GAMES}/${roomId}/mark`, { puzzle: 'star' })
+    await send('POST', `${GAMES}/${roomId}/mark`, { puzzle: 'bell' })
     await send('POST', `${GAMES}/${memoryId}/start`)
-    expect(await state()).toEqual(['fault', 'fault', 0])
     await send('POST', `${GAMES}/${memoryId}/start-now`)
-    expect(await state()).toEqual(['fault', 'fault', 0])
+    expect(await state()).toEqual(['fault', 'fault', 66])
+    expect(await last()).toBeUndefined()
     for (const publicId of [first, second]) await json('POST', '/api/xmas/play/scan', { publicId }, sam)
-    // Solved: one of the three systems.
-    expect(await state()).toEqual(['ok', 'ok', 33])
+    expect(await state()).toEqual(['ok', 'ok', 100])
   })
 
   it('shows the closing message once restored, and keeps what was given while another game is on', async () => {
@@ -170,7 +177,7 @@ describe("the finale's systems", () => {
     const lastId = await id(await game('puzzle', 'Last', { puzzles: [{ symbol: 'tree', system: 'DISPLAY' }], closing: 'TRUNK 1234' }, { restoreSystem: true }))
     await start(lastId)
     await send('POST', `${GAMES}/${lastId}/mark`, { puzzle: 'tree' })
-    expect(rows(tv().restore.systems)[0]).toEqual(['MEMORY', 'locked', null])
+    expect(rows(tv().restore.systems)[0]).toEqual(['MEMORY', 'fault', null])
     for (const restore of [tv().restore, (await player()).restore]) {
       expect(restore.percent).toBe(100)
       expect(restore.closing).toBe('TRUNK 1234')

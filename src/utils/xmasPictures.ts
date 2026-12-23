@@ -252,9 +252,9 @@ export function reachedPictures(finale: IXmasFinaleRepository, context: (game: X
   const run = testRun(finale)
   const picked = run && !run.wrong ? null : tvPick(finale, context).picked
   return finale.listGames().flatMap((game) =>
-    Object.keys(picturesOf(game)).flatMap((symbol) => {
-      if (!pictureReached(context, game, symbol)) return []
-      const system = (game.settings as unknown as { puzzles: Puzzle[] }).puzzles.find((p) => p.symbol === symbol)?.system
+    // In the puzzles' order, as the systems list is, whatever order they were uploaded in.
+    ((game.settings as { puzzles?: Puzzle[] }).puzzles ?? []).flatMap(({ symbol, system }) => {
+      if (!picturesOf(game)[symbol] || !pictureReached(context, game, symbol)) return []
       const shown = picked?.gameId === game.id && picked.symbol === symbol
       return [{ gameId: game.id, title: game.title, symbol, ...(system && { system }), v: pageOf(finale, context, game, symbol)!.v, shown }]
     })

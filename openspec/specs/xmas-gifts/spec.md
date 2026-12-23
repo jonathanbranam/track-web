@@ -1691,9 +1691,13 @@ The TV and phones SHALL be sent only the title and start text, the number of
 items, the number right, the number of the try, and who scanned last and whether
 it was right, and the name of the system it restores if it has one: never the
 order, a label, a tag ID, the next item, or anything of a present. On the TV the
-game of the system MEMORY SHALL show the machine's memory modules, one per item,
-with no name or number, each going dark as it is scanned (all lit again after a
-wrong one, all green once solved) in place of the lights. The admin SHALL be able to mark the next item done, start the game over
+game of the system MEMORY SHALL, once everyone is ready, show the pinball machine
+(see "Finale puzzle step") with every system's box, and large over its lower half
+the machine's memory modules, one per item, with no name or number, each going
+dark as it is scanned (all lit again after a wrong one, all green once solved) in
+place of the lights. Under the machine are the start text, Rudy's line, the count
+and the try, and the restore bar. A finale whose systems the machine can't show
+has the modules alone. The admin SHALL be able to mark the next item done, start the game over
 or finish it.
 
 #### Scenario: Right order by anyone
@@ -1819,7 +1823,8 @@ NOT OPEN. The view is a map: a box SHALL hold only the symbol, the system's name
 and its state, never a clue, a hint or what a puzzle gave, also not after the
 repair (the phones have them; a system's picture fills the screen and has no room
 for a clue either). While any system on it is FAULT, "Use your phone to solve one
-of the open problems." SHALL stand above the machine.
+of the open problems." SHALL stand above the machine while one of the step's own
+puzzles is at FAULT.
 
 No frame of this view, the first and the still one included, SHALL give a
 puzzle's real reading. A part with a FAULT SHALL be in motion with no logic to
@@ -2081,9 +2086,12 @@ A puzzle of a puzzle step, and any other finale game, MAY name a system in its
 settings (other games MAY also say what the system gives). The systems of the
 games not skipped, in the games' order, SHALL be listed on every TV finale screen
 but the status board, and on `/play`, whatever game is on. Each SHALL show FAULT
-until its puzzle or game is solved, then OK; a puzzle waiting on others shows as
-not open yet, and so does the system of a game that is not a puzzle step until
-that game is played (getting ready counts). While a puzzle step's cards are on the
+until its puzzle or game is solved, then OK, also the system of a game that is
+not a puzzle step and has not been played; only a puzzle waiting on others shows
+as not open yet. While the restoring game has not been played, `/play` SHALL say
+under its system that it can only be repaired when everything else is; it has no
+answer box, and its tags count for nothing before the game is on the screen.
+The phones' "On the TV" buttons SHALL be in the order of the list. While a puzzle step's cards are on the
 TV there SHALL be no list: each system that is not one of its cards SHALL be a
 card of its own after them, saying whether it is open. The TV's list SHALL show
 the systems four to
@@ -2130,6 +2138,36 @@ last one lit by a right scan. The last item's line, once every light has been li
 by the family's scans, SHALL get a story screen before the restored ending.
 
 A finale with no such lines SHALL have no story screens.
+
+### Requirement: Finale ending and presents
+**App**: xmas
+
+A screen that sees the system become restored SHALL first show, after any story
+screen, the whole machine fixed (every system OK, every line green, also with
+reduced motion) for about 8 seconds, then the ending. A screen opened afterwards
+goes straight to the closing screen.
+
+Any game's settings MAY name a story puzzle (`marksPuzzle`). Solving that game,
+when it restores the system, SHALL mark the puzzle solved for the whole family,
+once per run, when the TV's closing screen is up (worked out by the server's
+clock from the solve; turning the finale off before then marks at once). Without
+the setting nothing is marked, and nothing but a solve of that game marks it.
+Starting everything over SHALL leave the mark; the admin takes it back on the
+story puzzle's page. A mark taken back is not made again in the same run.
+
+From then on `/play` SHALL show each player their own present: the box ID, paper
+and message of each clue of kind `gift` that opens after that puzzle and has a
+text for that player and none for everyone, whether or not they registered it.
+A player SHALL never be sent another's. The clue is otherwise an ordinary one
+(with "everyone" ticked, it opens for its owner with no scan).
+
+#### Scenario: Before the closing screen
+- **WHEN** the last module has been scanned and the closing screen is not yet up
+- **THEN** no phone or TV is sent anything of a present
+
+#### Scenario: Never registered
+- **WHEN** the closing screen is up and a player never registered their present
+- **THEN** their `/play` shows it, and only theirs
 
 #### Scenario: A repair
 - **WHEN** a puzzle with a line from Rudy is solved

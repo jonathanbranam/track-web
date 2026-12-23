@@ -45,6 +45,38 @@ preview or a throwaway instance only. The human alone loads production, with
   screens and his lines as the memory modules come out. What has been shown is
   in the log on the players' finale page.
 
+## Presents at the end
+
+When the last game is solved, each player's phone can show their own present.
+It takes three things:
+
+1. A story puzzle that only you mark (Admin > Hunt > Puzzles).
+2. For each present, a clue of kind gift (Admin > Hunt > Clues): that story
+   puzzle under "Only after the player has solved", **"Wait until every player
+   has solved it" ticked**, no clue text for everyone, and the message as the
+   owner's own text. Without the tick, a player who never registered their
+   present still sees it at the end, but not among their clues afterwards.
+3. The puzzle's id as `marksPuzzle` in the settings of "Memory modules" (admin
+   API only; `openapi.yaml`). Settings are replaced whole, so send all of them.
+   Loading the draft again keeps it.
+
+The mark is made when the TV's closing screen is up, about 40 seconds after the
+last module (at once if the finale is turned off first).
+
+An example for the preview or a throwaway instance (never production):
+
+    EMAIL=preview@example.com PASSWORD=preview \
+      npx tsx scripts/xmas-finale/example-presents.ts --players NAME,OTHER
+
+It adds a story puzzle "Finale presents (example)", two presents with a tag each
+and their clues, and sets the puzzle on "Memory modules". NAME is to register
+theirs (with `PLAYER_EMAIL` and `PLAYER_PASSWORD` the script does it), OTHER is
+left unregistered. It refuses to run twice.
+
+For another rehearsal, after "Start everything over", take the mark back: Admin >
+Hunt > Puzzles, the puzzle, unmark each player (or with an admin token,
+`DELETE /api/xmas/admin/mysteries/ID/solved/family`).
+
 ## Production
 
 Run by the human only, from the repo root on your own machine, with the code
@@ -130,7 +162,8 @@ the NFC tags, and your login sessions. The switches were never touched.
 
 The screens name a puzzle by its system and show its symbol beside it.
 
-The TV stays on the machine until a page is picked: on a phone or the Remote,
+All seven are a fault, and open, from the start; MEMORY is a fault too and waits
+for the rest. The TV stays on the machine until a page is picked: on a phone or the Remote,
 under "On the TV", press POWER or LAMPS, and "The machine" to go back.
 
 Solving POWER or LAMPS plays its 20-second repair animation on the TV, then the

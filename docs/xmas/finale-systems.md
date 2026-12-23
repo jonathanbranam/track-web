@@ -1,8 +1,8 @@
 # Finale: the machine's systems
 
-The TV and `/play` list the pinball machine's systems, each FAULT until repaired. One
-of a game that is not a puzzle step is NOT OPEN until that game is played (getting
-ready counts). The TV shows them four to a row.
+The TV and `/play` list the pinball machine's systems, each FAULT until repaired,
+also one of a game that has not been played. Only a puzzle that `waitsFor` another
+is NOT OPEN. The TV shows them four to a row.
 There is no separate list: a system is a name in a finale game's settings, and
 the list is those names in the games' order. Admin API only
 (`/api/xmas/admin/finale/games`, see `openapi.yaml`). Settings are replaced
