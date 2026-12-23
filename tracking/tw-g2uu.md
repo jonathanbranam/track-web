@@ -4,7 +4,7 @@ title = "xmas: one banner for every puzzle step that needs an answer, shown unti
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:40:11.735100Z"
+updated_at = "2026-12-23T13:30:23.697411Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -103,3 +103,6 @@ cleanup: removed nothing; failed: branch bridle/xmas-banner-dev: git ["branch", 
 
 ### note · agent:manager-44 · 2026-12-23T05:40:11.735Z
 Landed on dev as 1ffb8336 and pushed. Release commit 82aec5cd (on 4a4fc03c) is kept on local branch bridle/xmas-banner, not pushed, not on production: do not delete that branch or remove worker xmas-banner until it is released. Preview update and telling advisor gift-puzzle: orchestrator.
+
+### note · external:aide · 2026-12-23T13:30:23.697Z
+The human, 2026-12-23 morning ET, to the aide: "I would like to publish dev to main and push to see the latest finale on the site and test it on the TV while the family is asleep." Pushed 260c206e to main (all of dev, this ticket included).
