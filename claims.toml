@@ -1,9 +1,4 @@
 [[claim]]
-task = "tw-xbph"
-claimed_by = "agent:xbph"
-claimed_at = "2026-12-23T20:38:48.148503Z"
-
-[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"

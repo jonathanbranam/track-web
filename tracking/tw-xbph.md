@@ -2,14 +2,17 @@
 id = "tw-xbph"
 title = "Xmas finale: all systems broken from the start, the machine at the end, and each player's present on the closing page"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T20:44:36.428984Z"
+updated_at = "2026-12-23T21:01:43.542528Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:xbph",
 ]
+branch = "bridle/xbph"
+commit = "b644473ae0bcde646bd2eaa3710661e0d1b361f3"
+summary = """All finale systems, MEMORY included, are FAULT from the start and the seven repairs are open at once (draft.json reordered, waits removed; waitsFor still works). "On the TV" buttons follow the puzzles' order. The memory step is played on the pinball machine with large modules; after it the TV shows the fixed machine for 8 s, then the ending. A new game setting, marksPuzzle, marks a story puzzle for the family once per run when the TV's closing screen is due (src/utils/xmasFinalePresents.ts), and /play then shows each player only their own present (gift clue after that puzzle with their own text). Example data: scripts/xmas-finale/example-presents.ts. No migration. Caveats: tick "everyone" on the present clues; the getting-ready screen is unchanged."""
 ticket = "xbph"
 +++
 
@@ -78,3 +81,35 @@ From orchestrator: brief for tw-xbph. The human said yes at 3:27 PM ET (quoted i
 
 ### note · agent:xbph · 2026-12-23T20:44:36.428Z
 FYI: bridle told me external:advisor/finale@vesta has not read m-6825 (no session listening). I did not send that message and can't see it in my list; pass it to the human if it matters. Still building tw-xbph, no blocker.
+
+### note · agent:xbph · 2026-12-23T21:01:41.798Z
+tw-xbph built: b644473ae0bcde646bd2eaa3710661e0d1b361f3 (not landed, not pushed). No migration.
+
+UNDO THE STORY PUZZLE MARK (rehearsal): first "Start everything over" on the Remote, then Admin > Hunt > Puzzles, open the puzzle, unmark each player; or with an admin token:
+  DELETE /api/xmas/admin/mysteries/ID/solved/family
+"Start everything over" leaves the mark. A mark taken back is not made again in the same run.
+
+WHAT TEST MODE DOES WITH IT: the service panel's self-test is a real solve of SELF-TEST, like any other lasting effect of it (restore progress, solving the step). It never marks the puzzle by itself: only a solved game that restores the system and has marksPuzzle does, and that is "Memory modules". (If marksPuzzle were put on the puzzle step and it restored the system, a self-test that was its last solve would mark it.) The TV preview is no rehearsal mode: a finale played for real marks for real, also from the Remote's Finish.
+
+WHEN THE MARK IS MADE: not at the last scan but when the TV's closing screen is up, worked out by the server (15 s story screen + 8 s fixed machine + 16 s ending + 2 s = about 40 s). So neither /play nor the clue list has a present before that. Turning the finale off earlier marks at once. Seen on the throwaway: after marking all 7 puzzles from the Remote in one go, the server counted their queued TV animations (7 x 35 s) and the presents waited for them. In a normal play-through nothing is queued by then.
+
+PREVIEW DATA (only after the game is over, after landing and the preview restart; the finale game must not be running, so press "Start everything over" first):
+  1. Optional, to get the seven without waits from the draft: EMAIL=preview@example.com PASSWORD=preview npx tsx scripts/xmas-finale/load.ts  (it replaces the games' settings with the draft's; the human already removed the waits by hand on the preview, so skip it if they have edited other text there)
+  2. EMAIL=preview@example.com PASSWORD=preview PLAYER_EMAIL=<first player's login> PLAYER_PASSWORD=<...> npx tsx scripts/xmas-finale/example-presents.ts --players <registers>,<does not>
+     Without PLAYER_EMAIL it prints the /g/<tag> page that player opens to register.
+It adds story puzzle "Finale presents (example)", two tagged presents with gift clues (everyone ticked, own text), and sets marksPuzzle on "Memory modules". Tried on a throwaway instance; refuses production and a second run.
+
+FOR PRODUCTION SETUP: tick "Wait until every player has solved it" on each present's clue. Without it an unregistered player still sees the present on the finale page but not among their clues afterwards. Steps: docs/xmas/finale-placeholder.md, "Presents at the end".
+
+ONE CHOICE TO CHECK: the "I'm ready" screen before Memory modules is unchanged (red, names, systems list; shot 07). The machine comes up when the step begins.
+
+Screenshots: $BRIDLE_WORKSPACE/screenshots/tw-xbph/ 01-19.
+
+### note · agent:xbph · 2026-12-23T21:01:41.850Z
+built: b644473ae0bcde646bd2eaa3710661e0d1b361f3 (branch bridle/xbph)
+
+### note · agent:xbph · 2026-12-23T21:01:43.542Z
+done: tw-xbph all three parts; sha b644473ae0bcde646bd2eaa3710661e0d1b361f3; scripts/bridle-check.sh exit 0 (1801 tests in 173 files + 189 in 29 files, none failed); contains local dev; not pushed, not landed, preview untouched.
+Clicked/saw (throwaway 3290/6390, TV 960x540 x2, phones 390, desktop 1280): Remote-drove the finale; all 8 FAULT on TV and phone, MEMORY note, no box for it, On the TV order = list; memory step: seven OK, big modules, 3 scans dark with Rudy's line, wrong scan relights with Ha! Ha! Ha!; story screen, then machine all OK, then closing screen; no present on Kit's phone at 26 s; later Kit (never registered) and Sam each see only their own box and message, Ann none; finale off shows the normal unlocked/new-clue banners.
+Shots in screenshots/tw-xbph/: 02 start, 03/06 On the TV, 04/05 systems list, 07-10 memory, 11 story, 12 fixed machine, 13 before, 14 TV closing, 15-18 presents, 19 finale off.
+Check: the 'I'm ready' screen before Memory modules is still the old red one (07). Preview data steps and mark undo are on the ticket thread.
