@@ -873,3 +873,4 @@
 {"actor":"human","at":"2026-12-23T18:20:01.842Z","from":"","task":"tw-stre","to":"pending"}
 {"actor":"agent:manager-46","at":"2026-12-23T18:20:53.440873Z","from":"built","task":"tw-jkkz","to":"integrated"}
 {"actor":"agent:manager-46","at":"2026-12-23T18:21:03.671372Z","from":"built","task":"tw-zrfr","to":"integrated"}
+{"actor":"agent:manager-46","at":"2026-12-23T18:26:11.350708Z","from":"pending","task":"tw-stre","to":"open"}

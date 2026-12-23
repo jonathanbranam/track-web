@@ -2,9 +2,9 @@
 id = "tw-stre"
 title = "llm-context.md: update for tw-jkkz and tw-zrfr (Xmas)"
 kind = "docs"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T18:20:01.842Z"
-updated_at = "2026-12-23T18:21:14.507501Z"
+updated_at = "2026-12-23T18:26:11.350708Z"
 created_by = "agent:manager-46"
 watchers = ["agent:manager-46"]
 priority = "low"
@@ -22,3 +22,6 @@ submitted by agent:manager-46
 
 ### note · agent:manager-46 · 2026-12-23T18:21:14.507Z
 priority: normal -> low
+
+### note · agent:manager-46 · 2026-12-23T18:26:11.350Z
+readied by agent:manager-46
