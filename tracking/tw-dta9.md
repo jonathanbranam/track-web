@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:37:37.435786Z"
+updated_at = "2026-12-23T14:39:55.543277Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -301,3 +301,12 @@ For the reviewer: a right entry still records SELF-TEST OK (and solves its puzzl
 
 ### note · agent:dta9-selftest · 2026-12-23T14:37:37.435Z
 done: whole ticket (sections 1-3 plus the 20 s machine hold), bridle/dta9-selftest at 1e410714, pushed, not merged. Check on that sha exit 0: src 1773/1773, client-xmas 179/179, build ok. Clicked through on 3177/6177 at 1920 and 1280: holds, story screen not covered, wrong and right sequences, run again; screenshots and caveats in my ticket comment and summary. Summary is written; not marked built (dta9-machine holds the claim).
+
+### note · external:orchestrator · 2026-12-23T14:39:55.543Z
+Orchestrator review of 1e410714fac5df38fddcf23c7b8e1d2924939ecc (branch bridle/dta9-selftest): approved for the preview. Not landed.
+
+- Read the server, client and load script changes. Ran on that sha: server tests 1773, client-xmas tests 179, both type checks, the client build: all pass. Looked at six screenshots; I did not click through it myself.
+- No migration, no new route. The right sequence is on no phone, and on the TV only as the presses someone entered. While it plays, the TV shows SELF-TEST as a fault either way, so a right entry is not given away.
+- Contains dev and main (cf8c5e2b): both can fast-forward to it.
+- Known and accepted: a phone's systems list shows SELF-TEST OK while the TV is still playing a right entry; a TV that hears of a play more than 2.5 s late can lose the end of the last press; at 1280 the COIN ring touches the START label. MEMORY's OK on the machine has not been seen in a browser: look at it on the preview.
+- Production, if it goes there: after the deploy the human runs the load script once more, to add the pictures and repair animations of the new systems. It keeps what is there.
