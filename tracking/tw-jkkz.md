@@ -2,9 +2,9 @@
 id = "tw-jkkz"
 title = """Xmas: solving a puzzle shows its present at once, with an "I've opened it" button"""
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T17:40:59.091367Z"
+updated_at = "2026-12-23T17:47:14.537992Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "jkkz"
