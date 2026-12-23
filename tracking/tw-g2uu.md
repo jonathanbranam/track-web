@@ -2,14 +2,24 @@
 id = "tw-g2uu"
 title = "xmas: one banner for every puzzle step that needs an answer, shown until it is answered"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:23:14.974655Z"
+updated_at = "2026-12-23T05:34:54.723359Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:xmas-banner",
 ]
+branch = "bridle/xmas-banner"
+commit = "82aec5cd"
+summary = """
+Built in commit 82aec5cd on bridle/xmas-banner (one commit on 4a4fc03c, not pushed, dev not merged). Client only: no server change, no migration.
+
+One rule, answerBanners in client-xmas/src/game/logic.ts (replaces orderBanners), used by words/NewBanner.tsx: one box for all typed steps that take an answer now ("A question needs your answer" / "N questions need your answers", "Tap to answer.", to /hunt), then one box per ordered puzzle as before. clueNotice now only counts clues. Spec openspec/specs/xmas-gifts/spec.md and CHANGELOG updated.
+
+Choices worth keeping: the typed box is hidden on /hunt and /c/ pages and over daily games, and shows on /order/ pages as the new-clue box does. It stays during the wait after a wrong answer. Unchanged: the home page "need an answer" line still counts steps that are not answerable yet.
+
+Screenshots (390 and 1280 wide) in screenshots/tw-g2uu/ at the workspace root: 01 gate closed and too early (no question box), 02 on the game page (390 only), 03 box after the game, 04 /hunt, 05 still there after /hunt, 06 beside new-clue box, 07 count box, 08 keep finding, 09 put in order, 10 order page (390 only), 11 View As, 12 order solved, 13 /hunt answer boxes, 14 one answered, 15 all answered."""
 ticket = "g2uu"
 +++
 
@@ -56,3 +66,6 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-23T05:15:30.839Z
 readied by external:orchestrator
+
+### note · agent:xmas-banner · 2026-12-23T05:34:54.723Z
+built: 82aec5cd (branch bridle/xmas-banner)
