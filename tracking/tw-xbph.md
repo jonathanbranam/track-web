@@ -2,11 +2,14 @@
 id = "tw-xbph"
 title = "Xmas finale: all systems broken from the start, the machine at the end, and each player's present on the closing page"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T20:37:21.989418Z"
+updated_at = "2026-12-23T20:38:48.148503Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:xbph",
+]
 ticket = "xbph"
 +++
 
