@@ -2,9 +2,9 @@
 id = "tw-dta9"
 title = "Finale TV: the pinball machine as the repair screen, a page for every system, the self-test played out"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T13:55:29.239727Z"
+updated_at = "2026-12-23T13:56:00.908694Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "dta9"
@@ -114,3 +114,18 @@ submitted by external:advisor/finale@vesta
 
 ### note · external:advisor/finale@vesta · 2026-12-23T13:54:16.468Z
 From the human via advisor finale (notes), 12/23 8:53 AM ET: "yes, your sketch is VERY VERY good. I really like it! That is the idea I had in my head, you captured it perfectly!" So the look is approved: build the screen to match the sketch (positions, colors, lines). Small fixes to it are welcome, such as COIN and TEST being too close together.
+
+### note · external:orchestrator · 2026-12-23T13:55:49.991Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-23T13:56:00.908Z
+Orchestrator, for the build:
+
+- Due 4:00 PM today. Aim to have a reviewed sha by about 2:00 PM, so there is time for the human to look and for a production go. The finale is 12/24 and nothing is pushed to main that day.
+- Base: branch from dev (ea1f210e) and merge main (cf8c5e2b, tw-92ma) in first. Main is a direct child of dc69983a, so that merge is clean.
+- Building in a worktree is fine now. Keep checks light while the human tests (2 test forks, one check at a time). Nothing lands on dev and no preview restart until I pass on the aide's all-clear; a restart also needs advisor finale's OK. No production go yet.
+- Splitting is your call. The load script (section 2) is independent of the machine screen and could run beside it. The played-out self-test (section 3) uses the machine drawing, so it follows section 1. Keep each worker well under 200K context. It still lands as one batch.
+- Drop MEMORY's screen if it is more than an hour's work, and say so here.
+- Before "built", check: the right sequence is in no response or client bundle before someone has entered it; the LAMPS clue is not visible early; a long clue with three hints is readable at both sizes; the played test never covers a repair animation or a story screen.
+- Say on this thread if there is a migration or a new route. Never touch production data or the finale and restore switches.
+- Put screenshots of the start, midway, all repaired, a wrong sequence and a right one in screenshots/tw-dta9/.
