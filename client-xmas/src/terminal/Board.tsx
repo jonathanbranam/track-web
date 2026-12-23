@@ -188,7 +188,7 @@ function DailyGames({ games }: { games: Games }) {
 }
 
 // Story puzzles, by number only: not everyone has solved them.
-function StoryPuzzles({ puzzles }: { puzzles: Games['storyPuzzles'] }) {
+export function StoryPuzzles({ puzzles }: { puzzles: Games['storyPuzzles'] }) {
   const ref = useFilledRows(0.6, 1.8)
   return (
     <div className="tv-box tv-story" ref={ref}>
@@ -201,7 +201,8 @@ function StoryPuzzles({ puzzles }: { puzzles: Games['storyPuzzles'] }) {
             <th />
             {puzzles.numbers.map((n) => (
               <th key={n} scope="col" className="tv-fit">
-                Puzzle {n}
+                <span className="sr-only">Puzzle </span>
+                {n}
               </th>
             ))}
           </tr>

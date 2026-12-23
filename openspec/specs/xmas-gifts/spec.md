@@ -1333,7 +1333,9 @@ panels of about 20 seconds.
 
 Once a story puzzle is unlocked for, or solved by, at least one family member, a
 further panel SHALL show how many are unlocked and, by puzzle number only, who
-has solved which. It SHALL say nothing else about any story puzzle, and nothing
+has solved which. Each column is headed by the number alone ("1", "2"), large
+enough to read across a room, and a screen reader hears "Puzzle 1". Six puzzles
+SHALL fit with nothing cut off, with the whole family and long names. It SHALL say nothing else about any story puzzle, and nothing
 at all about one nobody has unlocked.
 
 A "Today's best" panel, after the leaderboard and daily games, SHALL show for

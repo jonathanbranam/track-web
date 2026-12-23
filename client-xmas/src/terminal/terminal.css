@@ -104,7 +104,9 @@
 .tv-story h2 .tv-big { font-size: 1.5em; }
 .tv-solves th:first-child { width: 7em; }
 .tv-table.tv-solves th { width: auto; font-size: 0.85em; text-align: center; white-space: nowrap; overflow: hidden; }
-.tv-table.tv-solves thead th:first-child { width: 8em; }
+.tv-table.tv-solves thead th:first-child { width: 12em; }
+/* Numbers alone, read from across a room. */
+.tv-table.tv-solves thead th:not(:first-child) { color: var(--term-fg); font-size: 1.6em; font-weight: 700; line-height: 1.1; }
 .tv-table.tv-solves tbody th { font-size: 1em; color: inherit; text-align: left; padding: calc(0.15em + var(--gap, 0) * 0.5em) 0; border-bottom: 1px dashed var(--tile-border); }
 .tv-table.tv-solves td, .tv-table.tv-solves td:first-child { text-align: center; padding-block: calc(0.15em + var(--gap, 0) * 0.5em); }
 .tv-solved, .tv-unsolved { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 1.3em; height: 1.3em; }

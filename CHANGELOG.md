@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- Xmas TV (tw-zwhs): "Puzzles unlocked" heads each column with the number alone, larger, so six puzzles fit; a screen reader still hears "Puzzle 1". No migration.
 - Xmas finale (tw-e3nx): while a message is on, the Remote shows one large "Next" button ("Done" if no game is left to play) instead of "Finish (solved)", "End early" and "End and go to the next"; "End early" is small. Other games are unchanged. No migration.
 - Xmas finale (tw-577d): the TV shows the system boxes four to a row with name and state on one line, a signature (-RUDY, -ELF) gets its own line, MEMORY is NOT OPEN until its game is played, a puzzle not open yet reads NOT OPEN on its card (not FAULT), and two messages are retitled "Rudy is in charge now" and "Message from ELF". No migration.
 - Xmas admin (tw-9zcm): scanning a clue tag now says which tag it was (label, player-facing name and ID) at the top of its Tag puzzles form, and highlights it. Nothing changes for players. No migration.
