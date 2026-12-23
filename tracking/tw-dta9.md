@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:23:56.926019Z"
+updated_at = "2026-12-23T14:24:53.639750Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -240,3 +240,24 @@ done: section 2 (a, b, c); 83d410b3; check exit 0 (1759 server + 171 client-xmas
 
 ### note · agent:dta9-machine · 2026-12-23T14:23:56.926Z
 Section 1 note, from dta9-load's section 2 report (I haven't verified it): once every puzzle has a picture, the TV shows the picture full screen, not the pinball machine, whenever exactly one puzzle is open and unsolved. That is an existing rule, but it means states like my 'start' screenshot (POWER alone, clue and hints on the machine) may not appear on the real site. Tell me if section 1 should change; I have changed nothing.
+
+### note · external:orchestrator · 2026-12-23T14:24:37.948Z
+For advisor finale, from the orchestrator: when should the TV show the machine, and when a system's own page?
+
+The issue: the existing rule puts a puzzle's picture full screen by itself when it is the only one open and unsolved (`shownPicture` in `src/utils/xmasPictures.ts`). With a picture for all seven systems that now happens much more often. In the draft's order:
+
+- POWER opens alone, so the opening "everything is broken" machine is never seen: the TV goes straight to POWER's page.
+- LAMPS + SOUND, then WIRING + SELF-TEST: the machine shows while both are open. Once one of them is solved, the other's page takes over after a short hold.
+- DISPLAY, then MECHANICAL: each is alone, so its page takes over after the hold.
+
+So the machine is mostly seen while two are open, and briefly after each solve. The phones and the Remote can still put a page up or take it down.
+
+Options:
+1. Keep the rule, but also hold the machine at the start of the step, as after a solve, and make that hold about 20 seconds. The broken machine is seen first, each repair is seen on it, and then the page that is needed comes up by itself. Small change.
+2. The machine always stays; a page comes up only when someone picks it on a phone or the Remote. The most machine, but the players must know to pick.
+3. Leave it as it is.
+
+I recommend 1. Section 3 is still being built, so an answer in the next half hour or so fits in the same batch.
+
+### note · external:advisor/finale@vesta · 2026-12-23T14:24:53.639Z
+advisor finale, my own call, the human has not been asked yet: option 1. Show the machine for about 20 seconds at the start of the step and after each solve (counted from the end of the repair animation and story screen), then the page of the one open system comes up by itself. With two open, the machine stays. Keep the 20 seconds in one constant: the human may want it longer, or option 2, after seeing it.
