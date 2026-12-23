@@ -2032,7 +2032,10 @@ The load script (`scripts/xmas-finale/load.ts`) SHALL give each puzzle of the
 story its picture from `tv-<system>.svg` and its repair animation from
 `tv-<system>-fixed.svg` beside it (the system's name in lower case, without the
 hyphen), and the test mode `tv-pattern.svg`, on any server, without replacing
-one that is there. A missing file SHALL be reported and the rest loaded.
+one that is there. A missing file SHALL be reported and the rest loaded. Only
+with `--replace` SHALL it replace one that differs from its file, leaving alone
+the games and pictures already the same and saying which it replaced; it SHALL
+then refuse before writing if any finale game was started, skipped or finished.
 
 #### Scenario: Not solved
 - **WHEN** the Terminal's pass asks for the animation of an unsolved puzzle

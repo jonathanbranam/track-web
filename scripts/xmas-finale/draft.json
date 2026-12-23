@@ -2,7 +2,7 @@
  "opening": [
   [
    "Rudy is in charge now",
-   "Good evening, family. Looking for your presents? I sorted them. All of them are mine now. The big ones are locked up. The rest I'm watching. Merry Christmas to ME. -RUDY"
+   "Good evening, family. Looking for your presents? I sorted them. All of them are mine now. I'm watching them. Merry Christmas to ME. -RUDY"
   ],
   [
    "Message from ELF",
@@ -103,11 +103,12 @@
   {
    "symbol": "stocking",
    "system": "SELF-TEST",
-   "clue": "Rudy tore out the self-test page. Put it back together, then use the service panel on any phone.",
+   "clue": "Rudy tore out the self-test page. The service panel is on any phone.",
    "gives": "The self-test runs! It shows what Rudy is hiding. If only we could figure out how to see it properly...",
    "hints": [
-    "Half of the page is in envelope 2, half in envelope 3. Tape them together.",
-    "Press the buttons in the order on the page: left, left, coin, right, start."
+    "The page is in two pieces, in envelopes 2 and 3. Each number says how many buttons in that test were correct and in the correct place.",
+    "Start with test 6: none of its buttons is in the correct place. Cross those out in the other tests.",
+    "The fourth button is COIN, and the last one is RIGHT FLIPPER."
    ],
    "rudy": "Don't you dare press that. You pressed it."
   }
@@ -120,11 +121,11 @@
   "I've seen reindeer push buttons better than that. They have HOOVES."
  ],
  "testMode": [
-  "LEFT FLIPPER",
-  "LEFT FLIPPER",
-  "COIN",
   "RIGHT FLIPPER",
-  "START"
+  "LEFT FLIPPER",
+  "START",
+  "COIN",
+  "RIGHT FLIPPER"
  ],
  "beforeMemory": [
   "Rudy bargains",
