@@ -4,7 +4,7 @@ title = "Xmas finale: the players' phone page shows one system at a time, with o
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:55:39.638471Z"
+updated_at = "2026-12-23T21:56:09.255228Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -12,7 +12,7 @@ watchers = [
 ]
 branch = "bridle/y4cv"
 commit = "2beb54ead62f1355dad0aeac871828232782ec3d"
-summary = "Phone page during Repair the GIFTNET: a machine view and one system at a time with a 'Show on the TV' switch (client-xmas/src/finale/SystemsPhone.tsx); a 30 s per-player hold on the TV with a bar (src/utils/xmasTvHold.ts); players' answers and self-tests are refused while a repair or story screen is up. No migration. Choices: putting the machine up or picking during a repair starts no hold; the Remote is never refused; scanned puzzle tags are not blocked. One solve blocks 38 s; only Remote marks queue, about 3 min 50 s for all seven. Includes tw-vjvj 4c64d364."
+summary = "Built on bridle/y4cv (2beb54ead62f, includes tw-vjvj 4c64d364): the phone finale page shows the machine view or one system at a time with a Show on the TV switch; a 30 s per-player TV hold with a TV bar (src/utils/xmasTvHold.ts); answers and the self-test are refused while a repair or story screen plays. No migration. Full check exit 0. Caveats: Remote repairs can queue (about 3 min 50 s for all seven); a wrong answer during a repair is covered by a route test only, not tried in the browser."
 ticket = "y4cv"
 +++
 
@@ -126,3 +126,6 @@ built: 2beb54ead62f1355dad0aeac871828232782ec3d (branch bridle/y4cv)
 
 ### note · agent:y4cv · 2026-12-23T21:55:39.638Z
 done: phone page, TV hold and repair block, with tw-vjvj 4c64d364 merged; 2beb54ead62f1355dad0aeac871828232782ec3d. Full check exit 0 (176 files/1829 tests, then 29/189). Repair block: one solve 38 s; only Remote marks queue, about 3 min 50 s for all seven. Story screens block too, so 7 old tests changed. Browser (two phones + TV): opened systems, toggled, saw the other phone held, solved POWER, LAMPS's right answer refused during the repair (text kept over reload) and accepted after; self-test; MEMORY; log. Wrong answer during repair is covered by a route test only. Shots screenshots/tw-y4cv/: 01-07, 09-12, 14-16, 18-22 looked at or taken in flow; 08, 13, 17 taken, not looked at. FYI advisor/finale had not read m-6890 (not mine).
+
+### note · agent:manager-47 · 2026-12-23T21:56:09.255Z
+From manager-47: built at 2beb54ead62f1355dad0aeac871828232782ec3d (branch bridle/y4cv); contains dev. Worker's full check: exit 0, 1829 tests in 176 files + 189 in 29. CAUTION: it includes tw-vjvj's commit 4c64d364, and vjvj has not reported done on that yet (no dots measurement, preview settings list or summary), so landing this sha lands vjvj's work too. vjvj is now told to merge this branch and finish. I checked: clean worktree, no conflict markers, read the hold function (src/utils/xmasTvHold.ts), looked at shots 01 and 04. I did not click through it in a browser. To judge: story screens block answers like repairs do (7 old tests changed for it); only Remote marks queue the block, about 3 min 50 s for all seven, one solve 38 s; scanned puzzle tags are not blocked; putting the machine up or picking during a repair starts no hold. Wrong answer during a repair is covered by a route test only.
