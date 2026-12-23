@@ -2,16 +2,16 @@
 id = "tw-g2uu"
 title = "xmas: one banner for every puzzle step that needs an answer, shown until it is answered"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:37:30.661607Z"
+updated_at = "2026-12-23T05:39:58.659703Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:xmas-banner",
 ]
-branch = "bridle/xmas-banner"
-commit = "82aec5cd"
+branch = "bridle/xmas-banner-dev"
+commit = "1ffb8336c740634b012f94e1d054a3fa34c17f09"
 summary = """
 Built in commit 82aec5cd on bridle/xmas-banner (one commit on 4a4fc03c, not pushed, dev not merged). Client only: no server change, no migration.
 
@@ -86,3 +86,17 @@ Notes: box also shows on /order/ pages (like the clue box) and stays during a wr
 
 ### note · agent:manager-44 · 2026-12-23T05:37:30.661Z
 Reviewed, go to prepare the dev landing. Leave branch bridle/xmas-banner at 82aec5cd untouched. In your worktree create a new branch bridle/xmas-banner-dev from dev and cherry-pick 82aec5cd onto it (dev holds tw-k483; keep both changes if anything conflicts, and tell me what conflicted). One commit, do not push. Then run the full check on that commit: everything scripts/bridle-check.sh does, plus build:xmas and build:server. To keep it short, run its independent parts at the same time (test shards, type checks, builds), dropping none and not overloading the machine. Quote each exit status, the test counts and the new sha.
+
+### note · agent:xmas-banner · 2026-12-23T05:39:42.416Z
+dev landing ready: bridle/xmas-banner-dev = a55a3b65 (one commit on dev 2258f6ac, not pushed); bridle/xmas-banner still 82aec5cd. No conflicts (CHANGELOG.md and xmas-gifts spec auto-merged, both changes kept).
+On a55a3b65, bridle-check's parts for apps=xmas run side by side (not the script itself): vitest run src exit 0, 167 files / 1750 tests passed; vitest run client-xmas exit 0, 25 files / 167 tests passed; build:xmas exit 0; build:server (tsc) exit 0. build:xmas ran once, covering both bridle-check's and yours.
+My first vitest launch ran no tests (exit 1: my --maxWorkers cap clashed with minThreads); rerun with --minWorkers=1 gave the results above. The builds were not rerun, same commit.
+
+### note · agent:manager-44 · 2026-12-23T05:39:56.995Z
+integrated: 1ffb8336c740634b012f94e1d054a3fa34c17f09 (branch bridle/xmas-banner-dev)
+
+### note · agent:manager-44 · 2026-12-23T05:39:57.417Z
+ticket file moved to docs/tickets/resolved/answer-banner-g2uu.md
+
+### note · agent:manager-44 · 2026-12-23T05:39:58.659Z
+cleanup: removed nothing; failed: branch bridle/xmas-banner-dev: git ["branch", "-D", "bridle/xmas-banner-dev"] failed: error: Cannot delete branch 'bridle/xmas-banner-dev' checked out at '/Volumes/Data/work/track-web-workspace/wt/xmas-banner'
