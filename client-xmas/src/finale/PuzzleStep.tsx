@@ -36,10 +36,10 @@ type Puzzle = PuzzleData['puzzles'][number]
 
 const state = (p: { solved: boolean; locked?: boolean }) => (p.solved ? 'OK' : p.locked ? 'NOT OPEN' : 'FAULT')
 
-const solvedLine = ({ by }: Puzzle) => (by ? `Solved by ${by}` : 'Solved!')
+export const solvedLine = ({ by }: Puzzle) => (by ? `Solved by ${by}` : 'Solved!')
 
 // A card on the TV has room for only the start of what a repair gave.
-const firstSentence = (text: string) => /^[\s\S]*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text
+export const firstSentence = (text: string) => /^[\s\S]*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text
 
 /** `extra`: systems repaired elsewhere than in this step, each a card of its own. */
 export function PuzzleTv({ data, solved, extra = [] }: TvProps & { extra?: SystemRow[] }) {

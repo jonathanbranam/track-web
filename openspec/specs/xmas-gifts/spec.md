@@ -1787,6 +1787,23 @@ symbol, and the symbol's name SHALL not be shown; one without a system goes by
 its symbol's name. The TV's card SHALL show only the first sentence of what a
 system's puzzle gave; phones and story screens show all of it.
 
+On the TV, a step whose puzzles have systems SHALL be shown as the pinball
+machine instead of cards, when each puzzle names one of POWER, SOUND, LAMPS,
+MECHANICAL (left side), DISPLAY, WIRING, SELF-TEST or MEMORY (right side), none
+twice; systems repaired outside the step take their places too. The machine is
+in the middle, a card on each side for each system and a line from the card to
+its part: red and dashed for FAULT, green and solid for OK, gray and dashed for
+NOT OPEN. A card SHALL show the symbol, the system's name, its state and the
+text a puzzle card shows; all of it SHALL be readable without being cut off at
+1920x1080 and 1280x720, a long clue with three hints included (cards of a side
+share the height, one with more text takes more, and then the lettering
+shrinks). A repaired system's part SHALL change (the score from 475 to 906, the
+speakers and wave, the lamps, the flippers, the screen, the wiring, the test
+button, the modules). Every lamp SHALL be dark until LAMPS is open, then the
+same 12 are lit as in its picture, and all once it is repaired. Under the
+machine are Rudy's line after a wrong answer, "All solved!" and the restore
+bar.
+
 The TV and phones SHALL show the game's text and, for each puzzle, its symbol,
 and either the clue and hints shown so far or who solved it and what it gave.
 A puzzle MAY name other puzzles of its step that it waits on (never itself or a
@@ -1797,6 +1814,10 @@ starting no wait; the same answer or tag SHALL work once it opens. The admin MAY
 still mark it solved.
 They SHALL never be sent an answer, a tag, a hint not yet shown, or what an
 unsolved puzzle gives.
+
+#### Scenario: LAMPS not open yet
+- **WHEN** the TV shows the machine and LAMPS waits on another puzzle
+- **THEN** every lamp is dark
 
 #### Scenario: Several puzzles
 - **WHEN** one of several puzzles is solved

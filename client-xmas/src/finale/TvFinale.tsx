@@ -6,13 +6,15 @@ import { OverTv, type OverData } from './GameOver'
 import { ReadyTv } from './GetReady'
 import PictureTv from './PictureTv'
 import { KIND_VIEWS } from './kinds'
-import { PuzzleTv } from './PuzzleStep'
+import { PuzzleTv, type PuzzleData } from './PuzzleStep'
+import RepairScreen, { machineCards } from '../terminal/RepairScreen'
 import RestoreBar from './RestoreBar'
 import RepairTv from './RepairTv'
 import StoryBeat from './StoryBeat'
 import { useShow } from './show'
 import Systems from './Systems'
 import './finale.css'
+import { signed } from './signed'
 
 /** The finale on the TV: that it has begun, or the game on the screen. */
 export default function TvFinale({ screen, offline, preview = false }: { screen: TvScreen; offline: boolean; preview?: boolean }) {
@@ -58,6 +60,39 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   const inGame = finale.screen === 'game'
   // A puzzle step's cards take in every system, so the list under them is left out.
   const cards = finale.screen === 'game' && finale.kind === 'puzzle' && !finale.over && !finale.ready
+  const elsewhere = restore?.systems?.filter((r) => !r.onCard)
+  // A step whose puzzles are the machine's systems is shown as the machine.
+  if (finale.screen === 'game' && cards) {
+    const data = finale.data as PuzzleData
+    const machine = data.puzzles.some((p) => p.system) ? machineCards(data, elsewhere) : null
+    if (machine) {
+      return (
+        <main className="tv-machine">
+          <h1 className="sr-only">{finale.title}</h1>
+          <RepairScreen cards={machine} name={systemName} />
+          <div className="tv-machine-foot">
+            {/* Keyed by the wrong answer's number, so he laughs again each time. */}
+            {data.jeer ? (
+              <p key={data.jeer.n} className="tv-machine-say tv-laugh" role="status">{data.jeer.line}</p>
+            ) : finale.solved ? (
+              <p className="tv-machine-say" role="status">
+                <span className="tv-tally">All solved!</span>
+                {restore && restore.percent < 100 && (
+                  <span className={`restore-say-${restore.reacts}`}>
+                    {restore.reacts === 'elf' ? restore.elfName : 'RUDY'}: {restore[restore.reacts]}
+                  </span>
+                )}
+              </p>
+            ) : (
+              data.text && <p className="tv-machine-say">{signed(data.text)}</p>
+            )}
+            {restore && <RestoreBar percent={restore.percent} band={restore.band} />}
+          </div>
+          {offline && <p role="status" className="tv-machine-lost">No signal: showing the last picture</p>}
+        </main>
+      )
+    }
+  }
   return (
     <main className={`tv tv-stage${stage} ${restore ? `restore-band${restore.band}` : ''} ${inGame ? 'tv-ingame' : ''}`}>
       <header className="tv-header">
@@ -75,7 +110,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
             ) : finale.ready ? (
               <ReadyTv ready={finale.ready} />
             ) : cards ? (
-              <PuzzleTv data={finale.data} solved={finale.solved} extra={restore?.systems?.filter((r) => !r.onCard)} />
+              <PuzzleTv data={finale.data} solved={finale.solved} extra={elsewhere} />
             ) : Game ? (
               <Game data={finale.data} solved={finale.solved} />
             ) : (

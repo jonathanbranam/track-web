@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Xmas finale TV (tw-dta9): "Repair the GIFTNET" is now the pinball machine, with a card and a line for each system, FAULT/OK/NOT OPEN, and parts that change as they are repaired; lamps stay dark until LAMPS is open. No migration or new route.
 - Xmas (tw-g2uu): every typed step that takes an answer now has its own banner box until it is solved, as ordered puzzles do, with a count for more than one. The new-clue box counts clues only. No migration.
 
 ### Added

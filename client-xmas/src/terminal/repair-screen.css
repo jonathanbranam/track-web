@@ -1,0 +1,54 @@
+/* "Repair the GIFTNET" as the pinball machine. The stage is 1920x1080 in its own
+   pixels and scaled as a whole; under it, one line of words and the restore bar. */
+.tv-machine {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0b0a12;
+  color: #e9e6ff;
+  font-family: 'Liberation Sans', Arial, sans-serif;
+  line-height: 1.3;
+}
+.repair-room { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.repair-stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%); }
+.repair-art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+.repair-column { position: absolute; top: 30px; width: 440px; height: 1020px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; font-size: 28px; }
+.repair-left { left: 30px; }
+.repair-right { left: 1450px; }
+/* Equal shares, and more for a card whose words need it. */
+.repair-column > li { flex: 1 1 0; }
+.repair-card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 19px;
+  border: 3px solid;
+  border-radius: 14px;
+  background: #15131f;
+  overflow-wrap: anywhere;
+}
+.repair-fault { border-color: #ff4d3d; border-width: 5px; padding: 10px 17px; }
+.repair-ok { border-color: #3ddc84; }
+.repair-locked { border-color: #55526b; }
+.repair-head { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; font-weight: 700; color: #fff; white-space: nowrap; overflow-wrap: normal; }
+.repair-symbol { width: 1.15em; height: 1.15em; flex: none; }
+.repair-name { font-size: 1.15em; }
+.repair-state { margin-left: auto; font-size: 0.85em; }
+.repair-fault .repair-state { color: #ff4d3d; }
+.repair-ok .repair-state { color: #3ddc84; }
+.repair-locked .repair-head { color: #77748f; }
+.repair-text, .repair-hint, .repair-gives { white-space: pre-wrap; margin-top: 0.25em; }
+.repair-hint { color: #ffd34d; }
+.repair-gives { color: #9fd9b8; }
+.repair-by { color: #9fd9b8; font-size: 0.75em; }
+
+.tv-machine-foot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.6vh; height: 9vh; padding: 0 3vw 1.2vh; text-align: center; }
+.tv-machine-say { max-width: 100%; max-height: 5vh; overflow: hidden; font-size: 2.3vh; font-weight: 700; }
+.tv-machine-say.tv-laugh { font-size: 3.6vh; line-height: 1.2; }
+.tv-machine-say .tv-tally { font-size: 1.3em; margin-right: 0.8em; }
+.tv-machine-foot .restore { display: flex; align-items: center; gap: 1em; width: min(100%, 60em); font-size: 1.8vh; }
+.tv-machine-foot .restore-label { white-space: nowrap; }
+.tv-machine-foot .restore-track { flex: 1; height: 1.6vh; }
+.tv-machine-lost { position: absolute; right: 1vw; bottom: 1vh; color: #ffd34d; font-size: 1.6vh; }
