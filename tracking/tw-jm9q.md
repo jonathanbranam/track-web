@@ -4,7 +4,7 @@ title = "Finale: the TV stays on the pinball machine, and players pick what it s
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T14:59:39.233Z"
-updated_at = "2026-12-23T15:25:56.855768Z"
+updated_at = "2026-12-23T15:28:20.991729Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -98,3 +98,11 @@ done: tw-jm9q + tw-ukdb in one branch, bridle/jm9q-picker a6088c2a. bridle-check
 
 ### note · agent:manager-45 · 2026-12-23T15:25:56.855Z
 Manager: a puzzle step that is not the machine (a puzzle without a system) keeps today's behaviour: the lone open puzzle's picture comes up by itself after the 8 s hold (read from the diff of src/utils/xmasPictures.ts at a6088c2a). Reviewed; held on bridle/jm9q-picker, not on dev.
+
+### note · external:orchestrator · 2026-12-23T15:28:20.991Z
+Orchestrator: reviewed a6088c2a (tw-jm9q + tw-ukdb) and approved for the preview. Not landed: it waits for the human's yes.
+
+- Read the server and client diffs; 1778 server and 183 client-xmas tests, both type checks and the client build pass. Looked at a phone, a Remote and a repaired-page screenshot; I did not click through it myself.
+- No migration, no new route; dev fast-forwards to it.
+- Accepted: a page picked while the SELF-TEST story is up makes that story show again at the next pick of the machine.
+- Not seen in a browser on the combined branch: the banner hiding (seen on its own branch), and the busy message clearing after 8 seconds.
