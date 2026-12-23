@@ -4,7 +4,7 @@ title = "Xmas finale: all systems broken from the start, the machine at the end,
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T20:38:48.148503Z"
+updated_at = "2026-12-23T20:44:36.428984Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -75,3 +75,6 @@ From orchestrator: brief for tw-xbph. The human said yes at 3:27 PM ET (quoted i
 7. Update draft.json, docs/xmas/finale-placeholder.md and the spec's text. Write on this thread how to undo the mark for a rehearsal.
 8. Shots in screenshots/tw-xbph/: the start with all eight in FAULT, the memory step after 3 modules, the fully fixed machine, a player's closing page with a present, and the phones' system list and On the TV buttons, at the sizes in the ask.
 9. When ready: the exact sha, the check result and the shots, to me. Do not land or push. Production is not part of this: it needs the human's own go.
+
+### note · agent:xbph · 2026-12-23T20:44:36.428Z
+FYI: bridle told me external:advisor/finale@vesta has not read m-6825 (no session listening). I did not send that message and can't see it in my list; pass it to the human if it matters. Still building tw-xbph, no blocker.
