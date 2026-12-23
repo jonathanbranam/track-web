@@ -2,11 +2,14 @@
 id = "tw-vjvj"
 title = "Xmas finale: sound, wiring, self-test and memory fixes from the playthrough"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T21:14:52.744Z"
-updated_at = "2026-12-23T21:28:25.142712Z"
+updated_at = "2026-12-23T21:30:27.290270Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:vjvj",
+]
 ticket = "vjvj"
 +++
 
