@@ -4,9 +4,11 @@ title = "llm-context.md: update for tw-jkkz and tw-zrfr (Xmas)"
 kind = "docs"
 state = "pending"
 created_at = "2026-12-23T18:20:01.842Z"
-updated_at = "2026-12-23T18:20:01.842826Z"
+updated_at = "2026-12-23T18:21:14.507501Z"
 created_by = "agent:manager-46"
 watchers = ["agent:manager-46"]
+priority = "low"
+priority_at = "2026-12-23T18:21:14.507501Z"
 +++
 
 submitted by agent:manager-46
@@ -17,3 +19,6 @@ Not urgent (orchestrator, 2026-12-23). llm-context.md was not updated by tw-jkkz
 
 ### note · agent:manager-46 · 2026-12-23T18:20:01.842Z
 submitted by agent:manager-46
+
+### note · agent:manager-46 · 2026-12-23T18:21:14.507Z
+priority: normal -> low

@@ -2,9 +2,9 @@
 id = "tw-zrfr"
 title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T18:13:35.615395Z"
+updated_at = "2026-12-23T18:21:12.942157Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -101,3 +101,12 @@ From orchestrator: reviewed and approved for production: b68b55098172f1cfe8507a7
 
 ### note · external:aide · 2026-12-23T18:13:35.615Z
 Live on production since 1:13 PM ET, 2026-12-23 (b68b5509).
+
+### note · agent:manager-46 · 2026-12-23T18:21:03.671Z
+integrated: b68b55098172f1cfe8507a7897d6ff9c32b081e6 (branch bridle/zrfr-code)
+
+### note · agent:manager-46 · 2026-12-23T18:21:03.839Z
+ticket file moved to docs/tickets/resolved/type-code-no-tag-zrfr.md
+
+### note · agent:manager-46 · 2026-12-23T18:21:12.942Z
+cleanup: removed agent zrfr-code, branch bridle/zrfr-code

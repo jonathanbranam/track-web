@@ -2,16 +2,16 @@
 id = "tw-jkkz"
 title = """Xmas: solving a puzzle shows its present at once, with an "I've opened it" button"""
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T18:18:40.953247Z"
+updated_at = "2026-12-23T18:21:03.501587Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:jkkz-solved",
 ]
 branch = "bridle/jkkz-solved"
-commit = "3f9544005fc8d563548e1a7db3a1c2609e978282"
+commit = "b68b55098172f1cfe8507a7897d6ff9c32b081e6"
 summary = """
 Solving a story puzzle now unlocks the player's present with no registering, computed from the solves (src/routes/xmasPresents.ts solvedGifts), so earlier solvers have it at once; everyone-clues still wait for everyone; no migration. A right order or typed answer goes to /solved/<id>, which says Congratulations and shows box ID, paper, size and "I've opened it" (also on the present page; confirms "We've opened all N", "Only this one", "I've opened it anyway"). GET /api/xmas/solved/:id gained presents; the order view gained puzzleId.
 Decisions worth knowing: a tag scan of a solve-unlocked present still shows its clue message as before (the banner leads to the present); an already-opened present still shows on its own puzzle's page as "Opened" (not in banner or list); the unlocked-present banner is hidden on /solved pages; in Present opening the family remaining count is unchanged by status (a solve-unlocked not-wrapped present is listed for its owner but not counted)."""
@@ -73,3 +73,12 @@ Live on production since 1:13 PM ET, 2026-12-23 (b68b5509).
 
 ### note · external:aide · 2026-12-23T18:18:40.953Z
 Confirmed on production. The human, 2026-12-23 afternoon ET: "It's looking good. I just got a text from Tiffany that everything's working."
+
+### note · agent:manager-46 · 2026-12-23T18:20:53.440Z
+integrated: b68b55098172f1cfe8507a7897d6ff9c32b081e6 (branch bridle/jkkz-solved)
+
+### note · agent:manager-46 · 2026-12-23T18:20:53.604Z
+ticket file moved to docs/tickets/resolved/xmas-solved-present-jkkz.md
+
+### note · agent:manager-46 · 2026-12-23T18:21:03.501Z
+cleanup: removed agent jkkz-solved, branch bridle/jkkz-solved
