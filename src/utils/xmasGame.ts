@@ -101,7 +101,7 @@ export interface ClueWorld {
 export const everyonePlayers = (family: number[]) => family.filter((id) => id !== 1)
 
 /** Whether a step or a present's clue is still closed to this player, for want of a puzzle or daily game. */
-export function isWaiting(world: ClueWorld, clue: XmasClue, userId: number): boolean {
+export function isWaiting(world: Pick<ClueWorld, 'family' | 'solved'>, clue: XmasClue, userId: number): boolean {
   if (clue.opensAfterLost) return true
   const after = clue.opensAfter
   if (!after) return false

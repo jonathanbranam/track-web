@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Xmas (tw-zrfr): a typed box code now registers a present that has no tag, as opening a tag does, for players with Typing codes on. A retired present's box code now gets the unknown answer even if it has a tag. No migration.
+- Xmas (tw-jkkz): solving a story puzzle unlocks the player's present without registering the box, and goes straight to a congratulations page showing its box ID, paper, size and an "I've opened it" button. Presents already marked opened stay opened. No migration.
+
 ### Changed
 
 - Xmas finale (tw-jm9q): the TV stays on the pinball machine, and the phones and the Remote pick what it shows with one "On the TV" control; no system's page comes up by itself, and the 20-second hold is gone. A pick waits for a repair animation or story screen and is refused during a self-test; a repaired system's page is its animation's last frame. No migration or new route.

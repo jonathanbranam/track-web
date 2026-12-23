@@ -71,12 +71,18 @@ export function addXmasTagOrderRoutes(
     const ids = puzzle.tags.map((t) => t.publicId)
     const shown = solved ? ids : startingOrder(ids, `${puzzle.id}:${userId}`).filter((id) => found.has(id))
     const retryAt = solved ? null : waitEnds(puzzle.id, userId, now)
+    const solves = xmasRepo.mysteries.listSolves()
+    // The story puzzle this order solved for them, for its page.
+    const story = xmasRepo.mysteries
+      .list()
+      .find((m) => m.solution.type === 'tag' && m.solution.id === puzzle.id && solves.some((s) => s.mysteryId === m.id && s.userId === userId))
     return {
       id: puzzle.id,
       total: ids.length,
       found: solved ? ids.length : found.size,
       items: shown.map((id) => ({ id, name: puzzle.tags.find((t) => t.publicId === id)!.name })),
       solved,
+      puzzleId: story?.id ?? null,
       speaker: xmasRepo.getSystemSettings().goodAiName,
       message: solved ? solvedMessage(puzzle) : null,
       retryIn: retryAt ? Math.ceil((Date.parse(retryAt) - now.getTime()) / 1000) : null,
@@ -115,7 +121,11 @@ export function addXmasTagOrderRoutes(
       const tries = xmasRepo.tags.listOrderTries(puzzle.id, userId).length
       xmasRepo.tags.addOrderTry(puzzle.id, userId, order.join(' '))
       const correct = order.every((o, i) => o === ids[i])
-      if (correct) xmasRepo.tags.recordOpen(puzzle.tags.find((t) => t.correct)!.publicId, userId, 'right')
+      if (correct) {
+        xmasRepo.tags.recordOpen(puzzle.tags.find((t) => t.correct)!.publicId, userId, 'right')
+        // Before the answer is built, so a solved puzzle shows in it.
+        xmasRepo.mysteries.sync()
+      }
       return c.json({ correct, ...(!correct && { taunt: orderTaunt(tries) }), order: view(id, userId) })
     }
   )

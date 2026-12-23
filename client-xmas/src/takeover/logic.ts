@@ -5,7 +5,7 @@
 export const takenOver = (live: boolean, stage: number) => live && stage === 3
 
 // The scene never covers what a scan opened, nor a finale game in play.
-const NO_SCENE = ['/g/', '/c/', '/found/', '/present/', '/play', '/login']
+const NO_SCENE = ['/g/', '/c/', '/found/', '/present/', '/box/', '/play', '/login']
 export const sceneAllowed = (pathname: string) => !NO_SCENE.some((p) => pathname.startsWith(p))
 
 const seenKey = (userId: number) => `xmas.takeoverSeen.${userId}`

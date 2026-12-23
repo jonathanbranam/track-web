@@ -1673,8 +1673,8 @@ export interface IXmasRepository {
   listGifts(): XmasGift[]
   getGiftByPublicId(publicId: string): XmasGift | null
   getGiftByBoxId(boxId: string): XmasGift | null
-  /** Null when no gift has that public ID, or it is retired. */
-  recordScan(publicId: string, userId: number): XmasScannedGift | null
+  /** By the tag's public ID, or (`by` 'box') the box ID. Null when no gift has it, or it is retired. */
+  recordScan(id: string, userId: number, by?: 'tag' | 'box'): XmasScannedGift | null
   /** Members of the group named "Branams" (or "Branam", any case) except user 1, by name; null when there is no such group. */
   listFamily(): XmasPlayer[] | null
   /**

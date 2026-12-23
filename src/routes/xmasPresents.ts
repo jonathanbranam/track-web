@@ -7,6 +7,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasGift } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
+import { isWaiting } from '../utils/xmasGame'
 import { XMAS_EVERYONE, xmasRecipientLabel } from '../utils/xmasStatus'
 
 const openSchema = z.object({ wholeSet: z.boolean().default(false) })
@@ -33,9 +34,32 @@ export function addXmasPresentRoutes(
       gift.recipient === XMAS_EVERYONE || (!!gift.recipient && gift.recipient.toLowerCase() === mine)
   }
 
+  /**
+   * The gifts whose present's clue opens after a story puzzle this player has
+   * solved (all the players, for a clue that waits for everyone), by gift ID,
+   * with that puzzle's ID. Computed from the solves, so nothing is stored.
+   */
+  const solvedGifts = (userId: number): Map<number, number> => {
+    const solves = xmasRepo.mysteries.listSolves()
+    const world = {
+      family: (xmasRepo.listFamily() ?? []).map((p) => p.userId),
+      solved: ({ id }: { id: number }, player: number) => solves.some((s) => s.mysteryId === id && s.userId === player),
+    }
+    return new Map(
+      xmasRepo.game.listClues().flatMap((clue) =>
+        clue.kind === 'gift' && clue.giftId !== null && clue.opensAfter?.type === 'mystery' && !isWaiting(world, clue, userId)
+          ? [[clue.giftId, clue.opensAfter.id] as const]
+          : []
+      )
+    )
+  }
+
+  /** Whether this present was unlocked for this viewer before Present opening: by the admin, or by their solve. */
+  const unlockedEarly = (gift: XmasGift, userId: number): boolean =>
+    isFor(userId)(gift) && (gift.unlockedAt !== null || solvedGifts(userId).has(gift.id))
+
   // The one place that decides whether this viewer may see and open this present.
-  const presentUnlocked = (gift: XmasGift, userId: number): boolean =>
-    isOpening() || (gift.unlockedAt !== null && isFor(userId)(gift))
+  const presentUnlocked = (gift: XmasGift, userId: number): boolean => isOpening() || unlockedEarly(gift, userId)
 
   // A retired gift is not a present. A missing and a locked one answer alike.
   const unlockedPresent = (gift: XmasGift | null, userId: number) =>
@@ -132,13 +156,16 @@ export function addXmasPresentRoutes(
   router.get('/presents', (c) => {
     const who = viewer(c)
     if (who.refused) return who.refused
-    const gifts = xmasRepo.listGifts().filter(toOpen)
-    const mine = gifts
+    const all = xmasRepo.listGifts()
+    const solved = solvedGifts(who.userId)
+    // One a solve unlocked is to open whatever its status, as an admin-unlocked one is.
+    const mine = all
+      .filter((g) => toOpen(g) || (waiting(g) && solved.has(g.id)))
       .filter(isFor(who.userId))
       .filter((g) => presentUnlocked(g, who.userId))
       .map(label)
       .sort((x, y) => (x.paper ?? '').localeCompare(y.paper ?? '') || x.boxId.localeCompare(y.boxId))
-    return c.json({ mine, remaining: isOpening() ? gifts.length : null })
+    return c.json({ mine, remaining: isOpening() ? all.filter(toOpen).length : null })
   })
 
   router.get('/admin/opening', (c) => c.json(perPerson()))
@@ -192,7 +219,21 @@ export function addXmasPresentRoutes(
   )
 
   return {
-    /** Whether a scan of this tag leads this viewer to its present page. */
-    showsPresent: (publicId: string, userId: number): boolean => !!unlockedPresent(xmasRepo.getGiftByPublicId(publicId), userId),
+    /**
+     * Whether a scan of this present leads this viewer to its present page rather than
+     * to its clue's message. One a solve unlocked still shows the message.
+     */
+    showsPresent(scanned: XmasGift, userId: number): boolean {
+      const gift = unlockedPresent(scanned, userId)
+      return !!gift && (isOpening() || gift.unlockedAt !== null)
+    },
+    /** The presents this player's solve of a story puzzle gave them, opened ones too, as their pages show them. */
+    puzzlePresents(mysteryId: number, userId: number) {
+      const solved = solvedGifts(userId)
+      return xmasRepo
+        .listGifts()
+        .filter((g) => !g.retired && solved.get(g.id) === mysteryId && isFor(userId)(g))
+        .map((g) => present(g, userId))
+    },
   }
 }

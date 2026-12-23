@@ -134,7 +134,8 @@ export function addXmasMysteryRoutes(
   router: Hono<AppEnv>,
   xmasRepo: IXmasRepository,
   viewedPlayer: (c: Context<AppEnv>) => number | null | undefined,
-  world: () => ClueWorld
+  world: () => ClueWorld,
+  puzzlePresents: (mysteryId: number, userId: number) => unknown[]
 ) {
   const repo = xmasRepo.mysteries
   const noPuzzle = (c: Context<AppEnv>) => c.json({ error: 'No such puzzle' }, 404)
@@ -163,6 +164,7 @@ export function addXmasMysteryRoutes(
       alsoSolvedBy: solvedByOthers(xmasRepo, mystery.id, userId),
       reward: received.filter((r) => reward.has(clueKey(r))),
       clues: received.filter((r) => linked.has(clueKey(r)) && !reward.has(clueKey(r))),
+      presents: puzzlePresents(mystery.id, userId),
     })
   })
 

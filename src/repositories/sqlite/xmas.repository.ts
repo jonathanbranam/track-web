@@ -619,8 +619,8 @@ export class SqliteXmasRepository implements IXmasRepository {
     return this.findGift('box_id = ?', boxId.toLowerCase())
   }
 
-  recordScan(publicId: string, userId: number): XmasScannedGift | null {
-    const gift = this.getGiftByPublicId(publicId)
+  recordScan(id: string, userId: number, by: 'tag' | 'box' = 'tag'): XmasScannedGift | null {
+    const gift = by === 'box' ? this.getGiftByBoxId(id) : this.getGiftByPublicId(id)
     if (!gift || gift.retired) return null
     // One stored scan per player per gift per xmas day (6 AM ET); the earliest is kept.
     const now = xmasNow(this)
