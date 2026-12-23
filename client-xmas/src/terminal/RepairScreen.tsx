@@ -1,10 +1,10 @@
-// "Repair the GIFTNET" on the TV: the pinball machine in the middle, a card for
-// each system on either side and a line from each card to its part. All of it is
-// laid out at 1920x1080 and scaled to the room it has.
+// "Repair the GIFTNET" on the TV: a map. The pinball machine in the middle, a box
+// for each system on either side with only its symbol, name and state, and a line
+// from each box to its part. All of it is laid out at 1920x1080 and scaled to the
+// room it has.
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { SystemRow } from '../finale/api'
 import type { PuzzleData } from '../finale/PuzzleStep'
-import { firstSentence, solvedLine } from '../finale/PuzzleStep'
 import { SymbolArt } from '../finale/symbols'
 import Machine, { COLORS, LEFT_SYSTEMS, PINS, RIGHT_SYSTEMS, type MachineState, type System, type SystemState } from './Machine'
 import './repair-screen.css'
@@ -14,10 +14,6 @@ export interface Card {
   state: SystemState
   /** None for a system repaired outside the puzzle step. */
   symbol?: string
-  by?: string
-  clue?: string
-  hints: string[]
-  gives?: string
 }
 
 const SYSTEMS: readonly string[] = [...LEFT_SYSTEMS, ...RIGHT_SYSTEMS]
@@ -33,15 +29,10 @@ export function machineCards(data: PuzzleData, extra: SystemRow[] = []): Card[] 
       system: (p.system ?? '').toUpperCase() as System,
       state: (p.solved ? 'ok' : p.locked ? 'locked' : 'fault') as SystemState,
       symbol: p.symbol,
-      ...(p.solved
-        ? { by: solvedLine(p), gives: p.gives ? firstSentence(p.gives) : '', hints: [] }
-        : { clue: p.clue, hints: p.hints }),
     })),
-    ...extra.map((r) => ({
-      system: r.name.toUpperCase() as System,
-      state: (r.ok ? 'ok' : r.locked ? 'locked' : 'fault') as SystemState,
-      hints: [],
-      gives: r.ok && r.gives ? firstSentence(r.gives) : '',
+    ...extra.map((e) => ({
+      system: e.name.toUpperCase() as System,
+      state: (e.ok ? 'ok' : e.locked ? 'locked' : 'fault') as SystemState,
     })),
   ]
   const names = new Set<string>(cards.map((c) => c.system))
@@ -79,14 +70,6 @@ export function linePath(system: System, y: number): string {
   return 'M' + points.map(([a, b]) => `${a} ${b}`).join('L')
 }
 
-// The cards of a side share its height: one with much to say takes more, and when
-// they still don't fit, all of that side's lettering gets smaller.
-function fitColumn(column: HTMLElement) {
-  let size = 28
-  column.style.fontSize = `${size}px`
-  while (column.scrollHeight > column.clientHeight && size > 10) column.style.fontSize = `${--size}px`
-}
-
 function Column({ cards, side }: { cards: Card[]; side: 'left' | 'right' }) {
   const names: readonly string[] = side === 'left' ? LEFT_SYSTEMS : RIGHT_SYSTEMS
   return (
@@ -100,14 +83,8 @@ function Column({ cards, side }: { cards: Card[]; side: 'left' | 'right' }) {
             <p className="repair-head">
               {card.symbol && <SymbolArt symbol={card.symbol} className="repair-symbol" />}
               <span className="repair-name">{name}</span>
-              <span className="repair-state">{STATE_WORD[card.state]}</span>
             </p>
-            {card.by && <p className="repair-by">{card.by}</p>}
-            {card.clue && <p className="repair-text">{card.clue}</p>}
-            {card.hints.map((hint, i) => (
-              <p key={i} className="repair-hint">Hint: {hint}</p>
-            ))}
-            {card.gives && <p className="repair-gives">{card.gives}</p>}
+            <p className="repair-state">{STATE_WORD[card.state]}</p>
           </li>
         )
       })}
@@ -128,7 +105,6 @@ export default function RepairScreen({ cards, name }: { cards: Card[]; name: str
       inner.style.transform = `translate(-50%, -50%) scale(${Math.min(box.clientWidth / 1920, box.clientHeight / 1080)})`
       const next: Partial<Record<System, number>> = {}
       inner.querySelectorAll<HTMLElement>('.repair-column').forEach((column) => {
-        fitColumn(column)
         column.querySelectorAll<HTMLElement>('[data-system]').forEach((card) => {
           // In the stage's own pixels, whatever its scale.
           next[card.dataset.system as System] = Math.round(column.offsetTop + card.offsetTop + card.offsetHeight / 2)

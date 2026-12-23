@@ -1806,25 +1806,34 @@ solved when every puzzle is, or when the admin finishes it.
 Wherever a puzzle that names a system (see "Finale systems") is shown to the
 family or on the Remote, it SHALL be called by the system's name beside its
 symbol, and the symbol's name SHALL not be shown; one without a system goes by
-its symbol's name. The TV's card SHALL show only the first sentence of what a
+its symbol's name. The TV's puzzle card SHALL show only the first sentence of what a
 system's puzzle gave; phones and story screens show all of it.
 
 On the TV, a step whose puzzles have systems SHALL be shown as the pinball
 machine instead of cards, when each puzzle names one of POWER, SOUND, LAMPS,
 MECHANICAL (left side), DISPLAY, WIRING, SELF-TEST or MEMORY (right side), none
 twice; systems repaired outside the step take their places too. The machine is
-in the middle, a card on each side for each system and a line from the card to
+in the middle, a box on each side for each system and a line from the box to
 its part: red and dashed for FAULT, green and solid for OK, gray and dashed for
-NOT OPEN. A card SHALL show the symbol, the system's name, its state and the
-text a puzzle card shows; all of it SHALL be readable without being cut off at
-1920x1080 and 1280x720, a long clue with three hints included (cards of a side
-share the height, one with more text takes more, and then the lettering
-shrinks). A repaired system's part SHALL change (the score from 475 to 906, the
-speakers and wave, the lamps, the flippers, the screen, the wiring, the test
-button, the modules). Every lamp SHALL be dark until LAMPS is open, then the
-same 12 are lit as in its picture, and all once it is repaired. Under the
-machine are Rudy's line after a wrong answer, "All solved!" and the restore
-bar.
+NOT OPEN. The view is a map: a box SHALL hold only the symbol, the system's name
+and its state, never a clue, a hint or what a puzzle gave, also not after the
+repair (the phones have them; a system's picture fills the screen and has no room
+for a clue either). While any system on it is FAULT, "Use your phone to solve one
+of the open problems." SHALL stand above the machine.
+
+No frame of this view, the first and the still one included, SHALL give a
+puzzle's real reading. A part with a FAULT SHALL be in motion with no logic to
+it: the score display's digits flicker through jumbles that spell no digit, with
+dropouts and blackouts; lamps flash at random, never near the set that is really
+dead; the speaker bars jitter; sparks jump at the cut ends of the wiring; the
+test button blinks; the NO SIGNAL static moves; the flippers twitch; the empty
+module slots flicker. A part not open SHALL be dim and still (the score display
+and every lamp dark). A repaired part SHALL be steady and lit: the score reads
+906, the speakers and wave are lit, all lamps are on, and likewise the flippers,
+screen, wiring, test button and modules. Nothing SHALL flash more than 3 times a
+second, random parts SHALL not flash in step, and with reduced motion asked for
+nothing moves. The same drawing is used when the self-test is played. Under the
+machine are Rudy's line after a wrong answer, "All solved!" and the restore bar.
 
 The TV and phones SHALL show the game's text and, for each puzzle, its symbol,
 and either the clue and hints shown so far or who solved it and what it gave.
@@ -1836,6 +1845,10 @@ starting no wait; the same answer or tag SHALL work once it opens. The admin MAY
 still mark it solved.
 They SHALL never be sent an answer, a tag, a hint not yet shown, or what an
 unsolved puzzle gives.
+
+#### Scenario: A photo of a broken machine
+- **WHEN** someone photographs the machine while POWER or LAMPS is a FAULT
+- **THEN** the picture gives neither the score as it reads nor which lamps are dead
 
 #### Scenario: LAMPS not open yet
 - **WHEN** the TV shows the machine and LAMPS waits on another puzzle

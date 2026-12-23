@@ -4,6 +4,13 @@
 // machine-score, -screen, -speaker, -lamp (each), -flipper-left, -flipper-right,
 // -plunger, -wiring, -test, -start, -coin, -module (each).
 // A part that moves has no SVG transform of its own, so a CSS transform works.
+// A part with a fault is in motion and gives nothing away (frames.ts, machine.css);
+// one not open is still, and one repaired is steady and lit.
+import { useEffect, useRef } from 'react'
+import { LAMPS, LAMP_FRAME_MS, SCORE_FRAME_MS, lampFrame, scoreFrame } from './frames'
+import './machine.css'
+
+export { LAMPS }
 
 export const LEFT_SYSTEMS = ['POWER', 'SOUND', 'LAMPS', 'MECHANICAL'] as const
 export const RIGHT_SYSTEMS = ['DISPLAY', 'WIRING', 'SELF-TEST', 'MEMORY'] as const
@@ -26,8 +33,8 @@ export const PINS: Record<System, [number, number]> = {
   MEMORY: [1216, 1022],
 }
 
-// The score display's seven segments, and which are lit: before the repair, "475"
-// with segments lost; after it, "906".
+// The score display's seven segments, lit after the repair as "906". Before it
+// they flicker (scoreFrame), and are dark while not open.
 const SEGMENTS: Record<string, [number, number, number, number]> = {
   a: [8, 0, 52, 0],
   b: [60, 8, 60, 52],
@@ -37,30 +44,54 @@ const SEGMENTS: Record<string, [number, number, number, number]> = {
   f: [0, 8, 0, 52],
   g: [8, 60, 52, 60],
 }
-export const SCORE_BROKEN = ['bcfg', 'abc', 'acdfg']
 export const SCORE_FIXED = ['abcdfg', 'abcdef', 'acdefg']
 
-// The playfield's lamps: x, y, shape.
-export const LAMPS: [number, number, 'o' | 'O' | 's' | 'd' | 't' | '*'][] = [
-  [160, 72, 'o'], [215, 72, 'o'], [270, 72, 'o'],
-  [125, 150, 'O'], [215, 178, 'O'], [305, 150, 'O'],
-  [42, 215, 's'], [42, 257, 's'], [42, 299, 's'], [42, 341, 's'],
-  [376, 215, 'd'], [376, 262, 'd'], [376, 309, 'd'],
-  [215, 246, 't'], [190, 288, 't'], [240, 288, 't'], [165, 330, 't'], [215, 330, 't'], [265, 330, 't'],
-  [110, 238, '*'], [320, 238, '*'],
-  [125, 386, 'o'], [185, 386, 'o'], [245, 386, 'o'], [305, 386, 'o'],
-  [88, 440, 'd'], [342, 440, 'd'],
-  [215, 428, 'o'], [215, 472, 'o'], [215, 522, 'o'],
-]
-// The ones still lit while the wiring to them is broken: as in the lamps' picture
-// (scripts/xmas-finale/tv-lamps.svg).
-const STILL_LIT = new Set(
-  ['125,150', '42,215', '42,299', '42,341', '376,215', '376,309', '320,238', '240,288', '215,330', '88,440', '215,428', '215,472']
-)
+/** All lit once LAMPS is repaired; before that none stays lit. */
+export const lampLit = (state: SystemState | undefined) => state === 'ok'
 
-/** All dark until LAMPS is open: which ones stay lit is its clue. */
-export const lampLit = (x: number, y: number, state: SystemState | undefined) =>
-  state === 'ok' || (state === 'fault' && STILL_LIT.has(`${x},${y}`))
+// Calls `paint` with the next frame's number for as long as the part is drawn.
+// It changes the drawing itself: nothing is rendered again for a frame.
+function useFlicker(ms: number, paint: (parts: NodeListOf<SVGElement>, frame: number) => void) {
+  const ref = useRef<SVGGElement>(null)
+  const painter = useRef(paint)
+  painter.current = paint
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    const timer = setInterval(() => {
+      const parts = ref.current?.querySelectorAll<SVGElement>('[data-flicker]')
+      if (parts) painter.current(parts, ++frame)
+    }, ms)
+    return () => clearInterval(timer)
+  }, [ms])
+  return ref
+}
+
+const segmentLine = (digit: number, [x1, y1, x2, y2]: [number, number, number, number]) => ({
+  x1: 712 + digit * 78 + x1 * 0.85,
+  y1: 98 + y1 * 0.88,
+  x2: 712 + digit * 78 + x2 * 0.85,
+  y2: 98 + y2 * 0.88,
+  strokeWidth: 10,
+  strokeLinecap: 'round' as const,
+})
+
+const SCORE_KEYS = [0, 1, 2].flatMap((digit) => Object.keys(SEGMENTS).map((key) => ({ digit, key })))
+
+function ScoreFlicker() {
+  const first = scoreFrame(0)
+  const ref = useFlicker(SCORE_FRAME_MS, (parts, frame) => {
+    const lit = scoreFrame(frame)
+    parts.forEach((part, i) => part.setAttribute('opacity', lit[SCORE_KEYS[i].digit].includes(SCORE_KEYS[i].key) ? '1' : '0'))
+  })
+  return (
+    <g ref={ref}>
+      {SCORE_KEYS.map(({ digit, key }) => (
+        <line key={`${digit}${key}`} data-flicker {...segmentLine(digit, SEGMENTS[key])} stroke="#ff5a2a" opacity={first[digit].includes(key) ? 1 : 0} />
+      ))}
+    </g>
+  )
+}
 
 const star = (x: number, y: number) =>
   'M' +
@@ -90,6 +121,30 @@ function Lamp({ x, y, shape, on }: { x: number; y: number; shape: string; on: bo
   )
 }
 
+// The lamps of a broken playfield, lit ones laid over the dark.
+function LampFlicker() {
+  const first = lampFrame(0)
+  const ref = useFlicker(LAMP_FRAME_MS, (parts, frame) => {
+    const lit = lampFrame(frame)
+    parts.forEach((part, i) => part.setAttribute('opacity', lit[i] ? '1' : '0'))
+  })
+  return (
+    <g ref={ref}>
+      {LAMPS.map(([x, y, shape], i) => (
+        <g key={`${x},${y}`} data-flicker opacity={first[i] ? 1 : 0}>
+          <Lamp x={x} y={y} shape={shape} on />
+        </g>
+      ))}
+    </g>
+  )
+}
+
+// A spark at a cut end of the wiring.
+const SPARK = 'M0 -15L3 -4L13 -9L5 1L15 7L3 5L2 16L-3 5L-13 10L-5 0L-15 -6L-4 -4Z'
+
+/** Out of step with its neighbours: its own length of cycle and start. */
+const uneven = (i: number, seconds: number) => ({ animationDuration: `${(seconds * (1 + ((i * 7) % 5) / 9)).toFixed(2)}s`, animationDelay: `-${(((i * 13) % 17) / 7).toFixed(2)}s` })
+
 // The static on the small screen: the same every time.
 const STATIC = (() => {
   let seed = 7
@@ -103,7 +158,8 @@ const STATIC = (() => {
 
 export default function Machine({ state, name }: { state: MachineState; name: string }) {
   const ok = (system: System) => state[system] === 'ok'
-  const score = ok('POWER') ? SCORE_FIXED : SCORE_BROKEN
+  const fault = (system: System) => state[system] === 'fault'
+  const moving = (system: System, motion: string) => (fault(system) ? motion : undefined)
   return (
     <g className="machine">
       <radialGradient id="machine-glow">
@@ -120,20 +176,14 @@ export default function Machine({ state, name }: { state: MachineState; name: st
 
       <g className="machine-score">
         <rect x={684} y={76} width={264} height={150} rx={8} fill="#1a0604" stroke="#3b394d" strokeWidth={3} />
-        {score.map((lit, i) =>
-          Object.entries(SEGMENTS).map(([key, [x1, y1, x2, y2]]) => (
-            <line
-              key={`${i}${key}`}
-              x1={712 + i * 78 + x1 * 0.85}
-              y1={98 + y1 * 0.88}
-              x2={712 + i * 78 + x2 * 0.85}
-              y2={98 + y2 * 0.88}
-              stroke={lit.includes(key) ? '#ff5a2a' : '#3a0d08'}
-              strokeWidth={10}
-              strokeLinecap="round"
-            />
-          ))
-        )}
+        {SCORE_KEYS.map(({ digit, key }) => (
+          <line
+            key={`${digit}${key}`}
+            {...segmentLine(digit, SEGMENTS[key])}
+            stroke={ok('POWER') && SCORE_FIXED[digit].includes(key) ? '#ff5a2a' : '#3a0d08'}
+          />
+        ))}
+        {fault('POWER') && <ScoreFlicker />}
       </g>
 
       <g className="machine-screen">
@@ -145,18 +195,30 @@ export default function Machine({ state, name }: { state: MachineState; name: st
           </g>
         ) : (
           <>
-            {STATIC.map((b) => (
-              <rect key={`${b.x},${b.y}`} x={b.x} y={b.y} width={12} height={5} fill={b.fill} />
-            ))}
+            <g className={moving('DISPLAY', 'machine-static')}>
+              {STATIC.map((b) => (
+                <rect key={`${b.x},${b.y}`} x={b.x} y={b.y} width={12} height={5} fill={b.fill} />
+              ))}
+            </g>
             <text x={1104} y={166} fontSize={36} fontWeight={700} textAnchor="middle" fill="#7fa9b0">NO SIGNAL</text>
           </>
         )}
       </g>
 
-      {[756, 1164].map((cx) => (
+      {[756, 1164].map((cx, side) => (
         <g key={cx} className="machine-speaker">
           {Array.from({ length: 9 }, (_, i) => (
-            <rect key={i} x={cx - 72 + i * 17} y={252} width={8} height={70} rx={4} fill={ok('SOUND') ? '#3ddc84' : '#3b394d'} />
+            <rect
+              key={i}
+              className={moving('SOUND', 'machine-jitter')}
+              style={fault('SOUND') ? uneven(side * 9 + i, 1.4) : undefined}
+              x={cx - 72 + i * 17}
+              y={252}
+              width={8}
+              height={70}
+              rx={4}
+              fill={ok('SOUND') ? '#3ddc84' : fault('SOUND') ? '#6b6880' : '#3b394d'}
+            />
           ))}
         </g>
       ))}
@@ -178,12 +240,22 @@ export default function Machine({ state, name }: { state: MachineState; name: st
         ))}
         <path d="M64 200 V356 M50 412 V488 L120 520 M380 412 V488 L310 520" fill="none" stroke="#3b394d" strokeWidth={3} />
         {LAMPS.map(([x, y, shape]) => (
-          <Lamp key={`${x},${y}`} x={x} y={y} shape={shape} on={lampLit(x, y, state.LAMPS)} />
+          <Lamp key={`${x},${y}`} x={x} y={y} shape={shape} on={lampLit(state.LAMPS)} />
         ))}
+        {fault('LAMPS') && <LampFlicker />}
         {(['left', 'right'] as const).map((side) => (
           <g key={side} transform={side === 'left' ? 'translate(126 524)' : 'translate(304 524) scale(-1 1)'}>
             <g className={`machine-flipper-${side}`} style={{ transform: `rotate(${ok('MECHANICAL') ? -18 : side === 'left' ? 20 : 48}deg)` }}>
-              <rect x={-8} y={-8} width={66} height={16} rx={8} fill={ok('MECHANICAL') ? COLORS.ok : '#c8202b'} />
+              <rect
+                className={moving('MECHANICAL', 'machine-twitch')}
+                style={fault('MECHANICAL') ? uneven(side === 'left' ? 0 : 3, 2) : undefined}
+                x={-8}
+                y={-8}
+                width={66}
+                height={16}
+                rx={8}
+                fill={ok('MECHANICAL') ? COLORS.ok : '#c8202b'}
+              />
             </g>
           </g>
         ))}
@@ -206,6 +278,14 @@ export default function Machine({ state, name }: { state: MachineState; name: st
             </g>
           )
         })}
+        {fault('WIRING') &&
+          [0, 1, 2].flatMap((i) =>
+            [470 + i * 16, 560 - i * 12].map((y, end) => (
+              <g key={`${i}${end}`} transform={`translate(${1213 + i * 8} ${y})`}>
+                <path className="machine-spark" style={uneven(i * 2 + end, 1.1)} d={SPARK} fill="#fff3a0" />
+              </g>
+            ))
+          )}
       </g>
 
       {/* The cabinet's front */}
@@ -221,13 +301,15 @@ export default function Machine({ state, name }: { state: MachineState; name: st
         </g>
         <g className="machine-test">
           <circle cx={1040} cy={1022} r={20} fill={ok('SELF-TEST') ? COLORS.ok : '#3b394d'} stroke="#8d8aa5" strokeWidth={3} />
+          {fault('SELF-TEST') && <circle className="machine-test-blink" cx={1040} cy={1022} r={15} fill="#ffb000" />}
           <text x={1012} y={1029} fontSize={18} textAnchor="end">TEST</text>
         </g>
       </g>
       {Array.from({ length: 6 }, (_, i) => (
         <rect
           key={i}
-          className="machine-module"
+          className={fault('MEMORY') ? 'machine-module machine-empty-flicker' : 'machine-module'}
+          style={fault('MEMORY') ? uneven(i, 1.6) : undefined}
           x={1074 + i * 23}
           y={1004}
           width={17}

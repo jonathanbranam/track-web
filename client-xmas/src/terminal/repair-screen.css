@@ -15,35 +15,32 @@
 .repair-stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%); }
 .repair-art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 
-.repair-column { position: absolute; top: 30px; width: 440px; height: 1020px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; font-size: 28px; }
+.repair-column { position: absolute; top: 30px; width: 440px; height: 1020px; display: flex; flex-direction: column; justify-content: space-around; }
 .repair-left { left: 30px; }
 .repair-right { left: 1450px; }
-/* Equal shares, and more for a card whose words need it. */
-.repair-column > li { flex: 1 1 0; }
+/* Each box, and each empty place, has the same height. */
+.repair-column > li { flex: 0 0 170px; }
 .repair-card {
   display: flex;
   flex-direction: column;
-  padding: 12px 19px;
+  justify-content: center;
+  padding: 0 19px;
   border: 3px solid;
   border-radius: 14px;
   background: #15131f;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
-.repair-fault { border-color: #ff4d3d; border-width: 5px; padding: 10px 17px; }
+.repair-fault { border-color: #ff4d3d; border-width: 5px; padding: 0 17px; }
 .repair-ok { border-color: #3ddc84; }
 .repair-locked { border-color: #55526b; }
-.repair-head { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; font-weight: 700; color: #fff; white-space: nowrap; overflow-wrap: normal; }
-.repair-symbol { width: 1.15em; height: 1.15em; flex: none; }
-.repair-name { font-size: 1.15em; }
-.repair-state { margin-left: auto; font-size: 0.85em; }
+.repair-head { display: flex; align-items: center; column-gap: 12px; font-size: 48px; font-weight: 700; color: #fff; }
+.repair-symbol { width: 50px; height: 50px; flex: none; }
+.repair-state { font-size: 40px; font-weight: 700; }
 .repair-fault .repair-state { color: #ff4d3d; }
 .repair-ok .repair-state { color: #3ddc84; }
-.repair-locked .repair-head { color: #77748f; }
-.repair-text, .repair-hint, .repair-gives { white-space: pre-wrap; margin-top: 0.25em; }
-.repair-hint { color: #ffd34d; }
-.repair-gives { color: #9fd9b8; }
-.repair-by { color: #9fd9b8; font-size: 0.75em; }
+.repair-locked .repair-head, .repair-locked .repair-state { color: #77748f; }
 
+.tv-machine-guide { padding: 1.4vh 3vw 0; text-align: center; font-size: min(3.6vh, 4.4vw); font-weight: 700; color: #ffd34d; }
 .tv-machine-foot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.6vh; height: 9vh; padding: 0 3vw 1.2vh; text-align: center; }
 .tv-machine-say { max-width: 100%; max-height: 5vh; overflow: hidden; font-size: 2.3vh; font-weight: 700; }
 .tv-machine-say.tv-laugh { font-size: 3.6vh; line-height: 1.2; }

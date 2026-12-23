@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { TvScreen } from '../finale/api'
 import type { PuzzleData } from '../finale/PuzzleStep'
 import TvFinale from '../finale/TvFinale'
-import { LAMPS, lampLit } from './Machine'
+import { DIGITS, LAMPS, lampFrame, scoreFrame } from './frames'
+import { lampLit } from './Machine'
 import { linePath, machineCards } from './RepairScreen'
 
 const puzzle = (symbol: string, system: string, rest: Partial<PuzzleData['puzzles'][number]> = {}) => ({
@@ -33,11 +34,17 @@ const screen = (d: PuzzleData): TvScreen => ({
 const shown = (d: PuzzleData) => renderToStaticMarkup(createElement(TvFinale, { screen: screen(d), offline: false }))
 
 describe('the repair screen', () => {
-  it('has a card for each system, with what the site says of it', () => {
+  it('has a box for each system, with its name and state and nothing else', () => {
     const html = shown(data)
-    for (const text of ['tv-machine', 'data-system="MEMORY"', 'FAULT', 'NOT OPEN', 'clue for LAMPS', 'Hint: third hint', 'Solved by Sam', 'Power&#x27;s back!', 'RUDY: Wrong!', 'SYSTEM RESTORE 20%'])
+    for (const text of ['tv-machine', 'data-system="MEMORY"', 'FAULT', 'NOT OPEN', 'RUDY: Wrong!', 'SYSTEM RESTORE 20%'])
       expect(html).toContain(text)
-    expect(html).not.toContain('More to read')
+    for (const text of ['clue for', 'Hint:', 'Solved by', 'Power&#x27;s back!']) expect(html).not.toContain(text)
+  })
+
+  it('says to use a phone while a system is open and broken', () => {
+    const guide = 'Use your phone to solve one of the open problems.'
+    expect(shown(data)).toContain(guide)
+    expect(shown({ ...data, puzzles: [data.puzzles[0]] })).not.toContain(guide)
   })
 
   it('leaves the plain cards to a step the machine cannot show', () => {
@@ -46,15 +53,53 @@ describe('the repair screen', () => {
     expect(shown(other)).toContain('tv-puzzles')
   })
 
-  it('keeps every lamp dark until LAMPS is open, then lights twelve', () => {
-    const lit = (state: 'fault' | 'ok' | 'locked' | undefined) => LAMPS.filter(([x, y]) => lampLit(x, y, state)).length
-    expect([lit(undefined), lit('locked'), lit('fault'), lit('ok')]).toEqual([0, 0, 12, LAMPS.length])
+  it('keeps no lamp lit until LAMPS is repaired, and flickers them only with a fault', () => {
+    expect([lampLit(undefined), lampLit('locked'), lampLit('fault'), lampLit('ok')]).toEqual([false, false, false, true])
     const closed = { ...data, puzzles: [puzzle('bell', 'LAMPS', { locked: true, clue: '' })] }
     expect(shown(closed)).not.toContain('machine-lamp-on')
+    expect(shown(closed)).not.toContain('data-flicker')
   })
 
   it('draws a line from the card to its part, at the height the card has', () => {
     expect(linePath('SOUND', 400)).toBe('M470 400L562 400L562 287L676 287')
     expect(linePath('MEMORY', 900)).toBe('M1450 900L1400 900L1400 1022L1216 1022')
+  })
+})
+
+// The puzzles' real readings: the score as it reads now and as it should, and the
+// lamps still lit.
+const NOW = ['bcfg', 'abc', 'acdfg']
+const RIGHT = ['abcdfg', 'abcdef', 'acdefg']
+const STILL_LIT = ['125,150', '42,215', '42,299', '42,341', '376,215', '376,309', '320,238', '240,288', '215,330', '88,440', '215,428', '215,472']
+
+describe('the broken machine', () => {
+  const frames = Array.from({ length: 5_000 }, (_, i) => i)
+
+  it('never spells a digit on the score display, and drops out and blacks out', () => {
+    const seen = frames.map(scoreFrame)
+    for (const digits of seen) {
+      for (const [place, lit] of digits.entries()) {
+        expect(DIGITS).not.toContain(lit)
+        expect([NOW[place], RIGHT[place]]).not.toContain(lit)
+      }
+    }
+    expect(seen.some((d) => d.every((lit) => !lit))).toBe(true)
+    expect(new Set(seen.map(String)).size).toBeGreaterThan(2_500)
+  })
+
+  it('never shows the pattern of the lamps that are really dead', () => {
+    for (const frame of frames) {
+      const lit = lampFrame(frame)
+      const keys = LAMPS.map(([x, y]) => `${x},${y}`)
+      expect(keys.filter((k, i) => lit[i] && !STILL_LIT.includes(k)).length).toBeGreaterThanOrEqual(4)
+      expect(keys.filter((k, i) => !lit[i] && STILL_LIT.includes(k)).length).toBeGreaterThanOrEqual(4)
+    }
+  })
+
+  it('draws neither reading in its first frame, which is also the still one', () => {
+    const html = shown(data)
+    const flickered = [...html.matchAll(/data-flicker="true"[^>]*opacity="([01])"/g)].map((m) => Number(m[1]))
+    expect(flickered).toHaveLength(LAMPS.length)
+    expect(flickered.map(Boolean)).toEqual(lampFrame(0))
   })
 })

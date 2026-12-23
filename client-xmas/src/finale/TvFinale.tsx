@@ -83,6 +83,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
       return (
         <main className="tv-machine">
           <h1 className="sr-only">{finale.title}</h1>
+          {machine.some((c) => c.state === 'fault') && <p className="tv-machine-guide">Use your phone to solve one of the open problems.</p>}
           <RepairScreen cards={machine} name={systemName} />
           <div className="tv-machine-foot">
             {/* Keyed by the wrong answer's number, so he laughs again each time. */}

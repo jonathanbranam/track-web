@@ -9,6 +9,7 @@
 
 ### Changed
 
+- Xmas finale TV (tw-u23h): the pinball machine is now a map. Each box has only the symbol, name and FAULT/OK/NOT OPEN, a line at the top says to use your phone, and broken parts move at random and never show a puzzle's real reading (also not on the played self-test, which uses the same drawing). No migration.
 - Xmas finale (tw-jm9q): the TV stays on the pinball machine, and the phones and the Remote pick what it shows with one "On the TV" control; no system's page comes up by itself, and the 20-second hold is gone. A pick waits for a repair animation or story screen and is refused during a self-test; a repaired system's page is its animation's last frame. No migration or new route.
 - Xmas finale (tw-ukdb): while the finale is on, players' phones show none of the other banners (presents, answers waiting, clues, games), only the finale's, and none at all on `/play`. No migration.
 - Xmas finale (tw-dta9): the self-test is played out on the TV. The entered presses play on the pinball machine, then NO RESPONSE, or everything lights and the self-test and test pattern follow; the phone waits for the TV. The machine is also held for 20 seconds at the start of the step and after each solve before a lone open system's page comes up. No migration or new route.
