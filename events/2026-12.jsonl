@@ -840,3 +840,4 @@
 {"actor":"agent:manager-43","at":"2026-12-23T03:11:45.078981Z","from":"built","task":"tw-k483","to":"integrated"}
 {"actor":"human","at":"2026-12-23T05:14:41.806Z","from":"","task":"tw-g2uu","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-23T05:15:30.839172Z","from":"pending","task":"tw-g2uu","to":"open"}
+{"actor":"agent:manager-44","at":"2026-12-23T05:21:20.866861Z","from":"open","task":"tw-g2uu","to":"planned"}

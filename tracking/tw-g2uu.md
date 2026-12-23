@@ -2,9 +2,9 @@
 id = "tw-g2uu"
 title = "xmas: one banner for every puzzle step that needs an answer, shown until it is answered"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:15:30.839172Z"
+updated_at = "2026-12-23T05:21:20.866861Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "g2uu"
