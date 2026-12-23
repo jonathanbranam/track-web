@@ -4,7 +4,7 @@ title = "Xmas finale: all systems broken from the start, the machine at the end,
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T21:03:05.721584Z"
+updated_at = "2026-12-23T21:05:40.188088Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -125,3 +125,6 @@ finaleMarked is missing from the two places in src/repositories/sqlite/xmas.repo
 Please add it to both and to the comment there, with one test: after the mark, save the full settings; the present is still shown, an unmarked player stays unmarked, and the settings answer has no finaleMarked. While there: the comment in TvFinale.tsx above the guidance line is indented two spaces too far.
 
 A new commit on bridle/xbph on top of b644473a. Focused tests are enough for you: I rerun everything on the final sha. Still nothing on dev or the preview: a game is being played there.
+
+### note · agent:xbph · 2026-12-23T21:05:40.188Z
+done: review fix at e8eda33f4e77095d017407f77b6aa26258bf5eb0 on top of b644473a. finaleMarked is now stripped from the settings answer and carried over on save (xmas.repository.ts), with one new test in xmasFinalePresents.test.ts. TvFinale.tsx indent: the line two spaces too far was the guidance line under the comment, fixed. Focused tests: src/routes/xmas*, src/repositories, client-xmas: 800 passed in 85 files, exit 0; tsc --noEmit on the root tsconfig exit 0. Full bridle-check NOT run on this sha (orchestrator reruns). Not pushed, not landed, dev and preview untouched.
