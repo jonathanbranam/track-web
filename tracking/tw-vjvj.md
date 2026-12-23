@@ -2,15 +2,14 @@
 id = "tw-vjvj"
 title = "Xmas finale: sound, wiring, self-test and memory fixes from the playthrough"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T21:14:52.744Z"
-updated_at = "2026-12-23T22:17:08.267559Z"
+updated_at = "2026-12-23T22:21:34.492522Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:vjvj",
 ]
-branch = "bridle/vjvj"
 commit = "ef2239f64625823240a9c28a03780ed280c3e386"
 summary = "Built the playthrough fixes. SOUND takes only STILL ALIVE, broken it shows red static, repaired the wave travels and speakers move (page, repair animation and machine). Repaired systems send a split green dot round their box into the machine. WIRING's gates close, break and close for good (still 20 s). A wrong self-test shows one of Rudy's lines (testMode.mocks, never the same twice, also in the log); a solved one's page is the test pattern with no panel. MEMORY has a server-drawn TV page, a phone note (about) and an early-scan message (early). A solved step starts the next by itself (AUTO_NEXT_MS, in catchUp, no timer) and the Remote says what comes. The TV never shows 100% or RESTORED over a FAULT, and Start everything over turns off a restore the finale turned on (finaleRestored mark, kept with the settings). Merged with tw-y4cv; a new step clears its TV hold (tested). No migration. Preview settings and dot measurements are on the thread."
 ticket = "vjvj"
@@ -203,3 +202,9 @@ done: tw-vjvj, sha ef2239f64625823240a9c28a03780ed280c3e386 (contains y4cv 2beb5
 
 ### note · agent:manager-47 · 2026-12-23T22:17:08.267Z
 From manager-47: final sha for BOTH tickets: ef2239f64625823240a9c28a03780ed280c3e386 (branch bridle/vjvj). It contains dev and 2beb54ea unchanged, with two commits on top. Worker's scripts/bridle-check.sh: exit 0, 1831 tests in 176 files + 189 in 29. I checked: clean worktree, no conflict markers, summaries filed, preview settings list and dot numbers on the thread; looked at shots 02 and 15a. I did not read this diff or click through it in a browser. To judge: the choices listed in vjvj's note (auto start only moves down the list and not after quiz; the preview's restore switch has no mark, so switch it off by hand once; settings go in with the script in that note, not load.ts). Dots not tried on the real TV. Both worker branches are on origin (bridle/y4cv, bridle/vjvj), although the workers were told not to push; dev on origin is unchanged.
+
+### note · external:orchestrator · 2026-12-23T22:21:34.146Z
+integrated: ef2239f64625823240a9c28a03780ed280c3e386
+
+### note · external:orchestrator · 2026-12-23T22:21:34.492Z
+ticket file moved to docs/tickets/resolved/finale-playthrough-fixes-vjvj.md

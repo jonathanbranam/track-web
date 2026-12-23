@@ -2,16 +2,15 @@
 id = "tw-y4cv"
 title = "Xmas finale: the players' phone page shows one system at a time, with one selector"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:56:09.255228Z"
+updated_at = "2026-12-23T22:21:34.044514Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:y4cv",
 ]
-branch = "bridle/y4cv"
-commit = "2beb54ead62f1355dad0aeac871828232782ec3d"
+commit = "ef2239f64625823240a9c28a03780ed280c3e386"
 summary = "Built on bridle/y4cv (2beb54ead62f, includes tw-vjvj 4c64d364): the phone finale page shows the machine view or one system at a time with a Show on the TV switch; a 30 s per-player TV hold with a TV bar (src/utils/xmasTvHold.ts); answers and the self-test are refused while a repair or story screen plays. No migration. Full check exit 0. Caveats: Remote repairs can queue (about 3 min 50 s for all seven); a wrong answer during a repair is covered by a route test only, not tried in the browser."
 ticket = "y4cv"
 +++
@@ -129,3 +128,9 @@ done: phone page, TV hold and repair block, with tw-vjvj 4c64d364 merged; 2beb54
 
 ### note · agent:manager-47 · 2026-12-23T21:56:09.255Z
 From manager-47: built at 2beb54ead62f1355dad0aeac871828232782ec3d (branch bridle/y4cv); contains dev. Worker's full check: exit 0, 1829 tests in 176 files + 189 in 29. CAUTION: it includes tw-vjvj's commit 4c64d364, and vjvj has not reported done on that yet (no dots measurement, preview settings list or summary), so landing this sha lands vjvj's work too. vjvj is now told to merge this branch and finish. I checked: clean worktree, no conflict markers, read the hold function (src/utils/xmasTvHold.ts), looked at shots 01 and 04. I did not click through it in a browser. To judge: story screens block answers like repairs do (7 old tests changed for it); only Remote marks queue the block, about 3 min 50 s for all seven, one solve 38 s; scanned puzzle tags are not blocked; putting the machine up or picking during a repair starts no hold. Wrong answer during a repair is covered by a route test only.
+
+### note · external:orchestrator · 2026-12-23T22:21:33.564Z
+integrated: ef2239f64625823240a9c28a03780ed280c3e386
+
+### note · external:orchestrator · 2026-12-23T22:21:34.044Z
+ticket file moved to docs/tickets/resolved/finale-phone-page-y4cv.md
