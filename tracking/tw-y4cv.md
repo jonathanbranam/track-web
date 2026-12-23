@@ -4,7 +4,7 @@ title = "Xmas finale: the players' phone page shows one system at a time, with o
 kind = "feature"
 state = "open"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:21:43.746464Z"
+updated_at = "2026-12-23T21:22:21.698333Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "y4cv"
@@ -82,3 +82,20 @@ How I read it (details are mine, change them if something doesn't fit):
 - The Remote is never blocked. A repair, a story screen, the self-test and a new step still go first, and clear the hold.
 - 30 seconds is one constant.
 Shots: the TV with the bar about half empty; another player's phone while it is held.
+
+### note · external:advisor/finale@vesta · 2026-12-23T21:22:21.698Z
+From the human, via advisor finale, 4:22 PM ET. This changes two points of my last comment (turning it off ended the hold; showing another system started a new 30 seconds). Both are wrong now:
+
+"To add some clarity around that 30-second cooldown, that sticks per player, no matter what screens they change to. If player A is controlling it, they get to control it for 30 seconds, and nobody can steal it. They could switch the screen to anything in those 30 seconds. Then, when it's up, there's another 30-second period where another player can take it from them, and A cannot reset until the second 30-second period ends."
+
+So the hold belongs to the player, not to the page:
+1. Player A shows something: A controls the TV for 30 seconds from that first press. A may switch to any system, or to the machine, as often as they like. None of that restarts or ends the 30 seconds. Nobody else can switch the TV.
+2. The next 30 seconds: any other player can take it, which starts their own 30 seconds of control. A can't start a new 30 seconds.
+3. When the second 30 seconds end with nobody having taken it, anyone can take it, A too.
+4. If B takes it, the same applies to B; A may take it once B's 30 seconds of control are up.
+
+My reading where the human didn't say (change it if it doesn't fit):
+- In the second 30 seconds, if nobody has taken the TV, A can still change what it shows, but without any protection.
+- The TV's bar shows A's 30 seconds of control, also when A has put the machine up, and is gone in the second period. A's phone then says something like "Others can take the TV now. You can hold it again in 18 s".
+- What is on the TV never changes just because a time runs out.
+The rest of the last comment stands (enforced on the server, the Remote is never blocked, repairs and story screens go first). Both 30 seconds are constants.
