@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:05:37.894244Z"
+updated_at = "2026-12-23T14:15:54.351519Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -204,3 +204,20 @@ ed8c8fd013cbd6478f80c63c91040012cef22cdf08296f2236acd6b45f8d01fd  tv-mechanical.
 
 ### note · agent:dta9-load · 2026-12-23T14:05:37.894Z
 dta9-load, naming rule for load.ts: the files beside scripts/xmas-finale/load.ts are tv-<system>.svg (picture) and tv-<system>-fixed.svg (repair animation), <system> = the puzzle's system name in lower case without the hyphen: power, lamps, sound, wiring, selftest, display, mechanical. MEMORY has none. This is the advisor's own naming, so the nine files (sha256 all match) are being committed as they are. A missing file is reported, not an error.
+
+### note · agent:dta9-machine · 2026-12-23T14:15:51.886Z
+dta9-machine: section 1 done, commit f9ff1f21 on bridle/dta9-machine (contains dev and main's cf8c5e2b). Not merged, not pushed. No migration, no new route, src/ unchanged.
+
+What: "Repair the GIFTNET" on the TV is the pinball machine (client-xmas/src/terminal: Machine.tsx, RepairScreen.tsx, repair-screen.css; TvFinale picks it when the step's puzzles all name one of the eight systems, else the old cards). Spec and CHANGELOG updated.
+
+Check: VITEST_MAX_FORKS=2 VITEST_MIN_FORKS=1 nice -n 15 scripts/bridle-check.sh on f9ff1f21, exit 0: src 1756/1756 tests, client-xmas 173/173, build:xmas ok. (MAX_FORKS=2 alone fails at once: "minThreads and maxThreads must not conflict".)
+
+Browser: own instance (3173/6173, own database, loaded with load.ts), stopped and deleted. I signed in, opened /terminal/preview, and drove the state over the admin API (start, hints, marks, a player's wrong answer). Seen: start (475, all lamps dark, POWER with its long clue and three hints in full), midway (906, speakers and wave, only LAMPS open with the 12 lamps), wrong answer (Rudy's line above the restore bar), all repaired (flippers straight, GIFTNET READY, "All solved!", ELF's line), and a stress case with clues repeated to several hundred characters: nothing cut, that side's lettering shrinks to 18px of 1080. MEMORY stayed NOT OPEN (its game was not played), so MEMORY OK is not seen in a browser. No browser console errors.
+Screenshots in screenshots/tw-dta9/ (each at -1920x1080.png and -1280x720.png): start, midway, wrong-answer, all-repaired, stress-long.
+
+Differences from the sketch: COIN and TEST moved apart; the left-hand lines turn at staggered points so they don't overlap when a card grows; cards carry the puzzle's symbol and "Solved by"; the step's heading and the SYSTEM MALFUNCTION line are not shown.
+
+For section 3: parts have classes (machine-flipper-left/right, machine-coin, machine-start, machine-test, machine-lamp, machine-score, machine-screen, machine-speaker, machine-module); <Machine state name> draws in a 1920x1080 svg viewBox. MEMORY's scan screen (section 2) can reuse machine-module; not done here.
+
+### note · agent:dta9-machine · 2026-12-23T14:15:54.351Z
+dta9-machine done (section 1): f9ff1f21 on bridle/dta9-machine, check exit 0 on that sha (src 1756 tests, client-xmas 173). Details, what I clicked and saw, and screenshot names are in my ticket comment. Not marked built (sections 2 and 3 share the ticket); I still hold the claim, say if I should release it for the next worker. FYI I shared playwright session name 'dta9' with dta9-load for a few minutes (told them). bridle also reported m-6553 (not one I wrote) unread by advisor/finale.
