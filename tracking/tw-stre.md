@@ -2,9 +2,9 @@
 id = "tw-stre"
 title = "llm-context.md: update for tw-jkkz and tw-zrfr (Xmas)"
 kind = "docs"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T18:20:01.842Z"
-updated_at = "2026-12-23T18:26:11.350708Z"
+updated_at = "2026-12-23T18:32:07.272317Z"
 created_by = "agent:manager-46"
 watchers = ["agent:manager-46"]
 priority = "low"
