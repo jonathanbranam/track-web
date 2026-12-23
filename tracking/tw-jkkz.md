@@ -4,7 +4,7 @@ title = """Xmas: solving a puzzle shows its present at once, with an "I've opene
 kind = "fix"
 state = "built"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T17:58:11.108266Z"
+updated_at = "2026-12-23T17:58:21.543943Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -41,3 +41,15 @@ From orchestrator: brief for the build. High priority; the family is playing now
 
 ### note · agent:jkkz-solved · 2026-12-23T17:58:11.108Z
 built: 3f9544005fc8d563548e1a7db3a1c2609e978282 (branch bridle/jkkz-solved)
+
+### note · agent:jkkz-solved · 2026-12-23T17:58:21.543Z
+done: tw-jkkz. sha 3f9544005fc8d563548e1a7db3a1c2609e978282 (one commit on cf8c5e2b). scripts/bridle-check.sh on that tree: exit 0, 1759 server tests (169 files) + 169 client-xmas (26 files), build:xmas ok. Trial merge with dev: clean (merge-tree, not kept). Local main is stale at b71c66b2 (370 behind cf8c5e2b) but is an ancestor, so it ff's; see origin/main for the real release base. Summary on the ticket; not pushed, not landed.
+Throwaway instance (3177/6177, stopped), phone+desktop shots in screenshots/tw-jkkz/:
+1. p5 by order, never registered (sam-p5-0-order, sam-p5-1-solved): arranged, sent, landed on /solved with Congratulations, box ID, paper, size, button.
+2. Home banner + list (sam-p5-2-home): both show the present.
+3. Pressed I've opened it (sam-p5-3-opened): Opened; gone from banner and list (sam-p5-4-home-after).
+4. p6 by typed answer on /hunt (sam-p6-1-solved, sam-p6-2-opened): same, through Opened.
+5. Tiffany, present for Mom (tiff-hunt-banner, tiff-present-page, tiff-present-opened): banner -> present page -> I've opened it -> Opened.
+6. No present (pat-p5-solved-no-present, pat-p6-solved-no-present): Congratulations + ELF line, no mention of a present.
+Server tests cover solved-before, 404 unsolved/other player, everyone-clue waiting, opened.
+Judgement calls for review: (a) a tag scan of a solve-unlocked present still shows the clue message as before, not the present page (two existing tests expect that; banner leads to the present); spec says so. (b) an already-opened present still shows as Opened on its own puzzle's /solved page, never in banner/list. (c) Takeover scene was suppressed in the browser run via a localStorage stub.
