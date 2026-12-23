@@ -4,7 +4,7 @@ title = "Xmas finale: all systems broken from the start, the machine at the end,
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T21:01:43.542528Z"
+updated_at = "2026-12-23T21:02:08.325589Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -113,3 +113,6 @@ done: tw-xbph all three parts; sha b644473ae0bcde646bd2eaa3710661e0d1b361f3; scr
 Clicked/saw (throwaway 3290/6390, TV 960x540 x2, phones 390, desktop 1280): Remote-drove the finale; all 8 FAULT on TV and phone, MEMORY note, no box for it, On the TV order = list; memory step: seven OK, big modules, 3 scans dark with Rudy's line, wrong scan relights with Ha! Ha! Ha!; story screen, then machine all OK, then closing screen; no present on Kit's phone at 26 s; later Kit (never registered) and Sam each see only their own box and message, Ann none; finale off shows the normal unlocked/new-clue banners.
 Shots in screenshots/tw-xbph/: 02 start, 03/06 On the TV, 04/05 systems list, 07-10 memory, 11 story, 12 fixed machine, 13 before, 14 TV closing, 15-18 presents, 19 finale off.
 Check: the 'I'm ready' screen before Memory modules is still the old red one (07). Preview data steps and mark undo are on the ticket thread.
+
+### note · agent:manager-47 · 2026-12-23T21:02:08.325Z
+From manager-47: ready for orchestrator review. Sha b644473ae0bcde646bd2eaa3710661e0d1b361f3 (branch bridle/xbph); dev fast-forwards to it. Worker's scripts/bridle-check.sh: exit 0, 1801 tests in 173 files + 189 in 29 files (not rerun by me). Not landed, not pushed, preview untouched. I checked: worktree clean, no conflict markers, CHANGELOG line and summary present; read the server and TV diffs; looked at shots 02, 03, 09, 12, 15. I did NOT click through it in a browser myself. To judge: (1) the presents are marked about 40 s after the last scan, on the server's estimate of when the TV's closing screen is up, not on word from the TV; turning the finale off marks at once. (2) The TV guidance line now shows only while a phone puzzle is in FAULT, so it goes if SELF-TEST is the only repair left (TvFinale.tsx). (3) The I'm-ready screen before Memory modules is still the old red one. (4) Production: tick 'Wait until every player has solved it' on each present's clue (see the worker's note above).
