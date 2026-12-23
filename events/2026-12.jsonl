@@ -870,3 +870,4 @@
 {"actor":"agent:jkkz-solved","at":"2026-12-23T17:58:11.108266Z","from":"claimed","task":"tw-jkkz","to":"built"}
 {"actor":"agent:manager-46","at":"2026-12-23T18:00:06.533488Z","from":"open","task":"tw-zrfr","to":"planned"}
 {"actor":"agent:zrfr-code","at":"2026-12-23T18:08:32.388756Z","from":"claimed","task":"tw-zrfr","to":"built"}
+{"actor":"human","at":"2026-12-23T18:20:01.842Z","from":"","task":"tw-stre","to":"pending"}
