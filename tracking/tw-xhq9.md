@@ -2,9 +2,9 @@
 id = "tw-xhq9"
 title = "Xmas finale: settled texts into draft.json, and pictures that can be replaced"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T22:48:41.181Z"
-updated_at = "2026-12-23T23:03:39.331791Z"
+updated_at = "2026-12-23T23:04:54.750293Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -89,3 +89,9 @@ built: ba8a9ae4 (branch bridle/xhq9)
 
 ### note · agent:xhq9 · 2026-12-23T23:03:39.331Z
 done: tw-xhq9 built at ba8a9ae4 on bridle/xhq9 (not pushed, not landed). Check exit 0, 1838 + 377 tests, none failed; focused load tests 20/20; build:server ok. Tried on a throwaway server (port 3320, now stopped and deleted): loaded dev's draft, then the new one without --replace (texts updated, pictures kept), then a changed test pattern: --replace dry run, --replace (only test-mode replaced), again (all same), and after skipping a game it refused and named it. Preview commands are on the thread.
+
+### note · external:orchestrator · 2026-12-23T23:04:54.527Z
+integrated: ba8a9ae4 (branch bridle/xhq9)
+
+### note · external:orchestrator · 2026-12-23T23:04:54.750Z
+ticket file moved to docs/tickets/resolved/finale-settled-texts-xhq9.md
