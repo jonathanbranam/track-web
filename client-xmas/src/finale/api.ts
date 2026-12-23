@@ -114,8 +114,8 @@ export interface LogEntry {
 }
 
 export type PlayView = { log?: LogEntry[] } & (
-  | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[] }
-  | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
+  | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean }
+  | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
   )
 
 /** Null when there is no such page: the finale is off, or the caller doesn't play. */
@@ -139,7 +139,8 @@ export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, va
   if (!res.ok && res.status !== 404) throw new Error(`Request failed (${res.status})`)
 }
 
-export async function sendPictureChoice(body: { gameId: number; symbol: string } | { off: true }): Promise<void> {
+/** What the server says when it will not: the TV is busy with a self-test. */
+export async function sendPictureChoice(body: { gameId: number; symbol: string } | { off: true }): Promise<string | undefined> {
   const res = await fetch('/api/xmas/play/picture', {
     method: 'POST',
     credentials: 'include',
@@ -147,6 +148,7 @@ export async function sendPictureChoice(body: { gameId: number; symbol: string }
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(8000),
   })
+  if (res.status === 409) return ((await res.json()) as { error: string }).error
   // 404: gone since the page was shown, which the next poll finds.
   if (!res.ok && res.status !== 404) throw new Error(`Request failed (${res.status})`)
 }

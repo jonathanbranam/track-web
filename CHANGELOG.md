@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Xmas finale (tw-jm9q): the TV stays on the pinball machine, and the phones and the Remote pick what it shows with one "On the TV" control; no system's page comes up by itself, and the 20-second hold is gone. A pick waits for a repair animation or story screen and is refused during a self-test; a repaired system's page is its animation's last frame. No migration or new route.
 - Xmas finale (tw-dta9): the self-test is played out on the TV. The entered presses play on the pinball machine, then NO RESPONSE, or everything lights and the self-test and test pattern follow; the phone waits for the TV. The machine is also held for 20 seconds at the start of the step and after each solve before a lone open system's page comes up. No migration or new route.
 - Xmas finale TV (tw-dta9): "Repair the GIFTNET" is now the pinball machine, with a card and a line for each system, FAULT/OK/NOT OPEN, and parts that change as they are repaired; lamps stay dark until LAMPS is open. No migration or new route.
 - Xmas (tw-g2uu): every typed step that takes an answer now has its own banner box until it is solved, as ordered puzzles do, with a count for more than one. The new-clue box counts clues only. No migration.

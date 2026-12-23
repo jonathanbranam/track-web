@@ -31,7 +31,8 @@ The result picture, under the size rule in [[docs/xmas/finale-pictures]]:
   more than one test mode, the first begun game's counts.
 - With a picture the TV shows the picture alone (`text` is not shown).
 - "Back to the systems" (any phone) or "Stop the test" (Remote) ends it, leaving
-  no picture up. "Run it again" (any phone) starts it over while it is up.
+  no picture up. Picking a view under "On the TV" also ends it, once the result
+  is up; while the self-test plays, a pick is refused. "Run it again" (any phone) starts it over while it is up.
 - Solving a game, starting one, the status board, the finale switch and starting
   everything over also end it. Solving one puzzle of a step does not.
 - `system` is on the systems list as FAULT until the first run.

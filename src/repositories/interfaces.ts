@@ -1550,9 +1550,6 @@ export interface IXmasFinaleRepository {
   setRepairCuts(cuts: Record<string, string>): void
   choosePicture(choice: PictureChoice | null): void
   /** The test mode's last run. Forgotten along with the picture choice: `choosePicture(null)`. */
-  /** When a game last left "getting ready", or null. */
-  stepBegan(gameId: number): string | null
-  setStepBegan(gameId: number): void
   testRun(): TestRun | null
   setTestRun(run: TestRun | null): void
   restoreHigh(): number

@@ -7,7 +7,7 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
-import { hidePicture, picturesOf, reachedPictures, showPicture, shownPicture, tvFreeAt, tvRepairs } from '../utils/xmasPictures'
+import { SELF_TEST_BUSY, hidePicture, picturesOf, reachedPictures, selfTesting, showPicture, shownPicture, tvFreeAt, tvPick, tvRepairs } from '../utils/xmasPictures'
 import { SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, playMs, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
@@ -167,14 +167,14 @@ function testPanel(xmasRepo: IXmasRepository) {
 // The pictures a phone may put on the TV: those reached, and no word of any other.
 function phonePictures(xmasRepo: IXmasRepository) {
   const context = (game: XmasFinaleGame) => playContext(xmasRepo, game)
-  const on = shownPicture(xmasRepo.finale, context)
-  const pictures = reachedPictures(xmasRepo.finale, context).map(({ gameId, symbol, system }) => ({
+  const pictures = reachedPictures(xmasRepo.finale, context).map(({ gameId, symbol, system, shown }) => ({
     gameId,
     symbol,
     ...(system && { system }),
-    shown: on?.gameId === gameId && on.symbol === symbol && !testRun(xmasRepo.finale),
+    shown,
   }))
-  return pictures.length ? { pictures } : {}
+  if (!pictures.length) return {}
+  return { pictures, ...(tvPick(xmasRepo.finale, context).waiting && { tvWaiting: true }) }
 }
 
 // A player hears of the game on the screen only, and only of a playable kind.
@@ -261,6 +261,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
     (c) => {
       const body = c.req.valid('json')
       catchUp(xmasRepo)
+      if (selfTesting(xmasRepo.finale)) return c.json({ error: SELF_TEST_BUSY }, 409)
       if ('off' in body) hidePicture(xmasRepo.finale)
       // The same answer for no picture and for one not reached.
       else if (!showPicture(xmasRepo.finale, (g) => playContext(xmasRepo, g), body)) return c.notFound()

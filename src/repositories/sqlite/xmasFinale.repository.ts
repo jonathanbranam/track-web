@@ -90,20 +90,6 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
       .run({ cuts: JSON.stringify(cuts) })
   }
 
-  stepBegan(gameId: number): string | null {
-    const at = this.db.prepare("SELECT json_extract(data, '$.finaleBegan.\"' || ? || '\"') FROM xmas_settings WHERE id = 1").pluck().get(String(gameId))
-    return (at as string | null | undefined) ?? null
-  }
-
-  setStepBegan(gameId: number): void {
-    this.db
-      .prepare(
-        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleBegan', json_object(@gameId, @at)))
-         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.finaleBegan', json_patch(coalesce(json_extract(data, '$.finaleBegan'), '{}'), json_object(@gameId, @at)))`
-      )
-      .run({ gameId: String(gameId), at: new Date().toISOString() })
-  }
-
   testRun(): TestRun | null {
     const json = this.db.prepare("SELECT json_extract(data, '$.finaleTest') FROM xmas_settings WHERE id = 1").pluck().get() as string | null | undefined
     return json ? (JSON.parse(json) as TestRun) : null

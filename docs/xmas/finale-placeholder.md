@@ -130,9 +130,8 @@ the NFC tags, and your login sessions. The switches were never touched.
 
 The screens name a puzzle by its system and show its symbol beside it.
 
-POWER's picture comes up on the TV by itself when the repairs begin. While LAMPS
-and SOUND are both open, the TV stays on the cards: on a phone, under Pictures,
-press "Show it on the TV" beside LAMPS, and "Back to the systems" to take it off.
+The TV stays on the machine until a page is picked: on a phone or the Remote,
+under "On the TV", press POWER or LAMPS, and "The machine" to go back.
 
 Solving POWER or LAMPS plays its 20-second repair animation on the TV, then the
 story screen; the Remote's "Skip the animation" cuts it short. It plays again

@@ -7,7 +7,7 @@ import './finale.css'
 
 /** `preview`: an admin's tab, which has no TV pass. */
 export const pictureUrl = ({ gameId, symbol, v }: Omit<TvPicture, 'width'>, preview: boolean) =>
-  `/api/xmas/${preview ? `admin/finale/games/${gameId}/puzzles/${symbol}/picture` : `terminal/picture/${gameId}/${symbol}`}?v=${v}`
+  `/api/xmas/${preview ? `admin/finale/games/${gameId}/puzzles/${symbol}/picture` : `terminal/picture/${gameId}/${symbol}`}?v=${v}${preview ? '&page' : ''}`
 
 export default function PictureTv({ picture, preview }: { picture: TvPicture; preview: boolean }) {
   const url = pictureUrl(picture, preview)

@@ -5842,7 +5842,7 @@ paths:
 
   /api/xmas/play/picture:
     post:
-      summary: "Put a reached picture on the TV from a phone, or take it off"
+      summary: "Pick what the TV shows from a phone: a reached picture, or (off) the machine"
       tags: [Xmas]
       security:
         - cookieAuth: []
@@ -5856,7 +5856,8 @@ paths:
                 - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string } } }
                 - { type: object, required: [off], properties: { off: { type: boolean, enum: [true] } } }
       responses:
-        "200": { description: "The player's view (see GET /api/xmas/play; pictures? lists the reached ones as [{ gameId, symbol, shown }])" }
+        "200": { description: "The player's view (see GET /api/xmas/play; pictures? lists the reached ones as [{ gameId, symbol, system?, shown }], shown marking the pick; tvWaiting: true while the pick waits for a repair animation or story screen)" }
+        "409": { description: "A self-test is being played: { error }" }
         "400": { description: Bad body }
         "401": { description: Not logged in }
         "404": { description: "The finale is off, the caller is not a family player, or there is no such reached picture" }
@@ -6245,6 +6246,8 @@ paths:
       security:
         - cookieAuth: []
         - bearerAuth: []
+      parameters:
+        - { name: page, in: query, required: false, schema: { type: string }, description: "Present: as the TV shows it now (a solved puzzle's is its repair animation's last frame)" }
       responses:
         "200": { description: "The file" }
         "404": { description: "No picture" }
@@ -6352,7 +6355,7 @@ paths:
         "409": { description: "Finale off, or no test mode reached" }
   /api/xmas/admin/finale/picture:
     post:
-      summary: "Put a reached picture on the TV, or take it off"
+      summary: "Pick what the TV shows: a reached picture, or (off) the machine"
       tags: [Xmas]
       security:
         - cookieAuth: []
@@ -6366,8 +6369,8 @@ paths:
                 - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string } } }
                 - { type: object, required: [off], properties: { off: { type: boolean, enum: [true] } } }
       responses:
-        "200": { description: "The Remote's view" }
-        "409": { description: "Finale off, no picture, or not reached" }
+        "200": { description: "The Remote's view (pictures[].shown marks the pick; tvWaiting while it waits)" }
+        "409": { description: "Finale off, no picture, not reached, or a self-test being played" }
   /api/xmas/admin/finale/repair/skip:
     post:
       summary: "Cut short the repair animation the TV is playing; its story screen follows"

@@ -12,7 +12,7 @@ import { SqliteUserRepository } from '../repositories/sqlite/user.repository'
 import { createXmasRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
 import { tvFinale } from './xmasFinalePlay'
-import { MACHINE_HOLD_MS, REPAIR_MS, STORY_MS } from '../utils/xmasPictures'
+import { REPAIR_MS, SELF_TEST_BUSY, STORY_MS } from '../utils/xmasPictures'
 import { NO_RESPONSE_MS, SELF_TEST_MS, playMs } from '../utils/xmasTestMode'
 import { createAuthMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
@@ -107,7 +107,7 @@ describe("the finale's repair animations", () => {
     return { id, sequence }
   }
   const press = (pressed: string[]) => json('POST', '/api/xmas/play/test', { pressed }, sam)
-  const past = () => later(REPAIR_MS + STORY_MS + MACHINE_HOLD_MS)
+  const past = () => later(REPAIR_MS + STORY_MS + 5_000)
 
   it('shows the picture and then the repair animation of every symbol', async () => {
     const { id, sequence } = await everySymbol()
@@ -130,8 +130,10 @@ describe("the finale's repair animations", () => {
     const { sequence } = await everySymbol()
     for (const symbol of ['star', 'bell', 'candle', 'tree']) await answer(`${symbol}:${symbol}`)
     // Four animations and story screens, one after the other.
-    later(4 * (REPAIR_MS + STORY_MS) + MACHINE_HOLD_MS)
-    // The only one open: its picture is up by itself.
+    later(4 * (REPAIR_MS + STORY_MS) + 5_000)
+    // The only one open, and still the machine until it is picked.
+    expect(tv().screen).toBe('game')
+    await send('POST', `${ADMIN}/picture`, { gameId: repo.finale.listGames()[0].id, symbol: 'stocking' })
     expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'stocking' } })
     await press(['right'])
     expect(tv()).toMatchObject({ screen: 'test', phase: 'playing' })
@@ -192,7 +194,10 @@ describe("the finale's repair animations", () => {
     expect(tv()).toMatchObject({ screen: 'game', repairs: [{ symbol: 'bell' }] })
   })
 
-  it('holds the next picture until the animations and story screens are over', async () => {
+  const show = (body: object) => send('POST', '/api/xmas/play/picture', body, sam)
+  const listed = async () => (await json('GET', '/api/xmas/play', undefined, sam)) as any
+
+  it('takes a pick made during an animation or story screen only once they are over', async () => {
     const id = await room()
     await upload(id, 'candle', 'picture')
     await start(id)
@@ -201,10 +206,58 @@ describe("the finale's repair animations", () => {
     await answer('bell:cake')
     // Oldest first: the TV plays them in this order.
     expect(tv().repairs.map((r: any) => r.symbol)).toEqual(['star', 'bell'])
-    later(2 * (REPAIR_MS + STORY_MS) - 2000 + MACHINE_HOLD_MS - 1)
+    expect((await show({ gameId: id, symbol: 'candle' })).status).toBe(200)
     expect(tv().screen).toBe('game')
-    later(1)
-    expect(tv().screen).toBe('picture')
+    expect(await listed()).toMatchObject({ tvWaiting: true, pictures: [{ symbol: 'candle', shown: true }] })
+    expect((await json('GET', ADMIN)).tvWaiting).toBe(true)
+    later(2 * (REPAIR_MS + STORY_MS) - 2000)
+    expect(tv().screen).toBe('game')
+    later(3000)
+    expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'candle' } })
+    expect(await listed()).not.toHaveProperty('tvWaiting')
+  })
+
+  it("shows a repaired system's page as the last frame of its animation", async () => {
+    const id = await room()
+    await upload(id, 'star', 'picture')
+    await start(id)
+    const terminal = await pass()
+    const served = async () => (await send('GET', `/api/xmas/terminal/picture/${id}/star`, undefined, terminal)).text()
+    await show({ gameId: id, symbol: 'star' })
+    const broken = tv().picture.v
+    expect(await served()).toBe(svg('star-picture'))
+    later(1000)
+    await answer('star:pie')
+    later(REPAIR_MS + STORY_MS + 5_000)
+    await show({ gameId: id, symbol: 'star' })
+    expect(tv().picture.v).not.toBe(broken)
+    expect(await served()).toContain('<title>star-repair</title><style>*,*::before,*::after{animation-delay:-20s!important}</style></svg>')
+    expect(await (await send('GET', `${GAMES}/${id}/puzzles/star/picture?page`)).text()).toContain('star-repair')
+    // The uploaded file is untouched.
+    expect(await (await send('GET', `${GAMES}/${id}/puzzles/star/picture`)).text()).toBe(svg('star-picture'))
+  })
+
+  it('lets a self-test play out, and keeps its result up until another view is picked', async () => {
+    const { id, sequence } = await everySymbol()
+    await answer('star:star')
+    past()
+    await press(sequence)
+    for (const wait of [0, playMs(sequence as ['left'])]) {
+      later(wait)
+      for (const body of [{ off: true }, { gameId: id, symbol: 'bell' }]) {
+        const refused = await show(body)
+        expect(refused.status).toBe(409)
+        expect(await refused.json()).toEqual({ error: SELF_TEST_BUSY })
+        expect((await send('POST', `${ADMIN}/picture`, body)).status).toBe(409)
+      }
+      expect(tv().screen).toBe('test')
+    }
+    later(SELF_TEST_MS + 120_000)
+    expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'test-mode' } })
+    expect((await listed()).pictures.some((p: any) => p.shown)).toBe(false)
+    // "The machine" takes it down.
+    expect((await show({ off: true })).status).toBe(200)
+    expect(tv().screen).toBe('game')
   })
 
   it('leaves a puzzle without one as it was, bar the story screen', async () => {
@@ -231,7 +284,8 @@ describe("the finale's repair animations", () => {
     expect(tv().repairs[0].cut).toBe(true)
     // Its story screen, then the hold, from the cut.
     await answer('star:pie')
-    later(STORY_MS + REPAIR_MS + STORY_MS + MACHINE_HOLD_MS)
+    later(STORY_MS + REPAIR_MS + STORY_MS + 5_000)
+    await send('POST', `${ADMIN}/picture`, { gameId: id, symbol: 'candle' })
     expect(tv().screen).toBe('picture')
   })
 

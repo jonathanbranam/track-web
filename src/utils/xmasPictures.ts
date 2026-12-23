@@ -16,8 +16,6 @@ export const PICTURE_TYPES = ['image/png', 'image/svg+xml'] as const
 export const PICTURE_MAX_BYTES = 1024 * 1024
 /** How long the puzzle screen keeps the TV after a solve, before a picture comes up by itself. */
 export const PICTURE_HOLD_MS = 8_000
-/** Longer on a step shown as the pinball machine, and at its start too: how long the machine is seen first. */
-export const MACHINE_HOLD_MS = 20_000
 /** How long the TV keeps a repair animation up (client-xmas/src/finale/show.ts). */
 export const REPAIR_MS = 20_000
 /** And a story screen (StoryBeat). */
@@ -35,7 +33,7 @@ export interface Picture {
   v: string
 }
 
-/** What the Remote chose last: a picture, or (null) the puzzle screen. */
+/** What was picked last, on a phone or the Remote: a picture, or (null) the machine. */
 export interface PictureChoice {
   picture: { gameId: number; symbol: string } | null
   at: string
@@ -160,39 +158,75 @@ export function playingRepair(finale: IXmasFinaleRepository, context: (game: Xma
   return found ? { gameId: found.gameId, symbol: found.symbol, ...(found.system && { system: found.system }) } : null
 }
 
+/** The file held at its last frame: a repair animation as the page of what it repaired. */
+function heldAtEnd(repair: Picture): Picture {
+  const svg = Buffer.from(repair.data, 'base64').toString('utf8')
+  const end = svg.lastIndexOf('</svg>')
+  // Every animation starts as long ago as the TV would have played it.
+  const style = `<style>*,*::before,*::after{animation-delay:-${REPAIR_MS / 1000}s!important}</style>`
+  const held = end < 0 ? svg : svg.slice(0, end) + style + svg.slice(end)
+  return { ...repair, data: Buffer.from(held).toString('base64'), v: `${repair.v}-end` }
+}
+
 /**
- * The picture the TV is to show now, or null. The Remote's choice stands until
- * something is solved or the screen moves on. Otherwise the game on the screen
- * shows the picture of its puzzle that is open and unsolved, if only one is.
+ * What a puzzle's page is now: its picture, or, once it is solved and has a
+ * repair animation in SVG, the last frame of that.
  */
-export function shownPicture(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+export function pageOf(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string): Picture | undefined {
+  const picture = picturesOf(game)[symbol] as Picture | undefined
+  if (!picture || symbol === TEST_PICTURE) return picture
+  const repair = solvedRepair(finale, context, game, symbol)
+  return repair?.type === 'image/svg+xml' ? heldAtEnd(repair) : picture
+}
+
+/**
+ * The picture picked for the TV, and the one it is to show now, or null for
+ * each. A pick stands until something is solved or the screen moves on; made
+ * during a repair animation or a story screen, it is `waiting` until that is
+ * over. With no pick a step whose puzzles all name a system is the machine;
+ * any other shows the picture of its puzzle that is open and unsolved, if only
+ * one is.
+ */
+export function tvPick(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+  const nothing = { picked: null, picture: null, waiting: false }
   const screen = finaleScreen(finale)
-  if (screen.screen === 'off') return null
+  if (screen.screen === 'off') return nothing
   const current = screen.screen === 'game' && screen.game.kind === 'puzzle' && !gettingReady(screen.game) ? screen.game : null
   const puzzles = current ? puzzleState(context(current)).puzzles : []
   const solvedAt = [current?.run?.finishedAt, ...puzzles.map((p) => p.solvedAt)].reduce<string>((last, at) => (at && at > last ? at : last), '')
 
   const found = (game: XmasFinaleGame | null, symbol: string) => {
-    const picture = game && picturesOf(game)[symbol]
-    return picture && pictureReached(context, game, symbol) ? { gameId: game.id, symbol, width: picture.width, v: picture.v } : null
+    if (!game || !pictureReached(context, game, symbol)) return null
+    const page = pageOf(finale, context, game, symbol)
+    return page ? { gameId: game.id, symbol, width: page.width, v: page.v } : null
   }
 
   const choice = finale.pictureChoice()
   if (choice && choice.at >= solvedAt) {
-    return choice.picture ? found(finale.getGame(choice.picture.gameId), choice.picture.symbol) : null
+    const picked = choice.picture && found(finale.getGame(choice.picture.gameId), choice.picture.symbol)
+    if (!picked) return nothing
+    const waiting = tvFreeAt(finale, context) > Date.now()
+    return { picked, picture: waiting ? null : picked, waiting }
   }
-  if (current?.run?.status !== 'running') return null
-  // Held until the repair animations and story screens are over. A step of the
-  // machine's systems holds the machine, from its start and after each solve.
-  const machine = puzzles.every((p) => p.puzzle.system)
-  // It began when getting ready ended, if it had that; a start over forgets it.
-  const began = [current.run.startedAt, finale.stepBegan(current.id)].reduce<string>((last, at) => (at && at > last ? at : last), '')
-  const since = machine && began > solvedAt ? began : solvedAt
-  const shown = since ? Math.max(Date.parse(since), ...solveShows(finale, context, current).map((s) => s.end)) : 0
-  if (since && Date.now() < shown + (machine ? MACHINE_HOLD_MS : PICTURE_HOLD_MS)) return null
+  if (current?.run?.status !== 'running' || puzzles.every((p) => p.puzzle.system)) return nothing
+  // Held until the repair animations and story screens are over.
+  const shown = solvedAt ? Math.max(Date.parse(solvedAt), ...solveShows(finale, context, current).map((s) => s.end)) : 0
+  if (solvedAt && Date.now() < shown + PICTURE_HOLD_MS) return nothing
   // By itself only when there is nothing else to work on.
   const open = puzzles.filter((p) => !p.solved && !p.waiting.length)
-  return open.length === 1 ? found(current, open[0].symbol) : null
+  const picture = open.length === 1 ? found(current, open[0].symbol) : null
+  return { picked: picture, picture, waiting: false }
+}
+
+export const shownPicture = (finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) => tvPick(finale, context).picture
+
+/** What a pick is told while a self-test has the TV: it is not cut off. */
+export const SELF_TEST_BUSY = 'The TV is busy with the self-test. Try again in a moment.'
+
+/** Entered and not yet at its result. A result itself makes way for a pick. */
+export function selfTesting(finale: IXmasFinaleRepository) {
+  const run = testRun(finale)
+  return !!run && run.phase !== 'result'
 }
 
 /** Puts a picture reached on the TV. False when there is no such picture, or it is not reached. */
@@ -204,16 +238,25 @@ export function showPicture(finale: IXmasFinaleRepository, context: (game: XmasF
   return true
 }
 
-/** Takes whatever picture is up off the TV, until something is solved. */
-export const hidePicture = (finale: IXmasFinaleRepository) => finale.choosePicture({ picture: null, at: new Date().toISOString() })
+/** Picks the machine: whatever picture or test result is up comes off the TV. */
+export function hidePicture(finale: IXmasFinaleRepository) {
+  finale.setTestRun(null)
+  finale.choosePicture({ picture: null, at: new Date().toISOString() })
+}
 
-/** For the Remote and the phones: every picture reached, in the games' order. */
+/**
+ * For the Remote and the phones: every picture reached, in the games' order,
+ * the picked one marked (none while a test has the TV).
+ */
 export function reachedPictures(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+  const run = testRun(finale)
+  const picked = run && !run.wrong ? null : tvPick(finale, context).picked
   return finale.listGames().flatMap((game) =>
-    Object.entries(picturesOf(game)).flatMap(([symbol, picture]) => {
+    Object.keys(picturesOf(game)).flatMap((symbol) => {
       if (!pictureReached(context, game, symbol)) return []
       const system = (game.settings as unknown as { puzzles: Puzzle[] }).puzzles.find((p) => p.symbol === symbol)?.system
-      return [{ gameId: game.id, title: game.title, symbol, ...(system && { system }), v: picture.v }]
+      const shown = picked?.gameId === game.id && picked.symbol === symbol
+      return [{ gameId: game.id, title: game.title, symbol, ...(system && { system }), v: pageOf(finale, context, game, symbol)!.v, shown }]
     })
   )
 }

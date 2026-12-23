@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { usePolled } from '../player/poll'
-import { pictureUrl } from './PictureTv'
+import { OnTv } from './OnTv'
 import { remoteRequest, type RemoteGame, type RemoteView, type Status } from './remoteApi'
 import { SymbolArt, puzzleName } from './symbols'
 
@@ -254,43 +254,6 @@ function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
   )
 }
 
-// Every picture reached, to bring back to the TV.
-function Pictures({ pictures, shown, show, disabled }: {
-  pictures: RemoteView['pictures']
-  shown: RemoteView['picture']
-  show: (body: { gameId: number; symbol: string } | { off: true }) => void
-  disabled: boolean
-}) {
-  return (
-    <section aria-label="Pictures" className="flex flex-col gap-2 rounded-lg border border-gray-600 p-3">
-      <h2 className="font-semibold">Pictures</h2>
-      <ul className="flex flex-col gap-2">
-        {pictures.map((p) => {
-          const on = shown?.gameId === p.gameId && shown.symbol === p.symbol
-          const name = `${puzzleName(p)}, ${p.title}`
-          return (
-            <li key={`${p.gameId}:${p.symbol}`} className="flex items-center gap-3">
-              <img src={pictureUrl(p, true)} alt="" className="h-12 w-20 shrink-0 rounded border border-gray-600 bg-black object-contain" />
-              <span className="min-w-0 flex-1 break-words">
-                {name}
-                {on && <span className="block text-sm text-green-400">On the TV now</span>}
-              </span>
-              <button type="button" className={`${MAIN} shrink-0`} aria-label={`Show the picture for ${name}`} disabled={disabled || on} onClick={() => show({ gameId: p.gameId, symbol: p.symbol })}>
-                Show
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      {shown && (
-        <button type="button" className={`${PLAIN} py-3`} disabled={disabled} onClick={() => show({ off: true })}>
-          Take the picture off the TV
-        </button>
-      )}
-    </section>
-  )
-}
-
 const load = async () => {
   const [view, pass] = await Promise.all([
     remoteRequest<RemoteView>('/finale'),
@@ -452,7 +415,7 @@ export default function RemotePage() {
       )}
 
       {on && view.pictures.length > 0 && (
-        <Pictures pictures={view.pictures} shown={view.picture} disabled={off} show={(body) => run('/finale/picture', 'POST', body)} />
+        <OnTv pictures={view.pictures} testUp={view.test?.up} waiting={view.tvWaiting} disabled={off} pick={(body) => run('/finale/picture', 'POST', body)} />
       )}
 
       {on && current && (

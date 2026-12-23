@@ -25,6 +25,10 @@ import {
   reachedPictures,
   showPicture,
   shownPicture,
+  SELF_TEST_BUSY,
+  pageOf,
+  selfTesting,
+  tvPick,
   withoutPictures,
   type Picture,
 } from '../utils/xmasPictures'
@@ -162,7 +166,6 @@ export function readiness(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
 
 /** Ends the getting-ready screen: the game's first step, and its clock. */
 export function begin(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
-  xmasRepo.finale.setStepBegan(game.id)
   xmasRepo.finale.setStep(game.id, 0, deadline(playContext(xmasRepo, { ...game, run: null }), 0))
 }
 
@@ -271,6 +274,8 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     test: testRemote(),
     /** The picture on the TV. */
     picture: shownPicture(finale, contextOf),
+    /** A pick waits for a repair animation or story screen. */
+    tvWaiting: tvPick(finale, contextOf).waiting,
     /** The repair animation the TV is playing. */
     repair: playingRepair(finale, contextOf),
     restorePercent: restoreProgress(xmasRepo),
@@ -443,7 +448,9 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   router.on('GET', PICTURES, (c) => {
     const at = pictureAt(c)
     if (at.error) return at.error
-    return at.picture ? sendPicture(c, at.picture) : c.json({ error: 'No picture' }, 404)
+    // `page`: as the TV has it now, which for a solved puzzle is its repaired one.
+    const shown = at.picture && at.field === 'pictures' && c.req.query('page') !== undefined ? pageOf(finale, contextOf, at.game, at.symbol) : at.picture
+    return shown ? sendPicture(c, shown) : c.json({ error: 'No picture' }, 404)
   })
 
   router.on('DELETE', PICTURES, (c) => {
@@ -453,11 +460,12 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     return c.json(savePictures(at.game, at.field, rest))
   })
 
-  // `off` puts the puzzle screen back. Sent twice, the same.
+  // `off` picks the machine. Sent twice, the same.
   router.post('/admin/finale/picture', validate(showSchema), (c) =>
     whenOn(c, () => {
       const body = c.req.valid('json')
       catchUp(xmasRepo)
+      if (selfTesting(finale)) return SELF_TEST_BUSY
       if ('off' in body) return hidePicture(finale)
       if (!showPicture(finale, contextOf, body)) return 'No picture to show has been reached there'
     })

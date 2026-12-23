@@ -1847,18 +1847,31 @@ A picture is reached once its game has begun and its puzzle is not waiting on
 others. The TV pass SHALL be served it only while the finale is on and the
 picture is reached, checked on every request; players SHALL never be served one.
 
-While the puzzle step is on the TV and only one of its puzzles is open and
-unsolved, that puzzle's picture SHALL be shown, from 8 seconds after any solve
-and after the repair animations and story screens of what was solved;
-with several open the TV stays on the puzzle cards. A step whose puzzles all
-name a system (the machine screen) SHALL instead hold the machine for 20 seconds,
-at its start (from when getting ready ends) and after each solve once those are
-over, before the picture comes up. A picture picked by hand SHALL show at once. The Remote SHALL be
-able to show any reached picture, or take the picture off, and so SHALL any
-family player from `/play` ("Show it on the TV", "Back to the systems"); the
-choice lasts until something is solved or the screen moves on. A player SHALL be
-told of reached pictures only, and a request for any other SHALL be refused as
-for one that does not exist. A shown picture SHALL be the only
+During a puzzle step whose puzzles all name a system (the machine screen), no
+picture SHALL come up by itself: the TV SHALL show the machine from the start
+and again after every solve, until one is picked. During any other puzzle step,
+while only one of its puzzles is open and unsolved, that puzzle's picture SHALL
+be shown, from 8 seconds after any solve and after the repair animations and
+story screens of what was solved; with several open the TV stays on the puzzle
+cards.
+
+`/play` and the Remote SHALL each have one control, "On the TV": "The machine"
+first, then a button per reached picture with its symbol and name, the one
+picked marked (none while a test result has the TV). `/play` SHALL have it near
+the top, by the answer box. It SHALL hold nothing of a puzzle not reached, and a
+request for one SHALL be refused. A pick SHALL stand until another is made,
+something is solved or the screen moves on, and all phones and the Remote SHALL
+show it. A pick made during a repair animation or story screen SHALL take effect
+once that is over, and the control SHALL say so. While a self-test is being
+played (until its result) a pick SHALL be refused with a short message. A test
+result SHALL stay up until another view is picked or its time is up.
+
+A solved puzzle with a repair animation in SVG SHALL have as its picture the
+last frame of that animation, at the animation's width; before that it SHALL NOT
+be served.
+
+A player SHALL be told of reached pictures only, and a request for any other
+SHALL be refused as for one that does not exist. A shown picture SHALL be the only
 thing on the TV, centred, `width` percent of the screen's width (less only where
 its height would not fit), never cropped or stretched. A replaced picture SHALL
 show on an open TV without a reload.
@@ -1870,7 +1883,7 @@ show on an open TV without a reload.
 
 #### Scenario: Brought back
 
-- **WHEN** a picture's puzzle is solved and the Remote shows its picture again
+- **WHEN** a picture's puzzle is solved and the Remote picks it again
 - **THEN** the TV shows it alone at its set width
 
 ### Requirement: Finale repair animations

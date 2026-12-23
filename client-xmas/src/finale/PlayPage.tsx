@@ -4,9 +4,9 @@ import CodeForm from '../player/CodeForm'
 import { usePolled } from '../player/poll'
 import { getPlay, sendAction, type PlayView } from './api'
 import { OverPhone, type OverData } from './GameOver'
+import { PhoneOnTv } from './OnTv'
 import { ReadyPhone } from './GetReady'
 import { KIND_VIEWS } from './kinds'
-import PhonePictures from './PhonePictures'
 import RestoreBar from './RestoreBar'
 import StoryLog from './StoryLog'
 import ServicePanel from './ServicePanel'
@@ -51,6 +51,8 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   }
 
   const Game = data.screen === 'game' ? KIND_VIEWS[data.kind]?.Phone : undefined
+  // Near the top, by the answer box.
+  const onTv = data.pictures && <PhoneOnTv pictures={data.pictures} testUp={data.test?.up} waiting={data.tvWaiting} changed={() => setRound((n) => n + 1)} />
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
       <RestoreBar percent={data.restore.percent} band={data.restore.band} />
@@ -62,6 +64,7 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
       {data.screen === 'game' && Game ? (
         <>
           <h1 className="text-2xl font-bold">{data.title}</h1>
+          {onTv}
           {data.over ? (
             <OverPhone data={data.data as OverData} />
           ) : data.ready ? (
@@ -71,10 +74,12 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
           )}
         </>
       ) : (
-        <p className="py-12 text-2xl font-bold">Look at the TV.</p>
+        <>
+          {onTv}
+          <p className="py-12 text-2xl font-bold">Look at the TV.</p>
+        </>
       )}
       {data.test && <ServicePanel test={data.test} changed={() => setRound((n) => n + 1)} />}
-      {data.pictures && <PhonePictures pictures={data.pictures} changed={() => setRound((n) => n + 1)} />}
       {/* What each repaired system gave is in the log below, once. */}
       {data.restore.systems && <Systems rows={data.restore.systems.map((r) => ({ ...r, gives: null }))} />}
       {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
