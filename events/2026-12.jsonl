@@ -846,3 +846,4 @@
 {"actor":"human","at":"2026-12-23T13:31:09.096Z","from":"","task":"tw-92ma","to":"pending"}
 {"actor":"external:aide","at":"2026-12-23T13:31:13.194492Z","from":"pending","task":"tw-92ma","to":"open"}
 {"actor":"agent:manager-45","at":"2026-12-23T13:37:12.428661Z","from":"open","task":"tw-92ma","to":"planned"}
+{"actor":"agent:tv-debug","at":"2026-12-23T13:43:59.521571Z","from":"claimed","task":"tw-92ma","to":"built"}
