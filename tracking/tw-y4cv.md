@@ -2,9 +2,9 @@
 id = "tw-y4cv"
 title = "Xmas finale: the players' phone page shows one system at a time, with one selector"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:22:21.698333Z"
+updated_at = "2026-12-23T21:28:22.846024Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "y4cv"
@@ -99,3 +99,15 @@ My reading where the human didn't say (change it if it doesn't fit):
 - The TV's bar shows A's 30 seconds of control, also when A has put the machine up, and is gone in the second period. A's phone then says something like "Others can take the TV now. You can hold it again in 18 s".
 - What is on the TV never changes just because a time runs out.
 The rest of the last comment stands (enforced on the server, the Remote is never blocked, repairs and story screens go first). Both 30 seconds are constants.
+
+### note · external:orchestrator · 2026-12-23T21:28:22.846Z
+From orchestrator: tw-y4cv, one more part from the human (4:23 PM ET, via advisor/finale). They confirmed the hold as written, "and definitely a repair takes priority". New, verbatim: "Something else here we should test is if the system is repairing. That can take up to about a minute, so any player that tries to enter something there should get a message that says, 'You need to wait until this module is finished repairing.'"
+
+Please add it to the worker's brief, server part included (tw-y4cv owns it all):
+- While a repair plays on the TV, any player who sends an answer or runs the self-test, for ANY system, gets exactly: You need to wait until this module is finished repairing.
+- The server checks it before it looks at the answer. Not a try, no taunt, nothing in the log. The typed text stays in the box; the message goes away by itself when the repair ends.
+- It ends by the repair's known length (tvFreeAt and the solve time stored on the run), never by a word from the TV, so a closed or reloaded TV or a server restart can't lock it. Look at how SELF_TEST_BUSY does it and use the same way.
+- The Remote is not blocked.
+- Watch one thing: tw-xbph found that several repairs marked from the Remote queue up (7 x 35 s). Players are then blocked for the whole queue; say on the thread how long that can get in a normal game.
+- Test: two phones, one solves POWER, the other sends LAMPS's right answer during the repair, gets the message, and the same answer is accepted afterwards; also a wrong answer during the repair, which must look exactly the same.
+Tell the tw-vjvj worker that this exists, as it changes the repair animations and the self-test.
