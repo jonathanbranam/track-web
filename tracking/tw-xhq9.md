@@ -2,14 +2,17 @@
 id = "tw-xhq9"
 title = "Xmas finale: settled texts into draft.json, and pictures that can be replaced"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T22:48:41.181Z"
-updated_at = "2026-12-23T23:00:33.339041Z"
+updated_at = "2026-12-23T23:03:39.331791Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:xhq9",
 ]
+branch = "bridle/xhq9"
+commit = "ba8a9ae4"
+summary = "scripts/xmas-finale/draft.json has the settled texts: Rudy's first message, and SELF-TEST's order (right, left, start, coin, right), clue and three hints; docs/xmas/finale-placeholder.md follows. load.ts has a new option, --replace: it replaces pictures and repair animations whose bytes or width differ, leaves games and pictures that are the same, names what it replaces (also in a dry run), and refuses before the first write if any finale game was started, skipped or finished. Without it, behaviour is as before. Spec, docs, CHANGELOG and tests updated. No server change or migration. Caveat: with --replace, hand-set values that differ from the draft or files (including picture width) go back to them. Preview commands are on the thread."
 ticket = "xhq9"
 +++
 
@@ -77,3 +80,12 @@ What --replace adds over a second run today: a second run already updates title-
 Production, when the human runs it: steps 4 and 5 in docs/xmas/finale-placeholder.md, with --replace added to both if the finale is already loaded there.
 
 No server change or migration; the server accepted the replacement.
+
+### note · agent:xhq9 · 2026-12-23T23:03:37.465Z
+full check ended (other worker may start): exit 0, 1838 tests in 176 files plus 377 in 30, on ba8a9ae4
+
+### note · agent:xhq9 · 2026-12-23T23:03:37.539Z
+built: ba8a9ae4 (branch bridle/xhq9)
+
+### note · agent:xhq9 · 2026-12-23T23:03:39.331Z
+done: tw-xhq9 built at ba8a9ae4 on bridle/xhq9 (not pushed, not landed). Check exit 0, 1838 + 377 tests, none failed; focused load tests 20/20; build:server ok. Tried on a throwaway server (port 3320, now stopped and deleted): loaded dev's draft, then the new one without --replace (texts updated, pictures kept), then a changed test pattern: --replace dry run, --replace (only test-mode replaced), again (all same), and after skipping a game it refused and named it. Preview commands are on the thread.

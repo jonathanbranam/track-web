@@ -901,3 +901,4 @@
 {"actor":"external:orchestrator","at":"2026-12-23T22:51:05.333274Z","from":"pending","task":"tw-xhq9","to":"open"}
 {"actor":"agent:manager-48","at":"2026-12-23T22:52:52.231362Z","from":"open","task":"tw-rfw7","to":"planned"}
 {"actor":"agent:manager-48","at":"2026-12-23T22:57:04.645450Z","from":"open","task":"tw-xhq9","to":"planned"}
+{"actor":"agent:xhq9","at":"2026-12-23T23:03:37.539824Z","from":"claimed","task":"tw-xhq9","to":"built"}
