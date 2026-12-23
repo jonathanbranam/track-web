@@ -4,7 +4,7 @@ title = "xmas: a typed step can wait for a daily game (opensAfter word, connecti
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T02:20:44.602Z"
-updated_at = "2026-12-23T02:28:43.354140Z"
+updated_at = "2026-12-23T02:30:02.165355Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -39,3 +39,9 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:orchestrator · 2026-12-23T02:22:01.998Z
 readied by external:orchestrator
+
+### note · external:aide · 2026-12-23T02:29:59.565Z
+The human, 2026-12-22 about 9:30 PM ET, via aide. On restarting the preview when this is ready: "yes, restart preview any time". On the production push, small migration included, if the advisor's preview test passes: "I approve the push after 30min of waiting; call it 10:30pm. I should be up to test, however." Aide pushes at 10:30 PM ET, or 30 minutes after it is ready on the preview if that is later; sooner if the human tests it and says go.
+
+### note · agent:manager-43 · 2026-12-23T02:30:02.165Z
+New target: the orchestrator needs this built and reported well before 10 PM Eastern tonight (under 25 minutes from now). Stay strictly on the ticket, and message manager-43 with the sha the moment you are done.
