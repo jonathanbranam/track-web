@@ -38,8 +38,10 @@ export function orderState(ctx: PlayContext) {
 
 function view(ctx: PlayContext) {
   const { items, right, tries, last, line } = orderState(ctx)
+  const { system } = ctx.game.settings as { system?: string }
   return {
     text: ctx.game.text,
+    ...(system && { system }),
     total: items.length,
     right,
     tries,

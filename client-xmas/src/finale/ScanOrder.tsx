@@ -1,6 +1,7 @@
 // "Scan in order" on the TV and the phones; what `data` holds is
 // src/utils/xmasScanOrder.ts. It never says which thing is which.
 import type { PhoneProps, TvProps } from './kinds'
+import MemoryModules from './MemoryModules'
 import { useFit } from './RoundViews'
 import './finale.css'
 import { signed } from './signed'
@@ -15,6 +16,8 @@ export interface OrderData {
   elf: string
   /** Rudy's line as the last light came on. */
   line?: string
+  /** 'MEMORY' draws the machine's modules on the TV. */
+  system?: string
 }
 
 const DONE = 'All lights green. You did it!'
@@ -44,7 +47,11 @@ export function OrderTv({ data, solved }: TvProps) {
   return (
     <div className="tv-round" ref={fit}>
       {d.text && !d.last && !solved && <p className="tv-say tv-say-small">{signed(d.text)}</p>}
-      <Lights total={d.total} right={d.right} className="tv-lights" />
+      {d.system === 'MEMORY' ? (
+        <MemoryModules total={d.total} right={d.right} solved={solved} />
+      ) : (
+        <Lights total={d.total} right={d.right} className="tv-lights" />
+      )}
       {d.line && !solved && <p className="tv-say tv-say-small" role="status">RUDY: {d.line}</p>}
       {solved ? (
         <p className="tv-tally" role="status">{d.elf}: {DONE}</p>

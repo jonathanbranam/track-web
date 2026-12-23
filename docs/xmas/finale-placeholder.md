@@ -17,14 +17,26 @@ preview or a throwaway instance only. The human alone loads production, with
   new game and leaves the old one.
 - It adds six clue tags for the memory modules the first time and keeps them.
   It prints their addresses.
-- It adds plain stand-in pictures (score display, lamp board, test pattern) only
-  where there is none. It never overwrites a picture. The real ones are committed
-  beside the script: give them with the picture options ([Production](#production)),
-  or `PUT` them over the stand-ins.
-- It adds the repair animations of POWER and LAMPS (`tv-power-fixed.svg`,
-  `tv-lamps-fixed.svg`, committed beside it) where a puzzle has none, on any
-  server, and never replaces one. `--power-repair FILE` and `--lamps-repair FILE`
-  give others.
+- It adds each puzzle's picture and repair animation, and the test pattern, only
+  where there is none, on any server. It never replaces one. They are the files
+  committed beside the script, named by the puzzle's system
+  (`scripts/xmas-finale/`):
+
+  | System (symbol) | Picture | Repair animation |
+  |---|---|---|
+  | POWER (star) | `tv-power.svg` | `tv-power-fixed.svg` |
+  | LAMPS (bell) | `tv-lamps.svg` | `tv-lamps-fixed.svg` |
+  | SOUND (candle) | `tv-sound.svg` | `tv-sound-fixed.svg` |
+  | WIRING (tree) | `tv-wiring.svg` | `tv-wiring-fixed.svg` |
+  | SELF-TEST (stocking) | `tv-selftest.svg` | none, on purpose |
+  | DISPLAY (snowflake) | `tv-display.svg` | `tv-display-fixed.svg` |
+  | MECHANICAL (holly) | `tv-mechanical.svg` | `tv-mechanical-fixed.svg` |
+  | test mode | `tv-pattern.svg` | |
+
+  A missing file is reported ("... missing: stocking (no tv-selftest-fixed.svg
+  beside the script)") and the rest is loaded. All are used at width 100.
+  `--power-picture`, `--lamps-picture` and `--test-picture` (each with its
+  `-width`), `--power-repair` and `--lamps-repair` give other files.
 - It refuses while one of its puzzle or scan games is running: press "Start
   everything over" first.
 - It touches no other game, no player and neither switch. New games go to the
@@ -38,13 +50,9 @@ preview or a throwaway instance only. The human alone loads production, with
 Run by the human only, from the repo root on your own machine, with the code
 already pushed and deployed. Without `--production` the script refuses
 `*.branam.us`; with it, it refuses any other server, and writes nothing unless
-`--write` is given. It never puts a stand-in picture on production.
-
-The three real pictures are committed beside the script (`tv-power.svg`, the
-POWER score display; `tv-lamps.svg`, the LAMPS board; `tv-pattern.svg`, the test
-pattern) and are used at width 100, so there is no file to restore or name.
-`--power-picture FILE --power-width N`, `--lamps-picture FILE --lamps-width N` and
-`--test-picture FILE --test-width N` override them.
+`--write` is given. The pictures and repair animations are those of
+[the table above](#load-it-or-load-it-again), so there is no file to restore or
+name.
 
 1. Back up production: Admin app (`admin.branam.us`) > Backups > run a timestamped
    backup.
@@ -68,7 +76,8 @@ pattern) and are used at width 100, so there is no file to restore or name.
        TAGS=aaaa,bbbb,cccc,dddd,eeee,ffff
        npx tsx scripts/xmas-finale/load.ts --production --api https://xmas.branam.us --tags $TAGS
 
-   It should say it would add five games and three pictures, list your tags beside
+   It should say it would add five games, eight pictures and six repair
+   animations (SELF-TEST's is missing on purpose), list your tags beside
    the right modules, and report both switches off. If it refuses a tag, write
    another one for that module (step 2) and run this again.
 5. Write: the same command with `--write` added.
