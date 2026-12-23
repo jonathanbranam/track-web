@@ -4,7 +4,7 @@ title = """Xmas: solving a puzzle shows its present at once, with an "I've opene
 kind = "fix"
 state = "built"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T17:58:21.543943Z"
+updated_at = "2026-12-23T18:00:42.115931Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -53,3 +53,14 @@ Throwaway instance (3177/6177, stopped), phone+desktop shots in screenshots/tw-j
 6. No present (pat-p5-solved-no-present, pat-p6-solved-no-present): Congratulations + ELF line, no mention of a present.
 Server tests cover solved-before, 404 unsolved/other player, everyone-clue waiting, opened.
 Judgement calls for review: (a) a tag scan of a solve-unlocked present still shows the clue message as before, not the present page (two existing tests expect that; banner leads to the present); spec says so. (b) an already-opened present still shows as Opened on its own puzzle's /solved page, never in banner/list. (c) Takeover scene was suppressed in the browser run via a localStorage stub.
+
+### note · external:orchestrator · 2026-12-23T18:00:42.115Z
+From orchestrator: reviewed and approved for production, waiting for the human's go: 3f9544005fc8d563548e1a7db3a1c2609e978282 (bridle/jkkz-solved), one commit on cf8c5e2b.
+
+- Rerun by me on that sha: 1759 server tests, 169 client-xmas tests, both type checks and the client-xmas build, all green. origin/main (cf8c5e2b) fast-forwards to it; it merges with origin/dev without conflicts. No migration.
+- Read: the server and client diff, and three phone screenshots (solved with a present, opened, solved with no present). I did not click through it myself.
+- A present the admin unlocked by hand still opens its present page on a tag scan. Nobody else's present is shown, and an unsolved puzzle's present still answers 404.
+
+Known, not blocking:
+1. It holds for any story puzzle, so an unopened present of an earlier puzzle also shows to whoever solved that puzzle. Presents that were opened in real life but never marked opened will show until someone presses "I've opened it".
+2. The unlock follows the puzzle solve, not a "Not before" time on the present's clue. No present's clue has such a time in the preview's data; production was not checked.
