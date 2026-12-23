@@ -26,6 +26,7 @@ import SystemPreviewPage from './admin/SystemPreviewPage'
 import WordListPage from './words/WordListPage'
 import WordGamePage from './words/WordGamePage'
 import NewBanner from './words/NewBanner'
+import { bannersShown } from './finale/banners'
 import { recordVisit } from './words/api'
 import PuzzlesPage from './admin/PuzzlesPage'
 import ActivityPage from './admin/ActivityPage'
@@ -91,17 +92,6 @@ function Play() {
   )
 }
 
-// Asked every few seconds, so a phone left open hears that the finale has begun.
-function PlayBanner() {
-  const { pathname } = useLocation()
-  const { data } = usePolled(() => getPhase(), pathname, 10_000)
-  return data?.finale && pathname !== '/play' ? (
-    <Suspense fallback={null}>
-      <FinaleBanner />
-    </Suspense>
-  ) : null
-}
-
 // Remounting the game is how a trial starts over.
 function Trial({ children }: { children: (restart: () => void) => React.ReactElement }) {
   const { pathname } = useLocation()
@@ -109,11 +99,30 @@ function Trial({ children }: { children: (restart: () => void) => React.ReactEle
   return <Fragment key={`${pathname}:${round}`}>{children(() => setRound((n) => n + 1))}</Fragment>
 }
 
-// The "new since last visit" banner: games and clues for players while they are
-// on, and presents unlocked early for anyone, the admin too.
-function Banner({ viewAs, player }: { viewAs?: number; player: boolean }) {
+// The finale's banner, and the "new since last visit" one: games and clues for
+// players while they are on, and presents unlocked early for anyone, the admin
+// too. The finale is asked about every few seconds, so a phone left open hears
+// that it has begun.
+function Banners({ viewAs }: { viewAs?: number }) {
+  const { userId } = useAuth()
+  const { pathname } = useLocation()
   const live = useLive(viewAs)
-  return <NewBanner viewAs={viewAs} games={player && !!live} />
+  const { data, error } = usePolled(() => getPhase(), pathname, 10_000)
+  const admin = isAdmin(userId)
+  const viewingAs = viewAs !== undefined
+  // A first request that failed must not hide the other banners for good.
+  const finale = data ? !!data.finale : error ? false : undefined
+  const shown = bannersShown({ pathname, admin, viewingAs, finale })
+  return (
+    <>
+      {shown.finale && (
+        <Suspense fallback={null}>
+          <FinaleBanner />
+        </Suspense>
+      )}
+      {shown.news && <NewBanner viewAs={viewAs} games={(!admin || viewingAs) && !!live} />}
+    </>
+  )
 }
 
 function BoxPresent({ viewAs }: { viewAs?: number }) {
@@ -152,8 +161,7 @@ function Page({ viewAs, onViewAs, children }: PageProps) {
         )}
         <DevTodayBanner />
         <div className="flex-1 min-h-0 overflow-auto">
-          {userId !== null && !isAdmin(userId) && <PlayBanner />}
-          {userId !== null && <Banner viewAs={viewAs?.userId} player={!isAdmin(userId) || !!viewAs} />}
+          {userId !== null && <Banners viewAs={viewAs?.userId} />}
           {children}
         </div>
       </>

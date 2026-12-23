@@ -1533,7 +1533,11 @@ finale has begun (until a game is started), the game on the screen (one that is
 over, solved or ended early, stays until the admin moves on), the restore
 progress screen (whenever no game is on the screen), or, only when asked for from the Remote, the status
 board marked "THE FINALE IS ON". Family players SHALL get a banner to `/play`, which
-offers what they can do now or says to look at the TV. Players and the TV SHALL
+offers what they can do now or says to look at the TV. While the finale is on, that banner SHALL be the only
+banner box a player (or View As) gets: none for unlocked presents, answers
+waiting, new clues or new games on any page, and on `/play` none at all, also
+while it loads. They SHALL go and come back within the usual poll, without a
+reload. The admin's own screens keep theirs, except on `/play`. Players and the TV SHALL
 NOT be told the list, how many games are left, or anything of a game not on the
 screen. The server is the one truth: screens poll, repeated or old
 taps change nothing, and no background timer runs.
@@ -1564,6 +1568,11 @@ SHALL take no answer or scan, and SHALL send nothing of its settings.
 #### Scenario: Restart mid-game
 - **WHEN** the server restarts while a game is running
 - **THEN** the game and what players have done are as before
+
+#### Scenario: Other banners
+- **WHEN** the finale is turned on while a player with an unlocked present is on their home page
+- **THEN** within about 10 seconds that banner is replaced by the finale's
+- **AND** it comes back when the finale is turned off
 
 #### Scenario: Off
 - **WHEN** the finale is off and a player asks for `/play`
