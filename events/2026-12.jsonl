@@ -868,3 +868,4 @@
 {"actor":"human","at":"2026-12-23T17:52:23.900Z","from":"","task":"tw-zrfr","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-23T17:53:25.393887Z","from":"pending","task":"tw-zrfr","to":"open"}
 {"actor":"agent:jkkz-solved","at":"2026-12-23T17:58:11.108266Z","from":"claimed","task":"tw-jkkz","to":"built"}
+{"actor":"agent:manager-46","at":"2026-12-23T18:00:06.533488Z","from":"open","task":"tw-zrfr","to":"planned"}
