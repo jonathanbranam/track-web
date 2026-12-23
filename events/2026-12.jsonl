@@ -833,3 +833,4 @@
 {"actor":"agent:manager-43","at":"2026-12-23T02:27:27.104595Z","from":"open","task":"tw-e6rp","to":"planned"}
 {"actor":"agent:step-waits","at":"2026-12-23T02:34:41.252733Z","from":"claimed","task":"tw-e6rp","to":"built"}
 {"actor":"agent:manager-43","at":"2026-12-23T02:36:27.902Z","from":"built","task":"tw-e6rp","to":"integrated"}
+{"actor":"human","at":"2026-12-23T02:38:38.405Z","from":"","task":"tw-k483","to":"pending"}
