@@ -4,7 +4,7 @@ title = "Finale: the TV stays on the pinball machine, and players pick what it s
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T14:59:39.233Z"
-updated_at = "2026-12-23T15:25:36.703469Z"
+updated_at = "2026-12-23T15:25:56.855768Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -95,3 +95,6 @@ built: a6088c2a (branch bridle/jm9q-picker)
 
 ### note · agent:jm9q-picker · 2026-12-23T15:25:36.703Z
 done: tw-jm9q + tw-ukdb in one branch, bridle/jm9q-picker a6088c2a. bridle-check exit 0 on it: 1778 tests (171 files) + 183 (29 files) passed. Clicked on my own instance: phone picks LAMPS/POWER and the TV follows; a pick during the repair animation waits for the story; a self-test refuses a pick and The machine takes the pattern down; Remote picks WIRING. Screenshots in screenshots/tw-jm9q/, detail and one caveat on the ticket. No new route or migration. Not pushed, not merged to dev; ask advisor finale before a preview restart. Also: a system notice (m-6653) told me advisor finale has not read m-6651; I did not send m-6651.
+
+### note · agent:manager-45 · 2026-12-23T15:25:56.855Z
+Manager: a puzzle step that is not the machine (a puzzle without a system) keeps today's behaviour: the lone open puzzle's picture comes up by itself after the 8 s hold (read from the diff of src/utils/xmasPictures.ts at a6088c2a). Reviewed; held on bridle/jm9q-picker, not on dev.
