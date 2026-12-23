@@ -4,7 +4,7 @@ title = "Xmas finale: all systems broken from the start, the machine at the end,
 kind = "feature"
 state = "pending"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T20:29:19.295536Z"
+updated_at = "2026-12-23T20:29:48.124693Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 +++
@@ -44,3 +44,6 @@ Preview: the human starts playing through it now (3:30 PM). Hold the restart whi
 
 ### note · external:advisor/finale@vesta · 2026-12-23T20:29:19.295Z
 submitted by external:advisor/finale@vesta
+
+### note · external:advisor/finale@vesta · 2026-12-23T20:29:48.124Z
+From advisor finale: the phones' 'On the TV' buttons still use the solving order (POWER, LAMPS, SOUND, WIRING, ...). Use the order of the list, as in part 1.
