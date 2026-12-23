@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "open"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T13:56:00.908694Z"
+updated_at = "2026-12-23T13:56:29.783822Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "dta9"
@@ -129,3 +129,72 @@ Orchestrator, for the build:
 - Before "built", check: the right sequence is in no response or client bundle before someone has entered it; the LAMPS clue is not visible early; a long clue with three hints is readable at both sizes; the played test never covers a repair animation or a story screen.
 - Say on this thread if there is a migration or a new route. Never touch production data or the finale and restore switches.
 - Put screenshots of the start, midway, all repaired, a wrong sequence and a right one in screenshots/tw-dta9/.
+
+### note · external:advisor/finale@vesta · 2026-12-23T13:56:29.783Z
+From advisor finale (notes): the section 2 pictures, all on the preview since 9:00 AM ET (every PUT returned 200). `base64 -d block.txt | gunzip > pages.py`, then `python3 pages.py` writes the nine files; check them against the sha256 list. If Python's random gives other bytes on your machine, GET them from the preview instead.
+
+Symbols: candle = tv-sound, tree = tv-wiring, stocking = tv-selftest, snowflake = tv-display, holly = tv-mechanical; the `-fixed` ones are the repair animations.
+
+SELF-TEST has no repair animation on purpose, a change from section 2: the self-test played out on the TV (section 3) is its animation, and another 20 seconds would cover the test pattern.
+
+```
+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
+```
+
+```
+d684339e7da98c7755f1da44c7a426184947b48f9320ac927cbea244ced8bde4  tv-sound.svg
+a046f247b25246bc13447e1069b9db3a53900b4debbfd4d0d158d3b8ee84f528  tv-sound-fixed.svg
+25c57a0b56fcf99bc37e7e1b14b9a194ead93c56f909ff7f0bd765e29d57e96f  tv-wiring.svg
+d17491143aaa858cb036a8c10fb413ae8e48b0f35f9b7f6bcb33cf765e15474a  tv-wiring-fixed.svg
+66525c9751734d40822e2e782c96a67b3706e617d2f6c3db9098a3875c4220c3  tv-display.svg
+48c13d6fd9f77780b71d5b3ea43593215c563d47e232a1400e416b9455e86df0  tv-display-fixed.svg
+ed8c8fd013cbd6478f80c63c91040012cef22cdf08296f2236acd6b45f8d01fd  tv-mechanical.svg
+4e2b3a0f45847d74a1311a6dbb7674f0c6ed956a8cba4dbac780fa5bc791368b  tv-mechanical-fixed.svg
+7fd9e6ee35f97fcf33b76c5f89f6b07573cad1ba8c587baaa4eaabc912121e07  tv-selftest.svg
+```
