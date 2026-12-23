@@ -1,6 +1,6 @@
 // Rules of the game engine: when a clue is unlocked, and for whom.
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
-import type { XmasClue, XmasFind, XmasGameSettings, XmasPresent } from '../repositories/interfaces'
+import type { XmasClue, XmasFind, XmasGameSettings, XmasPresent, XmasTagRequirement } from '../repositories/interfaces'
 import { xmasDayStart } from './xmasDay'
 import { waitEndsAt, type WaitTimes } from './xmasWait'
 
@@ -93,18 +93,20 @@ export interface ClueWorld {
   now: Date
   /** Who has solved which story puzzle. */
   mysterySolves: { mysteryId: number; userId: number; solvedAt?: string }[]
+  /** Whether the player has solved what a clue opens after (solvedCheck). */
+  solved: (required: XmasTagRequirement, userId: number) => boolean
 }
 
 /** Who "everyone" is: the family players, never the admin. */
 export const everyonePlayers = (family: number[]) => family.filter((id) => id !== 1)
 
-/** Whether a step or a present's clue is still closed to this player, for want of a story puzzle. */
+/** Whether a step or a present's clue is still closed to this player, for want of a puzzle or daily game. */
 export function isWaiting(world: ClueWorld, clue: XmasClue, userId: number): boolean {
   if (clue.opensAfterLost) return true
   const after = clue.opensAfter
   if (!after) return false
   const needed = after.everyone ? everyonePlayers(world.family) : [userId]
-  return !needed.length || !needed.every((id) => world.mysterySolves.some((s) => s.mysteryId === after.id && s.userId === id))
+  return !needed.length || !needed.every((id) => world.solved(after, id))
 }
 
 /** 'unlocked': the player sees it. 'answer': a step open to answer. null: nothing to show. */

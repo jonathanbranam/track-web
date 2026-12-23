@@ -1815,6 +1815,26 @@ export const MIGRATIONS: Migration[] = [
       `)
     },
   },
+  {
+    // Typed steps may wait for a daily game too: deleting it leaves them closed.
+    id: '0088_xmas_step_daily_gates',
+    up: (db) => {
+      db.exec(`
+        CREATE TRIGGER xmas_step_gate_word AFTER DELETE ON xmas_words BEGIN
+          UPDATE xmas_clues SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'word' AND opens_after_id = OLD.id;
+        END;
+        CREATE TRIGGER xmas_step_gate_connections AFTER DELETE ON xmas_conn_puzzles BEGIN
+          UPDATE xmas_clues SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'connections' AND opens_after_id = OLD.id;
+        END;
+        CREATE TRIGGER xmas_step_gate_snowflake AFTER DELETE ON xmas_snowflakes BEGIN
+          UPDATE xmas_clues SET opens_after_type = NULL, opens_after_id = NULL, opens_after_lost = 1
+           WHERE opens_after_type = 'snowflake' AND opens_after_id = CAST(replace(OLD.date, '-', '') AS INTEGER);
+        END;
+      `)
+    },
+  },
 ]
 
 function runMigrations(db: Database.Database): void {

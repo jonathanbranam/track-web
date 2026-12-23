@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas (tw-e6rp): a typed step can wait for a daily game (password, Connections, Snowflake), not only a story puzzle. Migration 0088 adds delete triggers only; no data changes.
 - Xmas TV (tw-uxhp): a thin bar along the bottom of the everyday board fills until the next screen; none while paused. No migration.
 - Xmas TV (tw-hbmf): two more screens on the GIFTNET Terminal. "Today's best" shows each daily game's first solver and best solve (with hints and retries); "First to solve" shows who solved each story puzzle first, when, and after how many wrong tries. Ties for Best are broken by Easier mode hints. No migration.
 - Xmas: `scripts/xmas-finale/load.ts --production` lets the human load the finale on production: a dry run unless `--write`, the six written clue tags by `--tags`, the two real pictures committed beside it and never a stand-in (docs/xmas/finale-placeholder.md).

@@ -12,7 +12,7 @@ import { xmasNow } from '../utils/xmasClock'
 import { receivedClues, snowClueDate, type ReceivedClue } from './xmasClueList'
 import { openClues, openPuzzles, solvedList } from './xmasMysteries'
 import { openOrders } from './xmasTagOrder'
-import { makesLoop, requirementOptions } from './xmasOpensAfter'
+import { makesLoop, requirementOptions, solvedCheck } from './xmasOpensAfter'
 import { clueSorting, openedPresentClues } from '../utils/xmasMysteries'
 
 const optional = (max: number) => z.string().trim().max(max).nullish()
@@ -34,8 +34,9 @@ const clueSchema = z.object({
   tagId: optional(100),
   opensBoxId: optional(10),
   // Steps and presents. Left out, it stays as it is; null clears it.
-  // `everyone` (presents only): not until every player has solved it.
-  opensAfter: z.object({ type: z.literal('mystery'), id: z.number().int(), everyone: z.boolean().optional() }).strict().nullish(),
+  // A daily game is for steps only. `everyone` (presents only): not until every
+  // player has solved it.
+  opensAfter: z.object({ type: z.enum(['mystery', 'word', 'connections', 'snowflake']), id: z.number().int(), everyone: z.boolean().optional() }).strict().nullish(),
   texts: z.array(z.object({ userId: z.number().int(), text: z.string().trim().max(1000) })).max(50).default([]),
 })
 const settingsSchema = z.object({
@@ -78,7 +79,11 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       started = true
     }
     const mysterySolves = xmasRepo.mysteries.listSolves()
-    return { clues: repo.listClues(), finds: repo.listFinds(), presents, settings, family: ids, started, now: xmasNow(xmasRepo), mysterySolves }
+    const w: ClueWorld = {
+      clues: repo.listClues(), finds: repo.listFinds(), presents, settings, family: ids, started, now: xmasNow(xmasRepo), mysterySolves,
+      solved: (required, userId) => solvedCheck(xmasRepo, w)(required, userId),
+    }
+    return w
   }
 
   // The player's wait on a step after wrong answers.
@@ -268,7 +273,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
       const adminGame = () => {
         const w = world()
         const attempts = repo.listAttempts()
-        const options = requirementOptions(xmasRepo).filter((o) => o.type === 'mystery')
+        const options = requirementOptions(xmasRepo).filter((o) => o.type !== 'hunt' && o.type !== 'tag')
         return {
           opensAfterOptions: options,
           settings: w.settings,
@@ -277,15 +282,14 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
           clues: w.clues.map((clue) => {
             const opens = w.presents.find((p) => p.giftId === clue.opensGiftId)
             const after = clue.opensAfter
-            const solved = (userId: number) => w.mysterySolves.some((s) => s.mysteryId === after?.id && s.userId === userId)
             const needed = everyonePlayers(w.family)
             return {
               ...clue,
               // Who a clue for everyone still waits on.
-              ...(after?.everyone && { missing: family().filter((p) => needed.includes(p.userId) && !solved(p.userId)) }),
+              ...(after?.everyone && { missing: family().filter((p) => needed.includes(p.userId) && !w.solved(after, p.userId)) }),
               answer: stepAnswers(clue.answer)[0] ?? null,
               answers: stepAnswers(clue.answer),
-              opensAfterLabel: options.find((o) => o.id === clue.opensAfter?.id)?.label ?? null,
+              opensAfterLabel: options.find((o) => o.type === after?.type && o.id === after?.id)?.label ?? null,
               boxId: boxOf(clue.giftId),
               opensBoxId: boxOf(clue.opensGiftId),
               // The notice names the box by its paper, so it needs one.
@@ -293,7 +297,7 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
               status: family().map((p) => ({
                 ...p,
                 unlocked: clueState(w, clue, p.userId) === 'unlocked',
-                // Sees it, to answer or solved; and whether a story puzzle holds it back.
+                // Sees it, to answer or solved; and whether what it opens after holds it back.
                 open: clueState(w, clue, p.userId) !== null,
                 waiting: isWaiting(w, clue, p.userId),
                 attempts: attempts.filter((a) => a.clueId === clue.id && a.userId === p.userId).length,
@@ -373,10 +377,11 @@ export function createXmasGame(xmasRepo: IXmasRepository) {
         const takesAfter = step || kind === 'gift'
         if (step && input.opensAfter?.everyone) return "Only a present's clue can wait for everyone"
         const after = !takesAfter ? null : input.opensAfter === undefined ? (before?.opensAfter ?? null) : input.opensAfter
+        if (!step && after && after.type !== 'mystery') return "A present's clue can only wait for a story puzzle"
         const opensAfter = after && { type: after.type, id: after.id, ...(!step && after.everyone && { everyone: true }) }
         const opensAfterLost = takesAfter && input.opensAfter === undefined && !!before?.opensAfterLost
-        if (input.opensAfter && takesAfter && !requirementOptions(xmasRepo).some((o) => o.type === 'mystery' && o.id === input.opensAfter!.id)) {
-          return 'No such story puzzle'
+        if (input.opensAfter && takesAfter && !requirementOptions(xmasRepo).some((o) => o.type === input.opensAfter!.type && o.id === input.opensAfter!.id)) {
+          return input.opensAfter.type === 'mystery' ? 'No such story puzzle' : 'No such daily game'
         }
         const waits = [requiresId === null ? null : { type: 'hunt' as const, id: requiresId }, opensAfter].filter((r) => r !== null)
         if (id !== null && makesLoop(xmasRepo, { type: 'hunt', id }, waits)) {

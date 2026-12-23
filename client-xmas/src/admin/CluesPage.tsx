@@ -48,6 +48,9 @@ const toForm = (c: AdminClue): ClueInput => ({
   opensAfter: c.opensAfterLost ? undefined : c.opensAfter,
 })
 
+// Ids of different types collide, so a choice is its type and id.
+const requirementKey = (r: ClueInput['opensAfter']) => (r ? `${r.type}:${r.id}` : '')
+
 const LOST = 'The puzzle this one waited for was deleted. It stays closed.'
 
 function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
@@ -74,7 +77,12 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
     >
       <label>
         Kind
-        <select className={input} value={form.kind} onChange={(e) => set({ kind: e.target.value as ClueInput['kind'] })}>
+        <select className={input} value={form.kind} onChange={(e) => {
+          const kind = e.target.value as ClueInput['kind']
+          // A present's clue can't wait for a daily game.
+          const daily = kind === 'gift' && form.opensAfter && form.opensAfter.type !== 'mystery'
+          set({ kind, ...(daily && { opensAfter: null }) })
+        }}>
           {/* New place clues are clue tags; an old one keeps its kind. */}
           {Object.entries(KINDS).filter(([kind]) => kind !== 'place' || form.kind === 'place').map(([kind, name]) => <option key={kind} value={kind}>{name}</option>)}
         </select>
@@ -128,12 +136,17 @@ function ClueForm({ game, lost, form, setForm, onSave, onCancel }: {
           Only after the player has solved
           <select
             className={input}
-            value={form.opensAfter === undefined ? 'keep' : (form.opensAfter?.id ?? '')}
-            onChange={(e) => set({ opensAfter: e.target.value === 'keep' ? undefined : e.target.value ? { type: 'mystery', id: Number(e.target.value), everyone: form.opensAfter?.everyone } : null })}
+            value={form.opensAfter === undefined ? 'keep' : requirementKey(form.opensAfter)}
+            onChange={(e) => {
+              const found = game.opensAfterOptions.find((o) => requirementKey(o) === e.target.value)
+              set({ opensAfter: e.target.value === 'keep' ? undefined : found ? { type: found.type, id: found.id, everyone: form.opensAfter?.everyone } : null })
+            }}
           >
             {lost && <option value="keep">(deleted puzzle: stays closed)</option>}
             <option value="">(no puzzle needed)</option>
-            {game.opensAfterOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            {game.opensAfterOptions
+              .filter((o) => form.kind === 'step' || o.type === 'mystery')
+              .map((o) => <option key={requirementKey(o)} value={requirementKey(o)}>{o.label}</option>)}
           </select>
         </label>
       )}
@@ -312,7 +325,7 @@ export default function CluesPage() {
           form={editing.form}
           setForm={(form) => setEditing({ ...editing, form })}
           onSave={async () => {
-            if (await run(() => adminApi.saveClue(editing.id, { ...editing.form, requiresId: editing.form.kind === 'step' ? editing.form.requiresId : null, opensAfter: editing.form.kind === 'step' && editing.form.opensAfter ? { type: 'mystery', id: editing.form.opensAfter.id } : editing.form.opensAfter }), 'Saved')) setEditing(null)
+            if (await run(() => adminApi.saveClue(editing.id, { ...editing.form, requiresId: editing.form.kind === 'step' ? editing.form.requiresId : null, opensAfter: editing.form.kind === 'step' && editing.form.opensAfter ? { type: editing.form.opensAfter.type, id: editing.form.opensAfter.id } : editing.form.opensAfter }), 'Saved')) setEditing(null)
           }}
           onCancel={() => setEditing(null)}
         />

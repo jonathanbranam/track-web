@@ -155,6 +155,13 @@ export interface GameSettings {
   shareDelayMinutes: number
 }
 
+/** What a step waits for; a present's clue takes a story puzzle only. */
+export interface ClueRequirement {
+  type: 'mystery' | 'word' | 'connections' | 'snowflake'
+  id: number
+  everyone?: boolean
+}
+
 export interface ClueInput {
   kind: 'gift' | 'place' | 'step' | 'timed'
   label: string
@@ -172,7 +179,7 @@ export interface ClueInput {
   opensBoxId: string
   texts: { userId: number; text: string }[]
   /** Typed steps: left out keeps it, null clears it. */
-  opensAfter?: { type: 'mystery'; id: number; everyone?: boolean } | null
+  opensAfter?: ClueRequirement | null
 }
 
 export interface AdminClue {
@@ -193,7 +200,7 @@ export interface AdminClue {
   opensPaper: string | null
   texts: { userId: number; text: string }[]
   used: boolean
-  opensAfter: { type: 'mystery'; id: number; everyone?: boolean } | null
+  opensAfter: ClueRequirement | null
   /** For a clue that waits for everyone: who has not solved it yet. */
   missing?: { userId: number; name: string }[]
   opensAfterLost: boolean
@@ -206,7 +213,7 @@ export interface AdminGame {
   progress: { found: number; total: number; percent: number; started: boolean }
   players: Player[]
   clues: AdminClue[]
-  opensAfterOptions: { type: 'mystery'; id: number; label: string }[]
+  opensAfterOptions: (ClueRequirement & { label: string })[]
 }
 
 export interface ConnInput {
