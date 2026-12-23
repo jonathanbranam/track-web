@@ -2,9 +2,9 @@
 id = "tw-rfw7"
 title = "Xmas finale: an old self-test result holds back story screens, and three small play-through fixes"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T22:47:21.831Z"
-updated_at = "2026-12-23T22:48:23.222298Z"
+updated_at = "2026-12-23T22:52:52.231362Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 ticket = "rfw7"
