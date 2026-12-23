@@ -2,9 +2,9 @@
 id = "tw-dta9"
 title = "Finale TV: the pinball machine as the repair screen, a page for every system, the self-test played out"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T13:56:29.783822Z"
+updated_at = "2026-12-23T14:02:04.038132Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "dta9"

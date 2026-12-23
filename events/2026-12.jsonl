@@ -849,3 +849,4 @@
 {"actor":"agent:tv-debug","at":"2026-12-23T13:43:59.521571Z","from":"claimed","task":"tw-92ma","to":"built"}
 {"actor":"human","at":"2026-12-23T13:53:39.753Z","from":"","task":"tw-dta9","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-23T13:55:49.991875Z","from":"pending","task":"tw-dta9","to":"open"}
+{"actor":"agent:manager-45","at":"2026-12-23T14:02:04.038132Z","from":"open","task":"tw-dta9","to":"planned"}
