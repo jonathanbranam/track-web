@@ -1,3 +1,4 @@
+import type { TvHold } from '../utils/xmasTvHold'
 import type { PictureChoice } from '../utils/xmasPictures'
 import type { TestRun } from '../utils/xmasTestMode'
 import type { XmasTaunts } from '../utils/xmasTaunts'
@@ -1550,6 +1551,8 @@ export interface IXmasFinaleRepository {
   setRepairCuts(cuts: Record<string, string>): void
   choosePicture(choice: PictureChoice | null): void
   /** The test mode's last run. Forgotten along with the picture choice: `choosePicture(null)`. */
+  tvHold(): TvHold | null
+  setTvHold(hold: TvHold | null): void
   testRun(): TestRun | null
   setTestRun(run: TestRun | null): void
   /** The runs whose story puzzle has been marked (xmasFinalePresents). */

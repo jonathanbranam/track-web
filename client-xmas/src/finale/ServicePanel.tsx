@@ -11,7 +11,7 @@ const BUTTONS: [TestButton, string][] = [
 ]
 const BUTTON = 'rounded-lg border-2 px-3 py-4 text-lg font-bold uppercase disabled:opacity-50'
 
-export default function ServicePanel({ test, changed }: { test: TestPanel; changed: () => void }) {
+export default function ServicePanel({ test, changed, refused }: { test: TestPanel; changed: () => void; refused: (why: string) => void }) {
   const [pressed, setPressed] = useState<TestButton[]>([])
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState('')
@@ -33,8 +33,11 @@ export default function ServicePanel({ test, changed }: { test: TestPanel; chang
     setBusy(true)
     setSaid('')
     try {
-      const { wrong, busy, out } = await sendTest(body)
-      if (busy) {
+      const { wrong, busy, out, refused: why } = await sendTest(body)
+      if (why) {
+        // What was entered is kept.
+        refused(why)
+      } else if (busy) {
         setSaid('A test is already running on the TV. Try again in a moment.')
       } else {
         if (out) setSent({ wrong, out })

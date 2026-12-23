@@ -10,11 +10,16 @@ import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/x
 import { SELF_TEST_BUSY, hidePicture, picturesOf, reachedPictures, selfTesting, showPicture, shownPicture, tvFreeAt, tvPick, tvRepairs } from '../utils/xmasPictures'
 import { SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, playMs, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
+import { HOLD_MS, askTv, holdBar, holdFor } from '../utils/xmasTvHold'
+import { puzzleState } from '../utils/xmasPuzzleStep'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
 import { finalePresents } from '../utils/xmasFinalePresents'
 import { storyLog } from '../utils/xmasStoryLog'
 import { restoreBand, restoreLines, solvedSteps } from '../utils/xmasRestore'
 import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgress, runTest, solveFinaleGame } from './xmasFinale'
+
+/** What an answer or a test is told while a repair is on the TV. */
+export const REPAIRING = 'You need to wait until this module is finished repairing.'
 
 const scanSchema = z.object({ publicId: z.string().trim().toLowerCase().min(1).max(20) }).strict()
 
@@ -106,6 +111,30 @@ function tvReady(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
   }
 }
 
+// By the repairs' own lengths, never by a word from the TV.
+const repairing = (xmasRepo: IXmasRepository) => tvFreeAt(xmasRepo.finale, (g) => playContext(xmasRepo, g)) > Date.now()
+
+// Changes with the step on the screen and with everything solved, which is what
+// ends a hold on the TV.
+function scene(xmasRepo: IXmasRepository) {
+  const games = xmasRepo.finale.listGames()
+  const shown = finaleScreen(xmasRepo.finale)
+  const game = shown.screen === 'game' ? shown.game : null
+  const systems = finaleSystems(games, (g) => playContext(xmasRepo, g)).filter((r) => r.ok).length
+  const puzzles = game?.kind === 'puzzle' && !gettingReady(game) ? puzzleState(playContext(xmasRepo, game)).puzzles.filter((p) => p.solved).length : 0
+  return [shown.screen, game?.id, game?.run?.startedAt, systems, puzzles].join('|')
+}
+
+// Who a hold leaves waiting, and for how long; and what they are showing.
+function phoneHold(xmasRepo: IXmasRepository, userId: number) {
+  const held = holdFor(xmasRepo.finale.tvHold(), userId, Date.now(), scene(xmasRepo))
+  if (!held) return {}
+  const { mine, open, seconds } = held
+  const by = xmasRepo.listFamily()?.find((p) => p.userId === held.userId)?.name ?? 'Someone'
+  const showing = reachedPictures(xmasRepo.finale, (g) => playContext(xmasRepo, g)).find((p) => p.shown)?.system
+  return { hold: { mine, open, seconds, by, ...(showing && { showing }) } }
+}
+
 /** What the TV is told, or null while the finale is off. */
 export function tvFinale(xmasRepo: IXmasRepository) {
   catchUp(xmasRepo)
@@ -113,7 +142,9 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   if (!screen) return null
   // On every screen, so the TV sees a solve whatever it is showing.
   const repairs = tvRepairs(xmasRepo.finale, (game) => playContext(xmasRepo, game))
-  return { ...screen, ...(repairs.length && { repairs }) }
+  // The bar goes over a system's page and the machine, nothing else.
+  const hold = screen.screen === 'picture' || screen.screen === 'game' ? holdBar(xmasRepo.finale.tvHold(), Date.now(), scene(xmasRepo)) : null
+  return { ...screen, ...(repairs.length && { repairs }), ...(hold && { hold: { ...hold, of: HOLD_MS } }) }
 }
 
 function tvNow(xmasRepo: IXmasRepository) {
@@ -159,10 +190,13 @@ function tvNow(xmasRepo: IXmasRepository) {
 // a test is. `up`: a right one has the TV. `playing`: its result is not out yet.
 // `wait`: NO RESPONSE is still up. Never the sequence or the result.
 function testPanel(xmasRepo: IXmasRepository) {
-  if (!testGame(xmasRepo.finale)) return {}
+  const game = testGame(xmasRepo.finale)
+  if (!game) return {}
+  const mode = testModeOf(game)!
+  const system = mode.system ?? (game.settings as { puzzles?: { symbol: string; system?: string }[] }).puzzles?.find((p) => p.symbol === mode.solves)?.system
   const run = testRun(xmasRepo.finale)
   const playing = !!run && ['waiting', 'playing', 'running'].includes(run.phase)
-  return { test: { up: !!run && !run.wrong, ...(playing && { playing }), ...(run?.phase === 'noresponse' && { wait: true }) } }
+  return { test: { ...(system && { system }), up: !!run && !run.wrong, ...(playing && { playing }), ...(run?.phase === 'noresponse' && { wait: true }) } }
 }
 
 // The pictures a phone may put on the TV: those reached, and no word of any other.
@@ -187,7 +221,7 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   const restore = { percent, band: restoreBand(Math.min(percent, 99)), ...systemsNow(xmasRepo, percent) }
   const log = storyLog(xmasRepo.finale.listGames(), (game) => playContext(xmasRepo, game))
   const presents = finalePresents(xmasRepo, userId)
-  const panel = { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...(log.length && { log }), ...(presents.length && { presents }) }
+  const panel = { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...phoneHold(xmasRepo, userId), ...(repairing(xmasRepo) && { repairing: true }), ...(log.length && { log }), ...(presents.length && { presents }) }
   if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore, ...panel }
   const { game } = shown
   const over = game.run!.status === 'ended-early'
@@ -264,9 +298,19 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       const body = c.req.valid('json')
       catchUp(xmasRepo)
       if (selfTesting(xmasRepo.finale)) return c.json({ error: SELF_TEST_BUSY }, 409)
+      // Asked and set in one go, with nothing awaited between: two presses at
+      // once cannot both win.
+      const userId = c.get('userId')
+      const asked = askTv(xmasRepo.finale.tvHold(), { userId, show: !('off' in body), now: Date.now(), scene: scene(xmasRepo) })
+      if (!asked.allowed) {
+        const by = xmasRepo.listFamily()?.find((p) => p.userId === asked.hold!.userId)?.name ?? 'Someone'
+        return c.json({ error: `${by} has the TV. Try again in a moment.` }, 409)
+      }
       if ('off' in body) hidePicture(xmasRepo.finale)
       // The same answer for no picture and for one not reached.
       else if (!showPicture(xmasRepo.finale, (g) => playContext(xmasRepo, g), body)) return c.notFound()
+      // A repair or story screen goes first: a pick that waits for it holds nothing.
+      if (!repairing(xmasRepo)) xmasRepo.finale.setTvHold(asked.hold)
       return c.json(playerView(xmasRepo, c.get('userId')))
     }
   )
@@ -282,6 +326,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       const { finale } = xmasRepo
       const game = testGame(finale)
       if (!game) return c.notFound()
+      if (!('off' in body) && repairing(xmasRepo)) return c.json({ error: REPAIRING }, 409)
       const up = testRun(finale)
       const start = (pressed?: (typeof TEST_BUTTONS)[number][]) => {
         // Never over a repair animation or a story screen: worked out before this run repairs anything.
@@ -332,6 +377,8 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
         const { game } = shown
         const act = FINALE_KINDS[game.kind]?.act
         const current = game.run!.status === 'running' && game.run!.startedAt === run && game.run!.step === step
+        // Before the answer is looked at: not a try, and nothing is kept of it.
+        if (current && game.kind === 'puzzle' && !gettingReady(game) && repairing(xmasRepo)) return c.json({ error: REPAIRING }, 409)
         if (current && gettingReady(game)) {
           if (value === 'ready') {
             xmasRepo.finale.addAction(gameId, READY_STEP, userId, value)

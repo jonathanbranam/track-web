@@ -1,7 +1,8 @@
 // "On the TV": the machine or a system's page, picked with one tap. The phones
 // and the Remote have the same one.
 import { useEffect, useState } from 'react'
-import { sendPictureChoice, type PhonePicture } from './api'
+import { useWait } from '../wait'
+import { sendPictureChoice, type PhoneHold, type PhonePicture } from './api'
 import { SymbolArt, puzzleName } from './symbols'
 
 type Choice = Parameters<typeof sendPictureChoice>[0]
@@ -41,7 +42,8 @@ export function OnTv({ pictures, testUp, waiting, disabled, pick }: Props) {
   )
 }
 
-export function PhoneOnTv({ changed, ...props }: Omit<Props, 'disabled' | 'pick'> & { changed: () => void }) {
+/** A phone's presses of the TV's switch, and what the last one was told. */
+export function useTvPick(changed: () => void) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState('')
   // A refusal is soon out of date: the self-test ends by itself.
@@ -61,9 +63,31 @@ export function PhoneOnTv({ changed, ...props }: Omit<Props, 'disabled' | 'pick'
     setBusy(false)
     changed()
   }
+  return { busy, failed, pick }
+}
+
+/**
+ * Who has the TV, counting down. `held`: another player does, so this phone's
+ * switch is off until the count is out.
+ */
+export function useHold(hold: PhoneHold | undefined, from: unknown) {
+  const left = useWait(hold?.seconds, from)
+  if (!hold || !left) return { held: false, line: '' }
+  const line = !hold.mine
+    ? `${hold.by} is showing ${hold.showing ?? 'the machine'}: ${left} s`
+    : hold.open
+      ? `Others can take the TV now. You can hold it again in ${left} s`
+      : `You have the TV: ${left} s`
+  return { held: !hold.mine, line }
+}
+
+export function PhoneOnTv({ changed, hold, from, ...props }: Omit<Props, 'disabled' | 'pick'> & { changed: () => void; hold?: PhoneHold; from: unknown }) {
+  const { busy, failed, pick } = useTvPick(changed)
+  const { held, line } = useHold(hold, from)
   return (
     <div className="flex flex-col gap-1">
-      <OnTv {...props} disabled={busy} pick={pick} />
+      <OnTv {...props} disabled={busy || held} pick={pick} />
+      {line && <p className="text-sm font-bold text-amber-300">{line}</p>}
       {failed && <p role="status" className="text-amber-300">{failed}</p>}
     </div>
   )

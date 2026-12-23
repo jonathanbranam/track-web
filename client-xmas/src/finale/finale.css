@@ -219,3 +219,10 @@ div.ending-back.ending-full { min-height: 0; max-height: 100%; overflow: hidden;
   max-width: 100%;
   margin-inline: auto;
 }
+
+/* A player's hold on the TV: the Terminal's bar, thin, over the top edge. */
+.tv-hold { position: fixed; top: 0.4vh; left: 1vw; right: 1vw; height: 1.4vh; border: 2px solid var(--xb-border, #6b7280); border-radius: 1em; background: #000; overflow: hidden; z-index: 110; }
+.tv-hold div { height: 100%; background: var(--term-ok, #4ade80); transform-origin: left; animation-name: tv-hold; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes tv-hold { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* Still an amount, in steps. */
+@media (prefers-reduced-motion: reduce) { .tv-hold div { animation-timing-function: steps(6, end); } }
