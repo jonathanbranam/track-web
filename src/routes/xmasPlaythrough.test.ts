@@ -155,6 +155,16 @@ describe("the finale's playthrough fixes", () => {
     expect((await remote()).games.map((g: any) => g.status)).toEqual(['not-played', 'not-played', 'not-played'])
   })
 
+  it('never starts a step from further up the list', async () => {
+    await create('message', 'Opening', {})
+    const { room } = await finale()
+    await start(room)
+    await solveRoom(room)
+    later(600_000)
+    expect(await current()).toBe(room)
+    expect((await remote()).after).toMatchObject({ next: 'Opening', seconds: null })
+  })
+
   it('does not start anything with the finale off', async () => {
     const { room, bargains } = await finale()
     await start(room)

@@ -1509,12 +1509,23 @@ The finale switch SHALL be off until the admin turns it on; no date or timer
 SHALL set it, and turning it on SHALL start no game. While off, no game action
 SHALL work; turning it off returns to the status board and keeps progress. While
 it is on, the Terminal SHALL NOT show the ordinary status board by itself. Each
-game is not played, running, solved, ended early or skipped. No game SHALL start
-by itself. The admin SHALL be able to start any game, play the next one (the
+game is not played, running, solved, ended early or skipped. Only one kind of game
+start SHALL happen by itself: when a puzzle step, `scan-order`, `scan-together` or
+`first-scan` game that does not restore the system is solved (by the family or the
+Remote) and the next game to play is further down the list, it SHALL start 10
+seconds after the solve, or after the last repair animation and story screen if
+those are later. There is no timer: the server works it out from the stored solve
+time and whoever next asks starts it, once, also after a restart; never with the
+finale off, and starting everything over cancels it. The Remote SHALL say what was
+solved and what comes next, with the seconds left when it starts by itself ("Next"
+starts it at once), "Press Next for" it otherwise, and that nothing is left after
+the last. The admin SHALL be able to start any game, play the next one (the
 first not played or skipped), start a game over, move it a step on, add time to a timed round, finish it
 (solved), end it early, end it and start the next, skip it and bring it back,
 skip ahead to it, show the status board and start everything over (all progress
-cleared, games kept). Each action sent twice SHALL be harmless. Reordering and
+cleared, games kept). Starting everything over SHALL also turn the restore switch
+off when a finale game turned it on (the Remote's confirmation says so); one the
+human switched by hand is left. Each action sent twice SHALL be harmless. Reordering and
 skipping SHALL NOT disturb a running game. The restore switch SHALL be turned on
 only when a marked game is solved. All state survives a server restart.
 
@@ -1525,6 +1536,10 @@ only when a marked game is solved. All state survives a server restart.
 #### Scenario: Next
 - **WHEN** the admin asks for the next game after one is over
 - **THEN** the first game not yet played or skipped starts, and asking again does nothing
+
+#### Scenario: All repaired
+- **WHEN** the last puzzle is solved and nobody touches the Remote
+- **THEN** the next message starts by itself after the repairs have played, once
 
 #### Scenario: Ended early
 - **WHEN** a game marked "restores the system" is skipped or ended early
@@ -1918,6 +1933,21 @@ show on an open TV without a reload.
 - **WHEN** the Terminal's pass asks for the picture of a puzzle that waits on another
 - **THEN** it is refused
 
+A `scan-order` game whose system is MEMORY SHALL have a page too, drawn by the
+server (no upload): its modules large, glowing red, dark as each is pulled, green
+once solved. It is reached from when any puzzle step, or that game, has begun.
+Its settings MAY hold `about`, what phones are told of it while it is not repaired
+(the system row's `note`), and `early`, what a family player is told on opening
+one of its tags before the game has begun, while the finale is on; nothing is
+recorded. Without `early`, and in every other case, the tag is answered as before.
+
+Once the puzzle a test mode solves is solved, that puzzle's page SHALL be the test
+result's picture, at the result's width, when both pictures are set.
+
+#### Scenario: A module scanned early
+- **WHEN** a player opens a module's tag before the memory step, with the finale on
+- **THEN** they are told what it is and to hold on to it
+
 #### Scenario: Brought back
 
 - **WHEN** a picture's puzzle is solved and the Remote picks it again
@@ -2004,6 +2034,16 @@ leave the panel usable.
 Neither the sequence nor the result SHALL be sent to a TV or player before it is
 entered: a TV is sent only what was entered.
 
+A test mode MAY hold `mocks`, Rudy's lines: after NO RESPONSE's start the TV SHALL
+show one picked by the server, not the last one again, for 4 seconds longer, and
+the log SHALL hold it from when the TV shows it. It SHALL not say which press was
+wrong, and is not a try.
+
+Once the puzzle the test solves is solved and both its page and the result's
+picture are set, there SHALL be no panel on a phone (after a run being played is
+over) and a phone's sequence or "run again" SHALL be refused: the puzzle's page is
+the result. The Remote may still run it.
+
 #### Scenario: Wrong sequence
 - **WHEN** a player sends a wrong sequence
 - **THEN** the TV plays it and shows NO RESPONSE, then goes back, and the right one can be entered
@@ -2024,9 +2064,9 @@ entered: a TV is sent only what was entered.
 - **WHEN** a player enters the sequence while the puzzle the test solves is open
 - **THEN** that puzzle is solved by them, what waits on it opens, and the test is on the TV
 
-#### Scenario: Run again after solving
-- **WHEN** the step is solved and the sequence is entered
-- **THEN** the test runs
+#### Scenario: Looking again after solving
+- **WHEN** the self-test is solved and SELF-TEST is picked for the TV
+- **THEN** the test pattern shows where the result did, and no phone has a panel
 
 ### Requirement: Finale restore progress
 **App**: xmas
@@ -2039,7 +2079,10 @@ done out of all of them, as a whole percentage rounded down. It SHALL
 NOT go down: where a change to the list or a run would lower it, it holds until it
 catches up; starting everything over resets it. It SHALL be 100 only when the
 system is restored, and at most 99 until then. Solving the game that restores the
-system SHALL make it 100 even with other systems not repaired.
+system SHALL make it 100 even with other systems not repaired, which are then
+listed as OK. The TV and phones SHALL never show 100 or the restored screen with a
+system at FAULT: with the switch on but the finale not finished (started over,
+switched by hand, or a game being played again) the real share shows.
 
 The TV SHALL show "SYSTEM RESTORE n%": large on the finale screen (with the title
 of the last thing solved and a line each from ELF and Rudy), and as a thin bar at
@@ -2066,6 +2109,10 @@ started. A screen opened after the restore SHALL show the end of it at once.
 #### Scenario: Restored with a system unrepaired
 - **WHEN** the restoring game is solved and an earlier system was never repaired
 - **THEN** the progress is 100% and the closing message shows
+
+#### Scenario: Started over with the switch on
+- **WHEN** the switch is on and no game has been played
+- **THEN** the TV shows every system at FAULT and not 100%
 
 #### Scenario: The list grows
 - **WHEN** games are added while the progress is 50%

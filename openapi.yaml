@@ -38,10 +38,10 @@ components:
         By kind. message and roll-call: {} (a message's words are the game's text).
         quiz: { questions: 1-100 of { text, choices: 2-10 different strings, correct: index into choices from 0 } or { text, items: 3-8 different strings in their right order }, timeLimitSeconds?: 5-3600 }.
         how-well: { questions: 1-100 of { text, choices: 2-10 different strings, subject: a family player's userId (GET /api/xmas/admin/players) or "everybody" }, timeLimitSeconds? }.
-        scan-order: { items: 2-50 of { tag: a gift (/g/) or clue (/c/) tag's public ID, known and not retired, each once, label: 1-100, admin only, rudy?: up to 500, his line on the TV as this one's light comes on (the last one on a story screen before the ending) } } in the right order.
+        scan-order: { items: 2-50 of { tag: a gift (/g/) or clue (/c/) tag's public ID, known and not retired, each once, label: 1-100, admin only, rudy?: up to 500, his line on the TV as this one's light comes on (the last one on a story screen before the ending) } } in the right order; about?: up to 300, what phones are told of a MEMORY step before it is repaired (the system row's note); early?: up to 300, what a module's tag opened before the step is told.
         scan-together: { tag: a gift (/g/) or clue (/c/) tag's public ID, known and not retired, timeLimitSeconds?: 5-3600 (180 unless set), players?: family players' userIds who must scan it (all of them unless set) }.
         first-scan: { rounds: 1-50 of { clue: 1-500, tag: a gift (/g/) or clue (/c/) tag's public ID, known and not retired, each once, hints?: up to 10 of 1-300 } }.
-        puzzle: { puzzles: 1-8 of { symbol: star|bell|candle|tree|stocking|snowflake|holly|sleigh|candy-cane|snowman, each once, clue?: up to 500, answers?: 1-10 accepted spellings of 1-100, each with a letter or number, or tag?: a gift or clue tag as above, each once (not both; with neither, only the Remote solves it), gives?: up to 500, shown once solved, rudy?: up to 500, his reply: with it, the TV shows a 15 second story screen (gives, then this) when the system is repaired, hints?: up to 10 of 1-300, system?: 1-30 (its name on the systems list), waitsFor?: other symbols of this step it stays closed until solved (no loops) }, testMode?: { sequence: 1-12 of left|right|start|coin, seconds?: 10-3600, text?: up to 500, system?: 1-30, solves?: the symbol of a puzzle of this step with no answers or tag, solved by the first run; not with system } }.
+        puzzle: { puzzles: 1-8 of { symbol: star|bell|candle|tree|stocking|snowflake|holly|sleigh|candy-cane|snowman, each once, clue?: up to 500, answers?: 1-10 accepted spellings of 1-100, each with a letter or number, or tag?: a gift or clue tag as above, each once (not both; with neither, only the Remote solves it), gives?: up to 500, shown once solved, rudy?: up to 500, his reply: with it, the TV shows a 15 second story screen (gives, then this) when the system is repaired, hints?: up to 10 of 1-300, system?: 1-30 (its name on the systems list), waitsFor?: other symbols of this step it stays closed until solved (no loops) }, testMode?: { mocks?: up to 20 of 1-200 (Rudy's lines after NO RESPONSE), sequence: 1-12 of left|right|start|coin, seconds?: 10-3600, text?: up to 500, system?: 1-30, solves?: the symbol of a puzzle of this step with no answers or tag, solved by the first run; not with system } }.
         Any kind also takes closing?: up to 2000, several lines, shown once the system is restored and that game is solved; and marksPuzzle?: the id of a story puzzle (422 when there is none) that solving this game, with restoreSystem, marks solved for the whole family, once per run, when the TV's closing screen is up.
         Every kind but puzzle also takes system?: 1-30 and, with it, gives?: up to 500, shown once the game is solved.
         Unknown keys are refused.
@@ -5861,7 +5861,7 @@ paths:
           application/json:
             schema:
               oneOf:
-                - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string } } }
+                - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string, description: "A puzzle symbol, or memory (the MEMORY page)" } } }
                 - { type: object, required: [off], properties: { off: { type: boolean, enum: [true] } } }
       responses:
         "200": { description: "The player's view (see GET /api/xmas/play; pictures? lists the reached ones as [{ gameId, symbol, system?, shown }], shown marking the pick; tvWaiting: true while the pick waits for a repair animation or story screen)" }
@@ -5890,7 +5890,7 @@ paths:
         "200": { description: "{ wrong (the sequence was not right; the TV plays it, then NO RESPONSE), busy (one is already being played: this one was not looked at), out (milliseconds until the TV shows how it went), game: the player's view (see GET /api/xmas/play; it has test: { up, playing, wait } while there is a panel) }" }
         "400": { description: Bad body }
         "401": { description: Not logged in }
-        "404": { description: "The finale is off, the caller is not a family player, or no test mode has been reached" }
+        "404": { description: "The finale is off, the caller is not a family player, or no test mode has been reached, or it is solved and not being played (no run again)" }
 
   /api/xmas/play/scan:
     post:
@@ -5910,7 +5910,7 @@ paths:
               properties:
                 publicId: { type: string, description: "A gift (/g/) or clue (/c/) tag" }
       responses:
-        "200": { description: "{ counted: false } (no running game on the screen uses the tag: show its normal page) or { counted: true, result: right|wrong|repeat|found (first-scan: the round is already won, see data.winner), game: the player's view (see GET /api/xmas/play) }. A present's scan is also registered. No tag, label, order or next item is sent" }
+        "200": { description: "{ counted: false, say? } (no running game on the screen uses the tag: show its normal page, or, with say, a memory module scanned before its step: show only those words) or { counted: true, result: right|wrong|repeat|found (first-scan: the round is already won, see data.winner), game: the player's view (see GET /api/xmas/play) }. A present's scan is also registered. No tag, label, order or next item is sent" }
         "400": { description: Bad body }
         "401": { description: Not logged in }
         "404": { description: "The finale is off, or the caller is not a family player" }
@@ -6054,6 +6054,7 @@ paths:
     get:
       summary: "The finale's Remote view (admin)"
       tags: [Xmas]
+      description: "The Remote's view also has after ({ done, next, seconds } once the step on the screen is solved, else null; seconds is null when it waits for Next) and restoredByFinale (start over turns the restore off). Whoever asks after the time starts the next step."
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -6091,7 +6092,7 @@ paths:
 
   /api/xmas/admin/finale/reset:
     post:
-      summary: "Start everything over: clears every game's progress and skips, keeps the games"
+      summary: "Start everything over: clears every game's progress and skips, keeps the games, and turns off a restore switch the finale turned on"
       tags: [Xmas]
       security:
         - cookieAuth: []
@@ -6374,7 +6375,7 @@ paths:
           application/json:
             schema:
               oneOf:
-                - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string } } }
+                - { type: object, required: [gameId, symbol], properties: { gameId: { type: integer }, symbol: { type: string, description: "A puzzle symbol, or memory (the MEMORY page)" } } }
                 - { type: object, required: [off], properties: { off: { type: boolean, enum: [true] } } }
       responses:
         "200": { description: "The Remote's view (pictures[].shown marks the pick; tvWaiting while it waits)" }

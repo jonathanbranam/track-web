@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Xmas finale (tw-vjvj): after the playthrough. SOUND's answer is STILL ALIVE and its wave and speakers move; repaired systems send a green dot round their box into the machine; WIRING's gates close, break and close again; a wrong self-test gets a line from Rudy and a solved one's page is the test pattern; MEMORY has a TV page and its modules say what they are when scanned early; a solved step starts the next one by itself; the TV never shows 100% over a FAULT, and Start everything over turns off a restore the finale turned on. No migration.
 - Xmas finale (tw-xbph): every system, MEMORY too, is a FAULT from the start and the seven repairs are all open at once; the memory step is played on the pinball machine with large modules, the whole machine is shown fixed before the ending, and a setting on the last game marks a story puzzle so each player's phone shows their own present. No migration.
 
 ### Fixed

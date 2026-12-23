@@ -148,16 +148,17 @@ the NFC tags, and your login sessions. The switches were never touched.
 5. Messages: move on with "Next" ("Done" on a message that is last).
 6. "Repair the GIFTNET" and "Memory modules" wait for everyone to press "I'm
    ready"; "Start now" on the Remote skips that.
-7. When all the repairs are done, "Next" brings Rudy's message.
+7. When all the repairs are done, Rudy's message starts by itself 10 seconds after
+   the last repair has played; "Next" brings it at once.
 
 | System | Symbol on paper | What to do on a phone |
 |---|---|---|
 | POWER | star | `374` |
 | LAMPS | bell | `BEAM` |
-| SOUND | candle | `ALIVE` |
+| SOUND | candle | `STILL ALIVE` |
 | WIRING | tree | `5264` |
 | SELF-TEST | stocking | Service panel: left flipper, left flipper, coin, right flipper, start, then Run test |
-| DISPLAY | snowflake | `SEEN` (run the test again to see the pattern) |
+| DISPLAY | snowflake | `SEEN` (show SELF-TEST on the TV to see the pattern) |
 | MECHANICAL | holly | `257` |
 
 The screens name a puzzle by its system and show its symbol beside it.

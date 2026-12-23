@@ -19,7 +19,13 @@ same step that has no `answers` or `tag` (give the system, clue, `gives` and
 `waitsFor` on the puzzle). The panel is then there from when that puzzle is open,
 and stays; before that the server refuses any sequence alike. The first run
 solves the puzzle, by whoever ran it, and the test stays on the TV even when that
-solves the step. After the Remote's "They solved it" the panel still works.
+solves the step. Once that puzzle is solved (also by "They solved it") and both
+its picture and the result's are set, there is no panel any more: the puzzle's
+page on the TV is the result's picture, at the same size and place.
+
+`mocks` (up to 20 lines) are Rudy's: one is picked for each wrong sequence, never
+the last one again, shown under NO RESPONSE (which then stays 4 seconds longer)
+and kept in the log.
 
 The result picture, under the size rule in [[docs/xmas/finale-pictures]]:
 
@@ -27,7 +33,7 @@ The result picture, under the size rule in [[docs/xmas/finale-pictures]]:
       -H "Content-Type: image/svg+xml" --data-binary @card.svg \
       "$API/api/xmas/admin/finale/games/$ID/test-mode/picture?width=100"
 
-- The panel appears once that game has begun, and stays after it is solved. With
+- The panel appears once that game has begun, and, without `solves`, stays after it is solved. With
   more than one test mode, the first begun game's counts.
 - With a picture the TV shows the picture alone (`text` is not shown).
 - "Back to the systems" (any phone) or "Stop the test" (Remote) ends it, leaving

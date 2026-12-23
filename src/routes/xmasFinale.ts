@@ -223,8 +223,10 @@ export function autoNext(xmasRepo: IXmasRepository) {
   const { game } = shown
   if (game.run!.status !== 'solved' || game.restoreSystem || !MOVES_ON.includes(game.kind)) return null
   const next = upNext(finale)
-  // A self-test being played is not cut off.
-  if (!next || selfTesting(finale)) return null
+  // Never back up the list: with an earlier step left unplayed, the Remote's Next
+  // decides. And a self-test being played is not cut off.
+  const ids = finale.listGames().map((g) => g.id)
+  if (!next || ids.indexOf(next.id) < ids.indexOf(game.id) || selfTesting(finale)) return null
   const repaired = showsEnd(finale, (g) => playContext(xmasRepo, g))
   return { next, at: Math.max(Date.parse(game.run!.finishedAt!), repaired) + AUTO_NEXT_MS }
 }
