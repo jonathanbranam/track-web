@@ -2,11 +2,14 @@
 id = "tw-u23h"
 title = "Xmas finale: the repair machine on the TV is a map, broken or fixed, with no clues"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T19:20:34.053Z"
-updated_at = "2026-12-23T19:27:07.927504Z"
+updated_at = "2026-12-23T19:28:23.430832Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:u23h-map",
+]
 ticket = "u23h"
 +++
 
