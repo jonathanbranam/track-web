@@ -7,6 +7,7 @@ import type { SystemRow } from '../finale/api'
 import type { PuzzleData } from '../finale/PuzzleStep'
 import { SymbolArt } from '../finale/symbols'
 import Machine, { COLORS, LEFT_SYSTEMS, PINS, RIGHT_SYSTEMS, type MachineState, type System, type SystemState } from './Machine'
+import RepairDots from './RepairDots'
 import './repair-screen.css'
 
 export interface Card {
@@ -59,8 +60,9 @@ export function rowCards(rows: SystemRow[], allOk = false): Card[] | null {
 
 const STATE_WORD: Record<SystemState, string> = { fault: 'FAULT', ok: 'OK', locked: 'NOT OPEN' }
 
-const LEFT_EDGE = 470
-const RIGHT_EDGE = 1450
+export const LEFT_EDGE = 470
+export const RIGHT_EDGE = 1450
+export const CARD_WIDTH = 440
 
 // Where each line turns up or down. On the left the lower a card is, the farther
 // out it turns, so that no two cross when a card has grown and pushed them down.
@@ -74,7 +76,7 @@ const TURN: Record<Exclude<System, 'SELF-TEST' | 'MEMORY'>, number> = {
 }
 
 /** From a card's inner edge, at height `y`, to its part. */
-export function linePath(system: System, y: number): string {
+export function linePoints(system: System, y: number): [number, number][] {
   const [px, py] = PINS[system]
   const left = (LEFT_SYSTEMS as readonly string[]).includes(system)
   const x = left ? LEFT_EDGE : RIGHT_EDGE
@@ -85,8 +87,10 @@ export function linePath(system: System, y: number): string {
       : system === 'MEMORY'
         ? [[x, y], [1400, y], [1400, py], [px, py]]
         : [[x, y], [TURN[system], y], [TURN[system], py], [px, py]]
-  return 'M' + points.map(([a, b]) => `${a} ${b}`).join('L')
+  return points
 }
+
+export const linePath = (system: System, y: number) => 'M' + linePoints(system, y).map(([a, b]) => `${a} ${b}`).join('L')
 
 function Column({ cards, side }: { cards: Card[]; side: 'left' | 'right' }) {
   const names: readonly string[] = side === 'left' ? LEFT_SYSTEMS : RIGHT_SYSTEMS
@@ -114,7 +118,8 @@ function Column({ cards, side }: { cards: Card[]; side: 'left' | 'right' }) {
 export default function RepairScreen({ cards, name, bay }: { cards: Card[]; name: string; bay?: ReactNode }) {
   const room = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const [heights, setHeights] = useState<Partial<Record<System, number>>>({})
+  // Each card's middle and height.
+  const [heights, setHeights] = useState<Partial<Record<System, [number, number]>>>({})
 
   useLayoutEffect(() => {
     const fit = () => {
@@ -122,11 +127,11 @@ export default function RepairScreen({ cards, name, bay }: { cards: Card[]; name
       const inner = stage.current
       if (!box || !inner) return
       inner.style.transform = `translate(-50%, -50%) scale(${Math.min(box.clientWidth / 1920, box.clientHeight / 1080)})`
-      const next: Partial<Record<System, number>> = {}
+      const next: Partial<Record<System, [number, number]>> = {}
       inner.querySelectorAll<HTMLElement>('.repair-column').forEach((column) => {
         column.querySelectorAll<HTMLElement>('[data-system]').forEach((card) => {
           // In the stage's own pixels, whatever its scale.
-          next[card.dataset.system as System] = Math.round(column.offsetTop + card.offsetTop + card.offsetHeight / 2)
+          next[card.dataset.system as System] = [Math.round(column.offsetTop + card.offsetTop + card.offsetHeight / 2), card.offsetHeight]
         })
       })
       setHeights((now) => (JSON.stringify(now) === JSON.stringify(next) ? now : next))
@@ -143,7 +148,7 @@ export default function RepairScreen({ cards, name, bay }: { cards: Card[]; name
         <svg className="repair-art" viewBox="0 0 1920 1080" aria-hidden="true">
           <Machine state={state} name={name} />
           {cards.map(({ system, state }) => {
-            const y = heights[system]
+            const y = heights[system]?.[0]
             if (y === undefined) return null
             const [px, py] = PINS[system]
             return (
@@ -163,6 +168,9 @@ export default function RepairScreen({ cards, name, bay }: { cards: Card[]; name
         </svg>
         <Column cards={cards} side="left" />
         <Column cards={cards} side="right" />
+        <RepairDots
+          boxes={cards.flatMap(({ system, state }) => (state === 'ok' && heights[system] ? [[system, ...heights[system]!] as const] : []))}
+        />
         {bay && <div className="repair-bay">{bay}</div>}
       </div>
     </div>

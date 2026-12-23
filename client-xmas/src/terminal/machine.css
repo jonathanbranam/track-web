@@ -56,6 +56,12 @@
   71% { opacity: 0.4; }
   86% { opacity: 1; }
 }
+/* SOUND repaired: the wave travels and the speakers move with it. */
+.machine-wave { animation: machine-wave 0.8s linear infinite; }
+@keyframes machine-wave { to { transform: translateX(40px); } }
+.machine-beat { transform-box: fill-box; transform-origin: center; animation: machine-beat 0.8s ease-in-out infinite; }
+@keyframes machine-beat { 50% { transform: scaleY(0.55); } }
 @media (prefers-reduced-motion: reduce) {
+  .machine-wave, .machine-beat,
   .machine-jitter, .machine-spark, .machine-test-blink, .machine-static, .machine-twitch, .machine-empty-flicker { animation: none; }
 }

@@ -1555,6 +1555,8 @@ export interface IXmasFinaleRepository {
   /** The runs whose story puzzle has been marked (xmasFinalePresents). */
   markedRuns(): string[]
   setMarkedRuns(runs: string[]): void
+  restoredByFinale(): boolean
+  setRestoredByFinale(on: boolean): void
   restoreHigh(): number
   setRestoreHigh(percent: number): void
   clearRuns(): void

@@ -29,15 +29,15 @@
    "symbol": "candle",
    "system": "SOUND",
    "clue": "The machine has lost its voice. Play the tone test and name the tune.",
-   "gives": "I can hear you, and that was beautiful. That word might open something, too...",
+   "gives": "I can hear you, and that was beautiful. The second word might open something, too...",
    "hints": [
     "Somebody has to play the sheet music out loud.",
-    "It isn't a Christmas song. A rogue AI sings it at the end of a video game. The lock is the last word of its title.",
+    "It isn't a Christmas song. A rogue AI sings it at the end of a video game. The answer is its whole title.",
     "The game is Portal. The song is Still _____."
    ],
    "rudy": "STOP SINGING. That was MY song.",
    "answers": [
-    "ALIVE"
+    "STILL ALIVE"
    ]
   },
   {
@@ -73,7 +73,7 @@
   {
    "symbol": "snowflake",
    "system": "DISPLAY",
-   "clue": "Run the self-test and look at the pattern through the viewfinder from envelope 4.",
+   "clue": "Look at the self-test's pattern through the viewfinder from envelope 4.",
    "gives": "Now I see what he sees. Have you seen that word anywhere?",
    "hints": [
     "Fit the card's edge to the orange frame, then put a white + in each round hole.",
@@ -104,13 +104,20 @@
    "symbol": "stocking",
    "system": "SELF-TEST",
    "clue": "Rudy tore out the self-test page. Put it back together, then use the service panel on any phone.",
-   "gives": "The self-test runs! It shows what Rudy is hiding, if you have something to look through. Run it as often as you like.",
+   "gives": "The self-test runs! It shows what Rudy is hiding. If only we could figure out how to see it properly...",
    "hints": [
     "Half of the page is in envelope 2, half in envelope 3. Tape them together.",
     "Press the buttons in the order on the page: left, left, coin, right, start."
    ],
    "rudy": "Don't you dare press that. You pressed it."
   }
+ ],
+ "mocks": [
+  "Up, up, down, down... This isn't Contra. It's harder than that.",
+  "Thirty extra lives wouldn't help you here.",
+  "NO RESPONSE. That's machine talk for HA HA HA.",
+  "Did you press those, or did you sit on the phone?",
+  "I've seen reindeer push buttons better than that. They have HOOVES."
  ],
  "testMode": [
   "LEFT FLIPPER",
@@ -124,6 +131,8 @@
   "Put the modules down. Please. I can be good. I'll give back the socks. All of the socks. -RUDY"
  ],
  "memory": {
+  "about": "Rudy's mind runs on six memory modules. They come out last, when every other system is repaired.",
+  "early": "This is one of Rudy's memory modules. Hold on to it: ELF will say when to scan it.",
   "text": "Six memory modules, one for each of you. The manual says which comes out first. Scan them in that order. If you slip, just start again. -ELF",
   "order": [
    "TEMPER",

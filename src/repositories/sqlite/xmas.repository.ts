@@ -136,8 +136,8 @@ export class SqliteXmasRepository implements IXmasRepository {
     const data = this.db.prepare('SELECT data FROM xmas_settings WHERE id = 1').pluck().get() as string | undefined
     // Settings saved before a field existed take its default.
     if (!data) return XMAS_SYSTEM_DEFAULTS
-    // `finaleHigh`, `finaleShown`, `finaleTest`, `finaleCut` and `finaleMarked` are the finale's own (xmasFinale.repository), not settings.
-    const { finaleHigh: _, finaleShown: __, finaleTest: ___, finaleCut: ____, finaleMarked: _____, ...saved } = JSON.parse(data) as Partial<XmasSystemSettings> & { finaleHigh?: number; finaleShown?: unknown; finaleTest?: unknown; finaleCut?: unknown; finaleMarked?: unknown }
+    // `finaleHigh`, `finaleShown`, `finaleTest`, `finaleCut`, `finaleMarked` and `finaleRestored` are the finale's own (xmasFinale.repository), not settings.
+    const { finaleHigh: _, finaleShown: __, finaleTest: ___, finaleCut: ____, finaleMarked: _____, finaleRestored: ______, ...saved } = JSON.parse(data) as Partial<XmasSystemSettings> & { finaleHigh?: number; finaleShown?: unknown; finaleTest?: unknown; finaleCut?: unknown; finaleMarked?: unknown; finaleRestored?: unknown }
     return { ...XMAS_SYSTEM_DEFAULTS, ...saved }
   }
 
@@ -148,7 +148,8 @@ export class SqliteXmasRepository implements IXmasRepository {
         `INSERT INTO xmas_settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = json_patch(excluded.data,
            json_object('finaleHigh', json_extract(data, '$.finaleHigh'), 'finaleShown', json(json_extract(data, '$.finaleShown')),
              'finaleTest', json(json_extract(data, '$.finaleTest')), 'finaleCut', json(json_extract(data, '$.finaleCut')),
-             'finaleMarked', json(json_extract(data, '$.finaleMarked'))))`
+             'finaleMarked', json(json_extract(data, '$.finaleMarked')),
+             'finaleRestored', json_extract(data, '$.finaleRestored')))`
       )
       .run(JSON.stringify(settings))
   }

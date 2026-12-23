@@ -7,7 +7,7 @@ import { gettingReady, type PlayContext } from './xmasFinaleKinds'
 import { picturesOf } from './xmasPictures'
 import { PUZZLE_HINT, TEST_RAN, puzzleState, solverOf, type Puzzle } from './xmasPuzzleStep'
 import { orderState } from './xmasScanOrder'
-import { TEST_PICTURE, testModeOf } from './xmasTestMode'
+import { MOCKED, TEST_PICTURE, testModeOf } from './xmasTestMode'
 
 export interface LogEntry {
   /** Stays the same from poll to poll. */
@@ -53,6 +53,14 @@ function puzzleEntries(ctx: PlayContext): Timed[] {
     if (puzzle.gives) entries.push({ id: `${id}:gives`, kind: 'gives', ...about, text: puzzle.gives, at })
     if (puzzle.rudy) entries.push({ id: `${id}:rudy`, kind: 'rudy', ...about, text: puzzle.rudy, at })
   }
+  // Rudy's line for a wrong self-test, from when the TV shows it.
+  const system = puzzles.find((p) => p.symbol === testModeOf(game)?.solves)?.system
+  all
+    .filter((a) => a.value.startsWith(MOCKED))
+    .forEach((a, i) => {
+      const [at, ...line] = a.value.slice(MOCKED.length).split('|')
+      if (Date.now() >= Date.parse(at)) entries.push({ id: `${game.id}:mock${i}`, kind: 'rudy', ...(system && { title: system }), text: line.join('|'), at })
+    })
   // The test's result in words, when that is what the TV showed.
   const test = testModeOf(game)
   const ran = all.find((a) => a.value === TEST_RAN)

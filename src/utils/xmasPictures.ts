@@ -10,7 +10,8 @@ import { createHash } from 'crypto'
 import type { IXmasFinaleRepository, XmasFinaleGame } from '../repositories/interfaces'
 import { finaleScreen, gettingReady, type PlayContext } from './xmasFinaleKinds'
 import { puzzleState, type Puzzle } from './xmasPuzzleStep'
-import { TEST_PICTURE, testRun } from './xmasTestMode'
+import { MEMORY_PICTURE, isMemoryGame, memoryPicture, memoryReached } from './xmasMemory'
+import { TEST_PICTURE, testRun, testSolved } from './xmasTestMode'
 
 export const PICTURE_TYPES = ['image/png', 'image/svg+xml'] as const
 export const PICTURE_MAX_BYTES = 1024 * 1024
@@ -85,13 +86,14 @@ export function pictureProblem(type: Picture['type'], bytes: Buffer): string | n
 
 /** Whether the TV may be served this picture now. */
 export function pictureServed(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string): boolean {
-  if (symbol !== TEST_PICTURE) return pictureReached(context, game, symbol)
+  if (symbol !== TEST_PICTURE) return pictureReached(finale, context, game, symbol)
   const test = testRun(finale)
   return test?.phase === 'result' && test.game.id === game.id
 }
 
 /** Begun, with this puzzle open (or solved). Start over takes it away again. */
-export function pictureReached(context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string): boolean {
+export function pictureReached(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string): boolean {
+  if (symbol === MEMORY_PICTURE) return isMemoryGame(game) && memoryReached(finale, game)
   if (game.kind !== 'puzzle' || !game.run || game.run.status === 'skipped' || gettingReady(game)) return false
   const found = puzzleState(context(game)).puzzles.find((p) => p.symbol === symbol)
   return !!found && !found.waiting.length
@@ -126,13 +128,17 @@ function solveShows(finale: IXmasFinaleRepository, context: (game: XmasFinaleGam
     })
 }
 
-/** When the TV can next put something else up: now, or once its repair animations and story screens are over. */
-export function tvFreeAt(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
-  const ends = finale
+/** When the last repair animation and story screen are over, or 0 if none has played. */
+export function showsEnd(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+  return finale
     .listGames()
     .flatMap((game) => solveShows(finale, context, game))
-    .flatMap((s) => (s.end > s.start ? [s.end + TV_LAG_MS] : []))
-  return Math.max(Date.now(), ...ends)
+    .reduce((last, s) => (s.end > s.start ? Math.max(last, s.end + TV_LAG_MS) : last), 0)
+}
+
+/** When the TV can next put something else up: now, or once its repair animations and story screens are over. */
+export function tvFreeAt(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+  return Math.max(Date.now(), showsEnd(finale, context))
 }
 
 /** The repair animations of what has been solved: all the TV is told of any. */
@@ -170,10 +176,13 @@ function heldAtEnd(repair: Picture): Picture {
 
 /**
  * What a puzzle's page is now: its picture, or, once it is solved and has a
- * repair animation in SVG, the last frame of that.
+ * repair animation in SVG, the last frame of that. The solved self-test's page is
+ * the test pattern, at the pattern's own size and place. MEMORY's is drawn here.
  */
 export function pageOf(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, symbol: string): Picture | undefined {
+  if (symbol === MEMORY_PICTURE && isMemoryGame(game)) return memoryPicture(context(game))
   const picture = picturesOf(game)[symbol] as Picture | undefined
+  if (picture && testSolved(context(game)) === symbol) return picturesOf(game)[TEST_PICTURE]
   if (!picture || symbol === TEST_PICTURE) return picture
   const repair = solvedRepair(finale, context, game, symbol)
   return repair?.type === 'image/svg+xml' ? heldAtEnd(repair) : picture
@@ -196,7 +205,7 @@ export function tvPick(finale: IXmasFinaleRepository, context: (game: XmasFinale
   const solvedAt = [current?.run?.finishedAt, ...puzzles.map((p) => p.solvedAt)].reduce<string>((last, at) => (at && at > last ? at : last), '')
 
   const found = (game: XmasFinaleGame | null, symbol: string) => {
-    if (!game || !pictureReached(context, game, symbol)) return null
+    if (!game || !pictureReached(finale, context, game, symbol)) return null
     const page = pageOf(finale, context, game, symbol)
     return page ? { gameId: game.id, symbol, width: page.width, v: page.v } : null
   }
@@ -232,7 +241,7 @@ export function selfTesting(finale: IXmasFinaleRepository) {
 /** Puts a picture reached on the TV. False when there is no such picture, or it is not reached. */
 export function showPicture(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, { gameId, symbol }: { gameId: number; symbol: string }) {
   const game = finale.getGame(gameId)
-  if (!game || !picturesOf(game)[symbol] || !pictureReached(context, game, symbol)) return false
+  if (!game || !pictureReached(finale, context, game, symbol) || !pageOf(finale, context, game, symbol)) return false
   finale.setTestRun(null)
   finale.choosePicture({ picture: { gameId, symbol }, at: new Date().toISOString() })
   return true
@@ -253,8 +262,11 @@ export function reachedPictures(finale: IXmasFinaleRepository, context: (game: X
   const picked = run && !run.wrong ? null : tvPick(finale, context).picked
   return finale.listGames().flatMap((game) =>
     // In the puzzles' order, as the systems list is, whatever order they were uploaded in.
-    ((game.settings as { puzzles?: Puzzle[] }).puzzles ?? []).flatMap(({ symbol, system }) => {
-      if (!picturesOf(game)[symbol] || !pictureReached(context, game, symbol)) return []
+    (isMemoryGame(game)
+      ? [{ symbol: MEMORY_PICTURE, system: (game.settings as { system?: string }).system }]
+      : ((game.settings as { puzzles?: Puzzle[] }).puzzles ?? [])
+    ).flatMap(({ symbol, system }) => {
+      if (!pictureReached(finale, context, game, symbol) || !pageOf(finale, context, game, symbol)) return []
       const shown = picked?.gameId === game.id && picked.symbol === symbol
       return [{ gameId: game.id, title: game.title, symbol, ...(system && { system }), v: pageOf(finale, context, game, symbol)!.v, shown }]
     })

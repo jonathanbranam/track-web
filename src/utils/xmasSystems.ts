@@ -21,12 +21,14 @@ export interface SystemRow {
   gives: string | null
   /** Rudy's line: with it, repairing this gets a story screen on the TV. */
   rudy?: string
+  /** What its phones say of it while it is not repaired. */
+  note?: string
   /** Its card is on the screen too. */
   onCard?: boolean
 }
 
 const settingsOf = (game: XmasFinaleGame) =>
-  game.settings as { system?: string; gives?: string; closing?: string; puzzles?: Puzzle[] }
+  game.settings as { system?: string; gives?: string; closing?: string; puzzles?: Puzzle[]; about?: string }
 
 export function systemNames(game: XmasFinaleGame): string[] {
   const { system, puzzles } = settingsOf(game)
@@ -39,13 +41,13 @@ export function finaleSystems(games: XmasFinaleGame[], context: (game: XmasFinal
   return games.flatMap((game): SystemRow[] => {
     if (game.run?.status === 'skipped' || !systemNames(game).length) return []
     if (game.kind !== 'puzzle') {
-      const { system, gives } = settingsOf(game)
+      const { system, gives, about } = settingsOf(game)
       const ok = game.run?.status === 'solved'
       // The last light's line, which the ending would otherwise cover.
       const order = ok && game.kind === 'scan-order' ? orderState(context(game)) : null
       const rudy = order && order.lit.length === order.items.length ? order.items.at(-1)!.rudy : undefined
       // A fault from the start. The restoring game's is played after all the others.
-      return [{ id: `${game.id}`, name: system!, ok, ...(!game.run && game.restoreSystem && { last: true }), gives: ok ? (gives ?? '') : null, ...(rudy && { rudy }) }]
+      return [{ id: `${game.id}`, name: system!, ok, ...(!game.run && game.restoreSystem && { last: true }), gives: ok ? (gives ?? '') : null, ...(!ok && about && { note: about }), ...(rudy && { rudy }) }]
     }
     const ctx = context(game)
     const test = testModeOf(game)?.system

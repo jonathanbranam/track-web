@@ -5,7 +5,7 @@
 // The sequence and the result never leave the server before it is entered.
 import type { IXmasFinaleRepository, XmasFinaleGame } from '../repositories/interfaces'
 import { gettingReady, type PlayContext } from './xmasFinaleKinds'
-import { TEST_RAN, puzzleOpen, type PuzzleSymbol } from './xmasPuzzleStep'
+import { TEST_RAN, puzzleOpen, solverOf, type Puzzle, type PuzzleSymbol } from './xmasPuzzleStep'
 
 export { TEST_RAN }
 
@@ -21,6 +21,10 @@ export const PRESS_MS = 1_000
 /** Time for a TV to hear of a play, so that it is not cut short. */
 export const PLAY_LAG_MS = 2_500
 export const NO_RESPONSE_MS = 4_000
+/** And how much longer when there is a line to read under it. */
+export const MOCK_MS = 4_000
+/** What a line shown after NO RESPONSE is recorded as: `mock:<when it shows>|<line>`. */
+export const MOCKED = 'mock:'
 
 export interface TestMode {
   sequence: TestButton[]
@@ -32,6 +36,8 @@ export interface TestMode {
   system?: string
   /** A puzzle of the step, with no answers or tag, that the first run solves. Instead of `system`. */
   solves?: PuzzleSymbol
+  /** Rudy's lines after NO RESPONSE, one at random. Without them, only NO RESPONSE. */
+  mocks?: string[]
 }
 
 export interface TestRun {
@@ -41,6 +47,8 @@ export interface TestRun {
   /** What was entered, to be played first. None for a run from the Remote, or "Run it again". */
   pressed?: TestButton[]
   wrong?: true
+  /** Rudy's line for a wrong one. */
+  line?: string
 }
 
 /** From `at` to the end of the presses. */
@@ -50,6 +58,26 @@ export const testModeOf = (game: XmasFinaleGame) =>
   game.kind === 'puzzle' ? (game.settings as { testMode?: TestMode }).testMode : undefined
 
 const reached = (game: XmasFinaleGame) => !!game.run && game.run.status !== 'skipped' && !gettingReady(game)
+
+/**
+ * The puzzle the test solves, once it is solved and both its page and the test
+ * pattern are there: from then on that page is the pattern and there is no panel.
+ * Null otherwise.
+ */
+export function testSolved({ game, all }: Pick<PlayContext, 'game' | 'all'>): PuzzleSymbol | null {
+  const solves = testModeOf(game)?.solves
+  const { puzzles = [], pictures = {} } = game.settings as { puzzles?: Puzzle[]; pictures?: Record<string, unknown> }
+  const puzzle = puzzles.find((p) => p.symbol === solves)
+  if (!solves || !puzzle || !game.run || !pictures[solves] || !pictures[TEST_PICTURE]) return null
+  return game.run.status === 'solved' || solverOf(game, all, puzzle) ? solves : null
+}
+
+/** A line not the same as the last one. */
+export function pickMock(mocks: string[], last: string | undefined, random = Math.random()) {
+  const others = mocks.filter((line) => line !== last)
+  const from = others.length ? others : mocks
+  return from[Math.floor(random * from.length)]
+}
 
 // With `solves`, the panel comes with that puzzle.
 function available(finale: IXmasFinaleRepository, game: XmasFinaleGame) {
@@ -75,7 +103,7 @@ export function testRun(finale: IXmasFinaleRepository) {
   const mode = testModeOf(game)!
   const since = Date.now() - Date.parse(stored.at)
   const played = playMs(stored.pressed)
-  const length = stored.wrong ? played + NO_RESPONSE_MS : played + SELF_TEST_MS + (mode.seconds ?? TEST_SECONDS) * 1000
+  const length = stored.wrong ? played + NO_RESPONSE_MS + (stored.line ? MOCK_MS : 0) : played + SELF_TEST_MS + (mode.seconds ?? TEST_SECONDS) * 1000
   if (since >= length) return null
   const phase =
     since < 0
@@ -87,7 +115,7 @@ export function testRun(finale: IXmasFinaleRepository) {
           : since < played + SELF_TEST_MS
             ? ('running' as const)
             : ('result' as const)
-  return { game, mode, at: stored.at, pressed: stored.pressed, wrong: !!stored.wrong, phase }
+  return { game, mode, at: stored.at, pressed: stored.pressed, wrong: !!stored.wrong, line: stored.line, phase }
 }
 
 export const rightSequence = (mode: TestMode, pressed: string[]) =>

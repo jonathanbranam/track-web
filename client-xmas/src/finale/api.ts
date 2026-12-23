@@ -23,6 +23,8 @@ export interface SystemRow {
   gives: string | null
   /** Rudy's line: repairing this gets a story screen. */
   rudy?: string
+  /** What the phone says of it while it is not repaired. */
+  note?: string
   /** On the TV: its card is on the screen too. */
   onCard?: boolean
 }
@@ -61,7 +63,7 @@ export type TvFinale = { repairs?: TvRepair[] } & (
   // The test mode: the entry played on the machine, then NO RESPONSE, or the
   // self-test (`lit`: after a played entry) and a result that has no picture.
   | { screen: 'test'; phase: 'playing'; run: string; pressed: TestButton[]; systems: MachineSystem[] }
-  | { screen: 'test'; phase: 'noresponse'; systems: MachineSystem[] }
+  | { screen: 'test'; phase: 'noresponse'; systems: MachineSystem[]; line?: string }
   | { screen: 'test'; phase: 'running'; lit?: boolean }
   | { screen: 'test'; phase: 'result'; text?: string }
   | { screen: 'begun' | 'restore'; restore: TvRestore }
@@ -186,7 +188,8 @@ export async function sendTest(body: { pressed: TestButton[] } | { again: true }
 
 /** What a tag's page is told while the finale is on. */
 export type TagScan =
-  | { counted: false }
+  /** `say`: a memory module scanned before its step. */
+  | { counted: false; say?: string }
   | { counted: true; result: 'right' | 'wrong' | 'repeat' | 'found' | 'locked'; game: Extract<PlayView, { screen: 'game' }> | { screen: 'watch' } }
 
 export async function scanTag(publicId: string): Promise<TagScan> {

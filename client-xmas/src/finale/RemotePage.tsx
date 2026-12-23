@@ -511,6 +511,16 @@ export default function RemotePage() {
       )}
 
       <div className="flex flex-col gap-2">
+        {on && view.after && (
+          <p role="status" className="rounded-lg border-2 border-green-400 bg-green-900 p-3 font-semibold text-white">
+            {view.after.done}{' '}
+            {view.after.next === null
+              ? 'Nothing is left.'
+              : view.after.seconds !== null
+                ? `${view.after.next} starts in ${view.after.seconds} s, or press Next to start it now.`
+                : `Press Next for: ${view.after.next}`}
+          </p>
+        )}
         {/* A message on the TV has its own Next above: not two of them. */}
         {!(on && currentRunning && current?.kind === 'message') && (
           <>
@@ -583,7 +593,12 @@ export default function RemotePage() {
           type="button"
           className={BAD}
           disabled={busy}
-          onClick={() => ask('Start everything over? Every game goes back to not played.', () => run('/finale/reset'))}
+          onClick={() =>
+            ask(
+              `Start everything over? Every game goes back to not played.${view.restoredByFinale ? ' The system restore, which the finale turned on, is turned off again.' : ''}`,
+              () => run('/finale/reset')
+            )
+          }
         >
           Start everything over
         </button>
