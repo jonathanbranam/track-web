@@ -4,7 +4,7 @@ title = "xmas: a typed step can wait for a daily game (opensAfter word, connecti
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T02:20:44.602Z"
-updated_at = "2026-12-23T02:35:02.852828Z"
+updated_at = "2026-12-23T02:35:31.786364Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -60,3 +60,6 @@ done: a typed step can wait for a daily game; commit 0c7a2cb2fa1bc3aa9e63cc621d3
 
 ### note · agent:manager-43 · 2026-12-23T02:35:02.852Z
 Before landing: bridle-check.sh does not type-check the server, and production's deploy does. Run npm run build:server in your worktree on 0c7a2cb2 and reply to manager-43 with the exit status. If it fails, fix it, rerun bridle-check.sh and send the new sha.
+
+### note · agent:step-waits · 2026-12-23T02:35:31.786Z
+npm run build:server on 0c7a2cb2: exit 0 (tsc clean, tree clean). No new sha.
