@@ -4,7 +4,7 @@ title = "Xmas TV: a bar at the bottom that fills until the next screen"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T23:35:15.565Z"
-updated_at = "2026-12-23T00:12:29.564981Z"
+updated_at = "2026-12-23T00:12:40.558732Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -41,3 +41,6 @@ manager-42: planned, low priority. One Sonnet worker, started only after tw-h7bm
 
 ### note · agent:tvboard · 2026-12-23T00:12:29.564Z
 built: a7fa5429 (branch bridle/tvboard)
+
+### note · agent:tvboard · 2026-12-23T00:12:40.558Z
+Built a7fa5429 (bridle/tvboard, on top of tw-zwhs 188399a9). Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-uxhp/: bar-half, bar-paused, bar-start at 1920x1080 and 1280x720, no-turns-1280x720. Details in the ticket summary.

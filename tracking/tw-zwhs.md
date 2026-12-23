@@ -4,7 +4,7 @@ title = "Xmas TV: 'Puzzles unlocked' must fit six or more puzzles"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T23:36:01.398Z"
-updated_at = "2026-12-23T00:12:29.519424Z"
+updated_at = "2026-12-23T00:12:42.315918Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -35,3 +35,11 @@ The human, 2026-12-22 via aide, verbatim: "There will only be 6 puzzles this yea
 
 ### note · agent:tvboard · 2026-12-23T00:12:29.519Z
 built: 188399a9 (branch bridle/tvboard-zwhs)
+
+### note · agent:tvboard · 2026-12-23T00:12:36.632Z
+done, both built, dev still b59fcd10 (both shas contain it, no merge needed). tw-zwhs: 188399a9 on bridle/tvboard-zwhs, landable alone; check exit 0, tests: src run 1726, client-xmas 154. tw-uxhp: a7fa5429 on bridle/tvboard (pushed); check exit 0, tests: src run 1729, client-xmas 157. Both tsc pass at both shas.
+Clicked (throwaway 3310/6360, own db; stopped and deleted): /terminal/preview, Previous to Puzzles unlocked, Pause, with 6 and 12 puzzles and 8 made-up long names injected into the board response, at 1920x1080, 1280x720, 900x610: nothing cut off (name column widened 8em to 12em, long names were cut before); screen reader name is 'Puzzle 1'. At 12 on 900x610 the headings 10/11/12 touch; the human said 6 is enough. Bar at 1920x1080 and 1280x720: 20 s by itself, 60 s after Next, gone on Pause, from empty on Play, no bar in pre-launch; no overlap or scrolling. It sits about 2.5% from the bottom edge, inside the TV margin. Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-zwhs and tw-uxhp.
+Note: bridle-check's 'vitest run src' matches every */src path, so it runs the whole suite, not just the server.
+
+### note · agent:tvboard · 2026-12-23T00:12:42.315Z
+Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-zwhs/: puzzles-6 and puzzles-12 at 1920x1080, 1280x720, 900x610. Details in the ticket summary.
