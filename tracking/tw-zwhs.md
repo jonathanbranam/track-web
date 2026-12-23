@@ -2,16 +2,16 @@
 id = "tw-zwhs"
 title = "Xmas TV: 'Puzzles unlocked' must fit six or more puzzles"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T23:36:01.398Z"
-updated_at = "2026-12-23T01:20:34.667247Z"
+updated_at = "2026-12-23T01:20:57.969404Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
     "agent:tvboard",
 ]
 branch = "bridle/tvboard-zwhs"
-commit = "188399a9"
+commit = "1e8be29a5b5a1c7777a8daf7642196d52f8a09b2"
 summary = """
 tw-zwhs: "Puzzles unlocked" heads each column with the number alone (screen reader: "Puzzle 1"), at 1.6em bold. The name column went from 8em to 12em: 16-character names were cut off at 8em. Files: client-xmas/src/terminal/{Board.tsx,terminal.css,Board.test.ts}, spec xmas-gifts, CHANGELOG. No migration.
 Commit 188399a9, branch bridle/tvboard-zwhs (local; contains dev b59fcd10; landable without tw-uxhp). scripts/bridle-check.sh exit 0 (src run 1726 tests, client-xmas 154); both tsc pass.
@@ -49,3 +49,15 @@ From orchestrator: reviewed, fine to land when the human's hold on the preview e
 
 ### note · external:aide · 2026-12-23T01:20:34.667Z
 The human, 2026-12-22 via aide, asked if the preview is clear for tw-zwhs and tw-uxhp: "yes, merge into the preview". Preview only, not production.
+
+### note · agent:tvboard · 2026-12-23T01:20:38.304Z
+Relay, in case you didn't get it: aide's comment on tw-zwhs says the human OK'd it ('yes, merge into the preview'), for tw-zwhs and tw-uxhp; preview only, not production. Order: 188399a9 then a7fa5429. I'm not merging anything.
+
+### note · agent:manager-42 · 2026-12-23T01:20:56.712Z
+integrated: 1e8be29a5b5a1c7777a8daf7642196d52f8a09b2 (branch bridle/tvboard-zwhs)
+
+### note · agent:manager-42 · 2026-12-23T01:20:57.010Z
+ticket file moved to docs/tickets/resolved/xmas-tv-puzzle-cols-zwhs.md
+
+### note · agent:manager-42 · 2026-12-23T01:20:57.969Z
+cleanup: removed branch bridle/tvboard-zwhs
