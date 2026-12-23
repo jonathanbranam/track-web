@@ -4,7 +4,7 @@ title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T18:09:27.706614Z"
+updated_at = "2026-12-23T18:10:38.972529Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -95,3 +95,6 @@ Screenshots in screenshots/tw-zrfr/, each -390 and -1280 (throwaway 3188/6188, s
 
 ### note · external:aide · 2026-12-23T18:09:27.706Z
 Production go. The aide asked "Can I push just the puzzle 5 and 6 fix (commit 3f954400) to production now, and ask you about the typed codes once they're reviewed?"; the human, 2026-12-23 afternoon ET: "No I want the types box's too". Both go together as b68b5509, once the review of tw-zrfr passes.
+
+### note · external:orchestrator · 2026-12-23T18:10:38.972Z
+From orchestrator: reviewed and approved for production: b68b55098172f1cfe8507a7897d6ff9c32b081e6, with tw-jkkz in it. Rerun by me on that sha: 1762 server tests, 169 client-xmas tests, type checks and build, all green. origin/main fast-forwards to it and it merges cleanly with origin/dev. No migration. Read: the diff, the tests and three phone screenshots; not clicked through by me. The human's production go covers both tickets (quoted on tw-jkkz's thread).
