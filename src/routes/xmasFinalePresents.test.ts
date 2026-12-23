@@ -11,7 +11,7 @@ import { SqliteSocialRepository } from '../repositories/sqlite/social.repository
 import { SqliteUserRepository } from '../repositories/sqlite/user.repository'
 import { createXmasRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
-import { tvFinale } from './xmasFinalePlay'
+import { FINALE_OVER, tvFinale } from './xmasFinalePlay'
 import { ENDING_MS, FIXED_MS } from '../utils/xmasFinalePresents'
 import { STORY_MS } from '../utils/xmasPictures'
 import { createAuthMiddleware } from '../middleware/auth'
@@ -198,5 +198,25 @@ describe("the finale's presents", () => {
     poll()
     await send('PUT', ADMIN, { on: false })
     expect(solves(world.mystery)).toEqual([])
+  })
+
+  it("leaves the closing screen on the TV: no phone's pick is taken, and the Remote's is", async () => {
+    const set = await setUp()
+    await finish(set)
+    later(due + 5_000)
+    const before = JSON.stringify(poll())
+    const shown = await phone(sam)
+    expect(shown.closed).toBe(true)
+    expect(shown.pictures).toBeUndefined()
+    for (const body of [{ off: true }, { gameId: set.gameId, symbol: 'memory' }]) {
+      const res = await send('POST', '/api/xmas/play/picture', body, sam)
+      expect(res.status).toBe(409)
+      expect(((await res.json()) as any).error).toBe(FINALE_OVER)
+    }
+    expect(JSON.stringify(poll())).toBe(before)
+    expect((await send('POST', '/api/xmas/admin/finale/picture', { gameId: set.gameId, symbol: 'memory' })).status).toBe(200)
+    expect(poll()).toMatchObject({ screen: 'picture', restored: true })
+    await send('POST', '/api/xmas/admin/finale/picture', { off: true })
+    expect(JSON.stringify(poll())).toBe(before)
   })
 })

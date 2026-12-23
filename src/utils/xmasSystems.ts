@@ -38,6 +38,12 @@ export function systemNames(game: XmasFinaleGame): string[] {
 
 /** Skipped games have no part in it, as in the restore progress. */
 export function finaleSystems(games: XmasFinaleGame[], context: (game: XmasFinaleGame) => PlayContext, onScreen?: number): SystemRow[] {
+  const rows = rowsOf(games, context, onScreen)
+  // Once it is all that is left, the last one no longer waits on anything.
+  return rows.every((r) => r.ok || r.last) ? rows.map(({ last: _, ...row }) => row) : rows
+}
+
+function rowsOf(games: XmasFinaleGame[], context: (game: XmasFinaleGame) => PlayContext, onScreen?: number): SystemRow[] {
   return games.flatMap((game): SystemRow[] => {
     if (game.run?.status === 'skipped' || !systemNames(game).length) return []
     if (game.kind !== 'puzzle') {

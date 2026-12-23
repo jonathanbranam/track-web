@@ -27,8 +27,12 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   const restore = finale.screen === 'board' || finale.screen === 'picture' || finale.screen === 'test' ? undefined : finale.restore
   const restored = restore?.percent === 100
   // The ending plays only when this screen sees the system become restored; one
-  // opened afterwards goes straight to how it finishes.
-  const [before] = useState(restored)
+  // opened afterwards goes straight to how it finishes. So does this one once it
+  // has played it, however often a picture takes the screen in between.
+  const [before] = useState(restored || !!finale.restored)
+  const ended = useRef(before)
+  // Started over: it is there to be seen again.
+  if (restore && !restored) ended.current = false
   const testing = finale.screen === 'test' && finale.phase !== 'result'
   const { repair, beat, done } = useShow(finale.repairs, restore?.systems, testing)
   const lastRestore = useRef(restore)
@@ -81,7 +85,9 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   }
   // Restored: ELF keeps the screen, except for a game played afterwards.
   if (restore && restored && (finale.screen !== 'game' || finale.ending)) {
-    return <Ending restore={restore} systemName={systemName} play={!before} />
+    return <Ending restore={restore} systemName={systemName} play={!ended.current} done={() => {
+      ended.current = true
+    }} />
   }
   const inGame = finale.screen === 'game'
   // The memory modules come out of the machine itself.

@@ -66,24 +66,38 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   const systems = showsSystems(data) ? data : null
   const log = data.log && <StoryLog entries={data.log} />
   const code = typeCode && <CodeForm label="Type the code from a present or a clue" />
+  const closing = data.restore.closing && (
+    <p role="status" className="whitespace-pre-wrap break-words rounded-xl border-2 border-green-400 p-4 text-2xl font-bold">
+      {signed(data.restore.closing)}
+    </p>
+  )
+  const presents = data.presents?.map((p) => (
+    <section key={p.boxId} aria-label="Your present" className="rounded-xl border-4 border-yellow-300 p-4">
+      <h2 className="text-lg font-bold uppercase text-yellow-300">Your present</h2>
+      <p className="text-2xl font-bold">
+        Box <span className="font-mono">{p.boxId}</span>
+      </p>
+      {p.paper && <p className="text-sm">in the {p.paper} paper</p>}
+      <p className="mt-2 whitespace-pre-wrap break-words text-lg">{p.text}</p>
+    </section>
+  ))
+  // All over: the closing words and one's own present, and the log.
+  if (data.closed) {
+    return (
+      <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
+        {closing}
+        {presents}
+        {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
+        {code}
+        {log}
+      </main>
+    )
+  }
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
       <RestoreBar percent={data.restore.percent} band={data.restore.band} />
-      {data.restore.closing && (
-        <p role="status" className="whitespace-pre-wrap break-words rounded-xl border-2 border-green-400 p-4 text-2xl font-bold">
-          {signed(data.restore.closing)}
-        </p>
-      )}
-      {data.presents?.map((p) => (
-        <section key={p.boxId} aria-label="Your present" className="rounded-xl border-4 border-yellow-300 p-4">
-          <h2 className="text-lg font-bold uppercase text-yellow-300">Your present</h2>
-          <p className="text-2xl font-bold">
-            Box <span className="font-mono">{p.boxId}</span>
-          </p>
-          {p.paper && <p className="text-sm">in the {p.paper} paper</p>}
-          <p className="mt-2 whitespace-pre-wrap break-words text-lg">{p.text}</p>
-        </section>
-      ))}
+      {closing}
+      {presents}
       {systems ? (
         <SystemsPhone view={systems} busy={busy} send={(value) => send(systems, value)} notice={notice} refused={setBlocked} changed={changed} log={log} extra={code} />
       ) : data.screen === 'game' && Game ? (
@@ -106,8 +120,7 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
       )}
       {!systems && (
         <>
-          {data.test && <ServicePanel test={data.test} changed={changed} refused={setBlocked} />}
-          {notice}
+          {data.test ? <ServicePanel test={data.test} changed={changed} refused={setBlocked} notice={notice} /> : notice}
           {/* What each repaired system gave is in the log below, once. */}
           {data.restore.systems && <Systems rows={data.restore.systems.map((r) => ({ ...r, gives: null }))} />}
         </>

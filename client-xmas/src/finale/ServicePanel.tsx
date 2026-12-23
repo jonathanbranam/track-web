@@ -1,6 +1,6 @@
 // The pinball machine's service panel on a phone: its test mode. The presses are
 // kept here until sent; only the server knows the sequence.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { sendTest, type TestButton, type TestPanel } from './api'
 
 const BUTTONS: [TestButton, string][] = [
@@ -11,7 +11,8 @@ const BUTTONS: [TestButton, string][] = [
 ]
 const BUTTON = 'rounded-lg border-2 px-3 py-4 text-lg font-bold uppercase disabled:opacity-50'
 
-export default function ServicePanel({ test, changed, refused }: { test: TestPanel; changed: () => void; refused: (why: string) => void }) {
+/** `notice`: why the server would not take it, shown by the button that asked. */
+export default function ServicePanel({ test, changed, refused, notice }: { test: TestPanel; changed: () => void; refused: (why: string) => void; notice?: ReactNode }) {
   const [pressed, setPressed] = useState<TestButton[]>([])
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState('')
@@ -65,6 +66,7 @@ export default function ServicePanel({ test, changed, refused }: { test: TestPan
           <button type="button" className={`${BUTTON} border-gray-500`} disabled={busy} onClick={() => send({ again: true })}>
             Run it again
           </button>
+          {notice}
         </>
       ) : (
         <>
@@ -87,6 +89,7 @@ export default function ServicePanel({ test, changed, refused }: { test: TestPan
           <p className="min-h-6 break-words" aria-live="polite">
             {pressed.length ? `Entered: ${pressed.map((id) => BUTTONS.find(([b]) => b === id)![1]).join(', ')}` : 'Nothing entered.'}
           </p>
+          {notice}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className={`${BUTTON} border-gray-500`} disabled={busy || !pressed.length} onClick={() => setPressed([])}>
               Clear

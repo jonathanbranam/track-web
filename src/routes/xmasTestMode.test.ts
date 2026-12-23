@@ -12,6 +12,7 @@ import { createXmasRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
 import { REPAIRING, tvFinale } from './xmasFinalePlay'
 import { NO_RESPONSE_MS, SELF_TEST_MS, playMs } from '../utils/xmasTestMode'
+import { REPAIR_MS, STORY_MS } from '../utils/xmasPictures'
 import { createAuthMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 
@@ -314,5 +315,85 @@ describe("the finale's test mode", () => {
     expect(tv().screen).toBe('picture')
     await send('PUT', ADMIN, { on: false })
     expect((await fetchTv(id, 'test-mode', screen)).status).toBe(404)
+  })
+
+  describe('a system solved after the self-test', () => {
+    const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>')
+    const repairing = async () => !!(await json('GET', '/api/xmas/play', undefined, sam)).repairing
+    const rudyOf = (name: string) => tv().restore.systems.find((s: any) => s.name === name).rudy
+    const run = () => press({ pressed: SEQUENCE })
+    const toResult = () => later(PLAY + SELF_TEST_MS)
+
+    beforeEach(async () => {
+      const puzzles = [
+        { symbol: 'stocking', system: 'SELF-TEST', rudy: 'SOCKS.' },
+        { symbol: 'tree', answers: ['pie'], system: 'WIRING', rudy: 'WIRES.' },
+        { symbol: 'bell', answers: ['cake'], system: 'LAMPS' },
+      ]
+      const settings = { puzzles, testMode: { sequence: SEQUENCE, seconds: 60, solves: 'stocking' } }
+      const id = ((await (await send('POST', GAMES, { kind: 'puzzle', title: 'Room', settings })).json()) as any).game.id as number
+      await upload(`${GAMES}/${id}/puzzles/tree/repair`, SVG, 'image/svg+xml')
+      await start(id)
+    })
+
+    it('takes the result off the TV for the repair and story screen, and drops the old story', async () => {
+      await run()
+      // The TV is playing the test, not a story screen: answers are taken.
+      expect(await repairing()).toBe(false)
+      toResult()
+      later(30_000)
+      expect(tv()).toMatchObject({ screen: 'test', phase: 'result' })
+      await answer('tree:pie')
+      const shown = tv()
+      expect(shown.screen).toBe('game')
+      expect(shown.repairs).toMatchObject([{ symbol: 'tree' }])
+      expect(rudyOf('WIRING')).toBe('WIRES.')
+      expect(rudyOf('SELF-TEST')).toBeUndefined()
+      expect((await json('GET', '/api/xmas/play', undefined, sam)).log.map((e: any) => e.text)).toContain('SOCKS.')
+      // The repair, the story screen and the TV's lag, and no longer.
+      later(REPAIR_MS + STORY_MS + 2_999)
+      expect(await repairing()).toBe(true)
+      later(2)
+      expect(await repairing()).toBe(false)
+    })
+
+    it('lets the test be played out first, and counts the repair from its end', async () => {
+      await run()
+      later(PLAY)
+      await answer('tree:pie')
+      expect(tv()).toMatchObject({ screen: 'test', phase: 'running' })
+      later(SELF_TEST_MS)
+      expect(tv().screen).toBe('game')
+      expect(rudyOf('SELF-TEST')).toBeUndefined()
+      later(REPAIR_MS + STORY_MS + 2_999)
+      expect(await repairing()).toBe(true)
+      later(2)
+      expect(await repairing()).toBe(false)
+    })
+
+    it("keeps the result until then, and plays its own story when it is taken down", async () => {
+      await run()
+      toResult()
+      later(30_000)
+      expect(tv()).toMatchObject({ screen: 'test', phase: 'result' })
+      expect(await repairing()).toBe(false)
+      await send('POST', '/api/xmas/play/picture', { off: true }, sam)
+      expect(tv().screen).toBe('game')
+      expect(rudyOf('SELF-TEST')).toBe('SOCKS.')
+      later(STORY_MS + 2_999)
+      expect(await repairing()).toBe(true)
+      later(2)
+      expect(await repairing()).toBe(false)
+    })
+
+    it('counts its story from when the result goes by itself', async () => {
+      await run()
+      toResult()
+      later(60_000)
+      expect(tv().screen).toBe('game')
+      expect(await repairing()).toBe(true)
+      later(STORY_MS + 3_000)
+      expect(await repairing()).toBe(false)
+    })
   })
 })

@@ -15,13 +15,16 @@ const SCENES = ['machine', 'fill', 'rudy', 'dark', 'back'] as const
 /** How long each scene before the last one runs. */
 const LENGTHS = [8_000, 5_000, 8_000, 3_000]
 
-export default function Ending({ restore, systemName, play }: { restore: TvRestore; systemName: string; play: boolean }) {
+export default function Ending({ restore, systemName, play, done }: { restore: TvRestore; systemName: string; play: boolean; done: () => void }) {
   const { elfName, systems, closing } = restore
   // Every system, fixed. A finale the machine can't show goes straight to the bar.
   const machine = rowCards(systems ?? [], true)
   const [scene, setScene] = useState(play ? (machine ? 0 : 1) : SCENES.length - 1)
   useEffect(() => {
-    if (scene >= LENGTHS.length) return
+    if (scene >= LENGTHS.length) {
+      done()
+      return
+    }
     const timer = setTimeout(() => setScene(scene + 1), LENGTHS[scene])
     return () => clearTimeout(timer)
   }, [scene])

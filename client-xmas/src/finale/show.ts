@@ -8,7 +8,8 @@ export const REPAIR_MS = 20_000
 export const BEAT_MS = 15_000
 
 // `id` is the system row's.
-export type Item = { key: string; id: string } & ({ kind: 'repair'; repair: TvRepair } | { kind: 'story' })
+// `held`: a picture or a test has been up while it waited.
+export type Item = { key: string; id: string } & ({ kind: 'repair'; repair: TvRepair } | { kind: 'story'; held?: boolean })
 
 export interface Show {
   /** Each system row, and whether it was repaired when last listed. */
@@ -27,18 +28,22 @@ export const firstShow = (repairs: TvRepair[] = []): Show => ({ rows: {}, seen: 
 /** The state after this answer of the server's, or the same one if nothing changed. With no rows (a picture or a test is up) story screens wait. */
 export function advance(show: Show, repairs: TvRepair[] = [], rows?: SystemRow[]): Show {
   const live = new Map(repairs.filter((r) => !r.cut).map((r) => [keyOf(r), r]))
-  // A skipped or started-over one is dropped, and so is a system back at fault.
+  const fresh = repairs.filter((r) => !show.seen.includes(keyOf(r))).sort((a, b) => a.at.localeCompare(b.at))
+  // A skipped or started-over one is dropped, and so is a system back at fault or
+  // one the server no longer has a line for. So is a story screen that was held
+  // back when something newer is solved: it is not to come before or after that.
   const queue: Item[] = show.queue.flatMap((item): Item[] => {
     if (item.kind === 'repair') return live.has(item.key) ? [item] : []
-    return !rows || rows.some((r) => r.id === item.id && r.ok) ? [item] : []
+    if (fresh.length && item.held) return []
+    if (!rows) return [item.held ? item : { ...item, held: true }]
+    return rows.some((r) => r.id === item.id && r.ok && r.rudy) ? [item] : []
   })
-  const fresh = repairs.filter((r) => !show.seen.includes(keyOf(r))).sort((a, b) => a.at.localeCompare(b.at))
   // A new solve brings its story screen too, also to a screen that has not yet
   // listed the system, having had only a picture.
   const known = { ...show.rows, ...Object.fromEntries(fresh.map((r) => [idOf(r), false])) }
   const repaired = (rows ?? []).filter((r) => r.ok && r.rudy && known[r.id] === false).map((r) => r.id)
   const changed = rows?.some((r) => show.rows[r.id] !== r.ok)
-  if (!fresh.length && !changed && queue.length === show.queue.length) return show
+  if (!fresh.length && !changed && queue.length === show.queue.length && queue.every((item, i) => item === show.queue[i])) return show
 
   for (const id of new Set([...fresh.map(idOf), ...repaired])) {
     const repair = fresh.find((r) => idOf(r) === id)

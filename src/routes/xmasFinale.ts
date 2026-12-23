@@ -568,10 +568,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       if (!game) return 'No test mode has been reached'
       const up = testRun(finale)
       if (!c.req.valid('json').on) {
-        if (up) {
-          finale.setTestRun(null)
-          hidePicture(finale)
-        }
+        if (up) hidePicture(finale)
       } else if (!up || up.wrong) runTest(xmasRepo, game, c.get('userId'))
     })
   )

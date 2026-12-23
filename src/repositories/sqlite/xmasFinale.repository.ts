@@ -121,7 +121,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
       return
     }
     // A test takes the TV from whoever held it.
-    this.setTvHold(null)
+    if (!run.off) this.setTvHold(null)
     this.db
       .prepare(
         `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleTest', json(@run)))

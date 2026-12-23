@@ -60,4 +60,20 @@ describe('what a solve puts on the TV', () => {
     const cut = advance(show, [repair('star', 't1', true)], rows('1:star'))
     expect(keys(cut)).toEqual(['story:1:star'])
   })
+
+  it('drops a story screen held behind a picture once something newer is solved', () => {
+    let show = advance(watching(), [repair('star')], rows('1:star'))
+    show = without(show, show.queue[0].key)
+    show = advance(show, [repair('star')], undefined)
+    expect(keys(show)).toEqual(['story:1:star'])
+    expect(advance(show, [repair('star')], undefined)).toBe(show)
+    show = advance(show, [repair('star'), repair('bell', 't2')], rows('1:star', '1:bell'))
+    expect(keys(show)).toEqual(['1:bell@t2', 'story:1:bell'])
+  })
+
+  it('drops a story screen the server has no line for any more', () => {
+    let show = advance(watching(), [], rows('1:candle'))
+    show = advance(show, [], rows('1:candle').map(({ rudy: _, ...row }) => row))
+    expect(show.queue).toEqual([])
+  })
 })

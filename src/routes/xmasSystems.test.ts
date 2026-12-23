@@ -134,6 +134,8 @@ describe("the finale's systems", () => {
     expect(repo.finale.getGame(memoryId)!.run).toBeNull()
     await send('POST', `${GAMES}/${roomId}/mark`, { puzzle: 'star' })
     await send('POST', `${GAMES}/${roomId}/mark`, { puzzle: 'bell' })
+    // Everything else is repaired, though its game has not started yet.
+    expect(await last()).toBeUndefined()
     await send('POST', `${GAMES}/${memoryId}/start`)
     await send('POST', `${GAMES}/${memoryId}/start-now`)
     expect(await state()).toEqual(['fault', 'fault', 66])

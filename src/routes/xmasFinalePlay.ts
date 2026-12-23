@@ -9,7 +9,7 @@ import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
 import { SELF_TEST_BUSY, hidePicture, picturesOf, reachedPictures, selfTesting, showPicture, shownPicture, tvFreeAt, tvPick, tvRepairs } from '../utils/xmasPictures'
 import { MEMORY_PICTURE, isMemoryGame } from '../utils/xmasMemory'
-import { MOCKED, SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, pickMock, playMs, rightSequence, testGame, testModeOf, testRun, testSolved } from '../utils/xmasTestMode'
+import { MOCKED, SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, pickMock, playMs, rightSequence, solvedSince, testGame, testModeOf, testRun, testSolved } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { HOLD_MS, askTv, holdBar, holdFor } from '../utils/xmasTvHold'
 import { puzzleState } from '../utils/xmasPuzzleStep'
@@ -21,6 +21,8 @@ import { begin, catchUp, deadline, moveOn, playContext, readiness, restoreProgre
 
 /** What an answer or a test is told while a repair is on the TV. */
 export const REPAIRING = 'You need to wait until this module is finished repairing.'
+/** What a phone's pick is told once the finale is over. */
+export const FINALE_OVER = 'The finale is over: the TV stays as it is.'
 
 const scanSchema = z.object({ publicId: z.string().trim().toLowerCase().min(1).max(20) }).strict()
 
@@ -73,9 +75,35 @@ function systemsNow(xmasRepo: IXmasRepository, percent: number, onScreen?: numbe
   const games = xmasRepo.finale.listGames()
   const found = finaleSystems(games, (game) => playContext(xmasRepo, game), onScreen)
   // Restored, nothing is listed at fault.
-  const systems: SystemRow[] = percent === 100 ? found.map(({ locked: _, last: __, note: ___, ...row }: SystemRow) => ({ ...row, ok: true, gives: row.gives ?? '' })) : found
+  const shown: SystemRow[] = percent === 100 ? found.map(({ locked: _, last: __, note: ___, ...row }: SystemRow) => ({ ...row, ok: true, gives: row.gives ?? '' })) : found
+  const stale = staleStory(xmasRepo)
+  const systems = shown.map((row) => {
+    if (row.id !== stale) return row
+    const { rudy: _, ...rest } = row
+    return rest
+  })
   const closing = percent === 100 ? closingMessage(games) : null
   return { ...(systems.length && { systems }), ...(closing && { closing }) }
+}
+
+// The self-test's system, once something newer has been solved: its story screen
+// is not to play any more (it has, or it is out of date). The log keeps it.
+function staleStory(xmasRepo: IXmasRepository) {
+  const { finale } = xmasRepo
+  const run = finale.testRun()
+  const game = run && finale.getGame(run.gameId)
+  const solves = game && testModeOf(game)?.solves
+  return solves && solvedSince(finale, game, run.at) ? `${game.id}:${solves}` : undefined
+}
+
+/**
+ * The finale restored and its last game solved, with no other game being played:
+ * the TV keeps the closing screen, which no phone may take off it.
+ */
+function closed(xmasRepo: IXmasRepository) {
+  const shown = finaleScreen(xmasRepo.finale)
+  if (shown.screen === 'game' && !(shown.game.run!.status === 'solved' && shown.game.restoreSystem)) return false
+  return xmasRepo.finale.listGames().some((g) => g.restoreSystem && g.run?.status === 'solved') && restoreProgress(xmasRepo) === 100
 }
 
 // The restore progress as the TV has it: the lines of the band it is in, and
@@ -148,7 +176,9 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   const repairs = tvRepairs(xmasRepo.finale, (game) => playContext(xmasRepo, game))
   // The bar goes over a system's page and the machine, nothing else.
   const hold = screen.screen === 'picture' || screen.screen === 'game' ? holdBar(xmasRepo.finale.tvHold(), Date.now(), scene(xmasRepo)) : null
-  return { ...screen, ...(repairs.length && { repairs }), ...(hold && { hold: { ...hold, of: HOLD_MS } }) }
+  // Also over a picture: a TV opened then does not play the ending afterwards.
+  const restored = restoreProgress(xmasRepo) === 100
+  return { ...screen, ...(restored && { restored }), ...(repairs.length && { repairs }), ...(hold && { hold: { ...hold, of: HOLD_MS } }) }
 }
 
 function tvNow(xmasRepo: IXmasRepository) {
@@ -230,7 +260,10 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
   const restore = { percent, band: restoreBand(Math.min(percent, 99)), ...systemsNow(xmasRepo, percent) }
   const log = storyLog(xmasRepo.finale.listGames(), (game) => playContext(xmasRepo, game))
   const presents = finalePresents(xmasRepo, userId)
-  const panel = { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...phoneHold(xmasRepo, userId), ...(repairing(xmasRepo) && { repairing: true }), ...(log.length && { log }), ...(presents.length && { presents }) }
+  const done = closed(xmasRepo)
+  // Once it is all over, nothing to do with the TV.
+  const controls = done ? { closed: true } : { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...phoneHold(xmasRepo, userId), ...(repairing(xmasRepo) && { repairing: true }) }
+  const panel = { ...controls, ...(log.length && { log }), ...(presents.length && { presents }) }
   if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore, ...panel }
   const { game } = shown
   const over = game.run!.status === 'ended-early'
@@ -322,6 +355,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
     (c) => {
       const body = c.req.valid('json')
       catchUp(xmasRepo)
+      if (closed(xmasRepo)) return c.json({ error: FINALE_OVER }, 409)
       if (selfTesting(xmasRepo.finale)) return c.json({ error: SELF_TEST_BUSY }, 409)
       // Asked and set in one go, with nothing awaited between: two presses at
       // once cannot both win.
@@ -350,7 +384,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       catchUp(xmasRepo)
       const { finale } = xmasRepo
       const game = testGame(finale)
-      if (!game) return c.notFound()
+      if (!game || closed(xmasRepo)) return c.notFound()
       if (!('off' in body) && repairing(xmasRepo)) return c.json({ error: REPAIRING }, 409)
       const up = testRun(finale)
       const start = (pressed?: (typeof TEST_BUTTONS)[number][]) => {
@@ -365,11 +399,9 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       let out = 0
       if (!('off' in body) && (!up || up.phase === 'result') && testSolved(playContext(xmasRepo, game))) return c.notFound()
       if ('off' in body) {
-        if (up) {
-          finale.setTestRun(null)
-          // To the systems, not to a picture that was waiting underneath.
-          if (!up.wrong) hidePicture(finale)
-        }
+        // To the systems, not to a picture that was waiting underneath.
+        if (up && !up.wrong) hidePicture(finale)
+        else if (up) finale.setTestRun(null)
       } else if ('again' in body) {
         // Only of a result that is up, and only the test: a second tap finds the self-test running.
         if (up?.phase === 'result') start()

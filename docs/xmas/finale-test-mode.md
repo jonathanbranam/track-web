@@ -39,7 +39,11 @@ The result picture, under the size rule in [[docs/xmas/finale-pictures]]:
 - "Back to the systems" (any phone) or "Stop the test" (Remote) ends it, leaving
   no picture up. Picking a view under "On the TV" also ends it, once the result
   is up; while the self-test plays, a pick is refused. "Run it again" (any phone) starts it over while it is up.
+- Solving anything but the test's own puzzle also ends a result, so that the
+  repair and story screen can play; SELF-TEST's own story screen, if it has not
+  played yet, is then dropped.
 - Solving a game, starting one, the status board, the finale switch and starting
-  everything over also end it. Solving one puzzle of a step does not.
+  everything over also end it. Solving one puzzle of a step ends a result, not a
+  test being played.
 - `system` is on the systems list as FAULT until the first run.
 - The sequence is checked by the server and never sent; a wrong one starts no wait.

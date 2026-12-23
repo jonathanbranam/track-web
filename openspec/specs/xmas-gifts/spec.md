@@ -1917,8 +1917,11 @@ until another is made, something is solved or the screen moves on, and all phone
 and the Remote SHALL show it. A pick made during a repair animation or story
 screen SHALL take effect once that is over, and the control SHALL say so. While a
 self-test is being played (until its result) a pick SHALL be refused with a short
-message. A test result SHALL stay up until another view is picked or its time is
-up. A player's picks are also bound by the hold (see "Finale phone page").
+message. A test result SHALL stay up until another view is picked, something but
+its own puzzle is solved (by any time since the test began; a test being played
+is finished first) or its time is up. A player's picks are also bound by the hold
+(see "Finale phone page"). Once the system is restored and its last game solved,
+with no other game on, a phone's pick or test SHALL be refused; the Remote's not.
 
 A solved puzzle with a repair animation in SVG SHALL have as its picture the
 last frame of that animation, at the animation's width; before that it SHALL NOT
@@ -2191,7 +2194,7 @@ games not skipped, in the games' order, SHALL be listed on every TV finale scree
 but the status board, and on `/play`, whatever game is on. Each SHALL show FAULT
 until its puzzle or game is solved, then OK, also the system of a game that is
 not a puzzle step and has not been played; only a puzzle waiting on others shows
-as not open yet. While the restoring game has not been played, `/play` SHALL say
+as not open yet. While the restoring game has not been played and another system is at fault, `/play` SHALL say
 under its system that it can only be repaired when everything else is; it has no
 answer box, and its tags count for nothing before the game is on the screen.
 The phones' "On the TV" buttons SHALL be in the order of the list. While a puzzle step's cards are on the
@@ -2234,6 +2237,8 @@ show a story screen for about 15 seconds (what the system gave, then Rudy's
 reply) and then go back by itself; two repairs SHALL be shown one after the
 other, each after its puzzle's repair animation if it has one. A story screen
 SHALL only cover the TV: puzzles stay open and answers are taken. While a test or a picture is on the TV it SHALL wait, and show afterwards.
+One still waiting when something newer is solved SHALL be dropped (its words stay
+in the log).
 A screen opened afterwards SHALL not show it.
 
 In a `scan-order` game the TV SHALL show an item's line while its light is the
@@ -2248,7 +2253,9 @@ A finale with no such lines SHALL have no story screens.
 A screen that sees the system become restored SHALL first show, after any story
 screen, the whole machine fixed (every system OK, every line green, also with
 reduced motion) for about 8 seconds, then the ending. A screen opened afterwards
-goes straight to the closing screen.
+goes straight to the closing screen, and so does a screen that has played the
+ending, whenever a picture that took its place is taken off. From the solve,
+`/play` SHALL show only the closing words, the player's own present and the log.
 
 Any game's settings MAY name a story puzzle (`marksPuzzle`). Solving that game,
 when it restores the system, SHALL mark the puzzle solved for the whole family,
@@ -2277,8 +2284,12 @@ A player SHALL never be sent another's. The clue is otherwise an ordinary one
 - **THEN** the TV shows what it gave and then his reply, and returns to the systems
 
 #### Scenario: A test is on the TV
-- **WHEN** a system is repaired while a test result or a chosen picture is up
+- **WHEN** a system is repaired while a chosen picture is up
 - **THEN** the story screen waits until it is gone
+
+#### Scenario: Solved under a test result
+- **WHEN** another system is repaired after the self-test solved SELF-TEST and its result is still up
+- **THEN** the result goes, that repair and its story screen play at once, and SELF-TEST's story screen never does
 
 ### Requirement: Finale log
 **App**: xmas

@@ -64,7 +64,7 @@ export interface TvHoldBar {
   of: number
 }
 
-export type TvFinale = { repairs?: TvRepair[]; hold?: TvHoldBar } & (
+export type TvFinale = { repairs?: TvRepair[]; hold?: TvHoldBar; restored?: boolean } & (
   | { screen: 'board' }
   | { screen: 'picture'; picture: TvPicture }
   // The test mode: the entry played on the machine, then NO RESPONSE, or the
@@ -144,8 +144,11 @@ export interface PhoneHold {
   showing?: string
 }
 
-/** `repairing`: no answer or self-test is taken until the TV is done. */
-export type PlayView = { log?: LogEntry[]; presents?: FinalePresent[]; hold?: PhoneHold; repairing?: boolean } & (
+/**
+ * `repairing`: no answer or self-test is taken until the TV is done. `closed`:
+ * the finale is over, and the phone has nothing to do with the TV any more.
+ */
+export type PlayView = { log?: LogEntry[]; presents?: FinalePresent[]; hold?: PhoneHold; repairing?: boolean; closed?: boolean } & (
   | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean }
   | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
   )

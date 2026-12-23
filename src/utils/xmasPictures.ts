@@ -9,9 +9,9 @@
 import { createHash } from 'crypto'
 import type { IXmasFinaleRepository, XmasFinaleGame } from '../repositories/interfaces'
 import { finaleScreen, gettingReady, type PlayContext } from './xmasFinaleKinds'
-import { puzzleState, type Puzzle } from './xmasPuzzleStep'
+import { TEST_RAN, puzzleState, solverOf, type Puzzle } from './xmasPuzzleStep'
 import { MEMORY_PICTURE, isMemoryGame, memoryPicture, memoryReached } from './xmasMemory'
-import { TEST_PICTURE, testRun, testSolved } from './xmasTestMode'
+import { TEST_PICTURE, playedOutAt, resultEndsAt, solvedSince, testModeOf, testRun, testSolved } from './xmasTestMode'
 
 export const PICTURE_TYPES = ['image/png', 'image/svg+xml'] as const
 export const PICTURE_MAX_BYTES = 1024 * 1024
@@ -100,14 +100,31 @@ export function pictureReached(finale: IXmasFinaleRepository, context: (game: Xm
 }
 
 /**
+ * When the story screen of a puzzle the self-test solved plays: the result has
+ * the TV until it is taken down, so then, not at the solve. Null if it has not
+ * come yet or never will. Undefined for any other puzzle.
+ */
+function testStoryAt(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, puzzle: Puzzle) {
+  const mode = testModeOf(game)
+  if (mode?.solves !== puzzle.symbol || solverOf(game, context(game).all, puzzle)?.value !== TEST_RAN) return undefined
+  const run = finale.testRun()
+  if (!run?.first || run.gameId !== game.id || solvedSince(finale, game, run.at)) return null
+  const at = run.machineAt ? Date.parse(run.machineAt) : run.off ? Infinity : resultEndsAt(run, mode)
+  return at <= Date.now() ? at : null
+}
+
+/**
  * The solved puzzles of a puzzle step, oldest first, and when the TV shows what
  * of each: its repair animation, then its story screen, one after the other. A
- * repair skipped from the Remote ends when it was skipped.
+ * repair skipped from the Remote ends when it was skipped. One solved while a
+ * self-test is being played waits for that to finish.
  */
 function solveShows(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame) {
   if (game.kind !== 'puzzle' || !game.run || game.run.status === 'skipped' || gettingReady(game)) return []
   const cuts = finale.repairCuts()
   const repairs = repairsOf(game)
+  const run = finale.testRun()
+  const test = run && !run.off ? { from: Date.parse(run.at), to: playedOutAt(run), own: run.gameId === game.id ? testModeOf(game)?.solves : undefined } : null
   let end = 0
   return puzzleState(context(game))
     .puzzles.flatMap(({ puzzle, symbol, solved, solvedAt }) => {
@@ -121,9 +138,12 @@ function solveShows(finale: IXmasFinaleRepository, context: (game: XmasFinaleGam
       // One from before this solve belongs to a run since played again.
       const skipped = cuts[`${game.id}:${symbol}`]
       const cut = skipped && skipped >= at ? Date.parse(skipped) : undefined
-      const start = Math.max(end, Date.parse(at))
+      const solved = Date.parse(at)
+      const held = test && symbol !== test.own && solved >= test.from && solved < test.to ? test.to : solved
+      const story = repair ? undefined : testStoryAt(finale, context, game, puzzle)
+      const start = Math.max(end, story ?? held)
       const repairEnd = start + (repair ? Math.max(0, Math.min(REPAIR_MS, (cut ?? Infinity) - start)) : 0)
-      end = repairEnd + (puzzle.system && puzzle.rudy ? STORY_MS : 0)
+      end = repairEnd + (puzzle.system && puzzle.rudy && story !== null ? STORY_MS : 0)
       return { gameId: game.id, symbol, system: puzzle.system, at, repair, cut: cut !== undefined, start, repairEnd, end }
     })
 }
@@ -238,18 +258,26 @@ export function selfTesting(finale: IXmasFinaleRepository) {
   return !!run && run.phase !== 'result'
 }
 
+// Kept, marked as off the TV, for when its story screen plays.
+function takeDownTest(finale: IXmasFinaleRepository, machine: boolean) {
+  const run = finale.testRun()
+  // One already over by itself is left alone.
+  if (!run || (!run.off && !testRun(finale))) return
+  finale.setTestRun({ ...run, off: true, ...(machine && !run.machineAt && { machineAt: new Date().toISOString() }) })
+}
+
 /** Puts a picture reached on the TV. False when there is no such picture, or it is not reached. */
 export function showPicture(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, { gameId, symbol }: { gameId: number; symbol: string }) {
   const game = finale.getGame(gameId)
   if (!game || !pictureReached(finale, context, game, symbol) || !pageOf(finale, context, game, symbol)) return false
-  finale.setTestRun(null)
+  takeDownTest(finale, false)
   finale.choosePicture({ picture: { gameId, symbol }, at: new Date().toISOString() })
   return true
 }
 
 /** Picks the machine: whatever picture or test result is up comes off the TV. */
 export function hidePicture(finale: IXmasFinaleRepository) {
-  finale.setTestRun(null)
+  takeDownTest(finale, true)
   finale.choosePicture({ picture: null, at: new Date().toISOString() })
 }
 

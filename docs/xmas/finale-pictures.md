@@ -40,7 +40,10 @@ fonts or images (draw text as paths if the font matters).
 - A pick lasts until another, something is solved, a game is started or started
   over, the status board is asked for, or the finale is turned off.
 - A pick made during a repair animation or story screen takes effect after it.
-  During a self-test it is refused; a test result stays until a pick.
+  During a self-test it is refused; a test result stays until a pick or a solve.
+- After the finale's last solve the phones have no "On the TV" and their picks
+  are refused; the Remote still picks, and "The machine" brings back the closing
+  screen.
 - A solved puzzle with a repair animation shows that animation's last frame.
 - While a picture is up the TV shows nothing else (no wrong-answer jeer, no
   no-signal mark).

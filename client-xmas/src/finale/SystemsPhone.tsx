@@ -233,8 +233,8 @@ export default function SystemsPhone({ view, busy, send, notice, refused, change
         )}
         {asks && notice}
       </section>
-      {test && <ServicePanel test={test} changed={changed} refused={refused} />}
-      {!asks && notice}
+      {test && <ServicePanel test={test} changed={changed} refused={refused} notice={!asks && notice} />}
+      {!asks && !test && notice}
     </>
   )
 }

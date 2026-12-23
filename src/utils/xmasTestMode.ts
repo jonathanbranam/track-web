@@ -49,6 +49,12 @@ export interface TestRun {
   wrong?: true
   /** Rudy's line for a wrong one. */
   line?: string
+  /** The run that first repaired the test's system: its story screen is still to come. */
+  first?: true
+  /** The result has been taken off the TV. */
+  off?: true
+  /** And when the machine came back after it. Behind a picture it has not. */
+  machineAt?: string
 }
 
 /** From `at` to the end of the presses. */
@@ -56,6 +62,13 @@ export const playMs = (pressed?: TestButton[]) => (pressed ? pressed.length * PR
 
 export const testModeOf = (game: XmasFinaleGame) =>
   game.kind === 'puzzle' ? (game.settings as { testMode?: TestMode }).testMode : undefined
+
+/** Until when a run is being played, which nothing cuts off: the presses, then NO RESPONSE or SELF-TEST RUNNING. */
+export const playedOutAt = (run: TestRun) =>
+  Date.parse(run.at) + playMs(run.pressed) + (run.wrong ? NO_RESPONSE_MS + (run.line ? MOCK_MS : 0) : SELF_TEST_MS)
+
+/** When a result nobody touches goes by itself. */
+export const resultEndsAt = (run: TestRun, mode: TestMode) => playedOutAt(run) + (mode.seconds ?? TEST_SECONDS) * 1000
 
 const reached = (game: XmasFinaleGame) => !!game.run && game.run.status !== 'skipped' && !gettingReady(game)
 
@@ -70,6 +83,22 @@ export function testSolved({ game, all }: Pick<PlayContext, 'game' | 'all'>): Pu
   const puzzle = puzzles.find((p) => p.symbol === solves)
   if (!solves || !puzzle || !game.run || !pictures[solves] || !pictures[TEST_PICTURE]) return null
   return game.run.status === 'solved' || solverOf(game, all, puzzle) ? solves : null
+}
+
+/** Whether anything but the test's own puzzle has been solved since then. */
+export function solvedSince(finale: IXmasFinaleRepository, test: XmasFinaleGame, at: string) {
+  return finale.listGames().some((game) => {
+    const { run } = game
+    if (!run || run.status === 'skipped' || gettingReady(game)) return false
+    const finished = run.status === 'solved' ? run.finishedAt : null
+    if (game.kind !== 'puzzle') return !!(game.settings as { system?: string }).system && !!finished && finished > at
+    const all = finale.listActions(game.id)
+    return (game.settings as unknown as { puzzles: Puzzle[] }).puzzles.some((p) => {
+      if (game.id === test.id && p.symbol === testModeOf(test)!.solves) return false
+      const solved = solverOf(game, all, p)?.at ?? finished
+      return !!solved && solved > at
+    })
+  })
 }
 
 /** A line not the same as the last one. */
@@ -98,13 +127,13 @@ export function testGame(finale: IXmasFinaleRepository): XmasFinaleGame | null {
  */
 export function testRun(finale: IXmasFinaleRepository) {
   const stored = finale.testRun()
-  const game = stored && testGame(finale)
+  const game = stored && !stored.off && testGame(finale)
   if (!game || game.id !== stored.gameId) return null
   const mode = testModeOf(game)!
   const since = Date.now() - Date.parse(stored.at)
   const played = playMs(stored.pressed)
-  const length = stored.wrong ? played + NO_RESPONSE_MS + (stored.line ? MOCK_MS : 0) : played + SELF_TEST_MS + (mode.seconds ?? TEST_SECONDS) * 1000
-  if (since >= length) return null
+  const ends = stored.wrong ? playedOutAt(stored) : resultEndsAt(stored, mode)
+  if (Date.now() >= ends) return null
   const phase =
     since < 0
       ? ('waiting' as const)
@@ -115,6 +144,8 @@ export function testRun(finale: IXmasFinaleRepository) {
           : since < played + SELF_TEST_MS
             ? ('running' as const)
             : ('result' as const)
+  // A result makes way for a system solved since the test began, as a pick does.
+  if (phase === 'result' && solvedSince(finale, game, stored.at)) return null
   return { game, mode, at: stored.at, pressed: stored.pressed, wrong: !!stored.wrong, line: stored.line, phase }
 }
 
@@ -127,6 +158,7 @@ export type TestPlay = Pick<TestRun, 'at' | 'pressed'>
 /** Runs the test from the top, and records that it has run. */
 export function startTest(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, userId: number, play?: TestPlay) {
   const ctx = context(game)
-  if (!ctx.all.some((a) => a.value === TEST_RAN)) finale.addAction(game.id, ctx.all.length, userId, TEST_RAN)
-  finale.setTestRun({ gameId: game.id, at: new Date().toISOString(), ...play })
+  const first = !ctx.all.some((a) => a.value === TEST_RAN)
+  if (first) finale.addAction(game.id, ctx.all.length, userId, TEST_RAN)
+  finale.setTestRun({ gameId: game.id, at: new Date().toISOString(), ...play, ...(first && { first }) })
 }
