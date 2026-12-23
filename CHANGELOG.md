@@ -8,6 +8,7 @@
 
 ### Added
 
+- Xmas TV (tw-92ma): a faint (i) beside the board's previous, pause and next buttons opens a debug popup with the reported resolution, version and browser. A press outside closes it. No migration.
 - Xmas finale (tw-k483): solving POWER or LAMPS plays a 20-second repair animation on the TV, then the story screen; the next picture waits for both, and the Remote can skip it. The new score display and lamp board pictures are committed beside the load script, which loads the animations; the WIRING clue lost its second sentence. No migration.
 - Xmas (tw-e6rp): a typed step can wait for a daily game (password, Connections, Snowflake), not only a story puzzle. Migration 0088 adds delete triggers only; no data changes.
 - Xmas TV (tw-uxhp): a thin bar along the bottom of the everyday board fills until the next screen; none while paused. No migration.

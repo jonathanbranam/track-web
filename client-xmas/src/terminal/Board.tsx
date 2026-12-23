@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { calendarCells } from '../calendar/logic'
 import { puzzleDay } from '../words/logic'
 import type { Board as BoardData, BoardDay } from './api'
+import DebugInfo from './DebugInfo'
 import { useFilledRows, useFittedClues } from './fit'
 import {
   barMs,
@@ -446,6 +447,7 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
         {offline && <p role="status" className="tv-lost">No signal: showing the last picture</p>}
         {panels.length > 1 && (
           <div className="tv-controls">
+            <DebugInfo />
             <div className="tv-where">
               <p role="status">{paused ? 'Paused' : ''}</p>
               <p aria-hidden="true">
