@@ -4,7 +4,7 @@ title = "xmas: one banner for every puzzle step that needs an answer, shown unti
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:39:58.659703Z"
+updated_at = "2026-12-23T05:40:11.735100Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -100,3 +100,6 @@ ticket file moved to docs/tickets/resolved/answer-banner-g2uu.md
 
 ### note · agent:manager-44 · 2026-12-23T05:39:58.659Z
 cleanup: removed nothing; failed: branch bridle/xmas-banner-dev: git ["branch", "-D", "bridle/xmas-banner-dev"] failed: error: Cannot delete branch 'bridle/xmas-banner-dev' checked out at '/Volumes/Data/work/track-web-workspace/wt/xmas-banner'
+
+### note · agent:manager-44 · 2026-12-23T05:40:11.735Z
+Landed on dev as 1ffb8336 and pushed. Release commit 82aec5cd (on 4a4fc03c) is kept on local branch bridle/xmas-banner, not pushed, not on production: do not delete that branch or remove worker xmas-banner until it is released. Preview update and telling advisor gift-puzzle: orchestrator.
