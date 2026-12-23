@@ -13,6 +13,7 @@ import { createXmasRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
 import { tvFinale } from './xmasFinalePlay'
 import { PICTURE_HOLD_MS, REPAIR_MS, STORY_MS } from '../utils/xmasPictures'
+import { SELF_TEST_MS } from '../utils/xmasTestMode'
 import { createAuthMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 
@@ -89,6 +90,59 @@ describe("the finale's repair animations", () => {
     await send('POST', `${GAMES}/${id}/start-now`)
     later(1000)
   }
+
+  // Every symbol the finale uses, the last solved by the test mode.
+  const everySymbol = async () => {
+    const symbols = ['star', 'bell', 'candle', 'tree', 'stocking', 'snowflake', 'holly']
+    const sequence = ['left', 'coin']
+    const puzzles = symbols.map((symbol) => ({ symbol, system: symbol.toUpperCase(), rudy: 'Hmm.', ...(symbol !== 'stocking' && { answers: [symbol] }), ...((symbol === 'snowflake' || symbol === 'holly') && { waitsFor: ['stocking'] }) }))
+    const settings = { puzzles, testMode: { sequence, solves: 'stocking', text: 'TEST' } }
+    const id: number = (await json('POST', GAMES, { kind: 'puzzle', title: 'All', settings })).game.id
+    for (const symbol of symbols) {
+      expect((await upload(id, symbol, 'picture')).status, symbol).toBe(200)
+      expect((await upload(id, symbol, 'repair')).status, symbol).toBe(200)
+    }
+    expect((await app.request(`${GAMES}/${id}/test-mode/picture`, { method: 'PUT', headers: { 'Content-Type': 'image/svg+xml', Cookie: admin }, body: svg('pattern') })).status).toBe(200)
+    await start(id)
+    return { id, sequence }
+  }
+  const press = (pressed: string[]) => json('POST', '/api/xmas/play/test', { pressed }, sam)
+  const past = () => later(REPAIR_MS + STORY_MS + PICTURE_HOLD_MS)
+
+  it('shows the picture and then the repair animation of every symbol', async () => {
+    const { id, sequence } = await everySymbol()
+    const terminal = await pass()
+    const served = async (kind: 'picture' | 'repair', symbol: string) => (await send('GET', `/api/xmas/terminal/${kind}/${id}/${symbol}`, undefined, terminal)).text()
+    for (const symbol of ['star', 'bell', 'candle', 'tree', 'stocking', 'snowflake', 'holly']) {
+      expect((await send('POST', '/api/xmas/play/picture', { gameId: id, symbol }, sam)).status, symbol).toBe(200)
+      expect(tv(), symbol).toMatchObject({ screen: 'picture', picture: { symbol } })
+      expect(await served('picture', symbol)).toBe(svg(`${symbol}-picture`))
+      later(1000)
+      if (symbol === 'stocking') await press(sequence)
+      else await answer(`${symbol}:${symbol}`)
+      expect(tv().repairs.at(-1), symbol).toMatchObject({ symbol })
+      expect(await served('repair', symbol)).toBe(svg(`${symbol}-repair`))
+      past()
+    }
+  })
+
+  it("keeps a picture on stocking out of the test mode's way", async () => {
+    const { sequence } = await everySymbol()
+    for (const symbol of ['star', 'bell', 'candle', 'tree']) await answer(`${symbol}:${symbol}`)
+    // Four animations and story screens, one after the other.
+    later(4 * (REPAIR_MS + STORY_MS) + PICTURE_HOLD_MS)
+    // The only one open: its picture is up by itself.
+    expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'stocking' } })
+    await press(['right'])
+    expect(tv()).toMatchObject({ picture: { symbol: 'stocking' } })
+    await press(sequence)
+    expect(tv()).toMatchObject({ screen: 'test', phase: 'running' })
+    later(SELF_TEST_MS)
+    expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'test-mode' } })
+    // Ended: not back to the picture of what is now solved.
+    await json('POST', '/api/xmas/play/test', { off: true }, sam)
+    expect(tv().picture?.symbol).not.toBe('stocking')
+  })
 
   it('is refused, and named nowhere, before its puzzle is solved', async () => {
     const id = await room()

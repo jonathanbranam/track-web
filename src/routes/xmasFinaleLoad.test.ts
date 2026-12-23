@@ -103,7 +103,7 @@ describe('load', () => {
     const [puzzle, memory] = [first[2], first[4]]
     expect((memory.settings.items as { tag: string }[]).map((i) => i.tag)).toEqual(tags)
     expect((puzzle.settings.testMode as { text: string }).text).toBe('TEST PATTERN')
-    expect(puzzle.settings.pictures).toMatchObject({ star: { width: 100 }, bell: { width: 90 }, 'test-mode': { width: 80 } })
+    expect(puzzle.settings.pictures).toMatchObject({ star: { width: 100 }, bell: { width: 90 }, holly: { width: 100 }, 'test-mode': { width: 80 } })
 
     // Again, without the files: the pictures are there.
     writes = []
@@ -115,28 +115,51 @@ describe('load', () => {
     expect(lines).toContain('\nSwitches as they were: finale off, restore off.')
   })
 
-  it('loads the committed repair animations on any server, and never replaces one', async () => {
-    await run()
-    const repairs = () => games()[2].settings.repairs as Record<string, { data: string; width: number }>
-    for (const [key, file] of [['star', 'tv-power-fixed.svg'], ['bell', 'tv-lamps-fixed.svg']]) {
-      expect(repairs()[key].width).toBe(100)
-      expect(Buffer.from(repairs()[key].data, 'base64')).toEqual(readFileSync(join(__dirname, '../../scripts/xmas-finale', file)))
+  const ART = join(__dirname, '../../scripts/xmas-finale')
+  const PICTURES = [['star', 'tv-power.svg'], ['bell', 'tv-lamps.svg'], ['candle', 'tv-sound.svg'], ['tree', 'tv-wiring.svg'], ['stocking', 'tv-selftest.svg'], ['snowflake', 'tv-display.svg'], ['holly', 'tv-mechanical.svg'], ['test-mode', 'tv-pattern.svg']]
+  // SELF-TEST has none on purpose: the played-out test is its animation.
+  const REPAIRS = PICTURES.filter(([key]) => key !== 'stocking' && key !== 'test-mode').map(([key, file]) => [key, file.replace('.svg', '-fixed.svg')])
+  type Stored = Record<string, { data: string; width: number }>
+  const expectFiles = (stored: Stored, files: string[][]) => {
+    expect(Object.keys(stored).sort()).toEqual(files.map(([key]) => key).sort())
+    for (const [key, file] of files) {
+      expect(stored[key].width, key).toBe(100)
+      expect(Buffer.from(stored[key].data, 'base64'), key).toEqual(readFileSync(join(ART, file)))
     }
-    const first = repairs()
-    writes = []
-    await run('--power-repair', picture('other.svg'))
-    expect(repairs()).toEqual(first)
-    expect(writes.filter((w) => w.endsWith('/repair'))).toEqual([])
-    expect(lines).toContain('repair animation kept: star')
+  }
+
+  it.each([
+    ['another server', () => run()],
+    ['production', () => production('--write', '--tags', tags.join())],
+  ])('takes every picture and repair animation beside it, on %s', async (_, first) => {
+    await first()
+    expectFiles(games()[2].settings.pictures as Stored, PICTURES)
+    expectFiles(games()[2].settings.repairs as Stored, REPAIRS)
+    expect(lines).toContain('repair animation missing: stocking (no tv-selftest-fixed.svg beside the script)')
   })
 
-  it('takes the committed pictures on production, at full width', async () => {
-    await production('--write', '--tags', tags.join())
-    const stored = games()[2].settings.pictures as Record<string, { data: string; width: number }>
-    for (const [key, file] of [['star', 'tv-power.svg'], ['bell', 'tv-lamps.svg'], ['test-mode', 'tv-pattern.svg']]) {
-      expect(stored[key].width).toBe(100)
-      expect(Buffer.from(stored[key].data, 'base64')).toEqual(readFileSync(join(__dirname, '../../scripts/xmas-finale', file)))
-    }
+  it('never replaces one that is there', async () => {
+    await run()
+    const { pictures: before, repairs } = games()[2].settings
+    writes = []
+    await run('--power-repair', picture('other.svg'))
+    expect(games()[2].settings.pictures).toEqual(before)
+    expect(games()[2].settings.repairs).toEqual(repairs)
+    expect(writes.filter((w) => w.endsWith('/repair') || w.endsWith('/picture'))).toEqual([])
+    expect(lines).toContain('repair animation kept: star')
+    expect(lines).toContain('picture kept: holly')
+  })
+
+  it('reports a missing file and loads the rest', async () => {
+    const some = mkdtempSync(join(dir, 'some-'))
+    writeFileSync(join(some, 'tv-sound.svg'), readFileSync(join(ART, 'tv-sound.svg')))
+    await load(['--content', join(ART, 'draft.json')], { EMAIL: 'owner@example.com', PASSWORD: 'secret' }, fetchFn, (l) => lines.push(l), some)
+    expect(games()).toHaveLength(5)
+    expectFiles(games()[2].settings.pictures as Stored, [['candle', 'tv-sound.svg']])
+    expect(games()[2].settings.repairs).toBeUndefined()
+    expect(lines).toContain('picture missing: holly (no tv-mechanical.svg beside the script)')
+    expect(lines).toContain('picture missing: test-mode (no tv-pattern.svg beside the script)')
+    expect(lines).toContain('repair animation missing: candle (no tv-sound-fixed.svg beside the script)')
   })
 
   it('refuses before writing anything', async () => {
@@ -156,10 +179,10 @@ describe('load', () => {
     expect(games()).toEqual([])
   })
 
-  it('without --production makes its own tags and stand-in pictures', async () => {
+  it('without --production makes its own tags', async () => {
     await run()
     expect(games()).toHaveLength(5)
     expect(repo.tags.listTags()).toHaveLength(12)
-    expect(lines).toContain('stand-in picture added: test-mode (width 100)')
+    expect(lines).toContain('picture added: test-mode (width 100)')
   })
 })

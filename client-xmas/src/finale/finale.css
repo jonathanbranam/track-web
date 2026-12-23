@@ -210,3 +210,11 @@ div.ending-back.ending-full { min-height: 0; max-height: 100%; overflow: hidden;
 /* He answers once ELF has had time to be read. */
 .tv-beat-reply { animation: tv-beat-reply 0.4s 5s both; }
 @keyframes tv-beat-reply { from { opacity: 0; } to { opacity: 1; } }
+
+/* MEMORY's modules (MemoryModules.tsx). Sized in em, so useFit shrinks them with the text. */
+.memory-modules {
+  display: block;
+  height: 7em;
+  max-width: 100%;
+  margin-inline: auto;
+}

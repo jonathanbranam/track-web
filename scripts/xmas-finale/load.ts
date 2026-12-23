@@ -7,9 +7,12 @@
 //
 // TOKEN=<admin API token> may be used instead of EMAIL and PASSWORD.
 //
-// --power-repair FILE and --lamps-repair FILE give other repair animations than
-// the committed tv-power-fixed.svg and tv-lamps-fixed.svg; like a picture, one
-// already there is never replaced.
+// Each puzzle's picture and repair animation are the files beside this script
+// named by its system: tv-<system>.svg and tv-<system>-fixed.svg (power, lamps,
+// sound, wiring, selftest, display, mechanical); the test pattern is
+// tv-pattern.svg. A missing file is only reported. --power-picture,
+// --lamps-picture and --test-picture (each with its -width) and --power-repair,
+// --lamps-repair give other files. One already there is never replaced.
 //
 // --dry-run only says what it would do.
 // Production is run by the human only: --production, a dry run unless --write.

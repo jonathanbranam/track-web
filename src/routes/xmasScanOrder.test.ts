@@ -86,6 +86,12 @@ describe('scan in order', () => {
     expect((await json('GET', '/api/xmas/scans', undefined, sam)).gifts).toHaveLength(1)
   })
 
+  it('names the system it restores, which the TV draws MEMORY by', async () => {
+    const game = (await json('POST', GAMES, { kind: 'scan-order', title: 'Memory', settings: { ...items(present, clue), system: 'MEMORY' } })).game
+    await start(game.id)
+    expect(await state()).toMatchObject({ system: 'MEMORY' })
+  })
+
   it('goes dark on a wrong item, and ignores a repeat of the one just accepted', async () => {
     const game = await create(present, clue, ornament)
     await start(game.id)

@@ -1670,8 +1670,11 @@ is nothing there right now.
 
 The TV and phones SHALL be sent only the title and start text, the number of
 items, the number right, the number of the try, and who scanned last and whether
-it was right: never the order, a label, a tag ID, the next item, or anything of a
-present. The admin SHALL be able to mark the next item done, start the game over
+it was right, and the name of the system it restores if it has one: never the
+order, a label, a tag ID, the next item, or anything of a present. On the TV the
+game of the system MEMORY SHALL show the machine's memory modules, one per item,
+with no name or number, each going dark as it is scanned (all lit again after a
+wrong one, all green once solved) in place of the lights. The admin SHALL be able to mark the next item done, start the game over
 or finish it.
 
 #### Scenario: Right order by anyone
@@ -1882,6 +1885,12 @@ the story screen. Solves SHALL be shown one after the other, oldest first, none
 lost. A screen opened afterwards SHALL not show one, and after "Start everything
 over" it plays again. The Remote SHALL be able to cut short the one playing,
 which goes on to the story screen. A puzzle without one is as before.
+
+The load script (`scripts/xmas-finale/load.ts`) SHALL give each puzzle of the
+story its picture from `tv-<system>.svg` and its repair animation from
+`tv-<system>-fixed.svg` beside it (the system's name in lower case, without the
+hyphen), and the test mode `tv-pattern.svg`, on any server, without replacing
+one that is there. A missing file SHALL be reported and the rest loaded.
 
 #### Scenario: Not solved
 - **WHEN** the Terminal's pass asks for the animation of an unsolved puzzle

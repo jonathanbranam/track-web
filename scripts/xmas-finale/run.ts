@@ -1,6 +1,6 @@
 // What load.ts does. The server is reached only through `fetchFn`, so tests run
 // it against an app in memory.
-import { readFileSync, statSync } from 'fs'
+import { existsSync, readFileSync, statSync } from 'fs'
 import { extname, join } from 'path'
 import { parseArgs } from 'util'
 import { parseGameSettings } from '../../src/utils/xmasGameKinds'
@@ -46,6 +46,9 @@ const MEMORY_TITLE = 'Memory modules'
 const SELF_TEST = 'SELF-TEST'
 const GAMES = '/api/xmas/admin/finale/games'
 
+/** A puzzle's picture or repair animation beside this script, named by its system: tv-power.svg, tv-selftest-fixed.svg. */
+export const artFile = (system: string, repair = false) => `tv-${system.toLowerCase().replace(/[^a-z0-9]/g, '')}${repair ? '-fixed' : ''}.svg`
+
 /** Why this server may not be loaded, or null if it may. */
 export function targetProblem(api: URL, production: boolean): string | null {
   const live = /(^|\.)branam\.us$/.test(api.hostname.replace(/\.+$/, ''))
@@ -72,21 +75,13 @@ function pictureFile(name: string, path: string | undefined, width: string | und
   return { type, bytes, width: percent }
 }
 
-const standIn = (words: string, color: string): PictureFile => ({
-  type: 'image/svg+xml',
-  width: 100,
-  bytes: Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#111"/>` +
-      `<rect x="20" y="20" width="1560" height="860" fill="none" stroke="${color}" stroke-width="12"/>` +
-      `<g fill="${color}" font-family="monospace" font-size="90" text-anchor="middle"><text x="800" y="420">STAND-IN</text><text x="800" y="560">${words}</text></g></svg>`
-  ),
-})
-
 export async function load(
   argv: string[],
   environment: Record<string, string | undefined>,
   fetchFn: (url: URL, init: RequestInit) => Promise<Response> | Response = fetch,
-  log: (line: string) => void = console.log
+  log: (line: string) => void = console.log,
+  /** Where the pictures and repair animations are. */
+  dir = __dirname
 ) {
   const { values } = parseArgs({
     args: argv,
@@ -115,22 +110,27 @@ export async function load(
   if (values.write && values['dry-run']) throw new Error('--write and --dry-run are opposites: give one')
   const writing = !values['dry-run'] && (!production || values.write!)
   const draft = JSON.parse(readFileSync(values.content!, 'utf8')) as Draft
-  // On production the three real pictures beside this script, unless others are given.
-  const fileFor = (name: 'power' | 'lamps' | 'test', real: string) => {
-    const path = values[`${name}-picture`]
-    const width = values[`${name}-width`]
-    if (path !== undefined || !production) return pictureFile(name, path, width)
-    return pictureFile(name, join(__dirname, real), width ?? '100')
+  // Each comes from its file beside this script, unless the options give another.
+  const options = values as Record<string, string | boolean | undefined>
+  const beside = (name: string, width?: string) => {
+    const path = join(dir, name)
+    return existsSync(path) ? pictureFile(name, path, width ?? '100') : undefined
   }
-  const files = {
-    power: fileFor('power', 'tv-power.svg'),
-    lamps: fileFor('lamps', 'tv-lamps.svg'),
-    test: fileFor('test', 'tv-pattern.svg'),
+  const pictureFor = (option: string, name: string) => {
+    const path = options[`${option}-picture`] as string | undefined
+    const width = options[`${option}-width`] as string | undefined
+    return path !== undefined ? pictureFile(option, path, width) : beside(name, width)
   }
-  // A repair animation has no stand-in, so every server gets the committed one.
-  const repairFor = (name: 'power' | 'lamps') =>
-    pictureFile(name, values[`${name}-repair`] ?? join(__dirname, `tv-${name}-fixed.svg`), '100')!
-  const repairFiles = { power: repairFor('power'), lamps: repairFor('lamps') }
+  const repairFor = (option: string, name: string) => {
+    const path = options[`${option}-repair`] as string | undefined
+    return path !== undefined ? pictureFile(option, path, '100') : beside(name)
+  }
+  const art = draft.puzzles.map(({ symbol, system }) => ({
+    key: symbol,
+    picture: { name: artFile(system), file: pictureFor(system.toLowerCase(), artFile(system)) },
+    repair: { name: artFile(system, true), file: repairFor(system.toLowerCase(), artFile(system, true)) },
+  }))
+  const testPattern = { name: 'tv-pattern.svg', file: pictureFor('test', 'tv-pattern.svg') }
 
   const modules = draft.memory.order
   const given = values.tags?.split(',').map((t) => t.trim().toLowerCase())
@@ -191,18 +191,12 @@ export async function load(
   }
 
   const repairs = find('puzzle', PUZZLES_TITLE)
-  const symbolOf = (system: string) => draft.puzzles.find((p) => p.system === system)!.symbol
-  const [power, lamps] = [symbolOf('POWER'), symbolOf('LAMPS')]
   const pictures = [
-    { key: power, path: `puzzles/${power}/picture`, file: files.power, words: 'SCORE DISPLAY', color: '#fc3' },
-    { key: lamps, path: `puzzles/${lamps}/picture`, file: files.lamps, words: 'LAMP BOARD', color: '#f66' },
-    { key: 'test-mode', path: 'test-mode/picture', file: files.test, words: 'TEST PATTERN', color: '#3f9' },
+    ...art.map((a) => ({ key: a.key, path: `puzzles/${a.key}/picture`, ...a.picture })),
+    { key: 'test-mode', path: 'test-mode/picture', ...testPattern },
   ].map((p) => ({ ...p, kept: !!repairs?.pictures[p.key] }))
 
-  const animations = [
-    { key: power, file: repairFiles.power },
-    { key: lamps, file: repairFiles.lamps },
-  ].map((a) => ({ ...a, kept: !!repairs?.repairs?.[a.key] }))
+  const animations = art.map((a) => ({ key: a.key, ...a.repair, kept: !!repairs?.repairs?.[a.key] }))
 
   const tags = given ?? (find('scan-order', MEMORY_TITLE)?.settings.items ?? []).map((i) => i.tag)
   const newTags = Math.max(0, modules.length - tags.length)
@@ -257,25 +251,22 @@ export async function load(
     }
   }
 
-  // Production always has a file, so a stand-in never goes there.
-  for (const { key, path, file, kept, words, color } of pictures) {
-    if (kept) {
-      log(`picture kept: ${key}`)
-      continue
+  for (const { key, path, name, file, kept } of pictures) {
+    if (kept) log(`picture kept: ${key}`)
+    else if (!file) log(`picture missing: ${key} (no ${name} beside the script)`)
+    else {
+      if (writing) await call('PUT', `${GAMES}/${puzzlesId}/${path}?width=${file.width}`, file.bytes, file.type)
+      log(writing ? `picture added: ${key} (width ${file.width})` : `would add picture: ${key} (width ${file.width})`)
     }
-    const { type, bytes, width } = file ?? standIn(words, color)
-    const what = `${file ? '' : 'stand-in '}picture`
-    if (writing) await call('PUT', `${GAMES}/${puzzlesId}/${path}?width=${width}`, bytes, type)
-    log(writing ? `${what} added: ${key} (width ${width})` : `would add ${what}: ${key} (width ${width})`)
   }
 
-  for (const { key, file, kept } of animations) {
-    if (kept) {
-      log(`repair animation kept: ${key}`)
-      continue
+  for (const { key, name, file, kept } of animations) {
+    if (kept) log(`repair animation kept: ${key}`)
+    else if (!file) log(`repair animation missing: ${key} (no ${name} beside the script)`)
+    else {
+      if (writing) await call('PUT', `${GAMES}/${puzzlesId}/puzzles/${key}/repair?width=${file.width}`, file.bytes, file.type)
+      log(writing ? `repair animation added: ${key}` : `would add repair animation: ${key}`)
     }
-    if (writing) await call('PUT', `${GAMES}/${puzzlesId}/puzzles/${key}/repair?width=${file.width}`, file.bytes, file.type)
-    log(writing ? `repair animation added: ${key}` : `would add repair animation: ${key}`)
   }
 
   log('\nMemory module tags, in the order to scan them:')
