@@ -2,14 +2,16 @@
 id = "tw-rfw7"
 title = "Xmas finale: an old self-test result holds back story screens, and three small play-through fixes"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T22:47:21.831Z"
-updated_at = "2026-12-23T23:17:23.937005Z"
+updated_at = "2026-12-23T23:27:44.241640Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "agent:rfw7",
 ]
+branch = "bridle/rfw7"
+commit = "e3a07839"
 summary = """
 All six fixed (client-xmas finale, src/utils/xmasTestMode.ts, xmasPictures.ts, xmasSystems.ts, src/routes/xmasFinalePlay.ts; spec, docs/xmas, CHANGELOG). No migration; draft.json untouched by this ticket.
 
@@ -59,3 +61,9 @@ Browser pass on a throwaway instance (server 3310, client 6310, stopped and dele
 - tv-closing.png / tv-closing-after-remote-off.png: closing screen, also after Remote pick and Off (twice), after a TV reload, and after a reload with a picture up. Mid-ending pick and Off replays the ending from the start (it had not finished).
 
 Part 6 cause: the Ending component unmounted when a picture took the TV and, on return, mounted as if new, so a TV that had watched the ending played it again (about 24 to 30 s: machine, bar, Rudy, dark). It now remembers it has played it.
+
+### note · agent:rfw7 · 2026-12-23T23:27:42.547Z
+built: e3a07839 (branch bridle/rfw7)
+
+### note · agent:rfw7 · 2026-12-23T23:27:44.241Z
+done: all six parts fixed; sha e3a07839 (dev fff7ee9c merged in, no conflicts); full check exit 0, 1845 tests passed (176 files) plus 191 (29 files), none failed. Not pushed or landed. Saw on a throwaway instance (stopped, deleted): WIRING solved under the self-test result plays repair, story, machine, no late SELF-TEST story; wait message above Run test; memory step text whole; MEMORY line gone on Rudy's message; closing phone shows words, present, log, phone picks 409; closing screen returns after Remote pick/Off and reloads. Part 6 cause found: Ending replayed after a picture. Judgement calls to check: (a) a solve while the self-test is still running lets it finish, then skips the result; (b) Remote pick/Off in the MIDDLE of the ending replays it from the start; (c) closing phone also drops the restore bar and systems list. Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-rfw7/, named on the thread. FYI bridle told me external:orchestrator has not read m-6968 (not a message of mine).
