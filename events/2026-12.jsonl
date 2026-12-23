@@ -857,3 +857,4 @@
 {"actor":"human","at":"2026-12-23T14:59:39.233Z","from":"","task":"tw-jm9q","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-23T15:00:10.995461Z","from":"pending","task":"tw-jm9q","to":"open"}
 {"actor":"agent:manager-45","at":"2026-12-23T15:05:04.923092Z","from":"open","task":"tw-ukdb","to":"planned"}
+{"actor":"agent:manager-45","at":"2026-12-23T15:06:15.834337Z","from":"open","task":"tw-jm9q","to":"planned"}

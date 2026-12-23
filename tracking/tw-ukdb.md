@@ -2,11 +2,14 @@
 id = "tw-ukdb"
 title = "Finale: hide the other banners on players' phones while it is on"
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T14:58:29.841Z"
-updated_at = "2026-12-23T15:05:04.923092Z"
+updated_at = "2026-12-23T15:06:18.937404Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:ukdb-banners",
+]
 ticket = "ukdb"
 +++
 
