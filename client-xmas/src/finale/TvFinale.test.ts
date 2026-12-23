@@ -28,7 +28,7 @@ describe("MEMORY's screen", () => {
   const scan = (right: number, over: { solved?: boolean; system?: string } = {}) => {
     const { solved = false, system = 'MEMORY' } = over
     const data = { text: '', total: 6, right, tries: 1, last: null, elf: 'ELF', system }
-    const screen: TvScreen = { theme: {} as TvScreen['theme'], stage: 1, systemName: 'S', finale: { screen: 'game', kind: 'scan-order', title: 'Memory modules', solved, over: false, ending: false, data } }
+    const screen: TvScreen = { theme: {} as TvScreen['theme'], stage: 1, systemName: 'S', finale: { screen: 'game', kind: 'scan-order', title: 'Memory modules', solved, over: false, ending: false, data, restore: { percent: 50, band: 2, elfName: 'ELF', elf: '', rudy: '', reacts: 'elf', last: null } } }
     return renderToStaticMarkup(createElement(TvFinale, { screen, offline: false }))
   }
   const count = (html: string, name: string) => html.split(name).length - 1
