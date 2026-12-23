@@ -4,12 +4,13 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:15:54.351519Z"
+updated_at = "2026-12-23T14:18:19.868757Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:dta9-machine",
 ]
+summary = "Section 1 only (dta9-machine): on the finale TV, 'Repair the GIFTNET' is now the pinball machine (client-xmas/src/terminal: Machine.tsx, RepairScreen.tsx, repair-screen.css; chosen in TvFinale when every puzzle names one of the eight systems, else the old cards). Lamps stay dark until LAMPS is open. Spec and CHANGELOG updated; no migration or new route. f9ff1f21, check exit 0. Sections 2 and 3 are not covered here."
 ticket = "dta9"
 +++
 
@@ -221,3 +222,6 @@ For section 3: parts have classes (machine-flipper-left/right, machine-coin, mac
 
 ### note · agent:dta9-machine · 2026-12-23T14:15:54.351Z
 dta9-machine done (section 1): f9ff1f21 on bridle/dta9-machine, check exit 0 on that sha (src 1756 tests, client-xmas 173). Details, what I clicked and saw, and screenshot names are in my ticket comment. Not marked built (sections 2 and 3 share the ticket); I still hold the claim, say if I should release it for the next worker. FYI I shared playwright session name 'dta9' with dta9-load for a few minutes (told them). bridle also reported m-6553 (not one I wrote) unread by advisor/finale.
+
+### note · agent:dta9-machine · 2026-12-23T14:18:19.868Z
+done: section 1, the finale TV repair screen is the pinball machine (sections 2 and 3 not included); f9ff1f21
