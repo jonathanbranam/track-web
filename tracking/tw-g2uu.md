@@ -2,11 +2,14 @@
 id = "tw-g2uu"
 title = "xmas: one banner for every puzzle step that needs an answer, shown until it is answered"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T05:14:41.806Z"
-updated_at = "2026-12-23T05:21:20.866861Z"
+updated_at = "2026-12-23T05:23:14.974655Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:xmas-banner",
+]
 ticket = "g2uu"
 +++
 
