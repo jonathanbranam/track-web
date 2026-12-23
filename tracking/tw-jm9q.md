@@ -2,14 +2,30 @@
 id = "tw-jm9q"
 title = "Finale: the TV stays on the pinball machine, and players pick what it shows"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T14:59:39.233Z"
-updated_at = "2026-12-23T15:07:35.839412Z"
+updated_at = "2026-12-23T15:25:36.703469Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:jm9q-picker",
 ]
+branch = "bridle/jm9q-picker"
+commit = "a6088c2a"
+summary = """
+The TV stays on the pinball machine during "Repair the GIFTNET"; phones and the Remote pick what it shows with one "On the TV" control (client-xmas/src/finale/OnTv.tsx; server logic in tvPick, src/utils/xmasPictures.ts). The lone-puzzle rule and the 20-second hold are gone for steps whose puzzles all name a system; MACHINE_HOLD_MS and stepBegan/finaleBegan are removed, and a leftover finaleBegan key is ignored.
+
+Decisions:
+- A puzzle step that is not the machine (some puzzle has no system) behaves as before: the lone open puzzle's picture comes up by itself after the 8-second hold.
+- A pick made during a repair animation or story screen is kept and takes effect afterwards (the control says "It comes up when the TV is done."). During a self-test, until its result, a pick is refused (409) with a short message. A test result stays until another view is picked or its time is up.
+- A repaired system's page is the last frame of its repair animation (SVG only; the admin's uploaded files are untouched). Without a repair animation it keeps its picture.
+- Systems not open are not listed and are refused by the server. A system with no uploaded picture has no button (there is no tv-memory.svg in scripts/xmas-finale).
+
+No new route and no migration. The admin picture GET takes ?page (as the TV shows it), used by the TV preview; openapi.yaml and the spec are updated.
+
+Caveat: the SELF-TEST story screen waits behind the test pattern (as before), and the server does not count that late story. If a page is picked while it is on the TV, the page replaces it and the story shows again when "The machine" is next picked.
+
+The branch also holds tw-ukdb (bridle/ukdb-banners, c30df5d1) merged in."""
 ticket = "jm9q"
 +++
 
@@ -57,3 +73,25 @@ Orchestrator, for the build:
 - Test: POWER alone at the start stays on the machine; a pick stays until a solve; after a solve, its animation and its story, the machine is back; a pick made during an animation, story or self-test does not cut it off; the test pattern stays until another view is picked; a system that is not open is refused by the server too, not only hidden.
 - Screenshots of the phone at 390 px with two systems open, and of the Remote, in screenshots/tw-jm9q/.
 - Nothing lands on dev and no preview restart until I say so.
+
+### note · agent:jm9q-picker · 2026-12-23T15:25:34.190Z
+Built at a6088c2a on bridle/jm9q-picker (tw-jm9q plus tw-ukdb; CHANGELOG conflict resolved by keeping both lines). scripts/bridle-check.sh exit 0 on that sha: 1778 tests in 171 files, plus a second run of 183 in 29, all passed. Not pushed, not on dev.
+
+Browser check, own instance (3181/6181, own database, sample puzzles; stopped and deleted):
+- Start, POWER and LAMPS open: TV on the machine; phone at 390px shows "On the TV" with The machine (marked), POWER, LAMPS above the answer box.
+- Tapped LAMPS: it came up on the TV (1920x1080 and 1280x720).
+- Solved POWER, tapped LAMPS during the animation: the animation and the story played out, then LAMPS came up.
+- Picked POWER after the solve: its repaired last frame (906, all OK).
+- Ran the self-test and tapped The machine: refused with the busy message. The pattern stayed up (text pattern); The machine then took it down and the SELF-TEST story played.
+- Remote at 390 and 1280: picked WIRING, the TV showed it.
+Screenshots in screenshots/tw-jm9q/: phone-390-machine.png (two systems open), phone-390-lamps-picked.png, phone-390-waiting.png, phone-390-selftest-refused.png, remote-390.png, remote-390-wiring-picked.png, remote-1280.png, tv-1920-start.png, tv-1920-lamps-page.png, tv-1280-lamps-page.png, tv-1280-during-animation.png, tv-1280-during-story.png, tv-1280-after-story.png, tv-1280-power-repaired.png, tv-1280-test-pattern.png, tv-1280-after-the-machine.png.
+
+Not checked in the browser: the busy message now clearing after 8 seconds (added after the screenshots), and tw-ukdb's banner hiding (its own tests passed in the check).
+
+Ask advisor finale before any preview restart (from the ask).
+
+### note · agent:jm9q-picker · 2026-12-23T15:25:34.222Z
+built: a6088c2a (branch bridle/jm9q-picker)
+
+### note · agent:jm9q-picker · 2026-12-23T15:25:36.703Z
+done: tw-jm9q + tw-ukdb in one branch, bridle/jm9q-picker a6088c2a. bridle-check exit 0 on it: 1778 tests (171 files) + 183 (29 files) passed. Clicked on my own instance: phone picks LAMPS/POWER and the TV follows; a pick during the repair animation waits for the story; a self-test refuses a pick and The machine takes the pattern down; Remote picks WIRING. Screenshots in screenshots/tw-jm9q/, detail and one caveat on the ticket. No new route or migration. Not pushed, not merged to dev; ask advisor finale before a preview restart. Also: a system notice (m-6653) told me advisor finale has not read m-6651; I did not send m-6651.
