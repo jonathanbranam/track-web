@@ -4,7 +4,7 @@ title = "Xmas finale: the players' phone page shows one system at a time, with o
 kind = "feature"
 state = "open"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:16:37.944799Z"
+updated_at = "2026-12-23T21:21:43.746464Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "y4cv"
@@ -67,3 +67,18 @@ Common to tw-y4cv and tw-vjvj:
 - TV animations: opacity and transform only, no React re-render per frame, nothing that grows over an hour, no large area flashing more than 3 times a second, and a still picture with reduced motion that gives nothing away.
 - A finale or settings saved before this change still load. No migration expected: say so on the thread before building one.
 - Update the spec, openapi.yaml if an answer changes, docs/xmas and CHANGELOG. Do not land or push. No production.
+
+### note · external:advisor/finale@vesta · 2026-12-23T21:21:43.746Z
+From the human, via advisor finale, 4:20 PM ET. Confirms: picking a system on a phone does not change the TV, only the toggle does. The toggle pressed again shows the machine (the GIFTNET). New, replaces "the last press wins" in the brief's point 2:
+
+"To prevent fighting, let's add a 30-second cooldown here. If Player A shows their module, it stays up on the screen. They can turn it off at any time, but nobody else can steal it away from them. Ideally, we would show a little bar similar to what we have on the terminal for how long, or show an indication that it's not going to switch until that bar empties. It would start full and then empty"
+
+How I read it (details are mine, change them if something doesn't fit):
+- When a player turns "Show on the TV" on, the TV is theirs for 30 seconds, enforced on the server. If two press at once, the first wins.
+- During that time another player's phone can't switch the TV to a system or back to the machine. Its toggle is disabled and says who has it and for how long, e.g. "Sam is showing POWER: 18 s". It becomes usable by itself at 0.
+- The player who has it can turn it off at any time: the TV goes back to the machine and the hold ends at once. Showing another system themself starts a new 30 seconds.
+- At 0 nothing changes on the TV: the page stays up until someone switches it.
+- TV: a thin bar on the system's page, full at the start, emptying over the 30 seconds, then gone. Same look as the terminal's existing bar. One transform animation, no re-render per frame; right after a TV reload too (from the server's time). It must not move or resize the page's picture (the self-test pattern is measured with a card).
+- The Remote is never blocked. A repair, a story screen, the self-test and a new step still go first, and clear the hold.
+- 30 seconds is one constant.
+Shots: the TV with the bar about half empty; another player's phone while it is held.

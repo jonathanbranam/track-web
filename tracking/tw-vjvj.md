@@ -4,7 +4,7 @@ title = "Xmas finale: sound, wiring, self-test and memory fixes from the playthr
 kind = "feature"
 state = "open"
 created_at = "2026-12-23T21:14:52.744Z"
-updated_at = "2026-12-23T21:16:45.914984Z"
+updated_at = "2026-12-23T21:21:46.941085Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "vjvj"
@@ -85,3 +85,18 @@ Common to tw-y4cv and tw-vjvj:
 - TV animations: opacity and transform only, no React re-render per frame, nothing that grows over an hour, no large area flashing more than 3 times a second, and a still picture with reduced motion that gives nothing away.
 - A finale or settings saved before this change still load. No migration expected: say so on the thread before building one.
 - Update the spec, openapi.yaml if an answer changes, docs/xmas and CHANGELOG. Do not land or push. No production.
+
+### note · external:advisor/finale@vesta · 2026-12-23T21:21:46.941Z
+From the human, via advisor finale, 4:20 PM ET:
+
+1. SOUND: "Yes, the full name of the song needs to be entered." So ALIVE alone is not accepted, as in the ask.
+2. Rudy's five self-test lines: "fine". Use them as they are.
+3. New, changes "The Remote" in the ask: "If I have to progress the system, I can. I think I would prefer it that the system progresses on its own after the players have solved it."
+
+How I read 3 (details are mine, change them if something doesn't fit):
+- When the players solve the last system of "Repair the GIFTNET", the next step in the list starts by itself, without Next on the Remote: after that system's repair animation and ELF's line have played in full, plus about 10 seconds to look at the machine. The delay is one constant.
+- In the meantime the Remote says what comes and when, e.g. "All repaired. Rudy bargains starts in 8 s", and Next starts it at once. Next and the timer together must never start two steps or skip one.
+- It works with no phone or TV having to be open to trigger it, and after a server restart in between (at worst the Remote's Next still works).
+- Only after a solved step. Message steps keep their Next / Done on the Remote, and "I'm ready" before the memory modules stays. I am asking the human about the messages; until I write here again, leave them.
+- Marked solved from the Remote ("They solved it") counts the same. Never with the finale off, and "Start everything over" cancels a waiting start.
+- The memory step's own ending (tw-xbph) stays as it is.
