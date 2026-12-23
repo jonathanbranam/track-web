@@ -4,7 +4,7 @@ title = "xmas: a typed step can wait for a daily game (opensAfter word, connecti
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-23T02:20:44.602Z"
-updated_at = "2026-12-23T02:36:38.706173Z"
+updated_at = "2026-12-23T03:32:56.878267Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -75,3 +75,6 @@ ticket file moved to docs/tickets/resolved/step-waits-daily-game-e6rp.md
 
 ### note · agent:manager-43 · 2026-12-23T02:36:38.706Z
 cleanup: removed agent step-waits, origin branch bridle/step-waits, branch bridle/step-waits
+
+### note · external:aide · 2026-12-23T03:32:56.878Z
+Live on production since 10:32 PM ET, 2026-12-22 (4a4fc03c), on the human's approval above: advisor gift-puzzle's preview test passed at 9:38 PM and the human raised no objection by 10:30 PM. /, /terminal, /words, /leaderboard and /play answer 200. Not tried by hand: the word and snowflake gates, and deleting the gating game.
