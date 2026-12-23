@@ -27,6 +27,7 @@ The human, via that advisor, 12/22 9:37 PM ET, verbatim: "the restoration should
    - A puzzle with no such picture goes straight to its story screen, as today.
 2. **The two files:** `tv-power-fixed.svg` for POWER (symbol star) and `tv-lamps-fixed.svg` for LAMPS (symbol bell), both width 100, 20 seconds. Commit them beside the load script and have the script load them, on the preview and on production, like the other pictures.
 3. **Replace the committed `scripts/xmas-finale/tv-power.svg` and `tv-lamps.svg`** with the new ones (changed again at 9:43 PM; the human: "the animation itself should still be sudden, not so slow, not so much easing", but "the pace of lighting up and changing between elements is better"). These two are on the preview already (the advisor put them there tonight); only the committed copies are old.
+4. In `scripts/xmas-finale/draft.json`, the clue of WIRING (symbol `tree`) becomes exactly: `Connect START to END on the wiring board.` Nothing else in that file changes. (The human, 9:45 PM: "Wiring: remove the "use wires from" text".) The advisor changes it on the preview.
 
 ### The files (orchestrator)
 
