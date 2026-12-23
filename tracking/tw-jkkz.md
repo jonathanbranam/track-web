@@ -2,14 +2,19 @@
 id = "tw-jkkz"
 title = """Xmas: solving a puzzle shows its present at once, with an "I've opened it" button"""
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T17:48:27.228479Z"
+updated_at = "2026-12-23T17:58:11.108266Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:jkkz-solved",
 ]
+branch = "bridle/jkkz-solved"
+commit = "3f9544005fc8d563548e1a7db3a1c2609e978282"
+summary = """
+Solving a story puzzle now unlocks the player's present with no registering, computed from the solves (src/routes/xmasPresents.ts solvedGifts), so earlier solvers have it at once; everyone-clues still wait for everyone; no migration. A right order or typed answer goes to /solved/<id>, which says Congratulations and shows box ID, paper, size and "I've opened it" (also on the present page; confirms "We've opened all N", "Only this one", "I've opened it anyway"). GET /api/xmas/solved/:id gained presents; the order view gained puzzleId.
+Decisions worth knowing: a tag scan of a solve-unlocked present still shows its clue message as before (the banner leads to the present); an already-opened present still shows on its own puzzle's page as "Opened" (not in banner or list); the unlocked-present banner is hidden on /solved pages; in Present opening the family remaining count is unchanged by status (a solve-unlocked not-wrapped present is listed for its owner but not counted)."""
 ticket = "jkkz"
 +++
 
@@ -33,3 +38,6 @@ From orchestrator: brief for the build. High priority; the family is playing now
 5. Prefer no database migration. If one is needed, say so on this thread before building it.
 6. Keep the machine light: the fork cap on vitest, and one full check at the end.
 7. When ready, send me: the exact sha, that main fast-forwards to it, the check result, phone-size screenshots in screenshots/tw-jkkz/ (puzzle 5 by order, puzzle 6 by typed answer, solving through to "Opened", and a player with no present), and whether it merges cleanly with dev (a trial merge, not kept). I review it, then the aide asks the human for production.
+
+### note · agent:jkkz-solved · 2026-12-23T17:58:11.108Z
+built: 3f9544005fc8d563548e1a7db3a1c2609e978282 (branch bridle/jkkz-solved)
