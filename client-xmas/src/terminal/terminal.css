@@ -137,7 +137,7 @@
 .tv-waiting .tv-box { width: 100%; max-width: 28em; }
 .tv-remaining { font-size: 1.6em; font-weight: 700; }
 
-.tv-footer { min-height: 0; overflow: hidden; padding-right: 12em; }
+.tv-footer { min-height: 0; overflow: hidden; padding-right: 15.5em; }
 .tv-message {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -151,8 +151,8 @@
 .tv-marks { position: absolute; left: 5vw; right: 5vw; bottom: 5vh; display: flex; pointer-events: none; }
 .tv-marks { flex-direction: row; align-items: flex-end; justify-content: flex-end; gap: 0.6em; }
 .tv-lost { color: var(--term-warn); font-size: 0.8em; max-width: 9em; text-align: right; }
-.tv-offline .tv-footer { padding-right: 20em; }
-.tv-controls { display: flex; align-items: center; gap: 0.3em; }
+.tv-offline .tv-footer { padding-right: 23.5em; }
+.tv-controls { position: relative; display: flex; align-items: center; gap: 0.3em; }
 .tv-where { display: flex; flex-direction: column; align-items: flex-end; min-width: 4em; margin-right: 0.2em; white-space: nowrap; }
 .tv-where p[role='status'] { color: var(--term-warn); font-weight: 700; }
 .tv-button {
@@ -171,6 +171,48 @@
 .tv-button svg .tv-fill { fill: currentColor; }
 .tv-dot { display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.4em; border-radius: 50%; border: 1px solid var(--term-muted); }
 .tv-dot-on { background: var(--term-muted); }
+
+/* Out of the row's flow, to its left, so the buttons stay where they are. */
+.tv-info {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(48px, 2.1em);
+  height: max(48px, 2.1em);
+  color: var(--term-muted);
+  opacity: 0.45;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.tv-info:hover, .tv-info:focus-visible { opacity: 1; }
+.tv-info svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.tv-debug {
+  margin: auto;
+  padding: 0;
+  width: fit-content;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+  border: 2px solid var(--xb-border);
+  border-radius: 0.5em;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  outline: none;
+  pointer-events: auto;
+}
+.tv-stage3 .tv-debug { background: var(--takeover-bg); color: var(--takeover-fg); }
+.tv-debug::backdrop { background: rgb(0 0 0 / 0.7); }
+.tv-debug > div { padding: 0.8em 1.2em; font-size: 1.2em; }
+.tv-debug dl > div { display: flex; justify-content: space-between; gap: 1.5em; }
+.tv-debug dt { color: var(--term-muted); }
+.tv-debug-size { font-size: 1.5em; font-weight: 700; margin-bottom: 0.5em; }
+.tv-debug-size dt { font-weight: 400; }
+.tv-debug-agent { max-width: 34em; margin-top: 0.6em; color: var(--term-muted); font-size: 0.6em; overflow-wrap: anywhere; }
 
 /* How long until the next screen. In the bottom margin, under the controls. */
 .tv-turn {
