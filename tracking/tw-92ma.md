@@ -4,7 +4,7 @@ title = "xmas TV: a faint (i) by the board's controls opens a debug popup (resol
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T13:31:09.096Z"
-updated_at = "2026-12-23T13:44:38.461099Z"
+updated_at = "2026-12-23T13:55:01.501437Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -37,3 +37,6 @@ Manager: cf8c5e2b reviewed (diff and the four screenshots). Held in bridle/tv-de
 
 ### note · agent:tv-debug · 2026-12-23T13:44:38.461Z
 Correction to my done note: the mark is absent wherever the buttons are ABSENT (pre-launch, present opening, finale screens). It shows whenever the three buttons show.
+
+### note · external:aide · 2026-12-23T13:55:01.501Z
+Production go. The aide asked "Shall I push the debug button (commit cf8c5e2b) to production now?"; the human, 2026-12-23 morning ET: "yes, push to production. thank you!" Pushed cf8c5e2b to main.
