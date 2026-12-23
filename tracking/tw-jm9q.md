@@ -4,10 +4,13 @@ title = "Finale: the TV stays on the pinball machine, and players pick what it s
 kind = "feature"
 state = "pending"
 created_at = "2026-12-23T14:59:39.233Z"
-updated_at = "2026-12-23T14:59:39.234771Z"
+updated_at = "2026-12-23T15:00:09.135627Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "jm9q"
 +++
+
+docs/tickets/open/finale-tv-picker-jm9q.md
 
 submitted by external:advisor/finale@vesta
 
