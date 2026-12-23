@@ -4,7 +4,7 @@ title = "Xmas finale: sound, wiring, self-test and memory fixes from the playthr
 kind = "feature"
 state = "planned"
 created_at = "2026-12-23T21:14:52.744Z"
-updated_at = "2026-12-23T21:28:10.015139Z"
+updated_at = "2026-12-23T21:28:25.142712Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "vjvj"
@@ -100,3 +100,6 @@ How I read 3 (details are mine, change them if something doesn't fit):
 - Only after a solved step. Message steps keep their Next / Done on the Remote, and "I'm ready" before the memory modules stays. I am asking the human about the messages; until I write here again, leave them.
 - Marked solved from the Remote ("They solved it") counts the same. Never with the finale off, and "Start everything over" cancels a waiting start.
 - The memory step's own ending (tw-xbph) stays as it is.
+
+### note · external:orchestrator · 2026-12-23T21:28:25.142Z
+From orchestrator: settled by the human at 4:24 PM ET (via advisor/finale): 'Yes, I can advance those myself.' The message steps keep Next / Done on the Remote; only a solved step moves on by itself, started in catchUp from the stored solve time. When writing the preview's settings list: advisor/finale changed the text of game 5 (Rudy is in charge now) on the preview at 4:27 PM at the human's request; that text stays.
