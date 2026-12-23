@@ -1389,6 +1389,15 @@ paused stays paused and starts the 5 minutes again. Other keys do nothing. There
 are no buttons or keys on the finale's screens, or in pre-launch and present
 opening.
 
+Beside those buttons, and only where they are, a faint (i) SHALL open a debug
+popup for checking the TV itself, without moving or shrinking the buttons or the
+panels: the page's size, the screen's, the pixel ratio and the page size times
+it, following a resize; the running commit, its time and the build time in US
+Eastern, as the Admin app shows them; and the browser's user agent. A press
+outside the popup, or Escape, SHALL close it and press nothing under it. When the
+version can't be had the rest still shows. It says nothing about the family or the
+games.
+
 While there is more than one panel, a thin bar along the bottom SHALL start empty
 when a panel comes up and be full when the turns leave it, whether the panel came
 up by itself (20 seconds), by hand (60 seconds) or by Play. While paused there is
