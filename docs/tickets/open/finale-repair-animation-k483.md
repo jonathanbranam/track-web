@@ -26,7 +26,7 @@ The human, via that advisor, 12/22 9:37 PM ET, verbatim: "the restoration should
    - The Remote can cut it short.
    - A puzzle with no such picture goes straight to its story screen, as today.
 2. **The two files:** `tv-power-fixed.svg` for POWER (symbol star) and `tv-lamps-fixed.svg` for LAMPS (symbol bell), both width 100, 20 seconds. Commit them beside the load script and have the script load them, on the preview and on production, like the other pictures.
-3. **Replace the committed `scripts/xmas-finale/tv-power.svg` and `tv-lamps.svg`** with the new ones: slower, dimmer flicker. These two are on the preview already (the advisor put them there tonight); only the committed copies are old.
+3. **Replace the committed `scripts/xmas-finale/tv-power.svg` and `tv-lamps.svg`** with the new ones (changed again at 9:43 PM; the human: "the animation itself should still be sudden, not so slow, not so much easing", but "the pace of lighting up and changing between elements is better"). These two are on the preview already (the advisor put them there tonight); only the committed copies are old.
 
 ### The files (orchestrator)
 
@@ -34,8 +34,8 @@ All four are decoded, checksums checked, no scripts or outside links, in `/tmp/o
 
 - tv-power-fixed.svg `297cb1ce8124c2fb7225404bf5a4cdb4bba8371b5f454e001703e4eb3459807d`
 - tv-lamps-fixed.svg `f52749f2497a79c04e9332ea0edd292a2081bc90912b8497dfec3b8c19e5627f`
-- tv-power.svg `123b099ef785729302820541e4e30cd9222b7681b4ad50084b6db8a020984b68`
-- tv-lamps.svg `cb8f5f9da16837fdcd8e4d52c323a3a153d787b6c03650f1db3c287ccb80f45b`
+- tv-power.svg `74b73ee93a66069adc4f710cb2af23735f68309569a94fd67e1db17be33f7b6d`
+- tv-lamps.svg `7fb439912d3d6a9be3be980c821ff22f52b6836216419098b77108c56de00d0a`
 
 ### Rules for this one (orchestrator)
 
