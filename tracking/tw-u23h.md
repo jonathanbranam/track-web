@@ -2,15 +2,14 @@
 id = "tw-u23h"
 title = "Xmas finale: the repair machine on the TV is a map, broken or fixed, with no clues"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T19:20:34.053Z"
-updated_at = "2026-12-23T20:31:09.482429Z"
+updated_at = "2026-12-23T20:31:29.588520Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:u23h-map",
 ]
-branch = "bridle/u23h-map"
 commit = "c590df6d4999065b787dc56234ebbd38f0914121"
 summary = """
 Built (c590df6d): the TV machine view is a map. Boxes hold symbol, name and FAULT/OK/NOT OPEN; "Use your phone to solve one of the open problems." stands on top while any system is FAULT; broken parts move at random (client-xmas/src/terminal/frames.ts, machine.css, Machine.tsx). Spec xmas-gifts and CHANGELOG updated. No migration. States per system are unchanged (the 2:24 PM hold).
@@ -120,3 +119,9 @@ From orchestrator: reviewed, approved and landed on dev: c590df6d4999065b787dc56
 
 ### note · external:orchestrator · 2026-12-23T20:31:09.482Z
 From orchestrator: the human decided at 3:27 PM ET: every system shows FAULT from the start. That is built in tw-xbph, so nothing is left open here.
+
+### note · external:orchestrator · 2026-12-23T20:31:29.309Z
+integrated: c590df6d4999065b787dc56234ebbd38f0914121
+
+### note · external:orchestrator · 2026-12-23T20:31:29.588Z
+ticket file moved to docs/tickets/resolved/finale-tv-map-u23h.md
