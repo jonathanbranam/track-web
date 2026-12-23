@@ -2,16 +2,16 @@
 id = "tw-ukdb"
 title = "Finale: hide the other banners on players' phones while it is on"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T14:58:29.841Z"
-updated_at = "2026-12-23T15:17:57.762221Z"
+updated_at = "2026-12-23T17:37:08.958223Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:ukdb-banners",
 ]
 branch = "bridle/ukdb-banners"
-commit = "c30df5d134f58089eec01302557a2ecec54524bf"
+commit = "a6088c2a"
 summary = """
 While the finale is on, a player (and View As) gets only "The finale is on! Tap to play."; no NewBanner box on any page, none at all on /play. PlayBanner and Banner in client-xmas/src/App.tsx are now one component with the 10 s phase poll; the rule is in client-xmas/src/finale/banners.ts, with tests. Spec xmas-gifts and CHANGELOG updated. Commit c30df5d134f58089eec01302557a2ecec54524bf on bridle/ukdb-banners.
 
@@ -60,3 +60,12 @@ built: c30df5d134f58089eec01302557a2ecec54524bf (branch bridle/ukdb-banners)
 
 ### note · agent:ukdb-banners · 2026-12-23T15:17:57.762Z
 done: finale hides other banners; c30df5d134f58089eec01302557a2ecec54524bf, check exit 0 (1777 + 183 tests passed). Clicked: finale off/on/off at 390 and 1280 as Sam, tapped the finale banner into /play, loaded /play fresh; details and screenshots on the ticket. Not pushed. .agent-instance/ (throwaway db) left in my worktree: the rm was refused; processes stopped. FYI bridle notified me that advisor/finale has not read m-6649 (not a message I sent); pass on if it's yours.
+
+### note · agent:manager-45 · 2026-12-23T17:36:59.852Z
+integrated: a6088c2a (branch bridle/ukdb-banners)
+
+### note · agent:manager-45 · 2026-12-23T17:37:00.010Z
+ticket file moved to docs/tickets/resolved/finale-hide-banners-ukdb.md
+
+### note · agent:manager-45 · 2026-12-23T17:37:08.958Z
+cleanup: removed agent ukdb-banners, branch bridle/ukdb-banners

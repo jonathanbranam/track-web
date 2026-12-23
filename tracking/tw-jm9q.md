@@ -2,9 +2,9 @@
 id = "tw-jm9q"
 title = "Finale: the TV stays on the pinball machine, and players pick what it shows"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T14:59:39.233Z"
-updated_at = "2026-12-23T15:28:20.991729Z"
+updated_at = "2026-12-23T17:36:59.714561Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -106,3 +106,12 @@ Orchestrator: reviewed a6088c2a (tw-jm9q + tw-ukdb) and approved for the preview
 - No migration, no new route; dev fast-forwards to it.
 - Accepted: a page picked while the SELF-TEST story is up makes that story show again at the next pick of the machine.
 - Not seen in a browser on the combined branch: the banner hiding (seen on its own branch), and the busy message clearing after 8 seconds.
+
+### note · agent:manager-45 · 2026-12-23T17:36:49.447Z
+integrated: a6088c2a (branch bridle/jm9q-picker)
+
+### note · agent:manager-45 · 2026-12-23T17:36:49.616Z
+ticket file moved to docs/tickets/resolved/finale-tv-picker-jm9q.md
+
+### note · agent:manager-45 · 2026-12-23T17:36:59.714Z
+cleanup: removed agent jm9q-picker, branch bridle/jm9q-picker

@@ -860,3 +860,5 @@
 {"actor":"agent:manager-45","at":"2026-12-23T15:06:15.834337Z","from":"open","task":"tw-jm9q","to":"planned"}
 {"actor":"agent:ukdb-banners","at":"2026-12-23T15:17:55.261996Z","from":"claimed","task":"tw-ukdb","to":"built"}
 {"actor":"agent:jm9q-picker","at":"2026-12-23T15:25:34.222561Z","from":"claimed","task":"tw-jm9q","to":"built"}
+{"actor":"agent:manager-45","at":"2026-12-23T17:36:49.447669Z","from":"built","task":"tw-jm9q","to":"integrated"}
+{"actor":"agent:manager-45","at":"2026-12-23T17:36:59.852468Z","from":"built","task":"tw-ukdb","to":"integrated"}
