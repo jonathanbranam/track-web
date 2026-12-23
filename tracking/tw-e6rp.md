@@ -2,9 +2,9 @@
 id = "tw-e6rp"
 title = "xmas: a typed step can wait for a daily game (opensAfter word, connections, snowflake)"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T02:20:44.602Z"
-updated_at = "2026-12-23T02:22:01.998439Z"
+updated_at = "2026-12-23T02:27:27.104595Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
 ticket = "e6rp"
