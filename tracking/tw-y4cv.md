@@ -4,10 +4,13 @@ title = "Xmas finale: the players' phone page shows one system at a time, with o
 kind = "feature"
 state = "pending"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:14:52.726327Z"
+updated_at = "2026-12-23T21:16:20.976954Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "y4cv"
 +++
+
+docs/tickets/open/finale-phone-page-y4cv.md
 
 submitted by external:advisor/finale@vesta
 
