@@ -7,8 +7,8 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
-import { hidePicture, picturesOf, reachedPictures, showPicture, shownPicture, tvRepairs } from '../utils/xmasPictures'
-import { TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
+import { hidePicture, picturesOf, reachedPictures, showPicture, shownPicture, tvFreeAt, tvRepairs } from '../utils/xmasPictures'
+import { SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, playMs, rightSequence, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
 import { PUZZLE_SYMBOLS } from '../utils/xmasPuzzleStep'
 import { closingMessage, finaleSystems } from '../utils/xmasSystems'
 import { storyLog } from '../utils/xmasStoryLog'
@@ -90,6 +90,12 @@ function tvRestore(xmasRepo: IXmasRepository, onScreen?: number) {
   }
 }
 
+// The systems as the machine draws them while it plays an entry.
+function machineNow(xmasRepo: IXmasRepository) {
+  const { systems = [] } = systemsNow(xmasRepo, restoreProgress(xmasRepo))
+  return systems.map(({ name, ok, locked }) => ({ name, ok, ...(locked && { locked }) }))
+}
+
 // All that the TV is told of a game getting ready: how many questions it has, for
 // the kinds that ask them, and who is ready.
 function tvReady(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
@@ -113,10 +119,13 @@ function tvNow(xmasRepo: IXmasRepository) {
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen === 'off') return null
   const test = testRun(xmasRepo.finale)
-  if (test) {
+  if (test && test.phase !== 'waiting') {
     const stored = picturesOf(test.game)[TEST_PICTURE]
+    // Right or wrong look the same until the presses are played out.
+    if (test.phase === 'playing') return { screen: 'test' as const, phase: test.phase, run: test.at, pressed: test.pressed!, systems: machineNow(xmasRepo) }
+    if (test.phase === 'noresponse') return { screen: 'test' as const, phase: test.phase, systems: machineNow(xmasRepo) }
     // Nothing of the result until the self-test is over.
-    if (test.phase === 'running') return { screen: 'test' as const, phase: test.phase }
+    if (test.phase === 'running') return { screen: 'test' as const, phase: test.phase, ...(test.pressed && { lit: true }) }
     if (stored) return { screen: 'picture' as const, picture: { gameId: test.game.id, symbol: TEST_PICTURE, width: stored.width, v: stored.v } }
     return { screen: 'test' as const, phase: test.phase, text: test.mode.text ?? '' }
   }
@@ -145,10 +154,14 @@ function tvNow(xmasRepo: IXmasRepository) {
   }
 }
 
-// What a phone has of the test mode: that there is a service panel, and whether a
-// test is on the TV. Never the sequence or the result.
+// What a phone has of the test mode: that there is a service panel, and how far
+// a test is. `up`: a right one has the TV. `playing`: its result is not out yet.
+// `wait`: NO RESPONSE is still up. Never the sequence or the result.
 function testPanel(xmasRepo: IXmasRepository) {
-  return testGame(xmasRepo.finale) ? { test: { up: !!testRun(xmasRepo.finale) } } : {}
+  if (!testGame(xmasRepo.finale)) return {}
+  const run = testRun(xmasRepo.finale)
+  const playing = !!run && ['waiting', 'playing', 'running'].includes(run.phase)
+  return { test: { up: !!run && !run.wrong, ...(playing && { playing }), ...(run?.phase === 'noresponse' && { wait: true }) } }
 }
 
 // The pictures a phone may put on the TV: those reached, and no word of any other.
@@ -267,25 +280,39 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       const game = testGame(finale)
       if (!game) return c.notFound()
       const up = testRun(finale)
-      const start = () => runTest(xmasRepo, game, userId)
+      const start = (pressed?: (typeof TEST_BUTTONS)[number][]) => {
+        // Never over a repair animation or a story screen: worked out before this run repairs anything.
+        const at = new Date(tvFreeAt(finale, (g) => playContext(xmasRepo, g))).toISOString()
+        runTest(xmasRepo, game, userId, { at, ...(pressed && { pressed }) })
+      }
+      // Until the phone may say how it went.
+      const outIn = (pressed: string[], at: string, wrong: boolean) => Date.parse(at) - Date.now() + playMs(pressed as typeof TEST_BUTTONS[number][]) + (wrong ? 0 : SELF_TEST_MS)
       let wrong = false
+      let busy = false
+      let out = 0
       if ('off' in body) {
         if (up) {
           finale.setTestRun(null)
           // To the systems, not to a picture that was waiting underneath.
-          hidePicture(finale)
+          if (!up.wrong) hidePicture(finale)
         }
       } else if ('again' in body) {
-        // Only of a result that is up: a second tap finds the self-test running.
+        // Only of a result that is up, and only the test: a second tap finds the self-test running.
         if (up?.phase === 'result') start()
-      } else if (!rightSequence(testModeOf(game)!, body.pressed)) {
-        // Nothing is kept: no wait, and no lock.
-        wrong = true
-      } else if (!up) {
-        // Two phones at once start one run.
-        start()
+      } else if (up && up.phase !== 'result') {
+        // One being played is not cut off, and this one is not looked at.
+        busy = true
+      } else {
+        wrong = !rightSequence(testModeOf(game)!, body.pressed)
+        // A result that is up stays: a card is being held to it. No wait and no lock otherwise.
+        if (!up) {
+          const at = new Date(tvFreeAt(finale, (g) => playContext(xmasRepo, g))).toISOString()
+          if (wrong) finale.setTestRun({ gameId: game.id, at, pressed: body.pressed, wrong: true })
+          else start(body.pressed)
+          out = outIn(body.pressed, at, wrong)
+        }
       }
-      return c.json({ wrong, game: playerView(xmasRepo, userId) })
+      return c.json({ wrong, ...(busy && { busy }), ...(out && { out }), game: playerView(xmasRepo, userId) })
     }
   )
 

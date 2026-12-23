@@ -11,7 +11,7 @@ import { SqliteUserRepository } from '../repositories/sqlite/user.repository'
 import { createXmasRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
 import { tvFinale } from './xmasFinalePlay'
-import { SELF_TEST_MS } from '../utils/xmasTestMode'
+import { NO_RESPONSE_MS, SELF_TEST_MS, playMs } from '../utils/xmasTestMode'
 import { createAuthMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 
@@ -86,7 +86,10 @@ describe("the finale's test mode", () => {
   const upload = (path: string, body: Buffer, type: string, cookie = admin) =>
     app.request(path, { method: 'PUT', headers: { 'Content-Type': type, Cookie: cookie }, body: new Uint8Array(body) })
 
-  const SEQUENCE = ['left', 'left', 'right', 'coin']
+  const SEQUENCE = ['left', 'left', 'right', 'coin'] as const
+  // From "Run test" to the self-test, and to the end of NO RESPONSE.
+  const PLAY = playMs([...SEQUENCE])
+  const silent = (pressed: number) => pressed * 1000 + 2500 + NO_RESPONSE_MS
   const room = async (testMode: object = { sequence: SEQUENCE, seconds: 60, text: 'WATCH THE CORNERS', system: 'SELF-TEST' }) => {
     const settings = { puzzles: [{ symbol: 'star', answers: ['pie'], system: 'POWER' }, { symbol: 'bell', answers: ['cake'] }], testMode }
     const res = await send('POST', GAMES, { kind: 'puzzle', title: 'Room', settings })
@@ -111,20 +114,96 @@ describe("the finale's test mode", () => {
     expect((await json('GET', ADMIN)).games[0].systems).toEqual(['POWER', 'SELF-TEST'])
   })
 
-  it('says a wrong one is wrong and starts no wait', async () => {
+  it('plays a wrong one out on the TV, then NO RESPONSE, then goes back, with no wait or lock', async () => {
     await start(await room())
-    for (let i = 0; i < 5; i++) expect((await press({ pressed: ['coin'] })).wrong).toBe(true)
+    const pressed = ['coin', 'left']
+    for (let i = 0; i < 3; i++) {
+      const said = await press({ pressed })
+      expect(said).toMatchObject({ wrong: true, out: playMs(['coin', 'left']) })
+      expect(said.game.test).toEqual({ up: false, playing: true })
+      expect(tv()).toMatchObject({ screen: 'test', phase: 'playing', pressed })
+      later(playMs(['coin', 'left']))
+      expect(tv()).toMatchObject({ screen: 'test', phase: 'noresponse' })
+      expect(tv().pressed).toBeUndefined()
+      expect(await panel()).toEqual({ up: false, wait: true })
+      later(NO_RESPONSE_MS)
+      expect(tv().screen).toBe('game')
+      expect(await panel()).toEqual({ up: false })
+    }
+    expect(await system()).toMatchObject({ ok: false })
+  })
+
+  it('tells nothing of how right a wrong one was, nor the sequence before it is entered', async () => {
+    await start(await room())
+    const told = async (pressed: string[]) => {
+      const sent = await press({ pressed })
+      const shown = tv()
+      later(playMs(['coin', 'coin', 'coin', 'coin']))
+      const after = tv()
+      expect(JSON.stringify([sent, after])).not.toMatch(/left|right|correct/)
+      later(NO_RESPONSE_MS)
+      return { sent: { ...sent, game: { ...sent.game, log: undefined } }, after, keys: Object.keys(shown) }
+    }
+    const near = await told(['coin', 'coin', 'coin', 'start'])
+    const far = await told(['start', 'start', 'start', 'start'])
+    expect(near).toEqual(far)
+  })
+
+  it('looks the same while playing, right or wrong', async () => {
+    await start(await room())
+    await press({ pressed: ['coin', 'coin', 'coin', 'coin'] })
+    const wrong = tv()
+    later(silent(4))
+    await press({ pressed: SEQUENCE })
+    const right = tv()
+    expect({ ...right, run: 0, pressed: 0, systems: 0 }).toEqual({ ...wrong, run: 0, pressed: 0, systems: 0 })
+  })
+
+  it('does not cut off one being played', async () => {
+    await start(await room())
+    await press({ pressed: ['coin'] })
+    for (const at of [0, playMs(['coin'])]) {
+      later(at)
+      expect(await press({ pressed: SEQUENCE }, kit)).toMatchObject({ wrong: false, busy: true })
+      expect(tv().phase).not.toBe('running')
+    }
+    later(NO_RESPONSE_MS)
+    await press({ pressed: SEQUENCE })
+    expect(await press({ pressed: ['coin'] }, kit)).toMatchObject({ wrong: false, busy: true })
+    expect(tv()).toMatchObject({ phase: 'playing', pressed: SEQUENCE })
+    // With the result up a wrong one is told so, and the card being held to it stays.
+    later(PLAY + SELF_TEST_MS)
+    expect(await press({ pressed: ['coin'] }, kit)).toMatchObject({ wrong: true })
+    expect(tv().phase).toBe('result')
+  })
+
+  it('waits for a story screen under way before playing', async () => {
+    const settings = {
+      puzzles: [{ symbol: 'star', answers: ['pie'], system: 'POWER', rudy: 'Hm.' }, { symbol: 'bell', answers: ['cake'] }],
+      testMode: { sequence: SEQUENCE, seconds: 60 },
+    }
+    const id = ((await json('POST', GAMES, { kind: 'puzzle', title: 'Room', settings })) as any).game.id
+    await start(id)
+    await answer('star:pie')
+    later(1000)
+    expect((await press({ pressed: ['coin'] })).out).toBeGreaterThan(14_000)
+    // The story screen is still the TV's.
     expect(tv().screen).toBe('game')
-    expect((await press({ pressed: SEQUENCE })).wrong).toBe(false)
+    expect(await panel()).toEqual({ up: false, playing: true })
+    later(17_000)
+    expect(tv()).toMatchObject({ screen: 'test', phase: 'playing' })
   })
 
   it('runs the self-test then the result, once for two phones, and ends by itself', async () => {
     await start(await room())
     await press({ pressed: SEQUENCE })
-    expect(tv()).toEqual({ screen: 'test', phase: 'running' })
+    expect(tv()).toMatchObject({ screen: 'test', phase: 'playing', pressed: SEQUENCE })
     later(2000)
     expect((await press({ pressed: SEQUENCE }, kit)).wrong).toBe(false)
-    later(SELF_TEST_MS - 2000)
+    later(PLAY - 2000)
+    expect(tv()).toEqual({ screen: 'test', phase: 'running', lit: true })
+    expect(await panel()).toEqual({ up: true, playing: true })
+    later(SELF_TEST_MS)
     expect(tv()).toEqual({ screen: 'test', phase: 'result', text: 'WATCH THE CORNERS' })
     expect(await panel(kit)).toEqual({ up: true })
     expect(await system()).toMatchObject({ ok: true })
@@ -133,7 +212,7 @@ describe("the finale's test mode", () => {
     expect(await panel()).toEqual({ up: false })
     // Again, as often as they like; still repaired.
     await press({ pressed: SEQUENCE })
-    expect(tv().phase).toBe('running')
+    expect(tv().phase).toBe('playing')
   })
 
   it('is ended and run again by any player, and by the Remote', async () => {
@@ -141,10 +220,11 @@ describe("the finale's test mode", () => {
     await upload(picture(id, 'star'), PNG, 'image/png')
     await start(id)
     await press({ pressed: SEQUENCE })
-    later(SELF_TEST_MS)
+    later(PLAY + SELF_TEST_MS)
     later(30_000)
     await press({ again: true }, kit)
-    expect(tv().phase).toBe('running')
+    // Only the test: nothing is played again.
+    expect(tv()).toEqual({ screen: 'test', phase: 'running' })
     await press({ off: true }, kit)
     // To the systems, not to a picture underneath.
     expect(tv().screen).toBe('game')
@@ -182,7 +262,7 @@ describe("the finale's test mode", () => {
     expect(solved[2]).toMatchObject({ clue: 'LOOK' })
     expect(await system()).toMatchObject({ ok: true })
     expect((await json('GET', ADMIN)).games[0].systems).toEqual(['SELF-TEST'])
-    later(SELF_TEST_MS + 60_000)
+    later(PLAY + SELF_TEST_MS + 60_000)
     await press({ pressed: SEQUENCE })
     expect((await view()).puzzles[1].by).toBe('Kit')
   })
@@ -195,7 +275,7 @@ describe("the finale's test mode", () => {
     const id = await room()
     await start(id)
     await press({ pressed: SEQUENCE })
-    expect(tv()).toEqual({ screen: 'test', phase: 'running' })
+    expect(tv()).toMatchObject({ screen: 'test', phase: 'playing' })
     expect((await json('GET', '/api/xmas/play', undefined, sam)).solved).toBe(true)
     await send('POST', `${GAMES}/${id}/start`)
     await send('POST', `${GAMES}/${id}/start-now`)
@@ -225,7 +305,7 @@ describe("the finale's test mode", () => {
     await answer('bell:cake')
     await press({ pressed: SEQUENCE })
     expect((await fetchTv(id, 'test-mode', screen)).status).toBe(404)
-    later(SELF_TEST_MS)
+    later(PLAY + SELF_TEST_MS)
     expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'test-mode', width: 70 } })
     expect((await fetchTv(id, 'test-mode', screen)).status).toBe(200)
     // The run is kept in the database, so a restart has it.

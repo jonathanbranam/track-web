@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { STATUS } from '../terminal/logic'
 import type { TvRestore, TvScreen } from './api'
 import Ending from './Ending'
@@ -13,6 +13,7 @@ import RepairTv from './RepairTv'
 import StoryBeat from './StoryBeat'
 import { useShow } from './show'
 import Systems from './Systems'
+import TestPlay from './TestPlay'
 import './finale.css'
 import { signed } from './signed'
 
@@ -25,7 +26,12 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   // The ending plays only when this screen sees the system become restored; one
   // opened afterwards goes straight to how it finishes.
   const [before] = useState(restored)
-  const { repair, beat, done } = useShow(finale.repairs, restore?.systems)
+  const testing = finale.screen === 'test' && finale.phase !== 'result'
+  const { repair, beat, done } = useShow(finale.repairs, restore?.systems, testing)
+  const lastRestore = useRef(restore)
+  if (restore) lastRestore.current = restore
+  // A story screen already up is finished before a test is shown.
+  const told = restore ?? (testing ? lastRestore.current : undefined)
   // While a game is on, a repaired system is only its name and OK: what each
   // gave would not fit, and the phones have it.
   const systems = finale.screen === 'game' ? restore?.systems?.map((r) => ({ ...r, gives: null })) : restore?.systems
@@ -33,7 +39,15 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   if (repair) return <RepairTv key={repair.key} repair={repair.repair} preview={preview} done={() => done(repair.key)} />
   // Alone on the screen: nothing over it, not even the no-signal mark.
   if (finale.screen === 'picture') return <PictureTv picture={finale.picture} preview={preview} />
-  if (finale.screen === 'test') {
+  if (finale.screen === 'test' && !(testing && beat && told)) {
+    if (finale.phase === 'playing' || finale.phase === 'noresponse' || (finale.phase === 'running' && finale.lit)) {
+      return (
+        <main className="tv tv-test tv-play">
+          <TestPlay key={finale.phase === 'playing' ? finale.run : finale.phase} test={finale} name={systemName} />
+          <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
+        </main>
+      )
+    }
     return (
       <main className="tv tv-test">
         {finale.phase === 'running' ? (
@@ -45,10 +59,10 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
       </main>
     )
   }
-  if (restore && beat) {
+  if (told && beat) {
     return (
-      <main className={`tv tv-stage${stage} restore-band${restore.band} tv-story`}>
-        <StoryBeat row={beat} elfName={restore.elfName} />
+      <main className={`tv tv-stage${stage} restore-band${told.band} tv-story`}>
+        <StoryBeat row={beat} elfName={told.elfName} />
         <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
       </main>
     )

@@ -126,6 +126,15 @@ function solveShows(finale: IXmasFinaleRepository, context: (game: XmasFinaleGam
     })
 }
 
+/** When the TV can next put something else up: now, or once its repair animations and story screens are over. */
+export function tvFreeAt(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
+  const ends = finale
+    .listGames()
+    .flatMap((game) => solveShows(finale, context, game))
+    .flatMap((s) => (s.end > s.start ? [s.end + TV_LAG_MS] : []))
+  return Math.max(Date.now(), ...ends)
+}
+
 /** The repair animations of what has been solved: all the TV is told of any. */
 export function tvRepairs(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext) {
   return finale

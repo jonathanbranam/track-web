@@ -28,7 +28,7 @@ import {
   withoutPictures,
   type Picture,
 } from '../utils/xmasPictures'
-import { TEST_PICTURE, startTest, testGame, testModeOf, testRun } from '../utils/xmasTestMode'
+import { TEST_PICTURE, startTest, testGame, testModeOf, testRun, type TestPlay } from '../utils/xmasTestMode'
 import { MARKED, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -117,9 +117,9 @@ export function solveFinaleGame(xmasRepo: IXmasRepository, game: XmasFinaleGame)
 }
 
 /** Runs the test mode. A first run that solves the step's last puzzle solves the game, with the test still on the TV. */
-export function runTest(xmasRepo: IXmasRepository, game: XmasFinaleGame, userId: number) {
+export function runTest(xmasRepo: IXmasRepository, game: XmasFinaleGame, userId: number, play?: TestPlay) {
   const { finale } = xmasRepo
-  startTest(finale, (g) => playContext(xmasRepo, g), game, userId)
+  startTest(finale, (g) => playContext(xmasRepo, g), game, userId, play)
   if (!testModeOf(game)!.solves || game.run!.status !== 'running') return
   if (!puzzleState(playContext(xmasRepo, game)).puzzles.every((p) => p.solved)) return
   // Solving ends whatever test is up: put this one back.
@@ -488,7 +488,7 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
           finale.setTestRun(null)
           hidePicture(finale)
         }
-      } else if (!up) runTest(xmasRepo, game, c.get('userId'))
+      } else if (!up || up.wrong) runTest(xmasRepo, game, c.get('userId'))
     })
   )
 

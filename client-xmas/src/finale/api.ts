@@ -56,8 +56,12 @@ export interface TvRepair extends TvPicture {
 export type TvFinale = { repairs?: TvRepair[] } & (
   | { screen: 'board' }
   | { screen: 'picture'; picture: TvPicture }
-  // The test mode: its self-test, then a result that has no picture.
-  | { screen: 'test'; phase: 'running' | 'result'; text?: string }
+  // The test mode: the entry played on the machine, then NO RESPONSE, or the
+  // self-test (`lit`: after a played entry) and a result that has no picture.
+  | { screen: 'test'; phase: 'playing'; run: string; pressed: TestButton[]; systems: MachineSystem[] }
+  | { screen: 'test'; phase: 'noresponse'; systems: MachineSystem[] }
+  | { screen: 'test'; phase: 'running'; lit?: boolean }
+  | { screen: 'test'; phase: 'result'; text?: string }
   | { screen: 'begun' | 'restore'; restore: TvRestore }
   // `over`: ended early, and `data` is then an OverData.
   // `ready`: getting ready, and `data` is then null.
@@ -79,9 +83,17 @@ export interface TvScreen {
 }
 
 /** What this player's phone can do now. */
-/** The machine's service panel, once there is one, and whether a test is on the TV. */
+/** A system as the machine draws it. */
+export type MachineSystem = Pick<SystemRow, 'name' | 'ok' | 'locked'>
+
+/** The machine's service panel, once there is one, and how far a test is. */
 export interface TestPanel {
+  /** A right one has the TV. */
   up: boolean
+  /** The TV has not shown how it went. */
+  playing?: boolean
+  /** NO RESPONSE is still up. */
+  wait?: boolean
 }
 
 /** A picture reached, which a phone may put on the TV. */
@@ -141,8 +153,14 @@ export async function sendPictureChoice(body: { gameId: number; symbol: string }
 
 export type TestButton = 'left' | 'right' | 'start' | 'coin'
 
-/** True when the sequence was wrong. */
-export async function sendTest(body: { pressed: TestButton[] } | { again: true } | { off: true }): Promise<boolean> {
+/** `busy`: one was already playing. `out`: milliseconds until the TV shows how this one went. */
+export interface TestSent {
+  wrong: boolean
+  busy?: boolean
+  out?: number
+}
+
+export async function sendTest(body: { pressed: TestButton[] } | { again: true } | { off: true }): Promise<TestSent> {
   const res = await fetch('/api/xmas/play/test', {
     method: 'POST',
     credentials: 'include',
@@ -150,9 +168,9 @@ export async function sendTest(body: { pressed: TestButton[] } | { again: true }
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(8000),
   })
-  if (res.status === 404) return false
+  if (res.status === 404) return { wrong: false }
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
-  return ((await res.json()) as { wrong: boolean }).wrong
+  return (await res.json()) as TestSent
 }
 
 /** What a tag's page is told while the finale is on. */

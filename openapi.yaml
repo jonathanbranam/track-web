@@ -5878,7 +5878,7 @@ paths:
                 - { type: object, additionalProperties: false, required: [again], properties: { again: { type: boolean, enum: [true] } } }
                 - { type: object, additionalProperties: false, required: [off], properties: { off: { type: boolean, enum: [true] } } }
       responses:
-        "200": { description: "{ wrong (the sequence was not right; nothing is kept and no wait starts), game: the player's view (see GET /api/xmas/play; it has test: { up } while there is a panel) }" }
+        "200": { description: "{ wrong (the sequence was not right; the TV plays it, then NO RESPONSE), busy (one is already being played: this one was not looked at), out (milliseconds until the TV shows how it went), game: the player's view (see GET /api/xmas/play; it has test: { up, playing, wait } while there is a panel) }" }
         "400": { description: Bad body }
         "401": { description: Not logged in }
         "404": { description: "The finale is off, the caller is not a family player, or no test mode has been reached" }

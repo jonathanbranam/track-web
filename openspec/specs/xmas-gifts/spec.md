@@ -1906,12 +1906,25 @@ while the finale is on and that game has begun (also once solved; not while
 skipped or getting ready): the first such game in the list.
 
 `/play` SHALL then show a service panel. The server alone SHALL check what is
-entered; a wrong sequence SHALL be said to that phone, with no wait and no lock.
-A right one SHALL put SELF-TEST running on the TV for 6 seconds, then the result
+entered. Right or wrong, the TV SHALL show the pinball machine and play the
+entered presses in order, 1 second each, each named as it plays: a flipper
+flips, the coin drops into its slot, START lights. The phones SHALL say that the
+test is running on the TV until the TV has shown how it went. While one is
+played, another entry SHALL NOT cut it off (that phone is told one is running).
+A play SHALL wait until a repair animation or story screen on the TV is over.
+
+A wrong sequence SHALL then show NO RESPONSE for 4 seconds, after which the TV
+goes back to what it had; that phone is told it was wrong, with no wait and no
+lock beyond the play. Nothing told SHALL say which press was wrong or how many
+were right. While a result is up, a wrong one is only told to the phone.
+
+A right one SHALL then show the machine with everything lit and SELF-TEST
+running for 6 seconds, then the result
 for its time: the picture, alone and sized as any finale picture, or without one
 the words. It ends by itself; any family player or the Remote MAY end it ("Back
 to the systems", which leaves no picture up) or, while the result is up, run it
-again. It can be run any number of times. Two phones entering it at once SHALL
+again (only the self-test and result: nothing is played, as also for a run from
+the Remote). It can be run any number of times. Two phones entering it at once SHALL
 start one run, and a run SHALL survive a TV reload and a server restart. Solving
 or starting a game, the status board, the finale switch and starting everything
 over end it.
@@ -1927,11 +1940,19 @@ the player who ran it, and the test SHALL stay on the TV, also when that solves
 the step. Later runs change nothing. The puzzle solved from the Remote SHALL
 leave the panel usable.
 Neither the sequence nor the result SHALL be sent to a TV or player before it is
-entered.
+entered: a TV is sent only what was entered.
 
 #### Scenario: Wrong sequence
-- **WHEN** a player sends a wrong sequence several times and then the right one
-- **THEN** each wrong one is refused and the right one runs at once
+- **WHEN** a player sends a wrong sequence
+- **THEN** the TV plays it and shows NO RESPONSE, then goes back, and the right one can be entered
+
+#### Scenario: One at a time
+- **WHEN** a second phone runs a test while one is playing
+- **THEN** the first plays on and the second is told a test is running
+
+#### Scenario: A story screen is up
+- **WHEN** a sequence is entered while the TV shows a story screen
+- **THEN** it is played once the story screen is over
 
 #### Scenario: Not yet
 - **WHEN** the self-test is still running and the Terminal's pass asks for the result's picture

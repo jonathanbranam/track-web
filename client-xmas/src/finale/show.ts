@@ -1,7 +1,7 @@
 // What a solve puts on the TV, one after the other: the puzzle's repair animation,
 // then the repaired system's story screen. Only a solve this screen sees gets
 // them, so a reload does not replay, and a start-over arms them again.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SystemRow, TvRepair } from './api'
 
 export const REPAIR_MS = 20_000
@@ -58,12 +58,20 @@ export const onScreen = (show: Show, rows?: SystemRow[]) =>
 
 export const without = (show: Show, key: string): Show => ({ ...show, queue: show.queue.filter((item) => item.key !== key) })
 
-export function useShow(repairs?: TvRepair[], rows?: SystemRow[]) {
+/** `hold`: a test is being played. What is already on the screen finishes; nothing else starts. */
+export function useShow(repairs?: TvRepair[], rows?: SystemRow[], hold = false) {
   const [state, setState] = useState(() => firstShow(repairs))
   // Worked out while rendering, so the list is not drawn repaired first.
   const next = advance(state, repairs, rows)
   if (next !== state) setState(next)
-  const item = onScreen(next, rows)
+  // The test screen lists no systems: a story screen under way goes by the last ones.
+  const listed = useRef(rows)
+  if (rows) listed.current = rows
+  const known = rows ?? (hold ? listed.current : undefined)
+  const air = useRef<string>(undefined)
+  const found = onScreen(next, known)
+  const item = hold && found?.key !== air.current ? undefined : found
+  air.current = item?.key
   const done = (key: string) => setState((s) => without(s, key))
   const story = item?.kind === 'story' ? item : undefined
   useEffect(() => {
@@ -73,7 +81,7 @@ export function useShow(repairs?: TvRepair[], rows?: SystemRow[]) {
   }, [story?.key])
   return {
     repair: item?.kind === 'repair' ? item : undefined,
-    beat: story && rows?.find((r) => r.id === story.id),
+    beat: story && known?.find((r) => r.id === story.id),
     done,
   }
 }

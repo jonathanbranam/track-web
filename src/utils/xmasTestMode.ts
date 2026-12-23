@@ -16,6 +16,11 @@ export const TEST_PICTURE = 'test-mode'
 /** How long SELF-TEST RUNNING shows before the result. */
 export const SELF_TEST_MS = 6_000
 export const TEST_SECONDS = 300
+/** How long the TV takes to play one entered press (client-xmas/src/finale/TestPlay.tsx). */
+export const PRESS_MS = 1_000
+/** Time for a TV to hear of a play, so that it is not cut short. */
+export const PLAY_LAG_MS = 2_500
+export const NO_RESPONSE_MS = 4_000
 
 export interface TestMode {
   sequence: TestButton[]
@@ -31,8 +36,15 @@ export interface TestMode {
 
 export interface TestRun {
   gameId: number
+  /** When the TV starts it: later than it was entered while the TV has something else to finish. */
   at: string
+  /** What was entered, to be played first. None for a run from the Remote, or "Run it again". */
+  pressed?: TestButton[]
+  wrong?: true
 }
+
+/** From `at` to the end of the presses. */
+export const playMs = (pressed?: TestButton[]) => (pressed ? pressed.length * PRESS_MS + PLAY_LAG_MS : 0)
 
 export const testModeOf = (game: XmasFinaleGame) =>
   game.kind === 'puzzle' ? (game.settings as { testMode?: TestMode }).testMode : undefined
@@ -51,23 +63,42 @@ export function testGame(finale: IXmasFinaleRepository): XmasFinaleGame | null {
   return finale.listGames().find((g) => available(finale, g)) ?? null
 }
 
-/** The test on the TV now, or null. It ends by itself; nothing runs on a timer. */
+/**
+ * The test on the TV now, or null. It ends by itself; nothing runs on a timer.
+ * `waiting` (not on the TV yet), `playing` the presses, then either
+ * `noresponse`, or `running` the self-test and the `result`.
+ */
 export function testRun(finale: IXmasFinaleRepository) {
   const stored = finale.testRun()
   const game = stored && testGame(finale)
   if (!game || game.id !== stored.gameId) return null
   const mode = testModeOf(game)!
   const since = Date.now() - Date.parse(stored.at)
-  if (since >= SELF_TEST_MS + (mode.seconds ?? TEST_SECONDS) * 1000) return null
-  return { game, mode, at: stored.at, phase: since < SELF_TEST_MS ? ('running' as const) : ('result' as const) }
+  const played = playMs(stored.pressed)
+  const length = stored.wrong ? played + NO_RESPONSE_MS : played + SELF_TEST_MS + (mode.seconds ?? TEST_SECONDS) * 1000
+  if (since >= length) return null
+  const phase =
+    since < 0
+      ? ('waiting' as const)
+      : since < played
+        ? ('playing' as const)
+        : stored.wrong
+          ? ('noresponse' as const)
+          : since < played + SELF_TEST_MS
+            ? ('running' as const)
+            : ('result' as const)
+  return { game, mode, at: stored.at, pressed: stored.pressed, wrong: !!stored.wrong, phase }
 }
 
 export const rightSequence = (mode: TestMode, pressed: string[]) =>
   pressed.length === mode.sequence.length && mode.sequence.every((button, i) => button === pressed[i])
 
+/** The presses to play first, and when the TV can start. */
+export type TestPlay = Pick<TestRun, 'at' | 'pressed'>
+
 /** Runs the test from the top, and records that it has run. */
-export function startTest(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, userId: number) {
+export function startTest(finale: IXmasFinaleRepository, context: (game: XmasFinaleGame) => PlayContext, game: XmasFinaleGame, userId: number, play?: TestPlay) {
   const ctx = context(game)
   if (!ctx.all.some((a) => a.value === TEST_RAN)) finale.addAction(game.id, ctx.all.length, userId, TEST_RAN)
-  finale.setTestRun({ gameId: game.id, at: new Date().toISOString() })
+  finale.setTestRun({ gameId: game.id, at: new Date().toISOString(), ...play })
 }
