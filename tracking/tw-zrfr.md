@@ -2,12 +2,15 @@
 id = "tw-zrfr"
 title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T17:52:23.907431Z"
+updated_at = "2026-12-23T17:53:27.334576Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "zrfr"
 +++
+
+docs/tickets/open/type-code-no-tag-zrfr.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -39,3 +42,19 @@ Update the spec's "Typing a code" (text and the "An unknown code" scenario). Put
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-23T17:52:23.907Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-23T17:53:25.393Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-23T17:53:27.334Z
+From orchestrator: brief for the build. Wanted on production today; the family is playing now. The human's ask is quoted in the ticket, relayed by advisor/gift-puzzle and track-web's aide.
+
+1. Base: branch from main, cf8c5e2b, not dev. It runs beside tw-jkkz and must not hold tw-jkkz back. If the two turn out to change the same code, tell me and base this one on tw-jkkz's branch instead. This ticket's file is on dev only; do not copy it to the branch.
+2. Do not land it on dev, restart the preview, or push main. The aide says when the human is done on the preview. Click through on a throwaway instance on its own ports, different from tw-jkkz's.
+3. Where: GET /api/xmas/codes in src/routes/xmas.ts, and the player's code entry and gift page in client-xmas. Registrations (xmas_scans) are keyed by gift_id, so I expect no database migration; if you find one is needed, say so on this thread before building it.
+4. Reuse the code path that registers an opened tag; do not write a second one. A GET that records needs care: keep whatever protections the tag path has, and View As records nothing.
+5. The page after typing must not show the player anything the tag page does not (no recipient, paper or notes beyond today's).
+6. Tests: no tag (registered, counted, clue shown when open); with a tag (as today); a tag given later keeps the registration and does not count twice; typed twice; a player without the setting, a retired present and an unknown code (same unknown answer); View As records nothing.
+7. Update "Typing a code" in the spec, text and scenario. tw-jkkz edits the same spec file elsewhere: keep the edit small.
+8. Keep the machine light: the fork cap on vitest, one full check at the end, and not at the same moment as tw-jkkz's.
+9. When ready, send me: the exact sha, the check result, phone-size screenshots in screenshots/tw-zrfr/, and trial merges (not kept) with tw-jkkz's branch and with dev.
