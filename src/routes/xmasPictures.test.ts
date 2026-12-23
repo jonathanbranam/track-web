@@ -11,7 +11,7 @@ import { SqliteUserRepository } from '../repositories/sqlite/user.repository'
 import { createXmasRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
 import { tvFinale } from './xmasFinalePlay'
-import { PICTURE_HOLD_MS, PICTURE_MAX_BYTES } from '../utils/xmasPictures'
+import { MACHINE_HOLD_MS, PICTURE_HOLD_MS, PICTURE_MAX_BYTES } from '../utils/xmasPictures'
 import { createAuthMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 
@@ -150,6 +150,43 @@ describe("the finale's pictures", () => {
     await answer('star:pie')
     later(PICTURE_HOLD_MS)
     expect(tv().picture.symbol).toBe('bell')
+  })
+
+  it("holds the machine at a step's start, from the end of getting ready, and after each solve", async () => {
+    const puzzles = [
+      { symbol: 'star', system: 'POWER', answers: ['pie'] },
+      { symbol: 'bell', system: 'LAMPS', answers: ['cake'], waitsFor: ['star'] },
+    ]
+    const res = await send('POST', GAMES, { kind: 'puzzle', title: 'Machine', settings: { puzzles } })
+    const id = ((await res.json()) as any).game.id
+    await upload(picture(id, 'star'), PNG, 'image/png')
+    await upload(picture(id, 'bell'), PNG, 'image/png')
+    await send('PUT', ADMIN, { on: true })
+    await send('POST', `${GAMES}/${id}/start`)
+    // However long getting ready takes, the machine is still seen first.
+    later(60_000)
+    await send('POST', `${GAMES}/${id}/start-now`)
+    later(MACHINE_HOLD_MS - 1)
+    expect(tv().screen).toBe('game')
+    later(1)
+    expect(tv().picture.symbol).toBe('star')
+
+    later(1000)
+    await answer('star:pie')
+    later(MACHINE_HOLD_MS - 1)
+    expect(tv().screen).toBe('game')
+    later(1)
+    expect(tv().picture.symbol).toBe('bell')
+  })
+
+  it('shows a page picked by hand at once, while the machine is held', async () => {
+    const res = await send('POST', GAMES, { kind: 'puzzle', title: 'Machine', settings: { puzzles: [{ symbol: 'star', system: 'POWER', answers: ['pie'] }] } })
+    const id = ((await res.json()) as any).game.id
+    await upload(picture(id, 'star'), PNG, 'image/png')
+    await start(id)
+    expect(tv().screen).toBe('game')
+    await send('POST', `${ADMIN}/picture`, { gameId: id, symbol: 'star' })
+    expect(tv().picture.symbol).toBe('star')
   })
 
   it("names a puzzle's system to the phones, which bring its picture up while another is open too", async () => {

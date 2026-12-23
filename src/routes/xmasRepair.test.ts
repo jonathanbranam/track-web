@@ -12,8 +12,8 @@ import { SqliteUserRepository } from '../repositories/sqlite/user.repository'
 import { createXmasRouter } from './xmas'
 import { createXmasTerminalRouter } from './xmasTerminal'
 import { tvFinale } from './xmasFinalePlay'
-import { PICTURE_HOLD_MS, REPAIR_MS, STORY_MS } from '../utils/xmasPictures'
-import { SELF_TEST_MS } from '../utils/xmasTestMode'
+import { MACHINE_HOLD_MS, REPAIR_MS, STORY_MS } from '../utils/xmasPictures'
+import { NO_RESPONSE_MS, SELF_TEST_MS, playMs } from '../utils/xmasTestMode'
 import { createAuthMiddleware } from '../middleware/auth'
 import type { AppEnv } from '../types'
 
@@ -107,7 +107,7 @@ describe("the finale's repair animations", () => {
     return { id, sequence }
   }
   const press = (pressed: string[]) => json('POST', '/api/xmas/play/test', { pressed }, sam)
-  const past = () => later(REPAIR_MS + STORY_MS + PICTURE_HOLD_MS)
+  const past = () => later(REPAIR_MS + STORY_MS + MACHINE_HOLD_MS)
 
   it('shows the picture and then the repair animation of every symbol', async () => {
     const { id, sequence } = await everySymbol()
@@ -130,12 +130,16 @@ describe("the finale's repair animations", () => {
     const { sequence } = await everySymbol()
     for (const symbol of ['star', 'bell', 'candle', 'tree']) await answer(`${symbol}:${symbol}`)
     // Four animations and story screens, one after the other.
-    later(4 * (REPAIR_MS + STORY_MS) + PICTURE_HOLD_MS)
+    later(4 * (REPAIR_MS + STORY_MS) + MACHINE_HOLD_MS)
     // The only one open: its picture is up by itself.
     expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'stocking' } })
     await press(['right'])
+    expect(tv()).toMatchObject({ screen: 'test', phase: 'playing' })
+    later(playMs(['right']) + NO_RESPONSE_MS)
     expect(tv()).toMatchObject({ picture: { symbol: 'stocking' } })
     await press(sequence)
+    expect(tv()).toMatchObject({ screen: 'test', phase: 'playing' })
+    later(playMs(sequence as ['left']))
     expect(tv()).toMatchObject({ screen: 'test', phase: 'running' })
     later(SELF_TEST_MS)
     expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'test-mode' } })
@@ -197,7 +201,7 @@ describe("the finale's repair animations", () => {
     await answer('bell:cake')
     // Oldest first: the TV plays them in this order.
     expect(tv().repairs.map((r: any) => r.symbol)).toEqual(['star', 'bell'])
-    later(2 * (REPAIR_MS + STORY_MS) - 2000 + PICTURE_HOLD_MS - 1)
+    later(2 * (REPAIR_MS + STORY_MS) - 2000 + MACHINE_HOLD_MS - 1)
     expect(tv().screen).toBe('game')
     later(1)
     expect(tv().screen).toBe('picture')
@@ -227,7 +231,7 @@ describe("the finale's repair animations", () => {
     expect(tv().repairs[0].cut).toBe(true)
     // Its story screen, then the hold, from the cut.
     await answer('star:pie')
-    later(STORY_MS + REPAIR_MS + STORY_MS + PICTURE_HOLD_MS)
+    later(STORY_MS + REPAIR_MS + STORY_MS + MACHINE_HOLD_MS)
     expect(tv().screen).toBe('picture')
   })
 

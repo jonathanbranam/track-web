@@ -162,6 +162,7 @@ export function readiness(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
 
 /** Ends the getting-ready screen: the game's first step, and its clock. */
 export function begin(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  xmasRepo.finale.setStepBegan(game.id)
   xmasRepo.finale.setStep(game.id, 0, deadline(playContext(xmasRepo, { ...game, run: null }), 0))
 }
 

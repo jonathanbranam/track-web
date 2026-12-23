@@ -1850,7 +1850,10 @@ picture is reached, checked on every request; players SHALL never be served one.
 While the puzzle step is on the TV and only one of its puzzles is open and
 unsolved, that puzzle's picture SHALL be shown, from 8 seconds after any solve
 and after the repair animations and story screens of what was solved;
-with several open the TV stays on the puzzle cards. The Remote SHALL be
+with several open the TV stays on the puzzle cards. A step whose puzzles all
+name a system (the machine screen) SHALL instead hold the machine for 20 seconds,
+at its start (from when getting ready ends) and after each solve once those are
+over, before the picture comes up. A picture picked by hand SHALL show at once. The Remote SHALL be
 able to show any reached picture, or take the picture off, and so SHALL any
 family player from `/play` ("Show it on the TV", "Back to the systems"); the
 choice lasts until something is solved or the screen moves on. A player SHALL be

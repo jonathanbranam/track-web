@@ -16,6 +16,8 @@ export const PICTURE_TYPES = ['image/png', 'image/svg+xml'] as const
 export const PICTURE_MAX_BYTES = 1024 * 1024
 /** How long the puzzle screen keeps the TV after a solve, before a picture comes up by itself. */
 export const PICTURE_HOLD_MS = 8_000
+/** Longer on a step shown as the pinball machine, and at its start too: how long the machine is seen first. */
+export const MACHINE_HOLD_MS = 20_000
 /** How long the TV keeps a repair animation up (client-xmas/src/finale/show.ts). */
 export const REPAIR_MS = 20_000
 /** And a story screen (StoryBeat). */
@@ -180,9 +182,14 @@ export function shownPicture(finale: IXmasFinaleRepository, context: (game: Xmas
     return choice.picture ? found(finale.getGame(choice.picture.gameId), choice.picture.symbol) : null
   }
   if (current?.run?.status !== 'running') return null
-  // Held until the repair animations and story screens are over.
-  const shown = solvedAt ? Math.max(Date.parse(solvedAt), ...solveShows(finale, context, current).map((s) => s.end)) : 0
-  if (solvedAt && Date.now() < shown + PICTURE_HOLD_MS) return null
+  // Held until the repair animations and story screens are over. A step of the
+  // machine's systems holds the machine, from its start and after each solve.
+  const machine = puzzles.every((p) => p.puzzle.system)
+  // It began when getting ready ended, if it had that; a start over forgets it.
+  const began = [current.run.startedAt, finale.stepBegan(current.id)].reduce<string>((last, at) => (at && at > last ? at : last), '')
+  const since = machine && began > solvedAt ? began : solvedAt
+  const shown = since ? Math.max(Date.parse(since), ...solveShows(finale, context, current).map((s) => s.end)) : 0
+  if (since && Date.now() < shown + (machine ? MACHINE_HOLD_MS : PICTURE_HOLD_MS)) return null
   // By itself only when there is nothing else to work on.
   const open = puzzles.filter((p) => !p.solved && !p.waiting.length)
   return open.length === 1 ? found(current, open[0].symbol) : null
