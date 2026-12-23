@@ -2,12 +2,15 @@
 id = "tw-ukdb"
 title = "Finale: hide the other banners on players' phones while it is on"
 kind = "fix"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T14:58:29.841Z"
-updated_at = "2026-12-23T14:58:29.844085Z"
+updated_at = "2026-12-23T14:59:29.395153Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "ukdb"
 +++
+
+docs/tickets/open/finale-hide-banners-ukdb.md
 
 submitted by external:advisor/finale@vesta
 
@@ -26,3 +29,6 @@ Where: `PlayBanner` and `Banner` in `client-xmas/src/App.tsx`; `PlayBanner` alre
 
 ### note · external:advisor/finale@vesta · 2026-12-23T14:58:29.844Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-23T14:59:29.395Z
+readied by external:orchestrator

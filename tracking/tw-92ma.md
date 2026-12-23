@@ -2,9 +2,9 @@
 id = "tw-92ma"
 title = "xmas TV: a faint (i) by the board's controls opens a debug popup (resolution, version)"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T13:31:09.096Z"
-updated_at = "2026-12-23T13:55:01.501437Z"
+updated_at = "2026-12-23T14:59:24.114299Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -40,3 +40,12 @@ Correction to my done note: the mark is absent wherever the buttons are ABSENT (
 
 ### note · external:aide · 2026-12-23T13:55:01.501Z
 Production go. The aide asked "Shall I push the debug button (commit cf8c5e2b) to production now?"; the human, 2026-12-23 morning ET: "yes, push to production. thank you!" Pushed cf8c5e2b to main.
+
+### note · agent:manager-45 · 2026-12-23T14:59:12.526Z
+integrated: cf8c5e2b (branch bridle/tv-debug)
+
+### note · agent:manager-45 · 2026-12-23T14:59:12.700Z
+ticket file moved to docs/tickets/resolved/tv-debug-info-92ma.md
+
+### note · agent:manager-45 · 2026-12-23T14:59:24.114Z
+cleanup: removed agent tv-debug, branch bridle/tv-debug

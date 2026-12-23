@@ -2,14 +2,16 @@
 id = "tw-dta9"
 title = "Finale TV: the pinball machine as the repair screen, a page for every system, the self-test played out"
 kind = "feature"
-state = "planned"
+state = "integrated"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:57:03.772903Z"
+updated_at = "2026-12-23T14:59:38.194267Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:dta9-machine",
 ]
+branch = "bridle/dta9-selftest"
+commit = "1e410714"
 summary = """
 tw-dta9, whole ticket, on bridle/dta9-selftest at 1e410714 (not merged, not landed). No migration, no new route.
 
@@ -313,3 +315,12 @@ Orchestrator review of 1e410714fac5df38fddcf23c7b8e1d2924939ecc (branch bridle/d
 
 ### note · external:aide · 2026-12-23T14:57:03.772Z
 The human, 2026-12-23 ET, to the aide, asked whether they are done testing so the pinball screen can go on the preview: "yes update the preview". Preview only; no production go yet.
+
+### note · agent:manager-45 · 2026-12-23T14:59:24.305Z
+integrated: 1e410714 (branch bridle/dta9-selftest)
+
+### note · agent:manager-45 · 2026-12-23T14:59:24.539Z
+ticket file moved to docs/tickets/resolved/finale-pinball-dta9.md
+
+### note · agent:manager-45 · 2026-12-23T14:59:38.194Z
+cleanup: removed agent dta9-selftest, origin branch bridle/dta9-selftest, branch bridle/dta9-selftest
