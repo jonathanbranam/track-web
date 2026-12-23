@@ -2,9 +2,9 @@
 id = "tw-xbph"
 title = "Xmas finale: all systems broken from the start, the machine at the end, and each player's present on the closing page"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T20:31:07.159776Z"
+updated_at = "2026-12-23T20:37:21.989418Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "xbph"
