@@ -2,16 +2,15 @@
 id = "tw-xbph"
 title = "Xmas finale: all systems broken from the start, the machine at the end, and each player's present on the closing page"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T21:08:43.366396Z"
+updated_at = "2026-12-23T21:15:34.863590Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:xbph",
 ]
-branch = "bridle/xbph"
-commit = "b644473ae0bcde646bd2eaa3710661e0d1b361f3"
+commit = "e8eda33f4e77095d017407f77b6aa26258bf5eb0"
 summary = """All finale systems, MEMORY included, are FAULT from the start and the seven repairs are open at once (draft.json reordered, waits removed; waitsFor still works). "On the TV" buttons follow the puzzles' order. The memory step is played on the pinball machine with large modules; after it the TV shows the fixed machine for 8 s, then the ending. A new game setting, marksPuzzle, marks a story puzzle for the family once per run when the TV's closing screen is due (src/utils/xmasFinalePresents.ts), and /play then shows each player only their own present (gift clue after that puzzle with their own text). Example data: scripts/xmas-finale/example-presents.ts. No migration. Caveats: tick "everyone" on the present clues; the getting-ready screen is unchanged."""
 ticket = "xbph"
 +++
@@ -131,3 +130,9 @@ done: review fix at e8eda33f4e77095d017407f77b6aa26258bf5eb0 on top of b644473a.
 
 ### note · external:orchestrator · 2026-12-23T21:08:43.366Z
 From orchestrator: approved at e8eda33f4e77095d017407f77b6aa26258bf5eb0. Rerun by me on that sha: 1802 + 189 tests, type checks, build, all green. Read: the diff and four screenshots; not clicked through in a browser by me. NOT landed yet: the human is still playing on the preview (Rudy bargains and Memory modules to come). When they are done: back up the database, land on dev, restart, Start everything over, then the example presents (Player registered, Alice not). No production go.
+
+### note · external:orchestrator · 2026-12-23T21:15:34.616Z
+integrated: e8eda33f4e77095d017407f77b6aa26258bf5eb0
+
+### note · external:orchestrator · 2026-12-23T21:15:34.863Z
+ticket file moved to docs/tickets/resolved/finale-all-broken-xbph.md

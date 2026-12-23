@@ -886,3 +886,4 @@
 {"actor":"agent:xbph","at":"2026-12-23T21:01:41.850638Z","from":"claimed","task":"tw-xbph","to":"built"}
 {"actor":"human","at":"2026-12-23T21:14:52.724Z","from":"","task":"tw-y4cv","to":"pending"}
 {"actor":"human","at":"2026-12-23T21:14:52.744Z","from":"","task":"tw-vjvj","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-23T21:15:34.616429Z","from":"built","task":"tw-xbph","to":"integrated"}
