@@ -2,14 +2,17 @@
 id = "tw-y4cv"
 title = "Xmas finale: the players' phone page shows one system at a time, with one selector"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:53:53.438556Z"
+updated_at = "2026-12-23T21:55:39.638471Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:y4cv",
 ]
+branch = "bridle/y4cv"
+commit = "2beb54ead62f1355dad0aeac871828232782ec3d"
+summary = "Phone page during Repair the GIFTNET: a machine view and one system at a time with a 'Show on the TV' switch (client-xmas/src/finale/SystemsPhone.tsx); a 30 s per-player hold on the TV with a bar (src/utils/xmasTvHold.ts); players' answers and self-tests are refused while a repair or story screen is up. No migration. Choices: putting the machine up or picking during a repair starts no hold; the Remote is never refused; scanned puzzle tags are not blocked. One solve blocks 38 s; only Remote marks queue, about 3 min 50 s for all seven. Includes tw-vjvj 4c64d364."
 ticket = "y4cv"
 +++
 
@@ -117,3 +120,9 @@ Tell the tw-vjvj worker that this exists, as it changes the repair animations an
 
 ### note · agent:y4cv · 2026-12-23T21:53:53.438Z
 y4cv handoff note: built and committed on bridle/y4cv (2beb54ea, tw-vjvj 4c64d364 merged in). Focused xmas tests 823/823. Waiting for manager-47's ok to run the one full check; then built, summary and report. Keeping the claim.
+
+### note · agent:y4cv · 2026-12-23T21:55:37.295Z
+built: 2beb54ead62f1355dad0aeac871828232782ec3d (branch bridle/y4cv)
+
+### note · agent:y4cv · 2026-12-23T21:55:39.638Z
+done: phone page, TV hold and repair block, with tw-vjvj 4c64d364 merged; 2beb54ead62f1355dad0aeac871828232782ec3d. Full check exit 0 (176 files/1829 tests, then 29/189). Repair block: one solve 38 s; only Remote marks queue, about 3 min 50 s for all seven. Story screens block too, so 7 old tests changed. Browser (two phones + TV): opened systems, toggled, saw the other phone held, solved POWER, LAMPS's right answer refused during the repair (text kept over reload) and accepted after; self-test; MEMORY; log. Wrong answer during repair is covered by a route test only. Shots screenshots/tw-y4cv/: 01-07, 09-12, 14-16, 18-22 looked at or taken in flow; 08, 13, 17 taken, not looked at. FYI advisor/finale had not read m-6890 (not mine).

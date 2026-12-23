@@ -4,11 +4,6 @@ claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
 
 [[claim]]
-task = "tw-y4cv"
-claimed_by = "agent:y4cv"
-claimed_at = "2026-12-23T21:29:22.820937Z"
-
-[[claim]]
 task = "tw-vjvj"
 claimed_by = "agent:vjvj"
 claimed_at = "2026-12-23T21:30:27.290270Z"
