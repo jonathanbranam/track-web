@@ -4,7 +4,7 @@ title = "xmas TV: a faint (i) by the board's controls opens a debug popup (resol
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T13:31:09.096Z"
-updated_at = "2026-12-23T13:44:31.548660Z"
+updated_at = "2026-12-23T13:44:38.461099Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -34,3 +34,6 @@ Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-92ma/: boar
 
 ### note · agent:manager-45 · 2026-12-23T13:44:31.548Z
 Manager: cf8c5e2b reviewed (diff and the four screenshots). Held in bridle/tv-debug, not landed, until the orchestrator gives the go. Still owed before landing: the manager's own browser click-through, not done because the shell was refused moving into the worktree. Visible side change: the bottom message line's right padding grew from 12em to 15.5em, so a long message wraps sooner.
+
+### note · agent:tv-debug · 2026-12-23T13:44:38.461Z
+Correction to my done note: the mark is absent wherever the buttons are ABSENT (pre-launch, present opening, finale screens). It shows whenever the three buttons show.
