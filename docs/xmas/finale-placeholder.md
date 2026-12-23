@@ -163,8 +163,12 @@ the NFC tags, and your login sessions. The switches were never touched.
 The screens name a puzzle by its system and show its symbol beside it.
 
 All seven are a fault, and open, from the start; MEMORY is a fault too and waits
-for the rest. The TV stays on the machine until a page is picked: on a phone or the Remote,
-under "On the TV", press POWER or LAMPS, and "The machine" to go back.
+for the rest. On a phone, tap a system to see only it; "Show on the TV" puts its
+page up, and off brings the machine back ("Exit to the machine" leaves the TV
+alone). Whoever shows one holds the TV for 30 seconds (a bar on the TV), then
+others may take it. The Remote picks under "On the TV" at any time. While a
+repair plays, phones are told to wait; marking several from the Remote queues
+their repairs, up to about 4 minutes for all seven.
 
 Solving POWER or LAMPS plays its 20-second repair animation on the TV, then the
 story screen; the Remote's "Skip the animation" cuts it short. It plays again

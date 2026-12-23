@@ -1795,9 +1795,10 @@ one of typed answers (with other accepted spellings) or one gift tag or clue tag
 (under the same tag rules as scan in order), an optional text it gives once
 solved, and optional hints.
 
-A family player SHALL answer at a GIFTNET prompt on their phone. It SHALL offer
-only the puzzles that are open, unsolved and take an answer; with more than one
-they pick with a button, and with one they just type. Answers SHALL be
+A family player SHALL answer at a GIFTNET prompt on their phone (for a step on
+systems, on the system's own page, see "Finale phone page"). Otherwise it SHALL
+offer only the puzzles that are open, unsolved and take an answer; with more than
+one they pick with a button, and with one they just type. Answers SHALL be
 compared ignoring case, spaces and punctuation. A wrong answer SHALL make that
 player wait (see "Waits after wrong answers", with the finale's own times), the
 count running per player across the whole puzzle step, with no other penalty,
@@ -1892,16 +1893,17 @@ be shown, from 8 seconds after any solve and after the repair animations and
 story screens of what was solved; with several open the TV stays on the puzzle
 cards.
 
-`/play` and the Remote SHALL each have one control, "On the TV": "The machine"
-first, then a button per reached picture with its symbol and name, the one
-picked marked (none while a test result has the TV). `/play` SHALL have it near
-the top, by the answer box. It SHALL hold nothing of a puzzle not reached, and a
-request for one SHALL be refused. A pick SHALL stand until another is made,
-something is solved or the screen moves on, and all phones and the Remote SHALL
-show it. A pick made during a repair animation or story screen SHALL take effect
-once that is over, and the control SHALL say so. While a self-test is being
-played (until its result) a pick SHALL be refused with a short message. A test
-result SHALL stay up until another view is picked or its time is up.
+The Remote, and `/play` outside the phone page below, SHALL have one control,
+"On the TV": "The machine" first, then a button per reached picture with its
+symbol and name, the one picked marked (none while a test result has the TV,
+except that the solved self-test's page is that result). It SHALL hold nothing of
+a puzzle not reached, and a request for one SHALL be refused. A pick SHALL stand
+until another is made, something is solved or the screen moves on, and all phones
+and the Remote SHALL show it. A pick made during a repair animation or story
+screen SHALL take effect once that is over, and the control SHALL say so. While a
+self-test is being played (until its result) a pick SHALL be refused with a short
+message. A test result SHALL stay up until another view is picked or its time is
+up. A player's picks are also bound by the hold (see "Finale phone page").
 
 A solved puzzle with a repair animation in SVG SHALL have as its picture the
 last frame of that animation, at the animation's width; before that it SHALL NOT
@@ -1922,6 +1924,60 @@ show on an open TV without a reload.
 
 - **WHEN** a picture's puzzle is solved and the Remote picks it again
 - **THEN** the TV shows it alone at its set width
+
+### Requirement: Finale phone page
+**App**: xmas
+
+While a puzzle step on systems is on the screen, begun and not ended early,
+`/play` SHALL show one of two views. It SHALL be the phone's own, kept over polls
+and a reload: looking at a system SHALL NOT change the TV.
+
+- **The machine** (where a phone starts): every system in a grid, in the TV map's
+  order (POWER, SOUND, LAMPS, MECHANICAL, DISPLAY, WIRING, SELF-TEST, MEMORY),
+  with symbol, name and OK, FAULT or NOT OPEN, fitting a 390 by 844 screen. A
+  solved one is marked in green and still opens. It SHALL show no clue, hint,
+  answer box or service panel; the log is behind a button. While the TV shows a
+  system it SHALL say which, with a button to put the machine back.
+- **One system**, with "Exit to the machine" at the top: symbol, name, state, and
+  its clue, hints and answer box. SELF-TEST has the service panel there, until it
+  is solved. A solved system shows who solved it and what was said, and no answer
+  box. Where there is a picture for it, a "Show on the TV" switch shows the TV's
+  real state: on puts its page up, off the machine.
+
+Each system SHALL keep its own typed text. After a right answer the phone SHALL
+stay on that system.
+
+**The hold.** A player who shows a system on the TV SHALL hold its switch for 30
+seconds from that press: they may switch it to any system or to the machine,
+which neither restarts nor ends the time, and no other player may switch it. For
+the next 30 seconds any other player may take it by showing something, which
+starts their own hold; the first holder may still switch, unprotected, and cannot
+start a new hold. After that anyone may. Putting the machine up starts no hold.
+The server SHALL decide and record it in one step, so of two presses at once one
+wins. The Remote SHALL never be refused. A solve, a self-test, a new or restarted
+step and "Start everything over" SHALL end a hold, and a pick made while a repair
+or story screen is up starts none. Nothing on the TV changes because time runs
+out. A phone that may not switch SHALL say who has the TV, what it shows and for
+how long, its switch off until then; the holder's SHALL say how long they have
+it, then when they can hold it again. During the holder's 30 seconds the TV SHALL
+show a thin bar over a system's page or the machine, full at the start and empty
+at the end, moving and resizing nothing under it.
+
+**While a repair is on the TV** (until the last repair animation and story screen
+are over, by their own lengths and the stored solve times, never by a word from
+the TV), a player's answer in a puzzle step, for any system, and a self-test run
+from the panel SHALL be refused with "You need to wait until this module is
+finished repairing.". The answer SHALL NOT be looked at: it is no try, starts no
+wait, draws no taunt and is not kept. The typed text stays, and the message goes
+when the repair ends. The Remote is not held back.
+
+#### Scenario: Taken back too soon
+- **WHEN** a second player switches the TV 29 seconds into a first player's hold
+- **THEN** they are refused, and at 31 seconds they are not
+
+#### Scenario: A right answer during a repair
+- **WHEN** a player sends LAMPS's answer while POWER is being repaired
+- **THEN** they are told to wait, and the same answer is accepted afterwards
 
 ### Requirement: Finale repair animations
 **App**: xmas

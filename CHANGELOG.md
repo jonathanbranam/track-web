@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Xmas finale (tw-y4cv): during "Repair the GIFTNET" a phone shows the machine or one system at a time, with a "Show on the TV" switch; a player who shows one holds the TV for 30 seconds (a bar on the TV), then others may take it; while a repair plays, answers and self-tests are refused. No migration.
 - Xmas finale (tw-xbph): every system, MEMORY too, is a FAULT from the start and the seven repairs are all open at once; the memory step is played on the pinball machine with large modules, the whole machine is shown fixed before the ending, and a setting on the last game marks a story puzzle so each player's phone shows their own present. No migration.
 
 ### Fixed
