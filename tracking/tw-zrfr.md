@@ -2,11 +2,14 @@
 id = "tw-zrfr"
 title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T18:00:06.533488Z"
+updated_at = "2026-12-23T18:01:15.545307Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:zrfr-code",
+]
 ticket = "zrfr"
 +++
 
