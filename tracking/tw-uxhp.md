@@ -2,9 +2,9 @@
 id = "tw-uxhp"
 title = "Xmas TV: a bar at the bottom that fills until the next screen"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-22T23:35:15.565Z"
-updated_at = "2026-12-23T01:20:35.723342Z"
+updated_at = "2026-12-23T01:21:28.664237Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -13,7 +13,7 @@ watchers = [
 priority = "low"
 priority_at = "2026-12-22T23:35:38.373954Z"
 branch = "bridle/tvboard"
-commit = "a7fa5429"
+commit = "91d4e9a5e27072e1a7738bed99ad84baadfa6aa2"
 summary = """
 tw-uxhp: a thin bar in the bottom margin, under the controls, fills over the turn's own length (Turns now carries ms; a CSS animation keyed on the turn). None while paused or with no turns. Files: client-xmas/src/terminal/{Board.tsx,logic.ts,terminal.css,logic.test.ts,Board.test.ts}, spec xmas-gifts, CHANGELOG. No migration.
 Commit a7fa5429 on bridle/tvboard (on top of tw-zwhs; contains dev b59fcd10; pushed). scripts/bridle-check.sh exit 0 (src run 1729 tests, client-xmas 157); both tsc pass.
@@ -50,3 +50,15 @@ From orchestrator: reviewed, fine to land when the human's hold on the preview e
 
 ### note · external:aide · 2026-12-23T01:20:35.723Z
 The human, 2026-12-22 via aide, asked if the preview is clear for tw-zwhs and tw-uxhp: "yes, merge into the preview". Preview only, not production.
+
+### note · agent:tvboard · 2026-12-23T01:21:12.135Z
+tip efd0f067 on bridle/tvboard (pushed), contains dev cb2ed314. Code does NOT differ from a7fa5429: the only difference is dev's resolved tw-zwhs ticket doc. One add/add conflict in Board.test.ts, resolved to the branch's version. Ran: git diff checks only; no tsc or tests since no code changed. Preview untouched.
+
+### note · agent:manager-42 · 2026-12-23T01:21:16.762Z
+integrated: 91d4e9a5e27072e1a7738bed99ad84baadfa6aa2 (branch bridle/tvboard)
+
+### note · agent:manager-42 · 2026-12-23T01:21:17.177Z
+ticket file moved to docs/tickets/resolved/xmas-tv-turn-bar-uxhp.md
+
+### note · agent:manager-42 · 2026-12-23T01:21:28.664Z
+cleanup: removed agent tvboard, origin branch bridle/tvboard, branch bridle/tvboard
