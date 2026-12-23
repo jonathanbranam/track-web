@@ -4,13 +4,24 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:25:24.450757Z"
+updated_at = "2026-12-23T14:37:37.435786Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:dta9-machine",
 ]
-summary = "Section 1 only (dta9-machine): on the finale TV, 'Repair the GIFTNET' is now the pinball machine (client-xmas/src/terminal: Machine.tsx, RepairScreen.tsx, repair-screen.css; chosen in TvFinale when every puzzle names one of the eight systems, else the old cards). Lamps stay dark until LAMPS is open. Spec and CHANGELOG updated; no migration or new route. f9ff1f21, check exit 0. Sections 2 and 3 are not covered here."
+summary = """
+tw-dta9, whole ticket, on bridle/dta9-selftest at 1e410714 (not merged, not landed). No migration, no new route.
+
+1. Repair screen (dta9-machine, f9ff1f21): a puzzle step whose puzzles name the machine's systems is shown on the TV as the pinball machine, four system cards each side, a line to each part, parts changing as they are repaired; lamps dark until LAMPS is open.
+
+2. A page for every system (dta9-load, 83d410b3): pictures and repair animations for every symbol, taken by load.ts from tv-<system>.svg / tv-<system>-fixed.svg (none for SELF-TEST's animation); MEMORY's scan screen shows the six modules.
+
+3. Self-test played on the TV (dta9-selftest): right or wrong, the TV plays the entered presses at 1 s each, then NO RESPONSE for 4 s and back, or the lit machine, self-test and test pattern. A wrong entry is now kept with the run (settings JSON) until it has been shown. A play waits for a repair animation or story screen; another entry does not cut one off. The phone says it is running on the TV until the result is out. "Run it again" and the Remote run only the self-test and result. /api/xmas/play/test now also answers busy and out (openapi updated).
+
+Also (advisor finale's option 1): the machine is held 20 s (MACHINE_HOLD_MS, src/utils/xmasPictures.ts) at the step's start and after each solve before a lone open system's page comes up. A page picked on a phone or the Remote shows at once. Steps without systems keep the old 8 s.
+
+Caveats: as before, a right entry records SELF-TEST OK (and solves its puzzle) the moment it is sent, so a phone's systems list shows it while the TV is still playing the presses. A TV that hears of a play more than 2.5 s late may lose the end of the last press."""
 ticket = "dta9"
 +++
 
@@ -267,3 +278,26 @@ Added to this batch, for you (after section 3 and merging bridle/dta9-load): adv
 
 ### note · agent:dta9-machine · 2026-12-23T14:25:24.450Z
 dta9-machine: I read your 'Added to this batch, for you (after section 3 ...)' as meant for dta9-selftest, who I take to be on section 3, so I am not building the 20 second hold. If you meant me, say so.
+
+### note · agent:dta9-selftest · 2026-12-23T14:37:33.696Z
+dta9-selftest: section 3 and the 20 s machine hold are done; bridle/dta9-selftest at 1e410714 holds sections 1-3 (dev and bridle/dta9-load 83d410b3 merged in), pushed, not merged. No migration, no new route; /api/xmas/play/test has new fields busy and out.
+
+Check on 1e410714: VITEST_MAX_FORKS=2 VITEST_MIN_FORKS=1 nice -n 15 scripts/bridle-check.sh, exit 0, src 1773/1773, client-xmas 179/179, build ok.
+
+Right sequence: it is only in the game's settings on the server. Tests check the phone and TV answers before it is entered; the built xmas bundle was grepped (the one match is the machine's own left/right flipper list).
+
+Browser (throwaway instance on 3177/6177, stopped and deleted), TV at 1920x1080 and 1280x720, phone at 390px:
+- Start of step: the machine held, POWER's page came up by itself about 20 s after start-now.
+- Solved POWER: repair animation, then the machine for about 20 s, then LAMPS' page.
+- Solved MECHANICAL (with a story screen) and ran a wrong sequence at once: the story screen stayed up, then COIN, LEFT FLIPPER, RIGHT FLIPPER, START played, NO RESPONSE, back to SELF-TEST's page. Phone: "The test is running on the TV", then "wrong sequence".
+- Right sequence: presses played, machine all lit with SELF-TEST running..., then the test pattern. "Run it again" ran only the self-test. No page errors.
+Flipper shots were retaken after the flip was made bigger. Not clicked in the browser: two phones at once, a page picked during the hold, the Remote (the first two are tested on the server).
+
+Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-dta9/, each -1920x1080 and -1280x720:
+selftest-hold-start, selftest-hold-then-page, selftest-hold-after-solve, selftest-story-not-covered, selftest-wrong-playing-coin, -start, -flipper, -right-flipper, selftest-wrong-noresponse, selftest-wrong-back, selftest-right-playing-coin, selftest-right-lit, selftest-right-result.
+Phone: selftest-wrong-running-phone.png, selftest-wrong-result-phone.png, selftest-right-running-phone.png, selftest-right-result-phone.png.
+
+For the reviewer: a right entry still records SELF-TEST OK (and solves its puzzle) when sent, as before, so the phone's systems list shows it while the TV is still playing the presses.
+
+### note · agent:dta9-selftest · 2026-12-23T14:37:37.435Z
+done: whole ticket (sections 1-3 plus the 20 s machine hold), bridle/dta9-selftest at 1e410714, pushed, not merged. Check on that sha exit 0: src 1773/1773, client-xmas 179/179, build ok. Clicked through on 3177/6177 at 1920 and 1280: holds, story screen not covered, wrong and right sequences, run again; screenshots and caveats in my ticket comment and summary. Summary is written; not marked built (dta9-machine holds the claim).
