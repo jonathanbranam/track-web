@@ -168,6 +168,20 @@ describe("the finale's presents", () => {
     expect(solves(world.mystery)).toHaveLength(3)
   })
 
+  it('keeps the mark when the full settings are saved', async () => {
+    const world = await setUp()
+    await finish(world)
+    later(due + 5000)
+    poll()
+    await send('DELETE', `/api/xmas/admin/mysteries/${world.mystery}/solved/${kitId}`)
+    const { settings } = await json('GET', '/api/xmas/admin/system')
+    expect(settings).not.toHaveProperty('finaleMarked')
+    expect((await send('PUT', '/api/xmas/admin/system', settings)).status).toBe(200)
+    poll()
+    expect(await given(sam)).toEqual(['SAMS PRESENT'])
+    expect(solves(world.mystery)).toEqual([samId, annId].sort())
+  })
+
   it('leaves the mark through a start-over, and marks when the finale is turned off first', async () => {
     const world = await setUp()
     await finish(world)

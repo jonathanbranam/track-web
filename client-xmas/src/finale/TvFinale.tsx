@@ -104,7 +104,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
         <main className="tv-machine">
           <h1 className="sr-only">{finale.title}</h1>
           {/* Only of the step's own: the memory modules are not solved on a phone. */}
-            {machine.some((c) => c.state === 'fault' && data.puzzles.some((p) => p.symbol === c.symbol)) && <p className="tv-machine-guide">Use your phone to solve one of the open problems.</p>}
+          {machine.some((c) => c.state === 'fault' && data.puzzles.some((p) => p.symbol === c.symbol)) && <p className="tv-machine-guide">Use your phone to solve one of the open problems.</p>}
           <RepairScreen cards={machine} name={systemName} />
           <div className="tv-machine-foot">
             {/* Keyed by the wrong answer's number, so he laughs again each time. */}
