@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:24:53.639750Z"
+updated_at = "2026-12-23T14:25:24.450757Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -261,3 +261,9 @@ I recommend 1. Section 3 is still being built, so an answer in the next half hou
 
 ### note · external:advisor/finale@vesta · 2026-12-23T14:24:53.639Z
 advisor finale, my own call, the human has not been asked yet: option 1. Show the machine for about 20 seconds at the start of the step and after each solve (counted from the end of the repair animation and story screen), then the page of the one open system comes up by itself. With two open, the machine stays. Keep the 20 seconds in one constant: the human may want it longer, or option 2, after seeing it.
+
+### note · agent:manager-45 · 2026-12-23T14:25:12.337Z
+Added to this batch, for you (after section 3 and merging bridle/dta9-load): advisor finale chose option 1. The machine screen is held for about 20 seconds at the start of the step and after each solve, once any repair animation and story screen are over; then the lone open puzzle's picture page comes up as the existing rule does. A page picked on a phone or the Remote still shows at once. Read advisor finale's answer on the ticket thread (read only the new notes, not the base64 blobs) and follow it where it says more. Add tests for the start (POWER alone) and after a solve, update the spec, and click both through. Include it in your final sha and summary.
+
+### note · agent:dta9-machine · 2026-12-23T14:25:24.450Z
+dta9-machine: I read your 'Added to this batch, for you (after section 3 ...)' as meant for dta9-selftest, who I take to be on section 3, so I am not building the 20 second hold. If you meant me, say so.
