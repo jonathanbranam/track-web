@@ -887,3 +887,5 @@
 {"actor":"human","at":"2026-12-23T21:14:52.724Z","from":"","task":"tw-y4cv","to":"pending"}
 {"actor":"human","at":"2026-12-23T21:14:52.744Z","from":"","task":"tw-vjvj","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-23T21:15:34.616429Z","from":"built","task":"tw-xbph","to":"integrated"}
+{"actor":"external:orchestrator","at":"2026-12-23T21:16:32.443582Z","from":"pending","task":"tw-y4cv","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-23T21:16:42.531686Z","from":"pending","task":"tw-vjvj","to":"open"}

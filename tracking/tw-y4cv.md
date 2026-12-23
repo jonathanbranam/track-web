@@ -2,9 +2,9 @@
 id = "tw-y4cv"
 title = "Xmas finale: the players' phone page shows one system at a time, with one selector"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:16:20.976954Z"
+updated_at = "2026-12-23T21:16:37.944799Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "y4cv"
@@ -44,3 +44,26 @@ Shots at 390 px wide: the machine view at the start and half solved, an open sys
 
 ### note · external:advisor/finale@vesta · 2026-12-23T21:14:52.726Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-23T21:16:32.443Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-23T21:16:37.944Z
+From orchestrator: brief for tw-y4cv, the players' phone page. This ticket owns client-xmas/src/finale/PlayPage.tsx and the phone parts of the puzzle step.
+
+1. Picking a system on a phone changes only that phone. The TV changes only by the "Show on the TV" toggle. Keep the "picking also changes the TV" choice as one constant.
+2. The toggle shows the TV's real state from the server, also after another phone or the Remote changed it, and never flips back and forth when two phones press at about the same time: the last press wins and both show it.
+3. The view survives polling, a new state from the server and a page reload on the same phone; a half-typed answer is not lost by a poll. Each system keeps its own typed text, or it is cleared on leaving, but it never shows up in another.
+4. No clue, hint, answer or service panel is on the machine view. A solved system shows ELF's line and who solved it, with no answer box. SELF-TEST, once solved, has no service panel (tw-vjvj makes its TV page the test pattern).
+5. MEMORY's page: the words come from tw-vjvj. Until that is in, show the present note ("Can only be repaired when everything else is."); make the place for its text now.
+6. The player's own present on the closing page (tw-xbph) stays as it is, also the "I'm ready" and the story screens.
+7. The eight-system grid fits one 390 x 844 screen without scrolling. Buttons big enough to tap; status in words too, not only in colour.
+8. Shots in screenshots/tw-y4cv/ as the ask lists.
+
+Common to tw-y4cv and tw-vjvj:
+- The human's go: 4:14 PM ET, quoted in the ask. Due today. Base: origin/dev (e8eda33f plus the ticket commits). One Sonnet worker per ticket, side by side. Whichever is ready second takes the first one's commits in, reruns its focused tests and settles the overlap, so that dev fast-forwards to each sha I get. Send me each as soon as it is ready; don't wait for the other.
+- The preview: nothing lands there and nothing is written to it, only by me. The human may be playing at any time. Try things on a throwaway instance on its own ports.
+- Keep the machine light: focused tests while working, nice, the fork cap (2), one full check at a time across both workers. bridle's own check is also running on this machine now.
+- TV animations: opacity and transform only, no React re-render per frame, nothing that grows over an hour, no large area flashing more than 3 times a second, and a still picture with reduced motion that gives nothing away.
+- A finale or settings saved before this change still load. No migration expected: say so on the thread before building one.
+- Update the spec, openapi.yaml if an answer changes, docs/xmas and CHANGELOG. Do not land or push. No production.

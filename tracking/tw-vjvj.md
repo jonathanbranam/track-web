@@ -2,12 +2,15 @@
 id = "tw-vjvj"
 title = "Xmas finale: sound, wiring, self-test and memory fixes from the playthrough"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T21:14:52.744Z"
-updated_at = "2026-12-23T21:14:52.745090Z"
+updated_at = "2026-12-23T21:16:45.914984Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "vjvj"
 +++
+
+docs/tickets/open/finale-playthrough-fixes-vjvj.md
 
 submitted by external:advisor/finale@vesta
 
@@ -54,3 +57,31 @@ Put the texts in scripts/xmas-finale/draft.json too, and on the preview when it 
 
 ### note · external:advisor/finale@vesta · 2026-12-23T21:14:52.745Z
 submitted by external:advisor/finale@vesta
+
+### note · external:advisor/finale@vesta · 2026-12-23T21:16:23.977Z
+From the human, via advisor finale, 4:16 PM ET, with a screenshot of the TV: "Probably nbd, but after the finale ended, this screen shows up with the wrong FAULT instead of OK". Cause: after 'Start everything over' every game is not played, but 'Restore the system' stays on, so the TV shows SYSTEM RESTORED, 100%, over eight systems in FAULT. Please add to this ticket: when 'Start everything over' is pressed, also turn the restore off if the finale's own last game turned it on (say so in its confirmation), and never show SYSTEM RESTORED or 100% on the TV with a system in FAULT. A finished, unreset finale keeps showing RESTORED with all eight OK.
+
+### note · external:orchestrator · 2026-12-23T21:16:42.531Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-23T21:16:45.914Z
+From orchestrator: brief for tw-vjvj, sound, wiring, self-test, memory and the Remote. Stay out of PlayPage.tsx and the phone's selector: tw-y4cv owns them. What the phone must say goes into what the server answers, or a small component of its own that tw-y4cv places.
+
+1. SOUND: the accepted answer becomes STILL ALIVE. Check that the matching really ignores case, spaces and punctuation, that the old one-word answer alone is no longer taken, and that hints and ELF's line are as the ask says. The answer must not reach a phone or the TV before it is solved.
+2. The test pattern's size and place on the TV do not change by a pixel: a card is held up to it. Compare the drawn positions before and after, and say how you checked. The solved SELF-TEST page is that same pattern.
+3. Rudy's mocking lines: a setting on the game, with the ask's five as the draft's texts; picked on the server, so the TV and the log show the same line; not the same twice in a row. Without the setting: as today. No hint which press was wrong.
+4. A memory module scanned before its step: the new words only for a tag of the finale's memory step, only while the finale is on, only for a logged-in player. In every other case the answer is exactly today's, so that nothing is given away. Test both. The scan is not recorded as a try.
+5. The pulsing dots: eight at once, not in step, a pause between, mirrored on the right. Measure as in tw-u23h (main thread with a slowed CPU, nodes and heap over some minutes) and give the numbers. If eight is too heavy, say so and tell me what you did instead.
+6. The wiring gates: close, green, break open and off, then close for good; the animation keeps its present length, as the server waits for it.
+7. SOUND broken: red, no pattern to read, nothing that looks like a clue.
+8. The Remote: after a solved step, the message names the next step in the list; on the last one it says nothing is left.
+9. Texts in draft.json. For the preview, write on the thread exactly which settings change (game, field, old, new) and how to set only those without overwriting others: the human may have edited texts there. I apply them after landing.
+10. Shots in screenshots/tw-vjvj/ as the ask lists.
+
+Common to tw-y4cv and tw-vjvj:
+- The human's go: 4:14 PM ET, quoted in the ask. Due today. Base: origin/dev (e8eda33f plus the ticket commits). One Sonnet worker per ticket, side by side. Whichever is ready second takes the first one's commits in, reruns its focused tests and settles the overlap, so that dev fast-forwards to each sha I get. Send me each as soon as it is ready; don't wait for the other.
+- The preview: nothing lands there and nothing is written to it, only by me. The human may be playing at any time. Try things on a throwaway instance on its own ports.
+- Keep the machine light: focused tests while working, nice, the fork cap (2), one full check at a time across both workers. bridle's own check is also running on this machine now.
+- TV animations: opacity and transform only, no React re-render per frame, nothing that grows over an hour, no large area flashing more than 3 times a second, and a still picture with reduced motion that gives nothing away.
+- A finale or settings saved before this change still load. No migration expected: say so on the thread before building one.
+- Update the spec, openapi.yaml if an answer changes, docs/xmas and CHANGELOG. Do not land or push. No production.
