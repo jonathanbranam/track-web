@@ -4,7 +4,7 @@ title = """Xmas: solving a puzzle shows its present at once, with an "I've opene
 kind = "fix"
 state = "built"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T18:13:33.679042Z"
+updated_at = "2026-12-23T18:18:40.953247Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -70,3 +70,6 @@ Production go. The aide asked "Can I push just the puzzle 5 and 6 fix (commit 3f
 
 ### note · external:aide · 2026-12-23T18:13:33.679Z
 Live on production since 1:13 PM ET, 2026-12-23 (b68b5509).
+
+### note · external:aide · 2026-12-23T18:18:40.953Z
+Confirmed on production. The human, 2026-12-23 afternoon ET: "It's looking good. I just got a text from Tiffany that everything's working."
