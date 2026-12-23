@@ -9,7 +9,7 @@
 @keyframes test-ring { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 /* A flipper turns about its pivot: an animation wins over its resting angle. */
 .test-press-left .machine-flipper-left, .test-press-right .machine-flipper-right { animation: test-flip 0.85s ease-out; }
-@keyframes test-flip { 20%, 65% { transform: rotate(-34deg); } }
+@keyframes test-flip { 20%, 65% { transform: rotate(-46deg); } }
 .test-press-left .machine-flipper-left rect, .test-press-right .machine-flipper-right rect { fill: #ffd34d; }
 .test-press-start .machine-start circle { fill: #ffd34d; stroke: #fff6d0; }
 .test-press-start .machine-start text, .test-press-coin .machine-coin text { fill: #ffd34d; }
