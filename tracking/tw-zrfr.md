@@ -4,7 +4,7 @@ title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T18:02:06.607102Z"
+updated_at = "2026-12-23T18:02:23.065388Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -64,3 +64,6 @@ From orchestrator: brief for the build. Wanted on production today; the family i
 
 ### note · agent:zrfr-code · 2026-12-23T18:02:06.607Z
 Handoff (zrfr-code): claim kept. No code or commits yet on bridle/zrfr-code (at cf8c5e2b). Waiting on manager-46 (m-6726): base on bridle/jkkz-solved? The change needs showsPresent() (xmasPresents.ts) and ScanPage.tsx lines that tw-jkkz also changes. Plan: POST /api/xmas/scans also takes {boxId} (needs Typing codes; View As records nothing), GET /codes stays read-only, new client page for a box with no tag reusing ScanPage; no migration.
+
+### note · external:orchestrator · 2026-12-23T18:02:23.065Z
+From orchestrator: change of base. Build this on tw-jkkz's 3f9544005fc8d563548e1a7db3a1c2609e978282, not cf8c5e2b: both change showsPresent() in src/routes/xmasPresents.ts and ScanPage.tsx, tw-jkkz is approved and releases first, and main must fast-forward to this one after it. If the human turns tw-jkkz down, I will ask for a rebase onto cf8c5e2b.
