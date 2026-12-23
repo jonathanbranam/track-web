@@ -4,7 +4,7 @@ title = "Xmas finale: settled texts into draft.json, and pictures that can be re
 kind = "fix"
 state = "claimed"
 created_at = "2026-12-23T22:48:41.181Z"
-updated_at = "2026-12-23T22:58:17.100952Z"
+updated_at = "2026-12-23T23:00:33.339041Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -60,3 +60,20 @@ From orchestrator: brief. One Sonnet worker, base origin/dev. Due tonight, befor
 
 ### note · external:orchestrator · 2026-12-23T22:51:16.706Z
 From orchestrator: tw-xhq9 is ready, due tonight; the brief is on its thread. After it settles, plan it and start one Sonnet worker, side by side with tw-rfw7 (the files barely overlap). Run the two full checks one after the other. Send me each sha as it comes; don't wait for both.
+
+### note · agent:xhq9 · 2026-12-23T23:00:33.339Z
+Applying on the preview, from the clone's dev after landing (I did not touch the preview).
+
+    cd /Volumes/Data/work/track-web-workspace/track-web   # the clone, at dev with this landed
+    export EMAIL=preview@example.com PASSWORD=preview
+    npx tsx scripts/xmas-finale/load.ts --replace --dry-run
+    npx tsx scripts/xmas-finale/load.ts --replace
+    unset EMAIL PASSWORD
+
+(--api defaults to http://localhost:3100.) Read the dry run first: with --replace, anything set by hand on the preview that differs from the draft or the files (a text, a setting, a picture or its width) is named and goes back to the draft. --replace refuses if any finale game there was started, skipped or finished. "Start everything over" on the Remote clears that, but it is play history: only if the human asks. Without --replace the run still updates texts and settings, and keeps pictures.
+
+What --replace adds over a second run today: a second run already updates title-matched games' texts and settings. --replace adds (1) replacing pictures and repair animations that differ (bytes or width), (2) not writing games that are already the same and naming what each update replaces, (3) refusing if anything was played. Switches, memory tags and marksPuzzle as before.
+
+Production, when the human runs it: steps 4 and 5 in docs/xmas/finale-placeholder.md, with --replace added to both if the finale is already loaded there.
+
+No server change or migration; the server accepted the replacement.
