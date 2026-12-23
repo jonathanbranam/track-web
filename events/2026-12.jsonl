@@ -835,3 +835,4 @@
 {"actor":"agent:manager-43","at":"2026-12-23T02:36:27.902Z","from":"built","task":"tw-e6rp","to":"integrated"}
 {"actor":"human","at":"2026-12-23T02:38:38.405Z","from":"","task":"tw-k483","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-23T02:39:35.624671Z","from":"pending","task":"tw-k483","to":"open"}
+{"actor":"agent:manager-43","at":"2026-12-23T02:52:37.220802Z","from":"open","task":"tw-k483","to":"planned"}
