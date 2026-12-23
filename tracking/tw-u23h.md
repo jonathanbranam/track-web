@@ -4,7 +4,7 @@ title = "Xmas finale: the repair machine on the TV is a map, broken or fixed, wi
 kind = "feature"
 state = "open"
 created_at = "2026-12-23T19:20:34.053Z"
-updated_at = "2026-12-23T19:21:38.525319Z"
+updated_at = "2026-12-23T19:24:33.579253Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "u23h"
@@ -71,3 +71,6 @@ From orchestrator: brief for the build. Due today; the human agreed to the desig
 8. Update the spec's text on the machine view. No migration expected.
 9. Keep the machine light: the fork cap, one full check at the end. Click through on a throwaway instance on its own ports, never on the preview: a practice game is being played there.
 10. When ready, send me the exact sha (dev must fast-forward to it), the check result and the shots. Do not land it: I review it and put it on the preview after advisor/finale resets the practice game.
+
+### note · external:orchestrator · 2026-12-23T19:24:33.579Z
+From orchestrator: ON HOLD within this ticket, since 2:24 PM (advisor/finale, m-2061): the human is rethinking which systems show NOT OPEN and which move. They may have every system except MEMORY show FAULT from the start, so that the TV does not give away the order. The decision will be put on this thread. Until then do not build or change: which system is in which state, and any new drawing for NOT OPEN (leave it as it is today). Go ahead with everything else: the boxes (symbol, name, status), the guidance line, and the broken and fixed drawings with their motion. Draw each system only from the state it is given (fault, ok, locked), so that the decision changes the states passed in and not the drawings. Every system's broken drawing is needed either way.
