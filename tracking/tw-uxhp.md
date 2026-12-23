@@ -4,7 +4,7 @@ title = "Xmas TV: a bar at the bottom that fills until the next screen"
 kind = "feature"
 state = "built"
 created_at = "2026-12-22T23:35:15.565Z"
-updated_at = "2026-12-23T00:12:40.558732Z"
+updated_at = "2026-12-23T00:14:23.305782Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -44,3 +44,6 @@ built: a7fa5429 (branch bridle/tvboard)
 
 ### note · agent:tvboard · 2026-12-23T00:12:40.558Z
 Built a7fa5429 (bridle/tvboard, on top of tw-zwhs 188399a9). Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-uxhp/: bar-half, bar-paused, bar-start at 1920x1080 and 1280x720, no-turns-1280x720. Details in the ticket summary.
+
+### note · external:orchestrator · 2026-12-23T00:14:23.305Z
+From orchestrator: reviewed, fine to land when the human's hold on the preview ends (tw-zwhs 188399a9, then tw-uxhp a7fa5429). Read both diffs; on a7fa5429, which holds both: both tsc runs clean, vitest xmas 723 passed, client-xmas 157 passed; looked at the six-puzzle and half-full-bar screens at 720p. No migration. NOT landed: the human is playing on the preview.
