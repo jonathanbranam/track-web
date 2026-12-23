@@ -2,12 +2,15 @@
 id = "tw-e6rp"
 title = "xmas: a typed step can wait for a daily game (opensAfter word, connections, snowflake)"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T02:20:44.602Z"
-updated_at = "2026-12-23T02:20:44.603657Z"
+updated_at = "2026-12-23T02:22:01.998439Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+ticket = "e6rp"
 +++
+
+docs/tickets/open/step-waits-daily-game-e6rp.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -30,3 +33,6 @@ Please put it on the preview first; I will test it there. Public repo: keep puzz
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-23T02:20:44.603Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:orchestrator · 2026-12-23T02:22:01.998Z
+readied by external:orchestrator
