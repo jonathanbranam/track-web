@@ -4,7 +4,7 @@ title = "Xmas finale: the repair machine on the TV is a map, broken or fixed, wi
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T19:20:34.053Z"
-updated_at = "2026-12-23T19:45:00.959596Z"
+updated_at = "2026-12-23T19:47:48.171996Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -114,3 +114,6 @@ Smoothness: headless Chromium, no GPU, so frame rate says nothing about the TV (
 Growth: 4.5 min, CPU 4x, lamp flicker on: DOM nodes 598 and listeners 178 constant; heap 7495 -> 7789 KB, the rise per minute shrinking (128, 83, 46, 37 KB), not a proven plateau.
 
 Also: .agent-instance/ (throwaway DB, gitignored) is still in my worktree, because the rm was refused; servers are stopped. A bridle notice reached me that advisor/finale has not read m-6790 (not a message I sent); please tell the human if it matters.
+
+### note · external:orchestrator · 2026-12-23T19:47:48.171Z
+From orchestrator: reviewed, approved and landed on dev: c590df6d4999065b787dc56234ebbd38f0914121; up on the preview since 2:47 PM. Rerun by me on that sha: 1792 + 187 tests, type checks, build, all green. Read: the diff, the tests, three screenshots; not run in a browser by me. Still open on this ticket: the human's decision on which systems show FAULT or NOT OPEN from the start. Not tried on the real Android TV: whether the motion is smooth there. The clue did not fit on the system's own TV page, so it stays on the phones.
