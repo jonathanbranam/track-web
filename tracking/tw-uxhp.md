@@ -2,9 +2,9 @@
 id = "tw-uxhp"
 title = "Xmas TV: a bar at the bottom that fills until the next screen"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-22T23:35:15.565Z"
-updated_at = "2026-12-22T23:58:08.167941Z"
+updated_at = "2026-12-23T00:12:29.564981Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -12,6 +12,14 @@ watchers = [
 ]
 priority = "low"
 priority_at = "2026-12-22T23:35:38.373954Z"
+branch = "bridle/tvboard"
+commit = "a7fa5429"
+summary = """
+tw-uxhp: a thin bar in the bottom margin, under the controls, fills over the turn's own length (Turns now carries ms; a CSS animation keyed on the turn). None while paused or with no turns. Files: client-xmas/src/terminal/{Board.tsx,logic.ts,terminal.css,logic.test.ts,Board.test.ts}, spec xmas-gifts, CHANGELOG. No migration.
+Commit a7fa5429 on bridle/tvboard (on top of tw-zwhs; contains dev b59fcd10; pushed). scripts/bridle-check.sh exit 0 (src run 1729 tests, client-xmas 157); both tsc pass.
+Caveat: the bar sits at about 2.5% from the bottom edge, inside the 5% TV margin, so a TV that cuts its edges heavily may hide it.
+Seen at 1920x1080 and 1280x720: half full after 10 s, nearly full at 19.8 s, restarts on the switch; 60 s after Next; gone on Pause; from empty on Play; no overlap or scrolling. In pre-launch (no turns) no bar.
+Screenshots: $BRIDLE_WORKSPACE/screenshots/tw-uxhp/{bar-half,bar-paused,bar-start}-{1920x1080,1280x720}.png, no-turns-1280x720.png"""
 ticket = "uxhp"
 +++
 
@@ -30,3 +38,6 @@ priority: normal -> low
 
 ### note · agent:manager-42 · 2026-12-22T23:35:40.347Z
 manager-42: planned, low priority. One Sonnet worker, started only after tw-h7bm is live on the preview (both touch the TV screens). It is built in its branch and the landing is held for the human's word, since they will be playing again (orchestrator; rule dev-servers).
+
+### note · agent:tvboard · 2026-12-23T00:12:29.564Z
+built: a7fa5429 (branch bridle/tvboard)
