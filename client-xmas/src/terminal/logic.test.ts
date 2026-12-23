@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  barMs,
   CLUE_SCALES,
   fitClues,
   HAND_MS,
@@ -44,28 +45,48 @@ describe('screen turns', () => {
   const start = startTurns(1000)
 
   it('goes on every 20 seconds, wrapping', () => {
-    expect(start).toEqual({ shown: 0, paused: false, until: 1000 + PANEL_MS })
-    expect(turnEnded({ ...start, shown: 3 }, 4, 5000)).toEqual({ shown: 0, paused: false, until: 5000 + PANEL_MS })
+    expect(start).toEqual({ shown: 0, paused: false, until: 1000 + PANEL_MS, ms: PANEL_MS })
+    expect(turnEnded({ ...start, shown: 3 }, 4, 5000)).toEqual({ shown: 0, paused: false, until: 5000 + PANEL_MS, ms: PANEL_MS })
   })
 
   it('goes next and previous by hand, wrapping, and stays 60 seconds', () => {
-    expect(turnBy(start, -1, 4, 2000)).toEqual({ shown: 3, paused: false, until: 2000 + HAND_MS })
+    expect(turnBy(start, -1, 4, 2000)).toEqual({ shown: 3, paused: false, until: 2000 + HAND_MS, ms: HAND_MS })
     expect(turnBy({ ...start, shown: 3 }, 1, 4, 2000).shown).toBe(0)
     expect(HAND_MS).toBe(60_000)
     // Then the 20 second turns go on.
     const after = turnEnded(turnBy(start, 1, 4, 2000), 4, 2000 + HAND_MS)
-    expect(after).toEqual({ shown: 2, paused: false, until: 2000 + HAND_MS + PANEL_MS })
+    expect(after).toEqual({ shown: 2, paused: false, until: 2000 + HAND_MS + PANEL_MS, ms: PANEL_MS })
   })
 
   it('pauses for at most 5 minutes, and plays again at once', () => {
     const paused = togglePause(start, 2000)
-    expect(paused).toEqual({ shown: 0, paused: true, until: 2000 + 5 * 60_000 })
-    expect(togglePause(paused, 3000)).toEqual({ shown: 0, paused: false, until: 3000 + PANEL_MS })
-    expect(turnEnded(paused, 4, paused.until)).toEqual({ shown: 1, paused: false, until: paused.until + PANEL_MS })
+    expect(paused).toEqual({ shown: 0, paused: true, until: 2000 + 5 * 60_000, ms: PAUSE_MS })
+    expect(togglePause(paused, 3000)).toEqual({ shown: 0, paused: false, until: 3000 + PANEL_MS, ms: PANEL_MS })
+    expect(turnEnded(paused, 4, paused.until)).toEqual({ shown: 1, paused: false, until: paused.until + PANEL_MS, ms: PANEL_MS })
   })
 
   it('stays paused when changed by hand, with 5 minutes afresh', () => {
-    expect(turnBy(togglePause(start, 2000), 1, 4, 9000)).toEqual({ shown: 1, paused: true, until: 9000 + PAUSE_MS })
+    expect(turnBy(togglePause(start, 2000), 1, 4, 9000)).toEqual({ shown: 1, paused: true, until: 9000 + PAUSE_MS, ms: PAUSE_MS })
+  })
+})
+
+describe('the bar to the next screen', () => {
+  const start = startTurns(1000)
+  // What the bar takes to fill is what the screen has left when it comes up.
+  const fills = (turns: typeof start, at: number) => expect(barMs(turns)).toBe(turns.until - at)
+
+  it("takes as long as the turn: by itself, after a hand change and after Play", () => {
+    fills(start, 1000)
+    fills(turnEnded(start, 4, 21_000), 21_000)
+    fills(turnBy(start, 1, 4, 2000), 2000)
+    fills(turnBy(start, -1, 4, 2000), 2000)
+    fills(togglePause(togglePause(start, 2000), 9000), 9000)
+    expect(barMs(turnBy(start, 1, 4, 2000))).toBe(HAND_MS)
+  })
+
+  it('is not there while paused, also after a hand change', () => {
+    expect(barMs(togglePause(start, 2000))).toBeNull()
+    expect(barMs(turnBy(togglePause(start, 2000), 1, 4, 9000))).toBeNull()
   })
 })
 

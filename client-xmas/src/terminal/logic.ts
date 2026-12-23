@@ -83,9 +83,16 @@ export interface Turns {
   shown: number
   paused: boolean
   until: number
+  /** How long this turn was given, for the bar that counts it down. */
+  ms: number
 }
 
-export const startTurns = (now: number): Turns => ({ shown: 0, paused: false, until: now + PANEL_MS })
+const lasting = (now: number, ms: number) => ({ until: now + ms, ms })
+
+export const startTurns = (now: number): Turns => ({ shown: 0, paused: false, ...lasting(now, PANEL_MS) })
+
+/** How long the bar takes to fill: the turn's whole time, and none while paused. */
+export const barMs = (turns: Turns): number | null => (turns.paused ? null : turns.ms)
 
 const wrap = (n: number, count: number) => ((n % count) + count) % count
 
@@ -93,20 +100,20 @@ const wrap = (n: number, count: number) => ((n % count) + count) % count
 export const turnEnded = (turns: Turns, count: number, now: number): Turns => ({
   shown: wrap(wrap(turns.shown, count) + 1, count),
   paused: false,
-  until: now + PANEL_MS,
+  ...lasting(now, PANEL_MS),
 })
 
 /** Previous (-1) or next (1) by hand. A paused screen stays paused. */
 export const turnBy = (turns: Turns, step: 1 | -1, count: number, now: number): Turns => ({
   shown: wrap(wrap(turns.shown, count) + step, count),
   paused: turns.paused,
-  until: now + (turns.paused ? PAUSE_MS : HAND_MS),
+  ...lasting(now, turns.paused ? PAUSE_MS : HAND_MS),
 })
 
 export const togglePause = (turns: Turns, now: number): Turns => ({
   shown: turns.shown,
   paused: !turns.paused,
-  until: now + (turns.paused ? PANEL_MS : PAUSE_MS),
+  ...lasting(now, turns.paused ? PANEL_MS : PAUSE_MS),
 })
 
 /** The largest value from `min` to `max` that fits; `min` when none does. */

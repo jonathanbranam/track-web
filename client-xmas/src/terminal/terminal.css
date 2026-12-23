@@ -172,6 +172,21 @@
 .tv-dot { display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.4em; border-radius: 50%; border: 1px solid var(--term-muted); }
 .tv-dot-on { background: var(--term-muted); }
 
+/* How long until the next screen. In the bottom margin, under the controls. */
+.tv-turn {
+  position: absolute;
+  left: 5vw;
+  right: 5vw;
+  bottom: calc(5vh - 0.7em);
+  height: 0.3em;
+  background: var(--term-muted);
+  opacity: 0.7;
+  transform-origin: left;
+  animation: tv-turn linear both;
+  pointer-events: none;
+}
+@keyframes tv-turn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 .tv-scanlines {
   position: absolute;
   inset: 0;

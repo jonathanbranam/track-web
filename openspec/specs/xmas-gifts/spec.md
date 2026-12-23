@@ -1370,6 +1370,12 @@ paused stays paused and starts the 5 minutes again. Other keys do nothing. There
 are no buttons or keys on the finale's screens, or in pre-launch and present
 opening.
 
+While there is more than one panel, a thin bar along the bottom SHALL start empty
+when a panel comes up and be full when the turns leave it, whether the panel came
+up by itself (20 seconds), by hand (60 seconds) or by Play. While paused there is
+no filling bar. It covers and moves nothing. With one panel, and on the finale's
+screens, there is none.
+
 A clue's text SHALL be left out once every family member has solved every story
 puzzle it is linked to (the rule that moves it out of a player's Open clues), and
 once it is the clue of a present marked opened.

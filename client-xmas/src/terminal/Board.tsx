@@ -4,6 +4,7 @@ import { puzzleDay } from '../words/logic'
 import type { Board as BoardData, BoardDay } from './api'
 import { useFilledRows, useFittedClues } from './fit'
 import {
+  barMs,
   bestDetail,
   countdownWords,
   messageAt,
@@ -53,6 +54,9 @@ function useTurns(count: number) {
   return {
     shown: turns.shown % Math.max(1, count),
     paused: turns.paused,
+    barMs: barMs(turns),
+    // New with every turn, so the bar starts from empty.
+    turn: turns.until,
     step,
     pause: () => setTurns((t) => togglePause(t, Date.now())),
   }
@@ -411,7 +415,7 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
         ...(games.firstSolves.length ? [<FirstToSolve key="firsts" solves={games.firstSolves} today={board.today} />] : []),
       ]
     : []
-  const { shown, paused, step, pause } = useTurns(panels.length)
+  const { shown, paused, barMs, turn, step, pause } = useTurns(panels.length)
 
   return (
     <main className={`tv tv-stage${stage}${offline ? ' tv-offline' : ''}`}>
@@ -456,6 +460,9 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
           </div>
         )}
       </div>
+      {panels.length > 1 && barMs !== null && (
+        <div key={turn} className="tv-turn" style={{ animationDuration: `${barMs}ms` }} aria-hidden="true" />
+      )}
       {stage !== 4 && <div className="tv-scanlines" aria-hidden="true" />}
     </main>
   )
