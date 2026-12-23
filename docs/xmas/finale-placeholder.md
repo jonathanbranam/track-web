@@ -18,7 +18,8 @@ preview or a throwaway instance only. The human alone loads production, with
 - It adds six clue tags for the memory modules the first time and keeps them.
   It prints their addresses.
 - It adds each puzzle's picture and repair animation, and the test pattern, only
-  where there is none, on any server. It never replaces one. They are the files
+  where there is none, on any server. Without `--replace`
+  ([below](#replace-what-is-there)) it never replaces one. They are the files
   committed beside the script, named by the puzzle's system
   (`scripts/xmas-finale/`):
 
@@ -44,6 +45,20 @@ preview or a throwaway instance only. The human alone loads production, with
 - The `rudy` and `fade` lines in the draft are Rudy's replies on the TV's story
   screens and his lines as the memory modules come out. What has been shown is
   in the log on the players' finale page.
+
+## Replace what is there
+
+Every run already updates the games' texts and settings. `--replace` adds:
+
+- a picture or repair animation that differs from its file (the bytes, or the
+  width) is replaced; a changed width set by hand goes back to the file's;
+- a game or picture that is already the same is left alone ("same"), and an
+  update says what it replaces;
+- it refuses, before writing anything, if any finale game has been started,
+  skipped or finished, and names them. "Start everything over" clears that.
+
+It works with `--dry-run`, and with `--production`, `--write` and `--tags`. The
+switches, the memory tags and `marksPuzzle` stay as they are.
 
 ## Presents at the end
 
@@ -119,7 +134,8 @@ name.
    Then `unset EMAIL PASSWORD`.
 
 To change the text later, edit `draft.json` and run steps 3 to 5 again. A picture
-already there is never replaced by the script, also with the picture options.
+already there is replaced only with `--replace`
+([above](#replace-what-is-there)), in both steps 4 and 5.
 
 ### Undo
 
@@ -157,7 +173,7 @@ the NFC tags, and your login sessions. The switches were never touched.
 | LAMPS | bell | `BEAM` |
 | SOUND | candle | `STILL ALIVE` |
 | WIRING | tree | `5264` |
-| SELF-TEST | stocking | Service panel: left flipper, left flipper, coin, right flipper, start, then Run test |
+| SELF-TEST | stocking | Service panel: right flipper, left flipper, start, coin, right flipper, then Run test |
 | DISPLAY | snowflake | `SEEN` (show SELF-TEST on the TV to see the pattern) |
 | MECHANICAL | holly | `257` |
 

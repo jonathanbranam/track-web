@@ -2,9 +2,9 @@
 // it against an app in memory.
 import { existsSync, readFileSync, statSync } from 'fs'
 import { extname, join } from 'path'
-import { parseArgs } from 'util'
+import { isDeepStrictEqual, parseArgs } from 'util'
 import { parseGameSettings } from '../../src/utils/xmasGameKinds'
-import { PICTURE_MAX_BYTES, pictureProblem } from '../../src/utils/xmasPictures'
+import { PICTURE_MAX_BYTES, makePicture, pictureProblem } from '../../src/utils/xmasPictures'
 
 interface Draft {
   opening: [title: string, text: string][]
@@ -31,9 +31,19 @@ interface Game {
   kind: 'message' | 'puzzle' | 'scan-order'
   title: string
   status: string
-  settings: { items?: { tag: string }[]; marksPuzzle?: number }
-  pictures: Record<string, unknown>
-  repairs?: Record<string, unknown>
+  text: string
+  restoreSystem: boolean
+  counts: boolean
+  settings: { items?: { tag: string }[]; marksPuzzle?: number } & Record<string, unknown>
+  pictures: Record<string, StoredPicture>
+  repairs?: Record<string, StoredPicture>
+}
+
+/** A picture as the admin API lists it. */
+interface StoredPicture {
+  type: string
+  width: number
+  v: string
 }
 
 interface PictureFile {
@@ -93,6 +103,7 @@ export async function load(
       production: { type: 'boolean', default: false },
       write: { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
+      replace: { type: 'boolean', default: false },
       tags: { type: 'string' },
       'power-picture': { type: 'string' },
       'power-width': { type: 'string' },
@@ -179,6 +190,13 @@ export async function load(
     { kind: 'message', title: draft.beforeMemory[0], text: draft.beforeMemory[1] },
     { kind: 'scan-order', title: MEMORY_TITLE, text: draft.memory.text },
   ]
+  if (values.replace) {
+    const played = games.filter((g) => g.status !== 'not-played')
+    if (played.length) {
+      const which = played.map((g) => `${g.title} (${g.status})`).join(', ')
+      throw new Error(`--replace works only while nothing has been played. Played: ${which}. Press "Start everything over" on the Remote first.`)
+    }
+  }
   const running = wanted.flatMap((w) => find(w.kind, w.title) ?? []).filter((g) => g.status === 'running')
   const puzzleRunning = running.filter((g) => g.kind !== 'message')
   if (puzzleRunning.length) throw new Error(`Running, so it can't be changed: ${puzzleRunning.map((g) => g.title).join(', ')}. Press "Start everything over" on the Remote first.`)
@@ -193,12 +211,21 @@ export async function load(
   }
 
   const repairs = find('puzzle', PUZZLES_TITLE)
+  // One already there is kept, unless --replace and the file here differs from it.
+  const compare = (old: StoredPicture | undefined, file: PictureFile | undefined) => {
+    let changed = false
+    if (values.replace && old && file) {
+      const { type, width, v } = makePicture(file.type, file.bytes, file.width)
+      changed = !isDeepStrictEqual([old.type, old.width, old.v], [type, width, v])
+    }
+    return { kept: !!old && !changed, replaces: changed }
+  }
   const pictures = [
     ...art.map((a) => ({ key: a.key, path: `puzzles/${a.key}/picture`, ...a.picture })),
     { key: 'test-mode', path: 'test-mode/picture', ...testPattern },
-  ].map((p) => ({ ...p, kept: !!repairs?.pictures[p.key] }))
+  ].map((p) => ({ ...p, ...compare(repairs?.pictures[p.key], p.file) }))
 
-  const animations = art.map((a) => ({ key: a.key, ...a.repair, kept: !!repairs?.repairs?.[a.key] }))
+  const animations = art.map((a) => ({ key: a.key, ...a.repair, ...compare(repairs?.repairs?.[a.key], a.repair.file) }))
 
   const tags = given ?? (find('scan-order', MEMORY_TITLE)?.settings.items ?? []).map((i) => i.tag)
   const newTags = Math.max(0, modules.length - tags.length)
@@ -230,6 +257,19 @@ export async function load(
       testMode: { sequence: draft.testMode.map(button), solves: selfTest.symbol, text: 'TEST PATTERN', mocks: draft.mocks },
     }
   }
+  /** For --replace: what of this game a load would change. */
+  const differences = (old: Game, text: string, settings: Record<string, unknown>) => {
+    const parsed = parseGameSettings(old.kind, JSON.parse(JSON.stringify(settings)), [], () => true)
+    const next = parsed.ok ? parsed.settings : settings
+    const keys = [...new Set([...Object.keys(old.settings), ...Object.keys(next)])]
+    return [
+      ...(old.text !== text.trim() ? ['text'] : []),
+      ...(old.restoreSystem !== (old.kind === 'scan-order') ? ['restoreSystem'] : []),
+      ...(old.counts !== (old.kind !== 'message') ? ['counts'] : []),
+      ...keys.filter((k) => !isDeepStrictEqual(old.settings[k], next[k])).map((k) => `settings.${k}`),
+    ]
+  }
+
   // The server's own rules, so that a bad draft is found before anything is written.
   const placeholders = [...tags, ...Array.from({ length: newTags }, (_, i) => `new${i}`)]
   for (const { kind, title } of wanted) {
@@ -244,35 +284,40 @@ export async function load(
   for (const { kind, title, text } of wanted) {
     const old = find(kind, title)
     if (kind === 'puzzle') puzzlesId = old?.id
+    // Set by hand, for the presents at the end: a reload keeps it.
+    const marksPuzzle = old?.settings.marksPuzzle
+    const settingsNow = () => ({ ...settingsOf(kind, writing ? tags : placeholders), ...(marksPuzzle !== undefined && { marksPuzzle }) })
+    const changed = values.replace && old ? differences(old, text, settingsNow()) : undefined
+    const what = changed ? ` (replaces ${changed.join(', ')})` : ''
     // A running message has nothing to change that can't wait.
     if (old?.status === 'running') log(`left alone (running): ${old.id} ${title}`)
-    else if (!writing) log(old ? `would update: game ${old.id} (${kind}) ${title}` : `would add: (${kind}) ${title}`)
+    else if (changed && !changed.length) log(`same: game ${old!.id} (${kind}) ${title}`)
+    else if (!writing) log(old ? `would update: game ${old.id} (${kind}) ${title}${what}` : `would add: (${kind}) ${title}`)
     else {
-      // Set by hand, for the presents at the end: a reload keeps it.
-      const marksPuzzle = old?.settings.marksPuzzle
-      const settings = { ...settingsOf(kind, tags), ...(marksPuzzle !== undefined && { marksPuzzle }) }
-      const body = { kind, title, text, settings, restoreSystem: kind === 'scan-order', counts: kind !== 'message' }
+      const body = { kind, title, text, settings: settingsNow(), restoreSystem: kind === 'scan-order', counts: kind !== 'message' }
       const { game } = await get<{ game: Game }>(old ? 'PUT' : 'POST', old ? `${GAMES}/${old.id}` : GAMES, body)
-      log(`${old ? 'updated' : 'added'}: game ${game.id} (${kind}) ${title}`)
+      log(`${old ? 'updated' : 'added'}: game ${game.id} (${kind}) ${title}${what}`)
       if (kind === 'puzzle') puzzlesId = game.id
     }
   }
 
-  for (const { key, path, name, file, kept } of pictures) {
-    if (kept) log(`picture kept: ${key}`)
+  for (const { key, path, name, file, kept, replaces } of pictures) {
+    if (kept) log(`picture ${values.replace && file ? 'same' : 'kept'}: ${key}`)
     else if (!file) log(`picture missing: ${key} (no ${name} beside the script)`)
     else {
       if (writing) await call('PUT', `${GAMES}/${puzzlesId}/${path}?width=${file.width}`, file.bytes, file.type)
-      log(writing ? `picture added: ${key} (width ${file.width})` : `would add picture: ${key} (width ${file.width})`)
+      const done = replaces ? 'picture replaced' : 'picture added'
+      log(`${writing ? done : `would ${replaces ? 'replace' : 'add'} picture`}: ${key} (width ${file.width})`)
     }
   }
 
-  for (const { key, name, file, kept } of animations) {
-    if (kept) log(`repair animation kept: ${key}`)
+  for (const { key, name, file, kept, replaces } of animations) {
+    if (kept) log(`repair animation ${values.replace && file ? 'same' : 'kept'}: ${key}`)
     else if (!file) log(`repair animation missing: ${key} (no ${name} beside the script)`)
     else {
       if (writing) await call('PUT', `${GAMES}/${puzzlesId}/puzzles/${key}/repair?width=${file.width}`, file.bytes, file.type)
-      log(writing ? `repair animation added: ${key}` : `would add repair animation: ${key}`)
+      const done = replaces ? 'repair animation replaced' : 'repair animation added'
+      log(writing ? `${done}: ${key}` : `would ${replaces ? 'replace' : 'add'} repair animation: ${key}`)
     }
   }
 

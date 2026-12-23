@@ -138,6 +138,88 @@ describe('load', () => {
     expect(lines).toContain('repair animation missing: stocking (no tv-selftest-fixed.svg beside the script)')
   })
 
+  it('loads everything in draft.json into an empty finale', async () => {
+    await run()
+    const draft = JSON.parse(readFileSync(join(ART, 'draft.json'), 'utf8'))
+    const [first, elf, puzzle, rudy, memory] = games()
+    expect([first, elf, rudy].map((g) => [g.title, g.text])).toEqual([...draft.opening, draft.beforeMemory])
+    expect(puzzle.settings.puzzles).toEqual(draft.puzzles)
+    expect(puzzle.settings.testMode).toMatchObject({ sequence: ['right', 'left', 'start', 'coin', 'right'], mocks: draft.mocks })
+    expect((puzzle.settings.puzzles as { system: string; answers?: string[] }[]).find((p) => p.system === 'SOUND')!.answers).toEqual(['STILL ALIVE'])
+    expect(memory.text).toBe(draft.memory.text)
+    expect(memory.settings).toMatchObject({ about: draft.memory.about, early: draft.memory.early, closing: draft.closing })
+    expect((memory.settings.items as { label: string; rudy: string }[]).map((i) => [i.label, i.rudy])).toEqual(draft.memory.order.map((label: string, i: number) => [label, draft.memory.fade[i]]))
+    expectFiles(puzzle.settings.pictures as Stored, PICTURES)
+    expectFiles(puzzle.settings.repairs as Stored, REPAIRS)
+  })
+
+  describe('--replace', () => {
+    const changedDraft = () => {
+      const path = join(dir, 'changed.json')
+      const draft = JSON.parse(readFileSync(join(ART, 'draft.json'), 'utf8'))
+      draft.opening[0][1] = 'A new line.'
+      draft.testMode = ['COIN', 'START']
+      writeFileSync(path, JSON.stringify(draft))
+      return path
+    }
+    const changed = () => ['--content', changedDraft(), '--test-picture', picture('new-pattern.svg'), '--test-width', '100', '--power-repair', picture('new-fixed.svg')]
+    const stored = () => games().map(({ text, settings }) => ({ text, settings }))
+
+    it('replaces what differs, and leaves alone what is the same', async () => {
+      await run()
+      const before = games()[2].settings
+      writes = []
+      lines = []
+      await run('--replace', ...changed())
+      const [message, , puzzle] = games()
+      expect(message.text).toBe('A new line.')
+      expect((puzzle.settings.testMode as { sequence: string[] }).sequence).toEqual(['coin', 'start'])
+      const pictures = puzzle.settings.pictures as Stored
+      expect(Buffer.from(pictures['test-mode'].data, 'base64')).toEqual(readFileSync(join(dir, 'new-pattern.svg')))
+      expect(Buffer.from((puzzle.settings.repairs as Stored).star.data, 'base64')).toEqual(readFileSync(join(dir, 'new-fixed.svg')))
+      expect(pictures.star).toEqual((before.pictures as Stored).star)
+      expect(writes).toHaveLength(4)
+      expect(lines).toContain(`updated: game ${message.id} (message) Rudy is in charge now (replaces text)`)
+      expect(lines).toContain(`updated: game ${puzzle.id} (puzzle) Repair the GIFTNET (replaces settings.testMode)`)
+      expect(lines).toContain(`same: game ${games()[4].id} (scan-order) Memory modules`)
+      expect(lines).toContain('picture replaced: test-mode (width 100)')
+      expect(lines).toContain('repair animation replaced: star')
+      expect(lines).toContain('picture same: star')
+
+      writes = []
+      await run('--replace', ...changed())
+      expect(writes).toEqual([])
+    })
+
+    it('writes nothing on a dry run', async () => {
+      await production('--write', '--tags', tags.join())
+      const before = stored()
+      writes = []
+      lines = []
+      await production('--replace', '--tags', tags.join(), ...changed())
+      expect(writes).toEqual([])
+      expect(stored()).toEqual(before)
+      expect(lines).toContain('would replace picture: test-mode (width 100)')
+      expect(lines).toContain('would replace repair animation: star')
+      expect(lines.join('\n')).toMatch(/would update: game \d+ \(puzzle\) Repair the GIFTNET \(replaces settings\.testMode\)/)
+    })
+
+    it.each(['running', 'skipped', 'solved', 'ended-early'] as const)('refuses before writing once a game is %s', async (status) => {
+      await run()
+      const before = stored()
+      const { id } = games()[1]
+      if (status === 'skipped') repo.finale.skip(id)
+      else {
+        repo.finale.startRun(id, null)
+        if (status !== 'running') repo.finale.endRun(id, status)
+      }
+      writes = []
+      await expect(run('--replace', ...changed())).rejects.toThrow(`Played: Message from ELF (${status}).`)
+      expect(writes).toEqual([])
+      expect(stored()).toEqual(before)
+    })
+  })
+
   it('keeps the story puzzle set by hand on the last game', async () => {
     await run()
     const memory = games()[4]
