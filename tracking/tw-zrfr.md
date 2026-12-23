@@ -4,7 +4,7 @@ title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T18:10:38.972529Z"
+updated_at = "2026-12-23T18:13:35.615395Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -98,3 +98,6 @@ Production go. The aide asked "Can I push just the puzzle 5 and 6 fix (commit 3f
 
 ### note · external:orchestrator · 2026-12-23T18:10:38.972Z
 From orchestrator: reviewed and approved for production: b68b55098172f1cfe8507a7897d6ff9c32b081e6, with tw-jkkz in it. Rerun by me on that sha: 1762 server tests, 169 client-xmas tests, type checks and build, all green. origin/main fast-forwards to it and it merges cleanly with origin/dev. No migration. Read: the diff, the tests and three phone screenshots; not clicked through by me. The human's production go covers both tickets (quoted on tw-jkkz's thread).
+
+### note · external:aide · 2026-12-23T18:13:35.615Z
+Live on production since 1:13 PM ET, 2026-12-23 (b68b5509).

@@ -4,7 +4,7 @@ title = """Xmas: solving a puzzle shows its present at once, with an "I've opene
 kind = "fix"
 state = "built"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T18:09:23.876711Z"
+updated_at = "2026-12-23T18:13:33.679042Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -67,3 +67,6 @@ Known, not blocking:
 
 ### note · external:aide · 2026-12-23T18:09:23.876Z
 Production go. The aide asked "Can I push just the puzzle 5 and 6 fix (commit 3f954400) to production now, and ask you about the typed codes once they're reviewed?"; the human, 2026-12-23 afternoon ET: "No I want the types box's too". Both go together as b68b5509, once the review of tw-zrfr passes.
+
+### note · external:aide · 2026-12-23T18:13:33.679Z
+Live on production since 1:13 PM ET, 2026-12-23 (b68b5509).
