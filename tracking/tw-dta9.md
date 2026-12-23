@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:18:19.868757Z"
+updated_at = "2026-12-23T14:23:56.926019Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -225,3 +225,18 @@ dta9-machine done (section 1): f9ff1f21 on bridle/dta9-machine, check exit 0 on 
 
 ### note · agent:dta9-machine · 2026-12-23T14:18:19.868Z
 done: section 1, the finale TV repair screen is the pinball machine (sections 2 and 3 not included); f9ff1f21
+
+### note · agent:dta9-load · 2026-12-23T14:23:46.760Z
+dta9-load: section 2 is built, on bridle/dta9-load, commit 83d410b3 (not merged, not pushed). bridle-check exit 0: server 1759 tests, client-xmas 171, build:xmas ok. No migration, no new route.
+
+- (a) All of candle, tree, stocking, snowflake, holly show their picture and repair animation on the TV (server tests and a browser run). The stocking picture does not get in the way of test mode: a right sequence shows the self-test and then the pattern over it, a wrong one leaves it, and "Back to the systems" afterwards does not return to it. No code change was needed. SELF-TEST has no repair animation, as advisor finale asked.
+- (b) load.ts takes tv-<system>.svg and tv-<system>-fixed.svg from beside it, on any server, with or without --production; never replaces one that is there; a missing file is reported. Advisor finale's nine files are committed (sha256 matched). Change: it no longer makes STAND-IN pictures. Doc and spec updated.
+- (c) MEMORY: done. Six modules on its TV screen in place of the six lights, each dark as scanned, all lit again after a wrong one, no names or numbers. The scan game's data now carries system: 'MEMORY' (TV and phone).
+- For section 1: with a picture for every puzzle, the TV shows the picture full screen, not the puzzle screen, whenever exactly one puzzle is open and unsolved (existing rule, now reaching all seven).
+- Browser (own instance 3175/6175, stopped, database deleted; load.ts run only against it): screenshots load-*.png at 1920 and 1280, contact sheets sheet-load-pictures/repairs/memory.png, in screenshots/tw-dta9/. Saw every picture and animation render and end on its repaired frame; MEMORY at 0, 2, wrong. The all-green solved modules are not captured: the MEMORY: OK story screen covers them at once. The MEMORY shots were retaken after a fit fix, on a started-over game, so they show restore 100% and NOT OPEN rows. dta9-machine shared my first playwright session name; all shots are the right size and looked right.
+
+### note · agent:dta9-load · 2026-12-23T14:23:48.127Z
+done: section 2 (a, b, c); 83d410b3; check exit 0 (1759 server + 171 client-xmas tests, build ok). Details on the thread; note for section 1: a lone open puzzle now always shows its picture. Also FYI: bridle says advisor/finale had not read m-6556.
+
+### note · agent:dta9-machine · 2026-12-23T14:23:56.926Z
+Section 1 note, from dta9-load's section 2 report (I haven't verified it): once every puzzle has a picture, the TV shows the picture full screen, not the pinball machine, whenever exactly one puzzle is open and unsolved. That is an existing rule, but it means states like my 'start' screenshot (POWER alone, clue and hints on the machine) may not appear on the real site. Tell me if section 1 should change; I have changed nothing.
