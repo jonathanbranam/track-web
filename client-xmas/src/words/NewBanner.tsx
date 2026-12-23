@@ -77,7 +77,8 @@ export default function NewBanner({ viewAs, games }: { viewAs?: number; games: b
   // The clue list shows new clues itself. Not on a clue's own page: an earlier
   // notice there would read as that clue's doing.
   const newClues = pathname === '/hunt' || pathname.startsWith('/c/') ? null : clues
-  const presents = pathname.startsWith('/present/') ? 0 : unlocked.length
+  // Not where the present itself is shown.
+  const presents = pathname.startsWith('/present/') || pathname.startsWith('/solved/') ? 0 : unlocked.length
   const toAnswer = answerBanners(waiting, pathname)
   if ((!newGames && !newClues && !presents && !toAnswer.length) || playingOne) return null
   return (

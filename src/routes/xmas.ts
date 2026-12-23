@@ -320,7 +320,7 @@ export function createXmasRouter(
   addXmasTagRoutes(router, xmasRepo, viewedPlayer, game.world)
   addXmasTagOrderRoutes(router, xmasRepo, viewedPlayer, game.world)
   addXmasFinaleRoutes(router, xmasRepo)
-  addXmasMysteryRoutes(router, xmasRepo, viewedPlayer, game.world)
+  addXmasMysteryRoutes(router, xmasRepo, viewedPlayer, game.world, presents.puzzlePresents)
 
   router.get('/admin/system', (c) =>
     // `devToday` is there (null or a date) only in development: the page shows its control by it.

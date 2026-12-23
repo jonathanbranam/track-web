@@ -201,7 +201,7 @@ describe('tag puzzles to put in order', () => {
 
   it('solves once, gives the clue and the story puzzle', async () => {
     const solved = await ok(sam, 'POST', order(), { order: ids })
-    expect(solved).toMatchObject({ correct: true, order: { solved: true, message: 'ELF SAYS YES', speaker: 'ELF' } })
+    expect(solved).toMatchObject({ correct: true, order: { solved: true, puzzleId: mysteryId, message: 'ELF SAYS YES', speaker: 'ELF' } })
     expect(solved.order.items.map((i: any) => i.name)).toEqual(NAMES)
     expect(await ok(sam, 'POST', order(), { order: wrongOrder() })).toMatchObject({ correct: true })
     expect(await open(sam, ids[2])).toMatchObject({ result: 'right', message: 'ELF SAYS YES' })

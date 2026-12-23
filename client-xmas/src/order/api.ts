@@ -7,6 +7,8 @@ export interface TagOrder {
   /** The ones found, in the order to start from; once solved, the right order. */
   items: OrderItem[]
   solved: boolean
+  /** The story puzzle this order solved, for its page. */
+  puzzleId: number | null
   speaker: string
   message: string | null
   /** Seconds to wait after wrong orders. */

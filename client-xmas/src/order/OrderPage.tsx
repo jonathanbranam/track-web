@@ -1,6 +1,6 @@
 // Putting what was found in order (/order/<id>).
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import HomeLink from '../HomeLink'
 import { useWait, WaitLine } from '../wait'
 import { getOrder, sendOrder, type TagOrder } from './api'
@@ -8,6 +8,7 @@ import DragOrder, { type OrderItem } from './DragOrder'
 
 export default function OrderPage({ viewAs }: { viewAs?: number }) {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const [order, setOrder] = useState<TagOrder | null>()
   const [items, setItems] = useState<OrderItem[]>([])
   const [message, setMessage] = useState('')
@@ -29,6 +30,11 @@ export default function OrderPage({ viewAs }: { viewAs?: number }) {
     setMessage('')
     try {
       const sent = await sendOrder(id, items.map((i) => i.id), viewAs)
+      // A solved story puzzle goes straight to its page: congratulations and any present.
+      if (sent?.correct && sent.order.puzzleId !== null) {
+        navigate(`/solved/${sent.order.puzzleId}`)
+        return
+      }
       setOrder(sent?.order ?? null)
       // What they arranged stays on the screen, unless it is now solved.
       if (sent?.order.solved) setItems(sent.order.items)
@@ -57,8 +63,11 @@ export default function OrderPage({ viewAs }: { viewAs?: number }) {
               <ol className="list-decimal pl-10 text-lg">
                 {items.map((i) => <li key={i.id}>{i.name}</li>)}
               </ol>
-              <Link to="/hunt" className="block rounded-xl bg-green-700 text-white text-center font-semibold py-3">
-                See my clues
+              <Link
+                to={order.puzzleId === null ? '/hunt' : `/solved/${order.puzzleId}`}
+                className="block rounded-xl bg-green-700 text-white text-center font-semibold py-3"
+              >
+                {order.puzzleId === null ? 'See my clues' : 'See what you solved'}
               </Link>
             </>
           ) : all ? (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { formatAnswerFrom, formatScanTime } from '../admin/logic'
 import { useDecoder } from '../decoder/useDecoder'
 import HomeLink from '../HomeLink'
@@ -89,6 +89,7 @@ function Section({ title, about, children }: { title: string; about: string; chi
 export default function GamePage({ viewAs }: { viewAs?: number }) {
   const [game, setGame] = useState<Game>()
   const [error, setError] = useState('')
+  const navigate = useNavigate()
   // Asked again after an answer here: solving a puzzle can close it.
   const decoder = useDecoder(viewAs, game?.solved.length)
   // One load per visit: a second one (StrictMode) could answer after /seen and drop the NEW marks.
@@ -112,6 +113,12 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
   const steps = game.clues.filter((c) => c.state === 'answer').sort((a, b) => Number(b.isNew) - Number(a.isNew))
   const current = game.received.filter((c) => !c.used)
   const used = game.received.filter((c) => c.used)
+  // An answer that solved a story puzzle goes straight to its page.
+  const answered = (next: Game) => {
+    const solved = next.solved.find((p) => !game.solved.some((q) => q.id === p.id))
+    if (solved) navigate(`/solved/${solved.id}`)
+    else setGame(next)
+  }
   const list = (clues: ReceivedClue[]) => clues.map((c) => <Clue key={`${c.source}-${c.id}`} clue={c} />)
 
   return (
@@ -145,7 +152,7 @@ export default function GamePage({ viewAs }: { viewAs?: number }) {
       {steps.length > 0 && (
         <Section title={`Needs your answer (${steps.length})`} about="Work this out from your clues, then type the answer.">
           {steps.map((s) => (
-            <Step key={s.id} step={s} viewAs={viewAs} onGame={setGame} />
+            <Step key={s.id} step={s} viewAs={viewAs} onGame={answered} />
           ))}
         </Section>
       )}

@@ -1,3 +1,4 @@
+import type { Present } from '../player/api'
 export interface GameClue {
   id: number
   kind: 'gift' | 'place' | 'step' | 'timed'
@@ -54,6 +55,8 @@ export interface SolvedPuzzle extends Omit<Solved, 'id'> {
   /** What solving it gave. */
   reward: ReceivedClue[]
   clues: ReceivedClue[]
+  /** What their solve let them open, opened ones too. */
+  presents: Present[]
 }
 
 export interface Game {

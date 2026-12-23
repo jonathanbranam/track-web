@@ -7557,7 +7557,8 @@ paths:
       tags: [Xmas]
       summary: 'An ordered tag puzzle as this player has it'
       description: >-
-        `{ id, total, found, items: [{ id, name }], solved, speaker, message, retryIn }`. `items` are those found, in a
+        `{ id, total, found, items: [{ id, name }], solved, puzzleId, speaker, message, retryIn }`. `puzzleId` is the story puzzle this order solved for the player,
+        else null. `items` are those found, in a
         shuffled order that is never the right one; once solved, the right order, with `message`. 404 until the player
         has found one and the puzzle is open for them.
       parameters:
@@ -8081,7 +8082,7 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - { name: viewAs, in: query, required: false, schema: { type: integer } }
       responses:
-        '200': { description: "{ name, solvedAt, alsoSolvedBy: [name], reward: [clue], clues: [clue] }, clues shaped as `received` in GET /api/xmas/game" }
+        '200': { description: "{ name, solvedAt, alsoSolvedBy: [name], reward: [clue], clues: [clue], presents: [XmasPresent] }, clues shaped as `received` in GET /api/xmas/game; presents are those the solve unlocked for the player, opened ones too" }
         '403': { description: Not open yet }
         '404': { description: "No such puzzle, or not solved by this player" }
   /api/xmas/admin/mysteries:

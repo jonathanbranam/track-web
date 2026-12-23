@@ -43,8 +43,9 @@ export default function ScanPage({ publicId, viewAs }: { publicId: string; viewA
     }
   }, [attempt])
 
-  // A present unlocked early shows its present page, once the scan is saved.
-  const gift = outcome === 'saved' && !result?.place
+  // A present unlocked early shows its present page, once the scan is saved,
+  // unless the scan brought its clue's message: the banner leads to the present then.
+  const gift = outcome === 'saved' && !result?.place && !result?.clue
   const unlocked = useUnlockedPresent(gift ? { publicId } : null, viewAs)
 
   // Any other saved scan shows the broken system. Without it, the plain text stands.
