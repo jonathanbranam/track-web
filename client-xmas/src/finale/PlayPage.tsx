@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import CodeForm from '../player/CodeForm'
 import { usePolled } from '../player/poll'
@@ -12,6 +12,7 @@ import StoryLog from './StoryLog'
 import ServicePanel from './ServicePanel'
 import { signed } from './signed'
 import Systems from './Systems'
+import SystemsPhone, { showsSystems } from './SystemsPhone'
 import './finale.css'
 
 const WATCHING_MS = 10_000
@@ -24,6 +25,8 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   const [ms, setMs] = useState(PLAYING_MS)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState('')
+  // Why the last answer or self-test was not taken, until the repair is over.
+  const [blocked, setBlocked] = useState('')
   const { data, error } = usePolled(
     async () => {
       const view = await getPlay()
@@ -35,6 +38,10 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
     ms
   )
 
+  useEffect(() => {
+    if (data && !data.repairing) setBlocked('')
+  }, [data])
+
   if (data === null) return <Navigate to="/" replace />
   if (data === undefined) return <p className="p-4">{error ? 'Waiting for signal...' : 'Connecting...'}</p>
 
@@ -42,7 +49,7 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
     setBusy(true)
     setFailed('')
     try {
-      await sendAction(view, value)
+      setBlocked((await sendAction(view, value)) ?? '')
     } catch {
       setFailed("That didn't get through. Try again.")
     }
@@ -52,7 +59,13 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
 
   const Game = data.screen === 'game' ? KIND_VIEWS[data.kind]?.Phone : undefined
   // Near the top, by the answer box.
-  const onTv = data.pictures && <PhoneOnTv pictures={data.pictures} testUp={data.test?.up} waiting={data.tvWaiting} changed={() => setRound((n) => n + 1)} />
+  const changed = () => setRound((n) => n + 1)
+  const onTv = data.pictures && <PhoneOnTv pictures={data.pictures} testUp={data.test?.up} waiting={data.tvWaiting} hold={data.hold} from={data} changed={changed} />
+  const notice = blocked && <p role="status" className="font-bold text-amber-300">{blocked}</p>
+  // "Repair the GIFTNET" has a page of its own, a system at a time.
+  const systems = showsSystems(data) ? data : null
+  const log = data.log && <StoryLog entries={data.log} />
+  const code = typeCode && <CodeForm label="Type the code from a present or a clue" />
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
       <RestoreBar percent={data.restore.percent} band={data.restore.band} />
@@ -71,7 +84,9 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
           <p className="mt-2 whitespace-pre-wrap break-words text-lg">{p.text}</p>
         </section>
       ))}
-      {data.screen === 'game' && Game ? (
+      {systems ? (
+        <SystemsPhone view={systems} busy={busy} send={(value) => send(systems, value)} notice={notice} refused={setBlocked} changed={changed} log={log} extra={code} />
+      ) : data.screen === 'game' && Game ? (
         <>
           <h1 className="text-2xl font-bold">{data.title}</h1>
           {onTv}
@@ -89,12 +104,21 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
           <p className="py-12 text-2xl font-bold">Look at the TV.</p>
         </>
       )}
-      {data.test && <ServicePanel test={data.test} changed={() => setRound((n) => n + 1)} />}
-      {/* What each repaired system gave is in the log below, once. */}
-      {data.restore.systems && <Systems rows={data.restore.systems.map((r) => ({ ...r, gives: null }))} />}
+      {!systems && (
+        <>
+          {data.test && <ServicePanel test={data.test} changed={changed} refused={setBlocked} />}
+          {notice}
+          {/* What each repaired system gave is in the log below, once. */}
+          {data.restore.systems && <Systems rows={data.restore.systems.map((r) => ({ ...r, gives: null }))} />}
+        </>
+      )}
       {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
-      {typeCode && <CodeForm label="Type the code from a present or a clue" />}
-      {data.log && <StoryLog entries={data.log} />}
+      {!systems && (
+        <>
+          {code}
+          {log}
+        </>
+      )}
     </main>
   )
 }

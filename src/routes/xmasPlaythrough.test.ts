@@ -138,6 +138,20 @@ describe("the finale's playthrough fixes", () => {
     expect(await current()).toBe(bargains)
   })
 
+  it("clears a player's hold on the TV when the next step starts", async () => {
+    const { room, bargains, memory } = await finale()
+    await start(room)
+    await solveRoom(room)
+    later(AUTO_NEXT_MS - 5_000)
+    expect((await send('POST', '/api/xmas/play/picture', { gameId: memory, symbol: 'memory' }, sam)).status).toBe(200)
+    expect(tv().hold).toBeDefined()
+    later(6_000)
+    // The TV's own poll starts it.
+    expect(tv()).not.toHaveProperty('hold')
+    expect(await current()).toBe(bargains)
+    expect(repo.finale.tvHold()).toBeNull()
+  })
+
   it('lets Next start it at once, and Start everything over cancel it', async () => {
     const { room, bargains, memory } = await finale()
     await start(room)

@@ -136,8 +136,8 @@ export class SqliteXmasRepository implements IXmasRepository {
     const data = this.db.prepare('SELECT data FROM xmas_settings WHERE id = 1').pluck().get() as string | undefined
     // Settings saved before a field existed take its default.
     if (!data) return XMAS_SYSTEM_DEFAULTS
-    // `finaleHigh`, `finaleShown`, `finaleTest`, `finaleCut`, `finaleMarked` and `finaleRestored` are the finale's own (xmasFinale.repository), not settings.
-    const { finaleHigh: _, finaleShown: __, finaleTest: ___, finaleCut: ____, finaleMarked: _____, finaleRestored: ______, ...saved } = JSON.parse(data) as Partial<XmasSystemSettings> & { finaleHigh?: number; finaleShown?: unknown; finaleTest?: unknown; finaleCut?: unknown; finaleMarked?: unknown; finaleRestored?: unknown }
+    // `finaleHigh`, `finaleShown`, `finaleTest`, `finaleCut`, `finaleMarked`, `finaleRestored` and `finaleHold` are the finale's own (xmasFinale.repository), not settings.
+    const { finaleHigh: _, finaleShown: __, finaleTest: ___, finaleCut: ____, finaleMarked: _____, finaleHold: ______, finaleRestored: _______, ...saved } = JSON.parse(data) as Partial<XmasSystemSettings> & { finaleHigh?: number; finaleShown?: unknown; finaleTest?: unknown; finaleCut?: unknown; finaleMarked?: unknown; finaleHold?: unknown; finaleRestored?: unknown }
     return { ...XMAS_SYSTEM_DEFAULTS, ...saved }
   }
 
@@ -149,7 +149,7 @@ export class SqliteXmasRepository implements IXmasRepository {
            json_object('finaleHigh', json_extract(data, '$.finaleHigh'), 'finaleShown', json(json_extract(data, '$.finaleShown')),
              'finaleTest', json(json_extract(data, '$.finaleTest')), 'finaleCut', json(json_extract(data, '$.finaleCut')),
              'finaleMarked', json(json_extract(data, '$.finaleMarked')),
-             'finaleRestored', json_extract(data, '$.finaleRestored')))`
+             'finaleRestored', json_extract(data, '$.finaleRestored'), 'finaleHold', json(json_extract(data, '$.finaleHold'))))`
       )
       .run(JSON.stringify(settings))
   }

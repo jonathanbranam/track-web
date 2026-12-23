@@ -57,7 +57,14 @@ export interface TvRepair extends TvPicture {
   cut?: boolean
 }
 
-export type TvFinale = { repairs?: TvRepair[] } & (
+/** The bar of the player who has the TV: what was left of `of` when sent. */
+export interface TvHoldBar {
+  at: string
+  ms: number
+  of: number
+}
+
+export type TvFinale = { repairs?: TvRepair[]; hold?: TvHoldBar } & (
   | { screen: 'board' }
   | { screen: 'picture'; picture: TvPicture }
   // The test mode: the entry played on the machine, then NO RESPONSE, or the
@@ -92,6 +99,8 @@ export type MachineSystem = Pick<SystemRow, 'name' | 'ok' | 'locked'>
 
 /** The machine's service panel, once there is one, and how far a test is. */
 export interface TestPanel {
+  /** The system it belongs to, where it has one. */
+  system?: string
   /** A right one has the TV. */
   up: boolean
   /** The TV has not shown how it went. */
@@ -124,7 +133,19 @@ export interface FinalePresent {
   text: string
 }
 
-export type PlayView = { log?: LogEntry[]; presents?: FinalePresent[] } & (
+/** Who has the TV's switch, while that binds this player (src/utils/xmasTvHold.ts). */
+export interface PhoneHold {
+  mine: boolean
+  by: string
+  /** Only of one's own: others may take it now. */
+  open: boolean
+  seconds: number
+  /** The system on the TV; none for the machine. */
+  showing?: string
+}
+
+/** `repairing`: no answer or self-test is taken until the TV is done. */
+export type PlayView = { log?: LogEntry[]; presents?: FinalePresent[]; hold?: PhoneHold; repairing?: boolean } & (
   | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean }
   | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
   )
@@ -137,7 +158,8 @@ export async function getPlay(): Promise<PlayView | null> {
   return (await res.json()) as PlayView
 }
 
-export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, value: string): Promise<void> {
+/** What the server says when it will not: a repair is on the TV. */
+export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, value: string): Promise<string | undefined> {
   const { gameId, run, step } = view
   const res = await fetch('/api/xmas/play', {
     method: 'POST',
@@ -146,11 +168,12 @@ export async function sendAction(view: Extract<PlayView, { screen: 'game' }>, va
     body: JSON.stringify({ gameId, run, step, value }),
     signal: AbortSignal.timeout(8000),
   })
+  if (res.status === 409) return ((await res.json()) as { error: string }).error
   // 404: the finale was switched off, which the next poll finds.
   if (!res.ok && res.status !== 404) throw new Error(`Request failed (${res.status})`)
 }
 
-/** What the server says when it will not: the TV is busy with a self-test. */
+/** What the server says when it will not: the TV is busy, or another player has it. */
 export async function sendPictureChoice(body: { gameId: number; symbol: string } | { off: true }): Promise<string | undefined> {
   const res = await fetch('/api/xmas/play/picture', {
     method: 'POST',
@@ -171,6 +194,8 @@ export interface TestSent {
   wrong: boolean
   busy?: boolean
   out?: number
+  /** Why it would not take it: nothing was run. */
+  refused?: string
 }
 
 export async function sendTest(body: { pressed: TestButton[] } | { again: true } | { off: true }): Promise<TestSent> {
@@ -182,6 +207,7 @@ export async function sendTest(body: { pressed: TestButton[] } | { again: true }
     signal: AbortSignal.timeout(8000),
   })
   if (res.status === 404) return { wrong: false }
+  if (res.status === 409) return { wrong: false, refused: ((await res.json()) as { error: string }).error }
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   return (await res.json()) as TestSent
 }

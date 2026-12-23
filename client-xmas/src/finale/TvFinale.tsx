@@ -5,6 +5,7 @@ import Ending from './Ending'
 import { OverTv, type OverData } from './GameOver'
 import { ReadyTv } from './GetReady'
 import PictureTv from './PictureTv'
+import HoldBar from './HoldBar'
 import { KIND_VIEWS } from './kinds'
 import { PuzzleTv, type PuzzleData } from './PuzzleStep'
 import RepairScreen, { machineCards, rowCards } from '../terminal/RepairScreen'
@@ -37,10 +38,19 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   // While a game is on, a repaired system is only its name and OK: what each
   // gave would not fit, and the phones have it.
   const systems = finale.screen === 'game' ? restore?.systems?.map((r) => ({ ...r, gives: null })) : restore?.systems
+  // A player's hold, over a system's page or the machine.
+  const bar = finale.hold && <HoldBar key={finale.hold.at} {...finale.hold} />
   // Over everything else, for as long as it plays.
   if (repair) return <RepairTv key={repair.key} repair={repair.repair} preview={preview} done={() => done(repair.key)} />
   // Alone on the screen: nothing over it, not even the no-signal mark.
-  if (finale.screen === 'picture') return <PictureTv picture={finale.picture} preview={preview} />
+  if (finale.screen === 'picture') {
+    return (
+      <>
+        <PictureTv picture={finale.picture} preview={preview} />
+        {bar}
+      </>
+    )
+  }
   if (finale.screen === 'test' && !(testing && beat && told)) {
     if (finale.phase === 'playing' || finale.phase === 'noresponse' || (finale.phase === 'running' && finale.lit)) {
       return (
@@ -88,6 +98,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
             {restore && <RestoreBar percent={restore.percent} band={restore.band} />}
           </div>
           {offline && <p role="status" className="tv-machine-lost">No signal: showing the last picture</p>}
+          {bar}
         </main>
       )
     }
@@ -125,6 +136,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
             {restore && <RestoreBar percent={restore.percent} band={restore.band} />}
           </div>
           {offline && <p role="status" className="tv-machine-lost">No signal: showing the last picture</p>}
+          {bar}
         </main>
       )
     }
@@ -176,6 +188,7 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
       )}
       <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
       {stage !== 4 && <div className="tv-scanlines" aria-hidden="true" />}
+      {bar}
     </main>
   )
 }

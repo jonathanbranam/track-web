@@ -1,3 +1,4 @@
+import type { TvHold } from '../../utils/xmasTvHold'
 import type Database from 'better-sqlite3'
 import type { PictureChoice } from '../../utils/xmasPictures'
 import type { TestRun } from '../../utils/xmasTestMode'
@@ -90,6 +91,25 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
       .run({ cuts: JSON.stringify(cuts) })
   }
 
+  // Who has the TV's switch (xmasTvHold), kept with the picture choice.
+  tvHold(): TvHold | null {
+    const json = this.db.prepare("SELECT json_extract(data, '$.finaleHold') FROM xmas_settings WHERE id = 1").pluck().get() as string | null | undefined
+    return json ? (JSON.parse(json) as TvHold) : null
+  }
+
+  setTvHold(hold: TvHold | null): void {
+    if (!hold) {
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHold') WHERE id = 1").run()
+      return
+    }
+    this.db
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleHold', json(@hold)))
+         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.finaleHold', json(@hold))`
+      )
+      .run({ hold: JSON.stringify(hold) })
+  }
+
   testRun(): TestRun | null {
     const json = this.db.prepare("SELECT json_extract(data, '$.finaleTest') FROM xmas_settings WHERE id = 1").pluck().get() as string | null | undefined
     return json ? (JSON.parse(json) as TestRun) : null
@@ -100,6 +120,8 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
       this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleTest') WHERE id = 1").run()
       return
     }
+    // A test takes the TV from whoever held it.
+    this.setTvHold(null)
     this.db
       .prepare(
         `INSERT INTO xmas_settings (id, data) VALUES (1, json_object('finaleTest', json(@run)))
@@ -112,6 +134,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
   choosePicture(choice: PictureChoice | null): void {
     if (!choice) {
       this.setTestRun(null)
+      this.setTvHold(null)
       this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleShown') WHERE id = 1").run()
       return
     }
@@ -282,7 +305,7 @@ export class SqliteXmasFinaleRepository implements IXmasFinaleRepository {
 
   clearRuns(): void {
     this.db.transaction(() => {
-      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown', '$.finaleTest', '$.finaleCut', '$.finaleMarked', '$.finaleRestored') WHERE id = 1").run()
+      this.db.prepare("UPDATE xmas_settings SET data = json_remove(data, '$.finaleHigh', '$.finaleShown', '$.finaleTest', '$.finaleCut', '$.finaleMarked', '$.finaleRestored', '$.finaleHold') WHERE id = 1").run()
       this.db.prepare('DELETE FROM xmas_finale_runs').run()
       this.db.prepare('UPDATE xmas_finale SET current_game_id = NULL, board = 0').run()
     })()

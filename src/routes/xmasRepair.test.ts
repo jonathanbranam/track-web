@@ -211,7 +211,8 @@ describe("the finale's repair animations", () => {
     await start(id)
     await answer('star:pie')
     later(2000)
-    await answer('bell:cake')
+    // A phone's answer is not taken during a repair; the Remote's mark queues one.
+    await send('POST', `${GAMES}/${id}/mark`, { puzzle: 'bell' })
     // Oldest first: the TV plays them in this order.
     expect(tv().repairs.map((r: any) => r.symbol)).toEqual(['star', 'bell'])
     expect((await show({ gameId: id, symbol: 'candle' })).status).toBe(200)
@@ -262,7 +263,8 @@ describe("the finale's repair animations", () => {
     }
     later(SELF_TEST_MS + 120_000)
     expect(tv()).toMatchObject({ screen: 'picture', picture: { symbol: 'test-mode' } })
-    expect((await listed()).pictures.some((p: any) => p.shown)).toBe(false)
+    // The pattern is the solved self-test's own page.
+    expect((await listed()).pictures.filter((p: any) => p.shown).map((p: any) => p.symbol)).toEqual(['stocking'])
     // "The machine" takes it down.
     expect((await show({ off: true })).status).toBe(200)
     expect(tv().screen).toBe('game')
