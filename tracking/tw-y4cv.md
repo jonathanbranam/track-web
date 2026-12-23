@@ -2,11 +2,14 @@
 id = "tw-y4cv"
 title = "Xmas finale: the players' phone page shows one system at a time, with one selector"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T21:14:52.724Z"
-updated_at = "2026-12-23T21:28:22.846024Z"
+updated_at = "2026-12-23T21:29:22.820937Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:y4cv",
+]
 ticket = "y4cv"
 +++
 
