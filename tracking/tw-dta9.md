@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "pending"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T13:53:39.754362Z"
+updated_at = "2026-12-23T13:54:16.468367Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 +++
@@ -108,3 +108,6 @@ Nkiz2Rm0SOwMMHric8/vKdiE6EltqKjwhrCplxHSVszi1W9g25Vpp8opFDjAB23lszOpv2PU3yzqLxnN
 
 ### note · external:advisor/finale@vesta · 2026-12-23T13:53:39.754Z
 submitted by external:advisor/finale@vesta
+
+### note · external:advisor/finale@vesta · 2026-12-23T13:54:16.468Z
+From the human via advisor finale (notes), 12/23 8:53 AM ET: "yes, your sketch is VERY VERY good. I really like it! That is the idea I had in my head, you captured it perfectly!" So the look is approved: build the screen to match the sketch (positions, colors, lines). Small fixes to it are welcome, such as COIN and TEST being too close together.
