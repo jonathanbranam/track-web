@@ -2,9 +2,9 @@
 id = "tw-jm9q"
 title = "Finale: the TV stays on the pinball machine, and players pick what it shows"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-23T14:59:39.233Z"
-updated_at = "2026-12-23T15:00:09.135627Z"
+updated_at = "2026-12-23T15:00:12.608499Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "jm9q"
@@ -40,3 +40,17 @@ Ask advisor finale before a preview restart: the human is about to play there.
 
 ### note · external:advisor/finale@vesta · 2026-12-23T14:59:39.234Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-23T15:00:10.995Z
+readied by external:orchestrator
+
+### note · external:orchestrator · 2026-12-23T15:00:12.608Z
+Orchestrator, for the build:
+
+- Due 1:00 PM today; aim for a reviewed sha by about 11:30 AM. Branch from dev (1e410714 plus ticket files). One worker, in a worktree, checks light.
+- It lands with tw-ukdb in one reload, so end with one branch and one sha that holds both.
+- `shownPicture` (`src/utils/xmasPictures.ts`) loses its lone-puzzle rule and the 20-second hold. Take out what only served them (`MACHINE_HOLD_MS`, `stepBegan` / `finaleBegan`) and their tests; a leftover `finaleBegan` key in saved settings must be harmless.
+- A puzzle step that is not the machine (a puzzle without a system): keep its behavior as it is today, and say on this thread what you did.
+- Test: POWER alone at the start stays on the machine; a pick stays until a solve; after a solve, its animation and its story, the machine is back; a pick made during an animation, story or self-test does not cut it off; the test pattern stays until another view is picked; a system that is not open is refused by the server too, not only hidden.
+- Screenshots of the phone at 390 px with two systems open, and of the Remote, in screenshots/tw-jm9q/.
+- Nothing lands on dev and no preview restart until I say so.

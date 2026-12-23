@@ -855,3 +855,4 @@
 {"actor":"agent:manager-45","at":"2026-12-23T14:59:24.305425Z","from":"planned","task":"tw-dta9","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-12-23T14:59:29.395153Z","from":"pending","task":"tw-ukdb","to":"open"}
 {"actor":"human","at":"2026-12-23T14:59:39.233Z","from":"","task":"tw-jm9q","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-23T15:00:10.995461Z","from":"pending","task":"tw-jm9q","to":"open"}
