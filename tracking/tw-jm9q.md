@@ -2,11 +2,14 @@
 id = "tw-jm9q"
 title = "Finale: the TV stays on the pinball machine, and players pick what it shows"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T14:59:39.233Z"
-updated_at = "2026-12-23T15:06:15.834337Z"
+updated_at = "2026-12-23T15:07:35.839412Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:jm9q-picker",
+]
 ticket = "jm9q"
 +++
 
