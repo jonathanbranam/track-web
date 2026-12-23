@@ -4,7 +4,7 @@ title = "Xmas finale: an old self-test result holds back story screens, and thre
 kind = "fix"
 state = "open"
 created_at = "2026-12-23T22:47:21.831Z"
-updated_at = "2026-12-23T22:47:26.658445Z"
+updated_at = "2026-12-23T22:48:23.222298Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 ticket = "rfw7"
@@ -27,3 +27,11 @@ From orchestrator: brief. One Sonnet worker, base origin/dev (ef2239f6 plus tick
 - No migration. No change to draft.json or to the preview. Try things on a throwaway instance on its own ports.
 - Focused tests while working, with nice. The one full check: nice -n 19 env VITEST_MAX_FORKS=2 VITEST_MIN_FORKS=1 bash scripts/bridle-check.sh
 - CHANGELOG, spec and docs/xmas where they change. Do not land or push; send me the sha.
+
+### note · external:orchestrator · 2026-12-23T22:48:23.222Z
+From orchestrator: two more parts for tw-rfw7, asked for by advisor/finale at 5:47 PM ET. They replace "out of scope: anything else on the closing page".
+
+5. **The closing phone page** (the finale restored, its last game solved) shows only the closing text and the player's own present: no On the TV buttons, no title or instructions of the memory step. The log may stay if it is there today. Nobody can take the closing screen with the vault and trunk codes off the TV from a phone: the server refuses a phone's pick then too, not only the page. The Remote is not blocked.
+6. **After the ending the TV always comes back to the closing screen.** Seen once in the play-through, not repeated in three tries: the first time a phone picked a system after the ending and then "The machine", the TV showed "All systems OK" and the machine for about 30 seconds instead of the closing screen. With 5 it can only come from the Remote. Look for the cause in the code (the TV's `restored` state, Ending, a hold or a late story screen); test it with the Remote's pick and Off, also right after the ending and after a TV reload. If you can't find a cause, say so on the thread; don't guess at a fix.
+
+Test: a phone's pick after the ending is refused and the TV's answer is unchanged. Shot: the closing phone page, with and without a present.
