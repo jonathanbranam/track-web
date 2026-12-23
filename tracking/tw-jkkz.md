@@ -2,11 +2,14 @@
 id = "tw-jkkz"
 title = """Xmas: solving a puzzle shows its present at once, with an "I've opened it" button"""
 kind = "fix"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T17:47:14.537992Z"
+updated_at = "2026-12-23T17:48:27.228479Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:jkkz-solved",
+]
 ticket = "jkkz"
 +++
 
