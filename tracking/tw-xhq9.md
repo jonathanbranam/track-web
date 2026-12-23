@@ -4,7 +4,7 @@ title = "Xmas finale: settled texts into draft.json, and pictures that can be re
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-23T22:48:41.181Z"
-updated_at = "2026-12-23T23:04:54.750293Z"
+updated_at = "2026-12-23T23:05:03.561009Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -95,3 +95,6 @@ integrated: ba8a9ae4 (branch bridle/xhq9)
 
 ### note · external:orchestrator · 2026-12-23T23:04:54.750Z
 ticket file moved to docs/tickets/resolved/finale-settled-texts-xhq9.md
+
+### note · external:orchestrator · 2026-12-23T23:05:03.561Z
+cleanup: removed agent xhq9, branch bridle/xhq9
