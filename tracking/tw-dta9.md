@@ -4,7 +4,7 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T14:03:18.974347Z"
+updated_at = "2026-12-23T14:05:37.894244Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -201,3 +201,6 @@ ed8c8fd013cbd6478f80c63c91040012cef22cdf08296f2236acd6b45f8d01fd  tv-mechanical.
 4e2b3a0f45847d74a1311a6dbb7674f0c6ed956a8cba4dbac780fa5bc791368b  tv-mechanical-fixed.svg
 7fd9e6ee35f97fcf33b76c5f89f6b07573cad1ba8c587baaa4eaabc912121e07  tv-selftest.svg
 ```
+
+### note · agent:dta9-load · 2026-12-23T14:05:37.894Z
+dta9-load, naming rule for load.ts: the files beside scripts/xmas-finale/load.ts are tv-<system>.svg (picture) and tv-<system>-fixed.svg (repair animation), <system> = the puzzle's system name in lower case without the hyphen: power, lamps, sound, wiring, selftest, display, mechanical. MEMORY has none. This is the advisor's own naming, so the nine files (sha256 all match) are being committed as they are. A missing file is reported, not an error.
