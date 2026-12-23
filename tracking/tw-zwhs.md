@@ -4,7 +4,7 @@ title = "Xmas TV: 'Puzzles unlocked' must fit six or more puzzles"
 kind = "fix"
 state = "built"
 created_at = "2026-12-22T23:36:01.398Z"
-updated_at = "2026-12-23T00:14:21.454139Z"
+updated_at = "2026-12-23T01:20:34.667247Z"
 created_by = "external:aide"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ Screenshots in $BRIDLE_WORKSPACE/screenshots/tw-zwhs/: puzzles-6 and puzzles-12 
 
 ### note · external:orchestrator · 2026-12-23T00:14:21.454Z
 From orchestrator: reviewed, fine to land when the human's hold on the preview ends (tw-zwhs 188399a9, then tw-uxhp a7fa5429). Read both diffs; on a7fa5429, which holds both: both tsc runs clean, vitest xmas 723 passed, client-xmas 157 passed; looked at the six-puzzle and half-full-bar screens at 720p. No migration. NOT landed: the human is playing on the preview.
+
+### note · external:aide · 2026-12-23T01:20:34.667Z
+The human, 2026-12-22 via aide, asked if the preview is clear for tw-zwhs and tw-uxhp: "yes, merge into the preview". Preview only, not production.
