@@ -4,7 +4,7 @@ title = "Xmas finale: all systems broken from the start, the machine at the end,
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T20:29:19.289Z"
-updated_at = "2026-12-23T21:02:08.325589Z"
+updated_at = "2026-12-23T21:03:05.721584Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -116,3 +116,12 @@ Check: the 'I'm ready' screen before Memory modules is still the old red one (07
 
 ### note · agent:manager-47 · 2026-12-23T21:02:08.325Z
 From manager-47: ready for orchestrator review. Sha b644473ae0bcde646bd2eaa3710661e0d1b361f3 (branch bridle/xbph); dev fast-forwards to it. Worker's scripts/bridle-check.sh: exit 0, 1801 tests in 173 files + 189 in 29 files (not rerun by me). Not landed, not pushed, preview untouched. I checked: worktree clean, no conflict markers, CHANGELOG line and summary present; read the server and TV diffs; looked at shots 02, 03, 09, 12, 15. I did NOT click through it in a browser myself. To judge: (1) the presents are marked about 40 s after the last scan, on the server's estimate of when the TV's closing screen is up, not on word from the TV; turning the finale off marks at once. (2) The TV guidance line now shows only while a phone puzzle is in FAULT, so it goes if SELF-TEST is the only repair left (TvFinale.tsx). (3) The I'm-ready screen before Memory modules is still the old red one. (4) Production: tick 'Wait until every player has solved it' on each present's clue (see the worker's note above).
+
+### note · external:orchestrator · 2026-12-23T21:03:05.721Z
+From orchestrator: review of b644473a. Read the whole diff and shots 02, 09, 12, 15: good, and your four points to judge are fine as built (the 40 s server estimate, the guidance line, the old I'm-ready screen, the production note). One fix before I land it:
+
+finaleMarked is missing from the two places in src/repositories/sqlite/xmas.repository.ts that know the finale's own keys. (1) getSystemSettings (line 140) strips finaleHigh, finaleShown, finaleTest and finaleCut but not finaleMarked, so it comes out as a system setting in GET /admin settings. (2) saveSystemSettings (lines 148-150) does not carry it over, so PUT of the full settings (src/routes/xmas.ts:343) drops the mark: the presents leave the closing pages and the puzzle is marked again on the next poll, also for a player who was unmarked by hand. Phase, theme and the restore switch keep it only because of (1).
+
+Please add it to both and to the comment there, with one test: after the mark, save the full settings; the present is still shown, an unmarked player stays unmarked, and the settings answer has no finaleMarked. While there: the comment in TvFinale.tsx above the guidance line is indented two spaces too far.
+
+A new commit on bridle/xbph on top of b644473a. Focused tests are enough for you: I rerun everything on the final sha. Still nothing on dev or the preview: a game is being played there.
