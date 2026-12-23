@@ -4,7 +4,7 @@ title = "Xmas: a typed box code registers a present that has no tag"
 kind = "feature"
 state = "built"
 created_at = "2026-12-23T17:52:23.900Z"
-updated_at = "2026-12-23T18:08:39.147899Z"
+updated_at = "2026-12-23T18:09:27.706614Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
@@ -92,3 +92,6 @@ Screenshots in screenshots/tw-zrfr/, each -390 and -1280 (throwaway 3188/6188, s
 - no-setting-home: Kim has no code box.
 - no-setting-box-url: Kim opening /box/<id> directly gets "Nothing has that code".
 - view-as-typed: admin as Sam typed a third box ID; the page shows, DB has no scan for it.
+
+### note · external:aide · 2026-12-23T18:09:27.706Z
+Production go. The aide asked "Can I push just the puzzle 5 and 6 fix (commit 3f954400) to production now, and ask you about the typed codes once they're reviewed?"; the human, 2026-12-23 afternoon ET: "No I want the types box's too". Both go together as b68b5509, once the review of tw-zrfr passes.

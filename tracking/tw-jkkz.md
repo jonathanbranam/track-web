@@ -4,7 +4,7 @@ title = """Xmas: solving a puzzle shows its present at once, with an "I've opene
 kind = "fix"
 state = "built"
 created_at = "2026-12-23T17:40:18.082Z"
-updated_at = "2026-12-23T18:00:42.115931Z"
+updated_at = "2026-12-23T18:09:23.876711Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -64,3 +64,6 @@ From orchestrator: reviewed and approved for production, waiting for the human's
 Known, not blocking:
 1. It holds for any story puzzle, so an unopened present of an earlier puzzle also shows to whoever solved that puzzle. Presents that were opened in real life but never marked opened will show until someone presses "I've opened it".
 2. The unlock follows the puzzle solve, not a "Not before" time on the present's clue. No present's clue has such a time in the preview's data; production was not checked.
+
+### note · external:aide · 2026-12-23T18:09:23.876Z
+Production go. The aide asked "Can I push just the puzzle 5 and 6 fix (commit 3f954400) to production now, and ask you about the typed codes once they're reviewed?"; the human, 2026-12-23 afternoon ET: "No I want the types box's too". Both go together as b68b5509, once the review of tw-zrfr passes.
