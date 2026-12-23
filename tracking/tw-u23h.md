@@ -2,9 +2,9 @@
 id = "tw-u23h"
 title = "Xmas finale: the repair machine on the TV is a map, broken or fixed, with no clues"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-23T19:20:34.053Z"
-updated_at = "2026-12-23T19:24:33.579253Z"
+updated_at = "2026-12-23T19:27:07.927504Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "u23h"
