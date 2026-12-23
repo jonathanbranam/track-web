@@ -4,10 +4,13 @@ title = "Finale TV: the pinball machine as the repair screen, a page for every s
 kind = "feature"
 state = "pending"
 created_at = "2026-12-23T13:53:39.753Z"
-updated_at = "2026-12-23T13:54:16.468367Z"
+updated_at = "2026-12-23T13:55:29.239727Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "dta9"
 +++
+
+docs/tickets/open/finale-pinball-dta9.md
 
 submitted by external:advisor/finale@vesta
 
