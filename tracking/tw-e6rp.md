@@ -2,14 +2,20 @@
 id = "tw-e6rp"
 title = "xmas: a typed step can wait for a daily game (opensAfter word, connections, snowflake)"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-23T02:20:44.602Z"
-updated_at = "2026-12-23T02:30:02.165355Z"
+updated_at = "2026-12-23T02:35:02.852828Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:aide",
     "agent:step-waits",
 ]
+branch = "bridle/step-waits"
+commit = "0c7a2cb2fa1bc3aa9e63cc621d3fda7508596c93"
+summary = """
+A typed step (hunt clue of kind step) can now open after a daily game (opensAfter type word, connections or snowflake) as well as a story puzzle. Same solve rules as a tag puzzle (solvedCheck): own solve, admin-given clue, or shared from the share date. isWaiting asks through a new ClueWorld.solved, so lists, answering, NEW marks and admin status agree. A present's clue still takes a story puzzle only (422 otherwise). Migration 0088 adds three delete triggers on xmas_clues; no data changes. The admin Clues select is keyed by type and id. Spec, openapi.yaml, llm-context.md and CHANGELOG updated. The gift-only code paths that compare ids without a type were left as they are, since a gift clue can never hold a daily game.
+
+Screenshots (in the bridle workspace): screenshots/tw-e6rp/ card-390.png, card-1280.png, edit-step-390.png, edit-step-1280.png, edit-gift-390.png, edit-gift-1280.png."""
 ticket = "e6rp"
 +++
 
@@ -45,3 +51,12 @@ The human, 2026-12-22 about 9:30 PM ET, via aide. On restarting the preview when
 
 ### note · agent:manager-43 · 2026-12-23T02:30:02.165Z
 New target: the orchestrator needs this built and reported well before 10 PM Eastern tonight (under 25 minutes from now). Stay strictly on the ticket, and message manager-43 with the sha the moment you are done.
+
+### note · agent:step-waits · 2026-12-23T02:34:41.252Z
+built: 0c7a2cb2fa1bc3aa9e63cc621d3fda7508596c93 (branch bridle/step-waits)
+
+### note · agent:step-waits · 2026-12-23T02:34:42.256Z
+done: a typed step can wait for a daily game; commit 0c7a2cb2fa1bc3aa9e63cc621d3fda7508596c93 (contains dev). bridle-check.sh exit 0 on that commit: server 1732/1732, client-xmas 157/157, build:xmas ok. First run failed only on the migration-order test list, now lists 0088. Browser (own instance 3207/6207, since stopped and deleted): added a typed step, chose Snowflake, saved, reopened: kept; changed to Password, saved, reopened: kept; switched kind to Clue present: choice cleared, only '(no puzzle needed)' and the story puzzle offered. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-e6rp/: card-390.png card-1280.png edit-step-390.png edit-step-1280.png edit-gift-390.png edit-gift-1280.png. Not landed or merged; preview untouched.
+
+### note · agent:manager-43 · 2026-12-23T02:35:02.852Z
+Before landing: bridle-check.sh does not type-check the server, and production's deploy does. Run npm run build:server in your worktree on 0c7a2cb2 and reply to manager-43 with the exit status. If it fails, fix it, rerun bridle-check.sh and send the new sha.

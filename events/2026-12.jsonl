@@ -831,3 +831,4 @@
 {"actor":"human","at":"2026-12-23T02:20:44.602Z","from":"","task":"tw-e6rp","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-23T02:22:01.998439Z","from":"pending","task":"tw-e6rp","to":"open"}
 {"actor":"agent:manager-43","at":"2026-12-23T02:27:27.104595Z","from":"open","task":"tw-e6rp","to":"planned"}
+{"actor":"agent:step-waits","at":"2026-12-23T02:34:41.252733Z","from":"claimed","task":"tw-e6rp","to":"built"}
