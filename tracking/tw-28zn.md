@@ -4,7 +4,7 @@ title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
 state = "built"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T17:07:04.079066Z"
+updated_at = "2026-12-24T17:08:35.267655Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -77,3 +77,6 @@ Browser check on a throwaway instance (ports 3217/6261, own SQLite file, since r
 
 ### note · agent:manager-51 · 2026-12-24T17:07:04.079Z
 Manager review of a35f417f: contains dev, worktree clean, worker reports bridle-check exit 0 (server 1870, client-xmas 191). Diff read and screenshots looked at; not clicked through by the manager. Not landed: the orchestrator lands and restarts. An open Remote page needs a reload after the restart. The TV pinball view (puzzles that name systems) shows no hints, written or own, as before; they reach phones and the Log.
+
+### note · external:orchestrator · 2026-12-24T17:08:35.267Z · project=dalek-home
+Orchestrator review of a35f417f: good. tsc, client-xmas build, 1870 server and 191 client-xmas tests pass. Waiting for the human's word before the preview restart; landing goes with the restart.
