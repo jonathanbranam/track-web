@@ -16,6 +16,8 @@ export interface OrderData {
   elf: string
   /** Rudy's line as the last light came on. */
   line?: string
+  /** TV only: what Rudy says of this wrong scan, instead of laughing. */
+  laugh?: string
   /** 'MEMORY' draws the machine's modules on the TV. */
   system?: string
 }
@@ -59,7 +61,7 @@ export function OrderTv({ data, solved }: TvProps) {
         d.last && <p className={wrong ? 'tv-doing' : 'tv-tally'} role="status">{lastLine(d)}</p>
       )}
       {/* Keyed by the try, so he laughs again each time. */}
-      {wrong && <p key={d.tries} className="tv-laugh">RUDY: Ha! Ha! Ha!</p>}
+      {wrong && <p key={d.tries} className="tv-laugh">RUDY: {d.laugh ?? 'Ha! Ha! Ha!'}</p>}
       <p>{d.right} of {d.total} - try {d.tries}</p>
     </div>
   )
@@ -74,7 +76,7 @@ export function MemoryWords({ data: d, solved }: { data: OrderData; solved: bool
       {d.line && !solved && <p className="tv-machine-say" role="status">RUDY: {d.line}</p>}
       {solved && <p className="tv-machine-say" role="status">{d.elf}: {DONE}</p>}
       {/* Keyed by the try, so he laughs again each time. */}
-      {wrong && <p key={d.tries} className="tv-machine-say tv-laugh">RUDY: Ha! Ha! Ha!</p>}
+      {wrong && <p key={d.tries} className="tv-machine-say tv-laugh">RUDY: {d.laugh ?? 'Ha! Ha! Ha!'}</p>}
       <p className="tv-machine-count" role="status">
         {!solved && d.last && `${lastLine(d)} - `}
         {d.right} of {d.total} - try {d.tries}

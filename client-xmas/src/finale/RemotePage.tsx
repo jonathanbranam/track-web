@@ -447,6 +447,7 @@ export default function RemotePage() {
                 {view.scan.right} of {view.scan.total} done, try {view.scan.tries}
                 {currentRunning && view.scan.next && `. Next: ${view.scan.next}`}
               </p>
+              {view.scan.decoys.length > 0 && <p className="text-sm text-gray-300">Wrong modules: {view.scan.decoys.join(', ')}</p>}
               {currentRunning && (
                 <button
                   type="button"

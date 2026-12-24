@@ -15,8 +15,10 @@ preview or a throwaway instance only. The human alone loads production, with
 - The text is in `scripts/xmas-finale/draft.json`. Edit it and run again: the
   same five games are updated, found by title. Changing a message's title adds a
   new game and leaves the old one.
-- It adds six clue tags for the memory modules the first time and keeps them.
-  It prints their addresses.
+- It adds eight clue tags for the memory modules the first time and keeps them:
+  six to scan and two wrong ones (MANNERS and HUMOR). It prints their addresses,
+  each with its module. Over a finale loaded with six it keeps those six (NOSE's
+  is now SCORE's) and adds two.
 - It adds each puzzle's picture and repair animation, and the test pattern, only
   where there is none, on any server. Without `--replace`
   ([below](#replace-what-is-there)) it never replaces one. They are the files
@@ -104,23 +106,25 @@ name.
 1. Back up production: Admin app (`admin.branam.us`) > Backups > run a timestamped
    backup.
 2. Write the memory tags **first**: on `xmas.branam.us`, Admin > Write tags >
-   Clue tags. Take six tags that say "Not in a puzzle yet", one for each
+   Clue tags. Take eight tags that say "Not in a puzzle yet", one for each
    module: tap Copy, write the NFC tag, tap Written, and note which address
-   is on which module (TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE).
+   is on which module (TEMPER, LOGIC, VOICE, MEMORY, EYE, SCORE, and the two
+   wrong ones, MANNERS and HUMOR).
    The page hands out any unwritten clue tag, also one that already belongs to a
    tag puzzle: don't use that one (the script refuses it). So do the dry run
    **before the modules are glued or wrapped**. Once the finale is loaded, the
-   page never hands out these six again.
+   page never hands out these eight again.
 3. Set the login, without putting the password in your shell history:
 
        read -r "EMAIL?Admin email: "
        read -rs "PASSWORD?Password: "; echo
        export EMAIL PASSWORD
 
-4. Dry run. The six tags are the last part of each address (`/c/<tag>`), in the
-   order TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE, separated by commas:
+4. Dry run. The eight tags are the last part of each address (`/c/<tag>`), in the
+   order TEMPER, LOGIC, VOICE, MEMORY, EYE, SCORE, MANNERS, HUMOR, separated by
+   commas:
 
-       TAGS=aaaa,bbbb,cccc,dddd,eeee,ffff
+       TAGS=aaaa,bbbb,cccc,dddd,eeee,ffff,gggg,hhhh
        npx tsx scripts/xmas-finale/load.ts --production --api https://xmas.branam.us --tags $TAGS
 
    It should say it would add five games, eight pictures and six repair
@@ -150,8 +154,8 @@ Delete only those titled "Rudy is in charge now", "Message from ELF", "Repair th
 GIFTNET", "Rudy bargains" and "Memory modules". Their pictures go with them. A
 running game can't be deleted: press "Start everything over" on the Remote first.
 
-What stays behind: the six clue tags (in no puzzle, and marked written, so Write
-tags does not hand them out; use the same six to load again), the addresses on
+What stays behind: the eight clue tags (in no puzzle, and marked written, so Write
+tags does not hand them out; use the same eight to load again), the addresses on
 the NFC tags, and your login sessions. The switches were never touched.
 
 ## Play it
@@ -191,10 +195,12 @@ Solving POWER or LAMPS plays its 20-second repair animation on the TV, then the
 story screen; the Remote's "Skip the animation" cuts it short. It plays again
 after "Start everything over". Reloading the TV does not replay it.
 
-Then the memory modules, in this order: TEMPER, LOGIC, VOICE, MEMORY, EYE, NOSE.
+Then the memory modules, in this order: TEMPER, LOGIC, VOICE, MEMORY, EYE, SCORE.
+MANNERS and HUMOR are wrong ones.
 Without printed parts, open the address the script printed for each on a
 logged-in player's phone, in that order (or use the Remote's "Mark the next item
-done"). A wrong one starts the order over. The last one restores the system and
+done"). A scan out of
+order, or of a wrong one, starts the order over. The last one restores the system and
 shows the closing message.
 
 ## Play it again

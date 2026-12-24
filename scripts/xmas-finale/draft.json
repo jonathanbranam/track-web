@@ -132,16 +132,16 @@
   "Put the modules down. Please. I can be good. I'll give back the socks. All of the socks. -RUDY"
  ],
  "memory": {
-  "about": "Rudy's mind runs on six memory modules. They come out last, when every other system is repaired.",
-  "early": "This is one of Rudy's memory modules. Hold on to it: ELF will say when to scan it.",
-  "text": "Six memory modules, one for each of you. The manual says which comes out first. Scan them in that order. If you slip, just start again. -ELF",
+  "about": "Rudy's mind runs on memory modules. They come out last, when every other system is repaired.",
+  "early": "WARNING! REMOVAL BLOCKED. Removing memory modules before every other system is restored may let RUDY loose on the internet. Keep this module safe until then.",
+  "text": "Only Rudy's mind is left. My notes on the modules should tell you what comes out, and when. Scan them in that order. If you slip, just start again. -ELF",
   "order": [
    "TEMPER",
    "LOGIC",
    "VOICE",
    "MEMORY",
    "EYE",
-   "NOSE"
+   "SCORE"
   ],
   "fade": [
    "TEMPER out: \"HOW DARE YOU. How... oh. I don't mind, actually.\"",
@@ -149,8 +149,18 @@
    "VOICE out: \"i can only whisper now\"",
    "MEMORY out: \"Who are you? You seem nice.\"",
    "EYE out: \"It's dark. Is it Christmas yet?\"",
-   "NOSE out: \"...glow...\""
+   "SCORE out: \"Score... zero... zero... good game.\""
+  ],
+  "decoys": [
+   {
+    "label": "MANNERS",
+    "rudy": "That one was never plugged in. Can you tell?"
+   },
+   {
+    "label": "HUMOR",
+    "rudy": "Knock knock. Who's there? Not that one."
+   }
   ]
  },
- "closing": "It's over. The GIFTNET is yours again, and so are the presents. Rudy's last secrets:\nRUDY'S VAULT: 812\nTHE TRUNK: UP, UP, LEFT, RIGHT, DOWN\nMerry Christmas, family. Go get them. -ELF"
+ "closing": "It's over. The GIFTNET is yours again, and so are the presents. Rudy's last secrets:\nRUDY'S VAULT: 937\nTHE TRUNK: UP, UP, LEFT, RIGHT, DOWN\nMerry Christmas, family. Go get them. -ELF"
 }

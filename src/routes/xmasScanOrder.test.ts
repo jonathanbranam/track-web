@@ -176,7 +176,7 @@ describe('scan in order', () => {
   it('is marked, started over and finished from the Remote', async () => {
     const game = await create(clue, ornament, present)
     await start(game.id)
-    expect((await json('GET', ADMIN)).scan).toEqual({ right: 0, total: 3, tries: 1, next: 'LABEL0' })
+    expect((await json('GET', ADMIN)).scan).toEqual({ right: 0, total: 3, tries: 1, next: 'LABEL0', decoys: [] })
     const mark = (right: number) => send('POST', `${GAMES}/${game.id}/mark`, { right })
     await mark(0)
     await mark(0)
@@ -204,5 +204,76 @@ describe('scan in order', () => {
       for (const secret of [present, clue, ornament, 'LABEL', 'SECRETNOTE']) expect(text).not.toContain(secret)
     }
     expect(Object.keys((tv as any).data).sort()).toEqual(['elf', 'last', 'right', 'text', 'total', 'tries'])
+  })
+
+  describe('wrong ones', () => {
+    /** Two right ones, and the ornament and `other` as wrong ones, only the first with a line. */
+    const decoyed = async () =>
+      (await json('POST', GAMES, {
+        kind: 'scan-order',
+        title: 'In order',
+        settings: { ...items(present, clue), decoys: [{ tag: ornament, label: 'BADONE', rudy: 'SPECIAL LINE' }, { tag: other, label: 'BADTWO' }] },
+      })).game
+    const onTv = () => (tvFinale(repo) as any).data
+    const phone = () => json('GET', '/api/xmas/play', undefined, sam)
+
+    it('puts the lights out and counts the try, with his line on the TV only', async () => {
+      const game = await decoyed()
+      await start(game.id)
+      await scan(present)
+      const answer = await scan(ornament, kit)
+      expect(answer).toMatchObject({ counted: true, result: 'wrong' })
+      expect(onTv()).toMatchObject({ total: 2, right: 0, tries: 2, laugh: 'SPECIAL LINE' })
+      expect(await state()).toMatchObject({ total: 2, right: 0, tries: 2, last: { name: 'Kit', result: 'wrong' } })
+      expect(JSON.stringify([answer, await phone()])).not.toContain('SPECIAL')
+      // Without a line, it is any wrong scan; so is one of the right ones.
+      await scan(other)
+      expect(onTv()).toMatchObject({ tries: 3 })
+      expect(onTv()).not.toHaveProperty('laugh')
+      await scan(ornament)
+      await scan(clue)
+      expect(onTv()).not.toHaveProperty('laugh')
+    })
+
+    it('is solved without them, after which they answer as the others do', async () => {
+      const game = await decoyed()
+      await start(game.id)
+      await scan(present)
+      expect(await scan(clue)).toMatchObject({ result: 'right', game: { solved: true } })
+      expect(await scan(ornament)).toEqual(await scan(clue))
+      expect(onTv()).toMatchObject({ total: 2, right: 2 })
+    })
+
+    it('says nothing of them to the TV or a phone', async () => {
+      const game = await decoyed()
+      await start(game.id)
+      const bodies = [await scan(present), await phone(), tvFinale(repo), await scan(other), await phone(), tvFinale(repo)]
+      const text = JSON.stringify(bodies)
+      for (const secret of [ornament, other, 'BADONE', 'BADTWO', 'SPECIAL', 'decoy']) expect(text).not.toContain(secret)
+    })
+
+    it('shows the admin their labels', async () => {
+      const game = await decoyed()
+      await start(game.id)
+      expect((await json('GET', ADMIN)).scan).toEqual({ right: 0, total: 2, tries: 1, next: 'LABEL0', decoys: ['BADONE', 'BADTWO'] })
+      // Saving other things of the game keeps them.
+      await send('POST', `${GAMES}/${game.id}/restart`)
+      await send('POST', `${ADMIN}/reset`)
+      await send('PUT', `${GAMES}/${game.id}`, { text: 'New words' })
+      expect((await json('GET', `${GAMES}/${game.id}`)).game.settings.decoys).toHaveLength(2)
+    })
+
+    it('takes only known tags, each used once in the game, and never offers them as blank', async () => {
+      const post = (decoys: { tag: string; label: string }[]) => send('POST', GAMES, { kind: 'scan-order', title: 'x', settings: { ...items(present, clue), decoys } })
+      for (const tags of [['nope'], [clue], [ornament, ornament]]) {
+        expect((await post(tags.map((tag) => ({ tag, label: 'x' })))).status).toBe(422)
+      }
+      expect((await post([{ tag: ornament, label: 'x' }])).status).toBe(201)
+      expect(repo.getTag(ornament)).toMatchObject({ game: true })
+      expect(repo.nextUnwrittenTag()).toBe(other)
+      expect(repo.finale.usesTag(ornament)).toBe(true)
+      repo.deleteBlankTags()
+      expect(repo.getTag(ornament)).not.toBeNull()
+    })
   })
 })

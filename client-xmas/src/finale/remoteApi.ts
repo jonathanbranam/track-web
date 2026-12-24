@@ -45,7 +45,7 @@ export interface RemoteView {
   /** The game on the screen is getting ready: who is still missing. */
   ready: null | { waiting: string[] }
   /** A scan-in-order game on the screen; `next` is the admin's label. */
-  scan: null | { right: number; total: number; tries: number; next: string | null }
+  scan: null | { right: number; total: number; tries: number; next: string | null; decoys: string[] }
   /** A first-scan game on the screen. `number` is 0 before the first round. */
   first: null | {
     number: number

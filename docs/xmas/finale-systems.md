@@ -29,6 +29,11 @@ Any other kind (here `scan-order`) takes the same `system`, with `gives`:
 
     { "items": [ ... ], "system": "MEMORY", "gives": "..." }
 
+A `scan-order` game may also list wrong modules in `decoys`
+(`{ "tag", "label", "rudy"? }`): scanning one during the step starts the order
+over, with `rudy` as what Rudy says on the TV. They are not counted, and the
+family is never told of them. The Remote shows their labels.
+
 - `system`: up to 30 characters. Shown from the start, so no spoilers in a name.
 - `gives`: shown once repaired.
 - `waitsFor`: symbols in the same step. Not open (no clue, answer, scan or hint)

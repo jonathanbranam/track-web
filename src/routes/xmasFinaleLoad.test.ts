@@ -67,7 +67,7 @@ describe('load', () => {
     app = new Hono<AppEnv>()
     app.use('/api/xmas/*', createAuthMiddleware(tokens, sessions))
     app.route('/api/xmas', createXmasRouter(repo, sessions, tokens))
-    tags = Array.from({ length: 6 }, () => repo.createClueTag())
+    tags = Array.from({ length: 8 }, () => repo.createClueTag())
     writes = []
     lines = []
   })
@@ -101,7 +101,7 @@ describe('load', () => {
     const first = games()
     expect(first).toHaveLength(5)
     const [puzzle, memory] = [first[2], first[4]]
-    expect((memory.settings.items as { tag: string }[]).map((i) => i.tag)).toEqual(tags)
+    expect([...(memory.settings.items as { tag: string }[]), ...(memory.settings.decoys as { tag: string }[])].map((i) => i.tag)).toEqual(tags)
     expect((puzzle.settings.testMode as { text: string }).text).toBe('TEST PATTERN')
     expect(puzzle.settings.pictures).toMatchObject({ star: { width: 100 }, bell: { width: 90 }, holly: { width: 100 }, 'test-mode': { width: 80 } })
 
@@ -111,7 +111,7 @@ describe('load', () => {
     expect(games().map((g) => g.id)).toEqual(first.map((g) => g.id))
     expect(games()[2].settings.pictures).toEqual(puzzle.settings.pictures)
     expect(writes.filter((w) => w.includes('picture') || w.includes('clue-tags'))).toEqual([])
-    expect(repo.tags.listTags()).toHaveLength(6)
+    expect(repo.tags.listTags()).toHaveLength(8)
     expect(lines).toContain('\nSwitches as they were: finale off, restore off.')
   })
 
@@ -149,6 +149,8 @@ describe('load', () => {
     expect(memory.text).toBe(draft.memory.text)
     expect(memory.settings).toMatchObject({ about: draft.memory.about, early: draft.memory.early, closing: draft.closing })
     expect((memory.settings.items as { label: string; rudy: string }[]).map((i) => [i.label, i.rudy])).toEqual(draft.memory.order.map((label: string, i: number) => [label, draft.memory.fade[i]]))
+    expect(draft.memory.order).toEqual(['TEMPER', 'LOGIC', 'VOICE', 'MEMORY', 'EYE', 'SCORE'])
+    expect((memory.settings.decoys as { label: string; rudy: string }[]).map(({ label, rudy }) => ({ label, rudy }))).toEqual(draft.memory.decoys)
     expectFiles(puzzle.settings.pictures as Stored, PICTURES)
     expectFiles(puzzle.settings.repairs as Stored, REPAIRS)
   })
@@ -220,6 +222,31 @@ describe('load', () => {
     })
   })
 
+  it('over the six there were, keeps their tags, gives the sixth to SCORE and makes two more', async () => {
+    const draft = JSON.parse(readFileSync(join(ART, 'draft.json'), 'utf8'))
+    const path = join(dir, 'six.json')
+    const { decoys: _, ...memory } = draft.memory
+    writeFileSync(path, JSON.stringify({ ...draft, memory: { ...memory, order: [...memory.order.slice(0, 5), 'NOSE'] } }))
+    await run('--content', path)
+    const settings = () => games()[4].settings as unknown as { items: { tag: string; label: string }[]; decoys?: { tag: string; label: string }[] }
+    const before = settings().items.map((i) => i.tag)
+    expect(settings().decoys).toBeUndefined()
+
+    lines = []
+    await run('--replace')
+    expect(settings().items.map((i) => i.tag)).toEqual(before)
+    expect(settings().items[5].label).toBe('SCORE')
+    const made = settings().decoys!.map((d) => d.tag)
+    expect(new Set([...before, ...made]).size).toBe(8)
+    expect(lines).toContain(`  6. SCORE: /c/${before[5]}`)
+    expect(lines).toContain(`  7. MANNERS (WRONG): /c/${made[0]}`)
+    expect(lines).toContain(`  8. HUMOR (WRONG): /c/${made[1]}`)
+
+    writes = []
+    await run('--replace')
+    expect(writes).toEqual([])
+  })
+
   it('keeps the story puzzle set by hand on the last game', async () => {
     await run()
     const memory = games()[4]
@@ -262,7 +289,7 @@ describe('load', () => {
     await expect(production('--write', ...pictures)).rejects.toThrow(/needs --tags/)
     await expect(production(...written, [...tags.slice(1), 'zzzz'].join(), ...pictures)).rejects.toThrow(/no clue tag zzzz/)
     await expect(production(...written, [...tags.slice(1), tags[1]].join(), ...pictures)).rejects.toThrow(/twice/)
-    await expect(production(...written, tags.slice(1).join(), ...pictures)).rejects.toThrow(/takes 6/)
+    await expect(production(...written, tags.slice(1).join(), ...pictures)).rejects.toThrow(/takes 8/)
     const res = await app.request('/api/xmas/admin/tag-puzzles', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: cookie },
@@ -277,7 +304,7 @@ describe('load', () => {
   it('without --production makes its own tags', async () => {
     await run()
     expect(games()).toHaveLength(5)
-    expect(repo.tags.listTags()).toHaveLength(12)
+    expect(repo.tags.listTags()).toHaveLength(16)
     expect(lines).toContain('picture added: test-mode (width 100)')
   })
 })

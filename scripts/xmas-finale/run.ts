@@ -22,7 +22,7 @@ interface Draft {
   /** Rudy's lines after NO RESPONSE. */
   mocks?: string[]
   beforeMemory: [title: string, text: string]
-  memory: { text: string; order: string[]; fade?: string[]; about?: string; early?: string }
+  memory: { text: string; order: string[]; fade?: string[]; decoys?: { label: string; rudy?: string }[]; about?: string; early?: string }
   closing: string
 }
 
@@ -34,7 +34,7 @@ interface Game {
   text: string
   restoreSystem: boolean
   counts: boolean
-  settings: { items?: { tag: string }[]; marksPuzzle?: number } & Record<string, unknown>
+  settings: { items?: { tag: string }[]; decoys?: { tag: string }[]; marksPuzzle?: number } & Record<string, unknown>
   pictures: Record<string, StoredPicture>
   repairs?: Record<string, StoredPicture>
 }
@@ -145,7 +145,9 @@ export async function load(
   }))
   const testPattern = { name: 'tv-pattern.svg', file: pictureFor('test', 'tv-pattern.svg') }
 
-  const modules = draft.memory.order
+  // Those to scan, in order, then the wrong ones: --tags follows this list.
+  const { order, decoys = [] } = draft.memory
+  const modules = [...order, ...decoys.map((d) => d.label)]
   const given = values.tags?.split(',').map((t) => t.trim().toLowerCase())
   if (production && !given) throw new Error(`--production needs --tags: the written clue tags of ${modules.join(', ')}, in that order`)
   if (given && (given.length !== modules.length || given.some((t) => !t))) {
@@ -227,7 +229,8 @@ export async function load(
 
   const animations = art.map((a) => ({ key: a.key, ...a.repair, ...compare(repairs?.repairs?.[a.key], a.repair.file) }))
 
-  const tags = given ?? (find('scan-order', MEMORY_TITLE)?.settings.items ?? []).map((i) => i.tag)
+  const saved = find('scan-order', MEMORY_TITLE)?.settings
+  const tags = given ?? [...(saved?.items ?? []), ...(saved?.decoys ?? [])].map((i) => i.tag)
   const newTags = Math.max(0, modules.length - tags.length)
 
   const selfTest = draft.puzzles.find((p) => p.system === SELF_TEST)!
@@ -236,7 +239,8 @@ export async function load(
     if (kind === 'message') return {}
     if (kind === 'scan-order') {
       return {
-        items: modules.map((label, i) => ({ tag: items[i], label, rudy: draft.memory.fade?.[i] })),
+        items: order.map((label, i) => ({ tag: items[i], label, rudy: draft.memory.fade?.[i] })),
+        ...(decoys.length && { decoys: decoys.map((d, i) => ({ tag: items[order.length + i], ...d })) }),
         system: 'MEMORY',
         about: draft.memory.about,
         early: draft.memory.early,
@@ -322,7 +326,10 @@ export async function load(
   }
 
   log('\nMemory module tags, in the order to scan them:')
-  modules.forEach((label, i) => log(`  ${i + 1}. ${label}: ${tags[i] ? `/c/${tags[i]}` : '(a new tag)'}`))
+  modules.forEach((label, i) => {
+    if (i === order.length) log('Wrong modules, never to be scanned:')
+    log(`  ${i + 1}. ${label}${i < order.length ? '' : ' (WRONG)'}: ${tags[i] ? `/c/${tags[i]}` : '(a new tag)'}`)
+  })
 
   const after = await switches()
   const onOff = (on: boolean) => (on ? 'on' : 'off')

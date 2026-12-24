@@ -108,12 +108,28 @@ const scanOrder = (knownTag: (publicId: string) => boolean) =>
         .min(2, 'needs at least 2 items')
         .max(50)
         .refine((all) => new Set(all.map((i) => i.tag)).size === all.length, 'a tag can be listed only once'),
+      // Wrong ones: scanning one is a wrong scan. `rudy` is then what he says.
+      decoys: z
+        .array(
+          z
+            .object({ tag: tagOf(knownTag), label: z.string().trim().min(1).max(100), rudy: z.string().trim().max(500).optional() })
+            .strict()
+        )
+        .max(10)
+        .optional(),
       // For a memory step (xmasMemory): what a phone says of it before it is
       // repaired, and what a module scanned before its step is told.
       about: z.string().trim().max(300).optional(),
       early: z.string().trim().max(300).optional(),
     })
     .strict()
+    .superRefine(({ items, decoys }, ctx) => {
+      const tags = new Set(items.map((i) => i.tag))
+      decoys?.forEach(({ tag }, i) => {
+        if (tags.has(tag)) ctx.addIssue({ code: 'custom', path: ['decoys', i, 'tag'], message: 'a tag can be listed only once' })
+        tags.add(tag)
+      })
+    })
 
 const firstScan = (knownTag: (publicId: string) => boolean) =>
   z

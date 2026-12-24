@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Xmas finale (tw-xdz6): the memory step also has two wrong modules (MANNERS, HUMOR; the `decoys` setting), a wrong scan like any other with Rudy's own line on the TV, and no sign of them to the TV or phones otherwise; SCORE replaces NOSE, with new memory texts and vault code; `scripts/xmas-finale/load.ts` takes eight tags.
 - Xmas finale (tw-xhq9): Rudy's first message and SELF-TEST's order, clue and hints are the settled ones; `scripts/xmas-finale/load.ts --replace` also replaces changed pictures and repair animations, refusing once any finale game was played. No migration.
 
 - Xmas finale (tw-vjvj): after the playthrough. SOUND's answer is STILL ALIVE and its wave and speakers move; repaired systems send a green dot round their box into the machine; WIRING's gates close, break and close again; a wrong self-test gets a line from Rudy and a solved one's page is the test pattern; MEMORY has a TV page and its modules say what they are when scanned early; a solved step starts the next one by itself; the TV never shows 100% over a FAULT, and Start everything over turns off a restore the finale turned on. No migration.

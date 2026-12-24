@@ -316,9 +316,9 @@ export function countScan(xmasRepo: IXmasRepository, publicId: string, userId: n
 function earlyModule(xmasRepo: IXmasRepository, publicId: string): string | undefined {
   if (xmasRepo.getTag(publicId)?.retired) return
   for (const game of xmasRepo.finale.listGames()) {
-    const { items, early } = game.settings as { items?: { tag: string }[]; early?: string }
+    const { items = [], decoys = [], early } = game.settings as { items?: { tag: string }[]; decoys?: { tag: string }[]; early?: string }
     const before = !game.run || (game.run.status === 'running' && gettingReady(game))
-    if (early && before && isMemoryGame(game) && items?.some((i) => i.tag === publicId)) return early
+    if (early && before && isMemoryGame(game) && [...items, ...decoys].some((i) => i.tag === publicId)) return early
   }
 }
 

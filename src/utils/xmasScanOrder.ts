@@ -13,27 +13,32 @@ export interface ScanItem {
 export const MARKED = 'marked:'
 
 const itemsOf = (ctx: PlayContext) => (ctx.game.settings as unknown as { items: ScanItem[] }).items
+/** The wrong ones: scanning one is a wrong scan, and they are in no count. */
+export const decoysOf = (ctx: PlayContext) => (ctx.game.settings as unknown as { decoys?: ScanItem[] }).decoys ?? []
 
 export function orderState(ctx: PlayContext) {
   const items = itemsOf(ctx)
   let right = 0
   let wrong = 0
-  let last: { userId: number | null; result: 'right' | 'wrong' } | null = null
+  let last: { userId: number | null; result: 'right' | 'wrong'; tag: string } | null = null
   /** When each item's light first came on, in the items' order: what has been heard. */
   const lit: string[] = []
   for (const { userId, value, at } of [...ctx.all].sort((a, b) => a.step - b.step)) {
     const marked = value.startsWith(MARKED)
-    const ok = (marked ? value.slice(MARKED.length) : value) === items[right]?.tag
+    const tag = marked ? value.slice(MARKED.length) : value
+    const ok = tag === items[right]?.tag
     right = ok ? right + 1 : 0
     if (!ok) wrong++
     if (right > lit.length) lit.push(at)
-    last = { userId: marked ? null : userId, result: ok ? 'right' : 'wrong' }
+    last = { userId: marked ? null : userId, result: ok ? 'right' : 'wrong', tag }
   }
   /** His line for the light that came on last, if the last scan was right. */
   const line = (last?.result === 'right' && items[right - 1]?.rudy) || null
   // Finished from the Remote, every light is green however far they got.
   if (ctx.game.run?.status === 'solved') right = items.length
-  return { items, right, tries: wrong + 1, last, line, lit }
+  /** His line for the last scan, if it was of a wrong one that has a line. */
+  const laugh = (last?.result === 'wrong' && decoysOf(ctx).find((d) => d.tag === last!.tag)?.rudy) || null
+  return { items, right, tries: wrong + 1, last, line, laugh, lit }
 }
 
 function view(ctx: PlayContext) {
@@ -51,13 +56,19 @@ function view(ctx: PlayContext) {
   }
 }
 
+// Phones show none of his reaction to a wrong scan, so only the TV is sent it.
+function tv(ctx: PlayContext) {
+  const { laugh } = orderState(ctx)
+  return { ...view(ctx), ...(laugh && { laugh }) }
+}
+
 export const scanOrderKind: FinaleKind = {
-  tv: view,
+  tv,
   player: view,
   scans: {
     scan(ctx, publicId) {
       const { items, right } = orderState(ctx)
-      if (!items.some((i) => i.tag === publicId)) return null
+      if (![...items, ...decoysOf(ctx)].some((i) => i.tag === publicId)) return null
       // The one just accepted, again: two people at once, or a phone reloading.
       if (items[right - 1]?.tag === publicId) return { result: 'repeat' }
       return { result: items[right]?.tag === publicId ? 'right' : 'wrong', record: publicId }

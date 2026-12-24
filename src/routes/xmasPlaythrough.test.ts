@@ -76,7 +76,7 @@ describe("the finale's playthrough fixes", () => {
   const MOCKS = ['MOCK ONE', 'MOCK TWO']
 
   // A puzzle step (a typed puzzle and the self-test), a message, and the memory step.
-  const finale = async (extra: { rudy?: string } = {}) => {
+  const finale = async (extra: { rudy?: string } = {}, decoys: string[] = []) => {
     const tags = [repo.createClueTag(), repo.createClueTag()]
     const puzzles = [
       { symbol: 'star', answers: ['STILL ALIVE'], system: 'SOUND', ...extra },
@@ -85,7 +85,7 @@ describe("the finale's playthrough fixes", () => {
     const room = await create('puzzle', 'Room', { puzzles, testMode: { sequence: SEQUENCE, solves: 'stocking', mocks: MOCKS } })
     const bargains = await create('message', 'Rudy bargains', {})
     const items = tags.map((tag, i) => ({ tag, label: `M${i}` }))
-    const memory = await create('scan-order', 'Memory modules', { items, system: 'MEMORY', about: 'ABOUT', early: 'EARLY' }, { restoreSystem: true })
+    const memory = await create('scan-order', 'Memory modules', { items, system: 'MEMORY', about: 'ABOUT', early: 'EARLY', ...(decoys.length && { decoys: decoys.map((tag) => ({ tag, label: 'BADONE', rudy: 'SPECIAL LINE' })) }) }, { restoreSystem: true })
     expect((await upload(`${room}/puzzles/stocking/picture`, 'service')).status).toBe(200)
     expect((await upload(`${room}/test-mode/picture`, 'pattern')).status).toBe(200)
     return { room, bargains, memory, tags }
@@ -233,6 +233,23 @@ describe("the finale's playthrough fixes", () => {
     // Once the step has begun the module counts.
     await start(memory)
     expect((await scan(tags[0])).counted).toBe(true)
+  })
+
+  it('answers a wrong module scanned before the memory step as it does a right one', async () => {
+    const decoy = repo.createClueTag()
+    const { room, memory, tags } = await finale({}, [decoy])
+    const scan = (publicId: string) => json('POST', '/api/xmas/play/scan', { publicId }, sam)
+    await send('PUT', ADMIN, { on: true })
+    await start(room)
+    const right = await scan(tags[0])
+    expect(right).toEqual({ counted: false, say: 'EARLY' })
+    expect(await scan(decoy)).toEqual(right)
+    expect(repo.finale.listActions(memory)).toEqual([])
+    const seen = JSON.stringify([tv(), await player()])
+    for (const secret of [decoy, 'BADONE', 'SPECIAL', 'decoy']) expect(seen).not.toContain(secret)
+    // Getting ready, too.
+    await send('POST', `${GAMES}/${memory}/start`)
+    expect(await scan(decoy)).toEqual(right)
   })
 
   it("mocks a wrong self-test with a line that the TV and the log share, never twice in a row", async () => {

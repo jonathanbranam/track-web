@@ -1702,6 +1702,16 @@ SHALL NOT scan again. All lights lit SHALL solve the game. While the game is not
 running its tags behave as otherwise, and a tag only a game uses SHALL say there
 is nothing there right now.
 
+A game MAY also hold wrong ones, up to 10, each a tag with a label only the admin
+sees and optionally a line from Rudy, under the same tag rules, each tag used
+once in the game. While the game is running, scanning one is a wrong scan like
+any other; if it has a line, the TV SHALL show that line as Rudy's reaction in
+place of his laugh, and phones, which show no reaction of his, are not sent it.
+A wrong one is never needed to solve the game and is in no count or light. Before
+a MEMORY step it SHALL be told what an item is told, and once the game is solved
+it answers as an item does. The TV and phones SHALL be sent nothing that says
+wrong ones exist or which they are. The Remote SHALL show the admin their labels.
+
 The TV and phones SHALL be sent only the title and start text, the number of
 items, the number right, the number of the try, and who scanned last and whether
 it was right, and the name of the system it restores if it has one: never the
@@ -1722,6 +1732,14 @@ or finish it.
 #### Scenario: Wrong item
 - **WHEN** an item is opened out of order
 - **THEN** every light goes out and Rudy laughs on the TV
+
+#### Scenario: Wrong module
+- **WHEN** a wrong one that has a line is opened while the game runs
+- **THEN** every light goes out, the try is counted and the TV shows Rudy's line
+
+#### Scenario: Wrong module before the step
+- **WHEN** a wrong one is opened before the memory step
+- **THEN** the phone is told exactly what it is told for a right one
 
 #### Scenario: Two at once
 - **WHEN** the item just accepted is opened again

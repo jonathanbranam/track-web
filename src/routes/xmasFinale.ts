@@ -35,7 +35,7 @@ import {
   type Picture,
 } from '../utils/xmasPictures'
 import { TEST_PICTURE, startTest, testGame, testModeOf, testRun, type TestPlay } from '../utils/xmasTestMode'
-import { MARKED, orderState } from '../utils/xmasScanOrder'
+import { MARKED, decoysOf, orderState } from '../utils/xmasScanOrder'
 import { EXCUSED, EXCUSED_STEP, MARKED_DONE, limitOf, togetherDone, togetherState } from '../utils/xmasScanTogether'
 import { MEMORY_PICTURE, isMemoryGame } from '../utils/xmasMemory'
 import { describeIssues, parseGameSettings, subjectCounts } from '../utils/xmasGameKinds'
@@ -297,8 +297,9 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
   const scan = () => {
     const game = begun()
     if (game?.kind !== 'scan-order') return null
-    const { items, right, tries } = orderState(playContext(xmasRepo, game))
-    return { right, total: items.length, tries, next: items[right]?.label ?? null }
+    const ctx = playContext(xmasRepo, game)
+    const { items, right, tries } = orderState(ctx)
+    return { right, total: items.length, tries, next: items[right]?.label ?? null, decoys: decoysOf(ctx).map((d) => d.label) }
   }
 
   // For a scan-together game on the screen: each player, and the clock.
