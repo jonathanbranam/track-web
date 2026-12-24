@@ -4,9 +4,6 @@ import TakeoverScene from '../takeover/TakeoverScene'
 import { stageTurned } from '../takeover/logic'
 import { useTheme } from '../theme'
 import type { TvScreen } from '../finale/api'
-import SoundButton from '../finale/SoundButton'
-import { forget, see } from '../finale/sound'
-import '../finale/finale.css'
 import { getBoard, type Board as BoardData } from './api'
 import Board from './Board'
 import PairScreen from './PairScreen'
@@ -83,12 +80,6 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
     }
   }, [theme])
   useWakeLock()
-  // The finale's screens are sounded by TvFinale; these are the ones outside it.
-  useEffect(() => {
-    if (preview || !data || (data.finale && data.finale.screen !== 'board')) return
-    see(() => (data.finale ? { key: 'board', sound: 'chime' } : { key: 'off', sound: null }))
-  })
-  useEffect(() => forget, [])
   // Reloads by itself, but never under a finale game or the takeover scene.
   const update = useUpdate({
     enabled: true,
@@ -102,7 +93,6 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
   return (
     <>
       {screen()}
-      {!preview && data?.finale && <SoundButton />}
       {bar}
     </>
   )

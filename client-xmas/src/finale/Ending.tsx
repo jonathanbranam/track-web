@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { TvRestore } from './api'
 import RepairScreen, { rowCards } from '../terminal/RepairScreen'
 import RestoreBar from './RestoreBar'
 import { useFit } from './RoundViews'
 import Systems from './Systems'
 import { signed } from './signed'
-import { play as sound } from './sound'
 import './finale.css'
 import './restore.css'
 
@@ -30,13 +29,6 @@ export default function Ending({ restore, systemName, play, done }: { restore: T
     return () => clearTimeout(timer)
   }, [scene])
   const name = SCENES[scene]
-  // The first scene sounds as the ending arrives (cue.ts); the dark one not at all.
-  const heard = useRef(scene)
-  useEffect(() => {
-    if (heard.current === scene) return
-    heard.current = scene
-    if (name !== 'dark') sound(name === 'back' ? 'happy' : 'chime')
-  }, [scene])
   if (name === 'machine' && machine) {
     return (
       <main className="tv-machine">
