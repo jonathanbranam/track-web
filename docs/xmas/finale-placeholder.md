@@ -178,8 +178,8 @@ the NFC tags, and your login sessions. The switches were never touched.
 | SOUND | candle | `STILL ALIVE` |
 | WIRING | tree | `5264` |
 | SELF-TEST | stocking | Service panel: right flipper, left flipper, start, coin, right flipper, then Run test |
-| DISPLAY | snowflake | `SEEN` (show SELF-TEST on the TV to see the pattern) |
-| MECHANICAL | holly | `257` |
+| DISPLAY | snowflake | `STAR` (show SELF-TEST on the TV to see the pattern) |
+| MECHANICAL | holly | `592` |
 
 The screens name a puzzle by its system and show its symbol beside it.
 

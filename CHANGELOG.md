@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Xmas finale (tw-hngf): DISPLAY's answer is STAR (was SEEN) with its new clue and hints, MECHANICAL's answer is 592 (was 257) with its new clue and hints, and `scripts/xmas-finale/tv-pattern.svg` is the new test pattern picture. Preview only; the box ID STAR waits for production. No migration.
 - Xmas finale (tw-xdz6): the memory step also has two wrong modules (MANNERS, HUMOR; the `decoys` setting), a wrong scan like any other with Rudy's own line on the TV, and no sign of them to the TV or phones otherwise; SCORE replaces NOSE, with new memory texts and vault code; `scripts/xmas-finale/load.ts` takes eight tags.
 - Xmas finale (tw-xhq9): Rudy's first message and SELF-TEST's order, clue and hints are the settled ones; `scripts/xmas-finale/load.ts --replace` also replaces changed pictures and repair animations, refusing once any finale game was played. No migration.
 

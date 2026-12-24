@@ -58,31 +58,31 @@
   {
    "symbol": "holly",
    "system": "MECHANICAL",
-   "clue": "Tighten the screws on the service plate, in order. Use a pen, not a wrench.",
+   "clue": "The flippers are loose! Tighten the service plates.",
    "gives": "The flippers move! That number should open something big...",
    "hints": [
-    "Draw a line from screw to screw in the order on the card.",
-    "Each group of screws draws one number.",
-    "The first number is a 2."
+    "Marge and Dale each checked half of the screws. You need both logs.",
+    "The manual can't show the plates' colors, but each plate has a number. Which page turns colors into numbers?",
+    "On each plate, draw a line from screw to screw, loosest to tightest. The first plate draws a 5."
    ],
    "rudy": "Let's talk. You keep half. HALF! That's generous.",
    "answers": [
-    "257"
+    "592"
    ]
   },
   {
    "symbol": "snowflake",
    "system": "DISPLAY",
-   "clue": "Look at the self-test's pattern through the viewfinder from envelope 4.",
+   "clue": "There's one word Rudy doesn't want you to see.",
    "gives": "Now I see what he sees. Have you seen that word anywhere?",
    "hints": [
-    "Fit the card's edge to the orange frame, then put a white + in each round hole.",
-    "Move closer or farther until all four line up. One person holds it, another reads.",
-    "The first letter is S."
+    "The two cards with slots belong together. Lay one on the other and look at the pattern through both. Their edge fits the orange frame.",
+    "Read the top two letters, then the bottom two. Then turn one card over and look again: there are four words.",
+    "The words are FISH, DUST, SHIP and WARS. The answer is one more word, which goes in front of each of them."
    ],
    "rudy": "You weren't supposed to see that.",
    "answers": [
-    "SEEN"
+    "STAR"
    ]
   },
   {
