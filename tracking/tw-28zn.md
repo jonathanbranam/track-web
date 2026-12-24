@@ -2,9 +2,9 @@
 id = "tw-28zn"
 title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T16:51:37.599766Z"
+updated_at = "2026-12-24T16:51:45.317865Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "28zn"
@@ -52,3 +52,6 @@ Nice to have, only if it is small: the own-hint box for the scan-order step (MEM
 
 ### note · external:advisor/finale@vesta · 2026-12-24T16:50:43.198Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-24T16:51:45.317Z · project=dalek-home
+readied by external:orchestrator
