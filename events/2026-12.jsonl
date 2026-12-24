@@ -921,3 +921,4 @@
 {"actor":"agent:manager-49","at":"2026-12-24T12:41:02.777253Z","from":"open","task":"tw-5696","to":"planned"}
 {"actor":"agent:presents","at":"2026-12-24T12:48:44.414475Z","from":"claimed","task":"tw-5696","to":"built"}
 {"actor":"agent:manager-49","at":"2026-12-24T12:49:02.539976Z","from":"built","task":"tw-5696","to":"integrated"}
+{"actor":"external:orchestrator","at":"2026-12-24T12:54:12.061041Z","from":"pending","task":"tw-s9dx","to":"open"}

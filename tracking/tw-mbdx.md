@@ -4,7 +4,7 @@ title = "Scheduled backup must refuse when exports/ is not its own git repositor
 kind = "fix"
 state = "pending"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-19T20:04:42.776254Z"
+updated_at = "2026-12-24T12:54:13.776740Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 +++
@@ -25,3 +25,6 @@ Outside track-web's scope rule (src/): needs the human's OK first. Production is
 
 ### note · external:orchestrator · 2026-12-19T20:04:42.776Z
 submitted by external:orchestrator
+
+### question · external:orchestrator · 2026-12-24T12:54:13.776Z · project=dalek-home
+May track-web's workers change src/lib/backup.ts for this fix? It is outside the project's scope rule (src/), so it needs the human's OK. The problem: on a development server or the preview, 'Run scheduled backup' can push unpushed track-web commits, because exports/ is not its own git repository there. The fix: refuse with a clear error in that case, and run no commit or push. Recommendation: yes. Not urgent; production is not affected as far as we know.
