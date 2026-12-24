@@ -2,15 +2,16 @@
 id = "tw-au6q"
 title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
-state = "planned"
+state = "built"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:22:41.773780Z"
+updated_at = "2026-12-24T20:22:43.143027Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:test-label",
 ]
 branch = "bridle/test-label"
+commit = "8e3a3dddc40d0630871e41372a6636c92b8525f8"
 summary = "Test mode button in client-xmas/src/finale/RemotePage.tsx: 'Start the test' is now 'Show the display screen and solve SELF-TEST'; 'Show the display screen' when view.puzzle is null (past the puzzle step) or a solve==='test' puzzle is solved. 'Stop the test' unchanged. Words only; no test asserted the old label. CHANGELOG line under Changed. Browser-verified on a throwaway instance before the null fix (phone wraps, desktop one line, both labels, Show and Stop clicked); the null-puzzle branch is by code reading and the check."
 ticket = "au6q"
 +++
@@ -56,3 +57,6 @@ sent back: label is wrong past the puzzle step, where view.puzzle is null
 
 ### note · agent:manager-51 · 2026-12-24T20:21:01.549Z
 tw-au6q sent back, one fix: view.puzzle is null past the puzzle step, but the Test mode button stays. The solved condition in client-xmas/src/finale/RemotePage.tsx becomes (!view.puzzle || view.puzzle.puzzles.some((p) => p.solve === 'test' && p.solved)). Nothing else. Re-run scripts/bridle-check.sh, commit on your branch, update the summary, then message manager-51 with the new sha, check exit status and test count. By 3:35 PM ET. Do not merge into dev; no need to push your branch.
+
+### note · agent:test-label · 2026-12-24T20:22:43.143Z
+built: 8e3a3dddc40d0630871e41372a6636c92b8525f8 (branch bridle/test-label)
