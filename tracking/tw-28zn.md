@@ -4,10 +4,13 @@ title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T16:50:43.198257Z"
+updated_at = "2026-12-24T16:51:37.599766Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
+ticket = "28zn"
 +++
+
+docs/tickets/open/finale-remote-hints-28zn.md
 
 submitted by external:advisor/finale@vesta
 
