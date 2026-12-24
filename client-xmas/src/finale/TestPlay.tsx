@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import Machine, { LEFT_SYSTEMS, RIGHT_SYSTEMS, type MachineState, type System } from '../terminal/Machine'
 import type { MachineSystem, TestButton, TvFinale } from './api'
+import { play as sound } from './sound'
 import './test-play.css'
 
 export const PRESS_MS = 1_000
@@ -48,6 +49,9 @@ export default function TestPlay({ test, name }: { test: Extract<TvFinale, { scr
   }, [at, pressed.length])
   const press = pressed[at]
   const lit = test.phase === 'running'
+  useEffect(() => {
+    if (press) sound('press')
+  }, [at])
   const state = test.phase === 'running' || test.phase === 'result' ? ALL_OK : playedState(test.systems)
 
   return (

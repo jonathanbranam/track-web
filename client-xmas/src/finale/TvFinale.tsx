@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { STATUS } from '../terminal/logic'
 import type { TvRestore, TvScreen } from './api'
+import { look } from './cue'
+import { see } from './sound'
 import Ending from './Ending'
 import { OverTv, type OverData } from './GameOver'
 import { ReadyTv } from './GetReady'
@@ -37,6 +39,9 @@ export default function TvFinale({ screen, offline, preview = false }: { screen:
   const { repair, beat, done } = useShow(finale.repairs, restore?.systems, testing)
   const lastRestore = useRef(restore)
   if (restore) lastRestore.current = restore
+  useEffect(() => {
+    if (!preview) see(() => look(finale, repair?.key, beat?.id))
+  })
   // A story screen already up is finished before a test is shown.
   const told = restore ?? (testing ? lastRestore.current : undefined)
   // While a game is on, a repaired system is only its name and OK: what each
