@@ -2,9 +2,9 @@
 id = "tw-xdz6"
 title = "Finale: MEMORY gets two wrong modules, and its new texts"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-24T03:41:05.272Z"
-updated_at = "2026-12-24T03:42:12.201241Z"
+updated_at = "2026-12-24T03:47:21.538405Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 ticket = "xdz6"
