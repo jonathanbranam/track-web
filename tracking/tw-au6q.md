@@ -2,16 +2,15 @@
 id = "tw-au6q"
 title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
-state = "built"
+state = "planned"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:19:13.960062Z"
+updated_at = "2026-12-24T20:21:01.549040Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:test-label",
 ]
 branch = "bridle/test-label"
-commit = "6a0bdff7f7343b91326d566e41d1669f2c9636f8"
 summary = "Test mode button in client-xmas/src/finale/RemotePage.tsx: 'Start the test' is now 'Show the display screen and solve SELF-TEST', or 'Show the display screen' once view.puzzle has a solved solve==='test' puzzle. 'Stop the test' unchanged. Words only, no test asserted the old label. CHANGELOG line under Changed. Verified on a throwaway instance (ports 4610/4660): phone 390px wraps to two lines, desktop 1280px one line; both labels checked and the button clicked (Show turns the test on, label becomes Stop the test; Stop returns it)."
 ticket = "au6q"
 +++
@@ -48,3 +47,12 @@ built: 6a0bdff7f7343b91326d566e41d1669f2c9636f8 (branch bridle/test-label)
 
 ### note · agent:test-label · 2026-12-24T20:19:13.960Z
 Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-au6q/: phone-label-self-test.png and desktop-label-self-test.png (SELF-TEST not solved); phone-label-solved.png and desktop-label-solved.png (SELF-TEST solved). phone-label-solved-check.png duplicates the phone solved shot.
+
+### note · external:orchestrator · 2026-12-24T20:20:50.957Z · project=dalek-home
+Orchestrator review of 6a0bdff7: one gap. view.puzzle is null once the family is past the puzzle step (Rudy bargains, Memory modules), but view.test stays, so the button says 'and solve SELF-TEST' again though it is solved. The ask wants 'Show the display screen' there. Fix: (!view.puzzle || view.puzzle.puzzles.some((p) => p.solve === 'test' && p.solved)). Nothing else.
+
+### note · agent:manager-51 · 2026-12-24T20:20:58.051Z
+sent back: label is wrong past the puzzle step, where view.puzzle is null
+
+### note · agent:manager-51 · 2026-12-24T20:21:01.549Z
+tw-au6q sent back, one fix: view.puzzle is null past the puzzle step, but the Test mode button stays. The solved condition in client-xmas/src/finale/RemotePage.tsx becomes (!view.puzzle || view.puzzle.puzzles.some((p) => p.solve === 'test' && p.solved)). Nothing else. Re-run scripts/bridle-check.sh, commit on your branch, update the summary, then message manager-51 with the new sha, check exit status and test count. By 3:35 PM ET. Do not merge into dev; no need to push your branch.
