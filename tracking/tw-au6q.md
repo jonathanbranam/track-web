@@ -2,16 +2,16 @@
 id = "tw-au6q"
 title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
-state = "built"
+state = "integrated"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:22:43.143027Z"
+updated_at = "2026-12-24T20:24:36.636843Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:test-label",
 ]
 branch = "bridle/test-label"
-commit = "8e3a3dddc40d0630871e41372a6636c92b8525f8"
+commit = "8e3a3ddd"
 summary = "Test mode button in client-xmas/src/finale/RemotePage.tsx: 'Start the test' is now 'Show the display screen and solve SELF-TEST'; 'Show the display screen' when view.puzzle is null (past the puzzle step) or a solve==='test' puzzle is solved. 'Stop the test' unchanged. Words only; no test asserted the old label. CHANGELOG line under Changed. Browser-verified on a throwaway instance before the null fix (phone wraps, desktop one line, both labels, Show and Stop clicked); the null-puzzle branch is by code reading and the check."
 ticket = "au6q"
 +++
@@ -60,3 +60,12 @@ tw-au6q sent back, one fix: view.puzzle is null past the puzzle step, but the Te
 
 ### note · agent:test-label · 2026-12-24T20:22:43.143Z
 built: 8e3a3dddc40d0630871e41372a6636c92b8525f8 (branch bridle/test-label)
+
+### note · agent:manager-51 · 2026-12-24T20:24:21.551Z
+integrated: 8e3a3ddd (branch bridle/test-label)
+
+### note · agent:manager-51 · 2026-12-24T20:24:21.788Z
+ticket file moved to docs/tickets/resolved/remote-test-label-au6q.md
+
+### note · agent:manager-51 · 2026-12-24T20:24:36.636Z
+cleanup: removed agent test-label, origin branch bridle/test-label, branch bridle/test-label
