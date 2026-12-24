@@ -2,9 +2,9 @@
 id = "tw-s9dx"
 title = "bridle-check does not type-check, so a broken production build lands green"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-22T18:25:27.309Z"
-updated_at = "2026-12-24T12:54:12.061041Z"
+updated_at = "2026-12-24T13:10:08.497976Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 ticket = "s9dx"
