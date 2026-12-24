@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Xmas finale (tw-5696): `scripts/xmas-finale/presents.ts` sets up the presents at the end from a file kept out of the repo (a story puzzle, a gift clue with its owner's text for each, `marksPuzzle` on "Memory modules"); a dry run unless `--write`. No server or client change.
+
 ### Changed
 
 - Xmas finale (tw-hngf): DISPLAY's answer is STAR (was SEEN) with its new clue and hints, MECHANICAL's answer is 592 (was 257) with its new clue and hints, and `scripts/xmas-finale/tv-pattern.svg` is the new test pattern picture. Preview only; the box ID STAR waits for production. No migration.

@@ -141,6 +141,35 @@ To change the text later, edit `draft.json` and run steps 3 to 5 again. A pictur
 already there is replaced only with `--replace`
 ([above](#replace-what-is-there)), in both steps 4 and 5.
 
+### The presents at the end
+
+After the write above, `presents.ts` sets up
+[the presents at the end](#presents-at-the-end) from a file of who gets which
+box. Keep that file out of the repo (your temp folder or home):
+
+    { "puzzle": "Finale",
+      "presents": [{ "player": "Sam", "gift": 1, "box": "ABCD", "paper": "red" }] }
+
+`player` is the name in the family list, `gift` the gift's admin id (the number
+in its `/gifts/<id>` address) and `box` its box ID. The gift's recipient must be
+the player's name; where it is something else, add `"recipient": "..."` with the
+recipient text the gift has. The clue still goes to `player`.
+
+It runs with `TOKEN` (an admin API token) or the `EMAIL` and `PASSWORD` of step
+3, from a checkout or a `git archive` of one with `npm install` done.
+
+    npx tsx scripts/xmas-finale/presents.ts --presents PATH --production --api https://xmas.branam.us
+    # read what it would add, then the same with --write
+
+It is a dry run unless `--write` is given, and prints each player's text in full
+and both switches before and after. Before the first write it refuses if "Memory
+modules" is missing, running, or solved without this puzzle set on it, if a
+player or present does not match the file, or if a story puzzle of that name is
+solved by something other than you. A box that already has another clue is left
+alone, and it says so. Running it again changes only what is not yet as the file
+says; it never deletes anything, so after changing a player's box, remove the old
+clue in Admin > Hunt > Clues.
+
 ### Undo
 
 Delete the five games by the admin API (there is no page for it). With an admin
