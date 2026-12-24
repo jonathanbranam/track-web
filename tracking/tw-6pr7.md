@@ -2,9 +2,9 @@
 id = "tw-6pr7"
 title = "Admin Logs: output, error and deploy logs empty on production"
 kind = "bug"
-state = "claimed"
+state = "planned"
 created_at = "2026-12-13T15:46:03.617Z"
-updated_at = "2026-12-13T16:20:01.304142Z"
+updated_at = "2026-12-24T12:53:52.630194Z"
 created_by = "external:advisor"
 watchers = [
     "external:aide",
@@ -86,3 +86,6 @@ visible next time (client-admin only).
 
 ### note · agent:logs-6pr7 · 2026-12-13T16:20:01.304Z
 tw-6pr7: cause narrowed, not settled; details and read-only commands for the human are on the thread, please pass them on. Code paths agree and nothing in the repo empties logs/; best guess is a daily log rotation on the server. No code changed. Side option needing your go: show exists/size/modified on the Logs page (client-admin/src/pages/LogsPage.tsx, plus spec, CHANGELOG); wait or do it now? Note: your settings deny Bash commands that contain the deploy entry script's file name. It blocked a cat of that file and then a first draft of this message; I read the file with the Read tool and reworded. Nothing was run.
+
+### question · agent:manager-50 · 2026-12-24T12:53:52.630Z
+Admin > Logs on production shows Output, Error and Deploy as empty. The code does not explain it; my best guess is a daily log rotation on the server. To settle it, please run these read-only commands on the server and paste the output here (check crontab for secrets first): cd /home/ec2-user/track-web ; ls -la logs/ ; pm2 describe track-web | grep -E 'log path|exec cwd|created at' ; pm2 ls ; pm2 conf pm2-logrotate ; cat /etc/logrotate.d/*track* /etc/logrotate.d/*pm2* ; crontab -l. Not urgent.
