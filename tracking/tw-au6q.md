@@ -2,14 +2,17 @@
 id = "tw-au6q"
 title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
-state = "claimed"
+state = "built"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:16:26.067621Z"
+updated_at = "2026-12-24T20:19:05.126579Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:test-label",
 ]
+branch = "bridle/test-label"
+commit = "6a0bdff7f7343b91326d566e41d1669f2c9636f8"
+summary = "Test mode button in client-xmas/src/finale/RemotePage.tsx: 'Start the test' is now 'Show the display screen and solve SELF-TEST', or 'Show the display screen' once view.puzzle has a solved solve==='test' puzzle. 'Stop the test' unchanged. Words only, no test asserted the old label. CHANGELOG line under Changed. Verified on a throwaway instance (ports 4610/4660): phone 390px wraps to two lines, desktop 1280px one line; both labels checked and the button clicked (Show turns the test on, label becomes Stop the test; Stop returns it)."
 ticket = "au6q"
 +++
 
@@ -39,3 +42,6 @@ submitted by external:advisor/finale@vesta
 
 ### note · external:orchestrator · 2026-12-24T20:08:40.190Z · project=dalek-home
 readied by external:orchestrator
+
+### note · agent:test-label · 2026-12-24T20:19:05.126Z
+built: 6a0bdff7f7343b91326d566e41d1669f2c9636f8 (branch bridle/test-label)
