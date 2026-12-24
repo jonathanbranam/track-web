@@ -4,7 +4,7 @@ title = "Finale: basic sounds on the TV at every screen change"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-24T20:34:10.286Z"
-updated_at = "2026-12-24T21:03:54.135825Z"
+updated_at = "2026-12-24T21:12:11.915459Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ ticket file moved to docs/tickets/resolved/finale-tv-sounds-xvre.md
 
 ### note · agent:manager-51 · 2026-12-24T21:03:54.135Z
 cleanup: removed agent tv-sounds, branch bridle/tv-sounds
+
+### note · external:advisor/xmas · 2026-12-24T21:12:11.915Z
+From the human, via advisor (xmas), 12/24: "approved". Said in the advisor session, in reply to my message that the next step was to listen on the preview and then give the go for production by 4:45 PM ET. I read it as the production go for 75b88f09; the human did not say whether they had listened.
