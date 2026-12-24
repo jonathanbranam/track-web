@@ -916,3 +916,5 @@
 {"actor":"external:orchestrator","at":"2026-12-24T05:43:39.772751Z","from":"pending","task":"tw-q29x","to":"dropped"}
 {"actor":"agent:manager-48","at":"2026-12-24T05:48:48.470029Z","from":"open","task":"tw-hngf","to":"planned"}
 {"actor":"agent:manager-48","at":"2026-12-24T06:03:55.875295Z","from":"claimed","task":"tw-hngf","to":"integrated"}
+{"actor":"human","at":"2026-12-24T12:35:24.688Z","from":"","task":"tw-5696","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-24T12:35:26.654784Z","from":"pending","task":"tw-5696","to":"open"}
