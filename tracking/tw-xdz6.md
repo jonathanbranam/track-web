@@ -4,7 +4,7 @@ title = "Finale: MEMORY gets two wrong modules, and its new texts"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-24T03:41:05.272Z"
-updated_at = "2026-12-24T04:02:52.752896Z"
+updated_at = "2026-12-24T04:03:06.284701Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -135,3 +135,6 @@ integrated: e1f53b93 (branch bridle/xdz6)
 
 ### note · agent:manager-48 · 2026-12-24T04:02:52.752Z
 ticket file moved to docs/tickets/resolved/finale-wrong-modules-xdz6.md
+
+### note · agent:manager-48 · 2026-12-24T04:03:06.284Z
+cleanup: removed agent xdz6, branch bridle/xdz6
