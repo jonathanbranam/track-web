@@ -2,9 +2,9 @@
 id = "tw-hngf"
 title = "Finale: DISPLAY's new texts, answer STAR and test pattern"
 kind = "chore"
-state = "open"
+state = "planned"
 created_at = "2026-12-24T05:15:40.254Z"
-updated_at = "2026-12-24T05:43:37.958061Z"
+updated_at = "2026-12-24T05:48:48.470029Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
