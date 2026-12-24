@@ -4,7 +4,7 @@ title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
 state = "built"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T17:06:36.894307Z"
+updated_at = "2026-12-24T17:07:04.079066Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -71,3 +71,9 @@ The human, via advisor finale (m-2196), 2026-12-24 11:53 AM ET, verbatim: "I app
 
 ### note · agent:rm-hints · 2026-12-24T17:06:36.894Z
 built: a35f417f (branch bridle/rm-hints)
+
+### note · agent:rm-hints · 2026-12-24T17:06:42.226Z
+Browser check on a throwaway instance (ports 3217/6261, own SQLite file, since removed). Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-28zn/: remote-390-before.png, remote-390-typing.png, remote-390-sent.png, remote-1280-sent.png, tv-390.png, tv-1280.png, phone-390.png, phone-1280.png, phone-log-390.png, phone-log-1280.png. The TV shots are the card view (puzzles without systems).
+
+### note · agent:manager-51 · 2026-12-24T17:07:04.079Z
+Manager review of a35f417f: contains dev, worktree clean, worker reports bridle-check exit 0 (server 1870, client-xmas 191). Diff read and screenshots looked at; not clicked through by the manager. Not landed: the orchestrator lands and restarts. An open Remote page needs a reload after the restart. The TV pinball view (puzzles that name systems) shows no hints, written or own, as before; they reach phones and the Log.
