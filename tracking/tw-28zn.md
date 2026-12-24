@@ -2,11 +2,14 @@
 id = "tw-28zn"
 title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T16:59:10.226686Z"
+updated_at = "2026-12-24T17:00:24.034878Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:advisor/finale@vesta"]
+watchers = [
+    "external:advisor/finale@vesta",
+    "agent:rm-hints",
+]
 ticket = "28zn"
 +++
 
