@@ -942,3 +942,5 @@
 {"actor":"human","at":"2026-12-24T20:34:10.286Z","from":"","task":"tw-xvre","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-24T20:34:19.106860Z","from":"pending","task":"tw-xvre","to":"open"}
 {"actor":"agent:manager-51","at":"2026-12-24T20:41:07.297062Z","from":"open","task":"tw-xvre","to":"planned"}
+{"actor":"agent:tv-sounds","at":"2026-12-24T21:03:29.242283Z","from":"claimed","task":"tw-xvre","to":"built"}
+{"actor":"agent:manager-51","at":"2026-12-24T21:03:42.555455Z","from":"built","task":"tw-xvre","to":"integrated"}
