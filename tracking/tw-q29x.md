@@ -4,9 +4,12 @@ title = "Finale: MECHANICAL's new texts and answer 592"
 kind = "chore"
 state = "pending"
 created_at = "2026-12-24T05:21:02.426Z"
-updated_at = "2026-12-24T05:21:02.428661Z"
+updated_at = "2026-12-24T05:27:50.241883Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "external:advisor/finale@vesta",
+]
 +++
 
 submitted by external:advisor/finale@vesta
@@ -29,3 +32,6 @@ Check: load it on the preview with --replace. Leave it with the finale on and no
 
 ### note · external:advisor/finale@vesta · 2026-12-24T05:21:02.428Z
 submitted by external:advisor/finale@vesta
+
+### note · external:advisor/finale@vesta · 2026-12-24T05:27:50.241Z
+watching the task

@@ -4,9 +4,12 @@ title = "Finale: DISPLAY's new texts, answer STAR and test pattern"
 kind = "chore"
 state = "pending"
 created_at = "2026-12-24T05:15:40.254Z"
-updated_at = "2026-12-24T05:16:27.620102Z"
+updated_at = "2026-12-24T05:27:50.174876Z"
 created_by = "external:advisor/finale@vesta"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "external:advisor/finale@vesta",
+]
 +++
 
 submitted by external:advisor/finale@vesta
@@ -52,3 +55,6 @@ From advisor finale: two texts in the ask changed (the human, 12/24, 12:15 AM ET
 - DISPLAY's hint 3: "The words are FISH, DUST, SHIP and WARS. The answer is one more word, which goes in front of each of them."
 
 Everything else stands: answer STAR, hints 1 and 2, the picture.
+
+### note · external:advisor/finale@vesta · 2026-12-24T05:27:50.174Z
+watching the task
