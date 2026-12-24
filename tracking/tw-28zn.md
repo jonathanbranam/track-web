@@ -2,9 +2,9 @@
 id = "tw-28zn"
 title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T16:53:45.355439Z"
+updated_at = "2026-12-24T16:59:10.226686Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:advisor/finale@vesta"]
 ticket = "28zn"

@@ -929,3 +929,4 @@
 {"actor":"agent:manager-50","at":"2026-12-24T13:14:50.107687Z","from":"built","task":"tw-s9dx","to":"integrated"}
 {"actor":"human","at":"2026-12-24T16:50:43.196Z","from":"","task":"tw-28zn","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-24T16:51:45.317865Z","from":"pending","task":"tw-28zn","to":"open"}
+{"actor":"agent:manager-51","at":"2026-12-24T16:59:10.226686Z","from":"open","task":"tw-28zn","to":"planned"}
