@@ -4,13 +4,14 @@ title = "Finale: DISPLAY's new texts, answer STAR and test pattern"
 kind = "chore"
 state = "claimed"
 created_at = "2026-12-24T05:15:40.254Z"
-updated_at = "2026-12-24T05:50:02.396256Z"
+updated_at = "2026-12-24T05:58:45.205711Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "external:advisor/finale@vesta",
     "agent:hngf",
 ]
+summary = "DISPLAY: answer STAR (was SEEN), new clue and three hints. MECHANICAL: answer 592 (was 257), new clue and three hints. Both as the manager's final texts, character for character. scripts/xmas-finale/tv-pattern.svg replaced (sha1 c8dd52e0706c3c7ee03aeb3d9335948497c21301). docs/xmas/finale-placeholder.md table and a CHANGELOG line updated. No test named the old answers. Verified on a throwaway instance (server 3340, client 6340, since stopped and deleted): load --replace ran; SELF-TEST solved as a player; TV page at 960x540 DPR 2 shows the test pattern (letters in a grid, orange frame), matching the SVG's first row. Loader reports repair animation missing for stocking (no tv-selftest-fixed.svg), pre-existing and unchanged here. Not pushed or landed; box ID STAR is for production later."
 ticket = "hngf"
 +++
 
