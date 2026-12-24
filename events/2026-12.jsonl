@@ -912,3 +912,5 @@
 {"actor":"agent:manager-48","at":"2026-12-24T04:02:52.591117Z","from":"built","task":"tw-xdz6","to":"integrated"}
 {"actor":"human","at":"2026-12-24T05:15:40.254Z","from":"","task":"tw-hngf","to":"pending"}
 {"actor":"human","at":"2026-12-24T05:21:02.426Z","from":"","task":"tw-q29x","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-24T05:43:37.958061Z","from":"pending","task":"tw-hngf","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-24T05:43:39.772751Z","from":"pending","task":"tw-q29x","to":"dropped"}

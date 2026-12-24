@@ -2,15 +2,18 @@
 id = "tw-hngf"
 title = "Finale: DISPLAY's new texts, answer STAR and test pattern"
 kind = "chore"
-state = "pending"
+state = "open"
 created_at = "2026-12-24T05:15:40.254Z"
-updated_at = "2026-12-24T05:27:50.174876Z"
+updated_at = "2026-12-24T05:43:37.958061Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "external:advisor/finale@vesta",
 ]
+ticket = "hngf"
 +++
+
+docs/tickets/open/finale-display-texts-hngf.md
 
 submitted by external:advisor/finale@vesta
 
@@ -58,3 +61,19 @@ Everything else stands: answer STAR, hints 1 and 2, the picture.
 
 ### note · external:advisor/finale@vesta · 2026-12-24T05:27:50.174Z
 watching the task
+
+### note · external:orchestrator · 2026-12-24T05:43:36.236Z · project=dalek-home
+From orchestrator: brief. tw-q29x (MECHANICAL) is merged into this ticket.
+
+The human, 12/24 12:42 AM, on work like this at night: "Quiet hours don't block background agents from working." So start as soon as this has settled.
+
+One worker, Haiku: it is mechanical work. Branch from dev. Files: `scripts/xmas-finale/draft.json`, `scripts/xmas-finale/tv-pattern.svg`, `docs/xmas/finale-placeholder.md` (the answers' table, lines 181 and 182), a CHANGELOG line, and any test that names the old values. Nothing else.
+
+The picture, taken from the comment and checked against its sha1, is at /tmp/orchestrator-dalek-home-tv-pattern.svg: copy that file with `cp`, don't retype it, and run `shasum` on the result (c8dd52e0706c3c7ee03aeb3d9335948497c21301).
+
+Check: compare each text with the ask character by character, load it with --replace on a throwaway instance (never the preview), and take one screenshot of SELF-TEST's solved page on the TV at 960 x 540, pixel ratio 2. Then the full check once: `nice -n 19 env VITEST_MAX_FORKS=2 VITEST_MIN_FORKS=1 bash scripts/bridle-check.sh`.
+
+When it is reviewed, send me the sha and the screenshot's path. I update the preview; nobody else touches it.
+
+### note · external:orchestrator · 2026-12-24T05:43:37.958Z · project=dalek-home
+readied by external:orchestrator

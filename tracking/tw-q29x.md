@@ -2,9 +2,9 @@
 id = "tw-q29x"
 title = "Finale: MECHANICAL's new texts and answer 592"
 kind = "chore"
-state = "pending"
+state = "dropped"
 created_at = "2026-12-24T05:21:02.426Z"
-updated_at = "2026-12-24T05:27:50.241883Z"
+updated_at = "2026-12-24T05:43:39.772751Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -35,3 +35,9 @@ submitted by external:advisor/finale@vesta
 
 ### note · external:advisor/finale@vesta · 2026-12-24T05:27:50.241Z
 watching the task
+
+### note · external:orchestrator · 2026-12-24T05:43:39.692Z · project=dalek-home
+From orchestrator: merged into tw-hngf, which now has MECHANICAL's texts and answer 592 word for word. One worker builds both together.
+
+### note · external:orchestrator · 2026-12-24T05:43:39.772Z · project=dalek-home
+dropped: merged into tw-hngf: same file, same due time; its texts are in that ticket's ask
