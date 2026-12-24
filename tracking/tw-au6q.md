@@ -4,14 +4,14 @@ title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
 state = "planned"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:21:01.549040Z"
+updated_at = "2026-12-24T20:22:41.773780Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:test-label",
 ]
 branch = "bridle/test-label"
-summary = "Test mode button in client-xmas/src/finale/RemotePage.tsx: 'Start the test' is now 'Show the display screen and solve SELF-TEST', or 'Show the display screen' once view.puzzle has a solved solve==='test' puzzle. 'Stop the test' unchanged. Words only, no test asserted the old label. CHANGELOG line under Changed. Verified on a throwaway instance (ports 4610/4660): phone 390px wraps to two lines, desktop 1280px one line; both labels checked and the button clicked (Show turns the test on, label becomes Stop the test; Stop returns it)."
+summary = "Test mode button in client-xmas/src/finale/RemotePage.tsx: 'Start the test' is now 'Show the display screen and solve SELF-TEST'; 'Show the display screen' when view.puzzle is null (past the puzzle step) or a solve==='test' puzzle is solved. 'Stop the test' unchanged. Words only; no test asserted the old label. CHANGELOG line under Changed. Browser-verified on a throwaway instance before the null fix (phone wraps, desktop one line, both labels, Show and Stop clicked); the null-puzzle branch is by code reading and the check."
 ticket = "au6q"
 +++
 
