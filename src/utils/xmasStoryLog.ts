@@ -5,7 +5,7 @@
 import type { XmasFinaleGame } from '../repositories/interfaces'
 import { gettingReady, type PlayContext } from './xmasFinaleKinds'
 import { picturesOf } from './xmasPictures'
-import { PUZZLE_HINT, TEST_RAN, puzzleState, solverOf, type Puzzle } from './xmasPuzzleStep'
+import { TEST_RAN, puzzleState, solverOf, type Puzzle } from './xmasPuzzleStep'
 import { orderState } from './xmasScanOrder'
 import { MOCKED, TEST_PICTURE, testModeOf } from './xmasTestMode'
 
@@ -28,7 +28,7 @@ function puzzleEntries(ctx: PlayContext): Timed[] {
   const puzzles = (game.settings as unknown as { puzzles: Puzzle[] }).puzzles
   const { text } = game
   const entries: Timed[] = text ? [{ id: `${game.id}`, kind: 'story', title: game.title, text, at: startedAt }] : []
-  for (const { puzzle, symbol, solved } of puzzleState(ctx).puzzles) {
+  for (const { puzzle, symbol, solved, sent } of puzzleState(ctx).puzzles) {
     const id = `${game.id}:${symbol}`
     const about = { symbol, ...(puzzle.system && { title: puzzle.system }) }
     const solvedAt = solverOf(game, all, puzzle)?.at
@@ -41,12 +41,9 @@ function puzzleEntries(ctx: PlayContext): Timed[] {
     if (puzzle.clue && openedAt && !dropped && !(solvedAt && solvedAt < openedAt)) {
       entries.push({ id: `${id}:clue`, kind: 'clue', ...about, text: puzzle.clue, at: openedAt })
     }
-    all
-      .filter((a) => !dropped && a.value === PUZZLE_HINT + symbol)
-      .forEach((a, i) => {
-        const hint = puzzle.hints?.[i]
-        if (hint) entries.push({ id: `${id}:hint${i}`, kind: 'hint', ...about, text: hint, at: a.at })
-      })
+    for (const hint of dropped ? [] : sent) {
+      entries.push({ id: `${id}:hint${hint.id}`, kind: 'hint', ...about, text: hint.text, at: hint.at })
+    }
     if (!solved) continue
     // Finished from the Remote, it has no action of its own.
     const at = solvedAt ?? game.run!.finishedAt!

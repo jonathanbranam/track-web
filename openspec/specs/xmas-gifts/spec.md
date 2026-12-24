@@ -1836,8 +1836,14 @@ compared ignoring case, spaces and punctuation. A wrong answer SHALL make that
 player wait (see "Waits after wrong answers", with the finale's own times), the
 count running per player across the whole puzzle step, with no other penalty,
 and the TV MAY show a short line from Rudy without the answer. A puzzle with a tag SHALL be solved by a family
-player opening its page. The admin SHALL be able to mark any puzzle solved, show
-a puzzle's next hint, and see every answer tried. A puzzle SHALL be solved once,
+player opening its page. The admin SHALL be able to mark any puzzle solved and
+see every answer tried. For each open, unsolved puzzle the Remote SHALL list all
+its hints in order, marked sent or not sent, and SHALL send any one of them, in
+any order, or a hint of the admin's own words (trimmed, 1 to 300 characters),
+also for a puzzle with no written hints. An own hint SHALL show as a written one
+does. A hint, or own words, already sent for that puzzle SHALL not be sent again.
+Players SHALL see the hints sent, in the order sent, and a sent hint SHALL stay
+once the puzzle is solved. A puzzle SHALL be solved once,
 for the whole family, naming who did it unless the admin did. The game SHALL be
 solved when every puzzle is, or when the admin finishes it.
 
@@ -1904,6 +1910,10 @@ unsolved puzzle gives.
 #### Scenario: Two at once
 - **WHEN** two players send the right answer at the same moment
 - **THEN** the puzzle is solved once, by one of them
+
+#### Scenario: A hint skipped
+- **WHEN** the Remote sends a puzzle's third hint and then one of its own words
+- **THEN** players see those two in that order and nothing of the others
 
 ### Requirement: Finale pictures
 

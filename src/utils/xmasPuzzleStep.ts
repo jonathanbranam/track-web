@@ -38,6 +38,43 @@ const SCAN = 'scan:'
 /** Marked solved from the Remote. */
 export const SOLVED = 'done:'
 export const PUZZLE_HINT = 'hint:'
+const OWN_HINT = 'own:'
+
+/** The value of the action that sends a written hint (its place in the list), or words of the Remote's own. */
+export const hintValue = (symbol: string, hint: number | string) =>
+  `${PUZZLE_HINT}${symbol}:${typeof hint === 'number' ? hint : OWN_HINT + hint}`
+
+export interface SentHint {
+  /** Stays the same from poll to poll. */
+  id: string
+  text: string
+  /** Its place among the written hints; null for one of the Remote's own. */
+  place: number | null
+  at: string
+}
+
+/** The hints of this puzzle sent so far, in the order they were sent. */
+export function sentHints(all: XmasFinaleAction[], puzzle: Puzzle): SentHint[] {
+  const written = puzzle.hints ?? []
+  const prefix = PUZZLE_HINT + puzzle.symbol
+  const sent: SentHint[] = []
+  const has = (place: number) => sent.some((h) => h.place === place)
+  let own = 0
+  for (const { value, at } of all) {
+    if (value !== prefix && !value.startsWith(`${prefix}:`)) continue
+    const rest = value.slice(prefix.length + 1)
+    if (rest.startsWith(OWN_HINT)) {
+      const text = rest.slice(OWN_HINT.length)
+      if (!sent.some((h) => h.text === text)) sent.push({ id: `own${own++}`, text, place: null, at })
+      continue
+    }
+    // With no place (an older run), it is the first one not sent yet.
+    const place = value === prefix ? written.findIndex((_, i) => !has(i)) : Number(rest)
+    if (written[place] !== undefined && !has(place)) sent.push({ id: `${place}`, text: written[place], place, at })
+  }
+  return sent
+}
+
 /** What running the test mode is recorded as, once. It solves the puzzle the test mode names. */
 export const TEST_RAN = 'test:ran'
 
@@ -94,7 +131,7 @@ export function puzzleState(ctx: PlayContext) {
     const solver = solverOf(ctx.game, ctx.all, puzzle)
     /** What it still waits on; empty once it is solved or open. */
     const waiting = done.has(symbol) ? [] : (puzzle.waitsFor ?? []).filter((s) => !done.has(s))
-    const shown = ctx.all.filter((a) => a.value === PUZZLE_HINT + symbol).length
+    const sent = sentHints(ctx.all, puzzle)
     return {
       puzzle,
       symbol,
@@ -103,7 +140,8 @@ export function puzzleState(ctx: PlayContext) {
       waiting,
       // Nobody by name when the Remote did it.
       by: solver && solver.value !== SOLVED + symbol ? (ctx.family.find((p) => p.userId === solver.userId)?.name ?? null) : null,
-      hints: puzzle.hints?.slice(0, shown) ?? [],
+      sent,
+      hints: sent.map((h) => h.text),
     }
   })
   return { puzzles, tries }
@@ -132,7 +170,7 @@ const open = (ctx: PlayContext) =>
 export function puzzleRemote(ctx: PlayContext) {
   const { puzzles, tries } = puzzleState(ctx)
   return {
-    puzzles: puzzles.map(({ puzzle, symbol, solved, by, waiting, hints }) => ({
+    puzzles: puzzles.map(({ puzzle, symbol, solved, by, waiting, hints, sent }) => ({
       symbol,
       system: puzzle.system ?? null,
       waiting,
@@ -147,7 +185,7 @@ export function puzzleRemote(ctx: PlayContext) {
             : ('remote' as const),
       clue: puzzle.clue ?? '',
       hints,
-      nextHint: waiting.length ? null : (puzzle.hints?.[hints.length] ?? null),
+      written: (puzzle.hints ?? []).map((text, place) => ({ text, sent: sent.some((h) => h.place === place) })),
     })),
     attempts: tries
       .map(({ symbol, answer, right, userId }) => ({ symbol, answer, right, name: ctx.family.find((p) => p.userId === userId)?.name ?? null }))

@@ -8,7 +8,7 @@ import { XMAS_GAME_KINDS, type IXmasRepository, type XmasFinaleGame, type XmasFi
 import type { AppEnv } from '../types'
 import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady, type PlayContext } from '../utils/xmasFinaleKinds'
 import { HINT, SKIPPED, firstScanState, hintStep } from '../utils/xmasFirstScan'
-import { PUZZLE_HINT, PUZZLE_SYMBOLS, SOLVED, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
+import { PUZZLE_SYMBOLS, SOLVED, hintValue, puzzleRemote, puzzleState } from '../utils/xmasPuzzleStep'
 import { restorePercent } from '../utils/xmasRestore'
 import { markFinalePuzzle } from '../utils/xmasFinalePresents'
 import { finaleSystems, systemNames } from '../utils/xmasSystems'
@@ -78,7 +78,8 @@ const excuseSchema = z.object({ userId: z.number().int() }).strict()
 // `step` is a first-scan's round, `puzzle` a puzzle step's symbol.
 const hintSchema = z.union([
   z.object({ step: z.number().int().min(1), shown: z.number().int().min(0) }).strict(),
-  z.object({ puzzle: z.enum(PUZZLE_SYMBOLS), shown: z.number().int().min(0) }).strict(),
+  z.object({ puzzle: z.enum(PUZZLE_SYMBOLS), hint: z.number().int().min(0) }).strict(),
+  z.object({ puzzle: z.enum(PUZZLE_SYMBOLS), text: z.string().trim().min(1).max(300) }).strict(),
 ])
 const memorySchema = z.object({ gameId: z.number().int(), symbol: z.literal(MEMORY_PICTURE) }).strict()
 // A picture the Remote puts on the TV, or `off` for the puzzle screen.
@@ -723,8 +724,9 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
     })
   )
 
-  // First to scan's round up, or one puzzle of a puzzle step: the next hint.
-  // `shown` is how many the Remote was showing, so a repeat or an old tap does nothing.
+  // First to scan's round up: the next hint. `shown` is how many the Remote was
+  // showing, so a repeat or an old tap does nothing. One puzzle of a puzzle step:
+  // any written hint by its place, or words of the Remote's own, each only once.
   router.post('/admin/finale/games/:id/hint', validate(hintSchema), (c) =>
     playing(c, (game, status) => {
       const body = c.req.valid('json')
@@ -733,8 +735,11 @@ export function addXmasFinaleRoutes(router: Hono<AppEnv>, xmasRepo: IXmasReposit
       if ('puzzle' in body) {
         const ctx = playContext(xmasRepo, game)
         const found = puzzleState(ctx).puzzles.find((p) => p.symbol === body.puzzle)
-        if (!found || found.solved || found.hints.length !== body.shown || !found.puzzle.hints?.[body.shown]) return
-        finale.addAction(game.id, ctx.all.length, c.get('userId'), PUZZLE_HINT + body.puzzle)
+        if (!found || found.solved || found.waiting.length) return
+        const text = 'text' in body ? body.text : found.puzzle.hints?.[body.hint]
+        const again = 'text' in body ? found.hints.includes(body.text) : found.sent.some((h) => h.place === body.hint)
+        if (text === undefined || again) return
+        finale.addAction(game.id, ctx.all.length, c.get('userId'), hintValue(body.puzzle, 'text' in body ? body.text : body.hint))
         return
       }
       const { step, shown } = body

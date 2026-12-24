@@ -224,18 +224,64 @@ describe('a puzzle step', () => {
     expect(puzzle.puzzles[0]).toMatchObject({ solved: true, by: puzzle.attempts[0].name })
   })
 
-  it('shows hints one at a time, in order', async () => {
-    const game = await create([star, tree])
+  const hint = (body: object, id = 1) => send('POST', `${GAMES}/${id}/hint`, body)
+  const hinted = async () => (await view()).puzzles[0].hints
+  const logged = async () => (await json('GET', '/api/xmas/play', undefined, sam)).log.filter((e: any) => e.kind === 'hint')
+
+  it('sends any hint in any order, once, and words of the Remote\'s own', async () => {
+    const game = await create([{ ...star, hints: ['HINTONE', 'HINTTWO', 'HINTTHREE'] }, tree])
     await start(game.id)
-    const hint = (shown: number) => send('POST', `${GAMES}/${game.id}/hint`, { puzzle: 'star', shown })
-    expect((await remote()).puzzle.puzzles[0].nextHint).toBe('HINTONE')
-    await hint(0)
-    await hint(0)
-    expect((await view()).puzzles[0].hints).toEqual(['HINTONE'])
-    await hint(1)
-    await hint(2)
-    expect((await view()).puzzles[0].hints).toEqual(['HINTONE', 'HINTTWO'])
-    expect((await remote()).puzzle.puzzles[0].nextHint).toBeNull()
+    await hint({ puzzle: 'star', hint: 2 })
+    later(1000)
+    await hint({ puzzle: 'star', hint: 2 })
+    await hint({ puzzle: 'star', text: '  Look: under the tree  ' })
+    later(1000)
+    await hint({ puzzle: 'star', text: 'Look: under the tree' })
+    await hint({ puzzle: 'star', text: 'HINTTHREE' })
+    await hint({ puzzle: 'star', hint: 7 })
+    await hint({ puzzle: 'star', hint: 0 })
+    const sent = ['HINTTHREE', 'Look: under the tree', 'HINTONE']
+    expect(await hinted()).toEqual(sent)
+    expect(tv().data.puzzles[0].hints).toEqual(sent)
+    expect((await logged()).map((e: any) => e.text)).toEqual(sent)
+    const ids = (await logged()).map((e: any) => e.id)
+    expect(new Set(ids).size).toBe(3)
+    expect((await remote()).puzzle.puzzles[0].written.map((h: any) => h.sent)).toEqual([true, false, true])
+    const family = JSON.stringify([tv(), await json('GET', '/api/xmas/play', undefined, sam), await json('GET', '/api/xmas/terminal')])
+    expect(family).not.toContain('HINTTWO')
+
+    // A puzzle with no written hints takes one too, and sent hints stay once it is solved.
+    await hint({ puzzle: 'tree', text: 'TREEHINT' })
+    expect((await view()).puzzles[1].hints).toEqual(['TREEHINT'])
+    await answer('star:apple pie')
+    await hint({ puzzle: 'star', hint: 1 })
+    await hint({ puzzle: 'star', text: 'TOOLATE' })
+    expect(await hinted()).toEqual(sent)
+    expect((await logged()).map((e: any) => e.id).slice(0, 3)).toEqual(ids)
+
+    for (const body of [{ puzzle: 'star', text: '   ' }, { puzzle: 'star', text: 'x'.repeat(301) }]) {
+      expect((await hint(body)).status).toBe(422)
+    }
+  })
+
+  it('keeps an old hint of a run under way as the next one not sent', async () => {
+    const game = await create([{ ...star, hints: ['HINTONE', 'HINTTWO', 'HINTTHREE'] }])
+    await start(game.id)
+    repo.finale.addAction(game.id, 0, 1, 'hint:star')
+    later(1000)
+    await hint({ puzzle: 'star', hint: 2 })
+    later(1000)
+    repo.finale.addAction(game.id, 2, 1, 'hint:star')
+    expect(await hinted()).toEqual(['HINTONE', 'HINTTHREE', 'HINTTWO'])
+  })
+
+  it('sends no hint to a locked puzzle', async () => {
+    const game = await create([star, { ...tree, hints: ['TREEHINT'], waitsFor: ['star'] }])
+    await start(game.id)
+    expect((await hint({ puzzle: 'tree', hint: 0 })).status).toBe(200)
+    await hint({ puzzle: 'tree', text: 'EARLY' })
+    await answer('star:apple pie')
+    expect((await view()).puzzles[1].hints).toEqual([])
   })
 
   it('never sends a player or the TV an answer, a tag, a hint not shown or what is not yet given', async () => {

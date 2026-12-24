@@ -4,6 +4,7 @@
 
 ### Added
 
+- Xmas finale Remote (tw-28zn): every hint of an open puzzle is listed as sent or not sent, any one can be sent, and you can type your own. Phones, TV and Log show the sent ones in the order sent. No migration; a Remote page already open needs a reload.
 - Xmas finale (tw-5696): `scripts/xmas-finale/presents.ts` sets up the presents at the end from a file kept out of the repo (a story puzzle, a gift clue with its owner's text for each, `marksPuzzle` on "Memory modules"); a dry run unless `--write`. No server or client change.
 
 ### Changed

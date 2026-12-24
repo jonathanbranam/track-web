@@ -108,9 +108,9 @@ describe("the finale's systems", () => {
 
     // Not open yet: no answer and no hint.
     await answer('bell:cake')
-    await send('POST', `${GAMES}/${roomId}/hint`, { puzzle: 'bell', shown: 0 })
+    await send('POST', `${GAMES}/${roomId}/hint`, { puzzle: 'bell', hint: 0 })
     expect((await view()).puzzles[1]).toMatchObject({ locked: true, solved: false, clue: '', hints: [] })
-    expect((await remote()).puzzle.puzzles[1]).toMatchObject({ system: 'LAMPS', waiting: ['star'], nextHint: null })
+    expect((await remote()).puzzle.puzzles[1]).toMatchObject({ system: 'LAMPS', waiting: ['star'], hints: [] })
 
     await answer('star:pie')
     expect(rows(tv().restore.systems)).toEqual([['POWER', 'ok', 'POWERGIVES'], ['LAMPS', 'fault', null], ['MEMORY', 'fault', null]])

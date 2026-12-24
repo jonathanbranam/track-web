@@ -87,7 +87,7 @@ describe('the finale story and log', () => {
     await start(step)
     expect(await log()).toEqual(['HelloTEXT', 'RoomTEXT', 'STARCLUE'])
     later(1000)
-    await send('POST', `${GAMES}/${step}/hint`, { puzzle: 'star', shown: 0 })
+    await send('POST', `${GAMES}/${step}/hint`, { puzzle: 'star', hint: 0 })
     later(1000)
     await answer('star:one')
     expect(await log()).toEqual(['HelloTEXT', 'RoomTEXT', 'STARCLUE', 'HINTONE', 'STARGIVES', 'STARRUDY', 'BELLCLUE'])

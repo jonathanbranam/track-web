@@ -86,7 +86,7 @@ describe('getting ready', () => {
     { kind: 'scan-order', settings: () => ({ items: [{ tag, label: 'SECRETLABEL' }, { tag: repo.createClueTag(), label: 'SECRETTWO' }] }), mark: { right: 0 } },
     { kind: 'scan-together', settings: () => ({ tag }) },
     { kind: 'first-scan', settings: () => ({ rounds: [{ clue: 'SECRETCLUE', tag, hints: ['SECRETHINT'] }] }), hint: { step: 1, shown: 0 } },
-    { kind: 'puzzle', settings: () => ({ puzzles: [{ symbol: 'star', clue: 'SECRETCLUE', answers: ['pie'] }] }), value: 'star:pie', mark: { puzzle: 'star' }, hint: { puzzle: 'star', shown: 0 } },
+    { kind: 'puzzle', settings: () => ({ puzzles: [{ symbol: 'star', clue: 'SECRETCLUE', answers: ['pie'] }] }), value: 'star:pie', mark: { puzzle: 'star' }, hint: { puzzle: 'star', hint: 0 } },
   ] as { kind: string; settings: () => object; questions?: number; value?: string; mark?: object; hint?: object }[]
 
   it.each(KINDS)('$kind waits for everyone, showing and taking nothing', async ({ kind, settings, questions = null, value, mark, hint }) => {

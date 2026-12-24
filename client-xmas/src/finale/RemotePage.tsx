@@ -197,12 +197,41 @@ function FirstControls({ first, running, start, hint, skip, disabled }: {
 
 const SOLVE_BY = { answer: 'a typed answer', scan: 'a scan', test: 'the service panel', remote: 'your button' }
 
+// A hint in the Remote's own words. The box empties only once it was sent.
+function OwnHint({ name, send, disabled }: { name: string; send: (text: string) => Promise<boolean>; disabled: boolean }) {
+  const [draft, setDraft] = useState('')
+  return (
+    <form
+      className="flex flex-col gap-1"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        const sending = draft
+        // Anything typed since stays.
+        if (await send(sending)) setDraft((now) => (now === sending ? '' : now))
+      }}
+    >
+      <label className="flex flex-col gap-1 text-sm text-gray-300">
+        Your own hint
+        <textarea
+          aria-label={`Your own hint for ${name}`}
+          className="rounded-lg border border-gray-600 bg-gray-900 p-2 text-base text-white"
+          rows={2}
+          maxLength={300}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      </label>
+      <button type="submit" className={`${MAIN} self-start`} aria-label={`Send your own hint for ${name}`} disabled={disabled || !draft.trim()}>Send</button>
+    </form>
+  )
+}
+
 // A puzzle step: each puzzle, and every answer tried.
 function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
   puzzle: NonNullable<RemoteView['puzzle']>
   running: boolean
   solve: (symbol: string) => void
-  hint: (symbol: string, shown: number) => void
+  hint: (symbol: string, what: { hint: number } | { text: string }) => Promise<boolean>
   disabled: boolean
 }) {
   const nameOf = (symbol: string) => puzzleName(puzzle.puzzles.find((p) => p.symbol === symbol) ?? { symbol })
@@ -223,19 +252,44 @@ function PuzzleControls({ puzzle, running, solve, hint, disabled }: {
               </span>
             </p>
             {p.clue && <p className="text-sm whitespace-pre-wrap break-words">{p.clue}</p>}
-            {p.hints.map((h, i) => (
-              <p key={i} className="text-sm break-words text-amber-300">Hint {i + 1}: {h}</p>
-            ))}
-            {running && !p.solved && (
+            {running && !p.solved && !p.waiting.length ? (
               <>
-                {p.nextHint && <p className="text-sm break-words text-gray-400">Next hint: {p.nextHint}</p>}
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className={GOOD} aria-label={`Mark ${puzzleName(p)} solved`} disabled={disabled} onClick={() => solve(p.symbol)}>They solved it</button>
-                  {p.nextHint && (
-                    <button type="button" className={MAIN} aria-label={`Show the next hint for ${puzzleName(p)}`} disabled={disabled} onClick={() => hint(p.symbol, p.hints.length)}>Show the next hint</button>
-                  )}
-                </div>
+                {p.written.length > 0 && (
+                  <ol aria-label={`Hints for ${puzzleName(p)}`} className="flex flex-col gap-2">
+                    {p.written.map((h, i) => (
+                      <li key={i} className="flex items-start justify-between gap-2 text-sm">
+                        <span className={`min-w-0 break-words ${h.sent ? 'text-amber-300' : 'text-gray-200'}`}>
+                          {i + 1}. {h.text}
+                        </span>
+                        {h.sent ? (
+                          <span className="shrink-0 text-amber-300">Sent</span>
+                        ) : (
+                          <span className="flex shrink-0 items-center gap-2">
+                            <span className="text-gray-400">Not sent</span>
+                            <button type="button" className={MAIN} aria-label={`Send hint ${i + 1} for ${puzzleName(p)}`} disabled={disabled} onClick={() => hint(p.symbol, { hint: i })}>Send</button>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {p.hints.length > 0 && (
+                  <>
+                    <p className="text-sm font-semibold">Sent, as the players see them</p>
+                    {p.hints.map((h, i) => (
+                      <p key={i} className="text-sm break-words text-amber-300">Hint {i + 1}: {h}</p>
+                    ))}
+                  </>
+                )}
+                <OwnHint name={puzzleName(p)} disabled={disabled} send={(text) => hint(p.symbol, { text })} />
               </>
+            ) : (
+              p.hints.map((h, i) => (
+                <p key={i} className="text-sm break-words text-amber-300">Hint {i + 1}: {h}</p>
+              ))
+            )}
+            {running && !p.solved && (
+              <button type="button" className={`${GOOD} self-start`} aria-label={`Mark ${puzzleName(p)} solved`} disabled={disabled} onClick={() => solve(p.symbol)}>They solved it</button>
             )}
           </li>
         ))}
@@ -303,13 +357,16 @@ export default function RemotePage() {
   const run = async (path: string, method = 'POST', body?: unknown) => {
     setBusy(true)
     setMessage('')
+    let ok = true
     try {
       await remoteRequest(path, method, body)
     } catch (e) {
+      ok = false
       setMessage((e as Error).message)
     }
     setRound((n) => n + 1)
     setBusy(false)
+    return ok
   }
   const act = (game: RemoteGame, what: string) => run(`/finale/games/${game.id}/${what}`)
   const ask = (question: string, then: () => void) => window.confirm(question) && then()
@@ -462,11 +519,12 @@ export default function RemotePage() {
           )}
           {view.puzzle && (
             <PuzzleControls
+              key={current.id}
               puzzle={view.puzzle}
               running={currentRunning}
               disabled={off}
               solve={(symbol) => run(`/finale/games/${current.id}/mark`, 'POST', { puzzle: symbol })}
-              hint={(symbol, shown) => run(`/finale/games/${current.id}/hint`, 'POST', { puzzle: symbol, shown })}
+              hint={(symbol, what) => run(`/finale/games/${current.id}/hint`, 'POST', { puzzle: symbol, ...what })}
             />
           )}
           {view.first && (

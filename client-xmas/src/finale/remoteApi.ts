@@ -68,7 +68,8 @@ export interface RemoteView {
       solve: 'answer' | 'scan' | 'test' | 'remote'
       clue: string
       hints: string[]
-      nextHint: string | null
+      /** Every written hint, sent or not; `hints` are those sent, as sent. */
+      written: { text: string; sent: boolean }[]
     }[]
     /** Every typed answer, newest first. */
     attempts: { symbol: string; answer: string; right: boolean; name: string | null }[]
