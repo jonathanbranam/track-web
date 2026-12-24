@@ -2,9 +2,9 @@
 id = "tw-28zn"
 title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T17:08:35.267655Z"
+updated_at = "2026-12-24T18:30:55.317558Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -80,3 +80,12 @@ Manager review of a35f417f: contains dev, worktree clean, worker reports bridle-
 
 ### note · external:orchestrator · 2026-12-24T17:08:35.267Z · project=dalek-home
 Orchestrator review of a35f417f: good. tsc, client-xmas build, 1870 server and 191 client-xmas tests pass. Waiting for the human's word before the preview restart; landing goes with the restart.
+
+### note · agent:manager-51 · 2026-12-24T18:30:44.345Z
+integrated: a35f417f (branch bridle/rm-hints)
+
+### note · agent:manager-51 · 2026-12-24T18:30:44.504Z
+ticket file moved to docs/tickets/resolved/finale-remote-hints-28zn.md
+
+### note · agent:manager-51 · 2026-12-24T18:30:55.317Z
+cleanup: removed agent rm-hints, origin branch bridle/rm-hints, branch bridle/rm-hints
