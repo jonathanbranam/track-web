@@ -4,7 +4,7 @@ title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
 state = "built"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:19:05.126579Z"
+updated_at = "2026-12-24T20:19:13.960062Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -45,3 +45,6 @@ readied by external:orchestrator
 
 ### note · agent:test-label · 2026-12-24T20:19:05.126Z
 built: 6a0bdff7f7343b91326d566e41d1669f2c9636f8 (branch bridle/test-label)
+
+### note · agent:test-label · 2026-12-24T20:19:13.960Z
+Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-au6q/: phone-label-self-test.png and desktop-label-self-test.png (SELF-TEST not solved); phone-label-solved.png and desktop-label-solved.png (SELF-TEST solved). phone-label-solved-check.png duplicates the phone solved shot.
