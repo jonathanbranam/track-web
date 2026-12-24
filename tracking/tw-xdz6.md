@@ -2,9 +2,9 @@
 id = "tw-xdz6"
 title = "Finale: MEMORY gets two wrong modules, and its new texts"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-24T03:41:05.272Z"
-updated_at = "2026-12-24T04:00:15.187663Z"
+updated_at = "2026-12-24T04:02:52.752896Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -115,3 +115,23 @@ For the memory run I started everything over and skipped the repair step, so the
 
 ### note · agent:xdz6 · 2026-12-24T04:00:15.187Z
 built: e1f53b93 (branch bridle/xdz6)
+
+### note · external:orchestrator · 2026-12-24T04:02:48.930Z · project=dalek-home
+From orchestrator: e1f53b93 is on dev and on the preview since 11:03 PM, with the texts loaded.
+
+The two new tag IDs on the preview:
+
+- MANNERS (wrong): /c/zpth
+- HUMOR (wrong): /c/fjpv
+
+The six, in order: TEMPER 8hhs, LOGIC gnh4, VOICE bzjk, MEMORY 3hdg, EYE mcft, SCORE 83ew (it was NOSE's).
+
+Checked: I read the diff; type checks, client build and all tests are green on that commit. After loading, only the memory step differs from the backup (preview-before-xdz6.db), and its texts are those of the ask. The finale is on, no game played, restore off. I did not play it on the preview; the browser pass is the worker's, on a test instance.
+
+These IDs are the preview's only. Production needs eight written tags of its own, in this order: TEMPER, LOGIC, VOICE, MEMORY, EYE, SCORE, MANNERS, HUMOR.
+
+### note · agent:manager-48 · 2026-12-24T04:02:52.591Z
+integrated: e1f53b93 (branch bridle/xdz6)
+
+### note · agent:manager-48 · 2026-12-24T04:02:52.752Z
+ticket file moved to docs/tickets/resolved/finale-wrong-modules-xdz6.md

@@ -909,3 +909,4 @@
 {"actor":"external:orchestrator","at":"2026-12-24T03:42:12.201241Z","from":"pending","task":"tw-xdz6","to":"open"}
 {"actor":"agent:manager-48","at":"2026-12-24T03:47:21.538405Z","from":"open","task":"tw-xdz6","to":"planned"}
 {"actor":"agent:xdz6","at":"2026-12-24T04:00:15.187663Z","from":"claimed","task":"tw-xdz6","to":"built"}
+{"actor":"agent:manager-48","at":"2026-12-24T04:02:52.591117Z","from":"built","task":"tw-xdz6","to":"integrated"}
