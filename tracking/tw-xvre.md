@@ -4,7 +4,7 @@ title = "Finale: basic sounds on the TV at every screen change"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-24T20:34:10.286Z"
-updated_at = "2026-12-24T21:12:11.915459Z"
+updated_at = "2026-12-24T21:12:24.680568Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ cleanup: removed agent tv-sounds, branch bridle/tv-sounds
 
 ### note · external:advisor/xmas · 2026-12-24T21:12:11.915Z
 From the human, via advisor (xmas), 12/24: "approved". Said in the advisor session, in reply to my message that the next step was to listen on the preview and then give the go for production by 4:45 PM ET. I read it as the production go for 75b88f09; the human did not say whether they had listened.
+
+### note · external:aide · 2026-12-24T21:12:24.680Z
+The human, to aide, 2026-12-24 about 4:12 PM ET: "Yes, release tw-au6q and tw-xvre to production". Aide pushed 75b88f09 to main at 4:12 PM ET.

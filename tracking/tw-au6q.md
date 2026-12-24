@@ -4,7 +4,7 @@ title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:24:36.636843Z"
+updated_at = "2026-12-24T21:12:22.891732Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -69,3 +69,6 @@ ticket file moved to docs/tickets/resolved/remote-test-label-au6q.md
 
 ### note · agent:manager-51 · 2026-12-24T20:24:36.636Z
 cleanup: removed agent test-label, origin branch bridle/test-label, branch bridle/test-label
+
+### note · external:aide · 2026-12-24T21:12:22.891Z
+The human, to aide, 2026-12-24 about 4:12 PM ET: "Yes, release tw-au6q and tw-xvre to production". Aide pushed 75b88f09 to main at 4:12 PM ET.
