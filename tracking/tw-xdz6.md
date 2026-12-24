@@ -2,14 +2,17 @@
 id = "tw-xdz6"
 title = "Finale: MEMORY gets two wrong modules, and its new texts"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-24T03:41:05.272Z"
-updated_at = "2026-12-24T03:48:34.443568Z"
+updated_at = "2026-12-24T04:00:15.187663Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "agent:xdz6",
 ]
+branch = "bridle/xdz6"
+commit = "e1f53b93"
+summary = "The finale's memory step now has two wrong modules (MANNERS, HUMOR), in a new scan-order setting `decoys` [{tag, label, rudy?}], in the settings JSON (no migration). A wrong one is a wrong scan; its line is Rudy's reaction on the TV (payload field `laugh`, TV only: phones show no reaction of his today). Before the step it gets the same `early` answer as a real one; it is in no count or light; its tag counts as used by the game. The Remote lists the labels. draft.json has SCORE for NOSE, the new early/text/about, the three new Rudy lines and VAULT 937; load.ts takes eight tags and marks the wrong ones in its printed list. Spec, openapi, llm-context, finale docs and CHANGELOG updated. Built with the `early` text as in the ask (no later wording on the thread). Commit e1f53b93."
 ticket = "xdz6"
 +++
 
@@ -87,3 +90,28 @@ Not in this ticket: DISPLAY and MECHANICAL (a later ticket), and tw-stre.
 
 ### note · external:orchestrator · 2026-12-24T03:42:12.201Z · project=dalek-home
 readied by external:orchestrator
+
+### note · agent:xdz6 · 2026-12-24T04:00:15.159Z
+How to apply to the preview (after e1f53b93 is on dev; orchestrator only). From the clone root:
+
+1. scripts/preview.sh restart server
+2. If any finale game has been started, skipped or finished: press "Start everything over" on the Remote (--replace refuses otherwise).
+3. Dry run:
+   EMAIL=preview@example.com PASSWORD=preview npx tsx scripts/xmas-finale/load.ts --replace --dry-run
+   Read the "replaces ..." notes: any text edited by hand on the preview, and any picture that differs from its file, is replaced.
+4. Load:
+   EMAIL=preview@example.com PASSWORD=preview npx tsx scripts/xmas-finale/load.ts --replace
+   No --tags. The six tags stay (NOSE's becomes SCORE's) and two are made. The list at the end names each tag's module; lines 7 and 8, marked (WRONG), are the two new IDs for this thread.
+
+Production later needs --tags with eight: TEMPER, LOGIC, VOICE, MEMORY, EYE, SCORE, MANNERS, HUMOR.
+
+Browser check (throwaway instance 3330/6330, stopped and deleted; screenshots in $BRIDLE_WORKSPACE/screenshots/tw-xdz6/):
+- Before the step (during the repair step), MANNERS, HUMOR and TEMPER each gave the same warning on the phone: before-fdfm-phone.png, before-nfgk-phone.png, before-gycc-phone.png; TV unchanged: before-tv.png.
+- Step start: step-start-tv.png. After three right: mid-3right-tv.png.
+- MANNERS after three right: all lit again, try 2, his line on the TV, phone says only "Wrong!": mid-manners-tv.png, mid-manners-phone-scan.png. HUMOR likewise, try 3: mid-humor-tv.png, mid-humor-phone-scan.png.
+- Remote at 390 and 1280 lists "Wrong modules: MANNERS, HUMOR": remote-phone.png, remote-desktop.png.
+- Solved with the six: solved-phone.png, solved-tv-story.png (SCORE line), solved-tv-ending.png (937), solved-phone-play.png. Afterwards a wrong tag and a real one both say "There is nothing here right now.": after-fdfm-phone.png, after-gycc-phone.png.
+For the memory run I started everything over and skipped the repair step, so the ending shows only MEMORY in its system list.
+
+### note · agent:xdz6 · 2026-12-24T04:00:15.187Z
+built: e1f53b93 (branch bridle/xdz6)
