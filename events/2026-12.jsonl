@@ -910,3 +910,4 @@
 {"actor":"agent:manager-48","at":"2026-12-24T03:47:21.538405Z","from":"open","task":"tw-xdz6","to":"planned"}
 {"actor":"agent:xdz6","at":"2026-12-24T04:00:15.187663Z","from":"claimed","task":"tw-xdz6","to":"built"}
 {"actor":"agent:manager-48","at":"2026-12-24T04:02:52.591117Z","from":"built","task":"tw-xdz6","to":"integrated"}
+{"actor":"human","at":"2026-12-24T05:15:40.254Z","from":"","task":"tw-hngf","to":"pending"}
