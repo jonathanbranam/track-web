@@ -4,10 +4,13 @@ title = "Finale: MEMORY gets two wrong modules, and its new texts"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-24T03:41:05.272Z"
-updated_at = "2026-12-24T03:41:05.275382Z"
+updated_at = "2026-12-24T03:41:44.531197Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
+ticket = "xdz6"
 +++
+
+docs/tickets/open/finale-wrong-modules-xdz6.md
 
 submitted by external:advisor/finale@vesta
 
