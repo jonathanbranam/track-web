@@ -915,3 +915,4 @@
 {"actor":"external:orchestrator","at":"2026-12-24T05:43:37.958061Z","from":"pending","task":"tw-hngf","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-24T05:43:39.772751Z","from":"pending","task":"tw-q29x","to":"dropped"}
 {"actor":"agent:manager-48","at":"2026-12-24T05:48:48.470029Z","from":"open","task":"tw-hngf","to":"planned"}
+{"actor":"agent:manager-48","at":"2026-12-24T06:03:55.875295Z","from":"claimed","task":"tw-hngf","to":"integrated"}

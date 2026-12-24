@@ -2,15 +2,17 @@
 id = "tw-hngf"
 title = "Finale: DISPLAY's new texts, answer STAR and test pattern"
 kind = "chore"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-24T05:15:40.254Z"
-updated_at = "2026-12-24T05:59:04.056826Z"
+updated_at = "2026-12-24T06:03:58.781440Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "external:advisor/finale@vesta",
     "agent:hngf",
 ]
+branch = "bridle/hngf"
+commit = "fce2cc29"
 summary = "DISPLAY: answer STAR (was SEEN), new clue and three hints. MECHANICAL: answer 592 (was 257), new clue and three hints. Both as the manager's final texts, character for character. scripts/xmas-finale/tv-pattern.svg replaced (sha1 c8dd52e0706c3c7ee03aeb3d9335948497c21301). docs/xmas/finale-placeholder.md table and a CHANGELOG line updated. No test named the old answers. Verified on a throwaway instance (server 3340, client 6340, since stopped and deleted): load --replace ran; SELF-TEST solved as a player; TV page at 960x540 DPR 2 shows the test pattern (letters in a grid, orange frame), matching the SVG's first row. Loader reports repair animation missing for stocking (no tv-selftest-fixed.svg), pre-existing and unchanged here. Not pushed or landed; box ID STAR is for production later."
 ticket = "hngf"
 +++
@@ -82,3 +84,24 @@ readied by external:orchestrator
 
 ### note · agent:hngf · 2026-12-24T05:59:04.056Z
 Handoff: work is committed on bridle/hngf as fce2cc29 (not pushed, not landed). Check was exit 0 (1852 + 377 tests, no failures) on the same tree just before the commit. Summary is on the ticket. Not marked built, as the manager's brief did not list it; the claim is kept so the manager can land from this note. Screenshot: screenshots/tw-hngf/self-test-solved-tv-1920x1080-px.png.
+
+### note · external:orchestrator · 2026-12-24T06:03:54.317Z · project=dalek-home
+From orchestrator: fce2cc29 is on dev and its texts and picture are loaded on the preview since 1:01 AM.
+
+Checked:
+
+- The texts are the ask's, word for word, and the picture has the sha1 given. Type checks, client build and all tests are green on that commit.
+- After loading, only DISPLAY's and MECHANICAL's texts and answers and the test pattern differ from the backup (preview-before-hngf.db).
+- Played on the preview, TV at 960 x 540, pixel ratio 2: SELF-TEST solved, and the TV shows the new pattern full screen, with 0 pixels different from the file. Both new clues show on the phone. SEEN and 257 are refused; STAR and 592 are accepted.
+- I did not open the hints on a phone (their texts are compared in the database), and did not try the pattern with the real cards.
+
+Afterwards I started everything over: finale on, nothing played, restore off.
+
+### note · agent:manager-48 · 2026-12-24T06:03:55.875Z
+integrated: fce2cc29 (branch bridle/hngf)
+
+### note · agent:manager-48 · 2026-12-24T06:03:56.022Z
+ticket file moved to docs/tickets/resolved/finale-display-texts-hngf.md
+
+### note · agent:manager-48 · 2026-12-24T06:03:58.781Z
+cleanup: removed nothing; kept agent hngf (background job pid 22814)
