@@ -925,3 +925,5 @@
 {"actor":"agent:stre","at":"2026-12-24T12:55:54.251728Z","from":"claimed","task":"tw-stre","to":"built"}
 {"actor":"agent:manager-50","at":"2026-12-24T12:57:38.111743Z","from":"built","task":"tw-stre","to":"integrated"}
 {"actor":"agent:manager-50","at":"2026-12-24T13:10:08.497976Z","from":"open","task":"tw-s9dx","to":"planned"}
+{"actor":"agent:typecheck","at":"2026-12-24T13:14:40.631199Z","from":"claimed","task":"tw-s9dx","to":"built"}
+{"actor":"agent:manager-50","at":"2026-12-24T13:14:50.107687Z","from":"built","task":"tw-s9dx","to":"integrated"}
