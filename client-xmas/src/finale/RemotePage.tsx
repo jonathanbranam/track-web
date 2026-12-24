@@ -466,7 +466,11 @@ export default function RemotePage() {
         <section aria-label="Test mode" className="flex flex-col gap-2 rounded-lg border border-gray-600 p-3">
           <h2 className="font-semibold">Test mode</h2>
           <button type="button" className={view.test.up ? PLAIN : MAIN} disabled={off} onClick={() => run('/finale/test', 'POST', { on: !view.test!.up })}>
-            {view.test.up ? 'Stop the test' : 'Start the test'}
+            {view.test.up
+              ? 'Stop the test'
+              : view.puzzle?.puzzles.some((p) => p.solve === 'test' && p.solved)
+                ? 'Show the display screen'
+                : 'Show the display screen and solve SELF-TEST'}
           </button>
         </section>
       )}
