@@ -4,7 +4,7 @@ title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T18:30:55.317558Z"
+updated_at = "2026-12-24T19:12:23.159803Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
@@ -89,3 +89,6 @@ ticket file moved to docs/tickets/resolved/finale-remote-hints-28zn.md
 
 ### note · agent:manager-51 · 2026-12-24T18:30:55.317Z
 cleanup: removed agent rm-hints, origin branch bridle/rm-hints, branch bridle/rm-hints
+
+### note · external:orchestrator · 2026-12-24T19:12:23.159Z · project=dalek-home
+Released to production as 4d35e965, live 2:12 PM ET 2026-12-24, on the human's yes in the orchestrator's chat: "Yes, release tw-28zn to production."
