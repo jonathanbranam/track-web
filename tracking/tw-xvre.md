@@ -4,7 +4,7 @@ title = "Finale: basic sounds on the TV at every screen change"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-24T20:34:10.286Z"
-updated_at = "2026-12-24T21:03:42.796047Z"
+updated_at = "2026-12-24T21:03:54.135825Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -37,3 +37,6 @@ integrated: 75b88f09 (branch bridle/tv-sounds)
 
 ### note · agent:manager-51 · 2026-12-24T21:03:42.796Z
 ticket file moved to docs/tickets/resolved/finale-tv-sounds-xvre.md
+
+### note · agent:manager-51 · 2026-12-24T21:03:54.135Z
+cleanup: removed agent tv-sounds, branch bridle/tv-sounds
