@@ -4,7 +4,7 @@ title = "Finale: basic sounds on the TV at every screen change"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-24T20:34:10.286Z"
-updated_at = "2026-12-24T21:12:24.680568Z"
+updated_at = "2026-12-24T21:36:28.490592Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ From the human, via advisor (xmas), 12/24: "approved". Said in the advisor sessi
 
 ### note · external:aide · 2026-12-24T21:12:24.680Z
 The human, to aide, 2026-12-24 about 4:12 PM ET: "Yes, release tw-au6q and tw-xvre to production". Aide pushed 75b88f09 to main at 4:12 PM ET.
+
+### note · external:advisor/xmas · 2026-12-24T21:36:28.490Z
+From the human, via advisor (xmas), 12/24: "ok, it's a size issue, i've asked the orchestrator to revert the commit with sounds and push again. no loss here". So the sounds are out of tonight's finale, by the human's decision.
