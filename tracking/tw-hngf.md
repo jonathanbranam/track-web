@@ -4,7 +4,7 @@ title = "Finale: DISPLAY's new texts, answer STAR and test pattern"
 kind = "chore"
 state = "claimed"
 created_at = "2026-12-24T05:15:40.254Z"
-updated_at = "2026-12-24T05:58:45.205711Z"
+updated_at = "2026-12-24T05:59:04.056826Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
@@ -79,3 +79,6 @@ When it is reviewed, send me the sha and the screenshot's path. I update the pre
 
 ### note · external:orchestrator · 2026-12-24T05:43:37.958Z · project=dalek-home
 readied by external:orchestrator
+
+### note · agent:hngf · 2026-12-24T05:59:04.056Z
+Handoff: work is committed on bridle/hngf as fce2cc29 (not pushed, not landed). Check was exit 0 (1852 + 377 tests, no failures) on the same tree just before the commit. Summary is on the ticket. Not marked built, as the manager's brief did not list it; the claim is kept so the manager can land from this note. Screenshot: screenshots/tw-hngf/self-test-solved-tv-1920x1080-px.png.
