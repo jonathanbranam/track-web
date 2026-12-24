@@ -941,3 +941,4 @@
 {"actor":"agent:manager-51","at":"2026-12-24T20:24:21.551513Z","from":"built","task":"tw-au6q","to":"integrated"}
 {"actor":"human","at":"2026-12-24T20:34:10.286Z","from":"","task":"tw-xvre","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-24T20:34:19.106860Z","from":"pending","task":"tw-xvre","to":"open"}
+{"actor":"agent:manager-51","at":"2026-12-24T20:41:07.297062Z","from":"open","task":"tw-xvre","to":"planned"}
