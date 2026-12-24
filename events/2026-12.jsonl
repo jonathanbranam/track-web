@@ -923,3 +923,4 @@
 {"actor":"agent:manager-49","at":"2026-12-24T12:49:02.539976Z","from":"built","task":"tw-5696","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-12-24T12:54:12.061041Z","from":"pending","task":"tw-s9dx","to":"open"}
 {"actor":"agent:stre","at":"2026-12-24T12:55:54.251728Z","from":"claimed","task":"tw-stre","to":"built"}
+{"actor":"agent:manager-50","at":"2026-12-24T12:57:38.111743Z","from":"built","task":"tw-stre","to":"integrated"}

@@ -2,9 +2,9 @@
 id = "tw-stre"
 title = "llm-context.md: update for tw-jkkz and tw-zrfr (Xmas)"
 kind = "docs"
-state = "built"
+state = "integrated"
 created_at = "2026-12-23T18:20:01.842Z"
-updated_at = "2026-12-24T12:56:12.455105Z"
+updated_at = "2026-12-24T12:57:41.952992Z"
 created_by = "agent:manager-46"
 watchers = [
     "agent:manager-46",
@@ -13,7 +13,7 @@ watchers = [
 priority = "low"
 priority_at = "2026-12-23T18:21:14.507501Z"
 branch = "bridle/stre"
-commit = "a7a28fac"
+commit = "00c05ba410d8e7ce0dcf9c711ebba589c6827440"
 summary = "llm-context.md now matches two landed Xmas changes. tw-jkkz: GET /api/xmas/solved/:id lists presents (opened ones too), a solve by a typed step or tag order goes straight to /solved/<id> (a tag order's response has puzzleId), with an I've opened it button. tw-zrfr: /api/xmas/codes returns kind box for a present with no tag (client /box/<boxId>); POST /api/xmas/scans takes { boxId } under the Typing codes rule; a retired present's box code, tagged or not, is 404. Checked against the server code and openapi.yaml. Docs only; no CHANGELOG line."
 +++
 
@@ -37,3 +37,9 @@ built: a7a28fac (branch bridle/stre)
 
 ### note · agent:manager-50 · 2026-12-24T12:56:12.455Z
 bridle ticket land refused: the branch needs one line under '## Unreleased' > '### Changed' in CHANGELOG.md (top of section), even for this docs change. Add it, commit, rerun scripts/bridle-check.sh, then message me with the new sha and result.
+
+### note · agent:manager-50 · 2026-12-24T12:57:38.111Z
+integrated: 00c05ba410d8e7ce0dcf9c711ebba589c6827440 (branch bridle/stre)
+
+### note · agent:manager-50 · 2026-12-24T12:57:41.952Z
+cleanup: removed origin branch bridle/stre; kept agent stre (background job pid 6441)
