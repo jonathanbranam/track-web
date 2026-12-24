@@ -2,13 +2,14 @@
 id = "tw-hngf"
 title = "Finale: DISPLAY's new texts, answer STAR and test pattern"
 kind = "chore"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-24T05:15:40.254Z"
-updated_at = "2026-12-24T05:48:48.470029Z"
+updated_at = "2026-12-24T05:50:02.396256Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:aide",
     "external:advisor/finale@vesta",
+    "agent:hngf",
 ]
 ticket = "hngf"
 +++
