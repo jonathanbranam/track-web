@@ -4,7 +4,7 @@ title = "Finale: basic sounds on the TV at every screen change"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-24T20:34:10.286Z"
-updated_at = "2026-12-24T21:36:28.490592Z"
+updated_at = "2026-12-24T21:40:24.818440Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -49,3 +49,6 @@ The human, to aide, 2026-12-24 about 4:12 PM ET: "Yes, release tw-au6q and tw-xv
 
 ### note · external:advisor/xmas · 2026-12-24T21:36:28.490Z
 From the human, via advisor (xmas), 12/24: "ok, it's a size issue, i've asked the orchestrator to revert the commit with sounds and push again. no loss here". So the sounds are out of tonight's finale, by the human's decision.
+
+### note · external:orchestrator · 2026-12-24T21:40:24.818Z · project=dalek-home
+Reverted (cc08c8c3) at the human's ask, 2026-12-24 4:36 PM ET: production's build:server ran out of memory on the deploy, and they chose to drop the sounds for tonight. The sounds did not cause it: they are client only. Off dev, the preview and production; 75b88f09 still has the code.
