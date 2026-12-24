@@ -939,3 +939,4 @@
 {"actor":"agent:manager-51","at":"2026-12-24T20:20:58.051780Z","from":"built","task":"tw-au6q","to":"planned"}
 {"actor":"agent:test-label","at":"2026-12-24T20:22:43.143027Z","from":"claimed","task":"tw-au6q","to":"built"}
 {"actor":"agent:manager-51","at":"2026-12-24T20:24:21.551513Z","from":"built","task":"tw-au6q","to":"integrated"}
+{"actor":"human","at":"2026-12-24T20:34:10.286Z","from":"","task":"tw-xvre","to":"pending"}
