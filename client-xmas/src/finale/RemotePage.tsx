@@ -468,7 +468,7 @@ export default function RemotePage() {
           <button type="button" className={view.test.up ? PLAIN : MAIN} disabled={off} onClick={() => run('/finale/test', 'POST', { on: !view.test!.up })}>
             {view.test.up
               ? 'Stop the test'
-              : view.puzzle?.puzzles.some((p) => p.solve === 'test' && p.solved)
+              : !view.puzzle || view.puzzle.puzzles.some((p) => p.solve === 'test' && p.solved)
                 ? 'Show the display screen'
                 : 'Show the display screen and solve SELF-TEST'}
           </button>
