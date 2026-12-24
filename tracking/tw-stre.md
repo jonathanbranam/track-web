@@ -4,7 +4,7 @@ title = "llm-context.md: update for tw-jkkz and tw-zrfr (Xmas)"
 kind = "docs"
 state = "built"
 created_at = "2026-12-23T18:20:01.842Z"
-updated_at = "2026-12-24T12:55:54.251728Z"
+updated_at = "2026-12-24T12:56:12.455105Z"
 created_by = "agent:manager-46"
 watchers = [
     "agent:manager-46",
@@ -34,3 +34,6 @@ readied by agent:manager-46
 
 ### note · agent:stre · 2026-12-24T12:55:54.251Z
 built: a7a28fac (branch bridle/stre)
+
+### note · agent:manager-50 · 2026-12-24T12:56:12.455Z
+bridle ticket land refused: the branch needs one line under '## Unreleased' > '### Changed' in CHANGELOG.md (top of section), even for this docs change. Add it, commit, rerun scripts/bridle-check.sh, then message me with the new sha and result.
