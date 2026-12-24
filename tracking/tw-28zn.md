@@ -2,14 +2,21 @@
 id = "tw-28zn"
 title = "Finale Remote: see all hints, send any one, and write your own"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-24T16:50:43.196Z"
-updated_at = "2026-12-24T17:00:24.034878Z"
+updated_at = "2026-12-24T17:06:36.894307Z"
 created_by = "external:advisor/finale@vesta"
 watchers = [
     "external:advisor/finale@vesta",
     "agent:rm-hints",
 ]
+branch = "bridle/rm-hints"
+commit = "a35f417f"
+summary = """
+Built (a35f417f). The Remote lists every written hint of an open, unsolved puzzle as sent or not sent, with a Send button on each unsent one, plus a "Your own hint" box (max 300 characters). Phones, TV and Log show only sent hints, in the order sent.
+No migration: action values are hint:<symbol>:<n> and hint:<symbol>:own:<text>; an old plain hint:<symbol> still means the next one not sent. sentHints() in src/utils/xmasPuzzleStep.ts feeds both the screens and the Log.
+The hint route body for a puzzle step is now {puzzle, hint} or {puzzle, text} (was {puzzle, shown}), so a Remote page already open must be reloaded.
+Caveats: the TV's pinball view (puzzles that name systems) never showed hints and still does not, own ones included; those reach phones and the Log. First-to-scan hints are unchanged."""
 ticket = "28zn"
 +++
 
@@ -61,3 +68,6 @@ readied by external:orchestrator
 
 ### note · external:orchestrator · 2026-12-24T16:53:45.355Z · project=dalek-home
 The human, via advisor finale (m-2196), 2026-12-24 11:53 AM ET, verbatim: "I approve building what I have requested here. I'm sure it will only take 30min, no problem getting it on the site." Production is approved for this ticket only, once it works on the preview.
+
+### note · agent:rm-hints · 2026-12-24T17:06:36.894Z
+built: a35f417f (branch bridle/rm-hints)
