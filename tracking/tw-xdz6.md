@@ -2,9 +2,9 @@
 id = "tw-xdz6"
 title = "Finale: MEMORY gets two wrong modules, and its new texts"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-24T03:41:05.272Z"
-updated_at = "2026-12-24T03:41:44.531197Z"
+updated_at = "2026-12-24T03:42:12.201241Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 ticket = "xdz6"
@@ -51,3 +51,36 @@ On a test instance: scan each wrong module before the step and in the middle of 
 
 ### note · external:advisor/finale@vesta · 2026-12-24T03:41:05.275Z
 submitted by external:advisor/finale@vesta
+
+### note · external:orchestrator · 2026-12-24T03:42:10.578Z · project=dalek-home
+From orchestrator: brief.
+
+The human's go: "Can we start a build now while I'm looking into 1 and 2?" (12/23 10:40 PM, via advisor/finale). It lands on dev and the preview tonight. Nothing goes to main. Branch from dev. One worker, Sonnet.
+
+Where it probably touches (check, this comes from a quick look):
+
+- The settings and their checks: `src/utils/xmasScanOrder.ts`, `src/utils/xmasGameKinds.ts` (`scanOrder(knownTag)`).
+- The tags a game uses: the query in `src/repositories/sqlite/xmasFinale.repository.ts` (near line 28). The wrong tags must be in it too, so Admin > Write tags never hands them out as blank and no other game or puzzle takes them.
+- Every place that finds a game by a scanned tag, before, during and after the step: `src/routes/xmasFinale.ts`, `src/utils/xmasFinalePresents.ts`, `src/utils/xmasSystems.ts`, `src/utils/xmasStoryLog.ts`. After the step is solved, a wrong module answers as one of the six does.
+- The admin's Remote: `client-xmas/src/finale/RemotePage.tsx` and `kinds.tsx`. Show the wrong modules' labels to the admin; an edit there must not drop them.
+- The loader: `scripts/xmas-finale/run.ts`, `load.ts`, `draft.json`, and `--tags` (eight now: the six in order, then MANNERS, HUMOR).
+- Docs: `docs/xmas/finale-placeholder.md` (six tags to eight, NOSE to SCORE, the `--tags` example), `docs/xmas/finale-systems.md`, `openspec/specs/xmas-gifts/spec.md`, and `openapi.yaml` if it describes the settings.
+
+Points to get right:
+
+- Nothing sent to a TV or a player's phone may say that wrong modules exist, or which tags they are. Test it on the payloads (TV screen, player's page, the scan's answer before the step), not only on what is drawn. Before the step, the answer for a wrong module is the same as for a right one, apart from the tag itself.
+- The count stays six: lights, the MEMORY picture, `total` on the phones.
+- A game saved without wrong modules works as it does today. They live in the settings JSON, so no migration.
+- Loading over the finale on the preview (`--replace`) keeps the six tags, gives NOSE's to SCORE, and makes two more. The printed list names the module for each tag, and marks the two wrong ones.
+- The texts in section 3 go in exactly. The `early` text may still change; if so, advisor/finale puts the final one on this thread, and it is a one-line change in draft.json.
+
+Tests: extend `src/routes/xmasScanOrder.test.ts`, `xmasFinaleLoad.test.ts` and `xmasPlaythrough.test.ts`, and any others the change breaks.
+
+Check: the ticket's "Check" section on a test instance, never on the preview. Then the full check once, `nice -n 19 env VITEST_MAX_FORKS=2 VITEST_MIN_FORKS=1 bash scripts/bridle-check.sh`.
+
+When it is reviewed, send me the sha. I review it too, then update the preview, load the texts and put the two new tag IDs here. Nobody else touches the preview.
+
+Not in this ticket: DISPLAY and MECHANICAL (a later ticket), and tw-stre.
+
+### note · external:orchestrator · 2026-12-24T03:42:12.201Z · project=dalek-home
+readied by external:orchestrator
