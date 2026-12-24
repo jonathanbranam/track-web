@@ -2,9 +2,9 @@
 id = "tw-au6q"
 title = "Xmas Remote: say what the Test mode button does"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-24T20:08:11.654Z"
-updated_at = "2026-12-24T20:08:40.190980Z"
+updated_at = "2026-12-24T20:15:06.948376Z"
 created_by = "external:advisor/finale@vesta"
 watchers = ["external:aide"]
 ticket = "au6q"

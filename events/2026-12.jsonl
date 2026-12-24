@@ -934,3 +934,4 @@
 {"actor":"agent:manager-51","at":"2026-12-24T18:30:44.345411Z","from":"built","task":"tw-28zn","to":"integrated"}
 {"actor":"human","at":"2026-12-24T20:08:11.654Z","from":"","task":"tw-au6q","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-24T20:08:40.190980Z","from":"pending","task":"tw-au6q","to":"open"}
+{"actor":"agent:manager-51","at":"2026-12-24T20:15:06.948376Z","from":"open","task":"tw-au6q","to":"planned"}
