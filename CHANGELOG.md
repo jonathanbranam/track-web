@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- `scripts/bridle-check.sh` type-checks (tw-s9dx): `tsc` on the server and scripts and on each checked client app, so a type error that would fail the production build no longer lands green.
 - Xmas finale (tw-rfw7): a self-test result makes way when something else is solved, so story screens no longer play late; the phone's wait message is by Run test; the TV's memory step no longer cuts off letters; MEMORY drops "Can only be repaired when everything else is." once it can be; after the ending the phones show only the closing words and the present and cannot take the TV, and the ending does not replay after a picture. No migration.
 - Xmas (tw-zrfr): a typed box code now registers a present that has no tag, as opening a tag does, for players with Typing codes on. A retired present's box code now gets the unknown answer even if it has a tag. No migration.
 - Xmas (tw-jkkz): solving a story puzzle unlocks the player's present without registering the box, and goes straight to a congratulations page showing its box ID, paper, size and an "I've opened it" button. Presents already marked opened stay opened. No migration.

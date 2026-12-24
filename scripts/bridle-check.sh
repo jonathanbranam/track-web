@@ -22,6 +22,28 @@ if [ ${#apps[@]} -eq 0 ]; then
 fi
 
 echo "bridle-check: apps: ${apps[*]}"
+# Type-check the server and scripts (root tsconfig) and each app, side by side: vitest and
+# Vite don't, and a type error fails 'build:server' in the production deploy.
+# Each is waited on by pid, so one failure fails the check (no 'wait -n' in bash 3.2).
+echo "bridle-check: tsc (root ${apps[*]})"
+npx tsc --noEmit &
+pids=($!)
+names=(root)
+for app in "${apps[@]}"; do
+  if [ -f "client-$app/tsconfig.app.json" ]; then
+    npx tsc --noEmit -p "client-$app/tsconfig.app.json" &
+    pids+=($!)
+    names+=("client-$app")
+  fi
+done
+failed=()
+for i in "${!pids[@]}"; do
+  wait "${pids[$i]}" || failed+=("${names[$i]}")
+done
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "bridle-check: tsc failed: ${failed[*]}" >&2
+  exit 1
+fi
 # Server tests (src/) run on every check (about 22 s): a branch that breaks them must not pass.
 echo "bridle-check: vitest server (src)"
 npx vitest run src
