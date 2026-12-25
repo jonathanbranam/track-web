@@ -954,3 +954,4 @@
 {"actor":"human","at":"2026-12-25T04:39:26.985Z","from":"","task":"tw-tbb9","to":"pending"}
 {"actor":"agent:manager-52","at":"2026-12-25T04:42:40.632566Z","from":"planned","task":"tw-mbdx","to":"integrated"}
 {"actor":"agent:manager-52","at":"2026-12-25T04:43:58.387970Z","from":"pending","task":"tw-tbb9","to":"open"}
+{"actor":"agent:manager-52","at":"2026-12-25T04:49:11.524857Z","from":"open","task":"tw-tbb9","to":"planned"}
