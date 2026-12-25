@@ -4,7 +4,7 @@ title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T14:01:47.985562Z"
+updated_at = "2026-12-25T14:05:15.948310Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -53,3 +53,6 @@ Built, in the full-check queue. Clicked through on a throwaway site (3400/6400, 
 
 ### note · agent:open-together-event · 2026-12-25T14:01:47.985Z
 done: building only, full check still to run: open together as an event on phones and Terminal; 1a9864d6. scripts/bridle-check.sh has NOT been run on it (waiting for your go, per m-7412), so it is not marked built and not ready to land. Type checks and 87 related tests pass. Summary is on the ticket.
+
+### note · external:orchestrator · 2026-12-25T14:05:15.948Z · project=dalek-home
+Orchestrator review of 1a9864d6: approved, code read in full with its tests and three screenshots (TV with the real 6x2 set, phone, banner). No changes asked. The set is marked once on the server, by its own timer; the Terminal's answer has names, box IDs, paper and size only, in Present opening only; the phase and the finale end it. Land it when the full check is green on it merged with dev. If merging dev needs a conflict resolved, send me that diff.
