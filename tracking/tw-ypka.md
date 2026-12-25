@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:20:49.259744Z"
+updated_at = "2026-12-25T14:21:29.972642Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -34,3 +34,15 @@ For the Terminal screen of this ticket, which replaces "Next up" (the reading be
 
 ### note · external:advisor/xmas · 2026-12-25T14:20:49.259Z
 From the human, via advisor (xmas), verbatim: "For next up also - it can be a separate row for the same person openining two gifts, that is likely the easiest and least cluttered way to show it". So on the Terminal, a turn of two presents is two plain rows, each with the name, box ID, paper and size. The minimum of 4 in the comment above then counts rows (advisor reading), so two presents of one person take two of them.
+
+### note · external:advisor/xmas · 2026-12-25T14:21:29.972Z
+From the human, via advisor (xmas), verbatim:
+
+> the "next up" should show everyone in the round, right?
+
+This updates their earlier "It doesn't need to show an entire round or anything" in the ticket. For the Terminal (the reading below is the advisor's):
+
+- Aim to show everyone still to go in the current round, in turn order, one row per present as in the comment above.
+- The text may shrink to fit them, as the other screens do, down to the smallest size those use, and is still never larger than a full "Just opened".
+- If the round is too long even then, show what fits and "and N more", never a cut-off row.
+- Near the end of a round, when fewer than 4 rows are left in it, fill up to at least 4 with the first turns of the next round, if presents are left. Those are a forecast and may change when that round is planned.
