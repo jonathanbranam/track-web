@@ -1002,3 +1002,4 @@
 {"actor":"agent:whose-turn","at":"2026-12-25T14:37:33.641430Z","from":"claimed","task":"tw-ypka","to":"built"}
 {"actor":"agent:manager-53","at":"2026-12-25T14:37:47.924113Z","from":"built","task":"tw-ypka","to":"integrated"}
 {"actor":"human","at":"2026-12-25T15:13:27.999Z","from":"","task":"tw-zut3","to":"pending"}
+{"actor":"external:orchestrator","at":"2026-12-25T15:16:13.001944Z","from":"pending","task":"tw-zut3","to":"open"}

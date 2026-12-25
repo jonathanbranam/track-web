@@ -2,9 +2,9 @@
 id = "tw-zut3"
 title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
-state = "pending"
+state = "open"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:15:59.697786Z"
+updated_at = "2026-12-25T15:16:13.001944Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 ticket = "zut3"
@@ -79,3 +79,6 @@ Working rules today:
 - Screenshots of the TV (1280x720 and 1920x1080) and a phone (390) for ready, playing, over and solved, plus one counting game before and after.
 - When built, stop before the full check and report the sha for my review.
 - It lands on dev and the preview only. Production is the human's own word, and not while presents are being opened.
+
+### note · external:orchestrator · 2026-12-25T15:16:13.001Z · project=dalek-home
+readied by external:orchestrator
