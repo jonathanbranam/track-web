@@ -4,7 +4,7 @@ title = "Xmas: several screens on the Terminal during present opening"
 kind = "feature"
 state = "open"
 created_at = "2026-12-25T13:46:50.739Z"
-updated_at = "2026-12-25T13:47:03.207644Z"
+updated_at = "2026-12-25T13:48:30.368666Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "9gpd"
@@ -16,3 +16,6 @@ docs/tickets/open/xmas-opening-terminal-9gpd.md
 
 ### note · external:advisor/xmas · 2026-12-25T13:47:03.207Z
 readied by external:advisor/xmas
+
+### note · external:advisor/xmas · 2026-12-25T13:48:30.368Z
+From the human, via advisor (xmas), 2026-12-25: "the terminal screens should probably come sooner in the queue if possible". So this no longer waits for tw-rmtc: whichever is ready first lands first. The ticket file says so now.
