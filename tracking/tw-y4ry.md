@@ -2,9 +2,9 @@
 id = "tw-y4ry"
 title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
-state = "pending"
+state = "planned"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:07:40.932741Z"
+updated_at = "2026-12-25T16:08:06.198119Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 priority = "urgent"
@@ -63,3 +63,12 @@ Decisions, so nothing waits on a question:
 - Keep the last 8 marks on the page; losing them on a reload is fine (Mark unopened is still there).
 - Nothing looks marked until the server has said so; on a failure say it and leave the entry in the field.
 - Tests for: a set, a repeat, a set with one already opened then undone, unknown and already opened IDs, a failed request. Click it once at 390 wide on a throwaway site, never on the preview or production.
+
+### note · external:orchestrator · 2026-12-25T16:07:50.849Z · project=dalek-home
+hot fix urgent override set by external:orchestrator: The human, via advisor/gift-puzzle, 2026-12-25 11:06 AM ET: "mark urgent, skip the 5min and release ASAP"; 11:07 AM: "this is for y4ry, but go ahead and ship everything on dev together"
+
+### note · external:orchestrator · 2026-12-25T16:07:54.267Z · project=dalek-home
+readied by external:orchestrator
+
+### note · external:aide · 2026-12-25T16:08:06.198Z
+From the human to aide, 2026-12-25 about 11:08 AM ET: "ship everything on dev when y4ry passes". This is the production go for one release: tw-zut3, tw-p24v and tw-y4ry, once tw-y4ry's review, full check and production builds pass. Aide pushes.
