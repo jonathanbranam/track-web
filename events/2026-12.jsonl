@@ -984,3 +984,5 @@
 {"actor":"external:orchestrator","at":"2026-12-25T13:49:08.303833Z","queue":"reprioritized"}
 {"actor":"external:orchestrator","at":"2026-12-25T13:49:48.007435Z","from":"open","task":"tw-7heg","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-25T13:49:48.335657Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-25T13:53:38.219189Z","from":"open","task":"tw-9gpd","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-25T13:53:38.469766Z","queue":"reprioritized"}

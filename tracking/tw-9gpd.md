@@ -2,9 +2,9 @@
 id = "tw-9gpd"
 title = "Xmas: several screens on the Terminal during present opening"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-25T13:46:50.739Z"
-updated_at = "2026-12-25T13:48:30.368666Z"
+updated_at = "2026-12-25T13:53:38.219189Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "9gpd"
