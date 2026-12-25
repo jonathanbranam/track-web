@@ -973,3 +973,4 @@
 {"actor":"agent:manager-53","at":"2026-12-25T13:39:39.427305Z","from":"built","task":"tw-tfqe","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-12-25T13:41:23.857373Z","from":"open","task":"tw-rmtc","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-25T13:41:24.061298Z","queue":"reprioritized"}
+{"actor":"agent:mark-unopened","at":"2026-12-25T13:43:31.273467Z","from":"claimed","task":"tw-d7tt","to":"built"}
