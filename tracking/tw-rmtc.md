@@ -4,7 +4,7 @@ title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
 state = "planned"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T13:42:16.250216Z"
+updated_at = "2026-12-25T13:42:59.327073Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "rmtc"
@@ -22,3 +22,6 @@ From the human, via advisor (xmas), 2026-12-25: "ok, so, for that "open together
 
 ### note · external:advisor/xmas · 2026-12-25T13:42:16.250Z
 From the human, via advisor (xmas), 2026-12-25: "One of them on the live site has 6 people with 2 gifts each". That set must fit on the Terminal in full: box ID, paper and size for all 12 gifts. Added to the ticket file, also as a screenshot case under Checks.
+
+### note · external:advisor/xmas · 2026-12-25T13:42:59.327Z
+From the human, via advisor (xmas), 2026-12-25: "We could: 1) measure and test; if it fits them fine 2) either way, the persons phone shoudl get a banner "gift opening together tap here" and that banner will open a page for this open together group showing the gifts." Step 2 (Find) in the ticket file now says so: the banner always shows, and the group's page lists everyone's gifts, one's own first.
