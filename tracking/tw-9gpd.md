@@ -4,12 +4,13 @@ title = "Xmas: several screens on the Terminal during present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:46:50.739Z"
-updated_at = "2026-12-25T14:06:00.799293Z"
+updated_at = "2026-12-25T14:07:27.635231Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:terminal-screens",
 ]
+summary = "In Present opening the Terminal takes turns between presents left (per recipient, progress bar), Next up, Open together and the last six opened; Gifts registered is gone there. Server: terminalOpening/perPerson in src/routes/xmasPresents.ts, new opening field (opening phase only, never a note or description); screens in client-xmas/src/terminal/Opening.tsx; spec and openapi updated; no migration. On bridle/terminal-screens at 55d45c57; full check not yet run."
 ticket = "9gpd"
 +++
 
