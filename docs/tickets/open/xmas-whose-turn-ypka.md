@@ -55,9 +55,9 @@ One pure function on the server that answers the next few turns, given the prese
 
 - **Terminal**, Present opening: the "Next up" screen of tw-9gpd becomes this, and comes first. Large: "Bob's turn", "Open 2 this round" when it is two, with box ID, paper and size of each, or the people and presents of a set, "Open together". Under it, the next three turns by name.
 - **Admin's Xmas morning page** (`/opening`): the same at the top, each box ID linking to its present.
-- **Players' phones** (the human, 2026-12-25: "and how does this get to the players? on the terminal and on their phone?"): at the top of the home page in Present opening, above their presents, kept up by the list's own polling. On one's turn, large: "Your turn!", "Open 2 this round" when it is two, and each present by box ID, paper and size, linking to its page, or the people and presents of a set. Everyone in a set sees it as their turn. Otherwise one line: "Bob's turn", and "You're next" when that is so. No banner on other pages. View As shows what that player gets.
+- **Players' phones** (the human, 2026-12-25: "and how does this get to the players? on the terminal and on their phone?"): at the top of the home page in Present opening, above their presents, kept up by the list's own polling. On one's turn, a box headed "Open next", "2 this round" when it is two, and each present by box ID, paper and size, linking to its page, or the people and presents of a set. Everyone in a set sees it as their turn. Otherwise one line: "Bob's turn", and "You're next" when that is so. No banner on other pages. View As shows what that player gets.
 - A set for two or more people leads to "Begin opening together" (tw-rmtc) through its present page, if that has landed; nothing more is needed here.
-- Nothing is enforced: anyone can still open anything.
+- **Only a suggestion.** The human: "should be both. and they can still do wahtever they want it's just a suggestion: "Open next" but they can ignore it of course". Nothing is enforced and nothing warns or asks because a present was not the suggested one. Opening another of one's own presents counts as that turn just as well, and the round goes on from there. The rest of one's presents stay listed below as always.
 
 ## Setting the turn order
 
@@ -65,7 +65,7 @@ On the Xmas morning page, a "Turn order" list of everyone presents can be for (f
 
 ## Checks
 
-- Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening out of turn; a chain within one person and across two, each finished within the rounds left when it can be; two chains, the tighter one first; a chain longer than the rounds left; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
+- Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening out of turn, and someone opening another of their own than the one suggested; a chain within one person and across two, each finished within the rounds left when it can be; two chains, the tighter one first; a chain longer than the rounds left; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
 - Server tests: the order saved by the admin only; nothing of it on the Terminal outside Present opening, and never what a gift is.
 - A browser check on a throwaway instance: set the order, then open several presents and watch the Terminal, at both TV sizes, and two players' phones follow.
 - Update `openspec/specs/xmas-gifts/spec.md` and `openapi.yaml`.
