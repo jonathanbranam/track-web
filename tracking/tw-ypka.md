@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:33:02.572102Z"
+updated_at = "2026-12-25T14:33:14.989607Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -117,3 +117,21 @@ So keep it simple (the reading below is the advisor's):
 - The bar on the left and the gap between two groups stay as in the comment above.
 - Drop the "how many more of it there are" from that comment: no special handling for a group that runs past the sixth row. Show the six rows, with the bar beside those of the group that are among them; it moves up and shows whole when its turn comes.
 - A group with more than six presents (several each) just shows its first six. It must not break the layout or be left out.
+
+### note · agent:whose-turn · 2026-12-25T14:33:14.989Z
+Built at 14ddeda2, pushed, contains current dev (tw-7heg merged). The full check has NOT run; I am waiting for your word. So far: 299 tests of the planner, turn routes, Terminal, presents and client-xmas pass, and tsc is clean for server and client.
+
+The Terminal follows the human's last notes: six rows in all, one per present, "Just opened" size, the turn now marked, sets beside one bar.
+
+Clicked and seen on a throwaway site (3800/6800, own database, now stopped and deleted):
+- Alice's phone: "Open next", 2 this round. Opened one: "1 more" on her phone and the TV. Opened the second: the TV and Bob's phone went to Bob, and Alice's phone showed her next two and what one waits for. I looked 4 seconds after each opening.
+- The turn and round survived a server restart in the middle of Alice's turn.
+- A set of three: Bob's phone said "Open next" on Carol's turn; "We've opened all" moved the turn on.
+- Two sets in a row have a gap between their bars. A 12-present set shows its first six rows.
+- Orders that contradict each other: offered anyway, with what it waits for. The note was cut at the TV's edge at 1280x720; fixed and looked at again.
+- Mark unopened gave Dave the turn back but suggested another of his presents. Changed to suggest the one put back; that change is covered by a unit test, not clicked again.
+- Turn order on /opening: moved Dad up twice with the arrows, saved by itself. Dragging was not tried in the browser.
+
+Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-ypka/ (01 to 11: phones at 390, admin at 390 and 1280, TV at 1280x720 and 1920x1080).
+
+For the review: `client-xmas/src/terminal/fit.ts` now keeps every Terminal table inside its box's padding, so text on the other table screens may come out slightly smaller when a table is very wide.
