@@ -124,6 +124,12 @@ export async function openPresent(boxId: string, wholeSet: boolean, viewAs?: num
   return (await res.json()) as { present: Present; recorded: boolean }
 }
 
+export async function unopenPresent(boxId: string, viewAs?: number): Promise<{ present: Present; recorded: boolean }> {
+  const res = await fetch(presentUrl({ boxId }, viewAs, '/open'), { method: 'DELETE', credentials: 'include' })
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return (await res.json()) as { present: Present; recorded: boolean }
+}
+
 export interface ListedPresent extends PresentRef {
   /** Its opening order: presents of one chain share `group` and are listed together. */
   order?: { group: number; number: number }

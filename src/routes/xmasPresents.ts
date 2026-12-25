@@ -276,6 +276,18 @@ export function addXmasPresentRoutes(
     }
   )
 
+  // Puts back a mark made by mistake: this present only, whoever made it.
+  router.delete('/presents/box/:boxId/open', (c) => {
+    const who = viewer(c)
+    if (who.refused) return who.refused
+    const gift = unlockedPresent(xmasRepo.getGiftByBoxId(c.req.param('boxId')), who.userId)
+    if (!gift) return noPresent(c)
+    // Viewing as a player records nothing, as for opening.
+    if (who.viewingAs) return c.json({ present: present(gift, who.userId), recorded: false })
+    if (gift.openedAt) xmasRepo.clearOpened(gift.id)
+    return c.json({ present: present(xmasRepo.getGift(gift.id)!, who.userId), recorded: true })
+  })
+
   return {
     /**
      * Whether a scan of this present leads this viewer to its present page rather than

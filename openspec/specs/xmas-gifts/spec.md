@@ -206,7 +206,7 @@ Every gift SHALL have an optional "open after": one other gift to be opened befo
 - **THEN** C is opened after A
 
 ### Requirement: Opened
-Every gift SHALL record when it was opened and by whom, both empty until it is opened; this is not a status. The admin gift page SHALL show them when set, with an Undo that clears both (`DELETE /api/xmas/admin/gifts/:id/opened`).
+Every gift SHALL record when it was opened and by whom, both empty until it is opened; this is not a status. The admin gift page SHALL show them when set, with an Undo that clears both (`DELETE /api/xmas/admin/gifts/:id/opened`). Players clear them from the present page (see "Present opening").
 
 The admin gift page SHALL also have a "Mark opened" button on a gift not yet opened (`POST /api/xmas/admin/gifts/:id/opened`, any phase), recording the admin; a gift already opened keeps its first record.
 
@@ -914,6 +914,12 @@ A present on the viewer's own list SHALL have Prev and Next on its present page,
 The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs and Everyone included, an Everyone present counted once in the total, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase.
 
 With a warning, "I've opened it" takes one confirm ("I've opened it anyway"). In an open-together set the confirm asks to mark the whole set opened ("We've opened all N"), or "Only this one". Opening records when and by whom (see "Opened"); a present already opened keeps its first record. While the admin views as a player nothing is recorded.
+
+An opened present SHALL have a quiet "Mark unopened" button under "Opened", to fix a mistake, straight after opening and on any later look. It asks first ("Mark this present unopened?", with "Mark unopened" and "Cancel"); nothing changes until confirmed. `DELETE /api/xmas/presents/box/:boxId/open` then clears when and by whom, for this present only, also when its whole set was opened in one go. Whoever may mark it opened may do this (the same family and unlocked checks and 404), not only the one who opened it. A present not opened stays as it is, with no error, and while the admin views as a player nothing is recorded.
+
+#### Scenario: Opened by mistake
+- **WHEN** a family member confirms "Mark unopened" on an opened present
+- **THEN** its page has the warnings and "I've opened it" again, and it is back in its owner's list and the counts
 
 #### Scenario: Nothing outside the phase
 - **WHEN** a player asks for a present by box ID or tag in Pre-launch or Games on

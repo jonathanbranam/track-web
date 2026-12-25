@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HomeLink from '../HomeLink'
-import { findPresent, myPresents, openPresent, type Present, type PresentKey, type PresentRef } from './api'
+import { findPresent, myPresents, openPresent, unopenPresent, type Present, type PresentKey, type PresentRef } from './api'
 import { usePolled } from './poll'
 import Remaining from './Remaining'
 
@@ -15,11 +15,13 @@ const paper = (p: PresentRef) => (p.paper ? `${p.paper} paper` : 'paper not note
 export function PresentCard({ initial, viewAs, onOpened }: { initial: Present; viewAs?: number; onOpened?: () => void }) {
   const [present, setPresent] = useState(initial)
   const [asking, setAsking] = useState(false)
+  const [undoing, setUndoing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
   // The page read its presents again: one may have been opened along with another's set.
   useEffect(() => setPresent(initial), [initial])
+  useEffect(() => setUndoing(false), [present.opened])
 
   const open = async (boxId: string, wholeSet: boolean) => {
     setBusy(true)
@@ -32,6 +34,21 @@ export function PresentCard({ initial, viewAs, onOpened }: { initial: Present; v
       setAsking(false)
     } catch (e) {
       setError(`Not opened: ${(e as Error).message}`)
+    }
+    setBusy(false)
+  }
+
+  const unopen = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const result = await unopenPresent(present.boxId, viewAs)
+      setPresent(result.present)
+      onOpened?.()
+      setDone(result.recorded ? '' : 'Viewing as a player: nothing was changed.')
+      setUndoing(false)
+    } catch (e) {
+      setError(`Not marked unopened: ${(e as Error).message}`)
     }
     setBusy(false)
   }
@@ -86,7 +103,24 @@ export function PresentCard({ initial, viewAs, onOpened }: { initial: Present; v
       {error && <p role="alert" className="text-center text-red-400">{error}</p>}
 
       {present.opened ? (
-        <p className="rounded-xl border-2 border-green-400 p-3 text-center font-semibold">Opened</p>
+        <>
+          <p className="rounded-xl border-2 border-green-400 p-3 text-center font-semibold">Opened</p>
+          {!undoing ? (
+            <button className="self-center px-3 py-1 text-sm text-gray-400 underline" onClick={() => setUndoing(true)}>
+              Mark unopened
+            </button>
+          ) : (
+            <div role="group" aria-label="Confirm marking unopened" className="flex flex-col gap-2">
+              <p className="text-center font-semibold">Mark this present unopened?</p>
+              <button className={`${button} bg-green-700`} disabled={busy} onClick={unopen}>
+                Mark unopened
+              </button>
+              <button className={`${button} bg-gray-700`} disabled={busy} onClick={() => setUndoing(false)}>
+                Cancel
+              </button>
+            </div>
+          )}
+        </>
       ) : !asking ? (
         <button className={`${button} bg-green-700 text-lg`} disabled={busy} onClick={() => (warned ? setAsking(true) : open(present.boxId, false))}>
           I've opened it

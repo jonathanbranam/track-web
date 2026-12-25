@@ -137,6 +137,46 @@ describe('present opening', () => {
     expect([openedBy(a), openedBy(b)]).toEqual([samId, samId])
   })
 
+  describe('marking unopened', () => {
+    const unopen = (gift: XmasGift, cookie = sam, query = '') => send(cookie, 'DELETE', `/presents/box/${gift.boxId}/open${query}`)
+
+    it.each([
+      ['the one who opened it', () => sam],
+      ['another family member', () => kim],
+    ])('is put back by %s', async (_, cookie) => {
+      await open(last)
+      const res = await unopen(last, cookie())
+      expect(res.body).toEqual({ present: { ...label(last), opened: false, openFirst: [label(first)], openWith: [] }, recorded: true })
+      expect(repo.getGift(last.id)).toMatchObject({ openedAt: null, openedBy: null })
+    })
+
+    it('puts back only this one of a set', async () => {
+      await open(a, true)
+      expect((await unopen(a)).body.present.opened).toBe(false)
+      expect(openedBy(a)).toBeNull()
+      expect(openedBy(b)).toBe(samId)
+    })
+
+    it('leaves one not opened as it is', async () => {
+      expect((await unopen(first)).body).toMatchObject({ recorded: true, present: { opened: false } })
+    })
+
+    it('is refused when locked, or outside the family', async () => {
+      await open(first)
+      expect((await unopen(first, stranger)).status).toBe(403)
+      await setPhase('live')
+      expect(await unopen(first)).toEqual({ status: 404, body: { error: 'No such present' } })
+      expect(openedBy(first)).toBe(samId)
+    })
+
+    it('records nothing while the admin views as a player', async () => {
+      await open(first)
+      const res = await unopen(first, admin, `?viewAs=${samId}`)
+      expect(res.body).toMatchObject({ recorded: false, present: { opened: true } })
+      expect(openedBy(first)).toBe(samId)
+    })
+  })
+
   it('records nothing while the admin views as a player', async () => {
     const res = await send(admin, 'POST', `/presents/box/${a.boxId}/open?viewAs=${samId}`, { wholeSet: true })
     expect(res.body).toMatchObject({ recorded: false, present: { opened: false } })

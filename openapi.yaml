@@ -5666,6 +5666,29 @@ paths:
         '403': { description: Not family }
         '404': { description: "No such present, or one not unlocked for the caller" }
         '422': { description: Invalid body }
+    delete:
+      tags: [Xmas]
+      summary: Mark a present unopened again, this one only; one not opened is left as it is
+      operationId: unopenXmasPresent
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: boxId, in: path, required: true, schema: { type: string } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: Records nothing }
+      responses:
+        '200':
+          description: The present afterwards
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  present: { $ref: '#/components/schemas/XmasPresent' }
+                  recorded: { type: boolean, description: False while viewing as a player }
+        '401': { description: Not authenticated }
+        '403': { description: Not family }
+        '404': { description: "No such present, or one not unlocked for the caller" }
 
   /api/xmas/system:
     get:
