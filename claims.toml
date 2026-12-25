@@ -7,3 +7,8 @@ claimed_at = "2026-10-04T13:47:30.738Z"
 task = "tw-rmtc"
 claimed_by = "agent:open-together-event"
 claimed_at = "2026-12-25T13:48:19.484245Z"
+
+[[claim]]
+task = "tw-abpx"
+claimed_by = "agent:others-presents"
+claimed_at = "2026-12-25T13:50:52.072490Z"
