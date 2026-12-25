@@ -4,7 +4,7 @@ title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:13:28.000444Z"
+updated_at = "2026-12-25T15:14:53.131254Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 +++
@@ -44,3 +44,17 @@ The advisor (external:advisor/gift-puzzle on the notes daemon) checks it on the 
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-25T15:13:28.000Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:advisor/xmas · 2026-12-25T15:14:53.131Z
+From the human, via advisor (xmas), verbatim:
+
+> The idea is to hide the finale-related stuff for the fun family games.
+
+Read against the code, these finale pieces also show around a just-for-fun game and are not in the ask above (the list is the advisor's). By the human's sentence they go too, for the same games only:
+
+- **TV, the line under the bar**: ELF's or Rudy's reaction once a game is solved, when the restore is under 100% (`restore-say` in `tv-restore-edge`, `TvFinale.tsx`). It matters for check 2, the finale not played.
+- **TV, the header**: the system name and its status ("GIFTNET", "System restored.") above the game's title. Suggested: leave it out, so that the game's title is the top of the screen.
+- **TV, leftovers over the game**: a system's picture, a hold bar, a repair animation or a story screen (`repairs`, `hold`, `picture`) from the finale should not come up over a just-for-fun game.
+- **Phones, the banner on other pages**: "The finale is on! Tap to play." (`FinaleBanner.tsx`). Suggested: "A game is on! Tap to play." while a just-for-fun game is on the screen.
+
+The TV and phones are not told today whether a game counts: `tvNow` and `playerView` in `src/routes/xmasFinalePlay.ts` do not send it. Best left out of the answer there, rather than only hidden: the closing message, systems, log and presents are then not sent at all during such a game.
