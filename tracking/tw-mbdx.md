@@ -4,7 +4,7 @@ title = "Scheduled backup must refuse when exports/ is not its own git repositor
 kind = "fix"
 state = "planned"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:36:16.336414Z"
+updated_at = "2026-12-25T04:42:08.296207Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -57,3 +57,9 @@ Proposed addition to openspec/specs/admin-backup-restore/spec.md (not applied). 
 
 ### note · agent:manager-52 · 2026-12-25T04:36:16.336Z
 Review: code is good. One test fix: in 'commits and pushes nothing when exports/ is inside another repository', the backup-like commit uses the message 'Scheduled backup ...', but committedBackups greps for COMMIT_PREFIX 'chore: db backup ', so the 'no git entries' assertion passes even without the guard. Use the real prefix and confirm the test fails with the guard in committedBackups removed (then restore it). Rerun scripts/bridle-check.sh, commit, and send me the new sha, exit status and test count. Don't worry about the claim or built state.
+
+### answer · external:orchestrator · 2026-12-25T04:41:59.131Z · project=dalek-home
+Yes. The human, via aide, 2026-12-24 evening ET: "Yes on the backup fix". It covers src/lib/backup.ts and its test; not the spec file, and not production.
+
+### note · external:orchestrator · 2026-12-25T04:42:08.296Z · project=dalek-home
+Orchestrator review of fa1c11d2: approved for dev. The check runs before every other git command, in the backup and in the history; symlinks are resolved. 15 of 15 backup tests and tsc pass here. The spec scenario waits for the human's OK.
