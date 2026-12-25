@@ -4,12 +4,15 @@ title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:06:40.147521Z"
+updated_at = "2026-12-25T16:07:40.932741Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
 priority = "urgent"
 priority_at = "2026-12-25T16:06:40.147521Z"
+ticket = "y4ry"
 +++
+
+docs/tickets/open/xmas-mark-opened-y4ry.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -48,3 +51,15 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-25T16:06:40.147Z
 priority: normal -> urgent
+
+### note · external:orchestrator · 2026-12-25T16:07:40.932Z · project=dalek-home
+Orchestrator: triaged, build now. The human, via advisor/gift-puzzle, 11:06 AM ET: "mark urgent, skip the 5min and release ASAP"; and 11:07: "this is for y4ry, but go ahead and ship everything on dev together".
+
+Decisions, so nothing waits on a question:
+- Use the existing routes and rules for opening and unopening; no migration, no new setting. If the client can do it alone, do it there.
+- The button sends the ids shown, never "whoever is next". A present already opened is left alone and reported, so a repeat changes nothing. For about a second after a mark the next turn's button takes no tap.
+- Box ID: mark on the 4th character when it is a known, unopened present; Enter and a button do the same. Never send the same entry twice.
+- Undo takes back only what that tap itself marked: not a present of the set that was open before it.
+- Keep the last 8 marks on the page; losing them on a reload is fine (Mark unopened is still there).
+- Nothing looks marked until the server has said so; on a failure say it and leave the entry in the field.
+- Tests for: a set, a repeat, a set with one already opened then undone, unknown and already opened IDs, a failed request. Click it once at 390 wide on a throwaway site, never on the preview or production.
