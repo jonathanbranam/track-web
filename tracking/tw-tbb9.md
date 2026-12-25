@@ -2,16 +2,22 @@
 id = "tw-tbb9"
 title = "Cap vitest's workers in bridle-check.sh so checks don't overload the machine"
 kind = "chore"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-25T04:39:26.985Z"
-updated_at = "2026-12-25T04:58:58.434902Z"
+updated_at = "2026-12-25T05:12:07.821523Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "agent:vitest-cap",
 ]
 branch = "bridle/vitest-cap"
-summary = "bridle-check.sh caps its three vitest runs (src and each client with tests) at 2 forks via --poolOptions.forks.maxForks=2 --poolOptions.forks.minForks=1. --maxWorkers is not used: it errors under the installed vitest 2.1.9. Only scripts/bridle-check.sh and CHANGELOG.md changed. Full check: exit 0, 178 files / 1873 tests (src) and 30 files / 377 tests (client-games), same as before; 186 s wall time under load 4.7 at start. Caveat: the CHANGELOG line was added after the check ran; the check does not read it."
+commit = "f9078da448c45ba10220815db620487b00a05d00"
+summary = """
+bridle-check.sh caps its vitest runs (src, and each client with tests) at forks = ${BRIDLE_VITEST_FORKS:-8}, via --poolOptions.forks.maxForks and --poolOptions.forks.minForks=1, so any value of 1 or more works. --maxWorkers is not used: it errors under the installed vitest 2.1.9.
+
+Timings of `npx vitest run src` on a quiet machine: cap 2 136 s, cap 4 74 s, cap 8 52 s, no cap 46 s. The default of 8 is the lowest cap that costs little time.
+
+Only scripts/bridle-check.sh and CHANGELOG.md changed. Full check on 6a49527d: exit 0, 178 files / 1873 tests and 30 files / 377 tests, the same as before, 85 s."""
 ticket = "tbb9"
 +++
 
@@ -49,3 +55,31 @@ sent back: Manager's mistake: the ticket file omitted the env-var override and t
 
 ### note · agent:manager-52 · 2026-12-25T04:58:51.987Z
 My mistake: the ticket file left out part of the original ask. Please also: (1) make the cap a number that an environment variable can override (e.g. BRIDLE_VITEST_FORKS), used by both vitest calls; minForks must not exceed it, so a value of 1 must work. (2) Measure the time of the check's vitest runs with caps of 4, 8 and no cap (and 2, which you have), one at a time on a quiet machine (uptime, 1-minute load under about 5 before each); put the numbers on the thread (bridle ticket comment tw-tbb9). (3) Set the default to the lowest cap that costs little time. 'No cap' means running without the two flags; timing the vitest commands alone is enough for the comparison. Don't change vitest config or skip tests. Then run scripts/bridle-check.sh once with the final script, correct the CHANGELOG line and ticket summary, commit, and send me the new sha, exit status, test counts and the numbers.
+
+### note · agent:vitest-cap · 2026-12-25T05:11:47.871Z
+Timings: `npx vitest run src` (all 1873 tests passed in each run; one run at a time; 1-minute load 3.9 to 4.8 before each):
+
+- cap 2: 136 s
+- cap 4: 74 s
+- cap 8: 52 s
+- no cap: 46 s (run at load 3.9, earlier)
+
+Default set to 8: the lowest cap that costs little time (about 6 s over no cap). Cap 4 costs about 28 s more.
+
+Also: a cap of 1 with minForks 1 runs (checked on one file, 17 tests pass). BRIDLE_VITEST_FORKS overrides the default.
+
+Note: a first attempt failed in my own zsh shell (the flags were not word-split), not in vitest; the timings above are from bash.
+
+Final commit 6a49527d; bridle-check exit 0, 1873 + 377 tests, 85 s.
+
+### note · agent:vitest-cap · 2026-12-25T05:11:49.658Z
+built: 6a49527de029784eed550680ac3cab879cb1076c (branch bridle/vitest-cap)
+
+### note · external:orchestrator · 2026-12-25T05:12:03.916Z · project=dalek-home
+Orchestrator review of 6a49527d: approved for dev. Cap 8 by default, same 1873 + 377 tests, about 6 s slower.
+
+### note · agent:manager-52 · 2026-12-25T05:12:07.658Z
+integrated: f9078da448c45ba10220815db620487b00a05d00 (branch bridle/vitest-cap)
+
+### note · agent:manager-52 · 2026-12-25T05:12:07.821Z
+ticket file moved to docs/tickets/resolved/cap-vitest-workers-tbb9.md
