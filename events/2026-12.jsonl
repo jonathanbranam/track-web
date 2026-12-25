@@ -967,3 +967,4 @@
 {"actor":"external:orchestrator","at":"2026-12-25T13:31:37.212180Z","queue":"reprioritized"}
 {"actor":"human","at":"2026-12-25T13:36:10.275Z","from":"","task":"tw-rmtc","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-25T13:36:16.547098Z","from":"pending","task":"tw-rmtc","to":"open"}
+{"actor":"external:orchestrator","at":"2026-12-25T13:36:32.155095Z","from":"open","task":"tw-d7tt","to":"planned"}
