@@ -15,7 +15,10 @@ export interface ScanResult {
 
 /** What this player has now: the games and clues, or present opening. */
 export interface Phase {
+  /** Games on: banners, the takeover and the rest that is for that phase only. */
   live: boolean
+  /** The game and clue pages work: games on, or present opening. */
+  playing: boolean
   opening: boolean
   /** Set only while the finale is on, for those who play it. */
   finale?: boolean

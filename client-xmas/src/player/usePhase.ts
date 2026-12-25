@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { getPhase, type Phase } from './api'
 
 // A failed request gives a player nothing new: no games, no present opening.
-const NEITHER: Phase = { live: false, opening: false }
+const NEITHER: Phase = { live: false, playing: false, opening: false }
 
 /** The game phase as this player has it. Undefined until known. */
 export function usePhase(viewAs?: number): Phase | undefined {

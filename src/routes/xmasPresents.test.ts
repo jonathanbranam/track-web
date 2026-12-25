@@ -93,11 +93,11 @@ describe('present opening', () => {
     expect(Object.keys(mine).sort()).toEqual(['firstScannedAt', 'lastScannedAt', 'opened', 'paper', 'ref'])
   })
 
-  it('is switched by hand, and turns the games off for players', async () => {
-    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: false, opening: true })
-    for (const path of ['/words', '/connections', '/game']) expect((await send(sam, 'GET', path)).status, path).toBe(403)
+  it('is switched by hand, and keeps the games open to players', async () => {
+    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: false, playing: true, opening: true })
+    for (const path of ['/words', '/connections', '/game']) expect((await send(sam, 'GET', path)).status, path).toBe(200)
     await setPhase('live')
-    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: true, opening: false })
+    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: true, playing: true, opening: false })
   })
 
   it('shows box ID, paper, size and recipient by box ID or tag, and nothing else', async () => {

@@ -190,12 +190,12 @@ describe('advent calendar', () => {
     expect((await send(outsider, 'GET', '/calendar/2026-12-14')).status).toBe(403)
   })
 
-  it('is closed outside the live phase', async () => {
-    for (const closed of ['prelaunch', 'opening'] as const) {
-      phase(closed)
-      expect((await send(sam, 'GET', '/calendar')).status).toBe(403)
-      expect((await send(sam, 'GET', '/calendar/2026-12-14')).status).toBe(403)
-      expect((await send(admin, 'GET', `/calendar?viewAs=${samId}`)).status).toBe(403)
+  it('is closed before launch, and open in present opening', async () => {
+    for (const [name, status] of [['prelaunch', 403], ['opening', 200]] as const) {
+      phase(name)
+      expect((await send(sam, 'GET', '/calendar')).status).toBe(status)
+      expect((await send(sam, 'GET', '/calendar/2026-12-14')).status).toBe(status)
+      expect((await send(admin, 'GET', `/calendar?viewAs=${samId}`)).status).toBe(status)
     }
     phase('live')
   })

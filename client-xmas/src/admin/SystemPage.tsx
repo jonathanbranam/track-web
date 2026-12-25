@@ -12,7 +12,7 @@ export const STAGE_NAMES = ['1. Glitching', '2. Failing', '3. Takeover', '4. Res
 const PHASES: { phase: Phase; name: string; detail: string }[] = [
   { phase: 'prelaunch', name: 'Pre-launch', detail: 'Players see only the broken-system page, their gifts and the scan counts.' },
   { phase: 'live', name: 'Games on', detail: 'Also Word Guess, Connections and the clues, each by its own dates and unlocks.' },
-  { phase: 'opening', name: 'Present opening', detail: 'Christmas morning: a scan or box ID shows the present, with an Open button. No games or clues.' },
+  { phase: 'opening', name: 'Present opening', detail: 'Christmas morning: a scan or box ID shows the present, with an Open button. Players get to the games and clues by a button.' },
 ]
 
 const input = 'w-full rounded-lg bg-gray-800 border border-gray-600 px-3 py-2'

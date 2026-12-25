@@ -4,6 +4,7 @@
 
 ### Added
 
+- tw-7heg: Xmas: in Present opening the home page has a "Games and clues" button, and the games, clues, leaderboard, calendar and Decoder work as with the games on. Pre-launch is as before. No migration.
 - tw-9gpd: Xmas: in Present opening the Terminal takes turns between presents left (per person, with a progress bar), next up in the opening order, open-together sets and the last six opened, with Pause, Previous, Next and the arrow keys. "Gifts registered" is no longer shown then. No migration.
 - tw-rmtc: Xmas: a present whose open-together set is for two or more people has "Begin opening together": the TV shows who needs which gift, everyone gets a banner and presses "I'm ready" on their phone, the TV counts down from 5 and says OPEN!, and the set is marked opened. Start anyway and Cancel each ask first. Held in memory, no migration.
 - tw-abpx: Xmas: in Present opening the home page has a button per person, with their count, to see other people's presents to open (for sorting under the tree). No migration.

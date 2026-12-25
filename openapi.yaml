@@ -5967,7 +5967,7 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       responses:
-        "200": { description: "{ live: boolean, opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set, and devTime (HH:mm, what the fake clock reads) when a time was set. finale: true only while the finale is on and the caller is a family player" }
+        "200": { description: "{ live: boolean (games on), playing: boolean (game and clue routes work: games on or present opening), opening: boolean }; in development also devToday (YYYY-MM-DD) while a fake today is set, and devTime (HH:mm, what the fake clock reads) when a time was set. finale: true only while the finale is on and the caller is a family player" }
         "401": { description: Not logged in }
 
   /api/xmas/play:
@@ -6941,7 +6941,7 @@ paths:
 
   /api/xmas/admin/phase:
     put:
-      summary: Set the game phase (admin). prelaunch (default) refuses players the words, connections and game routes with 403, as does opening (present opening)
+      summary: Set the game phase (admin). prelaunch (default) refuses players the game and clue routes with 403; they work in live (games on) and in opening (present opening)
       tags: [Xmas]
       security:
         - cookieAuth: []

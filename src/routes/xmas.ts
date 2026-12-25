@@ -183,6 +183,8 @@ export function createXmasRouter(
   const todayStage = () => xmasStage(xmasDate(xmasNow(xmasRepo)), xmasRepo.getSystemSettings())
 
   const isLive = () => xmasRepo.getSystemSettings().phase === 'live'
+  // The game and clue pages work in present opening too; all else there keeps to `isLive`.
+  const isPlaying = () => xmasRepo.getSystemSettings().phase !== 'prelaunch'
 
   // Whatever a request changed, any solve it made is recorded. Reading writes none.
   router.use('*', async (c, next) => {
@@ -193,12 +195,12 @@ export function createXmasRouter(
   // ── Player routes: responses carry nothing about any gift (the present routes
   // in ./xmasPresents, for unlocked presents, are the exception) ──
 
-  // Unless the games are on (not before launch, nor in the opening phase), players
+  // Before launch players
   // (and the admin viewing as one) are refused every game and clue route. Must be registered before those routes.
   for (const path of ['/words/*', '/connections/*', '/snowflakes/*', '/game/*', '/calendar/*', '/boards/*', '/solved/*', '/decoder/*', '/hints/*']) {
     router.use(path, async (c, next) => {
       const asPlayer = c.get('userId') !== 1 || viewedPlayer(c) !== undefined
-      if (asPlayer && !isLive()) return c.json({ error: 'Not open yet' }, 403)
+      if (asPlayer && !isPlaying()) return c.json({ error: 'Not open yet' }, 403)
       await next()
     })
   }
@@ -215,6 +217,7 @@ export function createXmasRouter(
     const devTime = fakeTime(xmasRepo)
     return c.json({
       live: isLive(),
+      playing: isPlaying(),
       opening: xmasRepo.getSystemSettings().phase === 'opening',
       ...(devToday && { devToday }),
       ...(devTime && { devTime }),

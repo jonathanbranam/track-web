@@ -128,8 +128,8 @@ describe('xmas decoder', () => {
     repo.mysteries.delete(id)
   })
 
-  it('is closed to players while the games are not on', async () => {
-    repo.saveSystemSettings({ ...repo.getSystemSettings(), phase: 'opening' })
+  it('is closed to players before launch', async () => {
+    repo.saveSystemSettings({ ...repo.getSystemSettings(), phase: 'prelaunch' })
     expect((await get(sam, '/decoder')).status).toBe(403)
     expect((await get(sam, '/decoder/0')).body).toEqual({ error: 'Not open yet' })
     expect((await get(admin, '/decoder')).body.open).toBe(true)

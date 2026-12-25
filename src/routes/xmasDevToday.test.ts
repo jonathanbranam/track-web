@@ -116,12 +116,12 @@ describe('xmas development-only fake today', () => {
       day18: 200,
       clues: 1,
     })
-    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, opening: false, devToday: '2026-12-21' })
+    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, playing: true, opening: false, devToday: '2026-12-21' })
     expect(await admin('/api/xmas/admin/system')).toMatchObject({ stage: 3, devToday: '2026-12-21' })
 
     expect(await admin(PATH, 'DELETE')).toEqual({ date: null, time: null })
     expect(await seen()).toEqual(onThe14th)
-    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, opening: false })
+    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, playing: true, opening: false })
 
     await admin(PATH, 'PUT', { date: '2026-12-21' })
     expect(await admin(PATH, 'PUT', { date: null })).toEqual({ date: null, time: null })
@@ -162,7 +162,7 @@ describe('xmas development-only fake today', () => {
     expect(fakeToday(repo)).toBeNull()
     expect(xmasNow(repo).toISOString()).toBe(REAL)
     expect(await seen()).toEqual(onThe14th)
-    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, opening: false })
+    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, playing: true, opening: false })
     expect(Object.keys(await admin('/api/xmas/admin/system'))).toEqual(['settings', 'stage'])
 
     expect((await call(PATH)).status).toBe(404)
@@ -373,7 +373,7 @@ describe('xmas development-only fake today', () => {
     expect(stamps('xmas_scans', 'scanned_at').at(-1)).toBe(REAL)
     expect(stamps('xmas_conn_guesses').at(-1)).toBe(REAL)
     expect((await sam(`/api/xmas/connections/${gridId}`)).body).not.toHaveProperty('devNow')
-    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, opening: false })
+    expect((await sam('/api/xmas/phase')).body).toEqual({ live: true, playing: true, opening: false })
     expect((await call(PATH, 'PUT', { date: '2026-12-25', time: '06:00' })).status).toBe(404)
   })
 })

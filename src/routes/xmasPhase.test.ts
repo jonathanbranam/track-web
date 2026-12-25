@@ -39,6 +39,21 @@ describe('game phase', () => {
     ['GET', '/game'],
     ['POST', '/game/seen'],
     ['POST', '/game/clues/1/answer', { answer: 'x' }],
+    ['GET', '/game/order/1'],
+    ['POST', '/words/2020-01-01/retry'],
+    ['GET', '/snowflakes'],
+    ['GET', '/snowflakes/2020-01-01'],
+    ['POST', '/snowflakes/2020-01-01/guesses', { word: 'snow' }],
+    ['POST', '/snowflakes/2020-01-01/hint'],
+    ['POST', '/snowflakes/2020-01-01/pattern'],
+    ['GET', '/calendar'],
+    ['GET', '/calendar/2020-01-01'],
+    ['GET', '/boards'],
+    ['GET', '/solved/1'],
+    ['GET', '/decoder'],
+    ['GET', '/decoder/x'],
+    ['GET', '/hints/words/2020-01-01'],
+    ['POST', '/hints/words/2020-01-01/next'],
   ]
 
   beforeAll(async () => {
@@ -83,14 +98,14 @@ describe('game phase', () => {
     expect(scan.status).toBe(201)
     expect(scan.body).not.toHaveProperty('unlocked')
     expect((await send(sam, 'GET', '/leaderboard')).body).toEqual({ players: [{ name: 'Sam', scans: 1 }] })
-    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: false, opening: false })
+    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: false, playing: false, opening: false })
   })
 
   it('opens the games when the admin says so, and closes them again', async () => {
     expect((await setPhase('live', sam)).status).toBe(403)
     expect((await setPhase('nonsense')).status).toBe(422)
     expect((await setPhase('live')).status).toBe(200)
-    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: true, opening: false })
+    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: true, playing: true, opening: false })
     for (const path of ['/words', '/connections', '/game']) expect((await send(sam, 'GET', path)).status, path).toBe(200)
     expect((await send(sam, 'POST', '/scans', { publicId: place })).body).toEqual({ place: true, unlocked: true })
 
@@ -101,6 +116,36 @@ describe('game phase', () => {
 
     await setPhase('prelaunch')
     expect((await send(sam, 'GET', '/game')).status).toBe(403)
+  })
+
+  it('lets players and View As play in present opening, with all else as before', async () => {
+    await setPhase('opening')
+    expect((await send(sam, 'GET', '/phase')).body).toEqual({ live: false, playing: true, opening: true })
+    // A decoder card not yet found says "Not open yet" of itself.
+    for (const [method, path, body] of gated.filter(([, p]) => p !== '/decoder/x')) {
+      expect((await send(sam, method, path, body)).body, path).not.toEqual({ error: 'Not open yet' })
+      expect((await send(admin, method, `${path}?viewAs=${samId}`, body)).body, path).not.toEqual({ error: 'Not open yet' })
+    }
+    for (const path of ['/words', '/connections', '/snowflakes', '/game', '/calendar', '/boards', '/decoder']) {
+      expect((await send(sam, 'GET', path)).status, path).toBe(200)
+    }
+
+    // A clue answered counts.
+    await send(admin, 'POST', '/admin/game/clues', { label: 'Q', text: 'Two?', needsStart: false, kind: 'step', answers: ['two'] })
+    const id = repo().game.listClues().find((q) => q.label === 'Q')!.id
+    const answer = await send(sam, 'POST', `/game/clues/${id}/answer`, { answer: 'two' })
+    expect(answer.body).toMatchObject({ correct: true })
+    expect(db.prepare('SELECT user_id, answer FROM xmas_clue_attempts WHERE clue_id = ?').all(id)).toEqual([{ user_id: samId, answer: 'two' }])
+
+    // A present shown is not a scan, and a hidden tag stays quiet.
+    const scans = () => db.prepare('SELECT * FROM xmas_scans').all()
+    const before = scans()
+    expect((await send(sam, 'GET', `/presents/tag/${gift}`)).status).toBe(200)
+    expect(scans()).toEqual(before)
+    expect((await send(sam, 'POST', '/scans', { publicId: place })).status).toBe(404)
+
+    await setPhase('prelaunch')
+    expect((await send(sam, 'GET', '/words')).status).toBe(403)
   })
 
   it('has a theme only the admin can change, readable signed out', async () => {

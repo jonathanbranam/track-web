@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useParams } 
 import { AuthProvider, AuthGuard, LoginPage, BetaPage, useAuth, UserChip } from '@repo/auth'
 import DevTodayBanner from './DevTodayBanner'
 import HomePage from './pages/HomePage'
+import GamesPage from './pages/GamesPage'
 import GiftPage from './pages/GiftPage'
 import BoxPage from './pages/BoxPage'
 import CluePage from './pages/CluePage'
@@ -73,13 +74,13 @@ const giftIcon = (
   </svg>
 )
 
-// Game and clue screens. Players get them only while the games are on.
+// Game and clue screens. Players get them once launched: games on or present opening.
 function Gated({ viewAs, children }: { viewAs?: number; children: React.ReactNode }) {
   const { userId } = useAuth()
-  const live = useLive(viewAs)
+  const playing = usePhase(viewAs)?.playing
   if (isAdmin(userId) && viewAs === undefined) return children
-  if (live === undefined) return null
-  return live ? children : <Navigate to="/" replace />
+  if (playing === undefined) return null
+  return playing ? children : <Navigate to="/" replace />
 }
 
 // Looks like any unknown address unless the server says the finale is on.
@@ -281,6 +282,7 @@ function AppShell() {
           )}
           <Route path="/play" element={page(<Play />)} />
           <Route path="/clue" element={page(<EnterCluePage />)} />
+          <Route path="/games" element={gated(<GamesPage viewAs={viewAs?.userId} />)} />
           <Route path="/snowflake" element={gated(<SnowflakeListPage viewAs={viewAs?.userId} />)} />
           <Route path="/snowflake/:date" element={gated(<SnowflakePage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/connections" element={gated(<ConnListPage viewAs={viewAs?.userId} />)} />
