@@ -956,3 +956,4 @@
 {"actor":"agent:manager-52","at":"2026-12-25T04:43:58.387970Z","from":"pending","task":"tw-tbb9","to":"open"}
 {"actor":"agent:manager-52","at":"2026-12-25T04:49:11.524857Z","from":"open","task":"tw-tbb9","to":"planned"}
 {"actor":"agent:vitest-cap","at":"2026-12-25T04:58:28.377940Z","from":"claimed","task":"tw-tbb9","to":"built"}
+{"actor":"agent:manager-52","at":"2026-12-25T04:58:47.521513Z","from":"built","task":"tw-tbb9","to":"planned"}
