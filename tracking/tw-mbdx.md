@@ -4,7 +4,7 @@ title = "Scheduled backup must refuse when exports/ is not its own git repositor
 kind = "fix"
 state = "planned"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:35:57.377300Z"
+updated_at = "2026-12-25T04:36:16.336414Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -54,3 +54,6 @@ Proposed addition to openspec/specs/admin-backup-restore/spec.md (not applied). 
 #### Scenario: exports is not its own git repository
 - **WHEN** the scheduled backup runs and `exports/` (following a symlink) is not the top of its own git repository
 - **THEN** the run fails with a message saying so, no commit or push is made, and the backup history lists no backups from git history
+
+### note · agent:manager-52 · 2026-12-25T04:36:16.336Z
+Review: code is good. One test fix: in 'commits and pushes nothing when exports/ is inside another repository', the backup-like commit uses the message 'Scheduled backup ...', but committedBackups greps for COMMIT_PREFIX 'chore: db backup ', so the 'no git entries' assertion passes even without the guard. Use the real prefix and confirm the test fails with the guard in committedBackups removed (then restore it). Rerun scripts/bridle-check.sh, commit, and send me the new sha, exit status and test count. Don't worry about the claim or built state.
