@@ -41,7 +41,7 @@ Gifts registered goes from the Terminal in Present opening. The human: "the gift
 
 - The Terminal's answer (`terminalBoard` in `src/routes/xmasTerminal.ts`) is an allow-list of what the whole family may see. Whose present is whose, box ID, paper and size may be in it in Present opening only; never what a gift is (its note or description). In Pre-launch and Games on the answer does not change.
 - "Present to open" is `toOpen`, as in the count now shown.
-- tw-rmtc (the open-together event) also changes the Terminal: during an event its screen takes over, then the board comes back. It lands first; do not hold it up.
+- tw-rmtc (the open-together event) also changes the Terminal: during an event its screen takes over, then the board comes back. The human wants this ticket sooner if possible ("the terminal screens should probably come sooner in the queue if possible"), so it need not wait for tw-rmtc: whichever is ready first lands first, and the other merges it.
 - Pre-launch, Games on and the finale stay as they are. No migration.
 
 ## Checks
