@@ -29,6 +29,19 @@ They want it today, while presents are being opened. Keep it to what is below. D
 4. **Countdown.** When everyone is ready the Terminal counts down 5, 4, 3, 2, 1, large, one a second, then says **OPEN!** The phones say to look at the TV, then OPEN. 5 rather than 3 so that the TV, which asks the server about once a second, always has the start of it. (advisor)
 5. **After.** At OPEN the whole set is marked opened. The Terminal keeps OPEN! up for about 15 seconds, then goes back to its board by itself. (advisor)
 
+## Fitting on the Terminal
+
+The human, 2026-12-25 (verbatim): "ok, so, for that "open together" IDK if all the people and gifts will fit on the terminal"
+
+Every person must always be on the screen with their READY mark: nothing cut off, no scrolling, no pages taking turns. The gifts give way first, as each phone lists its own in full. (advisor)
+
+- One card per person, in as many columns as fit, readable from the sofa.
+- When it all fits: each gift on one short line, box ID, paper and size.
+- When it does not: every card drops to box IDs only.
+- When that does not fit either: every card shows only how many, e.g. "Alice: 4 gifts", and the screen says "Your gifts are on your phone". Someone who has no phone in the event (dogs, Everyone, no recipient) keeps their box IDs, as no phone lists them.
+- All cards use the same form, picked by measuring, not by a fixed number of gifts. `client-xmas/src/terminal/fit.ts` already measures the board this way.
+- A long paper name is shortened on the TV, never wrapped over several lines.
+
 ## Rules (advisor)
 
 - Dogs, Everyone and gifts with no recipient have nobody to press Ready: their gifts are listed on the Terminal and nobody waits for them.
@@ -51,7 +64,7 @@ They want it today, while presents are being opened. Keep it to what is below. D
 ## Checks
 
 - Server tests: who is offered Begin (two people, one person with two gifts, one person and a dog); ready by all; start anyway; cancel; the time limit; one at a time; the set marked opened exactly once; refused outside Present opening, during the finale, outside the family and under View As; nothing of it in the Terminal's answer otherwise.
-- A browser check on a throwaway instance with two players' phones and a Terminal, from Begin to OPEN! and back to the board, and once through cancel. Screenshots at phone width and at TV size.
+- A browser check on a throwaway instance with two players' phones and a Terminal, from Begin to OPEN! and back to the board, and once through cancel. Screenshots at phone width and at TV size (1920x1080 and 1280x720), the TV with a small set (2 people, 3 gifts), a big one (8 people, 24 gifts) and long paper names.
 - Update `openspec/specs/xmas-gifts/spec.md` and `openapi.yaml`.
 
 ## Landing
