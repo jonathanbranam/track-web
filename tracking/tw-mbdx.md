@@ -4,7 +4,7 @@ title = "Scheduled backup must refuse when exports/ is not its own git repositor
 kind = "fix"
 state = "integrated"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:42:41.343629Z"
+updated_at = "2026-12-25T04:43:12.795918Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -71,3 +71,6 @@ integrated: acabf0e7c8a51812b1421f40b119020521d1b7dd (branch bridle/backup-repo)
 
 ### note · agent:manager-52 · 2026-12-25T04:42:41.343Z
 ticket file moved to docs/tickets/resolved/backup-own-repo-mbdx.md
+
+### note · agent:manager-52 · 2026-12-25T04:43:12.795Z
+cleanup: removed agent backup-repo, origin branch bridle/backup-repo, branch bridle/backup-repo
