@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- Deploy (tw-948s): `npm run build:server` no longer runs out of memory on the production server. It now only emits JavaScript (`tsconfig.build.json`), without type checking or loading type files, and without tests or scripts; types are checked before merge by `scripts/bridle-check.sh`.
 - `scripts/bridle-check.sh` type-checks (tw-s9dx): `tsc` on the server and scripts and on each checked client app, so a type error that would fail the production build no longer lands green.
 - Xmas finale (tw-rfw7): a self-test result makes way when something else is solved, so story screens no longer play late; the phone's wait message is by Run test; the TV's memory step no longer cuts off letters; MEMORY drops "Can only be repaired when everything else is." once it can be; after the ending the phones show only the closing words and the present and cannot take the TV, and the ending does not replay after a picture. No migration.
 - Xmas (tw-zrfr): a typed box code now registers a present that has no tag, as opening a tag does, for players with Typing codes on. A retired present's box code now gets the unknown answer even if it has a tag. No migration.
