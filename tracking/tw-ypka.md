@@ -2,14 +2,16 @@
 id = "tw-ypka"
 title = "Xmas: whose turn is next in present opening"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:34:55.841560Z"
+updated_at = "2026-12-25T14:37:33.641430Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:whose-turn",
 ]
+branch = "bridle/whose-turn"
+commit = "14ddeda21a02573cecaa8ef9cf10c8198803dcf9"
 summary = """
 Present opening now suggests whose turn it is and what to open. The planner is a pure function, `src/utils/xmasTurns.ts` (rounds, evening out, orders, sets); `src/routes/xmasTurns.ts` feeds it and serves the Terminal (`opening.next`, new shape), the phones (`turns` of `GET /api/xmas/presents`) and Xmas morning (`turns` and `order` of `GET /api/xmas/admin/opening`, `PUT .../opening/order`). The turn order and the round are kept in the settings document as `turnOrder` and `turnRound`; saving System settings carries them over, and leaving Present opening drops the round. No migration.
 
@@ -138,3 +140,6 @@ For the review: `client-xmas/src/terminal/fit.ts` now keeps every Terminal table
 
 ### note · agent:whose-turn · 2026-12-25T14:34:55.841Z
 done: built, whose turn is next on the Terminal, phones and /opening; full check NOT run yet, waiting for your word (so not marked built); 14ddeda2
+
+### note · agent:whose-turn · 2026-12-25T14:37:33.641Z
+built: 14ddeda21a02573cecaa8ef9cf10c8198803dcf9 (branch bridle/whose-turn)
