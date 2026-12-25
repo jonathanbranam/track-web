@@ -2,11 +2,14 @@
 id = "tw-p24v"
 title = "Xmas: write your own answer in the guessing game"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-25T15:28:53.317Z"
-updated_at = "2026-12-25T15:36:35.917492Z"
+updated_at = "2026-12-25T15:37:57.288142Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:own-answer",
+]
 ticket = "p24v"
 +++
 
