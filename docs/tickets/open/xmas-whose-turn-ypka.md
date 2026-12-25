@@ -31,7 +31,7 @@ Then, a few minutes later (verbatim):
 
 ## Whose turn is next
 
-One pure function on the server that answers the next few turns, given the presents, the turn order, and what was opened lately. The turn order is stored, and the current round's plan is kept so that it holds for the whole round. The rest is worked out afresh from what is opened, so someone opening out of turn, or "Mark unopened", just changes what comes next.
+One pure function on the server that answers the next few turns, and each person's own next one, given the presents, the turn order, and what was opened lately. The turn order is stored, and the current round's plan is kept so that it holds for the whole round. The rest is worked out afresh from what is opened, so someone opening out of turn, or "Mark unopened", just changes what comes next.
 
 - **Round robin:** the turn goes to the next person in the turn order after the one whose turn was last, over and over. Someone with none left, or with nothing that can be opened now, is passed over.
 - **Evening out:** a turn is one present, or two at most, so that everyone finishes in about the same round. When a round starts, work out how many rounds are left: half of the most anyone has, rounded up, or the fewest any person has (dogs aside) if that is more. Each person's turn in that round is what they have left divided by the rounds left, rounded up. (the formula is the advisor's; it must give the human's example)
@@ -55,7 +55,11 @@ One pure function on the server that answers the next few turns, given the prese
 
 - **Terminal**, Present opening: the "Next up" screen of tw-9gpd becomes this, and comes first. Large: "Bob's turn", "Open 2 this round" when it is two, with box ID, paper and size of each, or the people and presents of a set, "Open together". Under it, smaller, the next three turns, each with the name and the box ID, paper and size of what is suggested, so that people can find theirs while they wait. The human: "when "bobs next" it shows the next people and their box id, paper, and size on the screen? That's perfect". When they do not all fit (turns of two, a set, long paper names), show fewer turns rather than cutting any off; a set of several people among the next ones is "Open together" with the names.
 - **Admin's Xmas morning page** (`/opening`): the same at the top, each box ID linking to its present.
-- **Players' phones** (the human, 2026-12-25: "and how does this get to the players? on the terminal and on their phone?"): at the top of the home page in Present opening, above their presents, kept up by the list's own polling. On one's turn, a box headed "Open next", "2 this round" when it is two, and each present by box ID, paper and size, linking to its page, or the people and presents of a set. Everyone in a set sees it as their turn. Otherwise one line: "Bob's turn", and "You're next" when that is so. No banner on other pages. View As shows what that player gets.
+- **Players' phones** (the human, 2026-12-25: "and how does this get to the players? on the terminal and on their phone?", and "yep, keep things moving so people can prep. also on their own phone it should list their "next gift(s) to open" so they can prepare"): at the top of the home page in Present opening, above their presents, kept up by the list's own polling, a box that is always there while they have any left:
+  - It lists what is suggested for their own next turn, whoever's turn it is now: each present by box ID, paper and size, linking to its page, or the people and presents of a set. "2 this round" when it is two.
+  - Headed "Open next" and made to stand out when it is their turn; before that "Your next gift to open" ("gifts" for two or a set), with whose turn it is now, and "You're next" when that is so.
+  - If their next one still waits for another person's present, it is listed all the same, with what it waits for.
+  - Everyone in a set sees it as their turn. No banner on other pages. View As shows what that player gets.
 - A set for two or more people leads to "Begin opening together" (tw-rmtc) through its present page, if that has landed; nothing more is needed here.
 - **Only a suggestion.** The human: "should be both. and they can still do wahtever they want it's just a suggestion: "Open next" but they can ignore it of course". Nothing is enforced and nothing warns or asks because a present was not the suggested one. Opening another of one's own presents counts as that turn just as well, and the round goes on from there. The rest of one's presents stay listed below as always.
 
@@ -67,7 +71,7 @@ On the Xmas morning page, a "Turn order" list of everyone presents can be for (f
 
 - Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening out of turn, and someone opening another of their own than the one suggested; a chain within one person and across two, each finished within the rounds left when it can be; two chains, the tighter one first; a chain longer than the rounds left; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
 - Server tests: the order saved by the admin only; nothing of it on the Terminal outside Present opening, and never what a gift is.
-- A browser check on a throwaway instance: set the order, then open several presents and watch the Terminal, at both TV sizes, and two players' phones follow.
+- A browser check on a throwaway instance: set the order, then open several presents and watch the Terminal, at both TV sizes, and two players' phones follow, each with its own next presents before, on and after its turn.
 - Update `openspec/specs/xmas-gifts/spec.md` and `openapi.yaml`.
 
 ## Landing
