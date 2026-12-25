@@ -8,4 +8,7 @@ tasks = ["tw-abpx"]
 tasks = ["tw-rmtc"]
 
 [[tier]]
+tasks = ["tw-7heg"]
+
+[[tier]]
 tasks = ["tw-6pr7"]

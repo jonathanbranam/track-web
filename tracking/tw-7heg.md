@@ -2,9 +2,9 @@
 id = "tw-7heg"
 title = "Xmas: get to the games during present opening"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-25T13:44:37.631Z"
-updated_at = "2026-12-25T13:44:43.990433Z"
+updated_at = "2026-12-25T13:49:48.007435Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "7heg"

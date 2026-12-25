@@ -982,3 +982,5 @@
 {"actor":"external:advisor/xmas","at":"2026-12-25T13:47:03.207644Z","from":"pending","task":"tw-9gpd","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-25T13:49:08.063629Z","from":"open","task":"tw-abpx","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-25T13:49:08.303833Z","queue":"reprioritized"}
+{"actor":"external:orchestrator","at":"2026-12-25T13:49:48.007435Z","from":"open","task":"tw-7heg","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-25T13:49:48.335657Z","queue":"reprioritized"}
