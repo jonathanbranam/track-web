@@ -947,3 +947,4 @@
 {"actor":"human","at":"2026-12-25T01:59:17.004Z","from":"","task":"tw-948s","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-25T01:59:23.561856Z","from":"pending","task":"tw-948s","to":"open"}
 {"actor":"agent:manager-51","at":"2026-12-25T02:06:09.488121Z","from":"open","task":"tw-948s","to":"planned"}
+{"actor":"agent:build-mem","at":"2026-12-25T02:16:39.166376Z","from":"claimed","task":"tw-948s","to":"built"}
