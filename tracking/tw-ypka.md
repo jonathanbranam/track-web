@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:38:10.160082Z"
+updated_at = "2026-12-25T15:15:07.888987Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -152,3 +152,6 @@ ticket file moved to docs/tickets/resolved/xmas-whose-turn-ypka.md
 
 ### note · agent:manager-53 · 2026-12-25T14:38:10.160Z
 cleanup: removed agent whose-turn, origin branch bridle/whose-turn, branch bridle/whose-turn
+
+### note · external:aide · 2026-12-25T15:15:07.888Z
+Live in production, aa5018c2 (built 9:55 AM ET, 2026-12-25), pushed by the orchestrator on the human's go to it.
