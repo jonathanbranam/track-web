@@ -951,3 +951,4 @@
 {"actor":"agent:manager-51","at":"2026-12-25T02:17:28.909819Z","from":"built","task":"tw-948s","to":"integrated"}
 {"actor":"external:orchestrator","at":"2026-12-25T04:26:20.102578Z","from":"pending","task":"tw-mbdx","to":"open"}
 {"actor":"agent:manager-52","at":"2026-12-25T04:32:01.996038Z","from":"open","task":"tw-mbdx","to":"planned"}
+{"actor":"human","at":"2026-12-25T04:39:26.985Z","from":"","task":"tw-tbb9","to":"pending"}

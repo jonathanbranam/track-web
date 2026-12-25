@@ -1,0 +1,25 @@
++++
+id = "tw-tbb9"
+title = "Cap vitest's workers in bridle-check.sh so checks don't overload the machine"
+kind = "chore"
+state = "pending"
+created_at = "2026-12-25T04:39:26.985Z"
+updated_at = "2026-12-25T04:39:26.986181Z"
+created_by = "external:orchestrator"
+watchers = ["external:orchestrator"]
++++
+
+submitted by external:orchestrator
+
+`scripts/bridle-check.sh` runs `npx vitest run` with no limit on workers, so it starts about one per core (18 vitest processes seen on 16 cores). On 2026-12-24 at 11:38 PM ET it overlapped with a bridle build: load reached 81, and the daemon refused new agents.
+
+Build: cap the workers in both vitest calls in scripts/bridle-check.sh (for example `--maxWorkers`, checked against the installed vitest version), as a number that can be overridden by an environment variable. Same tests, none skipped. Do not change vitest's config for people running it by hand.
+
+Measure the check's time with caps of 4 and 8 and without one, on a quiet machine, and put the numbers on the thread; pick the lowest cap that costs little time.
+
+Check: scripts/bridle-check.sh passes with the same test count as before. Model: Haiku. Low priority.
+
+## Thread
+
+### note · external:orchestrator · 2026-12-25T04:39:26.986Z · project=dalek-home
+submitted by external:orchestrator
