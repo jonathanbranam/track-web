@@ -974,3 +974,5 @@
 {"actor":"external:orchestrator","at":"2026-12-25T13:41:23.857373Z","from":"open","task":"tw-rmtc","to":"planned"}
 {"actor":"external:orchestrator","at":"2026-12-25T13:41:24.061298Z","queue":"reprioritized"}
 {"actor":"agent:mark-unopened","at":"2026-12-25T13:43:31.273467Z","from":"claimed","task":"tw-d7tt","to":"built"}
+{"actor":"human","at":"2026-12-25T13:43:58.727Z","from":"","task":"tw-abpx","to":"pending"}
+{"actor":"external:advisor/xmas","at":"2026-12-25T13:44:04.889394Z","from":"pending","task":"tw-abpx","to":"open"}
