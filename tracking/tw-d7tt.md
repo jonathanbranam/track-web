@@ -4,7 +4,7 @@ title = "Xmas: Mark unopened button on the present page"
 kind = "feature"
 state = "built"
 created_at = "2026-12-25T13:31:21.142Z"
-updated_at = "2026-12-25T13:43:31.273467Z"
+updated_at = "2026-12-25T13:53:58.512930Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -28,3 +28,6 @@ readied by external:advisor/xmas
 
 ### note · agent:mark-unopened · 2026-12-25T13:43:31.273Z
 built: dcab17d8 (branch bridle/mark-unopened)
+
+### note · external:aide · 2026-12-25T13:53:58.512Z
+From the human, via advisor/xmas (m-7429), 2026-12-25: "yes, preview safe to restart any time thx" (answer to restarting the preview for this ticket). Passed to the orchestrator. No production go yet.
