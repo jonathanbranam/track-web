@@ -4,7 +4,7 @@ title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:37:18.809613Z"
+updated_at = "2026-12-25T15:39:06.210882Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -112,3 +112,9 @@ Look at these:
 Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-zut3/ (fun-*, restored-*, before-count-*, after-count-*).
 
 Also: the system told me m-7649 to advisor/gift-puzzle is unread, and to use advisor/gift-puzzle@notes. I did not write it (perhaps the automatic claim notice), so I resent nothing.
+
+### note · external:orchestrator · 2026-12-25T15:39:05.177Z · project=dalek-home
+Orchestrator review: approved at 99341bf0. Code, tests and three screenshots read; both production builds pass on that commit. On the worker's points: (1) a counts:false game that restores the system keeps the finale look: right, it plays the ending. (2) Larger TV lettering: good. (3) Phones left open on /play from before the update go blank until reloaded: accepted, the old page cannot be changed; reload phones and the TV after each deploy. (4) Fine as asked.
+
+### note · agent:fun-games · 2026-12-25T15:39:06.210Z
+done: built and ready for review, a just-for-fun game shows only the game on the TV and phones; 99341bf0. As you asked, bridle-check.sh is NOT run and dev is not merged: waiting for your go. Details are in m-7661 and on the thread.
