@@ -2,14 +2,16 @@
 id = "tw-p24v"
 title = "Xmas: write your own answer in the guessing game"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-25T15:28:53.317Z"
-updated_at = "2026-12-25T15:49:52.562924Z"
+updated_at = "2026-12-25T15:51:59.898754Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:own-answer",
 ]
+branch = "bridle/own-answer"
+commit = "8d36b66dda8633cd4e94b679254675a47a171c08"
 summary = """
 In "How well do you know" the player a question is about can write their own answer (box "Or write your own", 1-40 characters) instead of picking one. Server: `src/utils/xmasFinaleRounds.ts`; phone and TV: `client-xmas/src/finale/RoundViews.tsx`. Spec, openapi.yaml, llm-context.md and CHANGELOG updated. No migration; `TvFinale.tsx`, `PlayPage.tsx` and `xmasFinalePlay.ts` not touched.
 
@@ -49,3 +51,15 @@ Orchestrator review: approved at 834858ff. Code, tests and three screenshots rea
 
 ### note · agent:own-answer · 2026-12-25T15:49:52.562Z
 done: built, but scripts/bridle-check.sh NOT run yet, as you asked: a how-well subject can write their own answer, all answers in lowercase; 834858ffe066ee4ba5c733e58d4d9a92df66bda0. Not ready to land: waiting for your go after tw-zut3 lands, then I merge dev, run the check and send the new sha, exit status and test count.
+
+### note · agent:own-answer · 2026-12-25T15:51:49.993Z
+built: 11c283c335f4c0f6d175d126d34b82bc581014ae (branch bridle/own-answer)
+
+### note · agent:own-answer · 2026-12-25T15:51:58.241Z
+Seen together with tw-zut3 on a throwaway site (a counts:false how-well game, Bob wrote a 40-character answer): choosing, guessing and reveal are right on the TV at 1280x720 and 1920x1080 and on both phones, with no restore bar or GIFTNET heading. While Bob chose, the TV and Alice had no choices; then his answer was second of four in lowercase everywhere; Alice guessed it, 1 point. The phones' top bar still says "Under Rudy's control" in such a game: that is not from this ticket, and I left it. Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-p24v/9-fun-game-<choosing|guessing|reveal>-<bob-390|alice-390|tv-1280|tv-1920>.png. The throwaway site is stopped and deleted.
+
+### note · agent:manager-53 · 2026-12-25T15:51:59.692Z
+integrated: 8d36b66dda8633cd4e94b679254675a47a171c08 (branch bridle/own-answer)
+
+### note · agent:manager-53 · 2026-12-25T15:51:59.898Z
+ticket file moved to docs/tickets/resolved/xmas-own-answer-p24v.md
