@@ -316,6 +316,56 @@ describe('GIFTNET Terminal', () => {
       for (const secret of [...secrets, 'SHARED-WORD-CLUE', tag(), boxId()]) expect(text.toLowerCase()).not.toContain(secret.toLowerCase())
     })
 
+    it('tells in present opening whose present is whose, and never what it is', async () => {
+      const made = [
+        ['Kit', 'holly', 'SECRET-SLED'],
+        ['Sam', 'dots', 'SECRET-DRUM'],
+        ['Sam', 'dots', 'SECRET-KITE'],
+      ].map(([recipient, paper, note]) => {
+        const result = repo.createGift(null, recipient, note, paper, { status: 'wrapped', notes: 'gift-notes' })
+        if (!result.ok) throw new Error(result.error)
+        return result.gift
+      })
+      const [sled, drum, kite] = made
+      // The kite waits for the sled, and opens with the drum.
+      db.prepare('UPDATE xmas_gifts SET open_after = ? WHERE id = ?').run(sled.id, kite.id)
+      repo.updateGift(drum.id, { openWith: [kite.id] })
+
+      for (const phase of ['prelaunch', 'live'] as const) {
+        setPhase(phase)
+        const before = await board(pass)
+        expect(before).not.toHaveProperty('opening')
+        expect(JSON.stringify(before)).not.toContain(sled.boxId.toUpperCase())
+      }
+
+      setPhase('opening')
+      const read = async () => {
+        const text = await (await send(pass, 'GET', '/api/xmas/terminal')).text()
+        for (const secret of ['SECRET', 'BICYCLE', 'gift-notes']) expect(text).not.toContain(secret)
+        return (JSON.parse(text) as Board).opening!
+      }
+      const id = (g: { boxId: string }) => g.boxId.toUpperCase()
+
+      const first = await read()
+      expect(first.opened).toBe(0)
+      expect(first.people.find((p) => p.name === 'Sam')).toEqual({ name: 'Sam', left: 2 })
+      expect(first.people.find((p) => p.name === 'Everyone')).toEqual({ name: 'Everyone', left: 0 })
+      expect(first.next).toEqual([
+        { name: 'Kit', boxId: id(sled), paper: 'holly', size: null, waitsFor: null },
+        { name: 'Sam', boxId: id(kite), paper: 'dots', size: null, waitsFor: { boxId: id(sled), name: 'Kit' } },
+      ])
+      expect(first.together).toEqual([[{ name: 'Sam', count: 2 }]])
+      expect(first.latest).toEqual([])
+
+      repo.markOpened([sled.id], ids[1], '2026-12-25T13:00:00.000Z')
+      repo.markOpened([drum.id], ids[0], '2026-12-25T13:01:00.000Z')
+      const then = await read()
+      expect(then.opened).toBe(2)
+      expect(then.together).toEqual([])
+      expect(then.latest.map((p) => p.boxId)).toEqual([id(drum), id(sled)])
+      for (const gift of made) repo.deleteGift(gift.id)
+    })
+
     it('tells of story puzzles by number only, once unlocked for or solved by anyone', async () => {
       setPhase('live')
       const [s, k] = ids

@@ -35,6 +35,13 @@ export interface BoardDay {
   done: number
 }
 
+export interface ShownPresent {
+  name: string | null
+  boxId: string
+  paper: string | null
+  size: 'S' | 'M' | 'L' | null
+}
+
 /** What the server tells the TV (src/routes/xmasTerminal.ts). */
 export interface Board {
   /** Only while the finale is on and the board is asked for. */
@@ -48,6 +55,18 @@ export interface Board {
   players: { name: string; gifts: number }[]
   /** Presents still to open; only in present opening. */
   remaining: number | null
+  /** Only in present opening: whose present is whose, never what it is. */
+  opening?: {
+    opened: number
+    /** Every recipient, dogs and Everyone included; a null name is a present with none. */
+    people: { name: string | null; left: number }[]
+    /** Each person's next present of an opening order. */
+    next: (ShownPresent & { waitsFor: { boxId: string; name: string | null } | null })[]
+    /** The open-together sets still to be opened: how many each person has in each. */
+    together: { name: string | null; count: number }[][]
+    /** The last opened, newest first. */
+    latest: ShownPresent[]
+  }
   /** Only while a set is being opened together, in present opening. */
   together?: Together
   /** Only while the games are on. */

@@ -223,7 +223,9 @@ describe('opening together', () => {
     expect(await board()).not.toHaveProperty('together')
     const { id } = (await begin()).body.event
     await press(id, 'ready')
-    const { together } = await board()
+    const { together, opening } = await board()
+    // The Terminal's own screens' figures come with it, for when the event ends.
+    expect(opening).toBeDefined()
     expect(together).toEqual({
       id,
       stage: 'finding',

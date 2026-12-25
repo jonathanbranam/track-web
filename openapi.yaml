@@ -6086,8 +6086,13 @@ paths:
         "200":
           description: >
             { phase, theme, stage, systemName, today, daysLeft, players: [{ name, gifts }],
-            remaining (opening only, else null), together? (opening only, while a set is opened
-            together: XmasTogether without mine and me), games (live only, else null):
+            remaining (opening only, else null), opening (only in the opening phase):
+            { opened, people: [{ name, left }], next: [{ name, boxId, paper, size, waitsFor: { boxId, name } or null }],
+            together: [[{ name, count }]], latest: [{ name, boxId, paper, size }] } (name is the recipient, null if
+            none; next is each person's next present of an opening order; together is each open-together set still
+            to be opened; latest is the last six opened, newest first; never a gift's note or description),
+            together? (opening only, while a set is opened together: XmasTogether without mine and me),
+            games (live only, else null):
             { familySize, goodAiName, lines, progress: { found, total, percent },
             calendar: [{ date, state: future|empty|open, done }],
             leaderboard: [{ name, games, gifts }],

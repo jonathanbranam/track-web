@@ -21,6 +21,103 @@ const waiting = (gift: XmasGift | null) => !!gift && !gift.retired && !gift.open
 export const toOpen = (gift: XmasGift) =>
   waiting(gift) && (gift.status === 'wrapped' || gift.status === 'under_tree' || gift.unlockedAt !== null)
 
+// All a player is ever told about a present.
+const label = ({ boxId, paper, size, recipient }: XmasGift) => ({ boxId: boxId.toUpperCase(), paper, size, recipient })
+
+/** The earlier gifts of its open-after chain, nearest first; retired ones are passed over. */
+function openingChain(xmasRepo: IXmasRepository, gift: XmasGift): XmasGift[] {
+  const seen = new Set([gift.id])
+  const earlier: XmasGift[] = []
+  for (let id = gift.openAfter; id != null && !seen.has(id); ) {
+    seen.add(id)
+    const found = xmasRepo.getGift(id)
+    if (found && !found.retired) earlier.push(found)
+    id = found?.openAfter ?? null
+  }
+  return earlier
+}
+
+/** The nearest earlier gift of the chain still to be opened. */
+const openFirstOf = (xmasRepo: IXmasRepository, gift: XmasGift): XmasGift | null => openingChain(xmasRepo, gift).find(waiting) ?? null
+
+/** Every recipient's name by its lowercase form, those of these gifts too; '' is no recipient. */
+function recipientNames(xmasRepo: IXmasRepository, gifts: XmasGift[]) {
+  const names = new Map<string, string | null>(xmasRepo.listRecipients().map((n) => [n.toLowerCase(), n]))
+  for (const { recipient } of gifts) {
+    const key = recipient?.toLowerCase() ?? ''
+    if (!names.has(key)) names.set(key, recipient)
+  }
+  return names
+}
+
+// Remaining per person, dogs included, each with their next in the opening order.
+export function perPerson(xmasRepo: IXmasRepository) {
+  const gifts = xmasRepo.listGifts().filter((g) => !g.retired)
+  const chains = new Map(gifts.map((g) => [g.id, openingChain(xmasRepo, g)]))
+  // In an order: something comes before it, or it comes before something.
+  const ordered = new Set(
+    gifts.flatMap((g) => (chains.get(g.id)!.length ? [g.id, ...chains.get(g.id)!.map((e) => e.id)] : []))
+  )
+  const left = gifts.filter(toOpen)
+
+  const people = [...recipientNames(xmasRepo, left)].map(([key, name]) => {
+    const theirs = left.filter((g) => (g.recipient?.toLowerCase() ?? '') === key)
+    const [next] = theirs
+      .filter((g) => ordered.has(g.id))
+      .map((gift) => ({ gift, waitsFor: openFirstOf(xmasRepo, gift), place: chains.get(gift.id)!.length }))
+      // One that can be opened now comes first, then the earliest of its chain.
+      .sort((x, y) => Number(!!x.waitsFor) - Number(!!y.waitsFor) || x.place - y.place || x.gift.id - y.gift.id)
+    return {
+      name,
+      remaining: theirs.length,
+      next: next ? { ...label(next.gift), waitsFor: next.waitsFor && label(next.waitsFor) } : null,
+    }
+  })
+  return { remaining: left.length, people }
+}
+
+/** How many of the last opened the Terminal names. */
+const JUST_OPENED = 6
+
+/**
+ * The Terminal's screens in Present opening, for the whole family to see: whose a
+ * present is, its box ID, paper and size, and nothing of what it is.
+ */
+export function terminalOpening(xmasRepo: IXmasRepository) {
+  const gifts = xmasRepo.listGifts().filter((g) => !g.retired)
+  const { people } = perPerson(xmasRepo)
+  const byId = new Map(gifts.map((g) => [g.id, g]))
+
+  // Each open-together set with more than one still to open, once.
+  const seen = new Set<number>()
+  const together = gifts.filter(toOpen).flatMap((gift) => {
+    if (seen.has(gift.id)) return []
+    const set = [gift, ...gift.openWith.flatMap((id) => byId.get(id) ?? []).filter(toOpen)]
+    set.forEach((g) => seen.add(g.id))
+    if (set.length < 2) return []
+    const counts = new Map<string | null, number>()
+    for (const { recipient } of set) counts.set(recipient, (counts.get(recipient) ?? 0) + 1)
+    return [[...counts].map(([name, count]) => ({ name, count })).sort((x, y) => y.count - x.count || (x.name ?? '').localeCompare(y.name ?? ''))]
+  })
+
+  const opened = gifts.filter((g) => g.openedAt !== null)
+  const shown = ({ boxId, paper, size, recipient }: XmasGift) => ({ name: recipient, boxId: boxId.toUpperCase(), paper, size })
+  return {
+    opened: opened.length,
+    people: people.map(({ name, remaining }) => ({ name, left: remaining })),
+    next: people.flatMap(({ next }) =>
+      next
+        ? [{ name: next.recipient, boxId: next.boxId, paper: next.paper, size: next.size, waitsFor: next.waitsFor && { boxId: next.waitsFor.boxId, name: next.waitsFor.recipient } }]
+        : []
+    ),
+    together,
+    latest: opened
+      .sort((x, y) => y.openedAt!.localeCompare(x.openedAt!) || y.id - x.id)
+      .slice(0, JUST_OPENED)
+      .map(shown),
+  }
+}
+
 export function addXmasPresentRoutes(
   router: Hono<AppEnv>,
   xmasRepo: IXmasRepository,
@@ -85,27 +182,11 @@ export function addXmasPresentRoutes(
 
   addXmasOpenTogetherRoutes(router, xmasRepo, viewer)
 
-  // All a player is ever told about a present.
-  const label = ({ boxId, paper, size, recipient }: XmasGift) => ({ boxId: boxId.toUpperCase(), paper, size, recipient })
-
   /** The gifts of its open-together set still to be opened, without itself. */
   const mates = (gift: XmasGift) => gift.openWith.map((id) => xmasRepo.getGift(id)!).filter(waiting)
 
-  /** The earlier gifts of its open-after chain, nearest first; retired ones are passed over. */
-  const chain = (gift: XmasGift): XmasGift[] => {
-    const seen = new Set([gift.id])
-    const earlier: XmasGift[] = []
-    for (let id = gift.openAfter; id != null && !seen.has(id); ) {
-      seen.add(id)
-      const found = xmasRepo.getGift(id)
-      if (found && !found.retired) earlier.push(found)
-      id = found?.openAfter ?? null
-    }
-    return earlier
-  }
-
-  /** The nearest earlier gift of the chain still to be opened. */
-  const before = (gift: XmasGift): XmasGift | null => chain(gift).find(waiting) ?? null
+  const chain = (gift: XmasGift) => openingChain(xmasRepo, gift)
+  const before = (gift: XmasGift) => openFirstOf(xmasRepo, gift)
 
   /** A warning's presents: those locked for this viewer are one unnamed "another present" (null). */
   const warn = (gifts: XmasGift[], userId: number) => {
@@ -191,16 +272,6 @@ export function addXmasPresentRoutes(
     })
   }
 
-  /** Every recipient's name by its lowercase form, those of these gifts too; '' is no recipient. */
-  const recipientNames = (gifts: XmasGift[]) => {
-    const names = new Map<string, string | null>(xmasRepo.listRecipients().map((n) => [n.toLowerCase(), n]))
-    for (const { recipient } of gifts) {
-      const key = recipient?.toLowerCase() ?? ''
-      if (!names.has(key)) names.set(key, recipient)
-    }
-    return names
-  }
-
   /**
    * Everyone else's presents to open, for someone sorting them: present opening
    * only. By recipient, so Everyone's are under Everyone alone, and each person's
@@ -213,39 +284,13 @@ export function addXmasPresentRoutes(
       (g) => toOpen(g) || (waiting(g) && !!theirSolves.get(g.recipient?.toLowerCase())?.has(g.id))
     )
     const me = recipientName(userId)
-    return [...recipientNames(left)]
+    return [...recipientNames(xmasRepo, left)]
       .filter(([key]) => key !== me)
       .sort(([x], [y]) => Number(!x) - Number(!y))
       .flatMap(([key, name]) => {
         const theirs = left.filter((g) => (g.recipient?.toLowerCase() ?? '') === key)
         return theirs.length ? [{ name, presents: listed(theirs, all, userId) }] : []
       })
-  }
-
-  // Remaining per person, dogs included, each with their next in the opening order.
-  const perPerson = () => {
-    const gifts = xmasRepo.listGifts().filter((g) => !g.retired)
-    const chains = new Map(gifts.map((g) => [g.id, chain(g)]))
-    // In an order: something comes before it, or it comes before something.
-    const ordered = new Set(
-      gifts.flatMap((g) => (chains.get(g.id)!.length ? [g.id, ...chains.get(g.id)!.map((e) => e.id)] : []))
-    )
-    const left = gifts.filter(toOpen)
-
-    const people = [...recipientNames(left)].map(([key, name]) => {
-      const theirs = left.filter((g) => (g.recipient?.toLowerCase() ?? '') === key)
-      const [next] = theirs
-        .filter((g) => ordered.has(g.id))
-        .map((gift) => ({ gift, waitsFor: before(gift), place: chains.get(gift.id)!.length }))
-        // One that can be opened now comes first, then the earliest of its chain.
-        .sort((x, y) => Number(!!x.waitsFor) - Number(!!y.waitsFor) || x.place - y.place || x.gift.id - y.gift.id)
-      return {
-        name,
-        remaining: theirs.length,
-        next: next ? { ...label(next.gift), waitsFor: next.waitsFor && label(next.waitsFor) } : null,
-      }
-    })
-    return { remaining: left.length, people }
   }
 
   // The viewer's own unopened presents and how many the family has left; in present opening everyone else's too.
@@ -264,7 +309,7 @@ export function addXmasPresentRoutes(
     return c.json({ mine: own, remaining: all.filter(toOpen).length, others: othersLists(all, who.userId) })
   })
 
-  router.get('/admin/opening', (c) => c.json(perPerson()))
+  router.get('/admin/opening', (c) => c.json(perPerson(xmasRepo)))
 
   const noPresent = (c: Context<AppEnv>) => c.json({ error: 'No such present' }, 404)
 

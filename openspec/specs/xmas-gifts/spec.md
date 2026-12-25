@@ -1445,8 +1445,7 @@ buttons or the left and right arrow keys, both wrapping; the panel chosen stays
 60 seconds before the turns go on. A pause button SHALL stop the turns, saying
 "Paused", until pressed again or for at most 5 minutes; changing panel while
 paused stays paused and starts the 5 minutes again. Other keys do nothing. There
-are no buttons or keys on the finale's screens, or in pre-launch and present
-opening.
+are no buttons or keys on the finale's screens, or in pre-launch.
 
 Beside those buttons, and only where they are, a faint (i) SHALL open a debug
 popup for checking the TV itself, without moving or shrinking the buttons or the
@@ -1463,6 +1462,17 @@ up by itself (20 seconds), by hand (60 seconds) or by Play. While paused there i
 no filling bar. It covers and moves nothing. With one panel, and on the finale's
 screens, there is none.
 
+In Present opening the header SHALL keep the countdown, the gift counts are not
+shown, there are no typed lines, and these panels take turns, changed, paused and
+timed as while the games are on: the presents remaining to open, with a bar of
+those opened out of all and how many each recipient has left (dogs and Everyone
+included; none left reads "done"); "Next up", each recipient's next present of an
+opening order by box ID, paper and size, with the present it waits for if any;
+"Open together", each set still to be opened as its people with how many each has;
+and "Just opened", the last six opened, newest first. A panel with nothing to show
+is left out. A list too long for the screen shows what fits and "and N more". New
+data SHALL NOT restart the turn or change the panel up.
+
 A clue's text SHALL be left out once every family member has solved every story
 puzzle it is linked to (the rule that moves it out of a player's Open clues), and
 once it is the clue of a present marked opened.
@@ -1477,10 +1487,16 @@ fill their box.
 
 The server SHALL build the board from an allow-list. It SHALL never carry a
 password, group, bonus or clue word, the text of a clue some family member lacks
-(or has with other text), or any gift detail. In pre-launch and present opening
-it carries only the look, the countdown and the gift counts already public then,
-and while a set is opened together (see "Opening together") the names, box IDs, paper
-and sizes of that set.
+(or has with other text), or a gift's note or description. In pre-launch it
+carries only the look, the countdown and the gift counts already public then. In
+present opening it also carries, for its panels, presents' recipients, box IDs,
+paper and size, and while a set is opened together (see "Opening together") the
+names, box IDs, paper and sizes of that set.
+
+#### Scenario: Present opening
+- **WHEN** the game is in Present opening and a present is opened while the Terminal is up
+- **THEN** the next poll moves it to "Just opened" and lowers its recipient's count, without restarting the turn
+- **AND** no answer carries a gift's note or description
 
 #### Scenario: A story puzzle unlocked for one member
 - **WHEN** a story puzzle is open to one family member only, and another is open to nobody

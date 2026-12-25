@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { calendarCells } from '../calendar/logic'
 import { puzzleDay } from '../words/logic'
 import type { Board as BoardData, BoardDay } from './api'
 import DebugInfo from './DebugInfo'
+import { JustOpened, NextUp, OpenTogether, PresentsLeft } from './Opening'
 import { useFilledRows, useFittedClues } from './fit'
 import {
   barMs,
@@ -31,8 +32,17 @@ const TYPE_MS = 70
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The screens take turns, and can be changed by hand or with the arrow keys.
-function useTurns(count: number) {
+function useTurns(keys: string[]) {
+  const count = keys.length
   const [turns, setTurns] = useState(() => startTurns(Date.now()))
+  // New data may add or drop a screen: the one up stays up.
+  const before = useRef(keys)
+  useLayoutEffect(() => {
+    const key = before.current[turns.shown % Math.max(1, before.current.length)]
+    before.current = keys
+    const at = keys.indexOf(key)
+    if (at >= 0 && at !== turns.shown) setTurns((t) => ({ ...t, shown: at }))
+  }, [keys.join()])
   const several = count > 1
   useEffect(() => {
     if (!several) return
@@ -398,8 +408,15 @@ function ScreenButton({ label, icon, onClick }: { label: string; icon: keyof typ
 
 /** The status board. Nothing scrolls: the screens take turns, or are changed by hand. */
 export default function Board({ board, offline }: { board: BoardData; offline: boolean }) {
-  const { games, stage, daysLeft } = board
-  const panels = games
+  const { games, stage, daysLeft, opening } = board
+  const panels = opening
+    ? [
+        <PresentsLeft key="left" opening={opening} remaining={board.remaining ?? 0} />,
+        ...(opening.next.length ? [<NextUp key="next" next={opening.next} />] : []),
+        ...(opening.together.length ? [<OpenTogether key="together" sets={opening.together} />] : []),
+        ...(opening.latest.length ? [<JustOpened key="latest" latest={opening.latest} />] : []),
+      ]
+    : games
     ? [
         <Calendar key="calendar" games={games} today={board.today} />,
         <Columns key="family">
@@ -416,7 +433,7 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
         ...(games.firstSolves.length ? [<FirstToSolve key="firsts" solves={games.firstSolves} today={board.today} />] : []),
       ]
     : []
-  const { shown, paused, barMs, turn, step, pause } = useTurns(panels.length)
+  const { shown, paused, barMs, turn, step, pause } = useTurns(panels.map((panel) => String(panel.key)))
 
   return (
     <main className={`tv tv-stage${stage}${offline ? ' tv-offline' : ''}`}>
@@ -425,19 +442,14 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
           <h1 className="tv-title">{board.systemName}</h1>
           <p className="tv-status">{STATUS[stage]}</p>
         </div>
-        {games && <Countdown daysLeft={daysLeft} />}
+        {(games || opening) && <Countdown daysLeft={daysLeft} />}
       </header>
 
-      {games ? (
+      {panels.length ? (
         <div className="tv-main">{panels[shown]}</div>
       ) : (
         <div className="tv-main tv-waiting">
           <Countdown daysLeft={daysLeft} />
-          {board.remaining !== null && (
-            <p className="tv-remaining">
-              {board.remaining} {board.remaining === 1 ? 'present' : 'presents'} remaining to open
-            </p>
-          )}
           <Gifts board={board} />
         </div>
       )}

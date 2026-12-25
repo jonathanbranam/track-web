@@ -19,7 +19,8 @@ export function useMeasured<T extends HTMLElement>(measure: (element: T) => void
  * Sizes the rows of a screen's boxes to fill them: --grow for the text, then
  * --gap for the space between rows, the same in every box. Nothing marked
  * .tv-fit may be cut short that was whole at the smallest size. Rows marked
- * data-trim are left off from the last while they don't fit even then.
+ * data-trim are left off from the last while they don't fit even then, and a
+ * .tv-more line, if there is one, says how many.
  */
 export function useFilledRows(min: number, max: number) {
   return useMeasured<HTMLDivElement>((screen) => {
@@ -32,7 +33,15 @@ export function useFilledRows(min: number, max: number) {
     set('--grow', min)
     const rows = [...screen.querySelectorAll<HTMLElement>('[data-trim]')]
     rows.forEach((row) => (row.style.display = ''))
-    for (let i = rows.length - 1; i > 0 && boxes.some((b) => b.scrollHeight > b.clientHeight); i--) rows[i].style.display = 'none'
+    const more = screen.querySelector<HTMLElement>('.tv-more')
+    if (more) more.style.display = 'none'
+    for (let i = rows.length - 1; i > 0 && boxes.some((b) => b.scrollHeight > b.clientHeight); i--) {
+      rows[i].style.display = 'none'
+      if (more) {
+        more.textContent = `and ${rows.length - i} more`
+        more.style.display = ''
+      }
+    }
     const before = cutShort()
     // A table of unbroken words can also grow too wide.
     const wide = () => [...screen.querySelectorAll('.tv-records')].some((t) => t.scrollWidth > t.parentElement!.clientWidth)

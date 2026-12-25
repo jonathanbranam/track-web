@@ -137,6 +137,18 @@
 .tv-waiting .tv-box { width: 100%; max-width: 28em; }
 .tv-remaining { font-size: 1.6em; font-weight: 700; }
 
+/* Present opening's screens. */
+.tv-left { display: flex; flex-direction: column; }
+.tv-left .tv-remaining { font-size: 2.4em; text-align: center; line-height: 1.2; }
+.tv-left .tv-bar { height: 1.4em; flex: none; }
+.tv-left > .tv-muted { text-align: center; }
+.tv-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5em; align-content: start; }
+.tv-people .tv-done-person { color: var(--term-ok); }
+.tv-sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5em; }
+.tv-sets li { font-size: 1.15em; border-bottom: 1px dashed var(--tile-border); padding: calc(0.2em + var(--gap, 0) * 0.6em) 0; }
+.tv-sets .tv-nowrap { white-space: nowrap; }
+.tv-more { color: var(--term-muted); margin-top: 0.3em; }
+
 .tv-footer { min-height: 0; overflow: hidden; padding-right: 15.5em; }
 .tv-message {
   display: -webkit-box;

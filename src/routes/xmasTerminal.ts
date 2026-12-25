@@ -24,7 +24,7 @@ import { firstSolves, todaysBest, todaysGames, todaysPuzzles } from './xmasTvBoa
 import { dayState, releasedItems } from './xmasCalendar'
 import { receivedClues } from './xmasClueList'
 import { createXmasGame } from './xmasGame'
-import { toOpen } from './xmasPresents'
+import { terminalOpening, toOpen } from './xmasPresents'
 import { tvFinale, versioned } from './xmasFinalePlay'
 import { playContext, sendPicture } from './xmasFinale'
 import { pageOf, pictureServed, solvedRepair } from '../utils/xmasPictures'
@@ -102,7 +102,7 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
   if (phase === 'opening') {
     // A set being opened together: who, and box ID, paper and size of its gifts only.
     const together = openTogether(xmasRepo).current()
-    return together ? { ...board, together } : board
+    return { ...board, opening: terminalOpening(xmasRepo), ...(together && { together }) }
   }
   if (phase !== 'live') return board
 
