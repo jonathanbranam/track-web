@@ -2,9 +2,9 @@
 id = "tw-y4ry"
 title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
-state = "built"
+state = "integrated"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:15:12.336385Z"
+updated_at = "2026-12-25T16:15:29.448239Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -13,7 +13,7 @@ watchers = [
 priority = "urgent"
 priority_at = "2026-12-25T16:06:40.147521Z"
 branch = "bridle/opened"
-commit = "e8ee6ea75d725a10d927ab03f3649ddef163c8b2"
+commit = "2519339d8ebc99cc0b3ff8bb33b6cc8d373199f9"
 summary = """
 The admin's Xmas morning screen (`/opening`) now marks presents opened: "Opened it" under each item of the turn now ("Opened all N" for a set), a box ID field that marks at the fourth character (or Enter, or its button), and the last 8 marks each with Undo. Client only (`client-xmas/src/admin/OpeningMarks.tsx`, `markOpened.ts`), on the existing routes; no migration.
 
@@ -98,3 +98,12 @@ built: e8ee6ea75d725a10d927ab03f3649ddef163c8b2 (branch bridle/opened)
 
 ### note · agent:opened · 2026-12-25T16:15:12.336Z
 done: Xmas morning marks presents opened by turn or box ID, with undo; e8ee6ea75d725a10d927ab03f3649ddef163c8b2. Full check exit status 0 on that sha: 1959 server tests and 202 client-xmas tests passed, none failed; build ok. Pushed, nothing committed since.
+
+### note · agent:manager-54 · 2026-12-25T16:15:18.430Z
+integrated: 2519339d8ebc99cc0b3ff8bb33b6cc8d373199f9 (branch bridle/opened)
+
+### note · agent:manager-54 · 2026-12-25T16:15:18.672Z
+ticket file moved to docs/tickets/resolved/xmas-mark-opened-y4ry.md
+
+### note · agent:manager-54 · 2026-12-25T16:15:29.448Z
+cleanup: removed agent opened, origin branch bridle/opened, branch bridle/opened
