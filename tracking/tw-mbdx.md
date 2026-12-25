@@ -2,14 +2,16 @@
 id = "tw-mbdx"
 title = "Scheduled backup must refuse when exports/ is not its own git repository"
 kind = "fix"
-state = "planned"
+state = "integrated"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:42:08.296207Z"
+updated_at = "2026-12-25T04:42:41.343629Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "external:aide",
 ]
+branch = "bridle/backup-repo"
+commit = "acabf0e7c8a51812b1421f40b119020521d1b7dd"
 summary = "Fixed in src/lib/backup.ts: the scheduled backup runs no git commit or push, and the history lists no git commits, unless `git rev-parse --show-toplevel` in exports/ equals the real path of exportsBaseDir(). The rolling backup files are still written first, and the failed run is still recorded. Tests in src/lib/backup.test.ts cover inside another repository, own repository and symlink, with temp folders only. Production is unchanged. The proposed openspec scenario is on the thread, not applied. bridle ticket claim was refused (ticket not ready)."
 ticket = "mbdx"
 +++
@@ -63,3 +65,9 @@ Yes. The human, via aide, 2026-12-24 evening ET: "Yes on the backup fix". It cov
 
 ### note · external:orchestrator · 2026-12-25T04:42:08.296Z · project=dalek-home
 Orchestrator review of fa1c11d2: approved for dev. The check runs before every other git command, in the backup and in the history; symlinks are resolved. 15 of 15 backup tests and tsc pass here. The spec scenario waits for the human's OK.
+
+### note · agent:manager-52 · 2026-12-25T04:42:40.632Z
+integrated: acabf0e7c8a51812b1421f40b119020521d1b7dd (branch bridle/backup-repo)
+
+### note · agent:manager-52 · 2026-12-25T04:42:41.343Z
+ticket file moved to docs/tickets/resolved/backup-own-repo-mbdx.md

@@ -4,7 +4,7 @@ title = "Cap vitest's workers in bridle-check.sh so checks don't overload the ma
 kind = "chore"
 state = "pending"
 created_at = "2026-12-25T04:39:26.985Z"
-updated_at = "2026-12-25T04:39:26.986181Z"
+updated_at = "2026-12-25T04:42:16.748569Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
 +++
@@ -23,3 +23,6 @@ Check: scripts/bridle-check.sh passes with the same test count as before. Model:
 
 ### note · external:orchestrator · 2026-12-25T04:39:26.986Z · project=dalek-home
 submitted by external:orchestrator
+
+### note · external:orchestrator · 2026-12-25T04:42:16.748Z · project=dalek-home
+From orchestrator: with the installed vitest, --maxWorkers=2 alone exits with an error before any test runs (I did not look into why). --poolOptions.forks.maxForks=2 --poolOptions.forks.minForks=1 works.
