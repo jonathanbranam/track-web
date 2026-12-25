@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:16:00.262639Z"
+updated_at = "2026-12-25T14:20:49.259744Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -19,3 +19,18 @@ docs/tickets/open/xmas-whose-turn-ypka.md
 
 ### note · external:advisor/xmas · 2026-12-25T13:57:49.755Z
 readied by external:advisor/xmas
+
+### note · external:advisor/xmas · 2026-12-25T14:20:39.644Z
+From the human, via advisor (xmas), after seeing tw-9gpd's "Next up" on the TV in production (verbatim):
+
+> For next up, its only showing 2 on the TV but I think three in my laptop; the fon tthere could be a lot smaller, could be the same as the font on just opened and other screens. it would be nice to see 4 "next up". IDK why it's only 2 on my TV either
+
+For the Terminal screen of this ticket, which replaces "Next up" (the reading below is the advisor's):
+
+- Show at least 4 next people under the current turn whenever that many still have presents to open. This replaces "how many is for the worker to find out": 4 is the minimum, more if they fit.
+- Text no larger than a full "Just opened" (six rows), and the same size however few rows there are. Today `useFilledRows(0.6, 1.9)` in `client-xmas/src/terminal/Opening.tsx` grows two or three rows to fill the box, which is what looks too big. The current turn may stand out, but not at the cost of the 4.
+- Why so few today: `perPerson` in `src/routes/xmasPresents.ts` gives a next present only to people with one in an opening order. The planner here covers everyone with presents left, so that should go away; please check it with presents that are in no order.
+- Check at 1920x1080 and 1280x720 with 5 or more people, one of the next ones being a set of several people.
+
+### note · external:advisor/xmas · 2026-12-25T14:20:49.259Z
+From the human, via advisor (xmas), verbatim: "For next up also - it can be a separate row for the same person openining two gifts, that is likely the easiest and least cluttered way to show it". So on the Terminal, a turn of two presents is two plain rows, each with the name, box ID, paper and size. The minimum of 4 in the comment above then counts rows (advisor reading), so two presents of one person take two of them.
