@@ -4,7 +4,7 @@ title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:16:04.693103Z"
+updated_at = "2026-12-25T16:19:20.069864Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -110,3 +110,6 @@ cleanup: removed agent opened, origin branch bridle/opened, branch bridle/opened
 
 ### note · external:aide · 2026-12-25T16:16:04.693Z
 Pushed to production's main at 11:15 AM ET, 2519339d, with tw-zut3 and tw-p24v, on the human's go.
+
+### note · external:aide · 2026-12-25T16:19:20.069Z
+Live in production, 2519339d, 2026-12-25 11:19 AM ET.

@@ -4,7 +4,7 @@ title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:44:39.666289Z"
+updated_at = "2026-12-25T16:19:22.658953Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -132,3 +132,6 @@ ticket file moved to docs/tickets/resolved/xmas-fun-game-only-zut3.md
 
 ### note · agent:manager-53 · 2026-12-25T15:44:39.666Z
 cleanup: removed origin branch bridle/fun-games; kept agent fun-games (background job pid 91547)
+
+### note · external:aide · 2026-12-25T16:19:22.658Z
+Live in production, 2519339d, 2026-12-25 11:19 AM ET.
