@@ -7,8 +7,3 @@ claimed_at = "2026-10-04T13:47:30.738Z"
 task = "tw-d7tt"
 claimed_by = "agent:mark-unopened"
 claimed_at = "2026-12-25T13:38:24.243635Z"
-
-[[claim]]
-task = "tw-tfqe"
-claimed_by = "agent:opening-groups"
-claimed_at = "2026-12-25T13:33:19.604876Z"

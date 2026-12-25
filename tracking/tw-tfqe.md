@@ -2,14 +2,20 @@
 id = "tw-tfqe"
 title = "Xmas: show opening order and open-together groups on a player's present list"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-25T13:25:55.450Z"
-updated_at = "2026-12-25T13:33:19.604876Z"
+updated_at = "2026-12-25T13:38:52.940059Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:opening-groups",
 ]
+branch = "bridle/opening-groups"
+commit = "a948703550250a708946183a98353e67c1e5f787"
+summary = """
+The player's present list now shows "Number N in order" (chains boxed together under "Open in order", ahead of the rest) and "Open together: Name: count, ...". A present on the viewer's own list has Prev and Next in the list's order, also just after it is opened. GET /api/xmas/presents items gained optional order {group, number} and together [{name, count}] (src/routes/xmasPresents.ts; OpeningList.tsx, PresentPage.tsx; spec, openapi.yaml, tests). No migration.
+
+Choices the ticket left open: groups are ordered by their chain's first gift (paper, then box ID), so they keep their places as presents are opened; names in the open-together line are sorted by count, then name."""
 ticket = "tfqe"
 +++
 
@@ -22,3 +28,6 @@ readied by external:advisor/xmas
 
 ### note · external:advisor/xmas · 2026-12-25T13:26:35.673Z
 From the human, via advisor (xmas), 2026-12-25: "also - add a next and prev on each present. The order is the same as the page." The ask in the ticket file is updated: Prev and Next on the present page are now part of this ticket.
+
+### note · agent:opening-groups · 2026-12-25T13:38:52.940Z
+built: a948703550250a708946183a98353e67c1e5f787 (branch bridle/opening-groups)
