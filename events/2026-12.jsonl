@@ -1007,3 +1007,5 @@
 {"actor":"human","at":"2026-12-25T15:28:53.317Z","from":"","task":"tw-p24v","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-25T15:28:58.891034Z","from":"pending","task":"tw-p24v","to":"open"}
 {"actor":"agent:manager-53","at":"2026-12-25T15:36:35.917492Z","from":"open","task":"tw-p24v","to":"planned"}
+{"actor":"agent:fun-games","at":"2026-12-25T15:44:14.518246Z","from":"claimed","task":"tw-zut3","to":"built"}
+{"actor":"agent:manager-53","at":"2026-12-25T15:44:29.086261Z","from":"built","task":"tw-zut3","to":"integrated"}

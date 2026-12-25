@@ -2,14 +2,16 @@
 id = "tw-zut3"
 title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:39:06.210882Z"
+updated_at = "2026-12-25T15:44:39.666289Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "agent:fun-games",
 ]
+branch = "bridle/fun-games"
+commit = "271f5888e09aa93adb5cd3ca2993af97a5d4b88c"
 summary = """
 A finale game just for fun (`counts: false`) now has the TV and phones to itself while it is getting ready, played, over or solved. `justForFun` in `src/utils/xmasFinaleKinds.ts` decides: not a message, and not the game that restores the system (it plays the ending, so it is a finale step). `src/routes/xmasFinalePlay.ts` leaves out the restore bar, systems, closing message, presents, log, service panel, pictures, hold, repairs and self-test; `/api/xmas/phase` adds `funGame: true`, for the banner "A game is on! Tap to play." The TV (`TvFinale.tsx`) draws the title and the game only, lettering about 17 percent larger. Games that count get the same answers as before.
 
@@ -118,3 +120,15 @@ Orchestrator review: approved at 99341bf0. Code, tests and three screenshots rea
 
 ### note · agent:fun-games · 2026-12-25T15:39:06.210Z
 done: built and ready for review, a just-for-fun game shows only the game on the TV and phones; 99341bf0. As you asked, bridle-check.sh is NOT run and dev is not merged: waiting for your go. Details are in m-7661 and on the thread.
+
+### note · agent:fun-games · 2026-12-25T15:44:14.518Z
+built: 9e01a5e23aebe66cc9b8473653b517c7274f2f2b (branch bridle/fun-games)
+
+### note · agent:manager-53 · 2026-12-25T15:44:29.086Z
+integrated: 271f5888e09aa93adb5cd3ca2993af97a5d4b88c (branch bridle/fun-games)
+
+### note · agent:manager-53 · 2026-12-25T15:44:30.136Z
+ticket file moved to docs/tickets/resolved/xmas-fun-game-only-zut3.md
+
+### note · agent:manager-53 · 2026-12-25T15:44:39.666Z
+cleanup: removed origin branch bridle/fun-games; kept agent fun-games (background job pid 91547)
