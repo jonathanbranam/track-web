@@ -4,10 +4,13 @@ title = "Cap vitest's workers in bridle-check.sh so checks don't overload the ma
 kind = "chore"
 state = "pending"
 created_at = "2026-12-25T04:39:26.985Z"
-updated_at = "2026-12-25T04:42:16.748569Z"
+updated_at = "2026-12-25T04:43:37.174099Z"
 created_by = "external:orchestrator"
 watchers = ["external:orchestrator"]
+ticket = "tbb9"
 +++
+
+docs/tickets/open/cap-vitest-workers-tbb9.md
 
 submitted by external:orchestrator
 
