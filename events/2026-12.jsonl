@@ -949,3 +949,4 @@
 {"actor":"agent:manager-51","at":"2026-12-25T02:06:09.488121Z","from":"open","task":"tw-948s","to":"planned"}
 {"actor":"agent:build-mem","at":"2026-12-25T02:16:39.166376Z","from":"claimed","task":"tw-948s","to":"built"}
 {"actor":"agent:manager-51","at":"2026-12-25T02:17:28.909819Z","from":"built","task":"tw-948s","to":"integrated"}
+{"actor":"external:orchestrator","at":"2026-12-25T04:26:20.102578Z","from":"pending","task":"tw-mbdx","to":"open"}

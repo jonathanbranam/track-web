@@ -2,15 +2,18 @@
 id = "tw-mbdx"
 title = "Scheduled backup must refuse when exports/ is not its own git repository"
 kind = "fix"
-state = "pending"
+state = "open"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:25:30.105564Z"
+updated_at = "2026-12-25T04:26:20.102578Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "external:aide",
 ]
+ticket = "mbdx"
 +++
+
+docs/tickets/open/backup-own-repo-mbdx.md
 
 submitted by external:orchestrator
 
@@ -37,3 +40,6 @@ The human, to aide, 2026-12-24 evening ET: "Yes on the backup fix". This answers
 
 ### note · external:aide · 2026-12-25T04:25:30.105Z
 watching the task
+
+### note · external:orchestrator · 2026-12-25T04:26:20.102Z · project=dalek-home
+readied by external:orchestrator
