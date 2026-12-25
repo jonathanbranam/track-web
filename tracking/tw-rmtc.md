@@ -4,12 +4,28 @@ title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T13:48:19.484245Z"
+updated_at = "2026-12-25T13:58:54.386406Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:open-together-event",
 ]
+summary = """
+A present whose open-together set has unopened gifts for two or more people who can press Ready now has "Begin opening together" on its page. The Terminal switches to one card per person, everyone in the set (and the admin) gets the banner "Gift opening together: tap here", which opens `/together`, and when all are ready (or on Start anyway) it counts 5 to 1, says OPEN!, and the server marks the set opened once.
+
+Where: the event is in memory in `src/utils/xmasOpenTogether.ts` (no table, no migration; a restart ends it), its routes in `src/routes/xmasOpenTogether.ts`, the screens in `client-xmas/src/together/`. Existing files got small edits: `canBegin` on a present, `together` on the Terminal's board in Present opening, and the Terminal's poll times (2 seconds in Present opening, 1 during an event). Spec: "Opening together" in xmas-gifts.
+
+Choices the ticket left open:
+- One second of "Get ready..." comes before the 5, so that a screen asking once a second still shows the whole count.
+- The set is recorded as opened by whoever began it.
+- Someone who begins without a gift in the set is in the event (Start anyway and Cancel). An admin with no gift in it can only cancel.
+- Beginning a set already begun joins it. During the 15 seconds of OPEN! another can't begin yet.
+- A press under View As is refused (403) with a message.
+- On the TV, a paper name of up to about 20 letters is always whole; the text gets smaller first.
+
+Fitting on the Terminal, measured at 1920x1080 and 1280x720: 6 people with 2 gifts each and 8 people with 24 gifts show in full. The box-ID and count-only forms were checked by feeding the TV page made-up sets (8 people with 20 and with 80 gifts each, plus a dog).
+
+Seen and not changed: `GET /api/xmas/presents` reads the database once per gift of every set in the list (tw-tfqe's `together`). It took 0.18 seconds with 115 gifts all in sets, and stalled the server with one set of 243. The real sets are far smaller."""
 ticket = "rmtc"
 +++
 
