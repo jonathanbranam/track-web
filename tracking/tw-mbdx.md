@@ -4,12 +4,13 @@ title = "Scheduled backup must refuse when exports/ is not its own git repositor
 kind = "fix"
 state = "planned"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:34:13.062457Z"
+updated_at = "2026-12-25T04:35:57.377300Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "external:aide",
 ]
+summary = "Fixed in src/lib/backup.ts: the scheduled backup runs no git commit or push, and the history lists no git commits, unless `git rev-parse --show-toplevel` in exports/ equals the real path of exportsBaseDir(). The rolling backup files are still written first, and the failed run is still recorded. Tests in src/lib/backup.test.ts cover inside another repository, own repository and symlink, with temp folders only. Production is unchanged. The proposed openspec scenario is on the thread, not applied. bridle ticket claim was refused (ticket not ready)."
 ticket = "mbdx"
 +++
 
