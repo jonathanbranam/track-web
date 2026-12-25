@@ -976,3 +976,5 @@
 {"actor":"agent:mark-unopened","at":"2026-12-25T13:43:31.273467Z","from":"claimed","task":"tw-d7tt","to":"built"}
 {"actor":"human","at":"2026-12-25T13:43:58.727Z","from":"","task":"tw-abpx","to":"pending"}
 {"actor":"external:advisor/xmas","at":"2026-12-25T13:44:04.889394Z","from":"pending","task":"tw-abpx","to":"open"}
+{"actor":"human","at":"2026-12-25T13:44:37.631Z","from":"","task":"tw-7heg","to":"pending"}
+{"actor":"external:advisor/xmas","at":"2026-12-25T13:44:43.990433Z","from":"pending","task":"tw-7heg","to":"open"}
