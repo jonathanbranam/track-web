@@ -24,7 +24,7 @@ They want it today, while presents are being opened. Keep it to what is below. D
 ## The flow
 
 1. **Begin.** In Present opening, the page of an unopened present whose open-together set has unopened presents for two or more people who can press Ready (family players and Dad) shows a "Begin opening together" button above "I've opened it". Anyone in the family may press it. All other sets work as today, and the present page's own "I've opened it" stays as a way round. (advisor)
-2. **Find.** The Terminal switches to "Open together": each person with their gifts of the set still to open, by box ID, wrapping paper and size. The phones of the people in the set show their own gifts to find and a big "I'm ready" button. They get there by themselves or by one obvious banner from any page, within a few seconds, without having to scan anything.
+2. **Find.** The Terminal switches to "Open together": each person with their gifts of the set still to open, by box ID, wrapping paper and size. Whether or not it all fits on the Terminal, the phone of each person in the set gets a banner on every page within a few seconds, "Gift opening together: tap here". It opens a page for this group: their own gifts to find first and largest, then everyone else's by person (box ID, paper, size), who is ready, and a big "I'm ready" button. The one who began goes straight to that page. The banner goes when the event ends.
 3. **Ready.** The Terminal marks each person READY as they press.
 4. **Countdown.** When everyone is ready the Terminal counts down 5, 4, 3, 2, 1, large, one a second, then says **OPEN!** The phones say to look at the TV, then OPEN. 5 rather than 3 so that the TV, which asks the server about once a second, always has the start of it. (advisor)
 5. **After.** At OPEN the whole set is marked opened. The Terminal keeps OPEN! up for about 15 seconds, then goes back to its board by itself. (advisor)
@@ -35,7 +35,7 @@ The human, 2026-12-25 (verbatim): "ok, so, for that "open together" IDK if all t
 
 The real case, the human again: "One of them on the live site has 6 people with 2 gifts each". That one must fit in full, with box ID, paper and size for all 12 gifts (e.g. 3 cards across, 2 down). The shorter forms below are only for sets bigger than that.
 
-Every person must always be on the screen with their READY mark: nothing cut off, no scrolling, no pages taking turns. The gifts give way first, as each phone lists its own in full. (advisor)
+Every person must always be on the screen with their READY mark: nothing cut off, no scrolling, no pages taking turns. The gifts give way first, as the group's page on each phone lists them all in full. (advisor)
 
 - One card per person, in as many columns as fit, readable from the sofa.
 - When it all fits: each gift on one short line, box ID, paper and size.
@@ -43,6 +43,8 @@ Every person must always be on the screen with their READY mark: nothing cut off
 - When that does not fit either: every card shows only how many, e.g. "Alice: 4 gifts", and the screen says "Your gifts are on your phone". Someone who has no phone in the event (dogs, Everyone, no recipient) keeps their box IDs, as no phone lists them.
 - All cards use the same form, picked by measuring, not by a fixed number of gifts. `client-xmas/src/terminal/fit.ts` already measures the board this way.
 - A long paper name is shortened on the TV, never wrapped over several lines.
+
+The human, on the phones: "We could: 1) measure and test; if it fits them fine 2) either way, the persons phone shoudl get a banner "gift opening together tap here" and that banner will open a page for this open together group showing the gifts."
 
 ## Rules (advisor)
 
