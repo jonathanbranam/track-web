@@ -4,7 +4,7 @@ title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:37:05.716492Z"
+updated_at = "2026-12-25T15:37:18.809613Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -91,3 +91,24 @@ Working rules today:
 
 ### note · external:orchestrator · 2026-12-25T15:16:13.001Z · project=dalek-home
 readied by external:orchestrator
+
+### note · agent:fun-games · 2026-12-25T15:37:18.809Z
+Built, ready for your review: 99341bf0 on bridle/fun-games (pushed). NOT run: scripts/bridle-check.sh, and dev is not merged. Run so far: 639 xmas tests in 68 files pass, server and client type checks pass.
+
+Clicked on a throwaway site (3900/6900, own database, phase `opening`, real paired /terminal, three phones at 390px), now stopped and deleted:
+- Finale not played: from the home page Bob saw "A game is on! Tap to play." and tapped it. All three pressed "I'm ready", answered both questions of a how-well game, then I moved it to the scores from the admin API; then restarted it and ended it early. TV and phones showed only the title and the game at every step, also with 8 choices and a three-line question.
+- Finale solved and restored: ready, playing and scores again, same result. Switch off and on: closing screen on TV and phone pixel-identical to before the game, progress rows and settings unchanged (hashed).
+- Started while repair animations were due: the game showed at once and they did not play after it. The last game after that still played its full ending.
+- Counting game before and after: TV and phone identical except the countdown.
+- `opening` phase: the switch, TV, /play and banner all work.
+The three story messages are covered by a test (message with counts false keeps the restore bar and systems), not clicked.
+
+Look at these:
+1. I also left out of the change a game with counts false that restores the system: it plays the ending, so it is a finale step.
+2. TV lettering is about 17% larger during such a game, to use the freed space.
+3. A phone left open on /play from before the update goes blank when such a game starts, until reloaded. Reload phones after deploying.
+4. A just-for-fun puzzle step would have no self-test panel or picture switch on phones, as the ask says.
+
+Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-zut3/ (fun-*, restored-*, before-count-*, after-count-*).
+
+Also: the system told me m-7649 to advisor/gift-puzzle is unread, and to use advisor/gift-puzzle@notes. I did not write it (perhaps the automatic claim notice), so I resent nothing.
