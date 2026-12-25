@@ -1,12 +1,17 @@
 [[claim]]
+task = "tw-rmtc"
+claimed_by = "agent:open-together-event"
+claimed_at = "2026-12-25T13:48:19.484245Z"
+
+[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
 
 [[claim]]
-task = "tw-rmtc"
-claimed_by = "agent:open-together-event"
-claimed_at = "2026-12-25T13:48:19.484245Z"
+task = "tw-7heg"
+claimed_by = "agent:present-games"
+claimed_at = "2026-12-25T13:52:24.634564Z"
 
 [[claim]]
 task = "tw-abpx"
