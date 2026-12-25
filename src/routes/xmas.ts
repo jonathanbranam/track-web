@@ -35,6 +35,7 @@ import { addXmasTagOrderRoutes } from './xmasTagOrder'
 import { addXmasMysteryRoutes } from './xmasMysteries'
 import { addXmasFinaleRoutes } from './xmasFinale'
 import { addXmasFinalePlayRoutes, playsFinale } from './xmasFinalePlay'
+import { funOnScreen } from '../utils/xmasFinaleKinds'
 
 // Always the production host: these URLs are written onto physical tags.
 const TAG_URL_BASE = 'https://xmas.branam.us/g/'
@@ -222,7 +223,7 @@ export function createXmasRouter(
       ...(devToday && { devToday }),
       ...(devTime && { devTime }),
       // Absent unless the finale is on and the caller plays in it.
-      ...(playsFinale(xmasRepo, c.get('userId')) && { finale: true }),
+      ...(playsFinale(xmasRepo, c.get('userId')) && { finale: true, ...(funOnScreen(xmasRepo.finale) && { funGame: true }) }),
       // Only one's own (or the viewed player's): nobody is told who else has it.
       ...(xmasRepo.canTypeCode(viewedPlayer(c) ?? c.get('userId')) && { typeCode: true }),
     })

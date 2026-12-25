@@ -76,7 +76,8 @@ export type TvFinale = { repairs?: TvRepair[]; hold?: TvHoldBar; restored?: bool
   | { screen: 'begun' | 'restore'; restore: TvRestore }
   // `over`: ended early, and `data` is then an OverData.
   // `ready`: getting ready, and `data` is then null.
-  | { screen: 'game'; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; restore: TvRestore; ending: boolean; ready?: TvReady }
+  // No `restore`: a game just for fun, shown by itself.
+  | { screen: 'game'; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; restore?: TvRestore; ending?: boolean; ready?: TvReady }
 )
 
 export interface TvReady {
@@ -146,11 +147,12 @@ export interface PhoneHold {
 
 /**
  * `repairing`: no answer or self-test is taken until the TV is done. `closed`:
- * the finale is over, and the phone has nothing to do with the TV any more.
+ * the finale is over, and the phone has nothing to do with the TV any more. A
+ * game with no `restore` is just for fun, and has none of these.
  */
 export type PlayView = { log?: LogEntry[]; presents?: FinalePresent[]; hold?: PhoneHold; repairing?: boolean; closed?: boolean } & (
   | { screen: 'watch'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean }
-  | { screen: 'game'; restore: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
+  | { screen: 'game'; restore?: Restore; test?: TestPanel; pictures?: PhonePicture[]; tvWaiting?: boolean; gameId: number; run: string; step: number; kind: Kind; title: string; solved: boolean; over: boolean; data: unknown; ready?: { me: boolean } }
   )
 
 /** Null when there is no such page: the finale is off, or the caller doesn't play. */

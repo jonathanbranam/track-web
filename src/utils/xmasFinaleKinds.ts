@@ -31,6 +31,13 @@ export const READY_STEP = -2
 /** Nothing of the game is shown, taken or timed until it has begun. */
 export const gettingReady = (game: XmasFinaleGame) => game.run?.step === READY_STEP
 
+/**
+ * A game played for itself: while it is on the screen nothing of the finale is
+ * shown with it. A message is a step of the story whether it counts or not, and
+ * so is the game that restores the system.
+ */
+export const justForFun = (game: XmasFinaleGame) => !game.counts && game.kind !== 'message' && !game.restoreSystem
+
 export interface FinaleKind {
   /** For the kinds with nothing to wait for; every other starts with getting ready. */
   startsAtOnce?: boolean
@@ -111,6 +118,12 @@ export const FINALE_KINDS: Partial<Record<XmasGameKind, FinaleKind>> = {
 }
 
 export type FinaleScreen = { screen: 'begun' | 'restore' | 'board' } | { screen: 'game'; game: XmasFinaleGame }
+
+/** Whether the game on the screen, if any, is just for fun. */
+export function funOnScreen(finale: IXmasFinaleRepository) {
+  const shown = finaleScreen(finale)
+  return shown.screen === 'game' && justForFun(shown.game)
+}
 
 /**
  * What the TV shows while the finale is on. A game that is over, solved or ended

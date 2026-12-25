@@ -61,14 +61,39 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   // Near the top, by the answer box.
   const changed = () => setRound((n) => n + 1)
   const onTv = data.pictures && <PhoneOnTv pictures={data.pictures} testUp={data.test?.up} waiting={data.tvWaiting} hold={data.hold} from={data} changed={changed} />
+  const game = data.screen === 'game' && Game && (
+    <>
+      <h1 className="text-2xl font-bold">{data.title}</h1>
+      {onTv}
+      {data.over ? (
+        <OverPhone data={data.data as OverData} />
+      ) : data.ready ? (
+        <ReadyPhone me={data.ready.me} busy={busy} send={() => send(data, 'ready')} />
+      ) : (
+        <Game key={`${data.gameId}:${data.run}:${data.step}`} data={data.data} solved={data.solved} busy={busy} send={(value) => send(data, value)} />
+      )}
+    </>
+  )
+  const trouble = (failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>
+  const page = 'mx-auto flex max-w-md flex-col gap-4 p-4 text-center'
+  // Just for fun: the game and nothing of the finale.
+  const { restore } = data
+  if (!restore) {
+    return (
+      <main className={page}>
+        {game}
+        {trouble}
+      </main>
+    )
+  }
   const notice = blocked && <p role="status" className="font-bold text-amber-300">{blocked}</p>
   // "Repair the GIFTNET" has a page of its own, a system at a time.
   const systems = showsSystems(data) ? data : null
   const log = data.log && <StoryLog entries={data.log} />
   const code = typeCode && <CodeForm label="Type the code from a present or a clue" />
-  const closing = data.restore.closing && (
+  const closing = restore.closing && (
     <p role="status" className="whitespace-pre-wrap break-words rounded-xl border-2 border-green-400 p-4 text-2xl font-bold">
-      {signed(data.restore.closing)}
+      {signed(restore.closing)}
     </p>
   )
   const presents = data.presents?.map((p) => (
@@ -84,34 +109,24 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
   // All over: the closing words and one's own present, and the log.
   if (data.closed) {
     return (
-      <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
+      <main className={page}>
         {closing}
         {presents}
-        {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
+        {trouble}
         {code}
         {log}
       </main>
     )
   }
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-4 text-center">
-      <RestoreBar percent={data.restore.percent} band={data.restore.band} />
+    <main className={page}>
+      <RestoreBar percent={restore.percent} band={restore.band} />
       {closing}
       {presents}
       {systems ? (
         <SystemsPhone view={systems} busy={busy} send={(value) => send(systems, value)} notice={notice} refused={setBlocked} changed={changed} log={log} extra={code} />
-      ) : data.screen === 'game' && Game ? (
-        <>
-          <h1 className="text-2xl font-bold">{data.title}</h1>
-          {onTv}
-          {data.over ? (
-            <OverPhone data={data.data as OverData} />
-          ) : data.ready ? (
-            <ReadyPhone me={data.ready.me} busy={busy} send={() => send(data, 'ready')} />
-          ) : (
-            <Game key={`${data.gameId}:${data.run}:${data.step}`} data={data.data} solved={data.solved} busy={busy} send={(value) => send(data, value)} />
-          )}
-        </>
+      ) : game ? (
+        game
       ) : (
         <>
           {onTv}
@@ -122,10 +137,10 @@ export default function PlayPage({ typeCode }: { typeCode?: boolean }) {
         <>
           {data.test ? <ServicePanel test={data.test} changed={changed} refused={setBlocked} notice={notice} /> : notice}
           {/* What each repaired system gave is in the log below, once. */}
-          {data.restore.systems && <Systems rows={data.restore.systems.map((r) => ({ ...r, gives: null }))} />}
+          {restore.systems && <Systems rows={restore.systems.map((r) => ({ ...r, gives: null }))} />}
         </>
       )}
-      {(failed || error) && <p role="status" className="text-amber-300">{failed || 'No signal. Still trying...'}</p>}
+      {trouble}
       {!systems && (
         <>
           {code}

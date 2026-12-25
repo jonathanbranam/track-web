@@ -226,3 +226,7 @@ div.ending-back.ending-full { min-height: 0; max-height: 100%; overflow: hidden;
 @keyframes tv-hold { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 /* Still an amount, in steps. */
 @media (prefers-reduced-motion: reduce) { .tv-hold div { animation-timing-function: steps(6, end); } }
+
+/* A game just for fun: no header, list or bar, so the lettering is larger. Last,
+   to win over the rows set above. */
+.tv.tv-fun { grid-template-rows: minmax(0, 1fr); font-size: min(2vw, 3.4vh); }

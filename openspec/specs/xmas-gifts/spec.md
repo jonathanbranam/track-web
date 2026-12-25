@@ -1670,7 +1670,7 @@ the restore progress. The Terminal and its admin preview SHALL show that the
 finale has begun (until a game is started), the game on the screen (one that is
 over, solved or ended early, stays until the admin moves on), the restore
 progress screen (whenever no game is on the screen), or, only when asked for from the Remote, the status
-board marked "THE FINALE IS ON". Family players SHALL get a banner to `/play`, which
+board marked "THE FINALE IS ON". Family players SHALL get a banner to `/play` ("The finale is on! Tap to play."), which
 offers what they can do now or says to look at the TV. While the finale is on, that banner SHALL be the only
 banner box a player (or View As) gets: none for unlocked presents, answers
 waiting, new clues or new games on any page, and on `/play` none at all, also
@@ -1715,6 +1715,36 @@ SHALL take no answer or scan, and SHALL send nothing of its settings.
 #### Scenario: Off
 - **WHEN** the finale is off and a player asks for `/play`
 - **THEN** they are sent home as from any unknown address
+
+### Requirement: Finale games just for fun
+**App**: xmas
+
+While a game that does not count (`counts` false) is on the screen, getting
+ready, playing, over or solved, the TV and the phones SHALL show only the game. A
+message and the game that restores the system are steps of the finale and SHALL
+look as any other, whether they count or not. The TV SHALL show the game's title
+and the game, in larger lettering: no system name or status, restore bar, line
+from ELF or Rudy, systems list, picture, self-test, hold bar, repair animation or
+story screen. `/play` SHALL show no restore bar, systems, closing message,
+presents, log, service panel, "On the TV" switch or code box. None of these SHALL
+be sent. The banner on other pages SHALL say "A game is on! Tap to play."
+
+Such a game SHALL change nothing of the finale's progress, and a picture or
+self-test asked for by a phone during it SHALL be refused. The finale's own
+screens SHALL be as before after it, playing again nothing solved before it.
+
+#### Scenario: Played after the finale
+- **WHEN** the system is restored and a "How well do you know" game just for fun is played to its scores
+- **THEN** the TV and phones show the game alone at every step
+- **AND** turning the finale off and on brings back the closing screen, with the progress as it was
+
+#### Scenario: A story message
+- **WHEN** a message with `counts` false is on the screen
+- **THEN** the TV and phones show the restore bar and systems with it
+
+#### Scenario: Started during a repair animation
+- **WHEN** a game just for fun is started while a repair is playing
+- **THEN** the TV shows the game at once, and the repair is not played after it
 
 ### Requirement: Finale getting ready
 **App**: xmas
@@ -2289,7 +2319,7 @@ switched by hand, or a game being played again) the real share shows.
 
 The TV SHALL show "SYSTEM RESTORE n%": large on the finale screen (with the title
 of the last thing solved and a line each from ELF and Rudy), and as a thin bar at
-the edge during a game, with a line from one of them once it is solved, unless
+the edge during a game (but see "Finale games just for fun"), with a line from one of them once it is solved, unless
 the system is restored: then no reaction line shows. The
 phones' page SHALL show the bar. The lines and colors SHALL follow four bands, 0
 to 24, 25 to 49, 50 to 74 and 75 to 99, from Rudy's red to ELF's green. Neither
@@ -2335,7 +2365,7 @@ started. A screen opened after the restore SHALL show the end of it at once.
 A puzzle of a puzzle step, and any other finale game, MAY name a system in its
 settings (other games MAY also say what the system gives). The systems of the
 games not skipped, in the games' order, SHALL be listed on every TV finale screen
-but the status board, and on `/play`, whatever game is on. Each SHALL show FAULT
+but the status board, and on `/play`, whatever game is on, except one just for fun. Each SHALL show FAULT
 until its puzzle or game is solved, then OK, also the system of a game that is
 not a puzzle step and has not been played; only a puzzle waiting on others shows
 as not open yet. While the restoring game has not been played and another system is at fault, `/play` SHALL say

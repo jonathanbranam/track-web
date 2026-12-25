@@ -20,8 +20,40 @@ import TestPlay from './TestPlay'
 import './finale.css'
 import { signed } from './signed'
 
-/** The finale on the TV: that it has begun, or the game on the screen. */
-export default function TvFinale({ screen, offline, preview = false }: { screen: TvScreen; offline: boolean; preview?: boolean }) {
+interface Props {
+  screen: TvScreen
+  offline: boolean
+  preview?: boolean
+}
+
+/**
+ * The finale on the TV: that it has begun, or the game on the screen. After a game
+ * just for fun the finale's screens start afresh, so they play again nothing that
+ * was solved before it.
+ */
+export default function TvFinale(props: Props) {
+  const { finale } = props.screen
+  return finale.screen === 'game' && !finale.restore ? <FunGame {...props} finale={finale} /> : <FinaleScreens {...props} />
+}
+
+type Game = Extract<TvScreen['finale'], { screen: 'game' }>
+
+// A game just for fun has the screen to itself, its title at the top.
+function FunGame({ screen, finale, offline }: Props & { finale: Game }) {
+  const Game = KIND_VIEWS[finale.kind]?.Tv
+  return (
+    <main className={`tv tv-stage${screen.stage} tv-fun`}>
+      <div className="tv-main tv-scene">
+        <h2 className="tv-heading">{finale.title}</h2>
+        {finale.over ? <OverTv data={finale.data as OverData} /> : finale.ready ? <ReadyTv ready={finale.ready} /> : Game && <Game data={finale.data} solved={finale.solved} />}
+      </div>
+      <div className="tv-marks">{offline && <p role="status">No signal: showing the last picture</p>}</div>
+      {screen.stage !== 4 && <div className="tv-scanlines" aria-hidden="true" />}
+    </main>
+  )
+}
+
+function FinaleScreens({ screen, offline, preview = false }: Props) {
   const { finale, stage, systemName } = screen
   const Game = finale.screen === 'game' ? KIND_VIEWS[finale.kind]?.Tv : undefined
   const restore = finale.screen === 'board' || finale.screen === 'picture' || finale.screen === 'test' ? undefined : finale.restore

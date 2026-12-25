@@ -121,7 +121,7 @@ function Banners({ viewAs }: { viewAs?: number }) {
     <>
       {shown.finale && (
         <Suspense fallback={null}>
-          <FinaleBanner />
+          <FinaleBanner fun={data?.funGame} />
         </Suspense>
       )}
       {data?.opening && !data.finale && pathname !== '/together' && <TogetherBanner viewAs={viewAs} />}

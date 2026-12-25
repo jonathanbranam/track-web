@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { LEFT_SYSTEMS, RIGHT_SYSTEMS } from '../terminal/Machine'
 import { useWait, WaitLine } from '../wait'
-import type { PlayView, SystemRow } from './api'
+import type { PlayView, Restore, SystemRow } from './api'
 import { useHold, useTvPick } from './OnTv'
 import { solvedLine, type PuzzleData } from './PuzzleStep'
 import ServicePanel from './ServicePanel'
@@ -21,11 +21,11 @@ const place = (row: SystemRow) => {
   return at < 0 ? ORDER.length : at
 }
 
-type Game = Extract<PlayView, { screen: 'game' }>
+type Game = Extract<PlayView, { screen: 'game' }> & { restore: Restore }
 
 /** A puzzle step on a machine of systems, begun and not ended early. */
 export function showsSystems(view: PlayView): view is Game {
-  return view.screen === 'game' && view.kind === 'puzzle' && !view.over && !view.ready && !!view.restore.systems && !!(view.data as PuzzleData).puzzles.some((p) => p.system)
+  return view.screen === 'game' && view.kind === 'puzzle' && !view.over && !view.ready && !!view.restore?.systems && !!(view.data as PuzzleData).puzzles.some((p) => p.system)
 }
 
 // Kept over a reload of the page, for this run of the game only.

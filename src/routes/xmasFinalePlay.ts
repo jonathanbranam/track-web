@@ -6,7 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import type { IXmasRepository, XmasFinaleGame } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
-import { FINALE_KINDS, READY_STEP, finaleScreen, gettingReady } from '../utils/xmasFinaleKinds'
+import { FINALE_KINDS, READY_STEP, finaleScreen, funOnScreen, gettingReady, justForFun, type FinaleKind } from '../utils/xmasFinaleKinds'
 import { SELF_TEST_BUSY, hidePicture, picturesOf, reachedPictures, selfTesting, showPicture, shownPicture, tvFreeAt, tvPick, tvRepairs } from '../utils/xmasPictures'
 import { MEMORY_PICTURE, isMemoryGame } from '../utils/xmasMemory'
 import { MOCKED, SELF_TEST_MS, TEST_BUTTONS, TEST_PICTURE, TEST_SECONDS, pickMock, playMs, rightSequence, solvedSince, testGame, testModeOf, testRun, testSolved } from '../utils/xmasTestMode'
@@ -172,6 +172,8 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   catchUp(xmasRepo)
   const screen = tvNow(xmasRepo)
   if (!screen) return null
+  // Only the game: what the finale left unshown stays so (TvFinale.tsx).
+  if (funOnScreen(xmasRepo.finale)) return screen
   // On every screen, so the TV sees a solve whatever it is showing.
   const repairs = tvRepairs(xmasRepo.finale, (game) => playContext(xmasRepo, game))
   // The bar goes over a system's page and the machine, nothing else.
@@ -181,9 +183,26 @@ export function tvFinale(xmasRepo: IXmasRepository) {
   return { ...screen, ...(restored && { restored }), ...(repairs.length && { repairs }), ...(hold && { hold: { ...hold, of: HOLD_MS } }) }
 }
 
+// A game as the TV has it, with nothing of the finale around it.
+function tvGame(xmasRepo: IXmasRepository, game: XmasFinaleGame) {
+  const over = game.run!.status === 'ended-early'
+  const ready = !over && gettingReady(game) ? tvReady(xmasRepo, game) : null
+  return {
+    screen: 'game' as const,
+    kind: game.kind,
+    title: game.title,
+    solved: game.run!.status === 'solved',
+    over,
+    data: over ? overData(xmasRepo, game) : ready ? null : (FINALE_KINDS[game.kind]?.tv(playContext(xmasRepo, game)) ?? null),
+    ...(ready && { ready }),
+  }
+}
+
 function tvNow(xmasRepo: IXmasRepository) {
   const shown = finaleScreen(xmasRepo.finale)
   if (shown.screen === 'off') return null
+  // Before a picture or a test, which are the finale's.
+  if (shown.screen === 'game' && justForFun(shown.game)) return tvGame(xmasRepo, shown.game)
   const test = testRun(xmasRepo.finale)
   if (test && test.phase !== 'waiting') {
     const stored = picturesOf(test.game)[TEST_PICTURE]
@@ -201,22 +220,14 @@ function tvNow(xmasRepo: IXmasRepository) {
   if (shown.screen === 'board') return { screen: shown.screen }
   if (shown.screen !== 'game') return { screen: shown.screen, restore: tvRestore(xmasRepo) }
   const { game } = shown
-  const solved = game.run!.status === 'solved'
-  const over = game.run!.status === 'ended-early'
-  const ready = !over && gettingReady(game) ? tvReady(xmasRepo, game) : null
+  const view = tvGame(xmasRepo, game)
   // A puzzle step's own cards show what its systems gave.
-  const restore = tvRestore(xmasRepo, !over && !ready && game.kind === 'puzzle' ? game.id : undefined)
+  const restore = tvRestore(xmasRepo, !view.over && !view.ready && game.kind === 'puzzle' ? game.id : undefined)
   return {
-    screen: shown.screen,
-    kind: game.kind,
-    title: game.title,
-    solved,
-    over,
-    data: over ? overData(xmasRepo, game) : ready ? null : (FINALE_KINDS[game.kind]?.tv(playContext(xmasRepo, game)) ?? null),
-    ...(ready && { ready }),
+    ...view,
     restore,
     /** This solved step is the one that restored the system. */
-    ending: solved && game.restoreSystem && restore.percent === 100,
+    ending: view.solved && game.restoreSystem && restore.percent === 100,
   }
 }
 
@@ -251,26 +262,11 @@ function phonePictures(xmasRepo: IXmasRepository) {
   return { pictures, ...(tvPick(xmasRepo.finale, context).waiting && { tvWaiting: true }) }
 }
 
-// A player hears of the game on the screen only, and only of a playable kind.
-function playerView(xmasRepo: IXmasRepository, userId: number) {
-  catchUp(xmasRepo)
-  const shown = finaleScreen(xmasRepo.finale)
-  const kind = shown.screen === 'game' ? FINALE_KINDS[shown.game.kind] : undefined
-  const percent = restoreProgress(xmasRepo)
-  const restore = { percent, band: restoreBand(Math.min(percent, 99)), ...systemsNow(xmasRepo, percent) }
-  const log = storyLog(xmasRepo.finale.listGames(), (game) => playContext(xmasRepo, game))
-  const presents = finalePresents(xmasRepo, userId)
-  const done = closed(xmasRepo)
-  // Once it is all over, nothing to do with the TV.
-  const controls = done ? { closed: true } : { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...phoneHold(xmasRepo, userId), ...(repairing(xmasRepo) && { repairing: true }) }
-  const panel = { ...controls, ...(log.length && { log }), ...(presents.length && { presents }) }
-  if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore, ...panel }
-  const { game } = shown
+// A game as a phone has it, with nothing of the finale around it.
+function phoneGame(xmasRepo: IXmasRepository, game: XmasFinaleGame, kind: FinaleKind, userId: number) {
   const over = game.run!.status === 'ended-early'
   const ready = !over && gettingReady(game) ? { me: readiness(xmasRepo, game).some((p) => p.userId === userId && p.ready) } : null
   return {
-    restore,
-    ...panel,
     screen: 'game' as const,
     gameId: game.id,
     run: game.run!.startedAt!,
@@ -282,6 +278,24 @@ function playerView(xmasRepo: IXmasRepository, userId: number) {
     data: over ? overData(xmasRepo, game) : ready ? null : kind.player(playContext(xmasRepo, game), userId),
     ...(ready && { ready }),
   }
+}
+
+// A player hears of the game on the screen only, and only of a playable kind.
+function playerView(xmasRepo: IXmasRepository, userId: number) {
+  catchUp(xmasRepo)
+  const shown = finaleScreen(xmasRepo.finale)
+  const kind = shown.screen === 'game' ? FINALE_KINDS[shown.game.kind] : undefined
+  if (shown.screen === 'game' && kind && justForFun(shown.game)) return phoneGame(xmasRepo, shown.game, kind, userId)
+  const percent = restoreProgress(xmasRepo)
+  const restore = { percent, band: restoreBand(Math.min(percent, 99)), ...systemsNow(xmasRepo, percent) }
+  const log = storyLog(xmasRepo.finale.listGames(), (game) => playContext(xmasRepo, game))
+  const presents = finalePresents(xmasRepo, userId)
+  const done = closed(xmasRepo)
+  // Once it is all over, nothing to do with the TV.
+  const controls = done ? { closed: true } : { ...testPanel(xmasRepo), ...phonePictures(xmasRepo), ...phoneHold(xmasRepo, userId), ...(repairing(xmasRepo) && { repairing: true }) }
+  const panel = { ...controls, ...(log.length && { log }), ...(presents.length && { presents }) }
+  if (shown.screen !== 'game' || !kind) return { screen: 'watch' as const, restore, ...panel }
+  return { restore, ...panel, ...phoneGame(xmasRepo, shown.game, kind, userId) }
 }
 
 /**
@@ -355,6 +369,8 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
     (c) => {
       const body = c.req.valid('json')
       catchUp(xmasRepo)
+      // From a page shown before the game: nothing of the finale is changed under it.
+      if (funOnScreen(xmasRepo.finale)) return c.notFound()
       if (closed(xmasRepo)) return c.json({ error: FINALE_OVER }, 409)
       if (selfTesting(xmasRepo.finale)) return c.json({ error: SELF_TEST_BUSY }, 409)
       // Asked and set in one go, with nothing awaited between: two presses at
@@ -384,7 +400,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
       catchUp(xmasRepo)
       const { finale } = xmasRepo
       const game = testGame(finale)
-      if (!game || closed(xmasRepo)) return c.notFound()
+      if (!game || funOnScreen(finale) || closed(xmasRepo)) return c.notFound()
       if (!('off' in body) && repairing(xmasRepo)) return c.json({ error: REPAIRING }, 409)
       const up = testRun(finale)
       const start = (pressed?: (typeof TEST_BUTTONS)[number][]) => {
@@ -442,7 +458,7 @@ export function addXmasFinalePlayRoutes(router: Hono<AppEnv>, xmasRepo: IXmasRep
         const act = FINALE_KINDS[game.kind]?.act
         const current = game.run!.status === 'running' && game.run!.startedAt === run && game.run!.step === step
         // Before the answer is looked at: not a try, and nothing is kept of it.
-        if (current && game.kind === 'puzzle' && !gettingReady(game) && repairing(xmasRepo)) return c.json({ error: REPAIRING }, 409)
+        if (current && game.kind === 'puzzle' && !justForFun(game) && !gettingReady(game) && repairing(xmasRepo)) return c.json({ error: REPAIRING }, 409)
         if (current && gettingReady(game)) {
           if (value === 'ready') {
             xmasRepo.finale.addAction(gameId, READY_STEP, userId, value)

@@ -24,6 +24,24 @@ describe('the reaction to a solved game', () => {
   })
 })
 
+describe('a game just for fun', () => {
+  const html = (finale: object) => renderToStaticMarkup(createElement(TvFinale, { screen: { ...solved(75), finale: { screen: 'game', kind: 'how-well', title: 'Our family', solved: false, over: false, ...finale } as TvScreen['finale'] }, offline: false }))
+  const scores = [{ name: 'Ann', points: 2 }]
+
+  it('has its title and itself on the screen, and nothing of the finale', () => {
+    for (const [finale, words] of [
+      [{ data: null, ready: { questions: 9, players: [{ name: 'Ann', ready: true }] } }, '1 of 1 ready'],
+      [{ data: { phase: 'final', scores }, solved: true }, 'Final scores'],
+      [{ data: { scores }, over: true }, 'Game over'],
+    ] as const) {
+      const shown = html(finale)
+      expect(shown).toContain('Our family')
+      expect(shown).toContain(words)
+      for (const gone of ['SYSTEM', 'tv-header', 'restore', 'systems']) expect(shown).not.toContain(gone)
+    }
+  })
+})
+
 describe("MEMORY's screen", () => {
   const scan = (right: number, over: { solved?: boolean; system?: string } = {}) => {
     const { solved = false, system = 'MEMORY' } = over

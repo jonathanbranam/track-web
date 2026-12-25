@@ -23,6 +23,8 @@ export interface Phase {
   opening: boolean
   /** Set only while the finale is on, for those who play it. */
   finale?: boolean
+  /** With `finale`: the game on the screen is just for fun. */
+  funGame?: boolean
   /** Set only for a player the admin lets type a code. */
   typeCode?: boolean
   /** Development only, while a fake today is set. */

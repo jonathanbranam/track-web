@@ -16,6 +16,7 @@
 
 ### Changed
 
+- tw-zut3: Xmas finale: a game just for fun (`counts: false`, any kind but a message or the game that restores the system) has the TV and phones to itself: no restore bar, systems, closing message, presents, log, service panel, "On the TV" or code box, and none of it is sent. The TV has no header and larger lettering; the banner says "A game is on! Tap to play." Finale progress is untouched and games that count are as before. No migration; a phone left open on `/play` from before the update needs a reload.
 - Xmas finale Remote (tw-au6q): the Test mode button says "Show the display screen and solve SELF-TEST" (or "Show the display screen" once SELF-TEST is solved), instead of "Start the test". Words only; no player text or behaviour change.
 - Docs (tw-stre): `llm-context.md` covers the solved-puzzle presents (tw-jkkz) and the typed box code for an untagged present (tw-zrfr).
 - Xmas finale (tw-hngf): DISPLAY's answer is STAR (was SEEN) with its new clue and hints, MECHANICAL's answer is 592 (was 257) with its new clue and hints, and `scripts/xmas-finale/tv-pattern.svg` is the new test pattern picture. Preview only; the box ID STAR waits for production. No migration.
