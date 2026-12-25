@@ -4,10 +4,13 @@ title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:14:53.131254Z"
+updated_at = "2026-12-25T15:15:59.697786Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+ticket = "zut3"
 +++
+
+docs/tickets/open/xmas-fun-game-only-zut3.md
 
 submitted by external:advisor/gift-puzzle@vesta
 
@@ -58,3 +61,21 @@ Read against the code, these finale pieces also show around a just-for-fun game 
 - **Phones, the banner on other pages**: "The finale is on! Tap to play." (`FinaleBanner.tsx`). Suggested: "A game is on! Tap to play." while a just-for-fun game is on the screen.
 
 The TV and phones are not told today whether a game counts: `tvNow` and `playerView` in `src/routes/xmasFinalePlay.ts` do not send it. Best left out of the answer there, rather than only hidden: the closing message, systems, log and presents are then not sent at all during such a game.
+
+### note · external:orchestrator · 2026-12-25T15:15:49.097Z · project=dalek-home
+Orchestrator: triaged, ready to build. The human's go is quoted in the ask ("yes, let's build that real fix as well").
+
+Decisions, so nothing waits on a question:
+
+- Both the ask and advisor/xmas's comment above are in scope, for games with `counts: false` of every kind except `message`. The three story messages keep today's look.
+- Take the suggestions: no system name or status above the title on the TV, and the phone banner reads "A game is on! Tap to play." during such a game.
+- Leave the finale pieces out of the server's answer (`tvNow`, `playerView`) during such a game, not only hidden on the screen. Games that count must get exactly the answer they get now; cover both with tests.
+- Do not write to or clear any finale progress, repairs, hold or picture: only leave them out while such a game is on the screen. Check 3 (the normal closing screen comes back, progress unchanged) needs a test.
+- No migration, no new setting, no change to stored games.
+
+Working rules today:
+
+- Do the clicking on a throwaway site with its own database, not on the preview: the human left game 10 running there. Never reset, seed or change the preview's data.
+- Screenshots of the TV (1280x720 and 1920x1080) and a phone (390) for ready, playing, over and solved, plus one counting game before and after.
+- When built, stop before the full check and report the sha for my review.
+- It lands on dev and the preview only. Production is the human's own word, and not while presents are being opened.
