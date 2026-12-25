@@ -31,14 +31,21 @@ Then, a few minutes later (verbatim):
 
 ## Whose turn is next
 
-One pure function on the server that answers the next few turns, and each person's own next one, given the presents, the turn order, and what was opened lately. The human: "everything has to be re-evaluated when someone opens a gift". So every time a present is opened or marked unopened, all of it is worked out again: whose turn, how many, which presents, the rounds left, and each person's own next. Only the turn order and what each person has opened in the current round are kept, so someone opening out of turn, or "Mark unopened", just changes what comes next.
+One pure function on the server that answers the next few turns, and each person's own next one, given the presents, the turn order, and the current round.
+
+**A round is fixed when it starts; only the presents suggested in it are updated.** The human first said "everything has to be re-evaluated when someone opens a gift", then settled on: "maybe the round should be fixed? I think the only thing I was worried is if Alice is supposed to open gift ABC and then she opens it early for some reason, what happens? I would maybe fix a round and only update the possible gifts to open".
+
+- Fixed for the round: who is in it, in which order, and how many each opens. The next round is planned from what is left when this one is done.
+- Updated on every opening and "Mark unopened": which presents are suggested. One already suggested stays while it is unopened and can still be opened, so that it does not change while someone fetches it.
+- Any present someone opens in the round counts toward their number, before their turn or on it, suggested or not. Alice opens ABC early: with one to open she is done and passed over when her turn comes; with two, she is offered one more. If she opens more than her number, she is done for this round and the next one's plan takes it into account.
+- "Mark unopened" on one opened in this round gives that turn back.
+- Stored: the turn order, the round's plan, and what was opened in it. If the plan is lost, a new round starts.
 
 - **Round robin:** the turn goes to the next person in the turn order after the one whose turn was last, over and over. Someone with none left, or with nothing that can be opened now, is passed over.
 - **Evening out:** a turn is one present, or two at most, so that everyone finishes in about the same round. When a round starts, work out how many rounds are left: half of the most anyone has, rounded up, or the fewest any person has (dogs aside) if that is more. Each person's turn in that round is what they have left divided by the rounds left, rounded up. (the formula is the advisor's; it must give the human's example)
   - 2, 3, 4: 2 rounds. Round one: 1, 2, 2. Round two: 1, 1, 2.
   - 3, 3, 3: 3 rounds, one each.
   - 4, 10: 5 rounds; the first opens 1 a round and is done after four, the second 2 a round.
-- When working it out again in the middle of a round, count what people have opened in this round as if still unopened for the rounds left and for each person's number. Otherwise people with equal counts would be told to open two as soon as the first had opened one (3, 3, 3 becomes 2, 3, 3). If what was opened in the round is lost (a server restart), a new round starts.
 - A set may take someone over two in a round; that is fine.
 - When a turn is two, it stays that person's turn until both are opened: "Open 2 this round", then "1 more".
 - **Open after:** a present that waits for an unopened one is not offered.
@@ -69,7 +76,7 @@ On the Xmas morning page, a "Turn order" list of everyone presents can be for (f
 
 ## Checks
 
-- Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening out of turn, and someone opening another of their own than the one suggested; a chain within one person and across two, each finished within the rounds left when it can be; two chains, the tighter one first; a chain longer than the rounds left; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
+- Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening the suggested one before their turn, with one and with two to open; opening more than their number; the round's numbers not changing in the middle of it; marking one unopened; and someone opening another of their own than the one suggested; a chain within one person and across two, each finished within the rounds left when it can be; two chains, the tighter one first; a chain longer than the rounds left; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
 - Server tests: the order saved by the admin only; nothing of it on the Terminal outside Present opening, and never what a gift is.
 - A browser check on a throwaway instance: set the order, then open several presents and watch the Terminal, at both TV sizes, and two players' phones follow, each with its own next presents before, on and after its turn, all changing within a few seconds of any present being opened.
 - Update `openspec/specs/xmas-gifts/spec.md` and `openapi.yaml`.
