@@ -2,9 +2,9 @@
 id = "tw-mbdx"
 title = "Scheduled backup must refuse when exports/ is not its own git repository"
 kind = "fix"
-state = "open"
+state = "planned"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:26:20.102578Z"
+updated_at = "2026-12-25T04:32:01.996038Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
