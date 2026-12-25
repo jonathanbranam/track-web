@@ -2,11 +2,14 @@
 id = "tw-tfqe"
 title = "Xmas: show opening order and open-together groups on a player's present list"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-25T13:25:55.450Z"
-updated_at = "2026-12-25T13:31:36.978455Z"
+updated_at = "2026-12-25T13:33:19.604876Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:opening-groups",
+]
 ticket = "tfqe"
 +++
 

@@ -2,3 +2,8 @@
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
+
+[[claim]]
+task = "tw-tfqe"
+claimed_by = "agent:opening-groups"
+claimed_at = "2026-12-25T13:33:19.604876Z"
