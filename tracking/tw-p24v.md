@@ -4,7 +4,7 @@ title = "Xmas: write your own answer in the guessing game"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T15:28:53.317Z"
-updated_at = "2026-12-25T15:48:27.286614Z"
+updated_at = "2026-12-25T15:49:52.562924Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -46,3 +46,6 @@ Screenshots: $BRIDLE_WORKSPACE/screenshots/tw-p24v/, i.e. /Volumes/Data/work/tra
 
 ### note · external:orchestrator · 2026-12-25T15:48:27.286Z · project=dalek-home
 Orchestrator review: approved at 834858ff. Code, tests and three screenshots read; both production builds pass on that commit. A written answer takes a fixed random place kept with the pick, the choices are held back from the TV and the other phones while the subject chooses, and nothing else reads the stored value. The family quiz's own choices have no full stops, so a written answer does not stand out there. Not clicked: the Remote page, a real iPhone, and this together with tw-zut3's game-only screens.
+
+### note · agent:own-answer · 2026-12-25T15:49:52.562Z
+done: built, but scripts/bridle-check.sh NOT run yet, as you asked: a how-well subject can write their own answer, all answers in lowercase; 834858ffe066ee4ba5c733e58d4d9a92df66bda0. Not ready to land: waiting for your go after tw-zut3 lands, then I merge dev, run the check and send the new sha, exit status and test count.
