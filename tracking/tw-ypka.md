@@ -4,12 +4,24 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:24:12.027679Z"
+updated_at = "2026-12-25T14:33:02.572102Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:whose-turn",
 ]
+summary = """
+Present opening now suggests whose turn it is and what to open. The planner is a pure function, `src/utils/xmasTurns.ts` (rounds, evening out, orders, sets); `src/routes/xmasTurns.ts` feeds it and serves the Terminal (`opening.next`, new shape), the phones (`turns` of `GET /api/xmas/presents`) and Xmas morning (`turns` and `order` of `GET /api/xmas/admin/opening`, `PUT .../opening/order`). The turn order and the round are kept in the settings document as `turnOrder` and `turnRound`; saving System settings carries them over, and leaving Present opening drops the round. No migration.
+
+Terminal: per the human's later notes on the thread, six rows in all in the table of "Just opened" and at its text size, one per present, the turn now marked, an open-together set beside one bar. It is the first screen. The per-person "Next up" is gone.
+
+Decisions worth keeping:
+- A round is fixed from its first opening. Until then it is worked out afresh, so an order changed before anyone opens counts at once; later it counts from the next round.
+- "Mark unopened" gives the turn back with that same present. Not across the end of a round: then it counts in the next round's plan.
+- Someone who never had a present is left out of the "fewest", or everyone would always open two.
+- Everyone's presents are nobody's turn until the rest are done (or wait for them); a player with none left then sees them.
+- `fit.ts`: tables on the Terminal are now kept inside the box's padding; a long note was cut at the edge. It applies to every table screen.
+- "Next:" per person on Xmas morning now reads "Next in order:", as it is only about the opening orders."""
 ticket = "ypka"
 +++
 
