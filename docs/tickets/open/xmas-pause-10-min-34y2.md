@@ -22,3 +22,5 @@ On the TV (`/terminal`), a paused screen goes back to cycling after 5 minutes. M
 It is for present opening, which is going on today. The production push needs the human's own go, as usual.
 
 Also from the human, to aide, 11:55 AM ET: "can we push to prod with the longer pause for the terminal".
+
+**Changed to 15 minutes** (the human, via advisor/xmas, about 12:02 PM ET): "It is 5 min? Yeah, could be 15min on the prsent screen". Build 15 wherever 10 is said above: `PAUSE_MS = 15 * 60_000`, one constant for every paused screen.
