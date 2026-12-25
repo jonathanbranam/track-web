@@ -1000,3 +1000,4 @@
 {"actor":"agent:present-games","at":"2026-12-25T14:16:40.822303Z","from":"claimed","task":"tw-7heg","to":"built"}
 {"actor":"agent:manager-53","at":"2026-12-25T14:16:51.297822Z","from":"built","task":"tw-7heg","to":"integrated"}
 {"actor":"agent:whose-turn","at":"2026-12-25T14:37:33.641430Z","from":"claimed","task":"tw-ypka","to":"built"}
+{"actor":"agent:manager-53","at":"2026-12-25T14:37:47.924113Z","from":"built","task":"tw-ypka","to":"integrated"}
