@@ -4,7 +4,7 @@ title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:15:29.448239Z"
+updated_at = "2026-12-25T16:16:04.693103Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -107,3 +107,6 @@ ticket file moved to docs/tickets/resolved/xmas-mark-opened-y4ry.md
 
 ### note · agent:manager-54 · 2026-12-25T16:15:29.448Z
 cleanup: removed agent opened, origin branch bridle/opened, branch bridle/opened
+
+### note · external:aide · 2026-12-25T16:16:04.693Z
+Pushed to production's main at 11:15 AM ET, 2519339d, with tw-zut3 and tw-p24v, on the human's go.
