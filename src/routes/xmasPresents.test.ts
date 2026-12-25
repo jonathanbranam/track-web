@@ -359,6 +359,7 @@ describe('present opening', () => {
           { ...label(a), together: [{ name: 'Kim', count: 1 }, { name: 'Sam', count: 1 }] },
         ],
         remaining: 4,
+        others: expect.any(Array),
       })
       expect(mine.body.mine).toHaveLength(2)
       expect(JSON.stringify(mine.body)).not.toContain('SECRET')
@@ -367,6 +368,56 @@ describe('present opening', () => {
 
       await open(first)
       expect((await list()).body).toMatchObject({ mine: [label(a)], remaining: 3 })
+    })
+
+    describe('other people\'s lists', () => {
+      let added: XmasGift[] = []
+      const make = (recipient: string | null, paper: string) => {
+        const made = repo.createGift(null, recipient, 'SECRET', paper, { status: 'wrapped' })
+        if (!made.ok) throw new Error(made.error)
+        added.push(made.gift)
+        return made.gift
+      }
+      const others = async (cookie = sam, query = '') => (await list(cookie, query)).body.others
+      const counts = async (cookie = sam) =>
+        Object.fromEntries((await others(cookie)).map((o: any) => [o.name, o.presents.length]))
+
+      afterEach(() => {
+        for (const gift of added) repo.deleteGift(gift.id)
+        added = []
+      })
+
+      it('gives each other person their presents, marked as their own list is', async () => {
+        const own = (await list(kim)).body.mine
+        expect(own).toHaveLength(2)
+        expect((await others()).find((o: any) => o.name === 'Kim')).toEqual({ name: 'Kim', presents: own })
+        expect(await counts()).toEqual({ Kim: 2 })
+        expect(await counts(kim)).toEqual({ Sam: 2 })
+        expect(await counts(admin)).toEqual({ Sam: 2, Kim: 2 })
+        expect(await others(admin, `?viewAs=${samId}`)).toEqual(await others())
+        expect(JSON.stringify(await others())).not.toContain('SECRET')
+      })
+
+      it('has dogs, Everyone and no recipient, the last at the end, and nobody with none left', async () => {
+        make(null, 'none')
+        make('Rex', 'bones')
+        const all = make('Everyone', 'ddd')
+        expect(await counts()).toEqual({ Kim: 2, Rex: 1, Everyone: 1, null: 1 })
+        expect((await others()).at(-1).name).toBeNull()
+        // Everyone's is on one's own list too, and not on another person's.
+        expect((await list(sam)).body.mine.map((p: any) => p.boxId)).toContain(label(all).boxId)
+
+        await open(b)
+        await open(last)
+        expect(await counts()).toEqual({ Rex: 1, Everyone: 1, null: 1 })
+      })
+
+      it.each(['prelaunch', 'live'])('says nothing of them in %s, with presents unlocked early', async (phase) => {
+        await setPhase(phase)
+        for (const gift of [first, b]) await send(admin, 'POST', `/admin/gifts/${gift.id}/unlocked`)
+        expect((await list(sam)).body).toEqual({ mine: [label(first)], remaining: null })
+        expect((await list(admin, `?viewAs=${samId}`)).body).toEqual({ mine: [label(first)], remaining: null })
+      })
     })
 
     describe('order and open-together marks', () => {
@@ -440,7 +491,7 @@ describe('present opening', () => {
     it('leaves out ideas not yet wrapped up, and retired ones', async () => {
       status(first, 'not_purchased')
       status(a, 'in_hand')
-      expect((await list()).body).toEqual({ mine: [], remaining: 2 })
+      expect((await list()).body).toEqual({ mine: [], remaining: 2, others: expect.any(Array) })
     })
 
     it('opens a gift on My gifts as its present', async () => {

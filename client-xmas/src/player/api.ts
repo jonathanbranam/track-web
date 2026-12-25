@@ -142,10 +142,21 @@ export interface MyPresents {
   mine: ListedPresent[]
   /** The family's presents still to be opened; null outside present opening, when `mine` is what was unlocked early. */
   remaining: number | null
+  /** Present opening only: everyone else with presents to open, a null name being those with no recipient. */
+  others?: { name: string | null; presents: ListedPresent[] }[]
 }
 
 export async function myPresents(viewAs?: number): Promise<MyPresents> {
   const res = await fetch(`/api/xmas/presents${viewAs === undefined ? '' : `?viewAs=${viewAs}`}`, { credentials: 'include' })
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
   return (await res.json()) as MyPresents
+}
+
+/** Whose list it is, as the home page's button and the `?list=` of its links name them. */
+export const listName = (name: string | null) => name ?? 'No recipient'
+
+/** The list `?list=` names: someone else's, or one's own when there is no such one. */
+export function chosenList(data: MyPresents, list: string | null) {
+  const other = data.others?.find((o) => listName(o.name) === list)
+  return { other, presents: other?.presents ?? data.mine, search: other ? `?list=${encodeURIComponent(list!)}` : '' }
 }

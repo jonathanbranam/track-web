@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import HomeLink from '../HomeLink'
-import { findPresent, myPresents, openPresent, unopenPresent, type Present, type PresentKey, type PresentRef } from './api'
+import { chosenList, findPresent, myPresents, openPresent, unopenPresent, type Present, type PresentKey, type PresentRef } from './api'
 import { usePolled } from './poll'
 import Remaining from './Remaining'
 
@@ -154,14 +154,16 @@ export function PresentCard({ initial, viewAs, onOpened }: { initial: Present; v
   )
 }
 
-// What the viewer's list says beside a present: Prev and Next in the list's order,
+// What the list it was opened from says beside a present: Prev and Next in that list's order,
 // and the family's count. Mounted only beside a present, so nothing is asked for
 // outside present opening. `opened` reads the list again after an opening.
 function FromList({ boxId, viewAs, opened }: { boxId: string; viewAs?: number; opened: number }) {
   const { data } = usePolled(() => myPresents(viewAs), `${viewAs} ${opened}`)
+  const list = useSearchParams()[0].get('list')
+  const search = list ? `?list=${encodeURIComponent(list)}` : ''
   // The list as it last held this present: once opened, its old neighbours still lead on.
   const last = useRef<string[]>([])
-  const still = data?.mine.map((p) => p.boxId) ?? []
+  const still = data ? chosenList(data, list).presents.map((p) => p.boxId) : []
   if (still.includes(boxId)) last.current = still
   const at = last.current.indexOf(boxId)
   const prev = at < 0 ? undefined : last.current.slice(0, at).reverse().find((id) => still.includes(id))
@@ -172,8 +174,8 @@ function FromList({ boxId, viewAs, opened }: { boxId: string; viewAs?: number; o
     <>
       {(prev || next) && (
         <nav aria-label="Your presents" className="flex justify-between gap-3">
-          {prev && <Link to={`/present/${prev}`} className={button}>Prev</Link>}
-          {next && <Link to={`/present/${next}`} className={`${button} ml-auto`}>Next</Link>}
+          {prev && <Link to={`/present/${prev}${search}`} className={button}>Prev</Link>}
+          {next && <Link to={`/present/${next}${search}`} className={`${button} ml-auto`}>Next</Link>}
         </nav>
       )}
       {data && data.remaining !== null && <Remaining count={data.remaining} />}
@@ -202,7 +204,9 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
   }
   useEffect(load, [])
 
-  const back = <HomeLink className="text-violet-400 underline" />
+  // Back to the list the present was opened from.
+  const list = useSearchParams()[0].get('list')
+  const back = <HomeLink className="text-violet-400 underline" search={list ? `?list=${encodeURIComponent(list)}` : ''} />
 
   if (present === undefined) {
     return (

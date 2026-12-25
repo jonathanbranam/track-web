@@ -26,10 +26,15 @@ export function addXmasPresentRoutes(
 ) {
   const isOpening = () => xmasRepo.getSystemSettings().phase === 'opening'
 
+  /** The name a family member's presents are under, in lowercase. */
+  const recipientName = (userId: number) => {
+    const name = userId === 1 ? 'Dad' : xmasRepo.listFamily()?.find((p) => p.userId === userId)?.name
+    return name ? xmasRecipientLabel(name, null).toLowerCase() : undefined
+  }
+
   /** Whether a gift is for this family member: recipients are kept as names, and Everyone is for all. */
   const isFor = (userId: number) => {
-    const name = userId === 1 ? 'Dad' : xmasRepo.listFamily()?.find((p) => p.userId === userId)?.name
-    const mine = name && xmasRecipientLabel(name, null).toLowerCase()
+    const mine = recipientName(userId)
     return (gift: XmasGift) =>
       gift.recipient === XMAS_EVERYONE || (!!gift.recipient && gift.recipient.toLowerCase() === mine)
   }
@@ -181,6 +186,37 @@ export function addXmasPresentRoutes(
     })
   }
 
+  /** Every recipient's name by its lowercase form, those of these gifts too; '' is no recipient. */
+  const recipientNames = (gifts: XmasGift[]) => {
+    const names = new Map<string, string | null>(xmasRepo.listRecipients().map((n) => [n.toLowerCase(), n]))
+    for (const { recipient } of gifts) {
+      const key = recipient?.toLowerCase() ?? ''
+      if (!names.has(key)) names.set(key, recipient)
+    }
+    return names
+  }
+
+  /**
+   * Everyone else's presents to open, for someone sorting them: present opening
+   * only. By recipient, so Everyone's are under Everyone alone, and each person's
+   * include what their own solve unlocked, as their own list does.
+   */
+  const othersLists = (all: XmasGift[], userId: number) => {
+    const members = new Set([1, ...(xmasRepo.listFamily() ?? []).map((p) => p.userId)])
+    const theirSolves = new Map([...members].map((id) => [recipientName(id), solvedGifts(id)]))
+    const left = all.filter(
+      (g) => toOpen(g) || (waiting(g) && !!theirSolves.get(g.recipient?.toLowerCase())?.has(g.id))
+    )
+    const me = recipientName(userId)
+    return [...recipientNames(left)]
+      .filter(([key]) => key !== me)
+      .sort(([x], [y]) => Number(!x) - Number(!y))
+      .flatMap(([key, name]) => {
+        const theirs = left.filter((g) => (g.recipient?.toLowerCase() ?? '') === key)
+        return theirs.length ? [{ name, presents: listed(theirs, all, userId) }] : []
+      })
+  }
+
   // Remaining per person, dogs included, each with their next in the opening order.
   const perPerson = () => {
     const gifts = xmasRepo.listGifts().filter((g) => !g.retired)
@@ -191,12 +227,7 @@ export function addXmasPresentRoutes(
     )
     const left = gifts.filter(toOpen)
 
-    const names = new Map<string, string | null>(xmasRepo.listRecipients().map((n) => [n.toLowerCase(), n]))
-    for (const { recipient } of left) {
-      const key = recipient?.toLowerCase() ?? ''
-      if (!names.has(key)) names.set(key, recipient)
-    }
-    const people = [...names].map(([key, name]) => {
+    const people = [...recipientNames(left)].map(([key, name]) => {
       const theirs = left.filter((g) => (g.recipient?.toLowerCase() ?? '') === key)
       const [next] = theirs
         .filter((g) => ordered.has(g.id))
@@ -212,7 +243,7 @@ export function addXmasPresentRoutes(
     return { remaining: left.length, people }
   }
 
-  // The viewer's own unopened presents, and how many the family has left.
+  // The viewer's own unopened presents and how many the family has left; in present opening everyone else's too.
   router.get('/presents', (c) => {
     const who = viewer(c)
     if (who.refused) return who.refused
@@ -223,7 +254,9 @@ export function addXmasPresentRoutes(
       .filter((g) => toOpen(g) || (waiting(g) && solved.has(g.id)))
       .filter(isFor(who.userId))
       .filter((g) => presentUnlocked(g, who.userId))
-    return c.json({ mine: listed(mine, all, who.userId), remaining: isOpening() ? all.filter(toOpen).length : null })
+    const own = listed(mine, all, who.userId)
+    if (!isOpening()) return c.json({ mine: own, remaining: null })
+    return c.json({ mine: own, remaining: all.filter(toOpen).length, others: othersLists(all, who.userId) })
   })
 
   router.get('/admin/opening', (c) => c.json(perPerson()))

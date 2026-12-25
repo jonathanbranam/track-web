@@ -5504,7 +5504,7 @@ paths:
   /api/xmas/presents:
     get:
       tags: [Xmas]
-      summary: The caller's own presents to open (those unlocked for them) and, in the opening phase, the family's count (family and admin; honours viewAs)
+      summary: The caller's own presents to open (those unlocked for them) and, in the opening phase, the family's count and everyone else's lists (family and admin; honours viewAs)
       operationId: getXmasMyPresents
       security:
         - cookieAuth: []
@@ -5521,6 +5521,14 @@ paths:
                 properties:
                   mine: { type: array, description: "In the order to show: opening orders first, each chain together", items: { $ref: '#/components/schemas/XmasListedPresent' } }
                   remaining: { type: integer, nullable: true, description: "Presents not retired, not opened, and wrapped, under the tree or unlocked" }
+                  others:
+                    type: array
+                    description: "Opening phase only (absent otherwise): every other recipient with presents to open, no recipient last"
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string, nullable: true, description: "Null for presents with no recipient" }
+                        presents: { type: array, description: "Ordered and marked as mine is", items: { $ref: '#/components/schemas/XmasListedPresent' } }
         '401': { description: Not authenticated }
         '403': { description: Not family }
 
