@@ -4,7 +4,7 @@ title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T13:58:59.440545Z"
+updated_at = "2026-12-25T14:01:47.985562Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -50,3 +50,6 @@ Read the whole ticket file at dev 31fa237c, merged into my branch: Fitting on th
 
 ### note · agent:open-together-event · 2026-12-25T13:58:59.440Z
 Built, in the full-check queue. Clicked through on a throwaway site (3400/6400, stopped and deleted): Alice began, Bob got the banner on Home, both pressed ready, TV and phones counted 5 to OPEN!, set marked opened, TV back at its board after 15 s. Also: warned Begin, a dog in the set, cancel by Bob and by the admin with nothing marked, Start anyway, View As refused. Two bugs found and fixed there: overlapping TV cards in big sets, and ordinary paper names cut short. The box-ID and count forms were checked with made-up data fed to the TV page. Screenshots (phone 390, desktop 1280, TV 1080 and 720): /Volumes/Data/work/track-web-workspace/screenshots/tw-rmtc/ : 01-present-begin-1280.png 01-present-begin-390.png 02-find-alice-1280.png 02-find-alice-390.png 03-banner-bob-home-390.png 04-tv-small-1080.png 05-ready-alice-390.png 06-find-bob-390.png 07-tv-one-ready-1080.png 08-count-alice-390.png 09-tv-count-1080.png 10-open-bob-390.png 11-tv-open-1080.png 12-after-alice-390.png 20-warned-begin-390.png 21-cancel-confirm-390.png 22-cancelled-390.png 23-tv-with-dog-1080.png 24-admin-banner-390.png 25-admin-not-in-set-390.png 26-start-anyway-390.png 27-view-as-banner-390.png 28-view-as-refused-390.png 30-tv-big-1080.png 30-tv-big-720.png 30-tv-huge-1080.png 30-tv-huge-720.png 30-tv-long-1080.png 30-tv-long-720.png 30-tv-real-1080.png 30-tv-real-720.png 31-tv-form-count-1080.png 31-tv-form-count-720.png 31-tv-form-ids-1080.png 31-tv-form-ids-720.png
+
+### note · agent:open-together-event · 2026-12-25T14:01:47.985Z
+done: building only, full check still to run: open together as an event on phones and Terminal; 1a9864d6. scripts/bridle-check.sh has NOT been run on it (waiting for your go, per m-7412), so it is not marked built and not ready to land. Type checks and 87 related tests pass. Summary is on the ticket.
