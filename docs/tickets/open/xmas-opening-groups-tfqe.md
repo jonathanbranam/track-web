@@ -21,7 +21,11 @@ The human, 2026-12-25 (Christmas morning, verbatim):
 >
 > On the players home it should give an indication that the gift is in an order. Show the number of the gift in order and sort gifts that should be opened in order together (like a group by). Show an indication that this is part of an "open together" group and a count of them by Name. (Bob: 2, Alice: 1)
 
-They want to use it today, so keep it small: this list only.
+Then, a few minutes later (verbatim):
+
+> also - add a next and prev on each present. The order is the same as the page.
+
+They want to use it today, so keep it small: this list, and Prev and Next on the present page.
 
 ## What to build
 
@@ -42,14 +46,21 @@ The list is `client-xmas/src/player/OpeningList.tsx`, fed by `GET /api/xmas/pres
 
 **Presents still locked for the viewer.** Outside Present opening the same list shows presents unlocked early. There it must not give away anything about a locked present: no names, box IDs, or per-person counts of locked ones. Showing neither mark whenever the chain or set holds a present locked for the viewer is enough. In Present opening everything is unlocked, so this does not come up.
 
+**Prev and Next on the present page** (`client-xmas/src/player/PresentPage.tsx`):
+
+- A present on the viewer's own list has Prev and Next, which go to the present before and after it on that list, in exactly the order the home page shows (use the server's order, don't sort again).
+- No Prev on the first and no Next on the last.
+- After "I've opened it" the present leaves the list, but Prev and Next on that page still go to its old neighbours that are still to open, so the viewer can carry on down the list.
+- A present that is not on the viewer's list (someone else's, or opened before the page was loaded) has neither.
+
 ## Not in this ticket
 
-The Terminal, the present page and its warnings, and the admin's Xmas morning page stay as they are. No migration.
+The Terminal, the present page's warnings and buttons for opening, and the admin's Xmas morning page stay as they are. No migration.
 
 ## Checks
 
 - Server tests: numbers across two people's presents, with an opened one and a retired one in the chain; grouping and sorting; counts by name, and after one of the set is opened; nothing about locked presents outside Present opening; View As gives the same as the player gets.
-- A browser check of the list at phone width on a throwaway instance.
+- A browser check at phone width on a throwaway instance: the list, and Prev and Next through the whole list, also straight after opening one.
 - Update "Present opening" in `openspec/specs/xmas-gifts/spec.md`, and `openapi.yaml`.
 
 ## Landing
