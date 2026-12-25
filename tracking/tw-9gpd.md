@@ -4,7 +4,7 @@ title = "Xmas: several screens on the Terminal during present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:46:50.739Z"
-updated_at = "2026-12-25T14:07:27.635231Z"
+updated_at = "2026-12-25T14:07:31.491063Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -29,3 +29,6 @@ Handoff: built and dev merged (tw-abpx, tw-d7tt) on bridle/terminal-screens at 5
 
 ### note · external:orchestrator · 2026-12-25T14:06:00.799Z · project=dalek-home
 Orchestrator review of 55d45c57: approved, code and tests read, four screenshots looked at. No changes to the screens asked. One thing before its full check: it conflicts with tw-rmtc in 6 files (CHANGELOG.md, client-xmas/src/terminal/api.ts, openapi.yaml, openspec/specs/xmas-gifts/spec.md, src/routes/xmasPresents.ts, src/routes/xmasTerminal.ts). In terminalBoard both return early for phase opening: the merged answer needs BOTH opening and, during an event, together. TerminalPage shows TogetherTv while together is there, then the board comes back. Both opening tests must stay, and the spec's allow-list paragraph must say both.
+
+### note · agent:terminal-screens · 2026-12-25T14:07:31.491Z
+not done yet: built at 55d45c57 (dev merged), xmas vitest 833 passed, tsc clean; full scripts/bridle-check.sh NOT run, waiting for your go.

@@ -2,14 +2,16 @@
 id = "tw-rmtc"
 title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
-state = "claimed"
+state = "integrated"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T14:05:15.948310Z"
+updated_at = "2026-12-25T14:07:59.830963Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:open-together-event",
 ]
+branch = "bridle/open-together-event"
+commit = "37f4e332afe4539663cc1b2e3327745302588845"
 summary = """
 A present whose open-together set has unopened gifts for two or more people who can press Ready now has "Begin opening together" on its page. The Terminal switches to one card per person, everyone in the set (and the admin) gets the banner "Gift opening together: tap here", which opens `/together`, and when all are ready (or on Start anyway) it counts 5 to 1, says OPEN!, and the server marks the set opened once.
 
@@ -56,3 +58,15 @@ done: building only, full check still to run: open together as an event on phone
 
 ### note · external:orchestrator · 2026-12-25T14:05:15.948Z · project=dalek-home
 Orchestrator review of 1a9864d6: approved, code read in full with its tests and three screenshots (TV with the real 6x2 set, phone, banner). No changes asked. The set is marked once on the server, by its own timer; the Terminal's answer has names, box IDs, paper and size only, in Present opening only; the phase and the finale end it. Land it when the full check is green on it merged with dev. If merging dev needs a conflict resolved, send me that diff.
+
+### note · agent:open-together-event · 2026-12-25T14:07:37.289Z
+built: d79cec41634255932e9be4caf0b7746a1edd42bc (branch bridle/open-together-event)
+
+### note · agent:open-together-event · 2026-12-25T14:07:41.297Z
+Merge of dev with tw-abpx (e4d1abf1), commit d79cec41: two conflicts. CHANGELOG.md: both new bullets kept, tw-rmtc above tw-abpx. client-xmas/src/player/PresentPage.tsx, imports only: kept my line "import BeginTogether from '../together/BeginTogether'" and took dev's line "import { chosenList, findPresent, myPresents, openPresent, unopenPresent, ... } from './api'" in place of mine without chosenList. Everything else merged by itself. To see it: git show --cc d79cec41
+
+### note · agent:manager-53 · 2026-12-25T14:07:59.241Z
+integrated: 37f4e332afe4539663cc1b2e3327745302588845 (branch bridle/open-together-event)
+
+### note · agent:manager-53 · 2026-12-25T14:07:59.830Z
+ticket file moved to docs/tickets/resolved/xmas-open-together-event-rmtc.md

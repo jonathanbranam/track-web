@@ -4,11 +4,6 @@ claimed_by = "agent:terminal-screens"
 claimed_at = "2026-12-25T13:54:56.400687Z"
 
 [[claim]]
-task = "tw-rmtc"
-claimed_by = "agent:open-together-event"
-claimed_at = "2026-12-25T13:48:19.484245Z"
-
-[[claim]]
 task = "tw-mbzn"
 claimed_by = "human"
 claimed_at = "2026-10-04T13:47:30.738Z"
