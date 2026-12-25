@@ -1014,3 +1014,4 @@
 {"actor":"human","at":"2026-12-25T16:04:30.427Z","from":"","task":"tw-y4ry","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-25T16:07:54.267262Z","from":"pending","task":"tw-y4ry","to":"open"}
 {"actor":"external:orchestrator","at":"2026-12-25T16:07:54.507862Z","from":"open","task":"tw-y4ry","to":"planned"}
+{"actor":"agent:opened","at":"2026-12-25T16:15:10.113796Z","from":"claimed","task":"tw-y4ry","to":"built"}

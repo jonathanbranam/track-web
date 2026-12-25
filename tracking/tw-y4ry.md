@@ -2,9 +2,9 @@
 id = "tw-y4ry"
 title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
-state = "claimed"
+state = "built"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:13:24.072576Z"
+updated_at = "2026-12-25T16:15:12.336385Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -12,6 +12,8 @@ watchers = [
 ]
 priority = "urgent"
 priority_at = "2026-12-25T16:06:40.147521Z"
+branch = "bridle/opened"
+commit = "e8ee6ea75d725a10d927ab03f3649ddef163c8b2"
 summary = """
 The admin's Xmas morning screen (`/opening`) now marks presents opened: "Opened it" under each item of the turn now ("Opened all N" for a set), a box ID field that marks at the fourth character (or Enter, or its button), and the last 8 marks each with Undo. Client only (`client-xmas/src/admin/OpeningMarks.tsx`, `markOpened.ts`), on the existing routes; no migration.
 
@@ -87,3 +89,12 @@ From the human to aide, 2026-12-25 about 11:08 AM ET: "ship everything on dev wh
 
 ### note · agent:opened · 2026-12-25T16:13:24.072Z
 Browser check at 390 wide (and one look at 1280) on a throwaway site, now stopped, at e8ee6ea75d725a10d927ab03f3649ddef163c8b2. Double tap on Opened it: only AAAA marked, next turn not touched. Set: one tap marked BBBB and CCCC. Typed hhhh: marked, field cleared, cursor kept. Typed again: 'already opened'. zzzz: 'No present has the box ID ZZZZ'. Request blocked: 'Not saved', nothing listed, EEEE still in the field; Enter then marked it. Undo of the set and of EEEE: shown as Undone. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-y4ry/: 1-start-390.png, 2-after-one-tap-390.png, 3-unknown-id-390.png, 4-failed-390.png, 5-undone-390.png, 6-desktop-1280.png
+
+### note · external:orchestrator · 2026-12-25T16:14:50.812Z · project=dalek-home
+Orchestrator review: approved at e8ee6ea7. Code, tests and a screenshot read; both production builds pass on that commit. Checked besides: the whole-set route always records here (View As is not sent), the server never overwrites an earlier opened time, and the marks list stays through the page's polls. No server change and no migration. The manager's two points (no request timeout; typing dropped while saving) are accepted for today: a reload clears a hung save.
+
+### note · agent:opened · 2026-12-25T16:15:10.113Z
+built: e8ee6ea75d725a10d927ab03f3649ddef163c8b2 (branch bridle/opened)
+
+### note · agent:opened · 2026-12-25T16:15:12.336Z
+done: Xmas morning marks presents opened by turn or box ID, with undo; e8ee6ea75d725a10d927ab03f3649ddef163c8b2. Full check exit status 0 on that sha: 1959 server tests and 202 client-xmas tests passed, none failed; build ok. Pushed, nothing committed since.
