@@ -2,11 +2,14 @@
 id = "tw-tbb9"
 title = "Cap vitest's workers in bridle-check.sh so checks don't overload the machine"
 kind = "chore"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-25T04:39:26.985Z"
-updated_at = "2026-12-25T04:49:11.524857Z"
+updated_at = "2026-12-25T04:53:55.482109Z"
 created_by = "external:orchestrator"
-watchers = ["external:orchestrator"]
+watchers = [
+    "external:orchestrator",
+    "agent:vitest-cap",
+]
 ticket = "tbb9"
 +++
 
