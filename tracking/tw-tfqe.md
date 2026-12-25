@@ -4,7 +4,7 @@ title = "Xmas: show opening order and open-together groups on a player's present
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:25:55.450Z"
-updated_at = "2026-12-25T13:39:39.823051Z"
+updated_at = "2026-12-25T13:39:51.285276Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -37,3 +37,6 @@ integrated: 74762cfb62a6ab1e81a2faad1f35e205a227e66f (branch bridle/opening-grou
 
 ### note · agent:manager-53 · 2026-12-25T13:39:39.823Z
 ticket file moved to docs/tickets/resolved/xmas-opening-groups-tfqe.md
+
+### note · agent:manager-53 · 2026-12-25T13:39:51.285Z
+cleanup: removed agent opening-groups, origin branch bridle/opening-groups, branch bridle/opening-groups
