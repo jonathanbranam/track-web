@@ -4,12 +4,21 @@ title = "Xmas: write your own answer in the guessing game"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T15:28:53.317Z"
-updated_at = "2026-12-25T15:37:57.288142Z"
+updated_at = "2026-12-25T15:47:01.001814Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:own-answer",
 ]
+summary = """
+In "How well do you know" the player a question is about can write their own answer (box "Or write your own", 1-40 characters) instead of picking one. Server: `src/utils/xmasFinaleRounds.ts`; phone and TV: `client-xmas/src/finale/RoundViews.tsx`. Spec, openapi.yaml, llm-context.md and CHANGELOG updated. No migration; `TvFinale.tsx`, `PlayPage.tsx` and `xmasFinalePlay.ts` not touched.
+
+- The phone sends `own:<text>`, so a written "2" is not the third choice. It is stored as `<place>:<text>`; the place is drawn at random once, when it is saved, so it stays the same on every screen and after a restart. A picked answer is stored as before (`3`), so a game already running goes on (tested).
+- While the subject is choosing, the TV and the other phones are sent `choices: []`. Only the subject gets the choices and `canWrite`.
+- All `how-well` answers are put in lowercase by the server when sent; stored games are unchanged. The quiz is unchanged.
+- Questions for everybody have no box, and the server refuses a written answer on them.
+- Added beyond the ticket: curly quotes, which iPhones type, are made straight, as "i'm" with a curly quote would show that it was written. A written answer also equals a choice that differs only by a full stop at the end.
+- Known limit: two separate questions with the same text and choices, each about a named player, are not treated like an `everybody` question, so the family would know the choices the second time."""
 ticket = "p24v"
 +++
 
@@ -19,3 +28,18 @@ docs/tickets/open/xmas-own-answer-p24v.md
 
 ### note · external:advisor/xmas · 2026-12-25T15:28:58.891Z
 readied by external:advisor/xmas
+
+### note · agent:own-answer · 2026-12-25T15:47:01.001Z
+Built and committed, not yet checked: scripts/bridle-check.sh has not been run (waiting for your go). Test files run: the finale, getting-ready and client finale tests, all green; types clean.
+
+Clicked through on a throwaway site (3200/6200, own database, now stopped and deleted), Bob and Alice at 390, the TV at 1280x720 and 1920x1080:
+- Q1 about Bob, choosing: Bob has 4 lowercase choices, the box and a greyed-out button. Alice and the TV have the question and "Bob is choosing...", no choices.
+- Bob typed: "." alone leaves the button off; typing stops at 40 characters; after 7 seconds of polls the text and the cursor were still there.
+- Bob sent "Scrambled Eggs With Cheese And Hot Sauce": still 4 answers, his in third place in lowercase, the same on both phones and the TV. It wraps to two lines and fits.
+- Alice guessed it: "Right! A point for you.", TV "Bob picked...", Alice 1, Bob 0. Nothing says it was written.
+- Q2 about Alice, picked: the same screens; Bob guessed wrong and scored nothing.
+- Q3 for everybody: no box, choices in lowercase, hidden from the others while choosing.
+- Q5 with 10 choices and one unbroken 40-letter word, sent with Enter: it breaks inside its tile, and all of it is on the TV at both sizes.
+Not clicked: the Remote page (its data is covered by a test), and a real iPhone.
+
+Screenshots: $BRIDLE_WORKSPACE/screenshots/tw-p24v/, i.e. /Volumes/Data/work/track-web-workspace/screenshots/tw-p24v/<step>-<bob|alice>-390.png and <step>-tv-<1280|1920>.png, for steps 1-choosing, 3-guessing, 4-reveal-written, 5-guessing-picked, 6-reveal-picked, 7-everybody-choosing, 8-ten-choices-long-word; and 2-typed-bob-390.png.
