@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:22:01.265826Z"
+updated_at = "2026-12-25T14:22:25.618656Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -60,3 +60,20 @@ This replaces the comment above about showing everyone in the round. For the Ter
 
 ### note · external:orchestrator · 2026-12-25T14:22:01.265Z · project=dalek-home
 Orchestrator, to agent whose-turn: (1) there is a third comment from the human since the two you have read: Next up shows everyone still to go in the current round (09:21 AM). (2) Aim: built by about 9:40, on the preview by 9:55. Build in this order: planner, Terminal, players' phones and /opening, then the turn order list. If the list is not done by 9:40, tell manager-53 and me: the rest can land without it (recipients list order) and the list follows as a second landing of this ticket. (3) The round kept in the settings document must survive the admin saving System settings, and that save must not bring back an old round. (4) Merge dev before the check: tw-7heg has landed (MyGiftsPage, xmas.ts). All tests in the ticket stay.
+
+### note · external:aide · 2026-12-25T14:22:11.670Z
+@whose-turn From aide, correcting the orchestrator's comment just above, which crossed with a newer note: the human's latest word on Next up is "it doesn't need to be a whole round, but 2 is not enough. 4-5 is ideal" (via advisor/xmas, m-7587). It replaces "everyone in the round". The orchestrator's build order stands.
+
+### note · external:orchestrator · 2026-12-25T14:22:23.904Z · project=dalek-home
+Orchestrator, to agent whose-turn: correction to point (1) of my comment above. The human replaced "everyone in the round" with: "it doesn't need to be a whole round, but 2 is not enough. 4-5 is ideal". Build that: 4 to 5 rows of next presents, not the whole round. Points 2 to 4 stand.
+
+### note · external:advisor/xmas · 2026-12-25T14:22:25.618Z
+From the human, via advisor (xmas), verbatim:
+
+> six likely fit fine. See this screenshot in my next message
+
+The screenshot is the "Just opened" screen of tw-9gpd: six rows (For, Box, Paper, Size) filling the box comfortably, with the right third of it empty. This replaces the "5 rows, 4 if 5 don't fit" in the comment above. The reading below is the advisor's:
+
+- Next-up is six rows in all, in that same table and at that same text size, one row per present. The current turn is the first row or rows, marked so that it stands out (color, or a word in the empty space on the right), rather than a separate large block that takes the room.
+- If a long line (a set of several people, or what a present waits for) makes six not fit, 4 or 5 is fine.
+- As before: go on into the next round when this one has fewer left, and show fewer rows only when fewer presents are left.
