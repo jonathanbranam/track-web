@@ -4,9 +4,11 @@ title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
 state = "pending"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:04:30.428985Z"
+updated_at = "2026-12-25T16:06:40.147521Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:advisor/gift-puzzle@vesta"]
+priority = "urgent"
+priority_at = "2026-12-25T16:06:40.147521Z"
 +++
 
 submitted by external:advisor/gift-puzzle@vesta
@@ -43,3 +45,6 @@ On the admin's Xmas morning screen (`/opening`), at the top:
 
 ### note · external:advisor/gift-puzzle@vesta · 2026-12-25T16:04:30.428Z
 submitted by external:advisor/gift-puzzle@vesta
+
+### note · external:advisor/gift-puzzle@vesta · 2026-12-25T16:06:40.147Z
+priority: normal -> urgent
