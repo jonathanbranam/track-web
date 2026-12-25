@@ -21,6 +21,7 @@ interface Question {
   number: number
   total: number
   question: string
+  /** Empty while the subject is choosing, but for the subject. */
   choices: string[]
   /** Whose pick is being guessed; null in a quiz. */
   subject: string | null
@@ -48,7 +49,7 @@ type TvData =
 
 type PhoneData =
   | Extract<RoundData, { phase: 'final' }>
-  | (Asked & { isSubject: boolean; canAnswer: boolean; mine: number | null })
+  | (Asked & { isSubject: boolean; canAnswer: boolean; mine: number | null; canWrite?: boolean })
   | (Revealed & { isSubject: boolean; mine: number | null })
 
 const points = (n: number) => `${n} point${n === 1 ? '' : 's'}`
@@ -116,16 +117,18 @@ export function RoundTv({ data }: TvProps) {
       </p>
       <p className="tv-question">{d.question}</p>
       <p className="tv-doing" role="status">{doing}</p>
-      <ul className={`tv-choices${d.choices.length > 6 ? ' tv-choices-many' : ''}`}>
-        {d.choices.map((choice, i) => (
-          <li key={i} className={!revealed || revealed.answer === null ? '' : revealed.answer === i ? 'tv-right' : 'tv-wrong'}>
-            <span>{choice}</span>
-            {'answers' in d && (
-              <span className="tv-who">{d.answers.filter((a) => a.choice === i).map((a) => a.name).join(', ')}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+      {d.choices.length > 0 && (
+        <ul className={`tv-choices${d.choices.length > 6 ? ' tv-choices-many' : ''}`}>
+          {d.choices.map((choice, i) => (
+            <li key={i} className={!revealed || revealed.answer === null ? '' : revealed.answer === i ? 'tv-right' : 'tv-wrong'}>
+              <span>{choice}</span>
+              {'answers' in d && (
+                <span className="tv-who">{d.answers.filter((a) => a.choice === i).map((a) => a.name).join(', ')}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       {d.phase === 'reveal' && 'scores' in d && (
         <p className="tv-scores">{d.scores.map((s) => <span key={s.name}>{s.name} {s.points}</span>)}</p>
       )}
@@ -252,7 +255,39 @@ export function RoundPhone({ data, send, busy }: PhoneProps) {
           </li>
         ))}
       </ul>
+      {open && d.canWrite && <WriteOwn send={send} busy={busy} />}
     </>
+  )
+}
+
+// The page is kept through a step's polls, so what is half typed stays.
+function WriteOwn({ send, busy }: { send: PhoneProps['send']; busy: boolean }) {
+  const [text, setText] = useState('')
+  const empty = !text.trim().replace(/\.$/, '').trim()
+  return (
+    <form
+      className="flex flex-col gap-2 text-left"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!empty && !busy) send(`own:${text}`)
+      }}
+    >
+      <label className="flex flex-col gap-1">
+        Or write your own
+        <input
+          className="w-full rounded-xl border-2 border-gray-500 bg-gray-800 px-3 py-3 text-lg lowercase"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={40}
+          autoComplete="off"
+          autoCapitalize="none"
+          enterKeyHint="send"
+        />
+      </label>
+      <button type="submit" className="rounded-xl bg-red-700 py-3 text-lg font-bold text-white disabled:opacity-50" disabled={busy || empty}>
+        Send my answer
+      </button>
+    </form>
   )
 }
 

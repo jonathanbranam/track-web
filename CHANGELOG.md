@@ -4,6 +4,7 @@
 
 ### Added
 
+- tw-p24v: Xmas: in "How well do you know" the player a question is about can write their own answer (up to 40 characters); it takes the place of one of the choices at random. The TV and the other phones get the choices only once they have chosen, and all answers are in lowercase. Not on questions for everybody. A running game goes on. No migration.
 - tw-ypka: Xmas: in Present opening the server suggests whose turn it is and what to open, going round so that everyone finishes together. The Terminal's "Next up" is now "Bob's turn" with six rows, sets grouped by a bar; each phone's home page shows its player's own next presents; Xmas morning shows the turns and sets the turn order. Only a suggestion. No migration (kept in the settings document).
 - tw-7heg: Xmas: in Present opening the home page has a "Games and clues" button, and the games, clues, leaderboard, calendar and Decoder work as with the games on. Pre-launch is as before. No migration.
 - tw-9gpd: Xmas: in Present opening the Terminal takes turns between presents left (per person, with a progress bar), next up in the opening order, open-together sets and the last six opened, with Pause, Previous, Next and the arrow keys. "Gifts registered" is no longer shown then. No migration.

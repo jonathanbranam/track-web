@@ -4,7 +4,7 @@
 // step after the last turn is the leaderboard. What the TV and a phone are told
 // is built here field by field: a right answer or a subject's pick leaves the
 // server only at its reveal (a player is also told their own choice).
-import { createHash } from 'crypto'
+import { createHash, randomInt } from 'crypto'
 import type { XmasPlayer } from '../repositories/interfaces'
 import type { FinaleKind, PlayContext } from './xmasFinaleKinds'
 
@@ -23,13 +23,30 @@ interface Question {
 interface Turn extends Omit<Question, 'subject'> {
   /** Whose pick is being guessed; null in a quiz. */
   subject: XmasPlayer | null
+  /** The subject may write an answer instead of picking one. */
+  own?: boolean
 }
+
+/** What a written answer is sent with, so that a written "2" is not the third choice. */
+const OWN = 'own:'
+const OWN_MAX = 40
+
+// Straight quotes, as in the choices: a phone types curly ones, which would show
+// which answer was written.
+const tidied = (text: string) =>
+  text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim().replace(/\.$/, '').trim().toLowerCase()
 
 const questionsOf = ({ game }: PlayContext) => (game.settings as { questions: Question[] }).questions
 
 function howWellTurns(ctx: PlayContext): Turn[] {
   return questionsOf(ctx).flatMap((q) =>
-    ctx.family.filter((p) => q.subject === 'everybody' || q.subject === p.userId).map((subject) => ({ ...q, subject }))
+    ctx.family.filter((p) => q.subject === 'everybody' || q.subject === p.userId).map((subject) => ({
+      ...q,
+      choices: q.choices.map((c) => c.toLowerCase()),
+      subject,
+      // From the second time an `everybody` question is asked, its choices are known.
+      own: q.subject !== 'everybody',
+    }))
   )
 }
 
@@ -65,9 +82,11 @@ function roundsKind(phases: Phase[], turnsOf: (ctx: PlayContext) => Turn[]): Fin
   const size = phases.length
   const revealStep = (turn: number) => turn * size + size - 1
 
+  // A written answer is kept as "2:hot cocoa": the choice it takes the place of,
+  // then its text. So either way the number is the answer's place.
   const chose = (ctx: PlayContext, step: number, userId: number): number | null => {
     const action = ctx.all.find((a) => a.step === step && a.userId === userId)
-    return action ? Number(action.value) : null
+    return action ? parseInt(action.value, 10) : null
   }
 
   // Where the run is. Once solved, however it was, only the leaderboard shows.
@@ -94,6 +113,13 @@ function roundsKind(phases: Phase[], turnsOf: (ctx: PlayContext) => Turn[]): Fin
   // The choice that scores: the quiz's right one, or what the subject picked.
   const answerOf = (ctx: PlayContext, turn: Turn, number: number): number | null =>
     turn.subject ? chose(ctx, number * size, turn.subject.userId) : turn.correct!
+
+  // The choices as everyone is shown them, a written answer in its place.
+  const choicesOf = (ctx: PlayContext, turn: Turn, number: number): string[] => {
+    const pick = turn.own && ctx.all.find((a) => a.step === number * size && a.userId === turn.subject!.userId)
+    const written = pick ? /^(\d):(.*)$/.exec(pick.value) : null
+    return written ? turn.choices.map((c, i) => (i === Number(written[1]) ? written[2] : c)) : turn.choices
+  }
 
   // The step at which the others answer a turn.
   const answerStep = (number: number) => revealStep(number) - 1
@@ -131,12 +157,13 @@ function roundsKind(phases: Phase[], turnsOf: (ctx: PlayContext) => Turn[]): Fin
     return end ? Math.max(0, Math.ceil((Date.parse(end) - Date.now()) / 1000)) : null
   }
 
-  // What everyone may be told about the question on show.
-  const question = (ctx: PlayContext, turn: Turn, number: number, total: number) => ({
+  // What everyone may be told about the question on show. While the subject is
+  // choosing nobody else has the choices: a new one afterwards would be theirs.
+  const question = (ctx: PlayContext, turn: Turn, number: number, total: number, userId?: number) => ({
     number: number + 1,
     total,
     question: turn.text,
-    choices: turn.choices,
+    choices: phases[ctx.game.run!.step % size] === 'pick' && turn.subject!.userId !== userId ? [] : choicesOf(ctx, turn, number),
     subject: turn.subject?.name ?? null,
   })
 
@@ -181,7 +208,7 @@ function roundsKind(phases: Phase[], turnsOf: (ctx: PlayContext) => Turn[]): Fin
     player(ctx, userId) {
       const { turns, turn, number, phase } = at(ctx)
       if (!turn) return { phase: 'final', scores: scores(ctx) }
-      const base = { phase, ...question(ctx, turn, number, turns.length), isSubject: turn.subject?.userId === userId }
+      const base = { phase, ...question(ctx, turn, number, turns.length, userId), isSubject: turn.subject?.userId === userId }
       if (turn.items) {
         const order = orderOf(ctx, answerStep(number), userId)
         const mine = order && order.map((i) => turn.items![i])
@@ -204,21 +231,31 @@ function roundsKind(phases: Phase[], turnsOf: (ctx: PlayContext) => Turn[]): Fin
         secondsLeft: secondsLeft(ctx),
         canAnswer: eligible(ctx, turn, phase!).some((p) => p.userId === userId),
         mine: chose(ctx, ctx.game.run!.step, userId),
+        ...(phase === 'pick' && base.isSubject && turn.own && { canWrite: true }),
       }
     },
 
     act: {
       // A choice's index, or for an order the items' indexes, as this player was
-      // given them, in the order put: "2,0,1".
+      // given them, in the order put: "2,0,1". Or the subject's own words: "own:hot cocoa".
       accepts(ctx, userId, value) {
         const { turn, phase } = at(ctx)
         if (!turn || !eligible(ctx, turn, phase!).some((p) => p.userId === userId)) return false
+        if (value.startsWith(OWN)) {
+          const text = tidied(value.slice(OWN.length))
+          return phase === 'pick' && !!turn.own && text.length >= 1 && text.length <= OWN_MAX
+        }
         if (!turn.items) return /^\d$/.test(value) && Number(value) < turn.choices.length
         const sent = value.split(',')
         return sent.length === turn.items.length && new Set(sent).size === sent.length && sent.every((v) => /^\d$/.test(v) && Number(v) < sent.length)
       },
       record(ctx, userId, value) {
         const { turn, step, number } = at(ctx)
+        if (value.startsWith(OWN)) {
+          const text = tidied(value.slice(OWN.length))
+          const same = turn!.choices.findIndex((c) => tidied(c) === text)
+          return { step, value: same >= 0 ? String(same) : `${randomInt(turn!.choices.length)}:${text}` }
+        }
         if (!turn!.items) return { step, value }
         const given = shuffled(ctx, turn!.items, number, userId)
         return { step, value: value.split(',').map((v) => given[Number(v)]).join(',') }

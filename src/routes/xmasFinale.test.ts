@@ -534,6 +534,121 @@ describe('the finale', () => {
     expect(await tv()).toMatchObject({ solved: true, data: { phase: 'final' } })
   })
 
+  // ── Writing one's own answer ──
+
+  const howWell = async (...asked: object[]) => {
+    const game = await create({ kind: 'how-well', title: 'How well', settings: { questions: asked } })
+    await turn(true)
+    await act(game.id, 'start')
+    return game
+  }
+  const drinks = { text: 'Drink?', choices: ['Mocha', 'Latte', "I'm fine.", 'TEA'] }
+  const write = async (text: string, cookie = sam) => {
+    const view = await phone(cookie)
+    return send('POST', PLAY, { gameId: view.gameId, run: view.run, step: view.step, value: `own:${text}` }, { Cookie: cookie })
+  }
+  const lower = ['mocha', 'latte', "i'm fine.", 'tea']
+
+  it('takes a written answer in the place of a choice, the same for everyone, and scores it', async () => {
+    const game = await howWell({ ...drinks, subject: samId }, { ...drinks, subject: samId })
+    const remote = JSON.stringify((await view()).round)
+
+    // While Sam chooses, only Sam has the choices.
+    expect((await phone()).data).toMatchObject({ choices: lower, canWrite: true })
+    for (const seen of [await tv(), await phone(kit())]) {
+      expect(seen.data).toMatchObject({ phase: 'pick', question: 'Drink?', choices: [] })
+      expect(seen.data).not.toHaveProperty('canWrite')
+      expect(JSON.stringify(seen).toLowerCase()).not.toContain('latte')
+    }
+    expect(remote).not.toMatch(/mocha/i)
+
+    expect((await write('  Hot   COCOA. ')).status).toBe(200)
+    const { choices } = (await phone(kit())).data
+    const place = choices.indexOf('hot cocoa')
+    expect(choices).toEqual(lower.map((c, i) => (i === place ? 'hot cocoa' : c)))
+    start() // as after a restart
+    for (let i = 0; i < 3; i++) {
+      for (const seen of [await tv(), await phone(), await phone(kit())]) expect(seen.data.choices).toEqual(choices)
+    }
+
+    // Before the reveal it all looks as it does for a pick.
+    const guessing = [await tv(), await phone(kit()), (await view()).round].map((v: any) => v.data ?? v)
+    for (const seen of guessing) {
+      for (const key of ['answer', 'answers', 'canWrite', 'scores']) expect(seen).not.toHaveProperty(key)
+      expect(JSON.stringify(seen)).not.toMatch(/own:|\d:hot/)
+    }
+    expect(guessing[1].mine).toBeNull()
+
+    await choose(await phone(kit()), place, kit())
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', choices, answer: place, answers: [{ name: 'Kit', choice: place }] })
+    expect((await phone()).data).toMatchObject({ isSubject: true, mine: place })
+    expect(points((await tv()).data)).toEqual([['Kit', 1], ['Sam', 0]])
+
+    // A picked one is sent under the same names, and a wrong guess scores nothing.
+    await advance(game.id)
+    await choose(await phone(), 1)
+    const picked = [await tv(), await phone(kit()), (await view()).round].map((v: any) => v.data ?? v)
+    expect(picked.map((d) => Object.keys(d))).toEqual(guessing.map((d) => Object.keys(d)))
+    await choose(await phone(kit()), 0, kit())
+    expect(points((await tv()).data)).toEqual([['Kit', 1], ['Sam', 0]])
+  })
+
+  it('counts a written answer that is one of the choices as that choice', async () => {
+    const game = await howWell({ ...drinks, subject: samId }, { ...drinks, subject: samId })
+    for (const [text, place] of [[' LATTE.', 1], ['I\u2019m fine', 2]] as const) {
+      await write(text)
+      expect((await tv()).data).toMatchObject({ phase: 'guess', choices: lower })
+      await advance(game.id)
+      expect((await tv()).data.answer).toBe(place)
+      await advance(game.id)
+    }
+  })
+
+  it('refuses a written answer that is empty, too long, from another player, or on a question for everybody or a quiz', async () => {
+    const game = await howWell({ ...drinks, subject: samId }, { ...drinks, subject: 'everybody' })
+    for (const bad of ['', '  ', ' . ', 'x'.repeat(41)]) await write(bad)
+    await write('cocoa', kit())
+    expect((await phone()).data).toMatchObject({ phase: 'pick', mine: null })
+    await write('x'.repeat(40))
+    expect((await phone(kit())).data.choices).toContain('x'.repeat(40))
+    await write('cocoa', kit()) // guessing is only picking
+    expect((await phone(kit())).data).toMatchObject({ phase: 'guess', mine: null })
+    await advance(game.id)
+    await advance(game.id)
+
+    const own = await phone(kit())
+    expect(own.data).toMatchObject({ phase: 'pick', isSubject: true, choices: lower })
+    expect(own.data).not.toHaveProperty('canWrite')
+    await write('cocoa', kit())
+    expect((await phone(kit())).data.phase).toBe('pick')
+    // No answer: no guessing.
+    await advance(game.id)
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', answer: null, choices: lower })
+
+    const asked = await create({ kind: 'quiz', title: 'Quiz', settings: { questions: [{ ...question, correct: 1 }] } })
+    await act(game.id, 'finish')
+    await act(asked.id, 'start')
+    await write('Latte')
+    expect((await phone()).data).toMatchObject({ mine: null, choices: ['Mocha', 'Latte'] })
+  })
+
+  it('goes on with a game that was running before answers could be written', async () => {
+    const game = await howWell({ ...drinks, subject: samId }, { ...drinks, subject: samId })
+    // As stored then: the pick's number, with the guessing begun.
+    db.prepare('INSERT INTO xmas_finale_actions (game_id, step, user_id, value, at) VALUES (?, 0, ?, ?, ?)').run(game.id, samId, '3', new Date().toISOString())
+    db.prepare('UPDATE xmas_finale_runs SET step = 1 WHERE game_id = ?').run(game.id)
+    start()
+    expect((await phone(kit())).data).toMatchObject({ phase: 'guess', choices: lower })
+    await choose(await phone(kit()), 3, kit())
+    expect((await tv()).data).toMatchObject({ phase: 'reveal', answer: 3, choices: lower })
+    expect(points((await tv()).data)).toEqual([['Kit', 1], ['Sam', 0]])
+    await advance(game.id)
+    await write('cocoa')
+    expect((await phone(kit())).data.choices).toContain('cocoa')
+    // The stored game keeps its own capitals.
+    expect((await json('GET', `${GAMES}/${game.id}`)).game.settings.questions[0].choices).toEqual(drinks.choices)
+  })
+
   it('lets the Remote end a round with a player missing, or with no pick', async () => {
     const game = await create({
       kind: 'how-well',

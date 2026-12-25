@@ -1788,6 +1788,19 @@ speed, and the subject SHALL NOT guess or score on their own question. Until its
 reveal, a quiz's right answer SHALL NOT be sent to the TV or any phone, and a
 subject's pick SHALL NOT be sent to the TV or any other phone.
 
+In `how-well` every answer SHALL be shown in lowercase; the stored game keeps its
+own capitals. While the subject is choosing, the TV and the other phones SHALL
+show the question and who is choosing, and SHALL NOT be sent the choices. On a
+question about one named player, the subject MAY write their own answer instead:
+trimmed, runs of spaces made one, a full stop at the end dropped, quotes made
+straight, lowercase, 1 to 40 characters; anything else is refused. One that is
+the same as a choice SHALL count as picking it. Any other SHALL take the place of
+one of the choices, chosen at random once, so the number of choices stays the same
+and everyone sees it in the same place. Until the reveal nothing sent to the TV,
+the Remote or any other phone SHALL say whether the answer was written or picked,
+and the reveal does not say so either. An `everybody` question takes no written
+answer: from its second turn on the family knows its choices.
+
 A round SHALL end when everyone who may answer has, or when its time limit (if
 set) is up, an answer up to 1.5 seconds late still counting; the admin SHALL be
 able to end it early or add 30 seconds. The admin SHALL move on from a reveal.
@@ -1822,6 +1835,14 @@ sent to the TV or any phone.
 #### Scenario: No pick
 - **WHEN** the subject's round ends with no pick
 - **THEN** the reveal says so, nobody scores, and there is no guessing
+
+#### Scenario: A written answer
+- **WHEN** the subject writes "Hot Cocoa." for a question with four choices
+- **THEN** everyone guesses among four, one of which is "hot cocoa", and guessing it scores
+
+#### Scenario: A written answer that is a choice
+- **WHEN** the subject writes the words of one of the choices, in any capitals
+- **THEN** it counts as picking that choice, and the choices do not change
 
 #### Scenario: Twice in one list
 - **WHEN** two quiz games are in the list
