@@ -44,13 +44,18 @@ if [ ${#failed[@]} -gt 0 ]; then
   echo "bridle-check: tsc failed: ${failed[*]}" >&2
   exit 1
 fi
+# Vitest runs use at most this many forks, so a check does not take the whole machine.
+# BRIDLE_VITEST_FORKS overrides it; minForks stays 1, so any value >= 1 works.
+# Timed on a quiet machine (tw-tbb9, src run): cap 2 136 s, cap 4 74 s, cap 8 52 s, no cap 46 s.
+forks=${BRIDLE_VITEST_FORKS:-8}
+cap=(--poolOptions.forks.maxForks="$forks" --poolOptions.forks.minForks=1)
 # Server tests (src/) run on every check (about 22 s): a branch that breaks them must not pass.
-echo "bridle-check: vitest server (src)"
-npx vitest run src
+echo "bridle-check: vitest server (src), forks $forks"
+npx vitest run src "${cap[@]}"
 for app in "${apps[@]}"; do
   if [ -n "$(find "client-$app" -path '*/node_modules' -prune -o \( -name '*.test.ts' -o -name '*.test.tsx' \) -print -quit)" ]; then
     echo "bridle-check: vitest client-$app"
-    npx vitest run "client-$app"
+    npx vitest run "client-$app" "${cap[@]}"
   fi
   echo "bridle-check: build:$app"
   npm run "build:$app"

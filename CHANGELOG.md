@@ -150,6 +150,7 @@
 
 ### Internal
 
+- Check (tw-tbb9): `scripts/bridle-check.sh` caps its vitest runs at 8 forks by default (`BRIDLE_VITEST_FORKS` overrides it, e.g. `1`), so a check run no longer takes the whole machine. Same tests, same count; the src run costs about 6 s more than uncapped.
 - Tests (tw-ysr3): the talk precompute "never waits on real time" tests (talk-apparatus and talk-rpg) check with fake timers that no timer is left pending, instead of a 50 ms wall-clock limit that flaked on a busy machine.
 - Tests (tw-jvtv): annotate two item arrow functions in `xmasReset.test.ts` (`word_id`, `clue_id`) as returning `number`, fixing the TS7024 errors that made `npx tsc --noEmit -p .` fail. No behaviour change.
 - Docs: docs/xmas/exit-the-game.md, how EXIT: The Game works and what the Xmas hunt borrows (tw-qrux).
