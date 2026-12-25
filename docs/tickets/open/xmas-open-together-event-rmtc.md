@@ -33,6 +33,8 @@ They want it today, while presents are being opened. Keep it to what is below. D
 
 The human, 2026-12-25 (verbatim): "ok, so, for that "open together" IDK if all the people and gifts will fit on the terminal"
 
+The real case, the human again: "One of them on the live site has 6 people with 2 gifts each". That one must fit in full, with box ID, paper and size for all 12 gifts (e.g. 3 cards across, 2 down). The shorter forms below are only for sets bigger than that.
+
 Every person must always be on the screen with their READY mark: nothing cut off, no scrolling, no pages taking turns. The gifts give way first, as each phone lists its own in full. (advisor)
 
 - One card per person, in as many columns as fit, readable from the sofa.
@@ -64,7 +66,7 @@ Every person must always be on the screen with their READY mark: nothing cut off
 ## Checks
 
 - Server tests: who is offered Begin (two people, one person with two gifts, one person and a dog); ready by all; start anyway; cancel; the time limit; one at a time; the set marked opened exactly once; refused outside Present opening, during the finale, outside the family and under View As; nothing of it in the Terminal's answer otherwise.
-- A browser check on a throwaway instance with two players' phones and a Terminal, from Begin to OPEN! and back to the board, and once through cancel. Screenshots at phone width and at TV size (1920x1080 and 1280x720), the TV with a small set (2 people, 3 gifts), a big one (8 people, 24 gifts) and long paper names.
+- A browser check on a throwaway instance with two players' phones and a Terminal, from Begin to OPEN! and back to the board, and once through cancel. Screenshots at phone width and at TV size (1920x1080 and 1280x720), the TV with a small set (2 people, 3 gifts), the real one (6 people, 2 gifts each, in full), a big one (8 people, 24 gifts) and long paper names.
 - Update `openspec/specs/xmas-gifts/spec.md` and `openapi.yaml`.
 
 ## Landing
