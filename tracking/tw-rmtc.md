@@ -2,11 +2,14 @@
 id = "tw-rmtc"
 title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T13:43:40.382955Z"
+updated_at = "2026-12-25T13:48:19.484245Z"
 created_by = "external:advisor/xmas"
-watchers = ["external:aide"]
+watchers = [
+    "external:aide",
+    "agent:open-together-event",
+]
 ticket = "rmtc"
 +++
 
