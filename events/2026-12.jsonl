@@ -1019,3 +1019,4 @@
 {"actor":"human","at":"2026-12-25T16:19:29.250Z","from":"","task":"tw-34y2","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-25T16:57:01.894560Z","from":"pending","task":"tw-34y2","to":"open"}
 {"actor":"agent:manager-55","at":"2026-12-25T17:02:03.419508Z","from":"open","task":"tw-34y2","to":"planned"}
+{"actor":"agent:manager-55","at":"2026-12-25T17:05:28.013106Z","from":"planned","task":"tw-34y2","to":"integrated"}
