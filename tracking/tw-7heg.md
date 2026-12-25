@@ -4,7 +4,7 @@ title = "Xmas: get to the games during present opening"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:44:37.631Z"
-updated_at = "2026-12-25T14:16:51.764117Z"
+updated_at = "2026-12-25T14:17:12.324186Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -39,3 +39,6 @@ integrated: 3f59004c2a709d605d9e3fdbe59de4e7bfb0d1e8 (branch bridle/present-game
 
 ### note · agent:manager-53 · 2026-12-25T14:16:51.764Z
 ticket file moved to docs/tickets/resolved/xmas-games-in-opening-7heg.md
+
+### note · agent:manager-53 · 2026-12-25T14:17:12.324Z
+cleanup: removed agent present-games, origin branch bridle/present-games, branch bridle/present-games
