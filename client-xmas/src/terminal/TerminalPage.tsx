@@ -6,6 +6,7 @@ import { useTheme } from '../theme'
 import type { TvScreen } from '../finale/api'
 import { getBoard, type Board as BoardData } from './api'
 import Board from './Board'
+import TogetherTv from '../together/TogetherTv'
 import PairScreen from './PairScreen'
 import { useUpdate } from '../update/useUpdate'
 import UpdateBar from '../update/UpdateBar'
@@ -18,6 +19,15 @@ const POLL_MS = 10_000
 // While the finale is on: fast for a game, gentler for the board.
 const FINALE_MS = 1_000
 const FINALE_BOARD_MS = 3_000
+// In present opening: soon enough to begin opening together, then in step with it.
+const OPENING_MS = 2_000
+const TOGETHER_MS = 1_000
+
+function pollMs(next: BoardData | TvScreen | null): number {
+  if (next?.finale) return next.finale.screen === 'board' ? FINALE_BOARD_MS : FINALE_MS
+  if (!next || !('phase' in next) || next.phase !== 'opening') return POLL_MS
+  return next.together ? TOGETHER_MS : OPENING_MS
+}
 
 // Where the browser allows it (a secure page), the screen does not sleep. The
 // lock is lost whenever the page is hidden, so it is taken again on return.
@@ -53,7 +63,7 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
   const { data, error } = usePolled(
     async () => {
       const next = await getBoard(preview)
-      setMs(!next?.finale ? POLL_MS : next.finale.screen === 'board' ? FINALE_BOARD_MS : FINALE_MS)
+      setMs(pollMs(next))
       return next
     },
     `${preview}:${ms}:${paired}`,
@@ -85,7 +95,7 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
     enabled: true,
     admin: preview,
     terminal: !preview,
-    busy: () => scene || (preview ? false : data === undefined || data?.finale?.screen === 'game'),
+    busy: () => scene || (preview ? false : data === undefined || data?.finale?.screen === 'game' || !!board?.together),
   })
   // Seen only if reloading didn't bring the new version.
   const bar = update && <UpdateBar className="fixed inset-x-0 bottom-0 z-50" />
@@ -98,6 +108,7 @@ export default function TerminalPage({ preview = false }: { preview?: boolean })
   )
 
   function screen() {
+    if (board?.together) return <TogetherTv event={board.together} offline={!!error} />
     if (board) {
       return (
         <>

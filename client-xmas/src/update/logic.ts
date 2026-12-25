@@ -51,7 +51,7 @@ export function decide(s: Situation): 'none' | 'bar' | 'reload' {
 }
 
 // A game, a finale game, the Decoder's camera, and what a scan opened.
-const BUSY_PATHS = [/^\/(g|c|found|present)\//, /^\/(play|decoder)(\/|$)/, /^\/(words|snowflake|connections|order)\/./]
+const BUSY_PATHS = [/^\/(g|c|found|present)\//, /^\/(play|decoder|together)(\/|$)/, /^\/(words|snowflake|connections|order)\/./]
 export const busyPath = (pathname: string) => BUSY_PATHS.some((p) => p.test(pathname))
 
 const KEY = 'xmas.autoReload'

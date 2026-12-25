@@ -1,5 +1,6 @@
 import type { TvScreen } from '../finale/api'
 import type { Theme } from '../theme'
+import type { Together } from '../together/api'
 
 export interface Puzzle {
   kind: 'word' | 'connections' | 'snowflake'
@@ -47,6 +48,8 @@ export interface Board {
   players: { name: string; gifts: number }[]
   /** Presents still to open; only in present opening. */
   remaining: number | null
+  /** Only while a set is being opened together, in present opening. */
+  together?: Together
   /** Only while the games are on. */
   games: null | {
     familySize: number

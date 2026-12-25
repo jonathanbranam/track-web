@@ -4,6 +4,7 @@
 
 ### Added
 
+- tw-rmtc: Xmas: a present whose open-together set is for two or more people has "Begin opening together": the TV shows who needs which gift, everyone gets a banner and presses "I'm ready" on their phone, the TV counts down from 5 and says OPEN!, and the set is marked opened. Start anyway and Cancel each ask first. Held in memory, no migration.
 - tw-abpx: Xmas: in Present opening the home page has a button per person, with their count, to see other people's presents to open (for sorting under the tree). No migration.
 - tw-d7tt: Xmas: an opened present's page has a "Mark unopened" button, asked before it does anything, to put back a present marked opened by mistake. No migration.
 - tw-tfqe: Xmas: the player's present list shows the opening order (numbered, chains grouped first) and open-together counts by name, and a listed present's page has Prev and Next.

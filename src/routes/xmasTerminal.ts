@@ -17,6 +17,7 @@ import { xmasDate } from '../utils/xmasDay'
 import { PLACEHOLDER_TEXT, progress, scannedCount, type ClueWorld } from '../utils/xmasGame'
 import { clueKey, clueSorting } from '../utils/xmasMysteries'
 import { xmasStage } from '../utils/xmasSystem'
+import { openTogether } from '../utils/xmasOpenTogether'
 import { PairingCodes } from '../utils/xmasPairing'
 import { familyBoards } from './xmasBoards'
 import { firstSolves, todaysBest, todaysGames, todaysPuzzles } from './xmasTvBoards'
@@ -97,6 +98,11 @@ export function terminalBoard(xmasRepo: IXmasRepository, game: Game) {
       .sort((a, b) => b.gifts - a.gifts || a.name.localeCompare(b.name)),
     remaining: phase === 'opening' ? xmasRepo.listGifts().filter(toOpen).length : null,
     games: null,
+  }
+  if (phase === 'opening') {
+    // A set being opened together: who, and box ID, paper and size of its gifts only.
+    const together = openTogether(xmasRepo).current()
+    return together ? { ...board, together } : board
   }
   if (phase !== 'live') return board
 

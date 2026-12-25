@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import HomeLink from '../HomeLink'
+import BeginTogether from '../together/BeginTogether'
 import { chosenList, findPresent, myPresents, openPresent, unopenPresent, type Present, type PresentKey, type PresentRef } from './api'
 import { usePolled } from './poll'
 import Remaining from './Remaining'
@@ -101,6 +102,8 @@ export function PresentCard({ initial, viewAs, onOpened }: { initial: Present; v
 
       {done && <p role="status" className="text-center text-amber-300">{done}</p>}
       {error && <p role="alert" className="text-center text-red-400">{error}</p>}
+
+      {present.canBegin && !asking && <BeginTogether boxId={present.boxId} warned={openFirst.length > 0} viewAs={viewAs} />}
 
       {present.opened ? (
         <>

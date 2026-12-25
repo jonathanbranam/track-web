@@ -92,6 +92,8 @@ export interface Present extends PresentRef {
   openFirst: (PresentRef | null)[]
   /** The others of its set still to be opened, at the same time; null as above. */
   openWith: (PresentRef | null)[]
+  /** Set when its set can be opened together as an event on the phones and the TV. */
+  canBegin?: true
 }
 
 /** By the box ID written on it, by its tag, or by its reference on My gifts. */

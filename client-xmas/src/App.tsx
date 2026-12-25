@@ -50,6 +50,8 @@ import OpeningPage from './admin/OpeningPage'
 import { useLive, usePhase } from './player/usePhase'
 import { usePolled } from './player/poll'
 import { getPhase } from './player/api'
+import TogetherBanner from './together/TogetherBanner'
+import TogetherPage from './together/TogetherPage'
 import { useTheme } from './theme'
 import TerminalPage from './terminal/TerminalPage'
 import { useUpdate } from './update/useUpdate'
@@ -121,6 +123,7 @@ function Banners({ viewAs }: { viewAs?: number }) {
           <FinaleBanner />
         </Suspense>
       )}
+      {data?.opening && !data.finale && pathname !== '/together' && <TogetherBanner viewAs={viewAs} />}
       {shown.news && <NewBanner viewAs={viewAs} games={(!admin || viewingAs) && !!live} />}
     </>
   )
@@ -292,6 +295,7 @@ function AppShell() {
           <Route path="/words" element={gated(<WordListPage viewAs={viewAs?.userId} />)} />
           <Route path="/words/:date" element={gated(<WordGamePage key={pathname} viewAs={viewAs?.userId} />)} />
           <Route path="/found/:ref" element={page(<FoundGiftPage key={pathname} viewAs={viewAs?.userId} />)} />
+          <Route path="/together" element={page(<TogetherPage viewAs={viewAs?.userId} />)} />
           <Route path="/present/:boxId" element={page(<BoxPresent key={pathname} viewAs={viewAs?.userId} />)} />
           <Route
             path="/g/:publicId"

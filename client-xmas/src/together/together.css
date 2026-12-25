@@ -1,0 +1,52 @@
+/* Opening together on the TV, inside the Terminal's .tv frame (terminal.css). */
+.tv.tg { display: flex; flex-direction: column; gap: 0; }
+.tg-finding { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.6em; }
+.tg-header { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; }
+.tg-tally { font-size: 1.8em; font-weight: 700; color: var(--term-ok); white-space: nowrap; }
+/* Rows are never shorter than their cards, so too much makes it scroll: how a form is seen not to fit. */
+.tg-cards {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  grid-auto-rows: minmax(max-content, 1fr);
+  gap: 0.6em;
+  font-size: calc(1em * var(--grow, 1));
+}
+.tg-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  padding: 0.4em 0.7em;
+  border: 3px solid var(--tile-border);
+  border-radius: 0.5em;
+}
+.tg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; }
+.tg-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1.4em; font-weight: 700; }
+.tg-mark { flex-shrink: 0; min-width: 5ch; text-align: right; font-size: 1.2em; font-weight: 700; color: var(--term-muted); }
+.tg-card.tg-ready { background: var(--hit-bg); border-color: var(--hit-border); color: var(--hit-fg); }
+.tg-ready .tg-mark { color: inherit; }
+.tg-card.tg-phoneless { border-style: dashed; }
+.tg-gifts li { display: flex; gap: 0.6em; white-space: nowrap; }
+.tg-box { flex-shrink: 0; font-weight: 700; }
+.tg-paper { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tg-size { flex-shrink: 0; }
+.tg-total, .tg-phones { display: none; }
+.tg-foot { color: var(--term-muted); }
+
+[data-form='ids'] :is(.tg-paper, .tg-size), [data-form='count'] :is(.tg-paper, .tg-size) { display: none; }
+[data-form='ids'] .tg-gifts, [data-form='count'] .tg-gifts { display: flex; flex-wrap: wrap; gap: 0 0.8em; }
+[data-form='count'] .tg-card:not(.tg-phoneless) .tg-gifts { display: none; }
+[data-form='count'] .tg-card:not(.tg-phoneless) .tg-total { display: block; }
+[data-form='count'] .tg-phones { display: inline; color: var(--term-ok); font-weight: 700; }
+
+.tg-count { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; color: var(--term-ok); }
+.tg-say { font-size: 5em; }
+.tg-number { font-size: min(75vh, 50vw); line-height: 1; font-variant-numeric: tabular-nums; animation: tg-beat 0.3s ease-out; }
+.tg-word { font-size: min(50vh, 26vw); line-height: 1; animation: tg-beat 0.5s ease-out; }
+.tv.tg-open { background: var(--hit-bg); }
+.tg-open .tg-count { color: var(--hit-fg); }
+@keyframes tg-beat { from { transform: scale(1.3); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tg-number, .tg-word { animation: none; } }

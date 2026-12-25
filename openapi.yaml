@@ -235,7 +235,41 @@ components:
               type: array
               items: { nullable: true, allOf: [{ $ref: '#/components/schemas/XmasPresentRef' }] }
               description: "The others of its open-together set still unopened; null as above"
+            canBegin: { type: boolean, description: "true when the set can be opened together as an event (POST .../together); else absent" }
           required: [opened, openFirst, openWith]
+
+    XmasTogether:
+      type: object
+      description: A set being opened together, held in memory; one at a time
+      properties:
+        id: { type: integer }
+        stage: { type: string, enum: [finding, countdown, open] }
+        msLeft: { type: integer, nullable: true, description: "Until OPEN, in the countdown only; more than 5000 is still 'get ready'" }
+        people:
+          type: array
+          description: Those with gifts of the set still to open; empty at OPEN
+          items:
+            type: object
+            properties:
+              name: { type: string, nullable: true, description: Null for gifts with no recipient }
+              ready: { type: boolean, nullable: true, description: "Null when there is nobody to press Ready (a dog, Everyone, no recipient)" }
+              mine: { type: boolean, description: The caller; not in the Terminal's answer }
+              gifts:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    boxId: { type: string }
+                    paper: { type: string, nullable: true }
+                    size: { type: string, enum: [S, M, L], nullable: true }
+        me:
+          type: object
+          description: What the caller may press; not in the Terminal's answer
+          properties:
+            ready: { type: boolean, nullable: true, description: Null with no gift in the set }
+            canStart: { type: boolean }
+            canCancel: { type: boolean }
+      required: [id, stage, msLeft, people]
 
     Error:
       type: object
@@ -5698,6 +5732,78 @@ paths:
         '403': { description: Not family }
         '404': { description: "No such present, or one not unlocked for the caller" }
 
+  /api/xmas/presents/together:
+    get:
+      tags: [Xmas]
+      summary: The set being opened together now, or null (family and admin; honours viewAs)
+      operationId: getXmasTogether
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "A player's user ID; user 1's session cookie only" }
+      responses:
+        '200':
+          description: "The event, or null when there is none"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event: { nullable: true, allOf: [{ $ref: '#/components/schemas/XmasTogether' }] }
+        '401': { description: Not authenticated }
+        '403': { description: Not family }
+
+  /api/xmas/presents/box/{boxId}/together:
+    post:
+      tags: [Xmas]
+      summary: Begin opening this present's set together, or join it if already begun
+      operationId: beginXmasTogether
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: boxId, in: path, required: true, schema: { type: string } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Refused with 403" }
+      responses:
+        '200':
+          description: "The event"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event: { nullable: true, allOf: [{ $ref: '#/components/schemas/XmasTogether' }] }
+        '401': { description: Not authenticated }
+        '403': { description: "Not family, or viewing as a player" }
+        '404': { description: "No such present, not Present opening, or the finale is on" }
+        '409': { description: "Another set is being opened together (the error says by whom), or this one has nobody else to open with" }
+
+  /api/xmas/presents/together/{id}/{press}:
+    post:
+      tags: [Xmas]
+      summary: Press Ready, start the countdown without waiting, or cancel
+      operationId: pressXmasTogether
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: The event's }
+        - { name: press, in: path, required: true, schema: { type: string, enum: [ready, start, cancel] } }
+        - { name: viewAs, in: query, required: false, schema: { type: integer }, description: "Refused with 403" }
+      responses:
+        '200':
+          description: "The event after the press; null once cancelled"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event: { nullable: true, allOf: [{ $ref: '#/components/schemas/XmasTogether' }] }
+        '401': { description: Not authenticated }
+        '403': { description: "Not family, not in the event (the admin may always cancel), or viewing as a player" }
+        '409': { description: That event has ended or is already open }
+
   /api/xmas/system:
     get:
       summary: What the broken-system page shows today (takes no gift)
@@ -5980,7 +6086,8 @@ paths:
         "200":
           description: >
             { phase, theme, stage, systemName, today, daysLeft, players: [{ name, gifts }],
-            remaining (opening only, else null), games (live only, else null):
+            remaining (opening only, else null), together? (opening only, while a set is opened
+            together: XmasTogether without mine and me), games (live only, else null):
             { familySize, goodAiName, lines, progress: { found, total, percent },
             calendar: [{ date, state: future|empty|open, done }],
             leaderboard: [{ name, games, gifts }],

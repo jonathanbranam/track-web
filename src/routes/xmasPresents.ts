@@ -8,7 +8,9 @@ import { z } from 'zod'
 import type { IXmasRepository, XmasGift } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { isWaiting } from '../utils/xmasGame'
+import { openTogether } from '../utils/xmasOpenTogether'
 import { XMAS_EVERYONE, xmasRecipientLabel } from '../utils/xmasStatus'
+import { addXmasOpenTogetherRoutes } from './xmasOpenTogether'
 
 const openSchema = z.object({ wholeSet: z.boolean().default(false) })
 
@@ -81,6 +83,8 @@ export function addXmasPresentRoutes(
     return { userId, viewingAs: viewed !== undefined }
   }
 
+  addXmasOpenTogetherRoutes(router, xmasRepo, viewer)
+
   // All a player is ever told about a present.
   const label = ({ boxId, paper, size, recipient }: XmasGift) => ({ boxId: boxId.toUpperCase(), paper, size, recipient })
 
@@ -123,6 +127,7 @@ export function addXmasPresentRoutes(
       opened: gift.openedAt !== null,
       openFirst: warn([...openFirst.values()], userId),
       openWith: warn(openWith, userId),
+      ...(openTogether(xmasRepo).offered(gift) && { canBegin: true }),
     }
   }
 

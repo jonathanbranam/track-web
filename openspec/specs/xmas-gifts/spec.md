@@ -1346,13 +1346,45 @@ on it.
 - **WHEN** the reload brings back the old page
 - **THEN** it does not reload again and shows the bar
 
+### Requirement: Opening together
+**App**: xmas
+
+In Present opening, the page of an unopened present whose open-together set has unopened presents for two or more people who can press Ready (the family and Dad) SHALL have a "Begin opening together" button above "I've opened it", for anyone in the family. When another present should be opened first, Begin takes one confirm. Every other set, and "I've opened it" itself, work as in "Present opening". Whoever begins goes to the event's page, `/together`. A set already begun is joined; beginning another while one is on is refused, saying who is opening together.
+
+**Find.** While the event is on, everyone with a present in the set, whoever began it and the admin SHALL have a banner on every page within a few seconds, "Gift opening together: tap here", which opens `/together`. That page lists their own gifts first and largest, then everyone else's by person (box ID, wrapping paper, size), who is ready, and a big "I'm ready" button. The banner goes at OPEN or when the event ends. A gift marked opened by hand meanwhile leaves the lists; with none left the event ends.
+
+**Ready.** Dogs, Everyone and gifts with no recipient have nobody to press Ready: they are listed and not waited for. Anyone in the event can press "Start anyway", with one confirm. When nobody is missing, or on Start anyway, the server starts the countdown: a second of "get ready", so that every screen has asked, then 5, 4, 3, 2, 1, one a second, then OPEN! The server sends the time left, not a time of day. The phones say to look at the TV, with the count, then OPEN!; it works with no Terminal connected.
+
+**After.** At OPEN the server SHALL mark the whole set opened, once, by whoever began it, whether or not any screen is asking. OPEN! stays for 15 seconds, then the Terminal goes back to its board. A present marked unopened after that stays unopened.
+
+Anyone in the event, and the admin, SHALL be able to cancel it before OPEN, with one confirm; nothing is marked opened. It ends by itself 10 minutes after the last press, and at once when the phase changes or the finale is turned on. It is held in memory, so a server restart ends it. Outside Present opening or while the finale is on it is not offered, and its routes begin nothing. View As sees what the player sees; pressing anything is refused (403).
+
+**On the Terminal.** During an event the Terminal shows it in place of the board: one card per person with READY once pressed. Every person and their mark SHALL be on the screen, with nothing cut off, scrolled or taking turns. All cards use the same form, the first that fits when measured: each gift on one line with box ID, paper and size (a paper name of more than about 20 letters may be cut short); box IDs only; or how many gifts, with "Your gifts are on your phone", where those with nobody to press Ready keep their box IDs. Six people with two gifts each fit in full.
+
+#### Scenario: From Begin to OPEN
+- **WHEN** Sam begins for a set with gifts for Sam and Kim, and both press "I'm ready"
+- **THEN** the Terminal and both phones count down from 5 and say OPEN!, the set is marked opened once, and 15 seconds later the Terminal is back at its board
+
+#### Scenario: One person's set
+- **WHEN** a set has two gifts for Sam, or one for Sam and one for a dog
+- **THEN** there is no "Begin opening together"
+
+#### Scenario: No phone at hand
+- **WHEN** Kim has not pressed Ready and Sam confirms "Start anyway"
+- **THEN** the countdown starts
+
+#### Scenario: Cancelled in the countdown
+- **WHEN** Kim confirms the cancel before OPEN
+- **THEN** the event ends on every screen and nothing is marked opened
+
 ### Requirement: GIFTNET Terminal
 **App**: xmas
 
 A family status board SHALL be shown at `/terminal` on a browser that holds a
 display pass, for a TV in plain view. It has no header or
 navigation, fits the window with a 5 percent margin without scrolling, and uses
-the player theme and system stage. It polls every 10 seconds; when the server
+the player theme and system stage. It polls every 10 seconds (every 2 in Present
+opening, and every second while a set is opened together); when the server
 can't be reached it keeps the last picture, marks it, and recovers by itself.
 Several Terminals MAY be connected at once, each with its own pass; connecting one
 leaves the others, and the finale shows on every one. A Terminal not seen for 90
@@ -1446,7 +1478,9 @@ fill their box.
 The server SHALL build the board from an allow-list. It SHALL never carry a
 password, group, bonus or clue word, the text of a clue some family member lacks
 (or has with other text), or any gift detail. In pre-launch and present opening
-it carries only the look, the countdown and the gift counts already public then.
+it carries only the look, the countdown and the gift counts already public then,
+and while a set is opened together (see "Opening together") the names, box IDs, paper
+and sizes of that set.
 
 #### Scenario: A story puzzle unlocked for one member
 - **WHEN** a story puzzle is open to one family member only, and another is open to nobody

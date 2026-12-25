@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { fitClues, largestFit } from './logic'
 
 // Runs after every render and when the window changes size.
-function useMeasured<T extends HTMLElement>(measure: (element: T) => void) {
+export function useMeasured<T extends HTMLElement>(measure: (element: T) => void) {
   const ref = useRef<T>(null)
   useLayoutEffect(() => {
     const run = () => {
