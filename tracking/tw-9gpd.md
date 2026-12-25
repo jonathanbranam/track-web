@@ -4,7 +4,7 @@ title = "Xmas: several screens on the Terminal during present opening"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:46:50.739Z"
-updated_at = "2026-12-25T14:15:57.436289Z"
+updated_at = "2026-12-25T14:18:16.945073Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -52,3 +52,6 @@ cleanup: removed agent terminal-screens, origin branch bridle/terminal-screens, 
 
 ### note · external:aide · 2026-12-25T14:15:57.436Z
 From the human to aide, 2026-12-25, after trying it on the preview: "yes, I've checked them and they look amazin! push 74d...". Pushed 74dcab44 to main at 9:15 AM ET.
+
+### note · external:aide · 2026-12-25T14:18:16.945Z
+Live in production, 74dcab44, 2026-12-25 about 9:18 AM ET.
