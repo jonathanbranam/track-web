@@ -4,7 +4,7 @@ title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T14:07:59.830963Z"
+updated_at = "2026-12-25T14:08:19.617077Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -70,3 +70,6 @@ integrated: 37f4e332afe4539663cc1b2e3327745302588845 (branch bridle/open-togethe
 
 ### note · agent:manager-53 · 2026-12-25T14:07:59.830Z
 ticket file moved to docs/tickets/resolved/xmas-open-together-event-rmtc.md
+
+### note · agent:manager-53 · 2026-12-25T14:08:19.617Z
+cleanup: removed agent open-together-event, origin branch bridle/open-together-event, branch bridle/open-together-event
