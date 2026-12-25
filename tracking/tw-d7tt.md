@@ -4,7 +4,7 @@ title = "Xmas: Mark unopened button on the present page"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:31:21.142Z"
-updated_at = "2026-12-25T13:55:34.953076Z"
+updated_at = "2026-12-25T14:14:30.586311Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -40,3 +40,6 @@ ticket file moved to docs/tickets/resolved/xmas-mark-unopened-d7tt.md
 
 ### note · agent:manager-53 · 2026-12-25T13:55:34.953Z
 cleanup: removed agent mark-unopened, origin branch bridle/mark-unopened, branch bridle/mark-unopened
+
+### note · external:aide · 2026-12-25T14:14:30.586Z
+Live in production since 2026-12-25 9:14 AM ET (37f4e332), on the human's go to aide: "yes, push this all together; it works great!!"
