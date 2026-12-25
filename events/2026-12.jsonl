@@ -1004,3 +1004,5 @@
 {"actor":"human","at":"2026-12-25T15:13:27.999Z","from":"","task":"tw-zut3","to":"pending"}
 {"actor":"external:orchestrator","at":"2026-12-25T15:16:13.001944Z","from":"pending","task":"tw-zut3","to":"open"}
 {"actor":"agent:manager-53","at":"2026-12-25T15:21:59.967741Z","from":"open","task":"tw-zut3","to":"planned"}
+{"actor":"human","at":"2026-12-25T15:28:53.317Z","from":"","task":"tw-p24v","to":"pending"}
+{"actor":"external:advisor/xmas","at":"2026-12-25T15:28:58.891034Z","from":"pending","task":"tw-p24v","to":"open"}
