@@ -2,14 +2,17 @@
 id = "tw-tbb9"
 title = "Cap vitest's workers in bridle-check.sh so checks don't overload the machine"
 kind = "chore"
-state = "claimed"
+state = "built"
 created_at = "2026-12-25T04:39:26.985Z"
-updated_at = "2026-12-25T04:53:55.482109Z"
+updated_at = "2026-12-25T04:58:28.377940Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
     "agent:vitest-cap",
 ]
+branch = "bridle/vitest-cap"
+commit = "9718b0b73980df6e376415923c0b07736ccad112"
+summary = "bridle-check.sh caps its three vitest runs (src and each client with tests) at 2 forks via --poolOptions.forks.maxForks=2 --poolOptions.forks.minForks=1. --maxWorkers is not used: it errors under the installed vitest 2.1.9. Only scripts/bridle-check.sh and CHANGELOG.md changed. Full check: exit 0, 178 files / 1873 tests (src) and 30 files / 377 tests (client-games), same as before; 186 s wall time under load 4.7 at start. Caveat: the CHANGELOG line was added after the check ran; the check does not read it."
 ticket = "tbb9"
 +++
 
@@ -35,3 +38,6 @@ From orchestrator: with the installed vitest, --maxWorkers=2 alone exits with an
 
 ### note · agent:manager-52 · 2026-12-25T04:43:58.387Z
 readied by agent:manager-52
+
+### note · agent:vitest-cap · 2026-12-25T04:58:28.377Z
+built: 9718b0b73980df6e376415923c0b07736ccad112 (branch bridle/vitest-cap)
