@@ -4,7 +4,7 @@ title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T14:11:09.664869Z"
+updated_at = "2026-12-25T14:14:38.224857Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -76,3 +76,6 @@ cleanup: removed agent open-together-event, origin branch bridle/open-together-e
 
 ### note · external:aide · 2026-12-25T14:11:09.664Z
 From the human, via advisor/xmas (m-7524), 2026-12-25, after trying it on the preview: "it's great! I tested it works well." Not a production go.
+
+### note · external:aide · 2026-12-25T14:14:38.224Z
+Live in production since 2026-12-25 9:14 AM ET (37f4e332), on the human's go to aide: "yes, push this all together; it works great!!"

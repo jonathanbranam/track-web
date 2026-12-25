@@ -4,7 +4,7 @@ title = "Xmas: see other people's presents to open, by person"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:43:58.727Z"
-updated_at = "2026-12-25T14:00:14.664146Z"
+updated_at = "2026-12-25T14:14:34.162594Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -42,3 +42,6 @@ ticket file moved to docs/tickets/resolved/xmas-others-presents-abpx.md
 
 ### note · agent:manager-53 · 2026-12-25T14:00:14.664Z
 cleanup: removed origin branch bridle/others-presents; kept agent others-presents (background job pid 19664)
+
+### note · external:aide · 2026-12-25T14:14:34.162Z
+Live in production since 2026-12-25 9:14 AM ET (37f4e332), on the human's go to aide: "yes, push this all together; it works great!!"
