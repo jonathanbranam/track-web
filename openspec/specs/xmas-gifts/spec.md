@@ -919,7 +919,7 @@ In Present opening, someone sorting presents SHALL be able to see other people's
 
 In Present opening a player's home page (and View As) stays about presents, with one "Games and clues" button below the list of presents to open. It opens `/games`, which has what the home page has with the games on: the Decoder when it is open, the progress bar, clues and puzzles, the leaderboard, the daily games and the calendar, and a "Back to presents" button.
 
-The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs and Everyone included, an Everyone present counted once in the total, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase. It starts with the turns to come and ends with the turn order (see "Whose turn").
+The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs and Everyone included, an Everyone present counted once in the total, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase. It starts with the turn now and what marks presents opened (see "Marking opened from the Opening screen"), then the turns to come, and ends with the turn order (see "Whose turn").
 
 With a warning, "I've opened it" takes one confirm ("I've opened it anyway"). In an open-together set the confirm asks to mark the whole set opened ("We've opened all N"), or "Only this one". Opening records when and by whom (see "Opened"); a present already opened keeps its first record. While the admin views as a player nothing is recorded.
 
@@ -953,6 +953,34 @@ An opened present SHALL have a quiet "Mark unopened" button under "Opened", to f
 - **WHEN** A and B are linked and a player opens A and takes the whole set
 - **THEN** both are recorded as opened by that player
 
+### Requirement: Marking opened from the Opening screen
+**App**: xmas
+
+The admin's Opening screen SHALL mark presents opened with no confirm, with the existing routes:
+
+- **"Opened it"** under each item of the turn now ("Opened all N" for an open-together set, which is marked in one go). It marks the box IDs shown, never "whoever is next". For about a second after another turn comes up its buttons take no tap, whether a mark or the polling moved it.
+- **A box ID field**, in any case, at the fourth character, on Enter or with its button. It marks that present only, any person's and in any order, in every phase; that it was to wait for another, or belongs to a set with others unopened, is said after. The field is then cleared and keeps the cursor.
+
+A box ID no present in use has, or a present already opened, SHALL be said and change nothing. Nothing SHALL look marked until the server has answered; a failure is shown, and a typed ID stays in the field.
+
+The last 8 marks since the page was loaded SHALL be listed, newest first, with person, box ID and paper, each with an Undo that puts back what that mark itself opened and nothing else: a present of the set opened before it stays opened. The turn comes back as with "Mark unopened" (see "Whose turn"). An undone mark stays in its place, marked "Undone"; a failed undo says so and can be tried again.
+
+#### Scenario: Set with one already opened
+- **WHEN** a set of three is on turn, one of them is opened elsewhere, and the admin marks the set and then undoes it
+- **THEN** the other two are marked, then put back, and the first stays opened
+
+#### Scenario: Tapped twice
+- **WHEN** the admin taps "Opened it" twice quickly
+- **THEN** only the present shown at the first tap is marked
+
+#### Scenario: Typed box ID
+- **WHEN** the admin types the fourth character of an unopened present's box ID
+- **THEN** it is marked opened, listed with Undo, and the field is empty for the next
+
+#### Scenario: No signal
+- **WHEN** a mark cannot be saved
+- **THEN** the screen says it was not saved, nothing is listed as marked, and a typed ID is still in the field
+
 ### Requirement: Whose turn
 **App**: xmas
 
@@ -969,7 +997,7 @@ A **round** is planned from what is left. The rounds left are half of the most a
 
 The turn order and the round are kept in the system settings document: saving other settings SHALL NOT change them, and a round is dropped when the phase is not Present opening. If the round is lost, a new one starts.
 
-The admin's Opening screen SHALL start with the turns to come, the one now marked, each box ID linking to its present, and SHALL have a "Turn order" list of everyone presents can be for, changed by dragging or with up and down buttons and saved by itself (`PUT /api/xmas/admin/opening/order { names }`). Until it is set the order is that of the recipients list; someone new comes at the end. A change in the middle of a round counts from the next one.
+The admin's Opening screen SHALL show the turn now at the top and the turns to come below the marks (see "Marking opened from the Opening screen"), each box ID linking to its present, and SHALL have a "Turn order" list of everyone presents can be for, changed by dragging or with up and down buttons and saved by itself (`PUT /api/xmas/admin/opening/order { names }`). Until it is set the order is that of the recipients list; someone new comes at the end. A change in the middle of a round counts from the next one.
 
 A player's home page SHALL have, at the top, a box with their own next presents, whoever's turn it is, each by box ID, paper and size and linking to its page, a set with its people, and anything it waits for. On their turn it stands out, headed "Open next"; before it, "Your next gift to open" ("gifts" for more than one), with whose turn it is and "You're next" when so. Everyone in a set on now sees it as their turn. Someone with none of their own left sees Everyone's once it is among the turns to come. It follows the list's polling (`turns` of `GET /api/xmas/presents`), and View As shows what that player gets.
 

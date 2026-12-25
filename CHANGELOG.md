@@ -4,6 +4,7 @@
 
 ### Added
 
+- tw-y4ry: Xmas: Xmas morning has "Opened it" on the turn now (a whole set in one tap), a field that marks any box ID opened as its fourth character is typed, and the last 8 marks each with Undo. Client only, no migration.
 - tw-p24v: Xmas: in "How well do you know" the player a question is about can write their own answer (up to 40 characters); it takes the place of one of the choices at random. The TV and the other phones get the choices only once they have chosen, and all answers are in lowercase. Not on questions for everybody. A running game goes on. No migration.
 - tw-ypka: Xmas: in Present opening the server suggests whose turn it is and what to open, going round so that everyone finishes together. The Terminal's "Next up" is now "Bob's turn" with six rows, sets grouped by a bar; each phone's home page shows its player's own next presents; Xmas morning shows the turns and sets the turn order. Only a suggestion. No migration (kept in the settings document).
 - tw-7heg: Xmas: in Present opening the home page has a "Games and clues" button, and the games, clues, leaderboard, calendar and Decoder work as with the games on. Pre-launch is as before. No migration.

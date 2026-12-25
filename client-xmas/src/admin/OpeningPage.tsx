@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePolled } from '../player/poll'
 import Remaining from '../player/Remaining'
@@ -5,6 +6,7 @@ import type { PresentRef } from '../player/api'
 import { TurnItems } from '../player/TurnBox'
 import { howMany, whoseTurn } from '../player/turns'
 import { adminApi } from './api'
+import OpeningMarks from './OpeningMarks'
 import TurnOrder from './TurnOrder'
 
 const describe = (p: PresentRef) => `${p.paper ? `${p.paper} paper` : 'paper not noted'}${p.size ? `, size ${p.size}` : ''}`
@@ -15,7 +17,9 @@ const boxLink = (p: PresentRef) => (
 
 /** Where the admin calls turns from: what each person has left, and what is next for them. */
 export default function OpeningPage() {
-  const { data, error } = usePolled(() => adminApi.opening())
+  // Read again at once after a mark or an undo.
+  const [changes, setChanges] = useState(0)
+  const { data, error } = usePolled(() => adminApi.opening(), changes)
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
@@ -23,11 +27,12 @@ export default function OpeningPage() {
       {!data && !error && <p className="text-gray-400">Loading...</p>}
       {data && (
         <>
-          {data.turns.length > 0 && (
-            <section aria-label="Whose turn" className="flex flex-col gap-2">
-              {data.turns.map((turn, i) => (
-                <div key={i} className={`rounded-xl p-3 ${i === 0 ? 'border-4 border-yellow-300 bg-green-700' : 'bg-gray-800'}`}>
-                  <h2 className={i === 0 ? 'text-2xl font-bold' : 'font-bold'}>
+          <OpeningMarks turn={data.turns[0]} onChange={() => setChanges((n) => n + 1)} />
+          {data.turns.length > 1 && (
+            <section aria-label="Turns to come" className="flex flex-col gap-2">
+              {data.turns.slice(1).map((turn, i) => (
+                <div key={i} className="rounded-xl p-3 bg-gray-800">
+                  <h2 className="font-bold">
                     {whoseTurn(turn.name)} <span className="text-base font-normal">{howMany(turn)}</span>
                   </h2>
                   <TurnItems items={turn.items} />

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { ShownPresent, Turn } from '../terminal/api'
 import type { MyPresents } from './api'
@@ -9,8 +10,8 @@ const boxLink = (p: ShownPresent) => (
   <Link to={`/present/${p.boxId}`} className="font-mono text-xl font-bold underline">{p.boxId}</Link>
 )
 
-/** The presents of a turn, each by its box; those of a set with whose they are. */
-export function TurnItems({ items }: Pick<Turn, 'items'>) {
+/** The presents of a turn, each by its box; those of a set with whose they are. `action` goes under each item. */
+export function TurnItems({ items, action }: Pick<Turn, 'items'> & { action?: (item: Turn['items'][number]) => ReactNode }) {
   return (
     <ul className="flex flex-col gap-2">
       {items.map((item) => (
@@ -27,6 +28,7 @@ export function TurnItems({ items }: Pick<Turn, 'items'>) {
               )}
             </div>
           ))}
+          {action?.(item)}
         </li>
       ))}
     </ul>
