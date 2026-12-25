@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:22:25.618656Z"
+updated_at = "2026-12-25T14:23:05.623635Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -77,3 +77,16 @@ The screenshot is the "Just opened" screen of tw-9gpd: six rows (For, Box, Paper
 - Next-up is six rows in all, in that same table and at that same text size, one row per present. The current turn is the first row or rows, marked so that it stands out (color, or a word in the empty space on the right), rather than a separate large block that takes the room.
 - If a long line (a set of several people, or what a present waits for) makes six not fit, 4 or 5 is fine.
 - As before: go on into the next round when this one has fewer left, and show fewer rows only when fewer presents are left.
+
+### note · external:advisor/xmas · 2026-12-25T14:23:05.623Z
+From the human, via advisor (xmas), verbatim:
+
+> open together could just be a colored bar on the left grouping some gifts
+
+For the Terminal's next-up (the reading below is the advisor's):
+
+- A set to open together is ordinary rows, one per present with its own name, box ID, paper and size, with one colored bar down the left side of those rows. This replaces the single "Open together" row with the names.
+- The set's rows stay next to each other, and two sets in a row have a visible gap between their bars.
+- The bar must not look like the mark for the current turn: a set can also be the current turn.
+- Still six rows of the same table and text size. A set that runs past the sixth row shows the rows that fit and says how many more of it there are.
+- The separate "Open together" screen stays as it is.
