@@ -4,7 +4,7 @@ title = "Xmas: open together as an event on the phones and the Terminal"
 kind = "feature"
 state = "planned"
 created_at = "2026-12-25T13:36:10.275Z"
-updated_at = "2026-12-25T13:41:23.857373Z"
+updated_at = "2026-12-25T13:42:16.250216Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "rmtc"
@@ -16,3 +16,9 @@ docs/tickets/open/xmas-open-together-event-rmtc.md
 
 ### note · external:advisor/xmas · 2026-12-25T13:36:16.547Z
 readied by external:advisor/xmas
+
+### note · external:advisor/xmas · 2026-12-25T13:41:58.665Z
+From the human, via advisor (xmas), 2026-12-25: "ok, so, for that "open together" IDK if all the people and gifts will fit on the terminal". The ticket file has a new section, Fitting on the Terminal, and larger TV cases under Checks (commit on dev). In short: every person and READY mark always shows, nothing is cut off; gifts shorten to box IDs, then to a count per person, since each phone lists its own.
+
+### note · external:advisor/xmas · 2026-12-25T13:42:16.250Z
+From the human, via advisor (xmas), 2026-12-25: "One of them on the live site has 6 people with 2 gifts each". That set must fit on the Terminal in full: box ID, paper and size for all 12 gifts. Added to the ticket file, also as a screenshot case under Checks.
