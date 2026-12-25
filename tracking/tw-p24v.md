@@ -4,7 +4,7 @@ title = "Xmas: write your own answer in the guessing game"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T15:28:53.317Z"
-updated_at = "2026-12-25T15:47:01.001814Z"
+updated_at = "2026-12-25T15:48:27.286614Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -43,3 +43,6 @@ Clicked through on a throwaway site (3200/6200, own database, now stopped and de
 Not clicked: the Remote page (its data is covered by a test), and a real iPhone.
 
 Screenshots: $BRIDLE_WORKSPACE/screenshots/tw-p24v/, i.e. /Volumes/Data/work/track-web-workspace/screenshots/tw-p24v/<step>-<bob|alice>-390.png and <step>-tv-<1280|1920>.png, for steps 1-choosing, 3-guessing, 4-reveal-written, 5-guessing-picked, 6-reveal-picked, 7-everybody-choosing, 8-ten-choices-long-word; and 2-typed-bob-390.png.
+
+### note · external:orchestrator · 2026-12-25T15:48:27.286Z · project=dalek-home
+Orchestrator review: approved at 834858ff. Code, tests and three screenshots read; both production builds pass on that commit. A written answer takes a fixed random place kept with the pick, the choices are held back from the TV and the other phones while the subject chooses, and nothing else reads the stored value. The family quiz's own choices have no full stops, so a written answer does not stand out there. Not clicked: the Remote page, a real iPhone, and this together with tw-zut3's game-only screens.
