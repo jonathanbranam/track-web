@@ -3,7 +3,7 @@
 // The on-disk format and the `exports/` layout match the original scripts
 // exactly so existing backups remain valid.
 
-import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync, renameSync } from 'fs'
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync, renameSync, realpathSync } from 'fs'
 import { join, isAbsolute } from 'path'
 import { createHash } from 'crypto'
 import { spawnSync } from 'child_process'
@@ -279,8 +279,21 @@ function exportsGit(args: string[]) {
   return spawnSync('git', args, { cwd: exportsBaseDir(), encoding: 'utf-8' })
 }
 
+/**
+ * Whether `exports/` (or what it links to) is the top of its own git repository.
+ * Otherwise git would act on whatever repository encloses it, so no other git
+ * command may run there.
+ */
+function exportsIsOwnRepo(): boolean {
+  const top = exportsGit(['rev-parse', '--show-toplevel'])
+  if (top.status !== 0) return false
+  // Only git's newline is stripped: a folder name may end in a space.
+  return realpathSync.native(top.stdout.replace(/\n$/, '')) === realpathSync.native(exportsBaseDir())
+}
+
 /** The newest backup commits in `exports/`; an unpushed one counts as failed. */
 function committedBackups(): ScheduledBackupEntry[] {
+  if (!exportsIsOwnRepo()) return []
   const log = exportsGit([
     'log', `-n${RECENT_LIMIT}`, '--format=%H%x09%cI', `--grep=^${COMMIT_PREFIX}`, '--', 'backup',
   ])
@@ -327,6 +340,12 @@ export function scheduledBackupAndPush(now: Date = new Date()): ScheduledBackupR
 
 function backupAndPush(now: Date, progress: { inHistory: boolean }): ScheduledBackupResult {
   exportRolling(now)
+
+  if (!exportsIsOwnRepo()) {
+    throw new Error(
+      `${exportsBaseDir()} is not the top of its own git repository, so nothing was committed or pushed`,
+    )
+  }
 
   const git = exportsGit
   // Changed if there are tracked modifications or untracked files under backup/.

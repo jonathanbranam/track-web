@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest'
-import { mkdtempSync, rmSync, existsSync, mkdirSync, writeFileSync, readFileSync, unlinkSync, renameSync } from 'fs'
+import { mkdtempSync, rmSync, existsSync, mkdirSync, writeFileSync, readFileSync, unlinkSync, renameSync, symlinkSync } from 'fs'
 import { execFileSync } from 'child_process'
 import { join } from 'path'
 import { tmpdir } from 'os'
@@ -108,6 +108,8 @@ describe('scheduled backup history', () => {
 
   beforeEach(() => {
     setDb(db)
+    // Inherited from a git hook, these would aim the commands below at its repository.
+    for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) vi.stubEnv(name, undefined)
     root = mkdtempSync(join(tmpdir(), 'backup-history-'))
     exportsDir = join(root, 'exports')
     remote = join(root, 'remote.git')
@@ -126,6 +128,7 @@ describe('scheduled backup history', () => {
     vi.useRealTimers()
     delete process.env.BACKUP_DIR
     delete process.env.GIT_COMMITTER_DATE
+    vi.unstubAllEnvs()
     rmSync(root, { recursive: true, force: true })
   })
 
@@ -190,6 +193,38 @@ describe('scheduled backup history', () => {
     // The record is beside the backups and never committed.
     expect(git(exportsDir, 'ls-files')).not.toContain('scheduled-runs')
     expect(existsSync(scheduledRunsFile())).toBe(true)
+  })
+
+  it('commits and pushes nothing when exports/ is inside another repository', () => {
+    // exportsDir stands for the enclosing project, with a backup-like commit not yet pushed.
+    const nested = join(exportsDir, 'exports')
+    mkdirSync(join(nested, 'backup'), { recursive: true })
+    writeFileSync(join(nested, 'backup', 'old.json'), '[]')
+    git(exportsDir, 'add', '.')
+    git(exportsDir, 'commit', '-m', 'chore: db backup 2026-01-01T00:00:00.000Z')
+    const head = git(exportsDir, 'rev-parse', 'HEAD')
+    const remoteHead = git(remote, 'rev-parse', 'HEAD')
+    process.env.BACKUP_DIR = nested
+
+    expect(() => run()).toThrow(/not the top of its own git repository/)
+
+    expect(git(exportsDir, 'rev-parse', 'HEAD')).toBe(head)
+    expect(git(remote, 'rev-parse', 'HEAD')).toBe(remoteHead)
+    expect(git(exportsDir, 'diff', '--cached', '--name-only')).toBe('')
+    const { lastRun, recent } = scheduledBackupHistory()
+    expect(lastRun).toMatchObject({ outcome: 'failed' })
+    expect(recent).toEqual([
+      { finishedAt: lastRun!.finishedAt, ok: false, error: expect.stringContaining('its own git repository') },
+    ])
+  })
+
+  it('backs up through a symlink to its own repository', () => {
+    const link = join(root, 'link')
+    symlinkSync(exportsDir, link)
+    process.env.BACKUP_DIR = link
+    const at = run()
+    expect(git(remote, 'rev-parse', 'HEAD')).toBe(git(exportsDir, 'rev-parse', 'HEAD'))
+    expect(scheduledBackupHistory().recent).toEqual([{ finishedAt: at, ok: true }])
   })
 
   it('is empty with no git history', () => {
