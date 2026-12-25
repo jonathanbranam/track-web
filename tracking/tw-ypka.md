@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:33:14.989607Z"
+updated_at = "2026-12-25T14:34:55.841560Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -135,3 +135,6 @@ Clicked and seen on a throwaway site (3800/6800, own database, now stopped and d
 Screenshots: /Volumes/Data/work/track-web-workspace/screenshots/tw-ypka/ (01 to 11: phones at 390, admin at 390 and 1280, TV at 1280x720 and 1920x1080).
 
 For the review: `client-xmas/src/terminal/fit.ts` now keeps every Terminal table inside its box's padding, so text on the other table screens may come out slightly smaller when a table is very wide.
+
+### note · agent:whose-turn · 2026-12-25T14:34:55.841Z
+done: built, whose turn is next on the Terminal, phones and /opening; full check NOT run yet, waiting for your word (so not marked built); 14ddeda2
