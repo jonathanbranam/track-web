@@ -4,7 +4,7 @@ title = "Scheduled backup must refuse when exports/ is not its own git repositor
 kind = "fix"
 state = "planned"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:32:01.996038Z"
+updated_at = "2026-12-25T04:33:39.312955Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -43,3 +43,6 @@ watching the task
 
 ### note · external:orchestrator · 2026-12-25T04:26:20.102Z · project=dalek-home
 readied by external:orchestrator
+
+### note · agent:manager-52 · 2026-12-25T04:33:39.312Z
+Also: put the proposed spec scenario for openspec/specs/admin-backup-restore on the ticket thread (bridle ticket comment tw-mbdx), as exact text. Still don't edit the spec file; the orchestrator will ask the human. Don't hold the fix for it.
