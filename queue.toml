@@ -5,4 +5,7 @@ tasks = ["tw-tfqe"]
 tasks = ["tw-d7tt"]
 
 [[tier]]
+tasks = ["tw-rmtc"]
+
+[[tier]]
 tasks = ["tw-6pr7"]

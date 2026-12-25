@@ -4,12 +4,16 @@ title = "Xmas: Mark unopened button on the present page"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:31:21.142Z"
-updated_at = "2026-12-25T13:38:24.243635Z"
+updated_at = "2026-12-25T13:41:32.583912Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
     "agent:mark-unopened",
 ]
+summary = """
+An opened present now has a quiet "Mark unopened" button under "Opened". It asks first ("Mark this present unopened?", with "Mark unopened" and "Cancel"). New player route DELETE /api/xmas/presents/box/:boxId/open (src/routes/xmasPresents.ts): same family and unlocked checks as opening, this present only, not opened is left alone, View As records nothing. openapi.yaml and the xmas-gifts spec updated; no migration.
+
+Caveat: the button is in the shared PresentCard, so it also shows on the opened presents of a solved story puzzle's page (/solved/<id>)."""
 ticket = "d7tt"
 +++
 
