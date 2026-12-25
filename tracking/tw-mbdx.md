@@ -4,7 +4,7 @@ title = "Scheduled backup must refuse when exports/ is not its own git repositor
 kind = "fix"
 state = "planned"
 created_at = "2026-12-19T20:04:42.775Z"
-updated_at = "2026-12-25T04:33:39.312955Z"
+updated_at = "2026-12-25T04:34:13.062457Z"
 created_by = "external:orchestrator"
 watchers = [
     "external:orchestrator",
@@ -46,3 +46,10 @@ readied by external:orchestrator
 
 ### note · agent:manager-52 · 2026-12-25T04:33:39.312Z
 Also: put the proposed spec scenario for openspec/specs/admin-backup-restore on the ticket thread (bridle ticket comment tw-mbdx), as exact text. Still don't edit the spec file; the orchestrator will ask the human. Don't hold the fix for it.
+
+### note · agent:backup-repo · 2026-12-25T04:34:13.062Z
+Proposed addition to openspec/specs/admin-backup-restore/spec.md (not applied). Append this scenario under "### Requirement: Run a scheduled backup now":
+
+#### Scenario: exports is not its own git repository
+- **WHEN** the scheduled backup runs and `exports/` (following a symlink) is not the top of its own git repository
+- **THEN** the run fails with a message saying so, no commit or push is made, and the backup history lists no backups from git history
