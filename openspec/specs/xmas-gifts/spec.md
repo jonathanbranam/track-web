@@ -1511,8 +1511,8 @@ Times on both panels are US Eastern.
 The panels SHALL be changed by hand with "Previous screen" and "Next screen"
 buttons or the left and right arrow keys, both wrapping; the panel chosen stays
 60 seconds before the turns go on. A pause button SHALL stop the turns, saying
-"Paused", until pressed again or for at most 5 minutes; changing panel while
-paused stays paused and starts the 5 minutes again. Other keys do nothing. There
+"Paused", until pressed again or for at most 15 minutes; changing panel while
+paused stays paused and starts the 15 minutes again. Other keys do nothing. There
 are no buttons or keys on the finale's screens, or in pre-launch.
 
 Beside those buttons, and only where they are, a faint (i) SHALL open a debug
@@ -1589,7 +1589,7 @@ names, box IDs, paper and sizes of that set.
 - **THEN** its text leaves the board, an older shared clue takes its place, and the number found is unchanged
 
 #### Scenario: Paused and left alone
-- **WHEN** a paused screen has been up for 5 minutes
+- **WHEN** a paused screen has been up for 15 minutes
 - **THEN** the turns start again by themselves
 
 #### Scenario: Making a Terminal

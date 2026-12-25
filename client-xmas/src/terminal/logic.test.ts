@@ -58,14 +58,14 @@ describe('screen turns', () => {
     expect(after).toEqual({ shown: 2, paused: false, until: 2000 + HAND_MS + PANEL_MS, ms: PANEL_MS })
   })
 
-  it('pauses for at most 5 minutes, and plays again at once', () => {
+  it('pauses for at most 15 minutes, and plays again at once', () => {
     const paused = togglePause(start, 2000)
-    expect(paused).toEqual({ shown: 0, paused: true, until: 2000 + 5 * 60_000, ms: PAUSE_MS })
+    expect(paused).toEqual({ shown: 0, paused: true, until: 2000 + 15 * 60_000, ms: PAUSE_MS })
     expect(togglePause(paused, 3000)).toEqual({ shown: 0, paused: false, until: 3000 + PANEL_MS, ms: PANEL_MS })
     expect(turnEnded(paused, 4, paused.until)).toEqual({ shown: 1, paused: false, until: paused.until + PANEL_MS, ms: PANEL_MS })
   })
 
-  it('stays paused when changed by hand, with 5 minutes afresh', () => {
+  it('stays paused when changed by hand, with 15 minutes afresh', () => {
     expect(turnBy(togglePause(start, 2000), 1, 4, 9000)).toEqual({ shown: 1, paused: true, until: 9000 + PAUSE_MS, ms: PAUSE_MS })
   })
 })

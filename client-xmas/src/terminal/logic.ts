@@ -76,7 +76,7 @@ export const PANEL_MS = 20_000
 /** How long a screen chosen by hand stays. */
 export const HAND_MS = 60_000
 /** The longest a paused screen stays. */
-export const PAUSE_MS = 5 * 60_000
+export const PAUSE_MS = 15 * 60_000
 
 /** Which screen shows, and when the next turn is due. */
 export interface Turns {
