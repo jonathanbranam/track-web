@@ -1,6 +1,7 @@
 // Present opening's screens: whose present is whose, never what it is.
 import { Fragment } from 'react'
-import type { Board, ShownPresent } from './api'
+import { howMany, whoseTurn } from '../player/turns'
+import type { Board, ShownPresent, Turn } from './api'
 import { useFilledRows } from './fit'
 
 type Opening = NonNullable<Board['opening']>
@@ -33,33 +34,78 @@ export function PresentsLeft({ opening, remaining }: { opening: Opening; remaini
   )
 }
 
-function Presents({ title, rows, waits }: { title: string; rows: (ShownPresent | Opening['next'][number])[]; waits?: boolean }) {
-  const ref = useFilledRows(0.6, 1.9)
+const HEADINGS = (
+  <>
+    <th scope="col">For</th>
+    <th scope="col">Box</th>
+    <th scope="col">Paper</th>
+    <th scope="col">Size</th>
+  </>
+)
+
+const cells = (p: ShownPresent) => (
+  <>
+    <th scope="row">{person(p.name)}</th>
+    <td className="tv-nowrap">{p.boxId}</td>
+    <td className="tv-nowrap">{p.paper ?? 'not noted'}</td>
+    <td>{p.size ?? '-'}</td>
+  </>
+)
+
+/** Rows in all, those of the turn now among them: as many as "Just opened" has. */
+const ROWS = 6
+
+/**
+ * Whose turn it is, its presents marked, and the ones to come: a row for each
+ * present, those to open together beside one bar.
+ */
+export function WhoseTurn({ turns }: { turns: Turn[] }) {
+  // The size six rows have on "Just opened", so that fewer are no larger.
+  const ref = useFilledRows(0.6, 1.44)
+  const [now] = turns
+  const rows = turns
+    .flatMap((turn) => turn.items.flatMap((set) => set.map((p, i) => ({ p, set, first: i === 0, now: turn === now }))))
+    .slice(0, ROWS)
   return (
     <div className="tv-box tv-story" ref={ref}>
-      <h2>{title}</h2>
+      <h2>
+        <span className="tv-now">{whoseTurn(now.name)}</span> <span className="tv-how-many">{howMany(now)}</span>
+      </h2>
       <table className="tv-table tv-rows tv-records">
         <thead>
           <tr>
-            <th scope="col">For</th>
-            <th scope="col">Box</th>
-            <th scope="col">Paper</th>
-            <th scope="col">Size</th>
-            {waits && <th scope="col" />}
+            <th />
+            {HEADINGS}
+            <th scope="col" />
           </tr>
         </thead>
         <tbody>
-          {rows.map((p) => (
+          {rows.map(({ p, set, first, now }) => (
+            <tr key={p.boxId} data-trim className={now ? 'tv-now' : undefined}>
+              {first && <td className={set.length > 1 ? 'tv-group tv-grouped' : 'tv-group'} rowSpan={rows.filter((r) => r.set === set).length} />}
+              {cells(p)}
+              <td className="tv-detail">{now && (p.waitsFor ? `waits for ${p.waitsFor.boxId} (${person(p.waitsFor.name)})` : 'now')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function JustOpened({ latest }: { latest: Opening['latest'] }) {
+  const ref = useFilledRows(0.6, 1.9)
+  return (
+    <div className="tv-box tv-story" ref={ref}>
+      <h2>Just opened</h2>
+      <table className="tv-table tv-rows tv-records">
+        <thead>
+          <tr>{HEADINGS}</tr>
+        </thead>
+        <tbody>
+          {latest.map((p) => (
             <tr key={p.boxId} data-trim>
-              <th scope="row">{person(p.name)}</th>
-              <td className="tv-nowrap">{p.boxId}</td>
-              <td className="tv-nowrap">{p.paper ?? 'not noted'}</td>
-              <td>{p.size ?? '-'}</td>
-              {waits && (
-                <td className="tv-detail">
-                  {'waitsFor' in p && p.waitsFor && `waits for ${p.waitsFor.boxId} (${person(p.waitsFor.name)})`}
-                </td>
-              )}
+              {cells(p)}
             </tr>
           ))}
         </tbody>
@@ -67,14 +113,6 @@ function Presents({ title, rows, waits }: { title: string; rows: (ShownPresent |
       <p className="tv-more" />
     </div>
   )
-}
-
-export function NextUp({ next }: { next: Opening['next'] }) {
-  return <Presents title="Next up" rows={next} waits />
-}
-
-export function JustOpened({ latest }: { latest: Opening['latest'] }) {
-  return <Presents title="Just opened" rows={latest} />
 }
 
 export function OpenTogether({ sets }: { sets: Opening['together'] }) {

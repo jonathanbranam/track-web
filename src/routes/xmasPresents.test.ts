@@ -360,6 +360,7 @@ describe('present opening', () => {
         ],
         remaining: 4,
         others: expect.any(Array),
+        turns: { now: expect.any(String), mine: expect.any(Object) },
       })
       expect(mine.body.mine).toHaveLength(2)
       expect(JSON.stringify(mine.body)).not.toContain('SECRET')
@@ -491,7 +492,7 @@ describe('present opening', () => {
     it('leaves out ideas not yet wrapped up, and retired ones', async () => {
       status(first, 'not_purchased')
       status(a, 'in_hand')
-      expect((await list()).body).toEqual({ mine: [], remaining: 2, others: expect.any(Array) })
+      expect((await list()).body).toMatchObject({ mine: [], remaining: 2, others: expect.any(Array) })
     })
 
     it('opens a gift on My gifts as its present', async () => {

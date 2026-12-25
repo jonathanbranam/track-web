@@ -9,17 +9,14 @@ import type { IXmasRepository, XmasGift } from '../repositories/interfaces'
 import type { AppEnv } from '../types'
 import { isWaiting } from '../utils/xmasGame'
 import { openTogether } from '../utils/xmasOpenTogether'
-import { XMAS_EVERYONE, xmasRecipientLabel } from '../utils/xmasStatus'
+import { toOpen, XMAS_EVERYONE, xmasRecipientLabel } from '../utils/xmasStatus'
+import { AHEAD } from '../utils/xmasTurns'
 import { addXmasOpenTogetherRoutes } from './xmasOpenTogether'
+import { addXmasTurnRoutes, currentTurns, turnOrder, turnsFor } from './xmasTurns'
 
 const openSchema = z.object({ wholeSet: z.boolean().default(false) })
 
 const waiting = (gift: XmasGift | null) => !!gift && !gift.retired && !gift.openedAt
-
-// What the lists and counts call a present still to open: wrapped up, so that
-// ideas not yet bought or wrapped don't inflate them, or unlocked on purpose.
-export const toOpen = (gift: XmasGift) =>
-  waiting(gift) && (gift.status === 'wrapped' || gift.status === 'under_tree' || gift.unlockedAt !== null)
 
 // All a player is ever told about a present.
 const label = ({ boxId, paper, size, recipient }: XmasGift) => ({ boxId: boxId.toUpperCase(), paper, size, recipient })
@@ -78,6 +75,8 @@ export function perPerson(xmasRepo: IXmasRepository) {
 
 /** How many of the last opened the Terminal names. */
 const JUST_OPENED = 6
+/** How many turns the Terminal and the admin are given: the one now, and enough for AHEAD presents after it. */
+const NEXT_TURNS = 1 + AHEAD
 
 /**
  * The Terminal's screens in Present opening, for the whole family to see: whose a
@@ -105,11 +104,7 @@ export function terminalOpening(xmasRepo: IXmasRepository) {
   return {
     opened: opened.length,
     people: people.map(({ name, remaining }) => ({ name, left: remaining })),
-    next: people.flatMap(({ next }) =>
-      next
-        ? [{ name: next.recipient, boxId: next.boxId, paper: next.paper, size: next.size, waitsFor: next.waitsFor && { boxId: next.waitsFor.boxId, name: next.waitsFor.recipient } }]
-        : []
-    ),
+    next: currentTurns(xmasRepo).slice(0, NEXT_TURNS),
     together,
     latest: opened
       .sort((x, y) => y.openedAt!.localeCompare(x.openedAt!) || y.id - x.id)
@@ -180,6 +175,7 @@ export function addXmasPresentRoutes(
     return { userId, viewingAs: viewed !== undefined }
   }
 
+  addXmasTurnRoutes(router, xmasRepo)
   addXmasOpenTogetherRoutes(router, xmasRepo, viewer)
 
   /** The gifts of its open-together set still to be opened, without itself. */
@@ -306,10 +302,12 @@ export function addXmasPresentRoutes(
       .filter((g) => presentUnlocked(g, who.userId))
     const own = listed(mine, all, who.userId)
     if (!isOpening()) return c.json({ mine: own, remaining: null })
-    return c.json({ mine: own, remaining: all.filter(toOpen).length, others: othersLists(all, who.userId) })
+    return c.json({ mine: own, remaining: all.filter(toOpen).length, others: othersLists(all, who.userId), turns: turnsFor(xmasRepo, recipientName(who.userId)) })
   })
 
-  router.get('/admin/opening', (c) => c.json(perPerson(xmasRepo)))
+  router.get('/admin/opening', (c) =>
+    c.json({ ...perPerson(xmasRepo), turns: currentTurns(xmasRepo).slice(0, NEXT_TURNS), order: turnOrder(xmasRepo, xmasRepo.listGifts()) })
+  )
 
   const noPresent = (c: Context<AppEnv>) => c.json({ error: 'No such present' }, 404)
 

@@ -3,7 +3,7 @@ import { calendarCells } from '../calendar/logic'
 import { puzzleDay } from '../words/logic'
 import type { Board as BoardData, BoardDay } from './api'
 import DebugInfo from './DebugInfo'
-import { JustOpened, NextUp, OpenTogether, PresentsLeft } from './Opening'
+import { JustOpened, OpenTogether, PresentsLeft, WhoseTurn } from './Opening'
 import { useFilledRows, useFittedClues } from './fit'
 import {
   barMs,
@@ -411,8 +411,9 @@ export default function Board({ board, offline }: { board: BoardData; offline: b
   const { games, stage, daysLeft, opening } = board
   const panels = opening
     ? [
+        // A server from before the turns sends `next` with no items.
+        ...(opening.next[0]?.items ? [<WhoseTurn key="next" turns={opening.next} />] : []),
         <PresentsLeft key="left" opening={opening} remaining={board.remaining ?? 0} />,
-        ...(opening.next.length ? [<NextUp key="next" next={opening.next} />] : []),
         ...(opening.together.length ? [<OpenTogether key="together" sets={opening.together} />] : []),
         ...(opening.latest.length ? [<JustOpened key="latest" latest={opening.latest} />] : []),
       ]

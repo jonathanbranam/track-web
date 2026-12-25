@@ -4,6 +4,7 @@ import type { TestRun } from '../utils/xmasTestMode'
 import type { XmasTaunts } from '../utils/xmasTaunts'
 import type { XmasStatus } from '../utils/xmasStatus'
 import type { XmasSystemSettings } from '../utils/xmasSystem'
+import type { TurnRound } from '../utils/xmasTurns'
 export interface User {
   id: number
   email: string
@@ -1620,6 +1621,12 @@ export interface IXmasRepository {
   /** The broken-system page settings; defaults until saved. */
   getSystemSettings(): XmasSystemSettings
   saveSystemSettings(settings: XmasSystemSettings): void
+  /** The turn order of present opening, by name; empty until set. */
+  getTurnOrder(): string[]
+  saveTurnOrder(names: string[]): void
+  /** The round of turns now on, null when there is none. */
+  getTurnRound(): TurnRound | null
+  saveTurnRound(round: TurnRound | null): void
   /** Mint `count` new public IDs. */
   createTags(count: number): string[]
   /** Every public ID, in creation order. */

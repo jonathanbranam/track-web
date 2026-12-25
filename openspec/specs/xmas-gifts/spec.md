@@ -919,7 +919,7 @@ In Present opening, someone sorting presents SHALL be able to see other people's
 
 In Present opening a player's home page (and View As) stays about presents, with one "Games and clues" button below the list of presents to open. It opens `/games`, which has what the home page has with the games on: the Decoder when it is open, the progress bar, clues and puzzles, the leaderboard, the daily games and the calendar, and a "Back to presents" button.
 
-The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs and Everyone included, an Everyone present counted once in the total, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase.
+The admin SHALL have an Opening screen (`/opening`, `GET /api/xmas/admin/opening`), refreshed the same way, to call turns from: the family total and, for every recipient (dogs and Everyone included, an Everyone present counted once in the total, and "No recipient" when such a gift is left), how many they have to open and their next in order. Next is, of their presents to open that are in an "open after" order, the one that can be opened now, earliest in its chain first; if all of them wait, the earliest, with the present it waits for. There is none when no present of theirs is in an order. Turns are not enforced. The screen is available in every phase. It starts with the turns to come and ends with the turn order (see "Whose turn").
 
 With a warning, "I've opened it" takes one confirm ("I've opened it anyway"). In an open-together set the confirm asks to mark the whole set opened ("We've opened all N"), or "Only this one". Opening records when and by whom (see "Opened"); a present already opened keeps its first record. While the admin views as a player nothing is recorded.
 
@@ -952,6 +952,40 @@ An opened present SHALL have a quiet "Mark unopened" button under "Opened", to f
 #### Scenario: Open a set
 - **WHEN** A and B are linked and a player opens A and takes the whole set
 - **THEN** both are recorded as opened by that player
+
+### Requirement: Whose turn
+**App**: xmas
+
+In Present opening the server SHALL suggest whose turn it is and which presents to open, going round everyone presents are for (the family, Dad and the dogs) in the **turn order**, so that all finish in about the same round. It is only a suggestion: nothing is enforced and nothing warns because another present was opened. It is greedy and best effort, and SHALL always offer something while a present is left to open.
+
+A **round** is planned from what is left. The rounds left are half of the most anyone has, rounded up, or the fewest any person has (dogs aside, someone who has opened all theirs counting as none, someone who never had any left out) if that is more. Each person's number for the round is what they have left divided by the rounds left, rounded up, so never more than two. Once something has been opened in it, who is in it, their order and their numbers are fixed until it is over; a present suggested stays suggested while it is unopened and can be opened.
+
+- The turn goes to the next person after the last, passing over anyone who has opened their number or has nothing that can be opened now. It stays with someone until their number is opened.
+- Any present of theirs opened in the round counts, early or not, suggested or not, whoever marked it. "Mark unopened" on one opened in the round gives the turn back, with that present.
+- A present that waits for an unopened one is not offered. An open-together set is offered whole, on the turn of any of its people, counts for each of them, may take someone over two, and is not offered while any of it waits for a present outside it.
+- Of the presents someone can open, the one with the most rounds of others waiting behind it goes first; on a tie one in an opening order, then by paper and box ID.
+- Everyone's presents and those with no recipient come last, or as soon as everything else waits for them.
+- When orders and sets contradict each other so that nothing can be opened, the next person's is offered anyway, with what it waits for.
+
+The turn order and the round are kept in the system settings document: saving other settings SHALL NOT change them, and a round is dropped when the phase is not Present opening. If the round is lost, a new one starts.
+
+The admin's Opening screen SHALL start with the turns to come, the one now marked, each box ID linking to its present, and SHALL have a "Turn order" list of everyone presents can be for, changed by dragging or with up and down buttons and saved by itself (`PUT /api/xmas/admin/opening/order { names }`). Until it is set the order is that of the recipients list; someone new comes at the end. A change in the middle of a round counts from the next one.
+
+A player's home page SHALL have, at the top, a box with their own next presents, whoever's turn it is, each by box ID, paper and size and linking to its page, a set with its people, and anything it waits for. On their turn it stands out, headed "Open next"; before it, "Your next gift to open" ("gifts" for more than one), with whose turn it is and "You're next" when so. Everyone in a set on now sees it as their turn. Someone with none of their own left sees Everyone's once it is among the turns to come. It follows the list's polling (`turns` of `GET /api/xmas/presents`), and View As shows what that player gets.
+
+Nothing of it SHALL be answered outside Present opening but the turn order, to the admin, and never a gift's note or description.
+
+#### Scenario: Evened out
+- **WHEN** three people have 2, 3 and 4 presents in no order
+- **THEN** all are opened in two rounds: 1, 2 and 2, then 1, 1 and 2
+
+#### Scenario: Opened early
+- **WHEN** Alice, with one to open this round, opens hers before her turn
+- **THEN** she is passed over when her turn comes
+
+#### Scenario: Marked by mistake
+- **WHEN** Bob's present is marked opened, the turn goes to Carol, and it is marked unopened
+- **THEN** it is Bob's turn again, with that present
 
 ### Requirement: Place tags
 A place tag SHALL be an xmas tag on a place clue instead of a gift. It SHALL NOT count as a blank tag or a present. The admin SHALL link one by its ID or URL on the clue, or by opening a blank tag and choosing the clue.
@@ -1470,10 +1504,16 @@ screens, there is none.
 
 In Present opening the header SHALL keep the countdown, the gift counts are not
 shown, there are no typed lines, and these panels take turns, changed, paused and
-timed as while the games are on: the presents remaining to open, with a bar of
+timed as while the games are on: first whose turn it is (see "Whose turn"), as
+"Bob's turn" with "Open 2 this round", "1 more" or "Open together", over six rows,
+one for each present by recipient, box ID, paper and size: those to open now,
+marked, then the ones to come, on into the next round. The rows of an
+open-together set stand together beside one colored bar, unlike the mark of the
+turn now, with a gap between two sets; a set running past the sixth row shows the
+rows that fit. The text is no larger than six rows of "Just opened", however few
+there are. Then the presents remaining to open, with a bar of
 those opened out of all and how many each recipient has left (dogs and Everyone
-included; none left reads "done"); "Next up", each recipient's next present of an
-opening order by box ID, paper and size, with the present it waits for if any;
+included; none left reads "done");
 "Open together", each set still to be opened as its people with how many each has;
 and "Just opened", the last six opened, newest first. A panel with nothing to show
 is left out. A list too long for the screen shows what fits and "and N more". New

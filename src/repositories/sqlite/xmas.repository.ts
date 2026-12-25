@@ -39,6 +39,7 @@ import { generateXmasId, tooSimilar } from '../../utils/xmasIds'
 import { XMAS_DOGS, XMAS_EVERYONE, xmasRecipientLabel, type XmasStatus } from '../../utils/xmasStatus'
 import { splitDuplicateGifts } from '../../utils/xmasImport'
 import { XMAS_SYSTEM_DEFAULTS, type XmasSystemSettings } from '../../utils/xmasSystem'
+import type { TurnRound } from '../../utils/xmasTurns'
 
 interface GiftRow {
   id: number
@@ -137,21 +138,53 @@ export class SqliteXmasRepository implements IXmasRepository {
     // Settings saved before a field existed take its default.
     if (!data) return XMAS_SYSTEM_DEFAULTS
     // `finaleHigh`, `finaleShown`, `finaleTest`, `finaleCut`, `finaleMarked`, `finaleRestored` and `finaleHold` are the finale's own (xmasFinale.repository), not settings.
-    const { finaleHigh: _, finaleShown: __, finaleTest: ___, finaleCut: ____, finaleMarked: _____, finaleHold: ______, finaleRestored: _______, ...saved } = JSON.parse(data) as Partial<XmasSystemSettings> & { finaleHigh?: number; finaleShown?: unknown; finaleTest?: unknown; finaleCut?: unknown; finaleMarked?: unknown; finaleHold?: unknown; finaleRestored?: unknown }
+    // `turnOrder` and `turnRound` have their own methods below.
+    const { turnOrder: _t, turnRound: _r, finaleHigh: _, finaleShown: __, finaleTest: ___, finaleCut: ____, finaleMarked: _____, finaleHold: ______, finaleRestored: _______, ...saved } = JSON.parse(data) as Partial<XmasSystemSettings> & { turnOrder?: unknown; turnRound?: unknown; finaleHigh?: number; finaleShown?: unknown; finaleTest?: unknown; finaleCut?: unknown; finaleMarked?: unknown; finaleHold?: unknown; finaleRestored?: unknown }
     return { ...XMAS_SYSTEM_DEFAULTS, ...saved }
   }
 
   saveSystemSettings(settings: XmasSystemSettings): void {
     this.db
       .prepare(
-        // The finale's keys are carried over; json_patch drops those that are null.
+        // The finale's and the turns' keys are carried over; json_patch drops those that are null.
         `INSERT INTO xmas_settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = json_patch(excluded.data,
            json_object('finaleHigh', json_extract(data, '$.finaleHigh'), 'finaleShown', json(json_extract(data, '$.finaleShown')),
              'finaleTest', json(json_extract(data, '$.finaleTest')), 'finaleCut', json(json_extract(data, '$.finaleCut')),
              'finaleMarked', json(json_extract(data, '$.finaleMarked')),
+             'turnOrder', json(json_extract(data, '$.turnOrder')), 'turnRound', json(json_extract(data, '$.turnRound')),
              'finaleRestored', json_extract(data, '$.finaleRestored'), 'finaleHold', json(json_extract(data, '$.finaleHold'))))`
       )
       .run(JSON.stringify(settings))
+  }
+
+  private getTurns<T>(key: 'turnOrder' | 'turnRound'): T | null {
+    const json = this.db.prepare('SELECT json_extract(data, ?) FROM xmas_settings WHERE id = 1').pluck().get(`$.${key}`) as string | null | undefined
+    return json ? (JSON.parse(json) as T) : null
+  }
+
+  private saveTurns(key: 'turnOrder' | 'turnRound', value: unknown): void {
+    this.db
+      .prepare(
+        `INSERT INTO xmas_settings (id, data) VALUES (1, json_object(@key, json(@value)))
+         ON CONFLICT(id) DO UPDATE SET data = json_set(data, '$.' || @key, json(@value))`
+      )
+      .run({ key, value: JSON.stringify(value) })
+  }
+
+  getTurnOrder(): string[] {
+    return this.getTurns<string[]>('turnOrder') ?? []
+  }
+
+  saveTurnOrder(names: string[]): void {
+    this.saveTurns('turnOrder', names)
+  }
+
+  getTurnRound(): TurnRound | null {
+    return this.getTurns<TurnRound>('turnRound')
+  }
+
+  saveTurnRound(round: TurnRound | null): void {
+    this.saveTurns('turnRound', round)
   }
 
   // Public, box and clue tag IDs share one space: no ID may be close to any other.

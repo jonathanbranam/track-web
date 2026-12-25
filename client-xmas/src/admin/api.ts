@@ -103,6 +103,7 @@ export interface Family {
 
 export type Phase = 'prelaunch' | 'live' | 'opening'
 
+import type { Turn } from '../terminal/api'
 import type { Theme } from '../theme'
 
 export interface SystemSettings {
@@ -417,7 +418,8 @@ export const adminApi = {
   snowflakePoints: (letters: string, centre: string) =>
     request<{ points: number }>(`/snowflakes/points?${new URLSearchParams({ letters, centre })}`),
   deleteSnowflake: (date: string) => request<AdminSnowflakes>(`/snowflakes/${date}`, 'DELETE'),
-  opening: () => request<{ remaining: number; people: OpeningPerson[] }>('/opening'),
+  opening: () => request<{ remaining: number; people: OpeningPerson[]; turns: Turn[]; order: string[] }>('/opening'),
+  saveTurnOrder: (names: string[]) => request<{ order: string[] }>('/opening/order', 'PUT', { names }),
   connections: () => request<AdminConnections>('/connections'),
   saveConnection: (id: number | null, body: ConnInput) =>
     id === null

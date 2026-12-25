@@ -43,8 +43,12 @@ export function useFilledRows(min: number, max: number) {
       }
     }
     const before = cutShort()
-    // A table of unbroken words can also grow too wide.
-    const wide = () => [...screen.querySelectorAll('.tv-records')].some((t) => t.scrollWidth > t.parentElement!.clientWidth)
+    // A table of unbroken words can also grow too wide for its box, inside the padding.
+    const wide = () =>
+      [...screen.querySelectorAll('.tv-records')].some((t) => {
+        const { paddingLeft, paddingRight } = getComputedStyle(t.parentElement!)
+        return t.scrollWidth > Math.ceil(t.parentElement!.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight))
+      })
     const fits = () => cutShort() <= before && !wide() && boxes.every((b) => b.scrollHeight <= b.clientHeight)
     const tryOut = (name: string) => (value: number) => {
       set(name, value)

@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom'
 import { usePolled } from '../player/poll'
 import Remaining from '../player/Remaining'
 import type { PresentRef } from '../player/api'
+import { TurnItems } from '../player/TurnBox'
+import { howMany, whoseTurn } from '../player/turns'
 import { adminApi } from './api'
+import TurnOrder from './TurnOrder'
 
 const describe = (p: PresentRef) => `${p.paper ? `${p.paper} paper` : 'paper not noted'}${p.size ? `, size ${p.size}` : ''}`
 
@@ -20,6 +23,18 @@ export default function OpeningPage() {
       {!data && !error && <p className="text-gray-400">Loading...</p>}
       {data && (
         <>
+          {data.turns.length > 0 && (
+            <section aria-label="Whose turn" className="flex flex-col gap-2">
+              {data.turns.map((turn, i) => (
+                <div key={i} className={`rounded-xl p-3 ${i === 0 ? 'border-4 border-yellow-300 bg-green-700' : 'bg-gray-800'}`}>
+                  <h2 className={i === 0 ? 'text-2xl font-bold' : 'font-bold'}>
+                    {whoseTurn(turn.name)} <span className="text-base font-normal">{howMany(turn)}</span>
+                  </h2>
+                  <TurnItems items={turn.items} />
+                </div>
+              ))}
+            </section>
+          )}
           <Remaining count={data.remaining} />
           <p className="text-sm text-gray-400">Counts presents wrapped, under the tree or unlocked, not yet opened.</p>
           <ul className="flex flex-col gap-2">
@@ -32,7 +47,7 @@ export default function OpeningPage() {
                 {person.next ? (
                   <>
                     <p className="break-words">
-                      Next: {boxLink(person.next)}, {describe(person.next)}
+                      Next in order: {boxLink(person.next)}, {describe(person.next)}
                     </p>
                     {person.next.waitsFor && (
                       <p className="break-words text-amber-300">
@@ -47,6 +62,7 @@ export default function OpeningPage() {
               </li>
             ))}
           </ul>
+          <TurnOrder order={data.order} />
         </>
       )}
     </div>

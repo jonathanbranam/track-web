@@ -1,5 +1,6 @@
 import { publishDevToday } from '../devToday'
 import type { ReceivedClue } from '../game/api'
+import type { Turn } from '../terminal/api'
 import { scansUrl } from '../viewAs'
 import { scanOutcome, type ScanOutcome, type ScannedGift } from './logic'
 
@@ -142,6 +143,9 @@ export interface ListedPresent extends PresentRef {
   together?: { name: string; count: number }[]
 }
 
+/** `next` is straight after the turn now. */
+export type MyTurn = Pick<Turn, 'more' | 'items'> & { when: 'now' | 'next' | 'later' }
+
 export interface MyPresents {
   /** The caller's own presents still to be opened, in the order to show them. */
   mine: ListedPresent[]
@@ -149,6 +153,8 @@ export interface MyPresents {
   remaining: number | null
   /** Present opening only: everyone else with presents to open, a null name being those with no recipient. */
   others?: { name: string | null; presents: ListedPresent[] }[]
+  /** Present opening only: whose turn it is, and what is suggested for the caller's own next; null once none is left. */
+  turns?: { now: string | null; mine: MyTurn | null } | null
 }
 
 export async function myPresents(viewAs?: number): Promise<MyPresents> {

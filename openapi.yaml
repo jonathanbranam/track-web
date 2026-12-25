@@ -199,6 +199,37 @@ components:
         recipient: { type: string, nullable: true }
       required: [boxId, paper, size, recipient]
 
+    XmasTurn:
+      type: object
+      description: "Someone's turn in present opening, a suggestion only: what to open by box ID, paper and size, never what it is"
+      properties:
+        name: { type: string, nullable: true, description: Whose turn; null for presents with no recipient }
+        more: { type: boolean, description: They have already opened some in this round }
+        items:
+          type: array
+          description: "In order: each one present, or a whole open-together set"
+          items:
+            type: array
+            items:
+              allOf:
+                - $ref: '#/components/schemas/XmasTurnPresent'
+                - type: object
+                  properties:
+                    waitsFor:
+                      nullable: true
+                      description: The nearest unopened present to be opened first, when it is not part of this turn
+                      allOf: [{ $ref: '#/components/schemas/XmasTurnPresent' }]
+      required: [name, more, items]
+
+    XmasTurnPresent:
+      type: object
+      properties:
+        name: { type: string, nullable: true, description: Its recipient }
+        boxId: { type: string, description: In capitals }
+        paper: { type: string, nullable: true }
+        size: { type: string, enum: [S, M, L], nullable: true }
+      required: [name, boxId, paper, size]
+
     XmasListedPresent:
       allOf:
         - $ref: '#/components/schemas/XmasPresentRef'
@@ -5563,6 +5594,21 @@ paths:
                       properties:
                         name: { type: string, nullable: true, description: "Null for presents with no recipient" }
                         presents: { type: array, description: "Ordered and marked as mine is", items: { $ref: '#/components/schemas/XmasListedPresent' } }
+                  turns:
+                    type: object
+                    nullable: true
+                    description: "Opening phase only (absent otherwise); null once nothing is left"
+                    properties:
+                      now: { type: string, nullable: true, description: "Whose turn it is; null for presents with no recipient" }
+                      mine:
+                        nullable: true
+                        description: "The caller's own next presents (Everyone's when they have none left); in a set on another's turn, that set"
+                        allOf:
+                          - type: object
+                            properties:
+                              when: { type: string, enum: [now, next, later] }
+                              more: { type: boolean }
+                              items: { type: array, description: As in XmasTurn, items: { type: array, items: { type: object } } }
         '401': { description: Not authenticated }
         '403': { description: Not family }
 
@@ -5623,8 +5669,41 @@ paths:
                                 waitsFor:
                                   nullable: true
                                   allOf: [{ $ref: '#/components/schemas/XmasPresentRef' }]
+                  turns: { type: array, description: "The turns to come, the one now first; empty outside the opening phase", items: { $ref: '#/components/schemas/XmasTurn' } }
+                  order: { type: array, description: "The turn order: everyone presents can be for, but Everyone", items: { type: string } }
         '401': { description: Not authenticated }
         '403': { description: Not the admin }
+
+  /api/xmas/admin/opening/order:
+    put:
+      tags: [Xmas]
+      summary: Set the turn order of present opening (admin; any phase)
+      description: A name nobody has is left out, and anyone not named comes after the rest. In the middle of a round it counts from the next one.
+      operationId: putXmasTurnOrder
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                names: { type: array, maxItems: 100, items: { type: string } }
+              required: [names]
+      responses:
+        '200':
+          description: The order as it now is
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order: { type: array, items: { type: string } }
+        '401': { description: Not authenticated }
+        '403': { description: Not the admin }
+        '422': { description: Not a list of names }
 
   /api/xmas/presents/box/{boxId}:
     get:
@@ -6087,9 +6166,9 @@ paths:
           description: >
             { phase, theme, stage, systemName, today, daysLeft, players: [{ name, gifts }],
             remaining (opening only, else null), opening (only in the opening phase):
-            { opened, people: [{ name, left }], next: [{ name, boxId, paper, size, waitsFor: { boxId, name } or null }],
+            { opened, people: [{ name, left }], next: [XmasTurn],
             together: [[{ name, count }]], latest: [{ name, boxId, paper, size }] } (name is the recipient, null if
-            none; next is each person's next present of an opening order; together is each open-together set still
+            none; next is the turns to come, the one now first; together is each open-together set still
             to be opened; latest is the last six opened, newest first; never a gift's note or description),
             together? (opening only, while a set is opened together: XmasTogether without mine and me),
             games (live only, else null):

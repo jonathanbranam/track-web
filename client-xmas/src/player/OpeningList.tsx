@@ -3,6 +3,7 @@ import { chosenList, listName, myPresents, type ListedPresent } from './api'
 import OpenBoxForm from './OpenBoxForm'
 import { usePolled } from './poll'
 import Remaining from './Remaining'
+import TurnBox from './TurnBox'
 
 function Present({ p, search }: { p: ListedPresent; search: string }) {
   return (
@@ -65,6 +66,7 @@ export default function OpeningList({ viewAs, opening }: { viewAs?: number; open
 
   return (
     <>
+      {data?.turns && <TurnBox turns={data.turns} />}
       {(opening || !!data?.mine.length) && <OpenBoxForm />}
       {/* A login outside the family is refused: nothing to show. */}
       {!data && opening && error && !error.includes('403') && <p role="alert" className="text-red-400">{error}</p>}

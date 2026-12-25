@@ -142,6 +142,12 @@
 .tv-left .tv-remaining { font-size: 2.4em; text-align: center; line-height: 1.2; }
 .tv-left .tv-bar { height: 1.4em; flex: none; }
 .tv-left > .tv-muted { text-align: center; }
+/* Whose turn: the presents to open now stand out from the ones to come. */
+.tv-now, .tv-table.tv-records tbody .tv-now th { color: var(--term-warn); font-weight: 700; }
+.tv-how-many { text-transform: none; letter-spacing: 0; margin-left: 0.6em; }
+/* Beside a set to open together, one bar down all its rows; the ends leave a gap to the next. */
+.tv-table.tv-records td.tv-group { position: relative; padding: 0 0.9em 0 0; border-bottom: 0; }
+.tv-grouped::before { content: ''; position: absolute; left: 0; top: 0.25em; bottom: 0.25em; width: 0.35em; border-radius: 0.2em; background: var(--term-ok); }
 .tv-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5em; align-content: start; }
 .tv-people .tv-done-person { color: var(--term-ok); }
 .tv-sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5em; }

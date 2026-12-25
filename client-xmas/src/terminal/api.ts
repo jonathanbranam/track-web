@@ -42,6 +42,16 @@ export interface ShownPresent {
   size: 'S' | 'M' | 'L' | null
 }
 
+/** Someone's turn in present opening. */
+export interface Turn {
+  /** Null for presents with no recipient. */
+  name: string | null
+  /** They have already opened some in this round. */
+  more: boolean
+  /** What to open, in order: each one present, or a whole open-together set. */
+  items: (ShownPresent & { waitsFor: ShownPresent | null })[][]
+}
+
 /** What the server tells the TV (src/routes/xmasTerminal.ts). */
 export interface Board {
   /** Only while the finale is on and the board is asked for. */
@@ -60,8 +70,8 @@ export interface Board {
     opened: number
     /** Every recipient, dogs and Everyone included; a null name is a present with none. */
     people: { name: string | null; left: number }[]
-    /** Each person's next present of an opening order. */
-    next: (ShownPresent & { waitsFor: { boxId: string; name: string | null } | null })[]
+    /** The turns to come, the one now first. */
+    next: Turn[]
     /** The open-together sets still to be opened: how many each person has in each. */
     together: { name: string | null; count: number }[][]
     /** The last opened, newest first. */

@@ -312,7 +312,9 @@ describe('GIFTNET Terminal', () => {
       expect(b.games).toBeNull()
       expect(b.players).toEqual([{ name: 'Sam', gifts: 1 }, { name: 'Kit', gifts: 0 }])
       expect(b.remaining).toBe(phase === 'opening' ? 1 : null)
-      const text = JSON.stringify(b)
+      // Whose turn it is names the present by its box and paper; nothing else does.
+      if (b.opening) expect(b.opening.next.flatMap((t) => t.items.flat())).toMatchObject([{ boxId: boxId().toUpperCase() }])
+      const text = JSON.stringify({ ...b, opening: { ...b.opening, next: [] } })
       for (const secret of [...secrets, 'SHARED-WORD-CLUE', tag(), boxId()]) expect(text.toLowerCase()).not.toContain(secret.toLowerCase())
     })
 
@@ -350,10 +352,14 @@ describe('GIFTNET Terminal', () => {
       expect(first.opened).toBe(0)
       expect(first.people.find((p) => p.name === 'Sam')).toEqual({ name: 'Sam', left: 2 })
       expect(first.people.find((p) => p.name === 'Everyone')).toEqual({ name: 'Everyone', left: 0 })
-      expect(first.next).toEqual([
-        { name: 'Kit', boxId: id(sled), paper: 'holly', size: null, waitsFor: null },
-        { name: 'Sam', boxId: id(kite), paper: 'dots', size: null, waitsFor: { boxId: id(sled), name: 'Kit' } },
-      ])
+      const holly = { name: 'Kit', boxId: id(sled), paper: 'holly', size: null }
+      const sleds = first.next.find((t) => t.items.flat().some((p) => p.boxId === id(sled)))
+      expect(sleds).toEqual({ name: 'Kit', more: false, items: [[{ ...holly, waitsFor: null }]] })
+      // The set waits for the sled, so it comes after it, whole.
+      const set = first.next.find((t) => t.name === 'Sam')!
+      expect(set.items).toHaveLength(1)
+      expect(set.items[0].map((p) => p.boxId).sort()).toEqual([id(drum), id(kite)].sort())
+      expect(set.items[0].find((p) => p.boxId === id(kite))!.waitsFor).toEqual(holly)
       expect(first.together).toEqual([[{ name: 'Sam', count: 2 }]])
       expect(first.latest).toEqual([])
 

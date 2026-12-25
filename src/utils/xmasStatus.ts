@@ -1,7 +1,16 @@
+import type { XmasGift } from '../repositories/interfaces'
+
 // A gift's status, in the order the admin sees them. Any can change to any other.
 export const XMAS_STATUSES = ['not_purchased', 'ordered', 'delivered', 'in_hand', 'wrapped', 'under_tree'] as const
 
 export type XmasStatus = (typeof XMAS_STATUSES)[number]
+
+/**
+ * What the lists and counts call a present still to open: wrapped up, so that
+ * ideas not yet bought or wrapped don't inflate them, or unlocked on purpose.
+ */
+export const toOpen = (gift: XmasGift) =>
+  !gift.retired && !gift.openedAt && (gift.status === 'wrapped' || gift.status === 'under_tree' || gift.unlockedAt !== null)
 
 /** Recipients who are not users and never log in. */
 export const XMAS_DOGS = ['Beckett', 'Lola']
