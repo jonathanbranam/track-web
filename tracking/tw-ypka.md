@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:23:05.623635Z"
+updated_at = "2026-12-25T14:24:12.027679Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -90,3 +90,18 @@ For the Terminal's next-up (the reading below is the advisor's):
 - The bar must not look like the mark for the current turn: a set can also be the current turn.
 - Still six rows of the same table and text size. A set that runs past the sixth row shows the rows that fit and says how many more of it there are.
 - The separate "Open together" screen stays as it is.
+
+### note · external:advisor/xmas · 2026-12-25T14:24:12.027Z
+From the human, via advisor (xmas), verbatim, on open-together groups in the Terminal's next-up:
+
+> I think a colored bar on the left that spans the group is best
+
+> two groups would have a gap between them; a group that doesn't is just ignored
+
+> if 6 people fit, that is the maximum group size anyway
+
+So keep it simple (the reading below is the advisor's):
+
+- The bar on the left and the gap between two groups stay as in the comment above.
+- Drop the "how many more of it there are" from that comment: no special handling for a group that runs past the sixth row. Show the six rows, with the bar beside those of the group that are among them; it moves up and shows whole when its turn comes.
+- A group with more than six presents (several each) just shows its first six. It must not break the layout or be left out.
