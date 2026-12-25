@@ -27,12 +27,19 @@ Then, a few minutes later (verbatim):
 
 > ordering is also best effort, so it will tell someone to open 2 gifts this round to try to even things out
 
+> e.g if 3 people have 2, 3, 4 gifts each, it would take 2 rounds to open all gifts, trying to keep max of two at once for any person
+
 ## Whose turn is next
 
-One pure function on the server that answers the next few turns, given the presents, the turn order, and what was opened lately. Only the turn order is stored. The rest is worked out afresh from what is opened, so someone opening out of turn, or "Mark unopened", just changes what comes next.
+One pure function on the server that answers the next few turns, given the presents, the turn order, and what was opened lately. The turn order is stored, and the current round's plan is kept so that it holds for the whole round. The rest is worked out afresh from what is opened, so someone opening out of turn, or "Mark unopened", just changes what comes next.
 
 - **Round robin:** the turn goes to the next person in the turn order after the one whose turn was last, over and over. Someone with none left, or with nothing that can be opened now, is passed over.
-- **Evening out:** a turn is one present, or two for someone well ahead of the others, so that everyone's remaining counts draw together over the rounds. Well ahead is at least 2 more left than the median of the people with any left. (advisor)
+- **Evening out:** a turn is one present, or two at most, so that everyone finishes in about the same round. When a round starts, work out how many rounds are left: half of the most anyone has, rounded up, or the fewest any person has (dogs aside) if that is more. Each person's turn in that round is what they have left divided by the rounds left, rounded up. (the formula is the advisor's; it must give the human's example)
+  - 2, 3, 4: 2 rounds. Round one: 1, 2, 2. Round two: 1, 1, 2.
+  - 3, 3, 3: 3 rounds, one each.
+  - 4, 10: 5 rounds; the first opens 1 a round and is done after four, the second 2 a round.
+- The plan of a round is fixed when it starts, or people with equal counts would be told to open two as soon as the first had opened one. It is corrected only for what can no longer be opened. If it is lost (a server restart), a new round starts.
+- A set may take someone over two in a round; that is fine.
 - When a turn is two, it stays that person's turn until both are opened: "Open 2 this round", then "1 more".
 - **Open after:** a present that waits for an unopened one is not offered.
 - **Open together:** a set is offered whole, on the turn of any of its people, and counts for each of them. It is not offered while any of its presents waits for one outside the set. Its people keep their own places in the round. (advisor)
@@ -54,7 +61,7 @@ On the Xmas morning page, a "Turn order" list of everyone presents can be for (f
 
 ## Checks
 
-- Unit tests of the function: equal counts go round in order; one person far ahead opens two a round until about even, then one; someone opening out of turn; a chain within one person and across two; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
+- Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening out of turn; a chain within one person and across two; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
 - Server tests: the order saved by the admin only; nothing of it on the Terminal outside Present opening, and never what a gift is.
 - A browser check on a throwaway instance: set the order, then open several presents and watch the Terminal follow, at both TV sizes.
 - Update `openspec/specs/xmas-gifts/spec.md` and `openapi.yaml`.
