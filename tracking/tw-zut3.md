@@ -4,12 +4,18 @@ title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:23:15.988046Z"
+updated_at = "2026-12-25T15:37:05.716492Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
     "agent:fun-games",
 ]
+summary = """
+A finale game just for fun (`counts: false`) now has the TV and phones to itself while it is getting ready, played, over or solved. `justForFun` in `src/utils/xmasFinaleKinds.ts` decides: not a message, and not the game that restores the system (it plays the ending, so it is a finale step). `src/routes/xmasFinalePlay.ts` leaves out the restore bar, systems, closing message, presents, log, service panel, pictures, hold, repairs and self-test; `/api/xmas/phase` adds `funGame: true`, for the banner "A game is on! Tap to play." The TV (`TvFinale.tsx`) draws the title and the game only, lettering about 17 percent larger. Games that count get the same answers as before.
+
+Nothing of the finale is written or cleared. A picture or self-test sent by a phone still showing an older page gets a 404 during such a game. The TV's finale screens start afresh after it, so a repair animation cut off by the game is not played afterwards.
+
+Caveats: a phone left open on /play from before the update needs a reload (the old page expects a restore bar and goes blank). Starting any game has always cleared the picked picture, hold and self-test; that is unchanged. The Remote is unchanged: a picture picked there during such a game is not shown until the finale's own screens are back."""
 ticket = "zut3"
 +++
 
