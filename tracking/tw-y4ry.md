@@ -4,7 +4,7 @@ title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
 state = "claimed"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:09:16.945333Z"
+updated_at = "2026-12-25T16:13:24.072576Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = [
     "external:advisor/gift-puzzle@vesta",
@@ -12,6 +12,15 @@ watchers = [
 ]
 priority = "urgent"
 priority_at = "2026-12-25T16:06:40.147521Z"
+summary = """
+The admin's Xmas morning screen (`/opening`) now marks presents opened: "Opened it" under each item of the turn now ("Opened all N" for a set), a box ID field that marks at the fourth character (or Enter, or its button), and the last 8 marks each with Undo. Client only (`client-xmas/src/admin/OpeningMarks.tsx`, `markOpened.ts`), on the existing routes; no migration.
+
+- The page sends the box IDs shown and reads the gifts afresh first; one already opened is left alone, said, and not touched by Undo.
+- A set goes in one request (`wholeSet`), so it counts for one turn. If the set has an unopened present that is not shown (not wrapped yet), the ones shown are marked one by one instead.
+- A turn that has just come up takes no tap for a second, whether a mark or the polling moved it. An undone mark stays in place as "Undone", so a second tap cannot undo the next.
+- Warnings (waits for another, rest of its set unopened) show after a typed mark.
+- Caveats: a present marked on a phone in the moment between the read and the mark would count as this mark's own for Undo. If a mark was saved but its answer was lost, the page says "Not saved"; trying again says "already opened", with no Undo in the list (Mark unopened is on its page).
+- Undo of a present from a finished round puts it back in the presents left but does not move the turn, as "Mark unopened" does today."""
 ticket = "y4ry"
 +++
 
@@ -75,3 +84,6 @@ readied by external:orchestrator
 
 ### note · external:aide · 2026-12-25T16:08:06.198Z
 From the human to aide, 2026-12-25 about 11:08 AM ET: "ship everything on dev when y4ry passes". This is the production go for one release: tw-zut3, tw-p24v and tw-y4ry, once tw-y4ry's review, full check and production builds pass. Aide pushes.
+
+### note · agent:opened · 2026-12-25T16:13:24.072Z
+Browser check at 390 wide (and one look at 1280) on a throwaway site, now stopped, at e8ee6ea75d725a10d927ab03f3649ddef163c8b2. Double tap on Opened it: only AAAA marked, next turn not touched. Set: one tap marked BBBB and CCCC. Typed hhhh: marked, field cleared, cursor kept. Typed again: 'already opened'. zzzz: 'No present has the box ID ZZZZ'. Request blocked: 'Not saved', nothing listed, EEEE still in the field; Enter then marked it. Undo of the set and of EEEE: shown as Undone. Screenshots in /Volumes/Data/work/track-web-workspace/screenshots/tw-y4ry/: 1-start-390.png, 2-after-one-tap-390.png, 3-unknown-id-390.png, 4-failed-390.png, 5-undone-390.png, 6-desktop-1280.png
