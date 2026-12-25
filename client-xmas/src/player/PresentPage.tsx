@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HomeLink from '../HomeLink'
 import { findPresent, myPresents, openPresent, type Present, type PresentKey, type PresentRef } from './api'
@@ -7,12 +7,6 @@ import Remaining from './Remaining'
 
 const person = (p: PresentRef) => p.recipient ?? 'No name'
 const paper = (p: PresentRef) => (p.paper ? `${p.paper} paper` : 'paper not noted')
-
-// Mounted only beside a present, so nothing is asked for outside present opening.
-function FamilyCount({ viewAs }: { viewAs?: number }) {
-  const { data } = usePolled(() => myPresents(viewAs), viewAs)
-  return data && data.remaining !== null ? <Remaining count={data.remaining} /> : null
-}
 
 /**
  * One present: what to look for, the warnings and the button that marks it
@@ -126,6 +120,33 @@ export function PresentCard({ initial, viewAs, onOpened }: { initial: Present; v
   )
 }
 
+// What the viewer's list says beside a present: Prev and Next in the list's order,
+// and the family's count. Mounted only beside a present, so nothing is asked for
+// outside present opening. `opened` reads the list again after an opening.
+function FromList({ boxId, viewAs, opened }: { boxId: string; viewAs?: number; opened: number }) {
+  const { data } = usePolled(() => myPresents(viewAs), `${viewAs} ${opened}`)
+  // The list as it last held this present: once opened, its old neighbours still lead on.
+  const last = useRef<string[]>([])
+  const still = data?.mine.map((p) => p.boxId) ?? []
+  if (still.includes(boxId)) last.current = still
+  const at = last.current.indexOf(boxId)
+  const prev = at < 0 ? undefined : last.current.slice(0, at).reverse().find((id) => still.includes(id))
+  const next = at < 0 ? undefined : last.current.slice(at + 1).find((id) => still.includes(id))
+  const button = 'rounded-lg bg-gray-700 px-6 py-3 font-semibold'
+
+  return (
+    <>
+      {(prev || next) && (
+        <nav aria-label="Your presents" className="flex justify-between gap-3">
+          {prev && <Link to={`/present/${prev}`} className={button}>Prev</Link>}
+          {next && <Link to={`/present/${next}`} className={`${button} ml-auto`}>Next</Link>}
+        </nav>
+      )}
+      {data && data.remaining !== null && <Remaining count={data.remaining} />}
+    </>
+  )
+}
+
 interface Props {
   presentKey: PresentKey
   viewAs?: number
@@ -139,6 +160,7 @@ interface Props {
 export default function PresentPage({ presentKey, viewAs, otherwise, onManage }: Props) {
   const [present, setPresent] = useState<Present | 404 | 410 | 'idle'>()
   const [error, setError] = useState('')
+  const [opened, setOpened] = useState(0)
 
   const load = () => {
     setError('')
@@ -178,9 +200,9 @@ export default function PresentPage({ presentKey, viewAs, otherwise, onManage }:
 
   return (
     <div className="p-4 flex flex-col gap-3 max-w-md mx-auto">
-      <PresentCard initial={present} viewAs={viewAs} />
+      <PresentCard initial={present} viewAs={viewAs} onOpened={() => setOpened((n) => n + 1)} />
 
-      <FamilyCount viewAs={viewAs} />
+      <FromList boxId={present.boxId} viewAs={viewAs} opened={opened} />
 
       <div className="flex flex-wrap justify-center gap-4">
         {back}

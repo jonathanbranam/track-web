@@ -121,6 +121,66 @@ export function addXmasPresentRoutes(
     }
   }
 
+  /** The first gift of its open-after chain, retired or not: what names the chain as a whole. */
+  const chainStart = (gift: XmasGift): XmasGift => {
+    const seen = new Set([gift.id])
+    let start = gift
+    for (let id = gift.openAfter; id != null && !seen.has(id); ) {
+      seen.add(id)
+      const found = xmasRepo.getGift(id)
+      if (!found) break
+      start = found
+      id = found.openAfter
+    }
+    return start
+  }
+
+  const byBox = (x: XmasGift, y: XmasGift) =>
+    (x.paper ?? '').localeCompare(y.paper ?? '') || x.boxId.toUpperCase().localeCompare(y.boxId.toUpperCase())
+
+  /** How many of this present's open-together set are unopened, by person; null once it is alone or any is locked. */
+  const together = (gift: XmasGift, userId: number) => {
+    const set = [gift, ...mates(gift)]
+    if (set.length < 2 || !set.every((g) => presentUnlocked(g, userId))) return null
+    const counts = new Map<string, number>()
+    for (const { recipient } of set) {
+      const name = recipient ?? 'No name'
+      counts.set(name, (counts.get(name) ?? 0) + 1)
+    }
+    return [...counts].map(([name, count]) => ({ name, count })).sort((x, y) => y.count - x.count || x.name.localeCompare(y.name))
+  }
+
+  /**
+   * The viewer's list: presents in an opening order first, each chain together and
+   * lowest number first, then the rest by paper and box ID. A chain holding a
+   * present locked for the viewer says nothing of its order.
+   */
+  const listed = (mine: XmasGift[], all: XmasGift[], userId: number) => {
+    const gifts = all.filter((g) => !g.retired)
+    const chains = new Map(gifts.map((g) => [g.id, chain(g)]))
+    const followed = new Set([...chains.values()].flat().map((g) => g.id))
+    const starts = new Map(gifts.map((g) => [g.id, chainStart(g)]))
+    const locked = new Set(gifts.filter((g) => !presentUnlocked(g, userId)).map((g) => starts.get(g.id)!.id))
+    const inOrder = (g: XmasGift) => (chains.get(g.id)!.length > 0 || followed.has(g.id)) && !locked.has(starts.get(g.id)!.id)
+    const number = (g: XmasGift) => chains.get(g.id)!.length + 1
+
+    const sorted = [...mine].sort(byBox)
+    const ordered = sorted.filter(inOrder).sort((x, y) => {
+      const [a, b] = [starts.get(x.id)!, starts.get(y.id)!]
+      // By the chain's first gift, so the groups keep their places as presents are opened.
+      return byBox(a, b) || a.id - b.id || number(x) - number(y)
+    })
+    const groups = [...new Set(ordered.map((g) => starts.get(g.id)!.id))]
+    return [...ordered, ...sorted.filter((g) => !inOrder(g))].map((g) => {
+      const set = together(g, userId)
+      return {
+        ...label(g),
+        ...(inOrder(g) && { order: { group: groups.indexOf(starts.get(g.id)!.id) + 1, number: number(g) } }),
+        ...(set && { together: set }),
+      }
+    })
+  }
+
   // Remaining per person, dogs included, each with their next in the opening order.
   const perPerson = () => {
     const gifts = xmasRepo.listGifts().filter((g) => !g.retired)
@@ -163,9 +223,7 @@ export function addXmasPresentRoutes(
       .filter((g) => toOpen(g) || (waiting(g) && solved.has(g.id)))
       .filter(isFor(who.userId))
       .filter((g) => presentUnlocked(g, who.userId))
-      .map(label)
-      .sort((x, y) => (x.paper ?? '').localeCompare(y.paper ?? '') || x.boxId.localeCompare(y.boxId))
-    return c.json({ mine, remaining: isOpening() ? all.filter(toOpen).length : null })
+    return c.json({ mine: listed(mine, all, who.userId), remaining: isOpening() ? all.filter(toOpen).length : null })
   })
 
   router.get('/admin/opening', (c) => c.json(perPerson()))

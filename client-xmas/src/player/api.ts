@@ -124,9 +124,16 @@ export async function openPresent(boxId: string, wholeSet: boolean, viewAs?: num
   return (await res.json()) as { present: Present; recorded: boolean }
 }
 
+export interface ListedPresent extends PresentRef {
+  /** Its opening order: presents of one chain share `group` and are listed together. */
+  order?: { group: number; number: number }
+  /** The unopened presents of its open-together set, itself included, by person. */
+  together?: { name: string; count: number }[]
+}
+
 export interface MyPresents {
-  /** The caller's own presents still to be opened. */
-  mine: PresentRef[]
+  /** The caller's own presents still to be opened, in the order to show them. */
+  mine: ListedPresent[]
   /** The family's presents still to be opened; null outside present opening, when `mine` is what was unlocked early. */
   remaining: number | null
 }

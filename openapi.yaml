@@ -199,6 +199,28 @@ components:
         recipient: { type: string, nullable: true }
       required: [boxId, paper, size, recipient]
 
+    XmasListedPresent:
+      allOf:
+        - $ref: '#/components/schemas/XmasPresentRef'
+        - type: object
+          properties:
+            order:
+              type: object
+              description: Only for a present in an open-after order with nothing of its chain locked for the caller
+              properties:
+                group: { type: integer, description: Presents of one chain share it }
+                number: { type: integer, description: Place in the whole chain, from 1 }
+              required: [group, number]
+            together:
+              type: array
+              description: Unopened presents of its open-together set, itself included, by recipient; absent when it is the only one or any is locked for the caller
+              items:
+                type: object
+                properties:
+                  name: { type: string }
+                  count: { type: integer }
+                required: [name, count]
+
     XmasPresent:
       allOf:
         - $ref: '#/components/schemas/XmasPresentRef'
@@ -5497,7 +5519,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  mine: { type: array, items: { $ref: '#/components/schemas/XmasPresentRef' } }
+                  mine: { type: array, description: "In the order to show: opening orders first, each chain together", items: { $ref: '#/components/schemas/XmasListedPresent' } }
                   remaining: { type: integer, nullable: true, description: "Presents not retired, not opened, and wrapped, under the tree or unlocked" }
         '401': { description: Not authenticated }
         '403': { description: Not family }

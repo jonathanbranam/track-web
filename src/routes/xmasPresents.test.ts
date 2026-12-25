@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
 import { Hono } from 'hono'
 import { setupTestDb, createTestSession } from '../test-utils/db'
 import { SqliteXmasRepository } from '../repositories/sqlite/xmas.repository'
@@ -313,7 +313,13 @@ describe('present opening', () => {
 
     it('lists my own unopened presents and counts the family', async () => {
       const mine = await list()
-      expect(mine.body).toEqual({ mine: expect.arrayContaining([label(first), label(a)]), remaining: 4 })
+      expect(mine.body).toEqual({
+        mine: [
+          { ...label(first), order: { group: 1, number: 1 } },
+          { ...label(a), together: [{ name: 'Kim', count: 1 }, { name: 'Sam', count: 1 }] },
+        ],
+        remaining: 4,
+      })
       expect(mine.body.mine).toHaveLength(2)
       expect(JSON.stringify(mine.body)).not.toContain('SECRET')
       expect(boxes(await list(admin, `?viewAs=${samId}`))).toEqual(boxes(mine))
@@ -321,6 +327,74 @@ describe('present opening', () => {
 
       await open(first)
       expect((await list()).body).toMatchObject({ mine: [label(a)], remaining: 3 })
+    })
+
+    describe('order and open-together marks', () => {
+      let added: XmasGift[] = []
+      const make = (recipient: string, paper: string, openAfter?: number) => {
+        const made = repo.createGift(null, recipient, 'SECRET', paper, { openAfter, status: 'wrapped' })
+        if (!made.ok) throw new Error(made.error)
+        added.push(made.gift)
+        return made.gift
+      }
+      const mine = async (cookie = sam, query = '') => (await list(cookie, query)).body.mine
+      const marks = async (cookie = sam) => (await mine(cookie)).map((p: any) => [p.paper, p.order?.group, p.order?.number])
+
+      afterEach(() => {
+        for (const gift of added.reverse()) repo.deleteGift(gift.id)
+        added = []
+        repo.updateGift(a.id, { openWith: [b.id] })
+      })
+
+      it('numbers the whole chain and lists each together, lowest first, ahead of the rest', async () => {
+        // first (Sam) <- middle (retired) <- last (Kim) <- two of Sam's, side by side.
+        make('Sam', 'aaa', last.id)
+        make('Sam', 'zzz', last.id)
+        const start = make('Kim', 'bbb')
+        make('Sam', 'yyy', start.id)
+
+        expect(await marks()).toEqual([
+          ['yyy', 1, 2],
+          ['gold stars', 2, 1],
+          ['aaa', 2, 3],
+          ['zzz', 2, 3],
+          ['plaid', undefined, undefined],
+        ])
+
+        await open(first)
+        expect(await marks()).toEqual([
+          ['yyy', 1, 2],
+          ['aaa', 2, 3],
+          ['zzz', 2, 3],
+          ['plaid', undefined, undefined],
+        ])
+        expect(await mine(admin, `?viewAs=${samId}`)).toEqual(await mine())
+      })
+
+      it('counts an open-together set by name, unopened ones only, until one is left', async () => {
+        const second = make('Kim', 'ccc')
+        const third = make('Everyone', 'ddd')
+        repo.updateGift(a.id, { openWith: [b.id, second.id, third.id] })
+        const set = async () => (await mine()).find((p: any) => p.paper === 'plaid').together
+
+        expect(await set()).toEqual([
+          { name: 'Kim', count: 2 },
+          { name: 'Everyone', count: 1 },
+          { name: 'Sam', count: 1 },
+        ])
+        await open(second)
+        expect((await set())[0]).toEqual({ name: 'Everyone', count: 1 })
+        await open(third)
+        await open(b)
+        expect(await set()).toBeUndefined()
+      })
+
+      it.each(['prelaunch', 'live'])('gives no mark that would tell of a locked present in %s', async (phase) => {
+        await setPhase(phase)
+        for (const gift of [first, a]) await send(admin, 'POST', `/admin/gifts/${gift.id}/unlocked`)
+        expect(await mine()).toEqual([label(first), label(a)])
+        expect(await mine(admin, `?viewAs=${samId}`)).toEqual(await mine())
+      })
     })
 
     it('leaves out ideas not yet wrapped up, and retired ones', async () => {
