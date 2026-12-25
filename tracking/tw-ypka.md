@@ -2,9 +2,9 @@
 id = "tw-ypka"
 title = "Xmas: whose turn is next in present opening"
 kind = "feature"
-state = "open"
+state = "planned"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T13:57:49.755824Z"
+updated_at = "2026-12-25T14:12:06.041015Z"
 created_by = "external:advisor/xmas"
 watchers = ["external:aide"]
 ticket = "ypka"

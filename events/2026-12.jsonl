@@ -993,3 +993,5 @@
 {"actor":"agent:manager-53","at":"2026-12-25T14:00:03.536405Z","from":"built","task":"tw-abpx","to":"integrated"}
 {"actor":"agent:open-together-event","at":"2026-12-25T14:07:37.289066Z","from":"claimed","task":"tw-rmtc","to":"built"}
 {"actor":"agent:manager-53","at":"2026-12-25T14:07:59.241197Z","from":"built","task":"tw-rmtc","to":"integrated"}
+{"actor":"external:orchestrator","at":"2026-12-25T14:12:06.041015Z","from":"open","task":"tw-ypka","to":"planned"}
+{"actor":"external:orchestrator","at":"2026-12-25T14:12:17.346972Z","queue":"reprioritized"}
