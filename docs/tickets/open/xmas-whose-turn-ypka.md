@@ -43,7 +43,9 @@ One pure function on the server that answers the next few turns, given the prese
 - When a turn is two, it stays that person's turn until both are opened: "Open 2 this round", then "1 more".
 - **Open after:** a present that waits for an unopened one is not offered.
 - **Open together:** a set is offered whole, on the turn of any of its people, and counts for each of them. It is not offered while any of its presents waits for one outside the set. Its people keep their own places in the round. (advisor)
-- For the person whose turn it is, with several presents to choose from: first one that others wait for, else by paper and box ID, so that the answer does not jump about between polls. (advisor)
+- **Which present:** the human, 2026-12-25: "for the "picking gift" for a person, it should know the number of remaining rounds and try to pick gifts that are ordered for that person". So, for each present or set the person could open now, count the rounds that what waits for it still needs (its longest "open after" chain, through other people's presents too; two of one person's own can go in one turn) and compare with the rounds left. The one with the least room to spare goes first. On a tie, one in an order for that person before one in no order, then by paper and box ID, so that the answer does not jump about between polls. Presents in no order fill the turns that are left. (how it is worked out is the advisor's)
+  - Someone with 4 presents and 4 rounds left, 3 of them in an order: the 3 are started at once and the loose one comes last.
+  - A chain that needs more rounds than are left is started at once and runs over; that is fine.
 - Dogs take turns like anyone. Everyone's presents and those with no recipient come last. (advisor)
 - **Best effort:** greedy, one turn at a time, no search for a perfect solution. If nothing can be opened by the rules (the orders and sets contradict each other), offer the next person's anyway, and say what it waits for. It must never fail or loop.
 
@@ -61,7 +63,7 @@ On the Xmas morning page, a "Turn order" list of everyone presents can be for (f
 
 ## Checks
 
-- Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening out of turn; a chain within one person and across two; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
+- Unit tests of the function: equal counts go round in order; 2, 3 and 4 are done in 2 rounds, 3, 3 and 3 in 3 rounds of one each, 4 and 10 in 5; never more than two a turn except in a set; someone opening out of turn; a chain within one person and across two, each finished within the rounds left when it can be; two chains, the tighter one first; a chain longer than the rounds left; a set of 6 people with 2 presents each; a set waiting for a present outside it; a contradiction (a set whose present waits for one that waits for the set); dogs; the last present; and that opening every turn it offers, one after another, always ends with none left.
 - Server tests: the order saved by the admin only; nothing of it on the Terminal outside Present opening, and never what a gift is.
 - A browser check on a throwaway instance: set the order, then open several presents and watch the Terminal follow, at both TV sizes.
 - Update `openspec/specs/xmas-gifts/spec.md` and `openapi.yaml`.
