@@ -4,7 +4,7 @@ title = "Xmas: whose turn is next in present opening"
 kind = "feature"
 state = "integrated"
 created_at = "2026-12-25T13:57:27.408Z"
-updated_at = "2026-12-25T14:37:48.297854Z"
+updated_at = "2026-12-25T14:38:10.160082Z"
 created_by = "external:advisor/xmas"
 watchers = [
     "external:aide",
@@ -149,3 +149,6 @@ integrated: aa5018c2d0d4abfc374e55afd01b923ae2addc8d (branch bridle/whose-turn)
 
 ### note · agent:manager-53 · 2026-12-25T14:37:48.297Z
 ticket file moved to docs/tickets/resolved/xmas-whose-turn-ypka.md
+
+### note · agent:manager-53 · 2026-12-25T14:38:10.160Z
+cleanup: removed agent whose-turn, origin branch bridle/whose-turn, branch bridle/whose-turn
