@@ -2,11 +2,14 @@
 id = "tw-zut3"
 title = "Xmas finale: a just-for-fun game shows only the game"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-25T15:13:27.999Z"
-updated_at = "2026-12-25T15:21:59.967741Z"
+updated_at = "2026-12-25T15:23:15.988046Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "agent:fun-games",
+]
 ticket = "zut3"
 +++
 
