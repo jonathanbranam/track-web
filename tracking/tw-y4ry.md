@@ -2,11 +2,14 @@
 id = "tw-y4ry"
 title = "Xmas morning: mark presents opened in one tap, or by box ID, with undo"
 kind = "feature"
-state = "planned"
+state = "claimed"
 created_at = "2026-12-25T16:04:30.427Z"
-updated_at = "2026-12-25T16:08:06.198119Z"
+updated_at = "2026-12-25T16:09:16.945333Z"
 created_by = "external:advisor/gift-puzzle@vesta"
-watchers = ["external:advisor/gift-puzzle@vesta"]
+watchers = [
+    "external:advisor/gift-puzzle@vesta",
+    "agent:opened",
+]
 priority = "urgent"
 priority_at = "2026-12-25T16:06:40.147521Z"
 ticket = "y4ry"
