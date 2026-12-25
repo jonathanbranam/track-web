@@ -29,7 +29,8 @@ In `client-xmas/src/terminal/Board.tsx`, `panels` is empty outside Games on. Giv
 2. **Next up.** For each person whose presents are in an opening order, their next one by box ID, paper and size, and what it waits for, if anything: "waits for ABCD (Bob)". The server has this for the admin's Xmas morning page (`perPerson` in `src/routes/xmasPresents.ts`); share it. Left out when nobody has any.
 3. **Open together.** The sets still to be opened: the people in each with how many, e.g. "Bob: 2, Alice: 1". Left out when there are none.
 4. **Just opened.** The last six or so opened: who it was for, box ID and paper, newest first. Left out until something is opened.
-5. **Gifts registered**, as now.
+
+Gifts registered goes from the Terminal in Present opening. The human: "the gifts registered is not relevant here".
 
 - The header keeps "Merry Christmas!" / the countdown as in Games on.
 - Nothing scrolls or is cut off: the family, Dad, two dogs and Everyone must fit at 1920x1080 and 1280x720. Use the measuring in `client-xmas/src/terminal/fit.ts`; where a list is too long, show what fits and "and N more".
