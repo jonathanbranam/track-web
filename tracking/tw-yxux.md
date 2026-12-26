@@ -4,7 +4,7 @@ title = "Opt-in migrations are pending in this project"
 kind = "chore"
 state = "pending"
 created_at = "2026-10-20T07:26:35.412Z"
-updated_at = "2026-11-29T00:43:21.225042Z"
+updated_at = "2026-12-26T05:11:48.972539Z"
 created_by = "human"
 watchers = ["human"]
 +++
@@ -32,3 +32,6 @@ Run one with `bridle migrate --only <id>` (add --dry-run to see what it would ch
 
 ### note · external:aide · 2026-11-29T00:43:21.225Z
 The human, 2026-11-28 ~7:15 PM ET via aide: agreed to keep this parked until bridle br-df8w decides ("sure").
+
+### question · external:orchestrator · 2026-12-26T05:11:48.972Z · project=dalek-home
+This was parked until bridle's br-df8w decided which opt-in migrations are still needed. br-df8w landed on 2026-10-20: it retired 0001 and 0003, so 0002, 0004 and 0005 (the three listed here) are still current. They rewrite track-web's ticket files. Question for the human, not urgent: may track-web run them now that Christmas is over? Recommended: yes, as a --dry-run first, then on a branch, reviewed before it lands on dev; nothing goes to production.

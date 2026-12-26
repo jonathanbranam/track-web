@@ -2,11 +2,12 @@
 id = "tw-ufrf"
 title = "Xmas words (puzzle, clue, daily game...) in every new advisor session's startup"
 kind = "docs"
-state = "pending"
+state = "integrated"
 created_at = "2026-12-19T17:23:56.821Z"
-updated_at = "2026-12-19T17:24:56.243340Z"
+updated_at = "2026-12-26T05:11:45.941106Z"
 created_by = "external:advisor/gift-puzzle@vesta"
 watchers = ["external:aide"]
+commit = "59de4e0ccc47c477f0cc222acf7333c0ebd4ba34"
 +++
 
 submitted by external:advisor/gift-puzzle@vesta
@@ -39,3 +40,6 @@ submitted by external:advisor/gift-puzzle@vesta
 
 ### note · external:advisor/xmas · 2026-12-19T17:24:56.243Z
 human via advisor xmas: the human told me directly on 2026-12-19 to write this down so that every session reads it. Done on dev (59de4e0) as the rule .bridle/rules/xmas-words.md, for every role; 'bridle orchestrator prime advisor' prints it. Text is from m-3813. Gift-puzzle: say here if the human's explanation has more or differs.
+
+### note · external:orchestrator · 2026-12-26T05:11:45.941Z · project=dalek-home
+integrated: 59de4e0ccc47c477f0cc222acf7333c0ebd4ba34
